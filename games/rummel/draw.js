@@ -188,7 +188,7 @@ function mkCarousel(){const s=300,c=mk(s,s),g=c.getContext('2d');g.translate(s/2
  for(let k=0;k<16;k++){g.beginPath();g.moveTo(0,0);g.arc(0,0,r,k*TAU/16,(k+1)*TAU/16);g.closePath();g.fillStyle=k&1?'rgba(255,241,208,.2)':'rgba(255,111,181,.24)';g.fill()}
  g.strokeStyle='rgba(255,201,58,.7)';g.lineWidth=4;g.beginPath();g.arc(0,0,r-2,0,TAU);g.stroke();g.setLineDash([3,14]);g.lineCap='round';g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=5;g.beginPath();g.arc(0,0,r-12,0,TAU);g.stroke();
  g.setLineDash([]);g.fillStyle=C.gold;g.beginPath();g.arc(0,0,16,0,TAU);g.fill();g.fillStyle=C.red;g.beginPath();g.arc(0,0,9,0,TAU);g.fill();return c}
-RP.prerender=(cssW,cssH,dpr)=>{const scale=Math.min(cssW/W,cssH/600);view={w:cssW,h:cssH,scale,dpr,ox:(cssW-W*scale)/2,vh:cssH/scale};K=Math.min(3,scale*dpr);
+RP.prerender=(cssW,cssH,dpr)=>{const scale=Math.min(cssW/W,cssH/(cssW>520?680:600));view={w:cssW,h:cssH,scale,dpr,ox:(cssW-W*scale)/2,vh:cssH/scale};K=Math.min(3,scale*dpr);
  ground=mk(W*K,HT*K);let g=ground.getContext('2d');g.scale(K,K);paintGround(g);
  rampL=mk(W*K,HT*K);g=rampL.getContext('2d');g.scale(K,K);paintRamps(g);
  if(!sprites.ball){sprites.ball=mkBall();sprites.bump=mkBumper(false);sprites.bumpHot=mkBumper(true);sprites.car=mkCarousel();
