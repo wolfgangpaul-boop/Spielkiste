@@ -30,15 +30,19 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 .box .rec{color:#e0a400;font-weight:800;font-size:22px;margin:-4px 0 10px}
 #pause .box h2{margin-bottom:4px}
 .box .col{display:grid;gap:10px}
-.modes{display:grid;gap:10px;margin:12px 0 2px}
-.mode{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:20px;padding:8px 12px;min-height:70px;text-align:left;background:light-dark(#f6f0e2,#3a3460);box-shadow:0 4px 0 light-dark(#e2d6bb,#2a2448)}
-.mode:active{transform:translateY(3px);box-shadow:0 1px 0 light-dark(#e2d6bb,#2a2448)}
-.mode img{width:54px;height:54px;flex:none;border-radius:14px;background:#3b1c5e}
-.mode b{display:block;font-size:21px;line-height:1.1}
-.mode small{display:block;font-size:15px;color:var(--muted);line-height:1.25;font-weight:600}
-.mode em{display:block;font-style:normal;font-size:14px;color:#c98a10;font-weight:800}
-.mode.on{outline:3px solid var(--acc)}
-#modes h2{font-size:32px}
+.modescreen{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;background:linear-gradient(#3d1d61,#1d0e31);color:#fff;animation:mup .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes mup{from{transform:translateY(100%)}to{transform:none}}
+.modescreen .ttl b{font-size:24px;white-space:nowrap}
+.pill{flex:none;background:rgba(255,255,255,.14);color:#ffd16a;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+.modes{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;gap:14px;align-content:start;padding:6px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));width:100%;max-width:560px;margin:0 auto}
+.mode{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:24px;padding:10px;text-align:left;background:#fff6e4;color:#2b1a3d;box-shadow:0 5px 0 #c9a873}
+.mode:active{transform:translateY(3px);box-shadow:0 2px 0 #c9a873}
+.mode img{width:124px;height:104px;flex:none;border-radius:16px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.mode b{display:block;font-size:23px;line-height:1.05}
+.mode small{display:block;font-size:16px;color:#6a5a7a;line-height:1.25;font-weight:600;margin:2px 0 6px}
+.mode em{display:inline-block;font-style:normal;font-size:14px;font-weight:800;color:#5a3a06;background:#ffd56a;border-radius:999px;padding:2px 10px}
+.mode.on{box-shadow:0 5px 0 #c9a873,0 0 0 4px #ffc83a,0 0 22px 4px rgba(255,200,58,.55)}
+@media(max-width:360px){.mode img{width:104px;height:92px}.mode b{font-size:21px}.mode small{font-size:15px}}
 </style>
 </head>
 <body>
@@ -54,7 +58,7 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 <div class="overlay" id="over" hidden><div class="box"><h2 id="overh">Spiel vorbei</h2><div class="rec" id="overrec" hidden>Neuer Rekord!</div><div class="stats" id="stats"></div><div class="row"><button class="btn" id="omodes">Spielart</button><button class="btn" data-board id="oboard">Bestenliste</button><button class="btn big" id="again">Nochmal</button></div></div></div>
 <div class="overlay" id="levels" hidden><div class="box"><h2>Startlevel</h2><p>Je höher, desto schneller.</p><div class="lvgrid" id="lvgrid"></div><button class="btn" id="lvclose">Schließen</button></div></div>
 <div class="overlay" id="pause" hidden><div class="box"><h2>Pause</h2><p id="pmode"></p><div class="col"><button class="btn big" id="pgo">Weiter</button><button class="btn" id="pnew">Neu starten</button><button class="btn" id="pmodes">Andere Spielart</button><button class="btn" id="plv">Startlevel wählen</button><button class="btn" id="pend">Beenden und auswerten</button></div></div></div>
-<div class="overlay" id="modes" hidden><div class="box"><h2>Spielart</h2><div class="modes" id="modelist"></div><button class="btn" id="mclose" hidden style="margin-top:12px">Zurück zum Spiel</button></div></div>
+<div class="modescreen" id="modes" hidden><header class="bar"><button class="btn" id="mclose">‹ Zurück</button><div class="ttl"><b>Spielart</b></div><span class="pill" id="mpill"></span></header><div class="modes" id="modelist"></div></div>
 
 <script>
 {
@@ -392,13 +396,31 @@ addEventListener('keydown',e=>{const k=e.key;if(['ArrowLeft','ArrowRight','Arrow
 addEventListener('keyup',e=>{if(e.key==='ArrowDown')softDown=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('again').onclick=()=>start(startLevel);
+// Bilder für die Spielart-Karten: kleine Szene in der Farbwelt der Spielart, im Spiel gezeichnet.
+function cardArt(k){const w=124,h=104,o=document.createElement('canvas');o.width=w*dpr;o.height=h*dpr;const c=o.getContext('2d');c.scale(dpr,dpr);
+ const T=THEMES[{marathon:0,zen:2,sprint:4,daily:3}[k]],R=seeded('karte'+k);
+ let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,`hsl(${T.h},48%,34%)`);g.addColorStop(1,`hsl(${T.h-10},52%,16%)`);c.fillStyle=g;c.fillRect(0,0,w,h);
+ for(let i=0;i<9;i++){const x=R()*w,y=R()*h;c.save();c.translate(x,y);
+  if(T.rain==='leaves'){c.rotate(R()*6);c.globalAlpha=.55;c.fillStyle=['#8fd16a','#e3a53b','#d9663a'][i%3];c.beginPath();c.ellipse(0,0,7,3,0,0,7);c.fill()}
+  else if(T.rain==='stars'){c.globalAlpha=.8;c.fillStyle='#fff8d8';c.beginPath();for(let j=0;j<8;j++){const r=j%2?1.2:4,a=j*Math.PI/4;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill()}
+  else{c.globalAlpha=.18;c.rotate(R()*6);c.drawImage(sprite(COLORS[i%7],12),-6,-6,12,12)}c.restore()}
+ if(k==='daily'){g=c.createRadialGradient(100,22,2,100,22,26);g.addColorStop(0,'#fff3b0');g.addColorStop(.5,'#ffb347');g.addColorStop(1,'rgba(255,140,60,0)');c.fillStyle=g;c.beginPath();c.arc(100,22,26,0,7);c.fill()}
+ const s=11,cols=6,rows=7,bw=cols*s,bh=rows*s,x0=(w-bw)/2-(k==='sprint'||k==='daily'?12:0),y0=h-bh-6,f=5;
+ g=c.createLinearGradient(x0-f,y0-f,x0+bw+f,y0+bh+f);g.addColorStop(0,T.f[0]);g.addColorStop(1,T.f[2]);c.fillStyle=g;rr(c,x0-f,y0-f,bw+2*f,bh+2*f,7);c.fill();
+ c.fillStyle=T.w[0];c.fillRect(x0,y0,bw,bh);
+ const fill={marathon:[0,0,1,1,1,0,1,1,1,1,1,1,1,1,0,1,1,1],zen:[0,0,0,0,0,0,1,0,0,0,1,1,1,1,0,1,1,1],sprint:[1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0],daily:[0,0,0,1,1,0,1,1,0,1,1,1,1,1,1,1,1,0]}[k];
+ fill.forEach((v,i)=>{if(v){const x=i%6,y=rows-3+Math.floor(i/6);c.drawImage(sprite(COLORS[(i*3+k.length)%7],s),x0+x*s,y0+y*s,s,s)}});
+ const P=MODES[k].p,m=ROT[P][0];for(const[x,y]of m)c.drawImage(sprite(COLORS[P],s),x0+(x+1)*s,y0+(y+1)*s,s,s);
+ if(k==='sprint'){const cx2=w-24,cy2=28;c.fillStyle='#fff';c.beginPath();c.arc(cx2,cy2,18,0,7);c.fill();c.fillStyle='#e8e2f4';c.fillRect(cx2-4,cy2-25,8,6);
+  c.strokeStyle='#ff5a5f';c.lineWidth=3;c.beginPath();c.arc(cx2,cy2,14,-Math.PI/2,Math.PI*.9);c.stroke();c.fillStyle='#2b1a3d';c.font='800 14px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('40',cx2,cy2+1)}
+ return o.toDataURL()}
 function showModes(){const L=$('modelist');L.innerHTML='';for(const k in MODES){const M=MODES[k],b=document.createElement('button');b.className='mode'+(k===mode?' on':'');
-  const o=document.createElement('canvas');o.width=o.height=108;const c=o.getContext('2d');c.fillStyle='#3b1c5e';c.fillRect(0,0,108,108);const sd=dpr;dpr=1;drawMini(c,M.p,54,54,22);dpr=sd;
   const rec=k==='marathon'?(save.best?'Rekord '+fmt(save.best):''):k==='zen'?(save.zen?'Rekord '+fmt(save.zen):''):k==='sprint'?(save.sprint?'Bestzeit '+tfmt(save.sprint):''):(save.daily&&save.daily.d===today()?'Heute '+fmt(save.daily.best):'Neu für heute');
-  b.innerHTML=`<img alt="" src="${o.toDataURL()}"><span><b></b><small></small>${rec?'<em></em>':''}</span>`;b.querySelector('b').textContent=M.n;b.querySelector('small').textContent=M.d;if(rec)b.querySelector('em').textContent=rec;
+  b.innerHTML=`<img alt="" src="${cardArt(k)}"><span><b></b><small></small>${rec?'<em></em>':''}</span>`;b.querySelector('b').textContent=M.n;b.querySelector('small').textContent=M.d;if(rec)b.querySelector('em').textContent=rec;
   b.onclick=()=>{$('modes').hidden=true;start(k==='marathon'?startLevel:1,k)};L.appendChild(b)}
- $('mclose').hidden=state!=='pause';$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=false}
-$('mclose').onclick=()=>{$('modes').hidden=true;$('pause').hidden=false};
+ $('mpill').textContent='Rekord '+fmt(save.best);$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=false;
+ requestAnimationFrame(()=>{const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'center'})})}
+$('mclose').onclick=()=>{$('modes').hidden=true;if(state==='pause')$('pause').hidden=false;else if(state==='over')$('over').hidden=false;else $('back').onclick()};
 $('omodes').onclick=showModes;$('pmodes').onclick=showModes;
 $('pend').onclick=()=>{state=pausedFrom||'play';finish('quit')};
 $('plv').onclick=()=>{$('pause').hidden=true;openLevels()};
