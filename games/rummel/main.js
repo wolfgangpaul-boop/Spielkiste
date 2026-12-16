@@ -1,0 +1,85 @@
+// Rummelplatz – Start, Bildschirmaufbau, Eingaben, Spielschleife
+(()=>{
+const RP=globalThis.RP,S=RP.S,T=RP.T,G=RP.G;
+const KEY='spielkiste.flipper.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,''),TABLE=4;
+let save={best:0,games:0,tables:{},table:TABLE};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,tables:{...(s.tables||{})}}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'flipper',save,score:save.best},'*')};
+const css=document.createElement('style');css.textContent=`
+body{display:flex;flex-direction:column;background:#0b0620;color:#fff;overflow:hidden}
+#rphead{position:relative;z-index:3;padding:calc(6px + env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left));background:linear-gradient(#3a2412,#1c0f06);box-shadow:0 3px 0 #0a0503,0 6px 14px rgba(0,0,0,.5)}
+#rpdmd{display:block;width:100%;aspect-ratio:4/1;border-radius:8px;background:#140803;box-shadow:inset 0 0 0 2px #5b3212,inset 0 0 0 3px #000}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.rpbtn{position:absolute;top:8px;z-index:2;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:16px;font:800 17px/1 var(--disp);color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522,0 5px 10px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6);opacity:.94}
+.rpbtn:active{transform:translateY(2px)}
+#rpback{left:max(8px,env(safe-area-inset-left))}#rpmenu{right:max(8px,env(safe-area-inset-right))}
+#banner{position:absolute;left:0;right:0;top:30%;z-index:2;text-align:center;pointer-events:none;font:800 clamp(30px,10.5vw,52px)/1 var(--disp);color:#ffd23f;-webkit-text-stroke:2px #5a1030;paint-order:stroke fill;text-shadow:0 4px 0 #5a1030,0 0 26px rgba(255,120,160,.9);opacity:0;padding:0 10px}
+#banner.on{animation:rpban 1.9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes rpban{0%{opacity:0;transform:scale(.4) rotate(-4deg)}14%{opacity:1;transform:scale(1.08) rotate(1deg)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1) translateY(-14px)}}
+.rprules{text-align:left;font-size:16px;line-height:1.35;margin:0 0 14px;padding-left:20px;color:var(--ink)}.rprules li{margin:5px 0}
+.rpcol{display:grid;gap:10px}
+#pausehint{position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:rgba(8,4,26,.55);font:800 26px var(--disp);color:#ffd23f}`;
+document.head.appendChild(css);
+document.body.innerHTML=`<div id="rphead"><canvas id="rpdmd" aria-label="Punktanzeige"></canvas></div>
+<main id="stage"><canvas id="cv"></canvas><button class="rpbtn" id="rpback">‹ Zurück</button><button class="rpbtn" id="rpmenu">Menü</button><div id="banner"></div></main>
+<div class="overlay" id="menu" hidden><div class="box"><h2>Pause</h2><p id="menurec"></p><div class="rpcol"><button class="btn big" id="mgo">Weiter</button><button class="btn" id="mrules">So geht's</button><div class="row"><button class="btn" id="msnd"></button><button class="btn" id="mtab">Anderer Tisch</button><button class="btn" id="mnew">Neu</button></div></div></div></div>
+<div class="overlay" id="rules" hidden><div class="box"><h2>So geht's</h2><ul class="rprules"><li><b>Links und rechts tippen</b> bewegt die Flipper. Halten fängt die Kugel.</li><li><b>Abschuss:</b> Finger halten und loslassen.</li><li><b>Rütteln:</b> schnell nach oben wischen. Nicht zu oft!</li><li><b>Zelt</b> oben links oder die <b>Achterbahn</b> starten einen Auftrag. Jeder geschaffte Auftrag macht ein Fahrgeschäft hell.</li><li>Alle vier hell: Im Zelt startet das <b>Feuerwerk</b> mit drei Kugeln.</li><li><b>K-N-O-P-F</b> umwerfen öffnet die Losbude mit dem Becherspiel.</li><li>Die fünf Ziele der <b>Schießbude</b> geben die Gondel im Riesenrad frei: Multiball.</li></ul><button class="btn big" id="rok">Alles klar</button></div></div>
+<div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="oother">Anderer Tisch</button><button class="btn big" id="oagain">Nochmal</button></div></div></div>`;
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),stage=$('stage'),dm=$('rpdmd'),dg=dm.getContext('2d');
+RP.sfx=n=>{try{Sound.play(n)}catch(e){}};
+RP.music=k=>{try{Sound.rate(k==='main'?1:k==='mode'?1.1:1.22)}catch(e){}};
+const say0=RP.say;RP.say=(t,o={})=>{say0(t,o);if(o.big&&t){const b=$('banner');b.textContent=t.replace(/AE/g,'Ä');b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}if(window.__rpLog)window.__rpLog.push(t)};
+
+// ----- Punktanzeige -----
+const small=document.createElement('canvas');small.width=RP.DW;small.height=RP.DH;const sg=small.getContext('2d'),img=sg.createImageData(RP.DW,RP.DH);let mask=null;
+const COL=[[44,18,6],[120,48,4],[214,108,6],[255,190,60]];
+function dmdFit(){const d=Math.min(devicePixelRatio||1,3),w=Math.round(dm.clientWidth*d),h=Math.round(w/4);if(!w||dm.width===w)return;dm.width=w;dm.height=h;mask=document.createElement('canvas');mask.width=w;mask.height=h;
+ const m=mask.getContext('2d'),p=w/RP.DW;m.fillStyle='#120703';m.fillRect(0,0,w,h);m.globalCompositeOperation='destination-out';for(let y=0;y<RP.DH;y++)for(let x=0;x<RP.DW;x++){m.beginPath();m.arc((x+.5)*p,(y+.5)*p,p*.43,0,7);m.fill()}}
+function dmdDraw(dt){const b=RP.dmdFrame(dt),d=img.data;for(let i=0;i<b.length;i++){const c=COL[b[i]];d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=255}sg.putImageData(img,0,0);
+ dg.imageSmoothingEnabled=false;dg.globalCompositeOperation='source-over';dg.globalAlpha=1;dg.drawImage(small,0,0,dm.width,dm.height);if(mask)dg.drawImage(mask,0,0);
+ dg.imageSmoothingEnabled=true;dg.globalCompositeOperation='lighter';dg.globalAlpha=.32;dg.drawImage(small,0,0,dm.width,dm.height);dg.globalAlpha=1;dg.globalCompositeOperation='source-over'}
+
+// ----- Größe -----
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,3);cv.width=Math.round(w*d);cv.height=Math.round(h*d);RP.prerender(w,h,d);dmdFit()}
+new ResizeObserver(fit).observe(stage);if(document.fonts)document.fonts.ready.then(()=>{fit()});
+
+// ----- Schleife: feste 120 Schritte je Sekunde, Bild dazwischen geglättet -----
+let started=false,paused=false,last=0,acc=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!cv.width)return;
+ if(started&&!paused){acc+=dt;let n=0;while(acc>=RP.TICK&&n<8){RP.tick();RP.update(RP.TICK);acc-=RP.TICK;n++}if(n===8)acc=0;
+  if(pulling&&G.state==='plunge')G.pull=Math.min(1,(G.pull||0)+dt/.9)}
+ RP.draw(g,started&&!paused?acc/RP.TICK:1,paused?0:dt);dmdDraw(paused?0:dt)}
+function pause(on){if(!started||G.state==='over')return;paused=on;touches.clear();RP.flip(0,false);RP.flip(1,false);pulling=false;if(on)saveProgress()}
+function saveProgress(){if(started&&G.score>(save.tables[TABLE]||0)){save.tables[TABLE]=G.score;save.best=Math.max(save.best,G.score);store()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused&&G.state!=='over')openMenu()});
+addEventListener('pagehide',saveProgress);
+RP.onOver=score=>{save.games++;const rec=score>(save.tables[TABLE]||0);if(rec){save.tables[TABLE]=score;save.best=Math.max(save.best,score)}store();
+ setTimeout(()=>{$('overtext').textContent=RP.fmt(score)+' Punkte'+(rec?' – neuer Rekord!':' · Rekord: '+RP.fmt(save.tables[TABLE]||0));$('over').hidden=false;RP.sfx(rec?'win':'lose')},1400)};
+
+// ----- Eingaben -----
+const touches=new Map(),swipe=new Map();let pulling=false;const keys={l:false,r:false};
+function upd(){const v=[...touches.values()],l=v.includes(0)||keys.l,r=v.includes(1)||keys.r;if(l!==upd.l){upd.l=l;RP.flip(0,l)}if(r!==upd.r){upd.r=r;RP.flip(1,r)}
+ const any=l||r;if(G.state==='plunge'){if(any&&!pulling){pulling=true;G.pull=0}else if(!any&&pulling){pulling=false;RP.plunge(Math.max(.25,G.pull));G.pull=0}}else pulling=false}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.rpbtn'))return;e.preventDefault();if(!started||paused)return;try{stage.setPointerCapture(e.pointerId)}catch(_){}
+ const r=stage.getBoundingClientRect();touches.set(e.pointerId,e.clientX-r.left<r.width/2?0:1);swipe.set(e.pointerId,{y:e.clientY,t:performance.now(),done:false});upd()});
+stage.addEventListener('pointermove',e=>{const q=swipe.get(e.pointerId);if(q&&!q.done&&q.y-e.clientY>56&&performance.now()-q.t<350){q.done=true;RP.nudge()}});
+const up=e=>{touches.delete(e.pointerId);swipe.delete(e.pointerId);upd()};['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,up));
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowUp'||e.key===' ')RP.nudge();if(e.key==='ArrowLeft'||e.key==='a')keys.l=true;if(e.key==='ArrowRight'||e.key==='l')keys.r=true;if(e.key==='Escape')openMenu();upd()});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=false;if(e.key==='ArrowRight'||e.key==='l')keys.r=false;upd()});
+stage.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ----- Menü -----
+function openMenu(){pause(true);$('menurec').textContent='Rekord: '+RP.fmt(save.tables[TABLE]||0)+' Punkte';$('menu').hidden=false}
+function begin(){$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;RP.newGame()}
+const other=()=>{saveProgress();try{sessionStorage.setItem('kw.pick','1')}catch(e){}location.reload()};
+$('rpmenu').onclick=openMenu;$('mgo').onclick=()=>{$('menu').hidden=true;paused=false};
+$('mrules').onclick=()=>{$('rules').hidden=false};$('rok').onclick=()=>{$('rules').hidden=true};
+$('mnew').onclick=begin;$('oagain').onclick=begin;$('mtab').onclick=other;$('oother').onclick=other;
+$('rpback').onclick=()=>{saveProgress();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+Sound.button($('msnd'));
+Sound.song({bpm:126,wave:'triangle',mel:[72,0,76,79,84,0,79,76,74,0,77,81,86,0,81,77,72,0,76,79,84,0,88,84,83,0,79,74,72,0,0,0],bass:[48,55,48,55,50,57,50,57,48,55,48,55,43,50,48,55]});
+fit();requestAnimationFrame(loop);RP.newGame();RP.say('',{dur:0});
+Sound.splash('Rummelplatz',()=>{begin()},'Mach mit Knopf die Lichter wieder an');
+window.__rp=RP;RP.ctl={begin,pause,get paused(){return paused},save:()=>save};
+})();
