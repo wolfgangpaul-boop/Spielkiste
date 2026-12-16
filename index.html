@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common.css">
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <style>
 header.top{background:var(--sun);color:#1d1b2c;padding:calc(env(safe-area-inset-top) + 16px) max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left));position:relative;overflow:hidden}
 header.top>div{max-width:720px;margin:0 auto;position:relative}
@@ -185,13 +185,14 @@ function route(){
   if(sp&&rank(sp)>rank(LS.get(key,null)))LS.set(key,sp);
   if(play.dataset.id!==g.id){play.src=`games/${g.id}.html`;play.dataset.id=g.id}
   document.body.classList.add('playing');
- }else{document.body.classList.remove('playing');play.removeAttribute('src');play.dataset.id='';render()}
+ }else{document.body.classList.remove('playing');try{play.contentWindow.location.replace('about:blank')}catch(e){play.src='about:blank'}play.dataset.id='';render()}
 }
-list.addEventListener('click',e=>{const b=e.target.closest('.game');if(!b)return;if(b.id==='bigbest'){drawBoard();$('board').hidden=false}else location.hash=b.dataset.id});
+list.addEventListener('click',e=>{const b=e.target.closest('.game');if(!b)return;if(b.id==='bigbest'){drawBoard();$('board').hidden=false}else go(b.dataset.id)});
+function go(h){if(location.hash.slice(1)===h)route();else location.hash=h;setTimeout(()=>{if(location.hash.slice(1)===h&&(GAMES.some(g=>g.id===h)!==document.body.classList.contains('playing')||(GAMES.some(g=>g.id===h)&&play.dataset.id!==h)))route()},250)}
 addEventListener('hashchange',route);
 addEventListener('message',e=>{
- const d=e.data;if(d==='spielkiste:home'){location.hash='start';return}
- if(d==='spielkiste:board'){location.hash='start';drawBoard();$('board').hidden=false;return}
+ const d=e.data;if(d==='spielkiste:home'){go('start');return}
+ if(d==='spielkiste:board'){go('start');drawBoard();$('board').hidden=false;return}
  if(d&&d.t==='spielkiste:save'&&profiles[me]&&GAMES.some(g=>g.id===d.game)){
   const p=profiles[me];p.progress=p.progress||{};p.scores=p.scores||{};
   p.progress[d.game]=d.save;p.scores[d.game]=Math.max(scoreOf(p,d.game),+d.score||0);p.t=Date.now();
@@ -199,7 +200,7 @@ addEventListener('message',e=>{
  }
 });
 // Gemeinsame Datenbank (nur wenn angemeldet über claude.ai)
-// Eingang der gemeinsamen Profile (aus claude.ai-Datenbank oder Firebase)
+// Eingang der gemeinsamen Profile (aus Supabase oder der claude.ai-Datenbank)
 let firstSync=true;
 function apply(list,fromCache){
  shared=true;const seen=new Set();
@@ -209,13 +210,13 @@ function apply(list,fromCache){
  if(firstSync&&!fromCache){firstSync=false;for(const id of Object.keys(profiles))if(!seen.has(id))push(id)}
  saveLocal();if(!document.body.classList.contains('playing'))render();if(!$('board').hidden)drawBoard();if(!$('pick').hidden)openPick();
 }
-const FB=window.SPIELKISTE_FIREBASE;
-if(FB&&FB.projectId&&FB.apiKey){
- const base=`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FB.projectId)}/databases/(default)/documents/profiles`,key='key='+encodeURIComponent(FB.apiKey);
- const enc=v=>v==null?{nullValue:null}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(enc)}}:{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,enc(x)]))}};
- const dec=f=>!f?null:'integerValue'in f?+f.integerValue:'doubleValue'in f?f.doubleValue:'stringValue'in f?f.stringValue:'booleanValue'in f?f.booleanValue:'arrayValue'in f?(f.arrayValue.values||[]).map(dec):'mapValue'in f?Object.fromEntries(Object.entries(f.mapValue.fields||{}).map(([k,x])=>[k,dec(x)])):null;
- db={doc:p=>({set:v=>fetch(`${base}/${encodeURIComponent(p.split('/')[1])}?${key}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:enc(v).mapValue.fields})}).then(r=>{if(!r.ok)throw new Error(r.status)})})};
- const pull=()=>fetch(`${base}?pageSize=300&${key}`).then(r=>r.ok?r.json():Promise.reject()).then(j=>apply((j.documents||[]).map(d=>({id:d.name.split('/').pop(),v:dec({mapValue:{fields:d.fields||{}}})})),false)).catch(()=>{});
+const SB=window.SPIELKISTE_SUPABASE;
+if(SB&&SB.url&&SB.key){
+ // Gemeinsame Bestenliste über Supabase (Server in Frankfurt)
+ const base=SB.url.replace(/\/+$/,'')+'/rest/v1/profiles',H={apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'};
+ db={doc:p=>({set:v=>fetch(base+'?on_conflict=id',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},
+  body:JSON.stringify({id:p.split('/')[1],name:String(v.name||'').slice(0,16),color:v.color||'',scores:v.scores||{},progress:v.progress||{},t:Math.round(v.t||Date.now())})}).then(r=>{if(!r.ok)throw new Error(r.status)})})};
+ const pull=()=>fetch(base+'?select=*&limit=300',{headers:H}).then(r=>r.ok?r.json():Promise.reject()).then(rows=>apply(rows.map(r=>({id:r.id,v:r})),false)).catch(()=>{});
  pull();setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('playing'))pull()},15000);
  addEventListener('focus',pull);
 }else{

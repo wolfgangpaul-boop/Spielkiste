@@ -1,3 +1,3 @@
-// Gemeinsame Bestenliste: hier kommen die Firebase-Daten hinein (projectId und apiKey).
+// Gemeinsame Bestenliste: Supabase-Adresse und öffentlicher Schlüssel (anon/publishable).
 // Leer lassen = Bestenliste nur auf dem jeweiligen Gerät.
-window.SPIELKISTE_FIREBASE=null;
+window.SPIELKISTE_SUPABASE=null;
