@@ -14,7 +14,10 @@ body{display:flex;flex-direction:column;color:#fff;overflow:hidden;position:rela
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M14 22h18v-8l14 14-14 14v-8H14z' fill='%23fff'/%3E%3C/svg%3E") 0 0/64px 64px}
 .bar{position:relative;z-index:2}
-.bar .btn{--btnbg:rgba(80,10,20,.28)}
+.btn.toy,.bar .btn,#win .box .btn,#map header .btn{background:linear-gradient(#fff8e6,#f3d394);color:#6a3313;border:0;border-bottom:5px solid #c58646;box-shadow:0 5px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(200,130,60,.25);text-shadow:0 1px 0 rgba(255,255,255,.7);border-radius:18px;transition:transform .08s}
+.bar .btn:active,#win .box .btn:active,#map header .btn:active{transform:translateY(3px);border-bottom-width:2px;box-shadow:0 2px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9)}
+#hint,#win .box .btn.big{background:linear-gradient(#ffeb94,#ffbf2a);border-bottom-color:#cf8500;color:#5a2a00}
+.bar .btn svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
 #prog{height:8px;margin:0 max(18px,env(safe-area-inset-left)) 0;border-radius:6px;background:rgba(80,10,20,.28);overflow:hidden;position:relative;z-index:2}
 #prog i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ffe07a,#ffc93a);transition:width .35s ease}
 #lvl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -64,8 +67,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 /* Gewinnfenster */
 #win .box{background:linear-gradient(#fffaf0,#ffefd2);color:#5a2a12;border:6px solid #f3c06e;box-shadow:0 12px 0 rgba(120,40,20,.3)}
 #win .box p{color:#8a5a3a}
-#win .box .btn{--btnbg:#f5dfb4;color:#5a2a12}
-#win .box .btn.big{background:#ffc93a}
 .wst{display:flex;justify-content:center;gap:6px;margin:0 0 4px}
 .wst span{font-size:62px;line-height:1;color:#ead9b8;display:inline-block}
 .wst span.on{color:#ffc21a;text-shadow:0 4px 0 #d98a00;animation:star .55s cubic-bezier(.3,1.8,.5,1) backwards}
@@ -78,7 +79,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 #map{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;background:linear-gradient(#fff4dc,#f7dcaa);color:#5a2a12}
 #map header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#e8b36a;box-shadow:0 4px 0 rgba(120,60,20,.2)}
 #map header b{flex:1;text-align:center;font:800 26px var(--disp)}
-#map header .btn{--btnbg:rgba(255,255,255,.45);color:#5a2a12}
 #map header span{font-weight:800;font-size:19px;min-width:76px;text-align:right}
 #mapscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 0 calc(30px + env(safe-area-inset-bottom))}
 .wld{margin:18px 14px 6px;padding:10px 16px;border-radius:20px;color:#fff;display:flex;align-items:center;justify-content:space-between;font:800 22px var(--disp);box-shadow:0 5px 0 rgba(0,0,0,.15)}
@@ -175,9 +175,9 @@ const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[
 const parse=m=>{const rows=m.split('|'),w=rows[0].length,h=rows.length,c=new Uint8Array(w*h);rows.forEach((r,y)=>[...r].forEach((ch,x)=>c[y*w+x]=ch==='#'?1:0));return{w,h,c}};
 const worldOf=n=>WORLDS.find(W=>n>=W.from&&n<=W.to);
 function levelDef(n){
- if(n<=SHAPES.length){const[name,m,ml]=SHAPES[n-1];return{name,mask:parse(m),maxLen:ml,seed:n*7919+13}}
+ if(n<=SHAPES.length){const[name,m,ml]=SHAPES[n-1];return{name,mask:parse(m),maxLen:n>12?Math.min(ml,5):ml,seed:n*7919+13}}
  const[name,m]=SHAPES[(n-1)%SHAPES.length];
- return{name,mask:parse(m),maxLen:6,seed:n*7919+13};
+ return{name,mask:parse(m),maxLen:4,seed:n*7919+13};
 }
 // Pfeile werden nacheinander gesetzt; jeder neue Pfeil braucht freie Bahn bis zum Rand.
 // In umgekehrter Reihenfolge entfernt ist das Feld also immer lösbar.
@@ -189,9 +189,14 @@ function genOnce(def,r){
   const ids=[];for(let i=0;i<w*h;i++)if(M[i]&&o[i]<0)ids.push(i);
   for(const id of shuffle(ids,r)){
    const hx=id%w,hy=id/w|0;if(!free(hx,hy))continue;
-   for(const d of shuffle([0,1,2,3],r)){
-    const ray=rayOf(hx,hy,d);if(!ray)continue;const rs=new Set(ray);
+   let dirs=shuffle([0,1,2,3],r).map(d=>[d,rayOf(hx,hy,d)]).filter(q=>q[1]);
+   if(def.long&&r()<def.long)dirs.sort((a,b)=>b[1].length-a[1].length);
+   for(const[d,ray]of dirs){
+    const rs=new Set(ray);
     const cells=[[hx,hy]],used=new Set([id]);let cx=hx,cy=hy,pd=d;
+    // Das Feld direkt hinter der Spitze gehört immer zum Pfeil, damit er gerade in seine Richtung zeigt.
+    const bx=hx-D[d][0],by=hy-D[d][1];
+    if(free(bx,by)){cx=bx;cy=by;cells.push([bx,by]);used.add(by*w+bx)}
     const want=pass<2?2+Math.floor(r()*(maxLen-1)):maxLen;
     while(cells.length<want){
      const opts=[];
@@ -219,13 +224,16 @@ function genOnce(def,r){
  while(left){const f=[];arrows.forEach((a,i)=>{if(!out[i]&&blockedBy(a,oc,w,h)<0)f.push(i)});if(!f.length)break;
   f.forEach(i=>{out[i]=1;left--;arrows[i].cells.forEach(([x,y])=>oc[y*w+x]=-1)});rounds++}
  const singles=arrows.filter(a=>a.cells.length===1).length;
- return{w,h,mask:M,arrows,o,holes,rounds,score:holes*10+singles*4-rounds*def.depth};
+const res={w,h,mask:M,arrows,o,holes,rounds,free0:arrows.filter(a=>blockedBy(a,o,w,h)<0).length};
+ res.score=holes*10+singles*4-rounds*def.depth+res.free0*def.freeW-(arrows.length-singles)*def.many;return res;
 }
 function blockedBy(a,oc,w,h){const[hx,hy]=a.cells[a.cells.length-1],[dx,dy]=D[a.d];
  for(let x=hx+dx,y=hy+dy;x>=0&&y>=0&&x<w&&y<h;x+=dx,y+=dy){const v=oc[y*w+x];if(v>=0)return v}return -1}
 function gen(n){
- const def=levelDef(n);def.depth=n<=6?.6:n<=24?2.2:3.5;let best=null;
- for(let t=0;t<30;t++){const g=genOnce(def,rng(def.seed+t*1013));if(!best||g.score<best.score)best=g}
+ const def=levelDef(n),k=Math.min(1,Math.max(0,(n-6)/40));
+ // Schwierigkeit steigt: längere Abhängigkeitsketten, weniger sofort freie Pfeile
+ def.depth=.6+k*5;def.freeW=k*2.5;def.many=k*.6;def.long=k*.7;let best=null;
+ for(let t=0,T=n<=6?20:Math.min(160,30+n*3);t<T;t++){const g=genOnce(def,rng(def.seed+t*1013));if(!best||g.score<best.score)best=g}
  // Farben: Nachbarn bekommen möglichst verschiedene Farben
  const r=rng(def.seed^0x5bd1),{w,h,o}=best;
  best.arrows.forEach((a,i)=>{const near=new Set();a.cells.forEach(([x,y])=>D.forEach(([dx,dy])=>{const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h){const v=o[Y*w+X];if(v>=0&&v!==i&&best.arrows[v].c)near.add(best.arrows[v].c)}}));
@@ -236,12 +244,12 @@ const mixc=(c,t,k)=>{const n=parseInt(c.slice(1),16),m=(v,s)=>Math.round(v+(s-v)
 function arrowSVG(a,i){
  const pts=a.cells.map(([x,y])=>[x*U+U/2,y*U+U/2]),[hx,hy]=pts[pts.length-1],[dx,dy]=D[a.d];
  a.far=(Math.max(L.w,L.h)+a.cells.length+3)*U;a.len=(a.cells.length-1)*U;
- const p='M'+pts.map(q=>q.join(' ')).join(' L')+` L${hx+dx*a.far} ${hy+dy*a.far}`,da=`stroke-dasharray="${a.len} 999999"`;
+ const p='M'+pts.map(q=>q.join(' ')).join(' L')+` L${hx+dx*a.far} ${hy+dy*a.far}`,gap=Math.round(a.far+a.len+400),da=`stroke-dasharray="${a.len} ${gap}"`;
  a.base=`translate(${hx} ${hy}) rotate(${ANG[a.d]})`;
  const ed=mixc(a.c,0,.32),sn=Math.max(0,a.len-30);
  return `<g class="arrow${a.len?'':' one'}" data-i="${i}"><g class="in" style="transform-origin:${hx}px ${hy}px;--wx:${dx*10}px;--wy:${dy*10}px">${a.cells.map(([x,y])=>`<rect class="hit" x="${x*U}" y="${y*U}" width="${U}" height="${U}"/>`).join('')}`+
   `<path class="sh" d="${p}" ${da} transform="translate(4 8)"/><g class="hs" data-o="4,8" transform="translate(4 8) ${a.base}"><path class="hp" d="${HEAD}"/></g>`+
-  `<path class="ed" d="${p}" ${da} stroke="${ed}"/><path class="bd" d="${p}" ${da} stroke="${a.c}"/><path class="sn" d="${p}" stroke-dasharray="${sn} 999999" stroke-dashoffset="${-12}" transform="translate(-3 -5)"/>`+
+  `<path class="ed" d="${p}" ${da} stroke="${ed}"/><path class="bd" d="${p}" ${da} stroke="${a.c}"/><path class="sn" d="${p}" stroke-dasharray="${sn} ${gap}" stroke-dashoffset="${-12}" transform="translate(-3 -5)"/>`+
   `<g class="he" data-o="0,0" transform="${a.base}"><path class="hp" d="${HEAD}" style="--f:${ed}" stroke="${ed}" stroke-width="10"/><path class="hp hf" d="${HEAD}" style="--f:${a.c}" stroke="${a.c}" stroke-width="1"/><path class="hshine" d="M0 -19 L24 -6"/></g></g></g>`;
 }
 function traySVG(){
