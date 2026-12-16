@@ -46,8 +46,11 @@ const LANE_X=[150,190,230],LANE_Y=112;
 const PI=Math.PI,TAU=PI*2;
 const smooth=(p,n=10)=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];
  for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t,f=(x0,x1,x2,x3)=>.5*(2*x1+(-x0+x2)*t+(2*x0-5*x1+4*x2-x3)*t2+(-x0+3*x1-3*x2+x3)*t3);o.push([f(a[0],b[0],c[0],d[0]),f(a[1],b[1],c[1],d[1])])}}o.push(p[p.length-1]);return o};
-const RAMP_L={path:[[80,436],[64,330],[76,222],[132,140],[200,114],[268,132],[318,204],[334,300],[330,410],[302,478]],ex:[-60,260]};
-const RAMP_R_OASIS={path:[[290,432],[280,336],[252,256],[214,196],[192,174]],saucer:0};
+// Rampen: je Tisch eigene Drahtbahn mit klarem Ziel (Bahnen oben, Oase, Krater)
+const RAMP_WAVE={path:[[112,434],[96,350],[86,262],[90,190],[112,132],[146,92],[178,76]],exv:90,ex:[30,150],name:'WELLENRAMPE'};
+const RAMP_DUNE={path:[[108,434],[92,350],[88,262],[100,190],[132,124],[176,80],[232,68],[272,88],[284,118]],saucer:0,name:'OASENRAMPE'};
+const RAMP_RALLY={path:[[264,434],[284,350],[294,272],[282,216],[244,196]],ex:[-80,60],name:'RALLYERAMPE'};
+const RAMP_CRATER={path:[[264,434],[286,350],[294,270],[280,214],[248,184],[232,176]],saucer:0,name:'KRATERRAMPE'};
 const BLOCK_TARGETS=[[352,262],[322,296],[322,412],[352,446]],BLOCK_SMALL=[[352,262],[324,300],[352,334]];
 const TABLES=[
  {name:'Kirschgarten',sub:'Leicht · Kugelfänger und Kirschziele',g:1000,saver:15,outlanes:false,post:true,
@@ -55,21 +58,21 @@ const TABLES=[
   goals:[['bumper',15,'BUMPER'],['standSet',1,'KIRSCHEN'],['saucer',2,'KIRSCHKORB'],['laneSet',2,'BAHNEN']],fest:'KIRSCHFEST',
   bumpers:[{x:140,y:206},{x:236,y:206},{x:188,y:280}],saucers:[{x:62,y:252,ex:420,ey:-180,pts:750,lbl:'KIRSCHKORB'}],
   block:BLOCK_TARGETS,standups:[[322,306,322,332],[322,342,322,368],[322,378,322,404]],drops:[],ramps:[],spinners:[],portals:[],deco:'kirsch'},
- {name:'Meeresgrund',sub:'Mittel · Rampe, Fallziele, Drehschild',g:1080,saver:12,outlanes:true,post:true,
+ {name:'Meeresgrund',sub:'Mittel · Wellenrampe, Fallziele, Drehschild',g:1080,saver:12,outlanes:true,post:true,
   th:{bg:'#04222b',f1:'#1c9cb0',f2:'#073f52',wall:'#d9fbff',rail:'#bff4ff',rub:'#ffb703',acc:'#ffd166',lamp:'#7cf7ff',bump:['#e7fff6','#3ddc97','#0e8f62'],plast:'rgba(255,183,3,.5)',ramp:'rgba(200,250,255,.26)'},
-  goals:[['ramp',3,'RAMPE'],['dropSet',1,'FALLZIELE'],['spin',16,'DREHSCHILD'],['bumper',25,'BUMPER']],fest:'PERLENFEST',
-  bumpers:[{x:150,y:212,r:22},{x:228,y:212,r:22},{x:189,y:282,r:22}],saucers:[],
-  block:BLOCK_TARGETS,standups:[],drops:[[322,306,322,332],[322,342,322,368],[322,378,322,404]],dropBonus:'extra',ramps:[RAMP_L],spinners:[[20,392,58,392]],portals:[],deco:'meer'},
- {name:'Wüstenrallye',sub:'Schwer · Zwei Rampen und Multiball',g:1200,saver:10,outlanes:true,multi:3,
+  goals:[['ramp',3,'WELLENRAMPE'],['dropSet',1,'FALLZIELE'],['spin',16,'DREHSCHILD'],['bumper',25,'BUMPER']],fest:'PERLENFEST',
+  bumpers:[{x:164,y:212,r:22},{x:244,y:212,r:22},{x:204,y:282,r:22}],saucers:[],
+  block:BLOCK_TARGETS,standups:[],drops:[[322,306,322,332],[322,342,322,368],[322,378,322,404]],dropBonus:'extra',ramps:[RAMP_WAVE],spinners:[[20,392,58,392]],portals:[],deco:'meer'},
+ {name:'Wüstenrallye',sub:'Schwer · Oasenrampe, Rallyerampe, Multiball',g:1200,saver:10,outlanes:true,multi:3,
   th:{bg:'#2e1604',f1:'#f0a040',f2:'#a4520f',wall:'#fff1d6',rail:'#ffe2b0',rub:'#e63946',acc:'#ffffff',lamp:'#ffe08a',bump:['#fffbe8','#ffd166','#d98e04'],plast:'rgba(230,57,70,.5)',ramp:'rgba(255,241,214,.28)'},
   goals:[['ramp',4,'RAMPEN'],['saucer',2,'OASE'],['laneSet',2,'BAHNEN'],['bumper',30,'BUMPER']],fest:'KARAWANE',
-  bumpers:[{x:118,y:250,r:20},{x:168,y:300,r:20},{x:118,y:340,r:20}],saucers:[{x:192,y:174,ex:-140,ey:520,pts:1000,lbl:'OASE'}],
-  block:BLOCK_SMALL,standups:[],drops:[],ramps:[RAMP_L,RAMP_R_OASIS],spinners:[[20,392,58,392]],portals:[],deco:'wueste'},
- {name:'Vulkan',sub:'Profi · Portal, Lava-Ziele, Rückschuss',g:1320,saver:7,outlanes:true,kickback:true,
+  bumpers:[{x:150,y:250,r:20},{x:200,y:300,r:20},{x:146,y:336,r:20}],saucers:[{x:284,y:150,ex:-300,ey:260,pts:1000,lbl:'OASE'}],
+  block:BLOCK_SMALL,standups:[],drops:[],ramps:[RAMP_DUNE,RAMP_RALLY],spinners:[[20,392,58,392]],portals:[],deco:'wueste'},
+ {name:'Vulkan',sub:'Profi · Kraterrampe, Portal, Lavaziele, Rückschuss',g:1320,saver:7,outlanes:true,kickback:true,
   th:{bg:'#120605',f1:'#5c1a0e',f2:'#1e0806',wall:'#ffb37a',rail:'#ffc79a',rub:'#ff6b1a',acc:'#ffd166',lamp:'#ff9a3c',bump:['#fff0c2','#ff8c1a','#b8320a'],plast:'rgba(255,107,26,.45)',ramp:'rgba(255,150,80,.24)'},
-  goals:[['portal',2,'PORTAL'],['dropSet',1,'LAVAZIELE'],['ramp',3,'RAMPE'],['bumper',30,'BUMPER']],fest:'AUSBRUCH',
-  bumpers:[{x:140,y:200},{x:236,y:200},{x:188,y:280,move:58}],saucers:[],
-  block:BLOCK_SMALL,standups:[],drops:[[140,398,166,398],[174,398,200,398],[208,398,234,398]],dropBonus:'lava',ramps:[RAMP_L],spinners:[],portals:[{a:[300,396],b:[108,152],ex:280,ey:160}],deco:'vulkan'}
+  goals:[['portal',2,'PORTAL'],['dropSet',1,'LAVAZIELE'],['saucer',3,'KRATER'],['bumper',30,'BUMPER']],fest:'AUSBRUCH',
+  bumpers:[{x:106,y:222},{x:170,y:226},{x:136,y:290,move:30}],saucers:[{x:208,y:170,ex:-330,ey:190,pts:1500,lbl:'KRATER',erupt:1}],
+  block:BLOCK_SMALL,standups:[],drops:[[140,398,166,398],[174,398,200,398],[208,398,234,398]],dropBonus:'lava',ramps:[RAMP_CRATER],spinners:[],portals:[{a:[318,392],b:[70,190],ex:300,ey:120}],deco:'vulkan'}
 ];
 TABLES.forEach(t=>t.ramps.forEach(r=>{if(r.pts)return;r.pts=smooth(r.path);r.seg=[];let L=0;for(let i=1;i<r.pts.length;i++){const[ax,ay]=r.pts[i-1],[bx,by]=r.pts[i],l=Math.hypot(bx-ax,by-ay);r.seg.push({ax,ay,bx,by,l,L});L+=l}r.len=L;
  const[a,b]=[r.pts[0],r.pts[4]],d=Math.hypot(b[0]-a[0],b[1]-a[1]);r.dir=[(b[0]-a[0])/d,(b[1]-a[1])/d];
@@ -163,7 +166,7 @@ function physics(b){
  for(const w of walls){
   if(w.oneway&&(b.x-w.ax)*-24+(b.y-w.ay)*-30<0)continue;
   const vn=segHit(b,w.ax,w.ay,w.bx,w.by,w.rad,w.e);
-  if(vn!=null&&w.sling!=null&&vn<-90){b.vx+=b.nx*620;b.vy+=b.ny*620;slingF[w.sling]=12;add(10,b.x,b.y-16,10);Sound.play('bounce');spark(b.x-b.nx*R,b.y-b.ny*R,T.th.rub,6,3)}
+  if(vn!=null&&w.sling!=null&&vn<-90){const kk=540+Math.random()*140,ja=(Math.random()-.5)*.35,cs=Math.cos(ja),sn=Math.sin(ja),kx=b.nx*cs-b.ny*sn,ky=b.nx*sn+b.ny*cs;b.vx+=kx*kk;b.vy+=ky*kk;slingF[w.sling]=12;add(10,b.x,b.y-16,10);Sound.play('bounce');spark(b.x-b.nx*R,b.y-b.ny*R,T.th.rub,6,3)}
  }
  for(const d of drops)if(!d.down){const vn=segHit(b,...d.s,5,.3);if(vn!=null&&vn<-60)hitDrop(d)}
  for(const s of standups){const vn=segHit(b,...s.s,4,.35);if(vn!=null&&vn<-60)hitStandup(s)}
@@ -180,7 +183,7 @@ function sensors(b){
   if(lanes.every(q=>q.lit)){ev('laneSet');shot('lanes',190,LANE_Y+20);bonusX=Math.min(bonusX+1,6);say('BONUS ×'+bonusX);boom();Sound.play('win');confetti(190,LANE_Y+20,18);setTimeout(()=>lanes.forEach(q=>q.lit=false),700)}}});
  T.saucers.forEach((s,i)=>{if(!b.held&&Math.hypot(b.x-s.x,b.y-s.y)<12&&Math.hypot(b.vx,b.vy)<1300)catchSaucer(b,i)});
  for(const p of T.portals)if(Math.hypot(b.x-p.a[0],b.y-p.a[1])<14){b.x=p.b[0];b.y=p.b[1];b.vx=p.ex;b.vy=p.ey;b.cool=40;add(500,p.b[0],p.b[1]-22,100);spark(p.a[0],p.a[1],T.th.acc,14,4);spark(p.b[0],p.b[1],T.th.acc,14,4);say('PORTAL 500');Sound.play('whoosh');ring(p.a[0],p.a[1],T.th.lamp,40);ring(p.b[0],p.b[1],T.th.lamp,40);ev('portal');shot('portal',p.b[0],p.b[1])}
- for(const r of T.ramps){const[mx,my]=r.pts[0];if(Math.abs(b.x-mx)<17&&Math.abs(b.y-my)<17&&b.vy<-260&&b.vx*r.dir[0]+b.vy*r.dir[1]>200){b.ramp=r;b.rs=0;b.rv=Math.min(1500,Math.max(760,Math.hypot(b.vx,b.vy)));Sound.play('whoosh');return}}
+ for(const r of T.ramps){const[mx,my]=r.pts[0];if(Math.abs(b.x-mx)<17&&Math.abs(b.y-my)<17&&b.vy<-260&&b.vx*r.dir[0]+b.vy*r.dir[1]>680){b.ramp=r;b.rs=0;b.rv=Math.min(1500,Math.max(760,Math.hypot(b.vx,b.vy)));Sound.play('whoosh');return}}
  if(T.kickback&&kickLit&&b.x<46&&b.y>596&&b.y<620&&b.vy>0){b.vx=30;b.vy=-1750;kickLit=false;b.cool=20;say('RÜCKSCHUSS!');shout('RÜCKSCHUSS!');boom(T.th.acc,.7);Sound.play('launch');spark(34,610,T.th.acc,16,5)}
 }
 function hitDrop(d){d.down=true;d.anim=1;const[ax,ay,bx,by]=d.s;add(500,(ax+bx)/2,ay-18,100);Sound.play('brick');spark((ax+bx)/2,(ay+by)/2,T.th.acc,10,3);
@@ -208,7 +211,7 @@ function step(){
  rings=rings.filter(r=>++r.t<22);dim+=((state==='bonus'?1:0)-dim)*.08;
  if(launchQ>0&&frame%40===0&&state==='play'){launchQ--;const b=newBall(367,700);balls.push(b);launchBall(b,1.02)}
  if(state==='bonus'){stateT--;if(stateT===60){add(bonus*bonusX);say('SUMME '+fmt(score),60)}if(stateT<=0)nextBall()}
- for(const h of saucerHold){h.t--;if(h.t<=0){const s=T.saucers[h.i];h.b.held=false;h.b.vx=s.ex+(Math.random()-.5)*60;h.b.vy=s.ey;h.b.cool=24;Sound.play('launch');spark(s.x,s.y,T.th.lamp,14,4)}}
+ for(const h of saucerHold){h.t--;if(h.t<=0){const s=T.saucers[h.i];h.b.held=false;h.b.vx=s.ex+(Math.random()-.5)*60;h.b.vy=s.ey;h.b.cool=24;Sound.play('launch');spark(s.x,s.y,T.th.lamp,14,4);if(s.erupt){spark(s.x,s.y,'#ff7a1a',30,6);spark(s.x,s.y,'#ffd166',18,4);boom('#ff7a1a',.9);ring(s.x,s.y,'#ff9a3c',80)}}}
  saucerHold=saucerHold.filter(h=>h.t>0);
  for(const b of balls)if(b.ramp){b.rs+=b.rv/60*(1-.38*Math.sin(PI*Math.min(1,b.rs/b.ramp.len)));const[x,y]=rampAt(b.ramp,b.rs);b.x=x;b.y=y;
   if(b.rs>=b.ramp.len){const r=b.ramp;b.ramp=null;b.cool=12;b.trail=[];rampDone(r,b)}}
@@ -216,7 +219,7 @@ function step(){
  for(let k=0;k<SUB;k++){moveFlips();for(const b of free)if(!b.ramp&&!b.held)physics(b);if(balls.length>1)ballsBall()}
  for(const b of free){if(b.cool>0)b.cool--;const v=Math.hypot(b.vx,b.vy);if(v>VMAX){b.vx*=VMAX/v;b.vy*=VMAX/v}
   b.trail.push([b.x,b.y]);if(b.trail.length>7)b.trail.shift();
-  if(!b.lane&&!b.ramp&&!b.held){b.still=v<20?(b.still||0)+1:0;if(b.still>150){b.vy=-500;b.vx=(Math.random()-.5)*400;b.still=0}
+  if(!b.lane&&!b.ramp&&!b.held){b.still=v<20?(b.still||0)+1:0;if(b.still>(b.y>600?40:150)){if(b.y>600){b.vx=(Math.random()<.5?-1:1)*140}else{b.vy=-500;b.vx=(Math.random()-.5)*400}b.still=0}
    if(b.x>352&&b.y>680&&v<40&&state==='play'){b.lane=true;b.x=367;b.vx=b.vy=0;b.relaunch=30}}
   if(b.relaunch>0&&--b.relaunch===0)launchBall(b)}
  if(saverT>0)saverT--;if(rampHot>0)rampHot--;
@@ -228,8 +231,8 @@ function step(){
 function moveFlips(){for(const f of flips){const tgt=f.down?f.up:f.rest,dir=Math.sign(tgt-f.a);if(Math.abs(tgt-f.a)<1e-5){f.w=0;continue}
  let na=f.a+dir*(f.down?UPW:DOWNW)*DT;if((tgt-na)*dir<=0)na=tgt;f.w=(na-f.a)/DT;f.a=na}}
 function rampDone(r,b){
- rampCount++;rampHot=180;add(1000,b.x,b.y-24,200);ev('ramp');shot('ramp',b.x,b.y);say('RAMPE '+fmt(1000));Sound.play('win');confetti(b.x,b.y,16);
- if(r.saucer!=null)catchSaucer(b,r.saucer);else{b.vx=r.out[0]*380+r.ex[0];b.vy=r.out[1]*380+r.ex[1]}
+ rampCount++;rampHot=180;add(1000,b.x,b.y-24,200);ev('ramp');shot('ramp',b.x,b.y);say((r.name||'RAMPE')+' '+fmt(1000));Sound.play('win');confetti(b.x,b.y,16);
+ if(r.saucer!=null)catchSaucer(b,r.saucer);else{const ev2=r.exv||380;b.vx=r.out[0]*ev2+r.ex[0];b.vy=r.out[1]*ev2+r.ex[1]}
  if(T.multi&&rampCount%T.multi===0&&balls.length+launchQ<=1){shout('MULTIBALL!');say('MULTIBALL');boom('#fff',1.2);launchQ+=2;saverT=Math.max(saverT,360)}
  else if(rampCount%2===0){bonusX=Math.min(bonusX+1,6);say('BONUS ×'+bonusX)}
 }
@@ -311,7 +314,7 @@ function paintStatic(b,t,s,preview){
  const m=b.createLinearGradient(352,0,382,0);m.addColorStop(0,'#2a2d35');m.addColorStop(.5,'#4a505c');m.addColorStop(1,'#2a2d35');b.fillStyle=m;b.fillRect(352,262,30,460);
  b.save();b.translate(186,452);b.rotate(-.05);b.font='800 24px "Baloo 2",sans-serif';b.textAlign='center';b.lineJoin='round';b.lineWidth=6;b.strokeStyle='rgba(0,0,0,.3)';b.strokeText(t.name.toUpperCase(),0,0);b.fillStyle='rgba(255,255,255,.22)';b.fillText(t.name.toUpperCase(),0,0);b.restore();
  for(const ins of inserts(t))insertShape(b,ins,false,s,th);
- for(const q of t.saucers){const gg=b.createRadialGradient(q.x,q.y,2,q.x,q.y,17);gg.addColorStop(0,'#000');gg.addColorStop(.7,'#1a1a1a');gg.addColorStop(1,'#777');b.fillStyle=gg;b.beginPath();b.arc(q.x,q.y,16,0,TAU);b.fill();b.strokeStyle=th.acc;b.lineWidth=2;b.stroke()}
+ for(const q of t.saucers){if(q.erupt){const lg=b.createRadialGradient(q.x,q.y,8,q.x,q.y,34);lg.addColorStop(0,'rgba(255,140,30,.8)');lg.addColorStop(1,'rgba(255,60,0,0)');b.fillStyle=lg;b.beginPath();b.arc(q.x,q.y,34,0,TAU);b.fill()}const gg=b.createRadialGradient(q.x,q.y,2,q.x,q.y,17);gg.addColorStop(0,'#000');gg.addColorStop(.7,'#1a1a1a');gg.addColorStop(1,'#777');b.fillStyle=gg;b.beginPath();b.arc(q.x,q.y,16,0,TAU);b.fill();b.strokeStyle=th.acc;b.lineWidth=2;b.stroke()}
  b.fillStyle='rgba(0,0,0,.5)';b.beginPath();b.roundRect(148,702,74,40,12);b.fill();
  const ap=b.createLinearGradient(0,690,0,720);ap.addColorStop(0,'#2b2f3a');ap.addColorStop(1,'#14161c');b.fillStyle=ap;
  b.beginPath();b.moveTo(18,676);b.lineTo(96,702);b.lineTo(148,708);b.lineTo(148,720);b.lineTo(18,720);b.fill();b.beginPath();b.moveTo(352,676);b.lineTo(274,702);b.lineTo(222,708);b.lineTo(222,720);b.lineTo(352,720);b.fill();
@@ -329,13 +332,27 @@ function paintStatic(b,t,s,preview){
  if(preview){for(const q of t.bumpers)bumperDraw(b,{r:24,...q,f:0},th);flipDraw(b,{px:110,py:628,a:.5},th);flipDraw(b,{px:260,py:628,a:PI-.5},th)}
 }
 function paintRamps(b,t,s){
- const th=t.th;b.setTransform(s,0,0,s,0,0);
- for(const r of t.ramps){const P=r.pts;b.lineCap='round';b.lineJoin='round';
-  const path=(dx=0,dy=0)=>{b.beginPath();P.forEach(([x,y],i)=>i?b.lineTo(x+dx,y+dy):b.moveTo(x+dx,y+dy))};
-  path(7,10);b.strokeStyle='rgba(0,0,0,.28)';b.lineWidth=34;b.stroke();
-  path();b.strokeStyle='#5d6470';b.lineWidth=34;b.stroke();b.strokeStyle=th.rail;b.lineWidth=31;b.stroke();b.strokeStyle=th.f2;b.lineWidth=24;b.stroke();b.strokeStyle=th.ramp;b.lineWidth=24;b.stroke();
-  b.strokeStyle='rgba(255,255,255,.35)';b.lineWidth=2;for(let k=12;k<P.length-6;k+=9){const[a,c]=[P[k],P[k+2]],d=Math.hypot(c[0]-a[0],c[1]-a[1]),ux=(c[0]-a[0])/d,uy=(c[1]-a[1])/d;b.beginPath();b.moveTo(a[0]-uy*7-ux*4,a[1]+ux*7-uy*4);b.lineTo(a[0]+ux*3,a[1]+uy*3);b.lineTo(a[0]+uy*7-ux*4,a[1]-ux*7-uy*4);b.stroke()}
-  const[mx,my]=P[0];b.fillStyle=th.rail;b.beginPath();b.ellipse(mx,my,16,6,Math.atan2(r.dir[1],r.dir[0])+PI/2,0,TAU);b.fill()}
+ const th=t.th;b.setTransform(s,0,0,s,0,0);b.lineCap='round';b.lineJoin='round';
+ for(const r of t.ramps){const P=r.pts,n=P.length;
+  const nrm=i=>{const a=P[Math.max(0,i-1)],c=P[Math.min(n-1,i+1)],d=Math.hypot(c[0]-a[0],c[1]-a[1])||1;return[-(c[1]-a[1])/d,(c[0]-a[0])/d]};
+  const line=(off,dx=0,dy=0)=>{b.beginPath();P.forEach((p,i)=>{const[nx,ny]=nrm(i),x=p[0]+nx*off+dx,y=p[1]+ny*off+dy;i?b.lineTo(x,y):b.moveTo(x,y)})};
+  // Schatten auf der Spielfläche (die Bahn schwebt darüber)
+  line(0,7,11);b.strokeStyle='rgba(0,0,0,.28)';b.lineWidth=26;b.stroke();
+  // durchsichtiger Boden
+  line(0);b.strokeStyle=th.ramp;b.lineWidth=20;b.stroke();
+  // Querstreben
+  let acc=0;for(let i=1;i<n;i++){acc+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);if(acc>16){acc=0;const[nx,ny]=nrm(i),[x,y]=P[i];
+   b.strokeStyle='rgba(0,0,0,.45)';b.lineWidth=3.5;b.beginPath();b.moveTo(x-nx*12,y-ny*12+1);b.lineTo(x+nx*12,y+ny*12+1);b.stroke();
+   b.strokeStyle='#aab2bf';b.lineWidth=2;b.beginPath();b.moveTo(x-nx*12,y-ny*12);b.lineTo(x+nx*12,y+ny*12);b.stroke()}}
+  // zwei Metallschienen
+  for(const off of[-12,12]){line(off);b.strokeStyle='rgba(0,0,0,.55)';b.lineWidth=5;b.stroke();line(off);b.strokeStyle='#c9d0da';b.lineWidth=3;b.stroke();line(off,-.6,-.9);b.strokeStyle='rgba(255,255,255,.9)';b.lineWidth=1.1;b.stroke()}
+  // Einfahrt: Blech mit Pfeil
+  const[mx,my]=P[0],ang=Math.atan2(r.dir[1],r.dir[0]);b.save();b.translate(mx,my);b.rotate(ang+PI/2);
+  const g=b.createLinearGradient(-15,0,15,0);g.addColorStop(0,'#8a929e');g.addColorStop(.5,'#eef1f5');g.addColorStop(1,'#8a929e');b.fillStyle=g;b.beginPath();b.moveTo(-15,8);b.lineTo(15,8);b.lineTo(13,-6);b.lineTo(-13,-6);b.closePath();b.fill();
+  b.strokeStyle='rgba(0,0,0,.4)';b.lineWidth=1;b.stroke();b.fillStyle=th.rub;b.beginPath();b.moveTo(0,-4);b.lineTo(6,5);b.lineTo(-6,5);b.closePath();b.fill();b.restore();
+  // Ende: Ring
+  const[ex,ey]=P[n-1];b.strokeStyle='#c9d0da';b.lineWidth=3;b.beginPath();b.arc(ex,ey,12,0,TAU);b.stroke();
+ }
 }
 function fit(){
  if(!T)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;scale=Math.min(w/W,h/H);dpr=Math.min(devicePixelRatio||1,2);
@@ -489,7 +506,7 @@ if(document.fonts)document.fonts.ready.then(fit);
 Sound.button($('snd'));
 Sound.song({bpm:128,wave:'square',mel:[69,0,72,69,74,0,72,69,67,0,69,0,64,0,0,0,69,0,72,74,76,0,74,72,74,0,72,0,69,0,0,0],bass:[45,52,45,52,43,50,40,47]});
 setup(Math.min(save.table||0,TABLES.length-1));reset();requestAnimationFrame(loop);openPick();
-window.__kw={get:()=>({balls,flips,state,score,T,bumpers}),step,newBall,serve,set:(k,v)=>{if(k==='balls')balls=v;if(k==='started')started=v;if(k==='state')state=v},setup,reset};
+window.__kw={get:()=>({balls,flips,state,score,T,bumpers,rampCount,goal,goalLvl}),step,newBall,serve,set:(k,v)=>{if(k==='balls')balls=v;if(k==='started')started=v;if(k==='state')state=v},setup,reset};
 }
 </script>
 </body>
