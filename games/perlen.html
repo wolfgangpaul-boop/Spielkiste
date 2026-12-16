@@ -73,7 +73,7 @@ PATHS.forEach(P=>{const s=P.raw||smooth(P.pts),o=[s[0]];let acc=0;for(let i=1;i<
  while(acc+l>=2){const t=(2-acc)/l;ax+=(bx-ax)*t;ay+=(by-ay)*t;o.push([ax,ay]);l=Math.hypot(bx-ax,by-ay);acc=0}acc+=l}P.s=o;P.len=(o.length-1)*2});
 // Level: Pfade reihum, mit jeder Runde mehr Farben, Perlen und Tempo; die ersten sind sanft
 function levelCfg(n){const r=Math.floor((n-1)/PATHS.length),i=(n-1)%PATHS.length;
- return{P:PATHS[i],ncol:Math.min(6,3+Math.floor((n+2)/6)),count:Math.min(110,26+n*3+r*6),speed:Math.min(.72,.26+n*.013),pw:n>=3?Math.min(.06,.025+n*.002):0}}
+ return{P:PATHS[i],ncol:n<3?3:n<8?4:n<17?5:6,count:Math.min(150,40+n*5+r*8),speed:Math.min(1.2,.45+n*.028),pw:n>=3?.035:0}}
 
 // ---------- Spielzustand ----------
 let P,cfg,balls,toSpawn,ncol,speed,shot,cur,nxt,aim=-Math.PI/2,score=0,level,state='idle',frame=0,combo=1;
@@ -118,7 +118,7 @@ function check(k,fromShot){
 }
 function head(){return balls.length?balls[0].s:0}
 function step(){
- frame++;if(intro>0)intro--;if(swapAnim>0)swapAnim--;if(recoil>0)recoil--;if(flash>0)flash--;
+ frame++;for(const b of balls)b.ps=b.s;if(shot){shot.px=shot.x;shot.py=shot.y}if(intro>0)intro--;if(swapAnim>0)swapAnim--;if(recoil>0)recoil--;if(flash>0)flash--;
  shake*=.86;if(shake<.3)shake=0;
  for(const b of balls){if(b.vo){b.vo*=.72;if(Math.abs(b.vo)<.3)b.vo=0}}
  if(state==='lost'){balls.forEach(b=>b.s+=9);const before=balls.length;balls=balls.filter(b=>b.s<P.len);if(balls.length<before){const[hx,hy]=P.s[P.s.length-1];burst(hx,hy,'#3a1f0a',3,2);shake=4}
@@ -128,8 +128,8 @@ function step(){
  if(state!=='play')return;
  // Neue Perlen am Anfang einreihen
  while(toSpawn>0&&rev<=0&&(!balls.length||balls[balls.length-1].s>=D)){balls.push({s:balls.length?balls[balls.length-1].s-D:0,c:newColor(),pw:Math.random()<cfg.pw?Object.keys(PW)[Math.random()*3|0]:null,rot:0});toSpawn--}
- if(balls.length)lastHead=head();const h=head()/P.len;if(rush&&h>.2)rush=false;
- let v=rush?4:speed;if(!rush){const k=Math.max(0,Math.min(1,(h-.7)/.3));v*=1-.4*k;if(slow>0){slow--;v*=.35}}
+ if(balls.length)lastHead=head();const h=head()/P.len;if(rush&&h>.25)rush=false;
+ let v=rush?4:speed;if(!rush){const k=Math.max(0,Math.min(1,(h-.7)/.3));v*=1-.3*k;if(slow>0){slow--;v*=.35}}
  if(rev>0)rev--;
  if(balls.length){
   if(rev>0){let t=balls.length-1;while(t>0&&touching(t-1))t--;if(balls[balls.length-1].s>-260)for(let i=t;i<balls.length;i++)balls[i].s-=2}
@@ -189,7 +189,7 @@ function makeSprites(){
   gloss:mk(g=>{g.beginPath();g.arc(0,0,BR-.5,0,TAU);g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1.2;g.stroke();
    const gr=g.createRadialGradient(-4,-5,0,-4,-5,6);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(-4,-5,6,4.5,-.6,0,TAU);g.fill();
    g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(4,6,3.5,1.6,-.6,0,TAU);g.fill()}),
-  shadow:mk(g=>{const gr=g.createRadialGradient(0,0,2,0,0,BR+1);gr.addColorStop(0,'rgba(70,30,0,.45)');gr.addColorStop(1,'rgba(70,30,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,BR+1,0,TAU);g.fill()}),sz:sz/k};
+  pw:Object.fromEntries(Object.keys(PW).map(k=>[k,mk(g=>{g.font='13px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(PW[k],0,1)})])),shadow:mk(g=>{const gr=g.createRadialGradient(0,0,2,0,0,BR+1);gr.addColorStop(0,'rgba(70,30,0,.45)');gr.addColorStop(1,'rgba(70,30,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,BR+1,0,TAU);g.fill()}),sz:sz/k};
 }
 function fit(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!P)return;scale=Math.min(w/W,h/H);dpr=Math.min(devicePixelRatio||1,2);
@@ -218,9 +218,12 @@ function pearl(c,x,y,col,rot=0,sc=1){if(!SPR)return;const s=SPR.sz*sc,h=s/2;
  if(rot){c.save();c.translate(x,y);c.rotate(rot);c.drawImage(SPR.body[col],-h,-h,s,s);c.restore()}else c.drawImage(SPR.body[col],x-h,y-h,s,s);
  c.drawImage(SPR.gloss,x-h,y-h,s,s)}
 // Zielhilfe: Strahl bis zur ersten getroffenen Perle verfolgen
-function traceAim(){const[sx,sy]=P.sh,dx=Math.cos(aim),dy=Math.sin(aim);let x=sx+dx*34,y=sy+dy*34;
- for(let n=0;n<220;n++){x+=dx*3;y+=dy*3;if(x<0||x>W||y<0||y>H)return{x,y,hit:false};
-  for(const b of balls){if(b.s<0)continue;const[bx,by]=at(b.s);if((x-bx)**2+(y-by)**2<(D-2)**2)return{x,y,hit:true}}}return{x,y,hit:false}}
+const PX=new Float32Array(400);
+function traceAim(){const[sx,sy]=P.sh,dx=Math.cos(aim),dy=Math.sin(aim),R=(D-2)**2;let x=sx+dx*34,y=sy+dy*34,m=0;
+ for(const b of balls){if(b.s<0||m>=398)continue;const q=at(b.s);PX[m++]=q[0];PX[m++]=q[1]}
+ for(let n=0;n<170;n++){x+=dx*4;y+=dy*4;if(x<0||x>W||y<0||y>H)return{x,y,hit:false};
+  for(let i=0;i<m;i+=2){const ex=x-PX[i],ey=y-PX[i+1];if(ex*ex+ey*ey<R)return{x,y,hit:true}}}return{x,y,hit:false}}
+let A=1;const L=(b)=>b.ps==null||Math.abs(b.s-b.ps)>30?b.s:b.ps+(b.s-b.ps)*A;
 function draw(){
  if(!bg)return;const c=cx;c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);
  const sk=shake?[(Math.random()-.5)*shake,(Math.random()-.5)*shake]:[0,0];c.setTransform(scale*dpr,0,0,scale*dpr,sk[0]*scale*dpr,sk[1]*scale*dpr);
@@ -230,9 +233,9 @@ function draw(){
  // Gefahr: Loch pulsiert rot
  if(h>.75&&state==='play'){const k=(h-.75)/.25;c.globalAlpha=(.35+.35*Math.sin(frame*.25))*Math.min(1,k*1.5);c.beginPath();c.arc(hx,hy,30,0,TAU);c.strokeStyle='#ff2a2a';c.lineWidth=7;c.stroke();c.globalAlpha=1}
  // Kette
- for(const b of balls){const vs=b.s+(b.vo||0);if(vs<-D/2)continue;let[x,y]=at(vs);if(b.ft>0){const k=b.ft/7;x+=(b.fx-x)*k;y+=(b.fy-y)*k;b.ft--}
+ for(const b of balls){const vs=L(b)+(b.vo||0);if(vs<-D/2)continue;let[x,y]=at(vs);if(b.ft>0){const k=b.ft/7;x+=(b.fx-x)*k;y+=(b.fy-y)*k;b.ft--}
   let sc=1;if(vs>P.len-30)sc=Math.max(.3,1-(vs-(P.len-30))/40);
-  pearl(c,x,y,b.c,vs/BR,sc);if(b.pw){c.font='13px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(PW[b.pw],x,y+1);c.textBaseline='alphabetic'}}
+  pearl(c,x,y,b.c,vs/BR,sc);if(b.pw){const s=SPR.sz*sc;c.drawImage(SPR.pw[b.pw],x-s/2,y-s/2,s,s)}}
  // platzende Perlen
  pops=pops.filter(p=>{p.t--;if(p.t>8)pearl(c,p.x,p.y,p.c);else if(p.t>0){const k=p.t/8;c.globalAlpha=k;pearl(c,p.x,p.y,p.c,0,1+(1-k)*.6);c.globalAlpha=1}return p.t>0});
  const[sx,sy]=P.sh;
@@ -251,7 +254,7 @@ function draw(){
  const sw=swapAnim/10;
  pearl(c,sx+Math.cos(aim)*(38-recoil/8*6)*(1-sw)+0*sw,sy+Math.sin(aim)*(38-recoil/8*6)*(1-sw),cur);
  c.beginPath();c.arc(sx,sy,11,0,TAU);c.fillStyle='#0a4f4b';c.fill();pearl(c,sx,sy,nxt,0,.62);
- if(shot){c.globalAlpha=.3;pearl(c,shot.x-shot.vx*.6,shot.y-shot.vy*.6,shot.c,0,.85);c.globalAlpha=1;pearl(c,shot.x,shot.y,shot.c,frame*.4)}
+ if(shot){c.globalAlpha=.3;pearl(c,shot.x-shot.vx*1.1,shot.y-shot.vy*1.1,shot.c,0,.85);c.globalAlpha=1;const qx=shot.px==null?shot.x:shot.px+(shot.x-shot.px)*A,qy=shot.py==null?shot.y:shot.py+(shot.y-shot.py)*A;pearl(c,qx,qy,shot.c,frame*.4)}
  // Effekte
  rings=rings.filter(r=>{r.t--;const k=r.t/r.T;r.r+=3+ (1-k)*2;c.globalAlpha=k;c.beginPath();c.arc(r.x,r.y,r.r,0,TAU);c.strokeStyle=r.c;c.lineWidth=r.w*k+1;c.stroke();c.globalAlpha=1;return r.t>0});
  parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.96;p.vy*=.96;p.t--;c.globalAlpha=Math.max(0,p.t/p.T);
@@ -274,7 +277,7 @@ function draw(){
   c.font='800 44px "Baloo 2",sans-serif';c.fillStyle='#fff3a0';c.fillText('Level '+level,0,4);c.font='700 20px "Baloo 2",sans-serif';c.fillStyle='#fff';c.fillText(P.name,0,32);c.restore();c.globalAlpha=1}
 }
 let last=performance.now(),acc=0;
-function loop(now){acc+=Math.min(100,now-last)/16.667;last=now;while(acc>=1){step();acc--}draw();requestAnimationFrame(loop)}
+function loop(now){acc+=Math.min(100,now-last)/16.667;last=now;while(acc>=1){step();acc--}A=acc;draw();requestAnimationFrame(loop)}
 const toP=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 let aiming=false;
 cv.addEventListener('pointerdown',e=>{e.preventDefault();const[x,y]=toP(e),[sx,sy]=P.sh;if(Math.hypot(x-sx,y-sy)<38){swap();return}aim=Math.atan2(y-sy,x-sx);aiming=true});
