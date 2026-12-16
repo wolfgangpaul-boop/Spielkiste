@@ -28,7 +28,23 @@ document.body.innerHTML=`<div id="rphead"><canvas id="rpdmd" aria-label="Punktan
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="oother">Anderer Tisch</button><button class="btn big" id="oagain">Nochmal</button></div></div></div>`;
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),stage=$('stage'),dm=$('rpdmd'),dg=dm.getContext('2d');
 RP.sfx=n=>{try{Sound.play(n)}catch(e){}};
-RP.music=k=>{try{Sound.rate(k==='main'?1:k==='mode'?1.1:1.22)}catch(e){}};
+// Musik je Spielzustand: eigene Stücke (music/rummel-*.m4a) mit weichem Übergang. Fehlen sie, läuft die Kugelwirbel-Musik schneller.
+const MUS={ctx:null,out:null,buf:{},raw:{},cur:null,node:null,want:'main',on:false};
+const musicOn=()=>{try{return((JSON.parse(localStorage.getItem('spielkiste.sound'))||{}).mode||0)===0}catch(e){return true}};
+['main','mode','multi'].forEach(k=>fetch('../music/rummel-'+k+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){MUS.raw[k]=a;musDecode()}}).catch(()=>{}));
+function musDecode(){if(!MUS.ctx)return;for(const k in MUS.raw){const a=MUS.raw[k];delete MUS.raw[k];MUS.ctx.decodeAudioData(a,b=>{MUS.buf[k]=b;musApply()},()=>{})}}
+function musApply(){const c=MUS.ctx;if(!c)return;const k=MUS.buf[MUS.want]?MUS.want:MUS.buf.main?'main':null,play=MUS.on&&musicOn()&&k;
+ if(!play){if(MUS.node){const n=MUS.node;MUS.node=null;MUS.cur=null;n.g.gain.setTargetAtTime(0,c.currentTime,.12);setTimeout(()=>{try{n.s.stop()}catch(e){}},700)}
+  if(MUS.on&&!k)try{Sound.rate(MUS.want==='main'?1:MUS.want==='mode'?1.1:1.22)}catch(e){}return}
+ try{Sound.stop()}catch(e){}
+ if(MUS.cur===k)return;const old=MUS.node,s=c.createBufferSource(),g=c.createGain();s.buffer=MUS.buf[k];s.loop=true;g.gain.value=0;s.connect(g);g.connect(MUS.out);s.start();
+ g.gain.setTargetAtTime(1,c.currentTime,.25);if(old){old.g.gain.setTargetAtTime(0,c.currentTime,.2);setTimeout(()=>{try{old.s.stop()}catch(e){}},1200)}MUS.node={s,g};MUS.cur=k}
+function musWake(){if(!MUS.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;MUS.ctx=new C();MUS.out=MUS.ctx.createGain();MUS.out.gain.value=.38;MUS.out.connect(MUS.ctx.destination);musDecode()}
+ if(MUS.ctx.state==='suspended')MUS.ctx.resume();musApply()}
+// sound.js startet bei jeder Berührung seine eigene Musik neu; läuft unsere, wird sie gleich wieder angehalten.
+['pointerdown','touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,()=>{if(!MUS.on)return;musWake();if(MUS.node)try{Sound.stop()}catch(e){}},true));
+document.addEventListener('visibilitychange',()=>{if(!MUS.ctx)return;if(document.hidden)MUS.ctx.suspend();else MUS.ctx.resume()});
+RP.music=k=>{MUS.want=k;musApply()};RP._mus=MUS;
 const say0=RP.say;RP.say=(t,o={})=>{say0(t,o);if(o.big&&t){const b=$('banner');b.textContent=t.replace(/AE/g,'Ä');b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}if(window.__rpLog)window.__rpLog.push(t)};
 
 // ----- Punktanzeige -----
@@ -71,13 +87,13 @@ stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ----- Menü -----
 function openMenu(){pause(true);$('menurec').textContent='Rekord: '+RP.fmt(save.tables[TABLE]||0)+' Punkte';$('menu').hidden=false}
-function begin(){$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;RP.newGame()}
+function begin(){$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;MUS.on=true;MUS.want='main';musWake();RP.newGame()}
 const other=()=>{saveProgress();try{sessionStorage.setItem('kw.pick','1')}catch(e){}location.reload()};
 $('rpmenu').onclick=openMenu;$('mgo').onclick=()=>{$('menu').hidden=true;paused=false};
 $('mrules').onclick=()=>{$('rules').hidden=false};$('rok').onclick=()=>{$('rules').hidden=true};
 $('mnew').onclick=begin;$('oagain').onclick=begin;$('mtab').onclick=other;$('oother').onclick=other;
 $('rpback').onclick=()=>{saveProgress();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-Sound.button($('msnd'));
+Sound.button($('msnd'));$('msnd').addEventListener('click',()=>setTimeout(musApply,0));
 Sound.song({bpm:126,wave:'triangle',mel:[72,0,76,79,84,0,79,76,74,0,77,81,86,0,81,77,72,0,76,79,84,0,88,84,83,0,79,74,72,0,0,0],bass:[48,55,48,55,50,57,50,57,48,55,48,55,43,50,48,55]});
 fit();requestAnimationFrame(loop);RP.newGame();RP.say('',{dur:0});
 Sound.splash('Rummelplatz',()=>{begin()},'Mach mit Knopf die Lichter wieder an');
