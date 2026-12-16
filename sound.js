@@ -10,10 +10,17 @@ const NAMES=['tap','pop','whoosh','bump','pour','cork','win','lose','bounce','br
 const VOL={tap:.45,flip:.55,bounce:.5,bump:.6,brick:.55,bumper:.65,ding:.6,pop:.7,whoosh:.6,launch:.7,pour:.8,cork:.7,win:.75,lose:.7};
 const VARY={bounce:1,brick:1,bumper:1,pop:1,ding:1,flip:1,tap:1};
 const raw={},buf={};
-NAMES.forEach(n=>fetch(BASE+'sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
+
 function dec(n){const a=raw[n];if(!a||buf[n])return;delete raw[n];try{ctx.decodeAudioData(a,b=>{buf[n]=b},()=>{})}catch(e){}}
 const GAME=(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
-let mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
+// Jedes Spiel hat eigene Geräusche in sfx/<spiel>/; fehlt eins, gilt das gemeinsame aus sfx/.
+const OWN={pfeile:['tap','whoosh','bump','pop','ding','win'],farben:['tap','whoosh','pour','cork','pop','ding','bump','win'],
+ flipper:['flip','bumper','bounce','ding','launch','whoosh','brick','cork','tap','win','lose'],steine:['bounce','brick','bump','launch','ding','tap','cork','pop','lose','win'],
+ bloecke:['tap','pop','bump','brick','ding','win','lose','cork','flip'],perlen:['flip','tap','bumper','ding','bump','bounce','whoosh','cork','pop','win','lose']};
+const own=new Set(OWN[GAME]||[]);
+const getA=u=>fetch(u).then(r=>r.ok?r.arrayBuffer():null);
+NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+GAME+'/'+n+'.mp3').catch(()=>null).then(a=>a||getA(BASE+'sfx/'+n+'.mp3')):getA(BASE+'sfx/'+n+'.mp3')).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
+let mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
 if(GAME)fetch(BASE+'music/'+GAME+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){mraw=a;if(ctx)mdec()}else mpending=false}).catch(()=>{mpending=false});
 function mdec(){if(!mraw||mbuf)return;const a=mraw;mraw=null;try{ctx.decodeAudioData(a,b=>{mbuf=b;mpending=false;
  const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;mLS=i/b.sampleRate;mLE=(j+1)/b.sampleRate;
@@ -61,7 +68,7 @@ function play(n){if(st.mode===2||!ac())return;const b=buf[n];
  if(raw[n])dec(n);if(FX[n])FX[n](ctx.currentTime)}
 const mf=m=>440*2**((m-69)/12);
 function sched(){
- if(!song)return;const e=60/song.bpm/2;
+ if(!song)return;const e=60/(song.bpm*mrate)/2;
  while(nextT<ctx.currentTime+.25){
   const i=step%song.mel.length,n=song.mel[i];
   if(n)tone(mf(n),nextT,e*.9,song.wave||'triangle',.5,mus);
@@ -70,7 +77,7 @@ function sched(){
  }
 }
 function start(){want=true;if(st.mode!==0||!ac())return;
- if(mbuf){if(msrc)return;const s=ctx.createBufferSource();s.buffer=mbuf;s.loop=true;s.loopStart=mLS;s.loopEnd=mLE;const t=ctx.currentTime;mgain.gain.cancelScheduledValues(t);mgain.gain.setValueAtTime(0,t);mgain.gain.linearRampToValueAtTime(.34,t+1.2);s.connect(mgain);s.start(t,mLS);msrc=s;return}
+ if(mbuf){if(msrc)return;const s=ctx.createBufferSource();s.buffer=mbuf;s.loop=true;s.loopStart=mLS;s.loopEnd=mLE;s.playbackRate.value=mrate;const t=ctx.currentTime;mgain.gain.cancelScheduledValues(t);mgain.gain.setValueAtTime(0,t);mgain.gain.linearRampToValueAtTime(.34,t+1.2);s.connect(mgain);s.start(t,mLS);msrc=s;return}
  if(mpending||!song||timer)return;nextT=ctx.currentTime+.08;timer=setInterval(sched,70)}
 function stopSynth(){clearInterval(timer);timer=null}
 function stop(){want=false;stopSynth();if(msrc){const s=msrc;msrc=null;try{const t=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t);mgain.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}}
@@ -106,5 +113,7 @@ function splash(title,cb,sub){
  document.body.appendChild(d);
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')&&parent!==window)parent.postMessage('spielkiste:board','*')});
-window.Sound={play,start,stop,button,splash,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
+// Tempo der Musik (z. B. schneller je Welt); 1 = normal
+function rate(x){mrate=Math.max(.5,Math.min(2,+x||1));if(msrc&&ctx)try{msrc.playbackRate.setTargetAtTime(mrate,ctx.currentTime,.3)}catch(e){msrc.playbackRate.value=mrate}}
+window.Sound={play,start,stop,button,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
 })();
