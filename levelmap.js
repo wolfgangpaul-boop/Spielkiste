@@ -1,0 +1,96 @@
+// Gemeinsame Levelkarte für alle Spiele der Spielkiste.
+// Aufruf: LevelMap.open({worlds, stars, max, current, onPick, ...}) – Beschreibung siehe README.md.
+(()=>{
+const PROFILE=()=>{try{const id=JSON.parse(localStorage.getItem('spielkiste.profile'));const ps=JSON.parse(localStorage.getItem('spielkiste.profiles'))||{};return ps[id]||null}catch(e){return null}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const snd=n=>{try{window.Sound&&Sound.play(n)}catch(e){}};
+let root=null,opts=null,io=null;
+
+function close(){
+ if(!root)return;const r=root;root=null;if(io){io.disconnect();io=null}
+ r.classList.add('lm-out');setTimeout(()=>r.remove(),260);
+ const cb=opts&&opts.onClose;opts=null;cb&&cb();
+}
+
+// Knotenpositionen: Schlangenlinie über die Breite, Level 1 oben.
+const STEP=104,TOP=150;
+const xOf=i=>50+30*Math.sin(i*Math.PI/3.2);
+
+function open(o){
+ if(root)root.remove();
+ opts=o;
+ const cur=o.current||1,max=Math.max(o.max||cur,cur),starsOf=o.stars||(()=>0),spec=o.special||(()=>null);
+ const unlocked=o.unlocked||(n=>n<=max);
+ // Welten auf eine sichtbare Länge bringen (offene Welten: bis 10 Level hinter dem Fortschritt)
+ const worlds=o.worlds.map(w=>({...w,to:Math.min(w.to,Math.max(w.from+19,max+10))})).filter((w,i)=>i===0||w.from<=Math.max(max+10,o.worlds[0].to));
+ let total=0,got=0;
+ for(const w of worlds){w.stars=0;w.count=w.to-w.from+1;for(let n=w.from;n<=w.to;n++)w.stars+=starsOf(n)||0;got+=w.stars;if(w.to<1e8)total+=w.count*3}
+ const p=PROFILE(),pc=(p&&p.color)||'#ff5a5f',pi=((p&&p.name)||'Du').trim().charAt(0).toUpperCase()||'D';
+
+ root=document.createElement('div');root.className='lm';root.setAttribute('role','dialog');root.setAttribute('aria-label',o.title||'Levelkarte');
+ root.innerHTML=`<header class="bar lm-head"><button class="btn lm-back">‹ Zurück</button><b class="lm-title"></b><span class="lm-total">★ ${got}${o.totalStars?' / '+o.totalStars:''}</span></header>
+ <div class="lm-scroll"><div class="lm-daily-slot"></div><div class="lm-worlds"></div><div class="lm-end"></div></div><button class="lm-me" hidden>Zu mir</button>`;
+ root.querySelector('.lm-title').textContent=o.title||'Levelkarte';
+ const ws=root.querySelector('.lm-worlds');
+ if(o.daily){const d=document.createElement('button');d.className='lm-daily'+(o.daily.done?' done':'');d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=o.daily.title||'Tagesaufgabe';d.querySelector('span').textContent=o.daily.text||'';d.onclick=()=>{snd('tap');const f=o.daily.onClick;close();f&&f()};root.querySelector('.lm-daily-slot').appendChild(d)}
+
+ // Beim Feiern ist das neue Level zuerst noch zu und springt dann auf.
+ const fresh=o.celebrate&&o.celebrate.unlock!==false?o.celebrate.level+1:0;
+ let gi=0;const nodeEls={};
+ for(const w of worlds){
+  const sec=document.createElement('section');sec.className='lm-world';sec.style.setProperty('--wc',w.color||'#2fa38f');
+  if(w.bg)sec.dataset.bg=w.bg;
+  const n0=w.from,cnt=w.to-w.from+1,h=TOP+cnt*STEP+40;sec.style.height=h+'px';
+  const finite=w.to<1e8&&o.worlds.find(x=>x.from===w.from).to===w.to;
+  sec.innerHTML=`<div class="lm-banner"><b></b><small>★ ${w.stars}${finite?' / '+w.count*3:''}</small>${finite?`<i><u style="width:${Math.round(100*w.stars/(w.count*3))}%"></u></i>`:''}</div>`;
+  sec.querySelector('.lm-banner b').textContent=w.name;
+  // Weg
+  let d='';const pts=[];for(let k=0;k<cnt;k++)pts.push([xOf(gi+k),TOP+k*STEP]);
+  pts.forEach(([x,y],k)=>{if(!k){d+=`M${x} ${y}`;return}const[px,py]=pts[k-1];d+=` C${px} ${py+STEP*.5} ${x} ${y-STEP*.5} ${x} ${y}`});
+  if(cnt>1){const svg=`<svg class="lm-road" viewBox="0 0 100 ${h}" preserveAspectRatio="none"><path class="lm-r0" d="${d}"/><path class="lm-r1" d="${d}"/><path class="lm-r2" d="${d}"/></svg>`;sec.insertAdjacentHTML('beforeend',svg)}
+  for(let k=0;k<cnt;k++){
+   const n=n0+k,[x,y]=pts[k],st=Math.max(0,Math.min(3,starsOf(n)||0)),open=unlocked(n)&&n!==fresh,sp=spec(n);
+   const b=document.createElement('button');
+   b.className='lm-node'+(!open?' lock':n===cur?' cur':st||n<max?' done':' open')+(sp?' sp-'+(sp.kind||'boss'):'');
+   b.style.left=x+'%';b.style.top=y+'px';b.dataset.n=n;b.setAttribute('aria-label','Level '+n+(open?'':' gesperrt'));
+   b.innerHTML=`<span class="lm-disc"><span class="lm-num">${n}</span>${open?'':'<span class="lm-lock"></span>'}${sp?`<span class="lm-badge">${sp.img?`<img src="${esc(sp.img)}" alt="">`:esc(sp.badge||({boss:'♛',key:'⚷',end:'★'})[sp.kind||'boss']||'♛')}</span>`:''}</span>`+
+    `<span class="lm-stars">${[0,1,2].map(i=>`<i class="${i<st?'on':''}">★</i>`).join('')}</span>`+(sp&&sp.label?`<span class="lm-label"></span>`:'');
+   if(sp&&sp.label)b.querySelector('.lm-label').textContent=sp.label;
+   sec.appendChild(b);nodeEls[n]=b;
+  }
+  gi+=cnt;ws.appendChild(sec);
+ }
+ // Spielfigur am aktuellen Level
+ const pin=document.createElement('div');pin.className='lm-pin';pin.innerHTML=`<span style="background:${esc(pc)}">${esc(pi)}</span>`;
+ const place=n=>{const e=nodeEls[n];if(!e)return false;e.parentNode.appendChild(pin);pin.style.left=e.style.left;pin.style.top=e.style.top;return true};
+ const startN=o.celebrate?o.celebrate.level:cur;place(startN)||place(cur);
+
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('.lm-node');
+  if(b){const n=+b.dataset.n;if(b.classList.contains('lock')){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');snd('bump');return}
+   snd('tap');const f=o.onPick;close();f&&f(n);return}
+  if(e.target.closest('.lm-back')){snd('tap');close()}
+  if(e.target.closest('.lm-me'))scrollTo(cur,true);
+ });
+ document.body.appendChild(root);
+ const sc=root.querySelector('.lm-scroll'),me=root.querySelector('.lm-me');
+ function scrollTo(n,smooth){const e=nodeEls[n];if(!e)return;const r=e.getBoundingClientRect(),s=sc.getBoundingClientRect();sc.scrollTo({top:sc.scrollTop+r.top-s.top-s.height/2+30,behavior:smooth?'smooth':'auto'})}
+ sc.addEventListener('scroll',()=>{const e=nodeEls[cur];if(!e)return;const r=e.getBoundingClientRect(),s=sc.getBoundingClientRect();me.hidden=r.bottom>s.top&&r.top<s.bottom},{passive:true});
+ // Hintergrundbilder erst laden, wenn die Welt in die Nähe kommt
+ if('IntersectionObserver'in window){io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting&&x.target.dataset.bg){x.target.style.backgroundImage=`url("${x.target.dataset.bg}")`;delete x.target.dataset.bg;io.unobserve(x.target)}}),{root:sc,rootMargin:'600px 0px'});root.querySelectorAll('.lm-world[data-bg]').forEach(s=>io.observe(s))}
+ else root.querySelectorAll('.lm-world[data-bg]').forEach(s=>{s.style.backgroundImage=`url("${s.dataset.bg}")`});
+ requestAnimationFrame(()=>{scrollTo(startN,false);if(o.celebrate)celebrate(o.celebrate)});
+
+ // Nach einem Sieg: Sterne fliegen in den Knoten, Weg zum nächsten Level, Schloss springt auf, Figur hüpft weiter.
+ function celebrate({level,stars}){
+  const a=nodeEls[level],b=nodeEls[level+1];if(!a)return;
+  const sEl=a.querySelectorAll('.lm-stars i');sEl.forEach(i=>i.classList.remove('on'));
+  for(let i=0;i<Math.min(3,stars||0);i++)setTimeout(()=>{sEl[i].classList.add('on','pop');snd('ding')},350+i*260);
+  a.classList.remove('cur','open');a.classList.add('done');
+  if(!b)return;const wasLock=b.classList.contains('lock');
+  setTimeout(()=>{if(wasLock){b.classList.add('unlock');snd('pop')}b.classList.remove('lock');b.classList.add('cur');b.setAttribute('aria-label','Level '+(level+1));const l=b.querySelector('.lm-lock');l&&setTimeout(()=>l.remove(),400);
+   pin.classList.add('hop');place(level+1);scrollTo(level+1,true);setTimeout(()=>pin.classList.remove('hop'),700)},350+Math.min(3,stars||0)*260+250);
+ }
+}
+window.LevelMap={open,close,get isOpen(){return!!root}};
+})();

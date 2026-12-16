@@ -5,3 +5,30 @@ Kleine Spiele für die Familie in einer Web-App: Pfeilwege, Farbröhrchen, Kugel
 Auf dem iPhone in Safari öffnen, dann **Teilen → Zum Home-Bildschirm**. Danach startet die Spielkiste wie eine eigene App im Vollbild und funktioniert auch offline.
 
 Bilder mit ChatGPT, Klänge und Musik mit ElevenLabs erzeugt.
+
+## Gemeinsame Levelkarte (`levelmap.js`)
+
+Alle Spiele mit Leveln nutzen dieselbe Karte, damit sie gleich aussehen. Einbinden mit `<script src="../levelmap.js"></script>` nach `sound.js`; das Aussehen steht in `common.css` (Abschnitt „Gemeinsame Levelkarte“).
+
+```js
+LevelMap.open({
+  title: 'Levelkarte',                 // optional
+  worlds: [                            // Welten in Reihenfolge; letzte Welt darf offen sein (to: 1e9)
+    {name: 'Erste Schritte', from: 1, to: 12, color: '#2fa38f', bg: '../art/pfeile/welt1.webp'},
+    {name: 'Bonus', from: 37, to: 1e9, color: '#9a5ad6'}
+  ],
+  stars: n => save.stars[n] || 0,      // 0–3 Sterne je Level
+  max: save.max,                       // höchstes freigeschaltetes Level
+  current: level,                      // aktuelles Level (groß, mit Spielfigur)
+  totalStars: 108,                     // optional: Gesamtzahl für „★ 29 / 108“
+  unlocked: n => n <= save.max,        // optional, Standard: n <= max
+  special: n => n % 12 === 0 ? {kind: 'end'} : null, // optional: 'boss' | 'key' | 'end', badge:'♛', img:'…', label:'Boss'
+  daily: {title: 'Tagesrätsel', text: 'Heute noch offen', done: false, onClick: () => startDaily()}, // optional
+  celebrate: {level: 14, stars: 3},    // optional: nach einem Sieg öffnen → Sterne fliegen ein, Level 15 springt auf
+  onPick: n => load(n),                // Antippen eines offenen Levels (Karte schließt sich selbst)
+  onClose: () => {}                    // optional
+});
+LevelMap.close(); LevelMap.isOpen;
+```
+
+Regeln: Welt-Hintergrund `bg` als gemaltes Bild (hochkant, ca. 800×1600, webp) liefern; ohne Bild wird die Weltfarbe gezeigt. Die Karte ist Vollbild, startet am aktuellen Level, zeigt „Zu mir“, wenn man weit weg scrollt, und passt auf iPhone SE.
