@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
+<script src="../levelmap.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#0f3440 radial-gradient(120% 80% at 50% 30%,#1f5a66 0%,#123c48 45%,#0a2430 100%)}
 #bgimg{position:fixed;inset:0;z-index:0;pointer-events:none;background:url(../art/farben/labor.webp) center bottom/cover no-repeat;opacity:0;transition:opacity .6s,filter .8s}
@@ -49,27 +50,6 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 #win .box p b{color:var(--ink)}
 #win .tip{font-size:15px;margin:-8px 0 16px}
-/* Levelkarte */
-#levels{align-items:stretch;padding:0}
-#levels .box{width:100%;max-width:480px;max-height:none;height:100%;border-radius:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:light-dark(#fff6e4,#1d1934)}
-#levels .top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-#levels .top h2{flex:1;font-size:30px;margin:0;text-align:left;white-space:nowrap}
-#levels .total{white-space:nowrap;margin-left:6px}
-#levels .total{font-weight:800;font-size:19px;color:light-dark(#a06d00,var(--sun))}
-#map{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 2px 30px}
-.world{border-radius:24px;padding:14px 12px 12px;margin:12px 0;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.12);position:relative}
-.world h3{margin:0;font:800 23px/1.1 var(--disp);text-align:left;text-shadow:0 2px 0 rgba(0,0,0,.2)}
-.world .sub{display:flex;justify-content:space-between;font-weight:700;font-size:15px;opacity:.95;margin-bottom:10px}
-.world.locked{filter:grayscale(.75);opacity:.6}
-.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px}
-.lv button{position:relative;aspect-ratio:1;border:0;border-radius:50%;background:rgba(255,255,255,.95);color:#1d1b2c;font-weight:800;font-size:21px;line-height:1;padding:0;box-shadow:0 4px 0 rgba(0,0,0,.22)}
-.lv button.cur{outline:4px solid var(--sun);outline-offset:2px;animation:bob 1.4s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-3px)}}
-.lv button:disabled{background:rgba(0,0,0,.25);color:rgba(255,255,255,.7);box-shadow:none}
-.lv button .st{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:13px;letter-spacing:-1px;color:var(--sun);text-shadow:0 1px 0 #8a5c00,0 0 3px rgba(0,0,0,.4);white-space:nowrap}
-.lv button .st i{font-style:normal;color:rgba(0,0,0,.28);text-shadow:none}
-.lv button .tag{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:linear-gradient(#ffe27a,#e9a21a);color:#5a3300;font-size:12px;line-height:20px;box-shadow:0 2px 0 #8a5a00}
-@media(prefers-reduced-motion:reduce){.lv button.cur{animation:none}}
 </style>
 </head>
 <body>
@@ -86,7 +66,6 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 <div id="toast"></div>
 
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Super!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
-<div class="overlay" id="levels" hidden><div class="box"><div class="top"><h2>Levelkarte</h2><span class="total" id="total"></span><button class="btn" id="lvclose">Schließen</button></div><div id="map"></div></div></div>
 
 <script>
 {
@@ -642,24 +621,36 @@ $('restart').onclick=()=>{if(pours)return;load(level)};
 $('next').onclick=()=>load(level+1);
 $('again').onclick=()=>load(level);
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-function openMap(){
- const top=Math.max(6,worldOf(save.max)+(save.max>60?0:0));let html='',total=0;
- const totalW=Math.max(6,worldOf(save.max));
- for(let w=1;w<=totalW;w++){
-  const[name,col]=WORLDS[w-1]||['Endloses Labor '+(w-6),['#3c8d6e','#7b4fb0','#c2553a','#2a7fa8'][w%4]];
-  let s=0,btn='';
-  for(let n=(w-1)*10+1;n<=w*10;n++){const d=save.done[n]||0;s+=d;
-   const lock=n>save.max;
-   btn+=`<button data-n="${n}" class="${n===level?'cur':''}" ${lock?'disabled':''}>${n}${knobel(n)&&!lock?'<span class="tag">K</span>':''}${d?`<span class="st">${'★'.repeat(d)}<i>${'★'.repeat(3-d)}</i></span>`:''}</button>`}
-  total+=s;
-  html+=`<div class="world ${(w-1)*10+1>save.max?'locked':''}" style="background:linear-gradient(160deg,${col},${shade(col,-.3)})"><h3>${w}. ${name}</h3><div class="sub"><span>Level ${(w-1)*10+1}–${w*10}</span><span>★ ${s}/30</span></div><div class="lv">${btn}</div></div>`;
- }
- $('map').innerHTML=html;$('total').textContent='★ '+total;$('levels').hidden=false;
- const cur=$('map').querySelector('.cur');if(cur)cur.scrollIntoView({block:'center'});
+// Gemeinsame Levelkarte (levelmap.js). Welt-Bilder: das gemalte Labor in der Stimmung der Welt.
+const WBG={};
+function worldBg(look){
+ if(WBG[look]!==undefined)return WBG[look];
+ const im=document.querySelector('#bgimg')&&window.__laborImg;if(!im||!im.complete||!im.naturalWidth)return WBG[look]=undefined;
+ try{const c=document.createElement('canvas');c.width=400;c.height=Math.round(400*im.naturalHeight/im.naturalWidth);const x=c.getContext('2d');
+  x.filter=['','none','sepia(.35) hue-rotate(-28deg) saturate(1.25) brightness(.92)','brightness(.5) saturate(.8) hue-rotate(18deg)'][look];
+  x.drawImage(im,0,0,c.width,c.height);x.filter='none';
+  if(look===2){x.fillStyle='rgba(255,140,60,.14)';x.fillRect(0,0,c.width,c.height)}
+  if(look===3){x.fillStyle='rgba(5,8,30,.35)';x.fillRect(0,0,c.width,c.height)}
+  WBG[look]=c.toDataURL('image/webp',.8);
+ }catch(e){WBG[look]=''}
+ return WBG[look];
 }
-$('lvbtn').onclick=openMap;
-$('map').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){$('levels').hidden=true;Sound.play('tap');load(+b.dataset.n)}};
-$('lvclose').onclick=()=>$('levels').hidden=true;
+function openMap(celebrate){
+ const top=Math.max(60,save.max);
+ const worlds=[
+  {name:'Tag-Labor',from:1,to:20,color:'#2e9e8f',bg:worldBg(1)},
+  {name:'Abend-Labor',from:21,to:40,color:'#d4783a',bg:worldBg(2)},
+  {name:'Nacht-Labor',from:41,to:60,color:'#4a4fb0',bg:worldBg(3)},
+  {name:'Endloses Labor',from:61,to:1e9,color:'#7b4fb0',bg:worldBg(lookOf(61))}];
+ LevelMap.open({
+  title:'Levelkarte',worlds,
+  stars:n=>save.done[n]||0,max:save.max,current:level,totalStars:Math.max(60,save.max-1)*3,
+  special:n=>n<=60&&n%20===0?{kind:'end'}:knobel(n)?{kind:'boss',badge:'K',label:'Knobel'}:null,
+  celebrate,
+  onPick:n=>{Sound.play('tap');load(n)}
+ });
+}
+$('lvbtn').onclick=()=>openMap();
 addEventListener('resize',()=>T&&layout());
 // Gezeichnete, geprägte Symbole für die Holzknöpfe (keine SVG-Linien, keine Emojis)
 function icon(name){
@@ -691,7 +682,7 @@ document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url
  show();$('snd').onclick=()=>{real.click();show()}}
 Sound.song({bpm:88,mel:[64,0,67,69,67,0,64,62,60,0,62,64,0,0,0,0,65,0,64,62,64,0,67,0,62,0,0,64,60,0,0,0],bass:[48,52,45,48,41,43,48,43]});
 // gemaltes Hintergrundbild, falls vorhanden
-{const im=new Image();im.onload=()=>{document.body.classList.add('bg');if(T)drawBg()};im.src='../art/farben/labor.webp'}
+{const im=new Image();window.__laborImg=im;im.onload=()=>{document.body.classList.add('bg');if(T)drawBg()};im.src='../art/farben/labor.webp'}
 load(Math.max(1,save.level||1));
 if(location.hash==='#test')window.__fr={sol:()=>solve(T,1.5,150000,moves),won:()=>won,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap};
 requestAnimationFrame(frame);
