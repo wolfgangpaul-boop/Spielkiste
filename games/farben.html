@@ -22,13 +22,15 @@ footer.bar{background:linear-gradient(rgba(5,20,28,0),rgba(5,20,28,.6));gap:6px;
 @media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:13px}#levels .top h2{font-size:24px}#levels .total{font-size:16px}#levels .top .btn{padding:0 12px;font-size:16px}}
 footer .tb,header .btn{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
 footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:84px;padding:5px 4px 4px;min-height:60px;border-radius:18px;font-size:13px;line-height:1.05}
-footer .tb .em{font-size:25px;line-height:1;text-shadow:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+footer .tb .ic{display:block;width:30px;height:30px;background:center/contain no-repeat}
+@media(max-width:360px){footer .tb{font-size:11.5px;min-width:0;letter-spacing:-.2px}footer.bar{gap:5px}}
 footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
 footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 @keyframes pulse{50%{filter:brightness(1.35);transform:scale(1.08)}}
-#toast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:5;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.95);color:#1d1b2c;font-weight:700;font-size:18px;line-height:1.25;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,-10px);z-index:5;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.95);color:#1d1b2c;font-weight:700;font-size:18px;line-height:1.25;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{font-size:17px;width:max-content}
 /* Gewonnen */
 #win .box{position:relative;overflow:visible;padding-top:34px}
 #win .stars{display:flex;justify-content:center;gap:6px;margin:-4px 0 4px}
@@ -64,14 +66,14 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 </head>
 <body>
 <canvas id="cv"></canvas>
-<header class="bar"><button class="btn" id="back">‹ Spiele</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">🗺️ Karte</button></header>
+<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Level</button></header>
 <main id="stage"></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
- <button class="tb" id="undo"><span class="em">↩️</span>Zurück</button>
- <button class="tb" id="hint"><span class="em">💡</span>Tipp</button>
- <button class="tb" id="add"><span class="em">🧪</span>+1 Glas</button>
- <button class="tb" id="restart"><span class="em">🔄</span>Neu</button>
+ <button class="tb" id="undo"><i class="ic" data-i="undo"></i>Rückgängig</button>
+ <button class="tb" id="hint"><i class="ic" data-i="hint"></i>Tipp</button>
+ <button class="tb" id="add"><i class="ic" data-i="add"></i>+1 Glas</button>
+ <button class="tb" id="restart"><i class="ic" data-i="new"></i>Neu</button>
 </footer>
 <div id="toast"></div>
 
@@ -126,7 +128,7 @@ function solve(t0,W=1,cap=200000){
  return null;
 }
 // 60 handverlesene Level: Röhrchen (unten→oben), Zielzüge (vom Löser bewiesen kürzester Weg), verdeckte Farben
-const LEVELS=[["eeef,fffe,",3,0],["afaf,fafa,",7,0],["dbbf,bddf,fdfb,,",8,0],["fggf,aeae,geaf,fgae,,",13,0],["gcad,cdaa,gdac,ggcd,,",12,0],["hgbc,ehcg,cbee,bhgh,bgce,,",16,0],["adga,ghcc,cgdd,cahh,ghda,,",14,0],["eefb,fegb,fgab,eggf,abaa,,",15,0],["gchf,fbgd,dchh,bfbc,ddbg,cfhg,,",18,0],["aggg,gfff,ddfa,adda,",7,0],["hhcc,bgeb,eech,ggbg,ddhb,dcde,,",15,0],["bcbb,fcah,bcfa,fchd,dfah,dadh,,",20,0],["hggh,bdfd,fgfg,hdfb,cbcc,chdb,,",18,0],["cdec,gaea,ehhd,gaad,ecdg,ghch,,",19,0],["ajjh,ffjh,beje,cccb,heba,aeha,bffc,,",19,0],["ccae,celg,laej,fcaf,jjag,efgf,llgj,,",21,0],["fbhi,hfke,hkbe,faia,aibf,hkee,akib,,",24,0],["iegc,afae,fgca,lifg,celc,egll,fiai,,",23,0],["jbek,ijdk,jhdb,eibe,ihbh,hjde,kidk,,",24,0],["cech,edce,gddd,ghhe,hcgg,",13,0],["keef,lcci,klck,hkil,gghl,efhf,hcie,fgig,,",23,0],["lgdf,lfkd,bgkb,idfe,glbb,leii,gedi,kkef,,",25,0],["hbkc,bheh,iicj,ebee,ijcb,hgkk,cggj,ijkg,,",24,0],["afgb,fgha,gbii,ffbc,adgd,adch,ichi,hcbd,,",26,0],["jljf,dada,aflh,dbfb,bldc,blcf,jccj,hahh,,",26,1],["jagf,eeeb,gdhj,bdfa,djfh,hbda,gjga,bfhe,,",24,1],["aflk,leie,flaa,keif,kaig,kcec,gfgc,gcil,,",26,1],["jldi,hcic,hdde,fhlc,lefi,ejfi,jeld,fcjh,,",26,1],["ceif,blac,elgc,leig,igaa,bfgi,felf,cabb,,",24,1],["cade,ghce,hedc,chdd,gegg,aaha,",18,0],["giaa,igli,bcac,jkee,jgek,egll,jkik,bbbj,lcca,,",24,0],["jkjg,hlak,hlda,blhj,gkgl,jhia,kigi,bbdd,biad,,",30,0],["cecl,ifch,hegl,keli,kfch,dkkh,eglf,gfgd,didi,,",29,0],["ceik,lkci,bbeh,khgk,ahbg,gaag,cbcl,liel,haie,,",28,0],["kjch,kdbg,jiid,ccbd,edbc,gihg,ehje,ejgk,kbih,,",29,0],["kjjh,aeia,ghcg,gikc,bbjb,aiha,icke,cjeb,kgeh,,",30,1],["hlde,bdeg,chii,bjge,jiic,jchb,legl,jchd,gbld,,",28,1],["iclk,lcdc,elik,elab,fiaf,adbc,eabf,kdik,edbf,,",32,1],["agkb,kalf,efhb,ehdk,ladl,bahk,lebd,eggf,ghfd,,",29,1],["hgbe,eahc,ccee,bgga,ghhb,baac,",15,0],["ehch,kclj,bgea,kicj,ibli,gijb,bjlk,gale,caeg,hhka,,",32,0],["aibb,ajfd,klik,efaa,jlde,bcjc,edfe,kfdb,jclc,ikil,,",32,0],["klik,ljbl,jbdj,hdif,edie,afda,bbae,kleh,fjik,hafh,,",32,0],["gjbc,ckjg,abji,dlhd,dabi,cill,gkhj,gkha,kbdc,lahi,,",33,0],["ahal,bajh,filc,hjfl,bkkd,lhjb,kdji,fcca,bcif,kdid,,",32,0],["halb,cfeh,jgdc,ggab,fdle,jjhg,lace,ibii,bfle,cdfa,djhi,,",33,1],["gclk,digl,jbhc,kabd,fjgi,fgkj,fcjd,fhlh,achd,iali,akbb,,",37,1],["bdfc,kllg,hjdi,iibh,lfke,ddef,fjij,ebkg,khgc,lhbe,cgcj,,",33,1],["edhf,lgij,jaab,gfag,ljla,bibk,dhgf,kibk,jfdl,eihe,kehd,,",36,1],["deak,cdfd,aidi,fkkc,aiff,aekc,icee,",21,0],["jicb,eeah,aade,idfl,jidl,cgkf,gbhc,fbll,cjjg,fkdg,akhb,ikhe,,",37,0],["liha,jllh,cbbk,jiej,fhkl,kgad,ecfj,dgeg,cbci,efbi,kfaa,ddhg,,",37,0],["gflc,jkll,fhjc,hgfa,cgha,diij,eadi,elfj,kheb,bcad,kbdk,begi,,",38,0],["ckji,hlie,dbef,ckaa,ifja,ghjl,bcdg,efjd,cdbg,hklb,hkea,gifl,,",40,0],["gefk,agbj,hecl,bkif,edcj,blcg,dalk,hikh,fbfl,hjid,gdec,iaja,,",41,0],["fhli,ccij,gbaf,dcjg,bafl,ildg,fhei,dehh,kabd,kabk,jjlg,kece,,",38,1],["dkhk,iikc,cbbg,fbcj,adfe,ledj,jdig,bahk,aehl,gejh,allf,icfg,,",37,1],["acjk,habj,ihfj,ilbj,edce,dkci,fhbl,akgf,bcgh,idll,dkgf,agee,,",41,1],["dhgi,kila,dcll,jhjc,jcbb,fgfh,acdb,ggei,kbea,kdhk,jfea,eifl,,",38,1],["icak,aieg,bjhf,lkgd,lcdj,icfe,ejdl,akbh,hlbb,cffi,ekga,ghjd,,",38,1]];
+const LEVELS=[["eeef,fffe,",3,0],["afaf,fafa,",7,0],["ddbh,dbff,ffhh,hdbb,,",9,0],["ceee,fgfc,fgea,fcga,aagc,,",14,0],["cdeg,cccd,ddag,aegg,eeaa,,",10,0],["eggb,gchd,cece,ehdh,gcbb,hddb,,",17,0],["gccg,fdah,caac,hgfd,gdff,hhda,,",16,0],["jahg,gbah,chjc,bjbk,akgc,ckkh,gajb,,",22,0],["kigg,fidc,kfcl,ddfd,klki,lgif,clgc,,",21,0],["gdda,abag,fdgd,ffbg,babf,",15,0],["glkk,ddef,hllg,klhe,ckgd,fhdc,efgc,ehcf,,",23,0],["laaf,khll,fihi,ddia,bkdf,bhih,kbal,bfdk,,",24,0],["hlff,bidc,jhfi,hdcj,blbc,libl,ichd,jdfj,,",26,0],["akgf,alll,fkid,akgg,dgkf,icil,fcic,ddac,,",24,0],["cbcg,dgad,cbbg,dbgc,aaad,",14,0],["ldge,glea,lgej,cdfj,dljf,agaf,afcc,cedj,,",26,1],["fbaf,heab,ahfe,dkfd,biba,dkhk,iidi,hkee,,",25,1],["ajac,jflj,giig,gefc,gece,clji,lffi,alae,,",25,1],["ijdk,jbeh,jbhl,ddek,dhll,kiib,jeib,khle,,",25,1],["geeg,dccd,bbch,hgdb,egdc,ehbh,",17,0],["hgdh,eeeh,gceg,cdcc,ghdd,",12,0],["dgcg,ehhd,heee,hcgd,cgdc,",13,0],["ebce,bcfg,gbef,efcb,fgcg,",17,0],["cbdb,acde,cece,dbbe,aada,",15,0],["echc,deca,hddh,bhed,aabb,bace,",16,0],["fcea,dfcf,hheh,cddd,aefa,haec,",18,0],["bfhf,hghe,debg,hddb,fgbd,egef,",19,0],["dcec,cfef,bfcd,hebb,hfhh,eddb,",17,0],["dgga,geac,dbcc,geea,dedc,babb,",17,0],["hgec,dcdg,adaa,ehah,gecd,cghe,",18,0],["lekb,ccgb,igai,jhle,hjkg,blel,jcba,iaha,ejig,hkkc,,",31,0],["kcbk,dahg,clji,gchj,ghhl,dkij,biaa,icak,gddl,bbjl,,",30,0],["hjcc,ldgh,cefg,eljd,fidh,kikl,cejf,kkeg,hjlg,idfi,,",31,0],["glja,kicb,cbkj,ejea,icgi,ljal,aege,hhbh,cgkb,ilkh,,",33,0],["jfkh,bijg,ieje,dfhf,fcbk,ikcj,cehg,iddg,dgbe,hkcb,,",32,0],["eecb,ikfc,jefa,jhib,bhgg,kfaa,gbki,fgch,aijc,khej,,",29,1],["jbie,hedk,jigh,ccbl,gjbh,ldki,clkk,jgge,cdhb,deil,,",31,1],["dlac,cglb,kgcl,aiff,dfid,eieb,ggla,edik,kafk,bcbe,,",32,1],["kbbh,jgfj,hhel,falf,jadg,edlb,aggj,adkh,eefb,kldk,,",31,1],["aahe,hbbb,ccag,behg,hcea,cegg,",15,0],["hglb,cibg,cahe,jbii,jekb,kchg,afai,lalf,ekjg,kcef,jhlf,,",36,0],["gjke,bbci,ball,igfa,jelg,calk,bijg,fdjc,fked,dfei,acdk,,",35,0],["afed,dcjb,habk,hadc,ciek,iiel,jfje,khfa,jhbl,kdbi,fcll,,",34,0],["cdab,akdh,iaei,bhlj,gdkj,kace,hhei,lcck,blib,jdge,ljgg,,",35,0],["cjch,bace,aafk,jhdh,dikh,dkeb,ifjf,bede,lifa,jcil,blkl,,",36,0],["halb,cfeh,jgdc,ggab,fdle,jjhg,lace,ibii,bfle,cdfa,djhi,,",33,1],["gclk,digl,jbhc,kabd,fjgi,fgkj,fcjd,fhlh,achd,iali,akbb,,",37,1],["bdfc,kllg,hjdi,iibh,lfke,ddef,fjij,ebkg,khgc,lhbe,cgcj,,",33,1],["edhf,lgij,jaab,gfag,ljla,bibk,dhgf,kibk,jfdl,eihe,kehd,,",36,1],["edka,faai,acfd,fckk,decd,eiik,icfe,",20,0],["jicb,eeah,aade,idfl,jidl,cgkf,gbhc,fbll,cjjg,fkdg,akhb,ikhe,,",37,0],["liha,jllh,cbbk,jiej,fhkl,kgad,ecfj,dgeg,cbci,efbi,kfaa,ddhg,,",37,0],["gflc,jkll,fhjc,hgfa,cgha,diij,eadi,elfj,kheb,bcad,kbdk,begi,,",38,0],["ckji,hlie,dbef,ckaa,ifja,ghjl,bcdg,efjd,cdbg,hklb,hkea,gifl,,",40,0],["gefk,agbj,hecl,bkif,edcj,blcg,dalk,hikh,fbfl,hjid,gdec,iaja,,",41,0],["fhli,ccij,gbaf,dcjg,bafl,ildg,fhei,dehh,kabd,kabk,jjlg,kece,,",38,1],["dkhk,iikc,cbbg,fbcj,adfe,ledj,jdig,bahk,aehl,gejh,allf,icfg,,",37,1],["acjk,habj,ihfj,ilbj,edce,dkci,fhbl,akgf,bcgh,idll,dkgf,agee,,",41,1],["dhgi,kila,dcll,jhjc,jcbb,fgfh,acdb,ggei,kbea,kdhk,jfea,eifl,,",38,1],["gegj,gcja,dcka,cajj,edkc,kkea,gded,",21,0]];
 // ---- Spiel ----
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
 const KEY='spielkiste.farben.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
@@ -156,13 +158,13 @@ function levelData(n){
  return genLevel(n);
 }
 const worldOf=n=>Math.ceil(n/10);
-const knobel=n=>n<=60&&n%10===0;
+const knobel=n=>n<=60&&LEVELS[n-1][0].split(',').filter(x=>!x).length===1;
 
 // ---- Zustand ----
 let T,Hid,par,mys,level,hist,moves,added,hinted,sel=-1,won=false;
 let vis=[],A=[];      // Darstellung je Röhrchen
 let pours=0;          // laufende Gieß-Animationen
-let hintMv=null,tut=null,revealed=[];
+let hintMv=null,tut=null,revealed=[],started=false;
 
 // ---- Geometrie ----
 let W=0,H=0,dpr=1,tw=40,L=160,segH=36,rad=15,pos=[],rows=[],poly=[],unit=1;
@@ -170,7 +172,7 @@ function layout(){
  dpr=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const st=$('stage').getBoundingClientRect(),n=T.length;
- const top=st.top,avH=st.height,avW=Math.min(W,620)-24;
+ const top=st.top,avH=st.height,avW=Math.min(W,620)-(W<400?44:28);
  let best=null;
  for(let r=1;r<=3;r++){
   const per=Math.ceil(n/r);
@@ -387,12 +389,16 @@ function drawHint(){
   g.fillStyle='#1d1b2c';g.font="800 20px 'Baloo 2',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText(txt,pl.x,y+1)}
 }
 function drawTut(){
- const i=tut.step===0?tut.f:tut.t,pl=place(i),k=(clock*1.1)%1,press=k>.55&&k<.75?1:0;
- const x=pl.x+tw*.35,y=pl.y-L*.45+(1-Math.min(1,k/.55))*30+press*4;
- g.save();g.font="46px sans-serif";g.textAlign='center';g.textBaseline='top';g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=8;g.fillText('👆',x,y-6);g.restore();
- if(press){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=3;g.beginPath();g.arc(pl.x+tw*.3,pl.y-L*.45,18+((k-.55)/.2)*14,0,7);g.stroke()}
+ const i=tut.step===0?tut.f:tut.t,pl=place(i),k=(clock*1.4)%1,b=Math.abs(Math.sin(clock*4));
+ // pulsierender Ring um das Röhrchen
+ g.save();g.strokeStyle=`rgba(255,215,64,${1-k})`;g.lineWidth=4;rr(g,pl.x-tw*(.75+k*.4),pl.y-L-tw*(.35+k*.4),tw*(1.5+k*.8),L+tw*(.7+k*.8),tw*.6);g.stroke();g.restore();
+ // goldener Pfeil darüber
+ const y=pl.y-L-tw*.7-b*10,sz=Math.max(16,tw*.42);
+ g.save();g.translate(pl.x,y);g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=6;g.shadowOffsetY=3;
+ const gr=g.createLinearGradient(0,-sz,0,sz*.6);gr.addColorStop(0,'#fff1a8');gr.addColorStop(1,'#f0a818');g.fillStyle=gr;
+ g.beginPath();g.moveTo(-sz*.38,-sz*1.3);g.lineTo(sz*.38,-sz*1.3);g.lineTo(sz*.38,-sz*.35);g.lineTo(sz*.85,-sz*.35);g.lineTo(0,sz*.55);g.lineTo(-sz*.85,-sz*.35);g.lineTo(-sz*.38,-sz*.35);g.closePath();g.fill();
+ g.shadowColor='transparent';g.strokeStyle='#8a5a00';g.lineWidth=2;g.stroke();g.restore();
 }
-
 // ---- Spiellogik ----
 function load(n){
  level=n;const d=levelData(n);T=d.t;par=d.par;mys=d.mys;
@@ -404,10 +410,15 @@ function load(n){
  layout();ui();
  // Röhrchen hüpfen herein
  A.forEach((a,i)=>{a.lift=-1.6;a.sl=(i%2?.25:-.25)});
- tut=n===1?{step:0,f:0,t:2}:null;
- if(n===1)toast('Tippe ein Röhrchen an und dann ein anderes, um Farbe hinüberzugießen.',5000);
- else if(knobel(n))toast('🧩 Knobel-Level: nur ein leeres Röhrchen!',3500);
- else if(n===25)toast('Neu: Verdeckte Farben! Sie zeigen sich, sobald darüber frei wird.',5000);
+
+ tut=null;if(started)intro(n);
+}
+const empties=n=>n<=LEVELS.length?LEVELS[n-1][0].split(',').filter(x=>!x).length:2;
+const firstMys=LEVELS.findIndex(l=>l[2])+1;
+function intro(n){
+ if(n===1){tut={step:0,f:0,t:2};toast('Tippe ein Röhrchen an, dann ein anderes zum Gießen.',5000)}
+ else if(n===firstMys)toast('Neu: Verdeckte Farben! Sie zeigen sich, sobald darüber frei wird.',5000);
+ else if(empties(n)===1&&empties(n-1)!==1)toast('Knobel-Level: nur ein leeres Röhrchen!',3500);
  else if(n===61)toast('Du hast alle 60 Level geschafft! Ab jetzt gibt es endlos neue.',5000);
 }
 function info(){
@@ -554,9 +565,33 @@ $('lvbtn').onclick=openMap;
 $('map').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){$('levels').hidden=true;Sound.play('tap');load(+b.dataset.n)}};
 $('lvclose').onclick=()=>$('levels').hidden=true;
 addEventListener('resize',()=>T&&layout());
-// Ton-Knopf: sound.js schaltet über einen unsichtbaren Knopf, sichtbar ist ein Emoji
+// Gezeichnete, geprägte Symbole für die Holzknöpfe (keine SVG-Linien, keine Emojis)
+function icon(name){
+ const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.scale(S/48,S/48);
+ const shape=(col,fill2)=>{x.strokeStyle=x.fillStyle=col;x.lineCap='round';x.lineJoin='round';x.lineWidth=6.5;x.beginPath();
+  if(name==='undo'){x.arc(26,27,12,Math.PI*1.05,Math.PI*.55,false);x.stroke();x.beginPath();x.moveTo(5,24);x.lineTo(19,15);x.lineTo(19,32);x.closePath();x.fill()}
+  else if(name==='new'){x.arc(24,26,13,Math.PI*1.65,Math.PI*1.25,false);x.stroke();x.beginPath();x.moveTo(36,7);x.lineTo(38,22);x.lineTo(24,17);x.closePath();x.fill()}
+  else if(name==='hint'){x.arc(24,19,12.5,0,7);x.fill();x.fillRect(17,27,14,8);x.beginPath();x.roundRect(17,36,14,5,2.5);x.fill();x.beginPath();x.roundRect(19,42,10,4,2);x.fill();
+   if(fill2){x.fillStyle=fill2;x.beginPath();x.arc(20,15,4,0,7);x.fill()}}
+  else if(name==='add'){x.lineWidth=5;x.beginPath();x.moveTo(12,6);x.lineTo(12,34);x.arc(18,34,6,Math.PI,0,true);x.lineTo(24,6);x.stroke();
+   x.beginPath();x.moveTo(13,24);x.lineTo(23,24);x.lineTo(23,34);x.arc(18,34,5,0,Math.PI);x.closePath();x.fill();
+   x.beginPath();x.arc(35,33,10,0,7);x.fill();if(fill2){x.fillStyle=fill2;x.fillRect(33.6,27,2.8,12);x.fillRect(29,31.6,12,2.8)}}
+  else if(name==='music'||name==='sound'||name==='mute'){
+   if(name==='music'){x.beginPath();x.ellipse(15,37,7,5.5,-.4,0,7);x.fill();x.beginPath();x.ellipse(35,32,7,5.5,-.4,0,7);x.fill();x.lineWidth=4;x.beginPath();x.moveTo(21,36);x.lineTo(21,10);x.lineTo(41,5);x.lineTo(41,31);x.stroke();x.lineWidth=6;x.beginPath();x.moveTo(21,12);x.lineTo(41,7);x.stroke()}
+   else{x.beginPath();x.moveTo(6,18);x.lineTo(14,18);x.lineTo(25,9);x.lineTo(25,39);x.lineTo(14,30);x.lineTo(6,30);x.closePath();x.fill();
+    x.lineWidth=4.5;if(name==='sound'){x.beginPath();x.arc(26,24,8,-.8,.8);x.stroke();x.beginPath();x.arc(26,24,15,-.8,.8);x.stroke()}
+    else{x.beginPath();x.moveTo(31,17);x.lineTo(43,31);x.moveTo(43,17);x.lineTo(31,31);x.stroke()}}}
+ };
+ x.save();x.translate(0,2.2);x.globalAlpha=.55;shape('#4a250a');x.restore();
+ const gr=x.createLinearGradient(0,4,0,44);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#f3dcc0');
+ shape(gr,'#a8703a');
+ return c.toDataURL();
+}
+document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url(${icon(e.dataset.i)})`);
+// Ton-Knopf: sound.js schaltet über einen unsichtbaren Knopf
 {const real=document.createElement('button');real.hidden=true;document.body.appendChild(real);Sound.button(real);
- const show=()=>{const l=real.getAttribute('aria-label')||'';const m=/Ton aus/.test(l)?2:/Nur/.test(l)?1:0;$('snd').innerHTML=`<span class="em">${['🎵','🔊','🔇'][m]}</span>${['Musik','Töne','Stumm'][m]}`;$('snd').setAttribute('aria-label',l)};
+ const IC=['music','sound','mute'].map(icon);
+ const show=()=>{const l=real.getAttribute('aria-label')||'';const m=/Ton aus/.test(l)?2:/Nur/.test(l)?1:0;$('snd').innerHTML=`<i class="ic" style="background-image:url(${IC[m]})"></i>${['Musik','Töne','Stumm'][m]}`;$('snd').setAttribute('aria-label',l)};
  show();$('snd').onclick=()=>{real.click();show()}}
 Sound.song({bpm:88,mel:[64,0,67,69,67,0,64,62,60,0,62,64,0,0,0,0,65,0,64,62,64,0,67,0,62,0,0,64,60,0,0,0],bass:[48,52,45,48,41,43,48,43]});
 // gemaltes Hintergrundbild, falls vorhanden
@@ -564,7 +599,7 @@ Sound.song({bpm:88,mel:[64,0,67,69,67,0,64,62,60,0,62,64,0,0,0,0,65,0,64,62,64,0
 load(Math.max(1,save.level||1));
 if(location.hash==='#test')window.__fr={pos:()=>pos,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap};
 requestAnimationFrame(frame);
-Sound.splash('Farbröhrchen');
+Sound.splash('Farbröhrchen',()=>{started=true;intro(level)});
 }
 </script>
 </body>
