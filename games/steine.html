@@ -139,6 +139,9 @@ const BOSSES=[
  {n:'Lavadrache',c:'#ff6a3d',d:'#b8361b',hp:18,acc:'horns'}
 ];
 const worldOf=n=>Math.floor((n-1)/10)%WORLDS.length;
+// Gemalte Welt-Bilder (ChatGPT), werden bei Bedarf geladen; bis dahin malt das Spiel den Filz selbst.
+const BGN={pollen:'wiese',snow:'eis',ember:'lava',stars:'nacht'},BGIMG={};
+function bgImg(i){const k=BGN[WORLDS[i].amb];if(!BGIMG[k]){const im=new Image();im.onload=()=>{im.ok=1;if(world===i)bgCv=null};im.src='../assets/steine/'+k+'.webp';BGIMG[k]=im}return BGIMG[k]}
 let amb=[];
 
 // ---------- Zustand ----------
@@ -374,11 +377,12 @@ function background(){
  const [c,g]=mk(W,H);
  // Filz
  const gr=g.createRadialGradient(W/2,H*.38,40,W/2,H*.5,H*.75);const Wd=WORLDS[world];gr.addColorStop(0,Wd.a);gr.addColorStop(.6,Wd.b);gr.addColorStop(1,Wd.c);g.fillStyle=gr;g.fillRect(0,0,W,H);
- if(Wd.amb==='stars'){const rs=rng(3);for(let i=0;i<70;i++){g.fillStyle=`rgba(255,255,230,${.25+rs()*.5})`;g.beginPath();g.arc(rs()*W,rs()*H*.9,.6+rs()*1.2,0,7);g.fill()}}
- if(Wd.amb==='snow'){g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(W*.25,H+30,180,70,0,0,7);g.ellipse(W*.8,H+40,160,70,0,0,7);g.fill()}
- if(Wd.amb==='ember'){const lg=g.createLinearGradient(0,H-120,0,H);lg.addColorStop(0,'rgba(255,120,30,0)');lg.addColorStop(1,'rgba(255,120,30,.28)');g.fillStyle=lg;g.fillRect(0,H-120,W,120)}
- const r=rng(7);for(let i=0;i<2200;i++){g.fillStyle=r()<.5?'rgba(255,255,255,.035)':'rgba(0,0,0,.05)';g.fillRect(r()*W,r()*H,1.2,1.2)}
- g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;for(let y=-H;y<H;y+=18){g.beginPath();g.moveTo(0,y);g.lineTo(W,y+W*.5);g.stroke()}
+ const pic=bgImg(world);if(pic.ok){g.drawImage(pic,0,0,W,H);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,0,W,H)}
+ if(!pic.ok&&Wd.amb==='stars'){const rs=rng(3);for(let i=0;i<70;i++){g.fillStyle=`rgba(255,255,230,${.25+rs()*.5})`;g.beginPath();g.arc(rs()*W,rs()*H*.9,.6+rs()*1.2,0,7);g.fill()}}
+ if(!pic.ok&&Wd.amb==='snow'){g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.ellipse(W*.25,H+30,180,70,0,0,7);g.ellipse(W*.8,H+40,160,70,0,0,7);g.fill()}
+ if(!pic.ok&&Wd.amb==='ember'){const lg=g.createLinearGradient(0,H-120,0,H);lg.addColorStop(0,'rgba(255,120,30,0)');lg.addColorStop(1,'rgba(255,120,30,.28)');g.fillStyle=lg;g.fillRect(0,H-120,W,120)}
+ const r=rng(7);if(!pic.ok)for(let i=0;i<2200;i++){g.fillStyle=r()<.5?'rgba(255,255,255,.035)':'rgba(0,0,0,.05)';g.fillRect(r()*W,r()*H,1.2,1.2)}
+ g.strokeStyle='rgba(255,255,255,.05)';g.lineWidth=1;if(!pic.ok)for(let y=-H;y<H;y+=18){g.beginPath();g.moveTo(0,y);g.lineTo(W,y+W*.5);g.stroke()}
  // Holzrahmen links, rechts, oben
  const wood=(x,y,w,h,vert)=>{const wg=vert?g.createLinearGradient(x,0,x+w,0):g.createLinearGradient(0,y,0,y+h);wg.addColorStop(0,'#f6dca6');wg.addColorStop(.45,'#e2b773');wg.addColorStop(1,'#b9863f');g.fillStyle=wg;g.fillRect(x,y,w,h);
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.strokeStyle='rgba(120,70,20,.22)';g.lineWidth=.8;
@@ -565,13 +569,13 @@ const BG={pollen:'wiese',snow:'eis',ember:'lava',stars:'nacht'};
 function openMap(celebrate){
  const top=Math.max(40,Math.ceil((save.max+1)/10)*10),worlds=[];
  for(let i=0;i*10<top;i++){const Wd=WORLDS[i%WORLDS.length],round=Math.floor(i/WORLDS.length);
-  worlds.push({name:Wd.n+(round?' '+(round+1):''),from:i*10+1,to:(i+1)*10,color:Wd.a,bg:HASBG?'../assets/steine/'+BG[Wd.amb]+'.webp':undefined})}
+  worlds.push({name:Wd.n+(round?' '+(round+1):''),from:i*10+1,to:(i+1)*10,color:Wd.a,bg:HASBG&&HAVE.includes(BG[Wd.amb])?'../assets/steine/'+BG[Wd.amb]+'.webp':undefined})}
  worlds[worlds.length-1].to=1e9;
  LevelMap.open({title:'Levelkarte',worlds,totalStars:top*3,stars:n=>save.stars[n]||(save.done[n]?1:0),max:save.max,current:Math.min(level,save.max),
   special:n=>n%10===0?{kind:'boss',badge:'♛',label:BOSSES[(n/10-1)%BOSSES.length].n}:null,
   celebrate,onPick:n=>{$('over').hidden=true;start(n)}});
 }
-const HASBG=false;
+const HASBG=true,HAVE=['wiese','eis','lava','nacht'];
 $('lvbtn').onclick=()=>openMap();
 $('tomap').onclick=()=>{$('over').hidden=true;openMap(state==='won'?{level,stars:save.stars[level]||1}:undefined)};
 const ro=new ResizeObserver(fit);ro.observe(stage);
