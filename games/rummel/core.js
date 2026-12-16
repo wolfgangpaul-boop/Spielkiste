@@ -1,8 +1,9 @@
-// Rummelplatz – Physik und Tischgeometrie (ohne Bildschirm, läuft auch im Test ohne Browser)
+// Kugelwirbel – Physik und Tischgeometrie (ohne Bildschirm, läuft auch im Test ohne Browser)
 (()=>{
 const RP=globalThis.RP=globalThis.RP||{};
-const W=400,HT=1100,R=9.5,G=950,VMAX=2600,SUB=8,DT=1/(120*SUB),PI=Math.PI,TAU=PI*2;
+const W=400,HT=1100,R=9.5,G=950*((globalThis.RP&&globalThis.RP.CFG&&globalThis.RP.CFG.g)||1),VMAX=2600,SUB=8,DT=1/(120*SUB),PI=Math.PI,TAU=PI*2;
 const hyp=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const GS=Math.sqrt(G/950);RP.GS=GS; // bei anderer Schwerkraft laufen feste Stöße im gleichen Bogen
 RP.W=W;RP.HT=HT;RP.R=R;RP.G=G;RP.TICK=1/120;
 
 // ---------- Bauteile ----------
@@ -21,24 +22,23 @@ function at(path,s){const c=path.cum;s=clamp(s,0,path.len);let lo=0,hi=c.length-
 RP.at=at;RP.mkPath=mkPath;RP.arc=arc;
 
 // ---------- Tisch ----------
-// Kompakte Form: unten das Feld mit Flippern und sechs Schüssen, darüber Karussell und Riesenrad nebeneinander,
-// die Buden sitzen in den Seitenwänden, die Bahnen laufen über dem Feld.
-const T=RP.T={};
-const MX=x=>376-x; // Spiegelung um die Spielfeldmitte (188)
+// Alle Tische teilen Rahmen, Flipperfeld und die sechs Schüsse. Die Tischdatei (RP.CFG) bestimmt, was oben steht,
+// auf welcher Seite kleiner Flipper und Auftragsloch liegen (mir = gespiegelt), Tempo und Schwierigkeit.
+const CFG=RP.CFG=RP.CFG||{},mir=!!CFG.mir,T=RP.T={mir};
+const MX=x=>376-x,X=x=>mir?376-x:x,PS=a=>a.map(p=>[X(p[0]),p[1]]);RP.X=X;
 const lerp=(a,b,ts)=>ts.map(t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
 // Außenwände
 wall([[10,HT+40],[10,690]],{style:'wood'});
-// Linke Wand: vier Ziele der Schießbude, in der Mitte der Eingang zum Zelt
-{const l=wall(lerp([10,690],[50,526],[0,.04,.17,.2,.33,.4,.6,.67,.8,.83,.96,1]),{style:'wood'});l[5].e=.15;
+// Bauchwände des unteren Feldes: auf einer Seite Ziele und das Auftragsloch, auf der anderen die Schlagfläche
+{const l=wall(lerp([X(10),690],[X(50),526],[0,.04,.17,.2,.33,.4,.6,.67,.8,.83,.96,1]),{style:'wood'});l[5].e=.15;
  T.shoot=[1,3,7,9].map((k,i)=>{const q=l[k];q.tag='shoot';q.i=i;q.e=.5;return{x:(q.ax+q.bx)/2,y:(q.ay+q.by)/2,i,s:q}})}
+{const l=wall(lerp([X(366),690],[X(326),526],[0,.38,.7,1]),{style:'wood'}),q=l[1];q.tag='lukas';q.e=.55;
+ T.lukas={ax:q.ax,ay:q.ay,bx:q.bx,by:q.by,tx:X(357),ty0:618,ty1:496}}
 wall([[50,526],[28,485],[14,440],[10,390],[10,205]],{style:'wood'});
 wall(arc(203,205,193,PI,TAU,40),{style:'wood',e:.2});
 wall([[396,205],[396,HT+40]],{style:'wood'});
 wall([[367,205],[367,HT+40]],{style:'wood',r:2.5});
 wall([[367,390],[363,440],[349,485],[326,526]],{style:'wood'});
-// Hau den Lukas: Schlagfläche in der rechten Wand, die Messlatte steht dahinter
-{const l=wall(lerp([326,526],[366,690],[0,.3,.62,1]),{style:'wood'}),q=l[1];q.tag='lukas';q.e=.55;
- T.lukas={ax:q.ax,ay:q.ay,bx:q.bx,by:q.by,tx:357,ty0:618,ty1:496}}
 seg(369,1060,396,1060,{e:.1});
 T.plungeGate=seg(367,205,393,158,{r:2,e:.25,pass:[-.3,-.95],tag:'pgate'});
 // Innenwände der Umlaufbahn
@@ -48,15 +48,17 @@ wall([[289,518],[310,475],[324,430],[328,400],[328,205],...arc(188,205,140,TAU,T
 wall([[128,78],[128,150]],{style:'rail',r:4});wall([[168,96],[168,150]],{style:'rail',r:4});wall([[208,96],[208,150]],{style:'rail',r:4});wall([[248,78],[248,150]],{style:'rail',r:4});
 T.loopGate=seg(190,14,190,70,{r:2,e:.12,pass:[1,0],tag:'lgate'});
 T.lanes=[148,188,228].map((x,i)=>({x,y:124,r:13,i}));
-// Oberes Feld: links das Karussell (drei Bumper), rechts das Riesenrad. Der Boden führt zur Gasse in der Mitte.
-T.bumpC={x:106,y:288,r:34,w:.45,a:0,br:15};
-T.wheel={x:230,y:286,r:54,gr:10,n:8,w:.35,a:0};
-wall([[48,344],[128,358]],{style:'wood',e:.3});
-wall([[128,358],[128,444],[127,512]],{style:'wood'});
-wall([[128,358],[212,392],[212,448]],{style:'booth',e:.3});
-wall([[328,350],[248,412],[250,512]],{style:'wood',e:.3});
-wall([[70,482],[128,468]],{style:'wood',e:.2});wall([[250,468],[306,482]],{style:'wood',e:.2});
-T.drops=[0,1,2,3,4].map(i=>{const x=131.5+15.7*i;return{x:x+7.2,y:448,i,up:true,s:seg(x,448,x+14.4,448,{r:3,e:.45,tag:'drop',i})}});
+// Oberes Feld: Bumper und das Sonderteil (Ring aus Zielen). Der Boden führt zur Gasse in der Mitte.
+// Bumper: mode 'orbit' (kreisen um x,y) oder Liste pts [x,y,ax,ay,sp,ph] (schwingen um ihren Platz)
+T.bumpC=Object.assign({x:106,y:288,r:34,w:.45,a:0,br:15,mode:'orbit'},CFG.bump||{});T.bumpC.x=X(T.bumpC.x);
+// Ring: mode 'spin' (n Ziele kreisen) oder Liste pts wie bei den Bumpern
+T.wheel=Object.assign({x:230,y:286,r:54,gr:10,n:8,w:.35,a:0,mode:'spin'},CFG.ring||{});T.wheel.x=X(T.wheel.x);
+wall(PS([[48,344],[128,358]]),{style:'wood',e:.3});
+wall(PS([[128,358],[128,444],[127,512]]),{style:'wood'});
+wall(PS([[128,358],[212,392],[212,448]]),{style:'booth',e:.3});
+wall(PS([[328,350],[248,412],[250,512]]),{style:'wood',e:.3});
+wall(PS([[70,482],[128,468]]),{style:'wood',e:.2});wall(PS([[250,468],[306,482]]),{style:'wood',e:.2});
+T.drops=[0,1,2,3,4].map(i=>{const x=131.5+15.7*(mir?4-i:i);return{x:X(x+7.2),y:448,i,up:true,s:seg(X(x),448,X(x+14.4),448,{r:3,e:.45,tag:'drop',i})}});
 // Unteres Feld
 const guideL=[[41,862],[41,949.4],[106,978.5]],slingL=[[80,838],[123,938],[120,948],[79,920],[79,842]];
 wall(guideL,{style:'rail'});wall(guideL.map(p=>[MX(p[0]),p[1]]),{style:'rail'});
@@ -67,24 +69,27 @@ T.slingPoly=[slingL,slingL.map(p=>[MX(p[0]),p[1]])];
 T.flips=[
  {px:114,py:988,len:62,rest:.42,up:-.62,r0:8.5,r1:5.5,side:0},
  {px:262,py:988,len:62,rest:PI-.42,up:PI+.62,r0:8.5,r1:5.5,side:1},
- // kleiner dritter Flipper an der rechten Wand: schießt quer auf die Schießbude
- {px:353,py:640,len:46,rest:PI-.7,up:PI+.25,r0:7,r1:5,side:1,mini:true,roll:7}];
+ // kleiner dritter Flipper an der Bauchwand: schießt quer aufs Auftragsloch gegenüber
+ mir?{px:23,py:640,len:46,rest:.7,up:-.25,r0:7,r1:5,side:0,mini:true,roll:7}:{px:353,py:640,len:46,rest:PI-.7,up:PI+.25,r0:7,r1:5,side:1,mini:true,roll:7}];
 for(const f of T.flips){f.a=f.rest;f.w=0;f.down=false;f.pa=f.a}
-// Fänger: Zelt (Eingang in der linken Wand, Schuss vom kleinen Flipper), Losbude, Radnabe
-T.scoops=[{id:'zelt',x:42,y:610,r:16,need:b=>b.vx<-160},{id:'lose',x:170,y:414,r:15},{id:'hub',x:230,y:286,r:12,vmax:900}];
+// Fänger: Auftragsloch (in der Bauchwand), Bude hinter den Fallzielen, Nabe im Sonderteil
+const hub=Object.assign({x:230,y:286,r:12,vmax:900},CFG.hub||{});hub.x=X(hub.x);
+T.scoops=[{id:'zelt',x:X(42),y:610,r:16,need:b=>mir?b.vx>160:b.vx<-160},{id:'lose',x:X(170),y:414,r:15},{id:'hub',...hub}];
 // Rampen und Rohre
 const sNear=(P,x,y)=>{let best=0,bd=1e9;P.pts.forEach((q,i)=>{const d=hyp(q[0]-x,q[1]-y);if(d<bd){bd=d;best=P.cum[i]}});return best};
+const sg=mir?-1:1;
 T.ramps={
- A:{id:'A',name:'ACHTERBAHN',mx:107,my:514,hw:18,dx:-.22,dy:-.975,vmin:560,exit:[60,864,0,240],
-  path:mkPath([[107,514],[101,480],[100,450],[110,428],[112,408],[100,392],[82,392],[72,408],[80,424],[98,424],[110,406],[106,384],[94,368],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]]),
-  alt:mkPath([[76,362],[58,378],[46,430],[32,520],[34,585],[42,610]],8)},
- B:{id:'B',name:'WILDWASSER',mx:269,my:514,hw:18,dx:.22,dy:-.975,vmin:520,exit:[313,538,10,110],
-  path:mkPath([[269,514],[278,476],[288,442],[300,418],[320,404],[342,410],[354,436],[350,466],[338,496],[322,522],[313,536]])}};
-T.ramps.A.crest=sNear(T.ramps.A.path,94,368);T.ramps.A.divAt=sNear(T.ramps.A.path,76,362);T.ramps.B.crest=sNear(T.ramps.B.path,342,410);
-T.toTop=mkPath([[42,610],[28,560],[30,440],[30,330],[30,240],[60,150],[120,70],[176,60],[188,82]],8);
-T.lift=mkPath([[170,414],[166,380],[150,300],[146,200],[148,130],[148,100]],8);
+ A:{id:'A',mx:X(107),my:514,hw:18,dx:-.22*sg,dy:-.975,vmin:560,exit:[X(60),864,0,240],
+  path:mkPath(PS(CFG.pathA||[[107,514],[101,480],[100,450],[110,428],[112,408],[100,392],[82,392],[72,408],[80,424],[98,424],[110,406],[106,384],[94,368],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]])),
+  alt:mkPath(PS([[76,362],[58,378],[46,430],[32,520],[34,585],[42,610]]),8)},
+ B:{id:'B',mx:X(269),my:514,hw:18,dx:.22*sg,dy:-.975,vmin:520,exit:[X(313),538,10*sg,110],
+  path:mkPath(PS(CFG.pathB||[[269,514],[278,476],[288,442],[300,418],[320,404],[342,410],[354,436],[350,466],[338,496],[322,522],[313,536]]))}};
+{const a=CFG.crestA||[94,368],d=CFG.divA||[76,362],c=CFG.crestB||[342,410];
+ T.ramps.A.crest=sNear(T.ramps.A.path,X(a[0]),a[1]);T.ramps.A.divAt=sNear(T.ramps.A.path,X(d[0]),d[1]);T.ramps.B.crest=sNear(T.ramps.B.path,X(c[0]),c[1])}
+T.toTop=mkPath(PS([[42,610],[28,560],[30,440],[30,330],[30,240],[60,150],[120,70],[176,60],[188,82]]),8);
+T.lift=mkPath(PS([[170,414],[166,380],[150,300],[146,200],[148,130],[148,100]]),8);
 T.sensors=[{id:'spin',x:29,y:330,r:16},{id:'orbL',x:29,y:250,r:17},{id:'orbR',x:347,y:250,r:17},
- {id:'inL',x:60,y:906,r:13},{id:'inR',x:316,y:906,r:13},{id:'outL',x:26,y:930,r:12},{id:'outR',x:351,y:930,r:12},{id:'gap',x:230,y:430,r:16},
+ {id:'inL',x:60,y:906,r:13},{id:'inR',x:316,y:906,r:13},{id:'outL',x:26,y:930,r:12},{id:'outR',x:351,y:930,r:12},{id:'gap',x:X(230),y:430,r:16},
  ...T.lanes.map(l=>({id:'lane',i:l.i,x:l.x,y:l.y,r:l.r}))];
 T.magnet={x:188,y:662,r:30};
 T.plunger={x:381.5,y:1040};
@@ -92,16 +97,21 @@ T.walls=walls;T.segs=segs;index();
 
 // ---------- Zustand ----------
 const S=RP.S={balls:[],bumpers:[],gondolas:[],time:0,tilt:false,nudge:{x:0,y:0}};
-for(let k=0;k<3;k++)S.bumpers.push({x:0,y:0,r:T.bumpC.br,k,flash:0});
-for(let k=0;k<T.wheel.n;k++)S.gondolas.push({x:0,y:0,r:T.wheel.gr,k,lit:false,flash:0});
-function place(){const c=T.bumpC,w=T.wheel;S.bumpers.forEach(b=>{const a=c.a+b.k*TAU/3;b.x=c.x+c.r*Math.cos(a);b.y=c.y+c.r*Math.sin(a)});
- S.gondolas.forEach(g=>{const a=w.a+g.k*TAU/w.n;g.x=w.x+w.r*Math.cos(a);g.y=w.y+w.r*Math.sin(a)})}
+{const c=T.bumpC,w=T.wheel;
+ if(c.mode==='orbit')for(let k=0;k<3;k++)S.bumpers.push({x:0,y:0,r:c.br,k,flash:0});
+ else c.pts.forEach((p,k)=>S.bumpers.push({x:X(p[0]),y:p[1],x0:X(p[0]),y0:p[1],ax:(p[2]||0)*sg,ay:p[3]||0,sp:p[4]||0,ph:p[5]||0,r:p[6]||c.br,cx:(p[7]||0)*sg,cy:p[8]||0,k,flash:0}));
+ if(w.mode==='spin')for(let k=0;k<w.n;k++)S.gondolas.push({x:0,y:0,r:w.gr,k,lit:false,flash:0});
+ else w.pts.forEach((p,k)=>S.gondolas.push({x:X(p[0]),y:p[1],x0:X(p[0]),y0:p[1],ax:(p[2]||0)*sg,ay:p[3]||0,sp:p[4]||0,ph:p[5]||0,r:p[6]||w.gr,cx:(p[7]||0)*sg,cy:p[8]||0,k,lit:false,flash:0}))}
+const osc=(q,t)=>{if(q.sp){const s=Math.sin(t*q.sp+q.ph),c=Math.cos(t*q.sp+q.ph);q.x=q.x0+q.ax*s+q.cx*c;q.y=q.y0+q.ay*s+q.cy*c}};
+function place(){const c=T.bumpC,w=T.wheel,t=S.time;
+ if(c.mode==='orbit')S.bumpers.forEach(b=>{const a=c.a+b.k*TAU/3;b.x=c.x+c.r*Math.cos(a);b.y=c.y+c.r*Math.sin(a)});else for(const b of S.bumpers)osc(b,t);
+ if(w.mode==='spin')S.gondolas.forEach(g=>{const a=w.a+g.k*TAU/w.n;g.x=w.x+w.r*Math.cos(a);g.y=w.y+w.r*Math.sin(a)});else for(const g of S.gondolas)osc(g,t)}
 place();
 let emit=()=>{};RP.onEvent=f=>emit=f;
 RP.newBall=(o={})=>{const b={x:T.plunger.x,y:T.plunger.y,vx:0,vy:0,px:0,py:0,st:'plunger',z:0,in:{},age:0,still:0,...o};b.px=b.x;b.py=b.y;S.balls.push(b);return b};
-RP.launch=(b,p)=>{if(b.st!=='plunger')return;b.st='free';b.vy=-(1930+240*clamp(p,0,1));b.vx=0;b.age=0;emit('launch',b,p)};
+RP.launch=(b,p)=>{if(b.st!=='plunger')return;b.st='free';b.vy=-(1930+240*clamp(p,0,1))*GS;b.vx=0;b.age=0;emit('launch',b,p)};
 RP.hold=(b,x,y)=>{b.st='held';b.x=x;b.y=y;b.vx=b.vy=0};
-RP.release=(b,vx,vy)=>{b.st='free';b.vx=vx;b.vy=vy;b.z=0;b.cool=.25};
+RP.release=(b,vx,vy)=>{b.st='free';b.vx=vx*GS;b.vy=vy*GS;b.z=0;b.cool=.25};
 RP.ride=(b,path,o={})=>{b.st='ride';b.path=path;b.s=0;b.rv=o.v||600;b.ramp=o.ramp||null;b.hidden=!!o.hidden;b.done=o.done||null;b.alt=false};
 
 function bounce(b,nx,ny,pen,e,sx,sy){b.x+=nx*pen;b.y+=ny*pen;const rx=b.vx-sx,ry=b.vy-sy,vn=rx*nx+ry*ny;if(vn>=0)return 0;
@@ -123,9 +133,9 @@ function hitFlip(b,f){const dx=Math.cos(f.a),dy=Math.sin(f.a);let t=((b.x-f.px)*
  if(!f.w){const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,k=1-(f.roll||FP.roll)*DT;b.vx-=vt*tx*(1-k);b.vy-=vt*ty*(1-k)}
  b.onFlip=f;if(imp>260){b.aim=f.mini?2:1;emit('flipHit',b,f.side,imp)}}
 // Zielhilfe: Wer fast richtig zielt, trifft. Dreht die Flugrichtung ein Stück zur nächsten Schussmitte.
-const AIMS=[[68,520],[107,514],[230,446],[269,514],[308,520]];
+const AIMS=[[68,520],[X(107),514],[X(230),446],[X(269),514],[308,520]];
 // Der kleine Flipper zielt aufs Zelt: Wer ungefähr richtig liegt, trifft (mit Vorhalt für die Fallkurve)
-function assistMini(b){if(b.x<292||b.y>720)b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<500||b.vx>-200)return;const z=T.scoops[0],d=hyp(z.x-b.x,z.y-b.y),drop=.5*G*(d/sp)*(d/sp);
+function assistMini(b){if((b.x-188)*sg<104||b.y>720)b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<500||b.vx*sg>-200)return;const z=T.scoops[0],d=hyp(z.x-b.x,z.y-b.y),drop=.5*G*(d/sp)*(d/sp);
  const a=Math.atan2(b.vy,b.vx),ta=Math.atan2(z.y-drop-b.y,z.x-b.x);let df=ta-a;while(df>PI)df-=TAU;while(df<-PI)df+=TAU;
  if(Math.abs(df)<FP.miniAim){b.vx=sp*Math.cos(ta);b.vy=sp*Math.sin(ta)}}
 function assist(b){if(b.aim===2)return assistMini(b);b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<900||b.vy>0)return;const a=Math.atan2(b.vx,-b.vy);let best=9,ta=0;
@@ -145,7 +155,7 @@ function free(b){
  const k=clamp(Math.floor(b.y/BAND),0,grid.length-1),g=grid[k];for(let i=0;i<g.length;i++)if(g[i].on)hitSeg(b,g[i]);
  if(b.y<400){for(const c of S.bumpers)hitCircle(b,c,.4,560,'bumper');for(const c of S.gondolas)hitCircle(b,c,.45,0,'gondola')}
  else if(b.y>900){hitFlip(b,T.flips[0]);hitFlip(b,T.flips[1])}
- else if(b.y>570&&b.y<710&&b.x>280)hitFlip(b,T.flips[2]);
+ else if(b.y>570&&b.y<710&&(b.x-188)*sg>92)hitFlip(b,T.flips[2]);
  // Rampeneinfahrten
  if(b.y>490&&b.y<524&&b.vy<0&&!b.cool)for(const id in T.ramps){const r=T.ramps[id],ox=b.x-r.mx,oy=b.y-r.my,al=ox*r.dx+oy*r.dy,lat=Math.abs(-ox*r.dy+oy*r.dx),v=b.vx*r.dx+b.vy*r.dy;
   if(al>0&&al<26&&lat<r.hw&&v>r.vmin){b.st='ride';b.path=r.path;b.ramp=r;b.s=al;b.rv=v;b.alt=false;b.hidden=false;b.done=null;emit('rampIn',b,r.id);return}}
@@ -159,7 +169,7 @@ function ride(b,dt){const r=b.ramp;
  b.s+=b.rv*dt;const p=at(b.path,b.s);b.x=p[0];b.y=p[1];b.vx=p[2];b.vy=p[3];
  const L=b.path.len;b.z=r?clamp(Math.min(b.s/70,(b.alt?1e9:(L-b.s)/90)),0,1):0;
  if(b.s>=L){const done=b.done,rr=b.ramp,alt=b.alt;b.path=null;b.ramp=null;b.hidden=false;b.z=0;
-  if(rr&&!alt){const e=rr.exit;b.st='free';b.x=e[0];b.y=e[1];b.vx=e[2];b.vy=e[3];b.cool=.2;emit('rampOut',b,rr.id)}
+  if(rr&&!alt){const e=rr.exit;b.st='free';b.x=e[0];b.y=e[1];b.vx=e[2]*GS;b.vy=e[3]*GS;b.cool=.2;emit('rampOut',b,rr.id)}
   else if(rr&&alt){RP.hold(b,p[0],p[1]);emit('scoop',b,'zelt',true)}
   else{b.st='free';b.vx=0;b.vy=120;done&&done(b)}}}
 function sensors(b){for(const s of T.sensors){const k=s.id+(s.i??''),inn=(b.x-s.x)**2+(b.y-s.y)**2<s.r*s.r;if(inn&&!b.in[k]){b.in[k]=1;emit('sensor',b,s)}else if(!inn&&b.in[k])b.in[k]=0}}
@@ -171,7 +181,7 @@ function pairs(){const B=S.balls;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.le
 // Ein Schritt = 1/120 s
 RP.tick=()=>{const dt=RP.TICK;S.time+=dt;
  for(const f of T.flips)f.pa=f.a;
- T.bumpC.a+=T.bumpC.w*dt;T.wheel.a+=T.wheel.w*dt;place();
+ T.bumpC.a+=T.bumpC.w*dt;T.wheel.a+=T.wheel.w*dt;place();if(T.scoops[2].cycle){const h=T.scoops[2];h.off=S.time%h.cycle>h.cycle*h.open}
  S.nudge.x*=.9;S.nudge.y*=.9;
  for(const b of S.balls){b.px=b.x;b.py=b.y;b.pz=b.z;b.age+=dt;if(b.cool){b.cool-=dt;if(b.cool<=0)b.cool=0}b.onFlip=null}
  for(let s=0;s<SUB;s++){moveFlips();for(const b of S.balls)if(b.st==='free')free(b);if(S.balls.length>1)pairs()}
