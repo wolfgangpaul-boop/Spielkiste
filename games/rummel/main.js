@@ -7,13 +7,13 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,tables
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'flipper',save,score:save.best},'*')};
 const css=document.createElement('style');css.textContent=`
 body{display:flex;flex-direction:column;background:#0b0620;color:#fff;overflow:hidden}
-#rphead{position:relative;z-index:3;padding:calc(6px + env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left));background:linear-gradient(#3a2412,#1c0f06);box-shadow:0 3px 0 #0a0503,0 6px 14px rgba(0,0,0,.5)}
-#rpdmd{display:block;width:min(100%,50vh);margin:0 auto;aspect-ratio:4/1;border-radius:8px;background:#140803;box-shadow:inset 0 0 0 2px #5b3212,inset 0 0 0 3px #000}
+#rphead{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left));background:linear-gradient(#3a2412,#1c0f06);box-shadow:0 3px 0 #0a0503,0 6px 14px rgba(0,0,0,.5)}
+#rpdmd{display:block;flex:1 1 0;min-width:0;max-width:50vh;aspect-ratio:4/1;border-radius:8px;background:#140803;box-shadow:inset 0 0 0 2px #5b3212,inset 0 0 0 3px #000}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.rpbtn{position:absolute;top:8px;z-index:2;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:16px;font:800 17px/1 var(--disp);color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522,0 5px 10px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6);opacity:.94}
+.rpbtn{flex:none;height:44px;width:44px;padding:0;border:0;border-radius:14px;font:800 24px/1 var(--disp);color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522,0 5px 10px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6);opacity:.94}
 .rpbtn:active{transform:translateY(2px)}
-#rpback{left:max(8px,env(safe-area-inset-left))}#rpmenu{right:max(8px,env(safe-area-inset-right))}
+#rpmenu i{display:block;width:20px;height:3px;margin:3px auto;border-radius:2px;background:#5a2e0c}
 #banner{position:absolute;left:0;right:0;top:30%;z-index:2;text-align:center;pointer-events:none;font:800 clamp(30px,10.5vw,52px)/1 var(--disp);color:#ffd23f;-webkit-text-stroke:2px #5a1030;paint-order:stroke fill;text-shadow:0 4px 0 #5a1030,0 0 26px rgba(255,120,160,.9);opacity:0;padding:0 10px}
 #banner.on{animation:rpban 1.9s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes rpban{0%{opacity:0;transform:scale(.4) rotate(-4deg)}14%{opacity:1;transform:scale(1.08) rotate(1deg)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1) translateY(-14px)}}
@@ -21,10 +21,10 @@ body{display:flex;flex-direction:column;background:#0b0620;color:#fff;overflow:h
 .rpcol{display:grid;gap:10px}
 #pausehint{position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:rgba(8,4,26,.55);font:800 26px var(--disp);color:#ffd23f}`;
 document.head.appendChild(css);
-document.body.innerHTML=`<div id="rphead"><canvas id="rpdmd" aria-label="Punktanzeige"></canvas></div>
-<main id="stage"><canvas id="cv"></canvas><button class="rpbtn" id="rpback">‹ Zurück</button><button class="rpbtn" id="rpmenu">Menü</button><div id="banner"></div></main>
+document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Spielkiste">‹</button><canvas id="rpdmd" aria-label="Punktanzeige"></canvas><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
+<main id="stage"><canvas id="cv"></canvas><div id="banner"></div></main>
 <div class="overlay" id="menu" hidden><div class="box"><h2>Pause</h2><p id="menurec"></p><div class="rpcol"><button class="btn big" id="mgo">Weiter</button><button class="btn" id="mrules">So geht's</button><div class="row"><button class="btn" id="msnd"></button><button class="btn" id="mtab">Anderer Tisch</button><button class="btn" id="mnew">Neu</button></div></div></div></div>
-<div class="overlay" id="rules" hidden><div class="box"><h2>So geht's</h2><ul class="rprules"><li><b>Links und rechts tippen</b> bewegt die Flipper. Halten fängt die Kugel.</li><li><b>Abschuss:</b> Finger halten und loslassen.</li><li><b>Rütteln:</b> schnell nach oben wischen. Nicht zu oft!</li><li><b>Zelt</b> oben links oder die <b>Achterbahn</b> starten einen Auftrag. Jeder geschaffte Auftrag macht ein Fahrgeschäft hell.</li><li>Alle vier hell: Im Zelt startet das <b>Feuerwerk</b> mit drei Kugeln.</li><li><b>K-N-O-P-F</b> umwerfen öffnet die Losbude mit dem Becherspiel.</li><li>Die fünf Ziele der <b>Schießbude</b> geben die Gondel im Riesenrad frei: Multiball.</li></ul><button class="btn big" id="rok">Alles klar</button></div></div>
+<div class="overlay" id="rules" hidden><div class="box"><h2>So geht's</h2><ul class="rprules"><li><b>Links und rechts tippen</b> bewegt die Flipper. Halten fängt die Kugel.</li><li><b>Abschuss:</b> Finger halten und loslassen.</li><li><b>Rütteln:</b> schnell nach oben wischen. Nicht zu oft!</li><li>Blinkt der rote Pfeil, führt die <b>Achterbahn</b> ins <b>Zelt</b> und startet einen Auftrag. Jeder geschaffte Auftrag macht ein Fahrgeschäft hell.</li><li>Alle vier hell: Im Zelt startet das <b>Feuerwerk</b> mit drei Kugeln.</li><li><b>K-N-O-P-F</b> umwerfen öffnet die Losbude mit dem Becherspiel.</li><li>Die fünf Ziele der <b>Schießbude</b> links geben die Gondel im Riesenrad frei: Multiball.</li></ul><button class="btn big" id="rok">Alles klar</button></div></div>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="oother">Anderer Tisch</button><button class="btn big" id="oagain">Nochmal</button></div></div></div>`;
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),stage=$('stage'),dm=$('rpdmd'),dg=dm.getContext('2d');
 RP.sfx=n=>{try{Sound.play(n)}catch(e){}};

@@ -59,6 +59,8 @@ function cupUpd(dt){const c=G.cup;if(!c)return;c.t-=dt;
 RP.cupSlots=()=>{const c=G.cup,x=[0,1,2];if(c&&c.sw){const[a,b]=c.sw.ab,p=c.sw.p;x[a]=a+(b-a)*p;x[b]=b+(a-b)*p}return x};
 function lift(b){T.drops.forEach(d=>{d.up=true;d.s.on=true});G.drops=0;G.lose=false;sfx('whoosh');RP.ride(b,T.lift,{v:900,hidden:true,done:q=>{q.vx=0;q.vy=60;sfx('cork');fx('pop',q.x,q.y,'')}})}
 
+// Blinkt das Zelt, biegt die Achterbahn dorthin ab
+RP.divert=r=>r.id==='A'&&G.zelt&&!G.mode&&!G.mb&&!G.cup;
 // ----- Ereignisse aus der Physik -----
 RP.onEvent((n,b,a,c)=>{
  switch(n){
@@ -74,7 +76,7 @@ RP.onEvent((n,b,a,c)=>{
  case'drop':{const d=T.drops[a];if(!d.up)break;d.up=false;d.s.on=false;G.drops++;add(500);sfx('brick');fx('spark',d.x,d.y);
    if(G.mode&&G.target==='bank')modeHit('schiessbude',d.x,d.y);
    if(G.drops>=5){G.lose=true;say('LOSBUDE OFFEN – BECHERSPIEL!',{dur:2.4});sfx('ding')}else say('KNOPF'.slice(0,0)+'K N O P F'.split(' ').map((ch,i)=>T.drops[i].up?'-':ch).join(' '),{dur:1.3});break}
- case'shoot':{sfx('pop');add(300);if(!G.shoot[a]){G.shoot[a]=1;fx('spark',T.shoot[a].x,T.shoot[a].y);if(G.shoot.every(Boolean)&&!G.lock&&!G.mb){G.lock=true;say('GONDEL FREI – AB INS RIESENRAD',{dur:2.6})}}break}
+ case'shoot':{if(c<200)break;sfx('pop');add(300);if(!G.shoot[a]){G.shoot[a]=1;fx('spark',T.shoot[a].x,T.shoot[a].y);if(G.shoot.every(Boolean)&&!G.lock&&!G.mb){G.lock=true;say('GONDEL FREI – AB INS RIESENRAD',{dur:2.6})}}break}
  case'lukas':{const s=Math.min(1,c/1000);G.lukV=Math.max(G.lukV,s*2.7);add(Math.round(s*20)*100);sfx('bump');break}
  case'rampIn':sfx('whoosh');fx('rampIn',a);break;
  case'rampFail':sfx('bump');break;
@@ -91,7 +93,7 @@ function scoop(b,id,viaRamp){
  if(id==='zelt'){sfx('cork');
   if(G.mb){jackpot(b.x,b.y)}else if(G.zelt&&!G.mode){if(G.done.every(Boolean)){startMB('finale',b)}else modeStart()}else{add(1000);say('ZELT 1.000',{dur:1})}
   const up=G.mode&&MODES[G.mode.i].id==='karussell'&&G.mode.fresh;if(G.mode)G.mode.fresh=false;
-  after(G.mb?1:2.2,()=>{sfx('cork');if(up){sfx('whoosh');RP.ride(b,T.toTop,{v:1000,hidden:true,done:q=>{q.vx=0;q.vy=80}})}else RP.release(b,330,-70)})}
+  after(G.mb?1:2.2,()=>{sfx('cork');if(up){sfx('whoosh');RP.ride(b,T.toTop,{v:1000,hidden:true,done:q=>{q.vx=0;q.vy=80}})}else RP.ride(b,T.tentOut,{v:420,done:q=>{q.vx=0;q.vy=240;q.cool=.2}})})}
  else if(id==='lose'){sfx('cork');add(2000);if(G.lose&&!G.mb)cupStart(b);else after(.6,()=>lift(b))}
  else if(id==='hub'){sfx('cork');if(G.lock&&!G.mb){G.lock=false;G.shoot=[0,0,0,0,0];startMB('gondel',b);after(2.4,()=>RP.release(b,0,260))}
   else{add(1500);say('RADNABE 1.500',{dur:1});after(.7,()=>RP.release(b,40,240))}}}
@@ -125,7 +127,7 @@ function nextBall(){G.score+=G.bonus.sum;G.bonus=null;
 // ----- Eingaben -----
 RP.flip=(side,down)=>{const f=T.flips;if(G.tilt||G.state==='over')down=false;
  if(G.cup&&G.cup.ph==='pick'){if(down){const p=G.cup.press||(G.cup.press={t:S.time,l:0,r:0});if(side)p.r=1;else p.l=1}return}
- if(side===0)f[0].down=down;else{f[1].down=down;f[2].down=down}
+ if(side===0)f[0].down=down;else f[1].down=down;
  if(down){sfx('flip');if(G.state==='plunge'||G.first)G.skill=(G.skill+(side?1:2))%3;else{const l=G.lanes;G.lanes=side?[l[2],l[0],l[1]]:[l[1],l[2],l[0]]}}};
 RP.nudge=()=>{if(G.state!=='play'||G.tilt)return;const now=S.time;G.nudges=G.nudges.filter(t=>now-t<5);G.nudges.push(now);
  for(const b of S.balls)if(b.st==='free'){b.vy-=170;b.vx+=(Math.random()-.5)*150}fx('shake',9);sfx('bump');
@@ -139,10 +141,10 @@ RP.update=dt=>{
  if(G.mode&&!G.cup&&G.state==='play'){G.mode.t-=dt;if(G.mode.t<=0){const m=MODES[G.mode.i];G.mode=null;G.target=null;G.zelt=true;say('ZEIT UM – IM ZELT GEHT ES WEITER',{dur:2.6});sfx('lose');RP.music&&RP.music('main')}}
  // Drehschild und Kraftmesser laufen aus
  if(G.spinV){const o=G.spinA;G.spinA+=G.spinV*dt;G.spinV*=Math.pow(.25,dt);if(Math.abs(G.spinV)<1.2)G.spinV=0;const turns=Math.abs(Math.floor(G.spinA/Math.PI)-Math.floor(o/Math.PI));if(turns){add(100*turns);if(Math.random()<.5)sfx('tap')}}
- if(G.lukV||G.lukH>0){G.lukH+=G.lukV*dt;G.lukV-=3.4*dt;if(G.lukH>=1){G.lukH=1;if(G.lukV>0){G.lukV=-.2;G.bells++;add(5000*Math.min(5,G.bells));G.kick=[true,true];say('GLOCKE! KANONEN GELADEN',{dur:2,big:true,anim:'lukas'});sfx('ding');sfx('win');fx('spark',T.lukas.tx,T.lukas.ty1)}}if(G.lukH<=0){G.lukH=0;G.lukV=0}}
+ if(G.lukV||G.lukH>0){G.lukH+=G.lukV*dt;G.lukV-=3.4*dt;if(G.lukH>=1){G.lukH=1;if(G.lukV>0){G.lukV=-.2;G.bells++;add(5000*Math.min(5,G.bells));G.kick=[true,true];say('GLOCKE! KANONEN GELADEN',{dur:2,big:true,anim:'lukas'});sfx('ding');sfx('win');fx('spark',T.lukas.tx,T.lukas.ty1-12)}}if(G.lukH<=0){G.lukH=0;G.lukV=0}}
  for(const q of S.bumpers)if(q.flash>0)q.flash=Math.max(0,q.flash-dt*5);for(const q of S.gondolas)if(q.flash>0)q.flash=Math.max(0,q.flash-dt*4);
  // hängende Kugel lösen
- for(const b of S.balls)if(b.st==='free'&&b.still>3){b.vx=(Math.random()-.5)*300;b.vy=-260;b.still=0}
+ for(const b of S.balls)if(b.st==='free'&&b.still>1.5){b.vx=(Math.random()-.5)*300;b.vy=-260;b.still=0}
  if(G.bonus){G.bonus.t+=dt;if(G.bonus.t>=G.bonus.dur)nextBall()}
  if(G.state==='play'&&!S.balls.length&&!G.bonus&&!timers.length)serve(true);
 };
