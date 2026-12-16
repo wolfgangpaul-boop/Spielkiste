@@ -39,9 +39,9 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 .splash .blink{white-space:nowrap;font-size:clamp(20px,6.4vw,27px);margin-top:10px;padding:12px 26px;border-radius:999px;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 2px rgba(255,201,58,.55)}
 .blink{font:800 27px/1.1 var(--disp);color:var(--sun);text-shadow:0 2px 10px rgba(0,0,0,.45);animation:blink 1.2s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25;transform:scale(.95)}}
-/* Ton-Knopf: farbiges Symbol statt dünner Strichgrafik */
+/* Ton-Knopf: plastisch gemaltes Symbol */
 .sndbtn{min-width:48px;display:inline-grid;place-items:center}
-.sndico{font-size:24px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));transition:transform .15s}
+.sndico{display:block;transition:transform .15s}
 .sndbtn:active .sndico{transform:scale(.85)}
 .sndbtn.off .sndico{opacity:.75}
 /* Einheitliche Spielzeug-Knöpfe in den Leisten (Holz); Spiele mit eigenem Stil überschreiben das */

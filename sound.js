@@ -74,10 +74,24 @@ function start(){want=true;if(st.mode!==0||!ac())return;
  if(mpending||!song||timer)return;nextT=ctx.currentTime+.08;timer=setInterval(sched,70)}
 function stopSynth(){clearInterval(timer);timer=null}
 function stop(){want=false;stopSynth();if(msrc){const s=msrc;msrc=null;try{const t=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t);mgain.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}}
-const ICON=['🔊','🔉','🔇'];
+// Plastisch gemaltes Lautsprecher-Symbol (wie die Spielzeugtasten), keine Strichgrafik und kein Systememoji
+function speaker(mode){
+ const S=30,d=Math.min(devicePixelRatio||1,3),cv=document.createElement('canvas');cv.width=cv.height=S*d;cv.style.width=cv.style.height=S+'px';cv.className='sndico';
+ const c=cv.getContext('2d');c.scale(d,d);c.lineCap='round';c.lineJoin='round';
+ const body=()=>{c.beginPath();c.moveTo(4,11.5);c.lineTo(9,11.5);c.lineTo(15,6);c.quadraticCurveTo(16.5,5.2,16.5,7);c.lineTo(16.5,23);c.quadraticCurveTo(16.5,24.8,15,24);c.lineTo(9,18.5);c.lineTo(4,18.5);c.quadraticCurveTo(2.5,18.5,2.5,17);c.lineTo(2.5,13);c.quadraticCurveTo(2.5,11.5,4,11.5);c.closePath()};
+ const marks=()=>{c.beginPath();if(mode===2){c.moveTo(20.5,11);c.lineTo(27.5,19);c.moveTo(27.5,11);c.lineTo(20.5,19)}else{c.arc(17,15,5.2,-.85,.85);if(mode===0){c.moveTo(17+9.6*Math.cos(-.9),15+9.6*Math.sin(-.9));c.arc(17,15,9.6,-.9,.9)}}};
+ const paint=(dy,fill,stroke)=>{c.save();c.translate(0,dy);body();c.fillStyle=fill;c.fill();marks();c.strokeStyle=stroke;c.lineWidth=3.2;c.stroke();c.restore()};
+ paint(1.6,'rgba(90,40,10,.55)',mode===2?'rgba(120,20,20,.55)':'rgba(90,40,10,.55)');
+ const g=c.createLinearGradient(0,5,0,25);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#efe3cf');
+ const red=c.createLinearGradient(0,10,0,20);red.addColorStop(0,'#ff7b6e');red.addColorStop(1,'#d93a32');
+ c.save();body();c.fillStyle=g;c.fill();c.restore();
+ c.save();marks();c.strokeStyle=mode===2?red:g;c.lineWidth=3.2;c.stroke();c.restore();
+ c.save();c.beginPath();c.ellipse(8,12.8,3.2,1.1,-.2,0,7);c.fillStyle='rgba(255,255,255,.9)';c.fill();c.restore();
+ return cv;
+}
 const LBL=['Musik und Geräusche an','Nur Geräusche','Ton aus'];
 function button(b){
- const draw=()=>{b.classList.add('sndbtn');b.innerHTML=`<span class="sndico" aria-hidden="true">${ICON[st.mode]}</span>`;b.classList.toggle('off',st.mode===2);b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
+ const draw=()=>{b.classList.add('sndbtn');b.textContent='';const ic=speaker(st.mode);ic.setAttribute('aria-hidden','true');b.appendChild(ic);b.classList.toggle('off',st.mode===2);b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
  draw();
  b.addEventListener('click',()=>{st.mode=(st.mode+1)%3;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}draw();if(st.mode===0)start();else stop();if(st.mode<2)play('tap')});
 }
