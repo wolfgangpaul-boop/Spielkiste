@@ -8,14 +8,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
+<script src="../levelmap.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;position:relative;
  background:radial-gradient(120% 70% at 50% 38%,#ff7d5e 0%,#ea4b3d 48%,#b52d33 100%) fixed,#d8403a}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M14 22h18v-8l14 14-14 14v-8H14z' fill='%23fff'/%3E%3C/svg%3E") 0 0/64px 64px}
 .bar{position:relative;z-index:2}
-.btn.toy,.bar .btn,#zbtn,#win .box .btn,#map header .btn{background:linear-gradient(#fff8e6,#f3d394);color:#6a3313;border:0;border-bottom:5px solid #c58646;box-shadow:0 5px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(200,130,60,.25);text-shadow:0 1px 0 rgba(255,255,255,.7);border-radius:18px;transition:transform .08s}
-.bar .btn:active,#win .box .btn:active,#map header .btn:active{transform:translateY(3px);border-bottom-width:2px;box-shadow:0 2px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9)}
+.btn.toy,.bar .btn,#zbtn,#win .box .btn{background:linear-gradient(#fff8e6,#f3d394);color:#6a3313;border:0;border-bottom:5px solid #c58646;box-shadow:0 5px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(200,130,60,.25);text-shadow:0 1px 0 rgba(255,255,255,.7);border-radius:18px;transition:transform .08s}
+.bar .btn:active,#win .box .btn:active{transform:translateY(3px);border-bottom-width:2px;box-shadow:0 2px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9)}
 #hint,#win .box .btn.big{background:linear-gradient(#ffeb94,#ffbf2a);border-bottom-color:#cf8500;color:#5a2a00}
 .bar .btn svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
 #prog{height:8px;margin:0 max(18px,env(safe-area-inset-left)) 0;border-radius:6px;background:rgba(80,10,20,.28);overflow:hidden;position:relative;z-index:2}
@@ -81,28 +82,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 @keyframes star{from{transform:scale(0) rotate(-90deg)}}
 @keyframes star2{from{transform:translateY(-12px) scale(0) rotate(-90deg)}}
 #win .world{display:inline-block;background:#ffc93a;color:#5a2a12;border-radius:14px;padding:4px 14px;font-weight:800;margin-bottom:10px}
-/* Levelkarte */
-#map{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;background:linear-gradient(#fff4dc,#f7dcaa);color:#5a2a12}
-#map header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#e8b36a;box-shadow:0 4px 0 rgba(120,60,20,.2)}
-#map header b{flex:1;text-align:center;font:800 26px var(--disp)}
-#map header span{font-weight:800;font-size:19px;min-width:76px;text-align:right}
-#mapscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 0 calc(30px + env(safe-area-inset-bottom))}
-.daily{position:sticky;top:8px;z-index:3;display:flex;align-items:center;justify-content:space-between;width:calc(100% - 28px);margin:14px 14px 0;padding:14px 18px;border:0;border-radius:20px;background:linear-gradient(#ffeb94,#ffbf2a);border-bottom:6px solid #cf8500;box-shadow:0 5px 0 rgba(120,60,20,.25);color:#5a2a00;font:800 22px var(--disp)}
-.daily span{font-size:20px;color:#b36b00}.daily span i{font-style:normal;color:rgba(120,60,20,.3)}.daily:active{transform:translateY(3px)}
-.wld{margin:18px 14px 6px;padding:10px 16px;border-radius:20px;color:#fff;display:flex;align-items:center;justify-content:space-between;font:800 22px var(--disp);box-shadow:0 5px 0 rgba(0,0,0,.15)}
-.wld small{font-size:18px;opacity:.95}
-.path{position:relative;margin:0 auto;max-width:420px}
-.path>svg{position:absolute;inset:0;width:100%;height:100%}
-.node{position:absolute;width:84px;margin-left:-42px;text-align:center;border:0;background:none;padding:0}
-.node .tok{width:76px;height:76px;margin:0 auto;border-radius:50%;background:#fffaf0;border:5px solid var(--wc);display:grid;place-items:center;position:relative;box-shadow:0 5px 0 rgba(120,60,20,.25)}
-.node .tok svg{width:46px;height:46px}
-.node .tok i{position:absolute;left:-6px;top:-6px;min-width:30px;height:30px;border-radius:15px;background:var(--wc);color:#fff;font:800 17px/30px var(--disp);font-style:normal;padding:0 6px}
-.node .ns{display:block;font-size:17px;letter-spacing:1px;color:#e9a400;height:20px;line-height:20px;margin-top:3px}
-.node .ns .o{color:rgba(120,60,20,.25)}
-.node:disabled{opacity:1}.node:disabled .tok{background:#eadfca;border-color:#cdbb9b;box-shadow:none}
-.node:disabled .tok i{background:#bba98a}
-.node.cur .tok{animation:cur 1.2s ease-in-out infinite}
-@keyframes cur{50%{box-shadow:0 5px 0 rgba(120,60,20,.25),0 0 0 9px rgba(255,200,58,.7)}}
+
 @media(max-width:400px){
  .bar{gap:6px}.bar .btn{padding:0 12px;font-size:17px;min-width:48px}
  .ttl b{font-size:19px}.ttl span{font-size:14px}
@@ -119,7 +99,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 <canvas id="fx"></canvas>
 
 <div class="overlay" id="win" hidden><div class="box"><div class="wst" id="wst"><span>★</span><span>★</span><span>★</span></div><div id="wworld"></div><h2 id="wtitle">Geschafft!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
-<div id="map" hidden><header><button class="btn" id="lvclose">‹ Spiel</button><b>Levelkarte</b><span id="mapstars"></span></header><div id="mapscroll"></div></div>
+
 
 <script>
 {
@@ -465,33 +445,25 @@ $('hint').onclick=()=>{
 };
 const go=n=>{if(slow)return load(n);svg.style.transition='opacity .18s';svg.style.opacity=0;setTimeout(()=>{load(n);svg.style.opacity=1},190)};
 $('restart').onclick=()=>go(level);
-$('next').onclick=()=>{$('win').hidden=true;go(isDaily(level)?(save.level||1):level+1)};
+$('next').onclick=()=>{$('win').hidden=true;if(isDaily(level))return go(save.level||1);openMap({level,stars:save.stars[level]||0})};
 $('again').onclick=()=>{$('win').hidden=true;go(level)};
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-// Levelkarte: drei Welten als Pfad, jedes Level zeigt sein Bild.
-function miniSVG(m){let s='';for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.c[y*m.w+x])s+=`<rect x="${x}" y="${y}" width="1.04" height="1.04"/>`;const n=Math.max(m.w,m.h);return`<svg viewBox="${(m.w-n)/2} ${(m.h-n)/2} ${n} ${n}">${s}</svg>`}
-const ZX=[50,78,50,22],STEP=104;
-function openMap(){
- let h='',total=0,got=0;
- for(const W of WORLDS){
-  const to=W.to<1e9?W.to:Math.max(W.from+11,save.max+2);
-  if(W.to>=1e9&&save.max<W.from-3)continue;
-  let ws=0;const cnt=to-W.from+1;for(let n=W.from;n<=to;n++)ws+=save.stars[n]||0;
-  if(W.to<1e9){total+=cnt*3;got+=ws}
-  h+=`<div class="wld" style="background:${W.c}">${W.name}<small>★ ${ws} / ${cnt*3}</small></div><div class="path" style="height:${cnt*STEP+10}px;--wc:${W.c}"><svg viewBox="0 0 100 ${cnt*STEP+10}" preserveAspectRatio="none"><polyline fill="none" stroke="${W.c}" stroke-opacity=".45" stroke-width="7" stroke-dasharray="2 14" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${[...Array(cnt)].map((_,k)=>`${ZX[k%4]},${k*STEP+43}`).join(' ')}"/></svg>`;
-  for(let n=W.from;n<=to;n++){const k=n-W.from,st=save.stars[n]||0,lock=n>save.max,m=levelDef(n).pic;
-   h+=`<button class="node ${n===level?'cur':''}" data-n="${n}" ${lock?'disabled':''} style="left:${ZX[k%4]}%;top:${k*STEP}px"><span class="tok" style="fill:${lock?'#bba98a':st?W.c:'#c9a77a'}"><i>${n}</i>${lock?'<svg viewBox="-20 -24 40 44" style="width:34px;height:38px"><path d="M-9 -3 V-11 A9 9 0 0 1 9 -11 V-3" fill="none" stroke="#a08a68" stroke-width="5"/><rect x="-14" y="-4" width="28" height="21" rx="5" fill="#c9b38c" stroke="#a08a68" stroke-width="3"/><circle cy="6" r="3.5" fill="#8a7454"/></svg>':miniSVG(m)}</span><span class="ns">${lock?'':'★'.repeat(st)+`<span class="o">${'★'.repeat(3-st)}</span>`}</span></button>`}
-  h+='</div>';
- }
+// Levelkarte: gemeinsame Karte der Spielkiste (levelmap.js); jedes offene Level zeigt sein Bild als kleines Abzeichen.
+function picURL(m,c){let r='';for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.c[y*m.w+x])r+=`<rect x='${x}' y='${y}' width='1.05' height='1.05'/>`;const n=Math.max(m.w,m.h);
+ return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${(m.w-n)/2-.5} ${(m.h-n)/2-.5} ${n+1} ${n+1}' fill='${c}'>${r}</svg>`)}
+function openMap(celebrate){
  const td=DAILY+today(),ds=(save.daily||{})[td]||0;
- h=`<button class="daily" id="daily"><b>Tagesrätsel</b><span>${ds?'★'.repeat(ds)+'<i>'+'★'.repeat(3-ds)+'</i>':'Heute noch offen'}</span></button>`+h;
- $('mapscroll').innerHTML=h;$('mapstars').textContent=`★ ${got}`;$('map').hidden=false;
- const c=$('mapscroll').querySelector('.node.cur')||$('mapscroll').querySelector(`.node[data-n="${save.max}"]`);
- if(c)$('mapscroll').scrollTop=c.offsetTop+c.parentNode.offsetTop-$('mapscroll').clientHeight/2+40;
+ LevelMap.open({
+  title:'Levelkarte',
+  worlds:WORLDS.map(W=>({name:W.name,from:W.from,to:W.to,color:W.c,bg:W.bg})),
+  stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)?save.level||1:level+(celebrate?1:0)),totalStars:108,
+  special:n=>n===12||n===24||n===36?{kind:'end',label:'Weltende'}:n===25?{kind:'key',label:'Schlösser'}:n===13?{img:picURL(levelDef(n).pic,'#fff'),label:'Große Bretter'}:n<=save.max?{img:picURL(levelDef(n).pic,'#fff')}:null,
+  daily:{title:'Tagesrätsel',text:ds?'★'.repeat(ds)+' geschafft':'Heute noch offen',done:!!ds,onClick:()=>go(DAILY+today())},
+  celebrate,
+  onPick:n=>go(n)
+ });
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
-$('mapscroll').onclick=e=>{if(e.target.closest('#daily')){Sound.play('tap');$('map').hidden=true;go(DAILY+today());return}const b=e.target.closest('.node');if(b&&!b.disabled){Sound.play('tap');$('map').hidden=true;go(+b.dataset.n)}};
-$('lvclose').onclick=()=>{Sound.play('tap');$('map').hidden=true};
 Sound.button($('snd'));
 Sound.song({bpm:100,mel:[72,0,76,0,79,0,76,74,72,0,74,76,74,0,69,0,67,0,72,0,76,0,74,72,74,0,72,0,67,0,0,0],bass:[48,55,57,53,48,55,53,55]});
 let started=false;load(save.level||1,false);
