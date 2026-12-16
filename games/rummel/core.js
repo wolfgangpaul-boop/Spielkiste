@@ -28,9 +28,9 @@ const MX=x=>376-x; // Spiegelung um die Spielfeldmitte (188)
 const lerp=(a,b,ts)=>ts.map(t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
 // Außenwände
 wall([[10,HT+40],[10,690]],{style:'wood'});
-// Schießbude: fünf Ziele bündig in der linken Wand
-{const l=wall(lerp([10,690],[50,526],[0,.08,.23,.26,.41,.44,.59,.62,.77,.8,.95,1]),{style:'wood'});
- T.shoot=[0,1,2,3,4].map(i=>{const q=l[1+2*i];q.tag='shoot';q.i=i;q.e=.5;return{x:(q.ax+q.bx)/2,y:(q.ay+q.by)/2,i,s:q}})}
+// Linke Wand: vier Ziele der Schießbude, in der Mitte der Eingang zum Zelt
+{const l=wall(lerp([10,690],[50,526],[0,.04,.17,.2,.33,.4,.6,.67,.8,.83,.96,1]),{style:'wood'});l[5].e=.15;
+ T.shoot=[1,3,7,9].map((k,i)=>{const q=l[k];q.tag='shoot';q.i=i;q.e=.5;return{x:(q.ax+q.bx)/2,y:(q.ay+q.by)/2,i,s:q}})}
 wall([[50,526],[28,485],[14,440],[10,390],[10,205]],{style:'wood'});
 wall(arc(203,205,193,PI,TAU,40),{style:'wood',e:.2});
 wall([[396,205],[396,HT+40]],{style:'wood'});
@@ -68,21 +68,20 @@ T.flips=[
  {px:114,py:988,len:62,rest:.42,up:-.62,r0:8.5,r1:5.5,side:0},
  {px:262,py:988,len:62,rest:PI-.42,up:PI+.62,r0:8.5,r1:5.5,side:1},
  // kleiner dritter Flipper an der rechten Wand: schießt quer auf die Schießbude
- {px:353,py:640,len:46,rest:PI-.95,up:PI+.1,r0:7,r1:5,side:1,mini:true}];
+ {px:353,py:640,len:46,rest:PI-.7,up:PI+.25,r0:7,r1:5,side:1,mini:true,roll:7}];
 for(const f of T.flips){f.a=f.rest;f.w=0;f.down=false;f.pa=f.a}
-// Fänger: Zelt (im Hof der Achterbahn, nur über die Bahn erreichbar), Losbude, Radnabe
-T.scoops=[{id:'zelt',x:84,y:442,r:12},{id:'lose',x:170,y:414,r:15},{id:'hub',x:230,y:286,r:12,vmax:900}];
+// Fänger: Zelt (Eingang in der linken Wand, Schuss vom kleinen Flipper), Losbude, Radnabe
+T.scoops=[{id:'zelt',x:42,y:610,r:16,need:b=>b.vx<-160},{id:'lose',x:170,y:414,r:15},{id:'hub',x:230,y:286,r:12,vmax:900}];
 // Rampen und Rohre
 const sNear=(P,x,y)=>{let best=0,bd=1e9;P.pts.forEach((q,i)=>{const d=hyp(q[0]-x,q[1]-y);if(d<bd){bd=d;best=P.cum[i]}});return best};
 T.ramps={
  A:{id:'A',name:'ACHTERBAHN',mx:107,my:514,hw:18,dx:-.22,dy:-.975,vmin:560,exit:[60,864,0,240],
   path:mkPath([[107,514],[101,480],[100,450],[110,428],[112,408],[100,392],[82,392],[72,408],[80,424],[98,424],[110,406],[106,384],[94,368],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]]),
-  alt:mkPath([[76,362],[64,376],[62,404],[72,428],[84,442]],6)},
- B:{id:'B',name:'WILDWASSER',mx:269,my:514,hw:18,dx:.22,dy:-.975,vmin:520,exit:[316,864,0,240],
-  path:mkPath([[269,514],[278,476],[288,442],[300,418],[320,404],[342,410],[354,436],[350,468],[336,506],[312,560],[294,620],[289,690],[298,780],[316,864]])}};
+  alt:mkPath([[76,362],[58,378],[46,430],[32,520],[34,585],[42,610]],8)},
+ B:{id:'B',name:'WILDWASSER',mx:269,my:514,hw:18,dx:.22,dy:-.975,vmin:520,exit:[313,538,10,110],
+  path:mkPath([[269,514],[278,476],[288,442],[300,418],[320,404],[342,410],[354,436],[350,466],[338,496],[322,522],[313,536]])}};
 T.ramps.A.crest=sNear(T.ramps.A.path,94,368);T.ramps.A.divAt=sNear(T.ramps.A.path,76,362);T.ramps.B.crest=sNear(T.ramps.B.path,342,410);
-T.tentOut=mkPath([[84,442],[70,428],[58,432],[50,460],[42,490],[30,590],[38,700],[56,800],[60,864]],8);
-T.toTop=mkPath([[84,442],[60,400],[30,330],[30,240],[60,150],[120,70],[176,60],[188,82]],8);
+T.toTop=mkPath([[42,610],[28,560],[30,440],[30,330],[30,240],[60,150],[120,70],[176,60],[188,82]],8);
 T.lift=mkPath([[170,414],[166,380],[150,300],[146,200],[148,130],[148,100]],8);
 T.sensors=[{id:'spin',x:29,y:330,r:16},{id:'orbL',x:29,y:250,r:17},{id:'orbR',x:347,y:250,r:17},
  {id:'inL',x:60,y:906,r:13},{id:'inR',x:316,y:906,r:13},{id:'outL',x:26,y:930,r:12},{id:'outR',x:351,y:930,r:12},{id:'gap',x:230,y:430,r:16},
@@ -121,14 +120,18 @@ function hitFlip(b,f){const dx=Math.cos(f.a),dy=Math.sin(f.a);let t=((b.x-f.px)*
  const d=Math.sqrt(d2)||1e-6,nx=ex/d,ny=ey/d,sx=-f.w*(cy-f.py),sy=f.w*(cx-f.px);
  const imp=bounce(b,nx,ny,rr-d,f.w?FP.eMove:FP.eRest,sx,sy);
  // Rollwiderstand, damit eine gehaltene Kugel zur Ruhe kommt
- if(!f.w){const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,k=1-FP.roll*DT;b.vx-=vt*tx*(1-k);b.vy-=vt*ty*(1-k)}
- b.onFlip=f;if(imp>260){if(!f.mini)b.aim=1;emit('flipHit',b,f.side,imp)}}
+ if(!f.w){const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,k=1-(f.roll||FP.roll)*DT;b.vx-=vt*tx*(1-k);b.vy-=vt*ty*(1-k)}
+ b.onFlip=f;if(imp>260){b.aim=f.mini?2:1;emit('flipHit',b,f.side,imp)}}
 // Zielhilfe: Wer fast richtig zielt, trifft. Dreht die Flugrichtung ein Stück zur nächsten Schussmitte.
 const AIMS=[[68,520],[107,514],[230,446],[269,514],[308,520]];
-function assist(b){b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<900||b.vy>0)return;const a=Math.atan2(b.vx,-b.vy);let best=9,ta=0;
+// Der kleine Flipper zielt aufs Zelt: Wer ungefähr richtig liegt, trifft (mit Vorhalt für die Fallkurve)
+function assistMini(b){if(b.x<292||b.y>720)b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<500||b.vx>-200)return;const z=T.scoops[0],d=hyp(z.x-b.x,z.y-b.y),drop=.5*G*(d/sp)*(d/sp);
+ const a=Math.atan2(b.vy,b.vx),ta=Math.atan2(z.y-drop-b.y,z.x-b.x);let df=ta-a;while(df>PI)df-=TAU;while(df<-PI)df+=TAU;
+ if(Math.abs(df)<FP.miniAim){b.vx=sp*Math.cos(ta);b.vy=sp*Math.sin(ta)}}
+function assist(b){if(b.aim===2)return assistMini(b);b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<900||b.vy>0)return;const a=Math.atan2(b.vx,-b.vy);let best=9,ta=0;
  for(const q of AIMS){const t=Math.atan2(q[0]-b.x,b.y-q[1]),d=Math.abs(t-a);if(d<best){best=d;ta=t}}
  if(best<.075){const n=a+(ta-a)*FP.assist;b.vx=sp*Math.sin(n);b.vy=-sp*Math.cos(n)}}
-const FP=RP.FP={acc:620,wmax:26,wdown:14,eMove:.3,eRest:.22,roll:2,assist:.6};
+const FP=RP.FP={acc:620,wmax:26,wdown:14,eMove:.3,eRest:.22,roll:2,assist:.6,miniAim:.95};
 function moveFlips(){for(const f of T.flips){const dir=Math.sign(f.up-f.rest);
  if(f.down){if(f.a===f.up){f.w=0;continue}f.w=dir*Math.min(FP.wmax,Math.abs(f.w)*(Math.sign(f.w)===dir?1:0)+FP.acc*DT);f.a+=f.w*DT;if((f.a-f.up)*dir>=0){f.a=f.up;f.w=0}}
  else{if(f.a===f.rest){f.w=0;continue}f.w=-dir*FP.wdown;f.a+=f.w*DT;if((f.a-f.rest)*dir<=0){f.a=f.rest;f.w=0}}}}
@@ -136,7 +139,7 @@ function moveFlips(){for(const f of T.flips){const dir=Math.sign(f.up-f.rest);
 function free(b){
  b.vy+=G*DT;b.vx+=S.nudge.x*DT;b.vy+=S.nudge.y*DT;
  const m=T.magnet;if(m.pull){const ex=m.x-b.x,ey=m.y-b.y,d=hyp(ex,ey);if(d<m.r+26&&!b.cool){const k=2600*DT;b.vx+=ex/(d+4)*k*8-b.vx*5*DT;b.vy+=ey/(d+4)*k*8-b.vy*5*DT;if(d<7&&hyp(b.vx,b.vy)<260){emit('magnet',b)}}}
- if(b.aim&&b.y<930&&!b.onFlip)assist(b);
+ if(b.aim&&b.y<930&&(b.aim===2||!b.onFlip))assist(b);
  const sp=hyp(b.vx,b.vy);if(sp>VMAX){b.vx*=VMAX/sp;b.vy*=VMAX/sp}
  b.x+=b.vx*DT;b.y+=b.vy*DT;
  const k=clamp(Math.floor(b.y/BAND),0,grid.length-1),g=grid[k];for(let i=0;i<g.length;i++)if(g[i].on)hitSeg(b,g[i]);
@@ -146,12 +149,12 @@ function free(b){
  // Rampeneinfahrten
  if(b.y>490&&b.y<524&&b.vy<0&&!b.cool)for(const id in T.ramps){const r=T.ramps[id],ox=b.x-r.mx,oy=b.y-r.my,al=ox*r.dx+oy*r.dy,lat=Math.abs(-ox*r.dy+oy*r.dx),v=b.vx*r.dx+b.vy*r.dy;
   if(al>0&&al<26&&lat<r.hw&&v>r.vmin){b.st='ride';b.path=r.path;b.ramp=r;b.s=al;b.rv=v;b.alt=false;b.hidden=false;b.done=null;emit('rampIn',b,r.id);return}}
- for(const sc of T.scoops){if(sc.off||b.cool)continue;const ex=sc.x-b.x,ey=sc.y-b.y;if(ex*ex+ey*ey<sc.r*sc.r&&sp<(sc.vmax||1700)){RP.hold(b,sc.x,sc.y);emit('scoop',b,sc.id);return}}
+ for(const sc of T.scoops){if(sc.off||b.cool||sc.need&&!sc.need(b))continue;const ex=sc.x-b.x,ey=sc.y-b.y;if(ex*ex+ey*ey<sc.r*sc.r&&sp<(sc.vmax||1700)){RP.hold(b,sc.x,sc.y);emit('scoop',b,sc.id);return}}
 }
 function ride(b,dt){const r=b.ramp;
  if(r&&!b.alt){if(b.s<r.crest)b.rv-=640*dt;else b.rv+=(560-b.rv)*2.2*dt+60*dt;
   if(b.rv<0&&b.s<=2){b.st='free';b.x=r.mx;b.y=r.my+4;b.vx=-r.dx*120;b.vy=140;b.z=0;b.cool=.3;emit('rampFail',b,r.id);return}
-  if(r.divAt&&b.s<r.divAt&&b.s+b.rv*dt>=r.divAt&&RP.divert&&RP.divert(r,b)){b.alt=true;b.path=r.alt;b.s=0;b.rv=Math.max(b.rv,300)}}
+  if(r.divAt&&b.s<r.divAt&&b.s+b.rv*dt>=r.divAt&&RP.divert&&RP.divert(r,b)){b.alt=true;b.hidden=true;b.path=r.alt;b.s=0;b.rv=Math.max(b.rv,420)}}
  else if(!r)b.rv+=(b.vEnd||b.rv-b.rv)*0;
  b.s+=b.rv*dt;const p=at(b.path,b.s);b.x=p[0];b.y=p[1];b.vx=p[2];b.vy=p[3];
  const L=b.path.len;b.z=r?clamp(Math.min(b.s/70,(b.alt?1e9:(L-b.s)/90)),0,1):0;

@@ -82,7 +82,7 @@ function paintGround(g){
  for(let i=0;i<150;i++){const x=rnd()*W,y=rnd()*HT,r=rnd()*1.3+.3;g.fillStyle=`rgba(255,${220+rnd()*35|0},${170+rnd()*80|0},${.15+rnd()*.5})`;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
  // warme Lichtinseln unter den Fahrgeschäften
  const pool=(x,y,r,col)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)};
- pool(106,288,110,'rgba(255,111,181,.24)');pool(230,286,120,'rgba(92,200,255,.22)');pool(188,690,210,'rgba(255,201,58,.13)');pool(88,420,80,'rgba(230,57,80,.2)');pool(170,420,90,'rgba(126,224,129,.14)');
+ pool(106,288,110,'rgba(255,111,181,.24)');pool(230,286,120,'rgba(92,200,255,.22)');pool(188,690,210,'rgba(255,201,58,.13)');pool(88,420,80,'rgba(230,57,80,.2)');pool(30,610,70,'rgba(255,201,58,.16)');pool(170,420,90,'rgba(126,224,129,.14)');
  // Zierbögen im unteren Feld
  g.save();g.strokeStyle='rgba(255,201,58,.2)';g.lineWidth=2;for(const r of[150,118]){g.beginPath();g.arc(188,662,r,PI*1.12,PI*1.88);g.stroke();g.beginPath();g.arc(188,662,r,PI*.12,PI*.88);g.stroke()}
  g.setLineDash([2,9]);g.strokeStyle='rgba(255,241,208,.35)';g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(188,662,134,0,TAU);g.stroke();g.restore();
@@ -127,8 +127,12 @@ function paintGround(g){
  T.posts.forEach(q=>post(g,q[0],q[1],q[2]-1));
  // Pfosten an den Wandenden
  [[87,518],[289,518],[127,512],[250,512],[41,862],[335,862],[128,78],[248,78],[168,96],[208,96],[128,150],[168,150],[208,150],[248,150],[212,448],[128,358],[50,526],[326,526]].forEach(q=>post(g,q[0],q[1],4.2,q[1]<200?C.gold:C.red));
- // Schießbude und Lukas: Schilder in den Seitenflächen
- label(g,'SCHIESSBUDE',17,612,{size:8,col:'#fff',stroke:C.redD,rot:-1.33,sp:1});
+ // Zelt in der linken Seitenfläche, der Eingang liegt in der Wand
+ g.save();g.translate(12,612);g.fillStyle='rgba(5,2,20,.45)';g.beginPath();g.ellipse(4,7,32,30,0,0,TAU);g.fill();
+ for(let k=0;k<16;k++){g.beginPath();g.moveTo(0,0);g.arc(0,0,30,k*TAU/16,(k+1)*TAU/16);g.closePath();g.fillStyle=k&1?C.cream:C.red;g.fill()}
+ g.strokeStyle=C.redD;g.lineWidth=2;g.beginPath();g.arc(0,0,30,0,TAU);g.stroke();g.fillStyle=C.gold;g.beginPath();g.arc(0,0,4,0,TAU);g.fill();g.restore();
+ g.fillStyle='#07031a';g.beginPath();g.ellipse(33,610,9,15,.24,0,TAU);g.fill();g.strokeStyle=C.gold;g.lineWidth=2;g.stroke();
+ label(g,'ZELT',62,611,{size:9,col:C.gold,sp:2});
  // Knopf sitzt unten auf der Schürze
  knopf(g,188,1050,1.15);
  // Losbude: Markise
@@ -160,18 +164,11 @@ function paintRamps(g){g.lineCap='round';g.lineJoin='round';
  // Drahtbahn: zwei Rohre, alle paar Handbreit ein Haltebügel
  const wire=pts=>{for(const o of[-7.5,7.5])tube(offset(pts,o),2.8,...ST);cross(pts,46,9.5,2.4,ST,20)};
  // Wildwasser: durchsichtige Rinne bis zum Becken, danach Drahtbahn zur Einlaufbahn
- const PB=T.ramps.B.path,sB=sAt(PB,354,410),B=cut(PB,0,sB);RP._sB=sB;g.save();g.translate(3,6);path(g,B);g.strokeStyle='rgba(4,2,18,.35)';g.lineWidth=25;g.stroke();g.restore();path(g,B);g.strokeStyle='#0d4f80';g.lineWidth=24;g.stroke();g.strokeStyle='#1c86bd';g.lineWidth=19;g.stroke();g.strokeStyle='#3fb0e0';g.lineWidth=10;g.stroke();g.strokeStyle='rgba(190,240,255,.35)';g.lineWidth=3;g.stroke();
+ const PB=T.ramps.B.path,sB=PB.len,B=PB.pts;RP._sB=sB;g.save();g.translate(3,6);path(g,B);g.strokeStyle='rgba(4,2,18,.35)';g.lineWidth=25;g.stroke();g.restore();path(g,B);g.strokeStyle='#0d4f80';g.lineWidth=24;g.stroke();g.strokeStyle='#1c86bd';g.lineWidth=19;g.stroke();g.strokeStyle='#3fb0e0';g.lineWidth=10;g.stroke();g.strokeStyle='rgba(190,240,255,.35)';g.lineWidth=3;g.stroke();
  for(const o of[-11.5,11.5])tube(offset(B,o),3.2,'#0b2c50','#8fd0f0','#ffffff','#3f7fa8');
- wire(cut(PB,sB-4,PB.len));
  // Achterbahn: zwei rote Schienen mit Schwellen, Rückweg als Drahtbahn
  const drawCoaster=pts=>{cross(pts,11,12,2.6,['#2a1608','#8a5a2e','#d9a066','#5b3212']);for(const o of[-9.5,9.5])tube(offset(pts,o),3.6,...RD)};
- const PA=T.ramps.A.path,sA=sAt(PA,54,400);drawCoaster(cut(PA,0,sA));wire(cut(PA,sA-4,PA.len));drawCoaster(T.ramps.A.alt.pts);
- // Zelt steht über der Bahn: die Kugel verschwindet darin
- g.save();g.translate(80,434);g.fillStyle='rgba(5,2,20,.45)';g.beginPath();g.ellipse(4,7,30,27,0,0,TAU);g.fill();
- for(let k=0;k<14;k++){g.beginPath();g.moveTo(0,-5);g.arc(0,0,27,PI*.62+k*PI*1.5/14,PI*.62+(k+1)*PI*1.5/14);g.closePath();g.fillStyle=k&1?C.cream:C.red;g.fill()}
- g.strokeStyle=C.redD;g.lineWidth=2;g.beginPath();g.arc(0,0,27,PI*.62,PI*2.12);g.stroke();
- g.fillStyle=C.gold;g.beginPath();g.arc(0,-5,3.5,0,TAU);g.fill();g.restore();
- g.fillStyle='#07031a';g.beginPath();g.ellipse(84,443,11,10,0,0,TAU);g.fill();g.strokeStyle=C.gold;g.lineWidth=2;g.stroke();
+ const PA=T.ramps.A.path,sA=sAt(PA,54,400);drawCoaster(cut(PA,0,sA));wire(cut(PA,sA-4,PA.len));
  // Einfahrten
  for(const id in T.ramps){const r=T.ramps[id];g.save();g.translate(r.mx,r.my);g.rotate(Math.atan2(r.dx,-r.dy));const gr=g.createLinearGradient(0,-8,0,14);gr.addColorStop(0,'#e9edf5');gr.addColorStop(1,'#7c8498');g.fillStyle=gr;g.beginPath();g.moveTo(-14,12);g.lineTo(14,12);g.lineTo(11,-10);g.lineTo(-11,-10);g.closePath();g.fill();g.strokeStyle='#3a4056';g.lineWidth=1;g.stroke();g.restore()}
 }
@@ -255,7 +252,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  if(vis(150))T.lanes.forEach((l,i)=>{const v=lit('lane',i);if(v>0){g.globalAlpha=v;insert(g,'dot',l.x,150,C.gold,true,{r:7});g.globalAlpha=1}});
  if(vis(470))T.drops.forEach((d,i)=>{const on=lit('drop',i);if(on)insert(g,'dot',d.x,470,'#7ee081',true,{r:6.5});label(g,'KNOPF'[i],d.x,470.5,{size:8,col:on?'#0c3b16':'rgba(255,255,255,.5)',lw:0,sp:0})});
  // Zelt-Licht
- if(vis(442)){const z=lit('zelt');if(z>0){g.globalCompositeOperation='lighter';glow(g,'gold',84,443,40,z*.9);g.globalCompositeOperation='source-over'}}
+ if(vis(610)){const z=lit('zelt');if(z>0){g.globalCompositeOperation='lighter';glow(g,'gold',36,610,44,z*.9);g.globalCompositeOperation='source-over'}}
  // Wahrsagerin
  if(vis(T.magnet.y)){const m=T.magnet,on=G.magnet;g.save();g.translate(m.x,m.y);const gr=g.createRadialGradient(-5,-6,1,0,0,19);gr.addColorStop(0,on?'#ffffff':'#8f7ab8');gr.addColorStop(.4,on?'#d8a8ff':'#4b3780');gr.addColorStop(1,on?'#6a2fc0':'#1d1140');g.fillStyle=gr;g.beginPath();g.arc(0,0,19,0,TAU);g.fill();g.strokeStyle=C.gold;g.lineWidth=2.2;g.stroke();
   if(on){for(let k=0;k<5;k++){const a=clock*2+k*1.26,r=6+5*Math.sin(clock*3+k);g.fillStyle='#fff';g.beginPath();g.arc(r*Math.cos(a),r*Math.sin(a),1.5,0,TAU);g.fill()}}g.restore();
