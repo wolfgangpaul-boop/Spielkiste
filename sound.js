@@ -10,10 +10,17 @@ const NAMES=['tap','pop','whoosh','bump','pour','cork','win','lose','bounce','br
 const VOL={tap:.45,flip:.55,bounce:.5,bump:.6,brick:.55,bumper:.65,ding:.6,pop:.7,whoosh:.6,launch:.7,pour:.8,cork:.7,win:.75,lose:.7};
 const VARY={bounce:1,brick:1,bumper:1,pop:1,ding:1,flip:1,tap:1};
 const raw={},buf={};
-NAMES.forEach(n=>fetch(BASE+'sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
+
 function dec(n){const a=raw[n];if(!a||buf[n])return;delete raw[n];try{ctx.decodeAudioData(a,b=>{buf[n]=b},()=>{})}catch(e){}}
 const GAME=(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
-let mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
+// Jedes Spiel hat eigene Geräusche in sfx/<spiel>/; fehlt eins, gilt das gemeinsame aus sfx/.
+const OWN={pfeile:['tap','whoosh','bump','pop','ding','win'],farben:['tap','whoosh','pour','cork','pop','ding','bump','win'],
+ flipper:['flip','bumper','bounce','ding','launch','whoosh','brick','cork','tap','win','lose'],steine:['bounce','brick','bump','launch','ding','tap','cork','pop','lose','win'],
+ bloecke:['tap','pop','bump','brick','ding','win','lose','cork','flip'],perlen:['flip','tap','bumper','ding','bump','bounce','whoosh','cork','pop','win','lose']};
+const own=new Set(OWN[GAME]||[]);
+const getA=u=>fetch(u).then(r=>r.ok?r.arrayBuffer():null);
+NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+GAME+'/'+n+'.mp3').catch(()=>null).then(a=>a||getA(BASE+'sfx/'+n+'.mp3')):getA(BASE+'sfx/'+n+'.mp3')).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
+let mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
 if(GAME)fetch(BASE+'music/'+GAME+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){mraw=a;if(ctx)mdec()}else mpending=false}).catch(()=>{mpending=false});
 function mdec(){if(!mraw||mbuf)return;const a=mraw;mraw=null;try{ctx.decodeAudioData(a,b=>{mbuf=b;mpending=false;
  const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;mLS=i/b.sampleRate;mLE=(j+1)/b.sampleRate;
@@ -61,7 +68,7 @@ function play(n){if(st.mode===2||!ac())return;const b=buf[n];
  if(raw[n])dec(n);if(FX[n])FX[n](ctx.currentTime)}
 const mf=m=>440*2**((m-69)/12);
 function sched(){
- if(!song)return;const e=60/song.bpm/2;
+ if(!song)return;const e=60/(song.bpm*mrate)/2;
  while(nextT<ctx.currentTime+.25){
   const i=step%song.mel.length,n=song.mel[i];
   if(n)tone(mf(n),nextT,e*.9,song.wave||'triangle',.5,mus);
@@ -70,14 +77,28 @@ function sched(){
  }
 }
 function start(){want=true;if(st.mode!==0||!ac())return;
- if(mbuf){if(msrc)return;const s=ctx.createBufferSource();s.buffer=mbuf;s.loop=true;s.loopStart=mLS;s.loopEnd=mLE;const t=ctx.currentTime;mgain.gain.cancelScheduledValues(t);mgain.gain.setValueAtTime(0,t);mgain.gain.linearRampToValueAtTime(.34,t+1.2);s.connect(mgain);s.start(t,mLS);msrc=s;return}
+ if(mbuf){if(msrc)return;const s=ctx.createBufferSource();s.buffer=mbuf;s.loop=true;s.loopStart=mLS;s.loopEnd=mLE;s.playbackRate.value=mrate;const t=ctx.currentTime;mgain.gain.cancelScheduledValues(t);mgain.gain.setValueAtTime(0,t);mgain.gain.linearRampToValueAtTime(.34,t+1.2);s.connect(mgain);s.start(t,mLS);msrc=s;return}
  if(mpending||!song||timer)return;nextT=ctx.currentTime+.08;timer=setInterval(sched,70)}
 function stopSynth(){clearInterval(timer);timer=null}
 function stop(){want=false;stopSynth();if(msrc){const s=msrc;msrc=null;try{const t=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t);mgain.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}}
-const ICON=['🔊','🔉','🔇'];
+// Plastisch gemaltes Lautsprecher-Symbol (wie die Spielzeugtasten), keine Strichgrafik und kein Systememoji
+function speaker(mode){
+ const S=30,d=Math.min(devicePixelRatio||1,3),cv=document.createElement('canvas');cv.width=cv.height=S*d;cv.style.width=cv.style.height=S+'px';cv.className='sndico';
+ const c=cv.getContext('2d');c.scale(d,d);c.lineCap='round';c.lineJoin='round';
+ const body=()=>{c.beginPath();c.moveTo(4,11.5);c.lineTo(9,11.5);c.lineTo(15,6);c.quadraticCurveTo(16.5,5.2,16.5,7);c.lineTo(16.5,23);c.quadraticCurveTo(16.5,24.8,15,24);c.lineTo(9,18.5);c.lineTo(4,18.5);c.quadraticCurveTo(2.5,18.5,2.5,17);c.lineTo(2.5,13);c.quadraticCurveTo(2.5,11.5,4,11.5);c.closePath()};
+ const marks=()=>{c.beginPath();if(mode===2){c.moveTo(20.5,11);c.lineTo(27.5,19);c.moveTo(27.5,11);c.lineTo(20.5,19)}else{c.arc(17,15,5.2,-.85,.85);if(mode===0){c.moveTo(17+9.6*Math.cos(-.9),15+9.6*Math.sin(-.9));c.arc(17,15,9.6,-.9,.9)}}};
+ const paint=(dy,fill,stroke)=>{c.save();c.translate(0,dy);body();c.fillStyle=fill;c.fill();marks();c.strokeStyle=stroke;c.lineWidth=3.2;c.stroke();c.restore()};
+ paint(1.6,'rgba(90,40,10,.55)',mode===2?'rgba(120,20,20,.55)':'rgba(90,40,10,.55)');
+ const g=c.createLinearGradient(0,5,0,25);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#efe3cf');
+ const red=c.createLinearGradient(0,10,0,20);red.addColorStop(0,'#ff7b6e');red.addColorStop(1,'#d93a32');
+ c.save();body();c.fillStyle=g;c.fill();c.restore();
+ c.save();marks();c.strokeStyle=mode===2?red:g;c.lineWidth=3.2;c.stroke();c.restore();
+ c.save();c.beginPath();c.ellipse(8,12.8,3.2,1.1,-.2,0,7);c.fillStyle='rgba(255,255,255,.9)';c.fill();c.restore();
+ return cv;
+}
 const LBL=['Musik und Geräusche an','Nur Geräusche','Ton aus'];
 function button(b){
- const draw=()=>{b.classList.add('sndbtn');b.innerHTML=`<span class="sndico" aria-hidden="true">${ICON[st.mode]}</span>`;b.classList.toggle('off',st.mode===2);b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
+ const draw=()=>{b.classList.add('sndbtn');b.textContent='';const ic=speaker(st.mode);ic.setAttribute('aria-hidden','true');b.appendChild(ic);b.classList.toggle('off',st.mode===2);b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
  draw();
  b.addEventListener('click',()=>{st.mode=(st.mode+1)%3;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}draw();if(st.mode===0)start();else stop();if(st.mode<2)play('tap')});
 }
@@ -92,5 +113,7 @@ function splash(title,cb,sub){
  document.body.appendChild(d);
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')&&parent!==window)parent.postMessage('spielkiste:board','*')});
-window.Sound={play,start,stop,button,splash,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
+// Tempo der Musik (z. B. schneller je Welt); 1 = normal
+function rate(x){mrate=Math.max(.5,Math.min(2,+x||1));if(msrc&&ctx)try{msrc.playbackRate.setTargetAtTime(mrate,ctx.currentTime,.3)}catch(e){msrc.playbackRate.value=mrate}}
+window.Sound={play,start,stop,button,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
 })();

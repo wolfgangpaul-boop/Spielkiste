@@ -38,6 +38,12 @@ main{max-width:720px;margin:-44px auto 0;padding:0 max(16px,env(safe-area-inset-
 body.playing #play{display:block}
 body.playing{overflow:hidden}
 .plist{display:grid;gap:10px;margin:14px 0}
+.linkbtn{margin-top:14px;background:none;border:0;color:var(--muted);font:inherit;font-size:16px;text-decoration:underline;min-height:44px}
+.plist.edit .pbtn{position:relative;padding-right:56px}
+.plist.edit .pbtn::after{content:'✕';position:absolute;right:10px;top:50%;translate:0 -50%;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e5484d;color:#fff;font-weight:900;font-size:18px;box-shadow:0 3px 0 #a3262a}
+.pask{display:grid;gap:10px;padding:14px;border-radius:18px;background:light-dark(#fff1f0,#3a2333);text-align:center;font-weight:700;font-size:18px}
+.pask .row{margin:0}
+.pask .del{--btnbg:#e5484d;color:#fff}
 .pbtn{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:light-dark(#f4efe2,#3a3460);padding:8px 14px 8px 8px;min-height:62px;font-weight:700;font-size:20px;text-align:left}
 .pbtn.me{outline:3px solid var(--acc)}
 #newform{display:grid;gap:12px;margin:4px 0 14px;text-align:left}
@@ -82,7 +88,7 @@ ol.rank .av{width:38px;height:38px;font-size:18px}
 <div class="overlay" id="pick" hidden><div class="box"><h2>Wer spielt?</h2><p>Tippe auf deinen Namen.</p>
 <div class="plist" id="plist"></div>
 <form id="newform" hidden><label for="pname">Dein Name</label><input id="pname" maxlength="16" autocomplete="off" placeholder="z. B. Mama"><label>Deine Farbe</label><div class="swatches" id="sw"></div><button class="btn big" type="submit">Fertig</button></form>
-<div class="row"><button class="btn" id="addp">+ Neues Profil</button><button class="btn" id="pclose">Schließen</button></div></div></div>
+<div class="row"><button class="btn" id="addp">+ Neues Profil</button><button class="btn" id="pclose">Schließen</button></div><button class="linkbtn" id="pedit" type="button">Profil löschen …</button></div></div>
 
 <div class="overlay" id="board" hidden><div class="box"><h2>Bestenliste</h2>
 <div class="tabs" id="tabs"></div><ol class="rank" id="rank"></ol><p class="note" id="bnote"></p>
@@ -123,6 +129,7 @@ const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5d
 const $=id=>document.getElementById(id),list=$('list');let play=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const gone=new Set(LS.get('spielkiste.gone',[]));
 let profiles=LS.get('spielkiste.profiles',{}),me=LS.get('spielkiste.profile',null),db=null,shared=false;
 const rank=s=>s?(s.best||s.max||0):0;
 const scoreOf=(p,g)=>(p.scores&&p.scores[g])||0;
@@ -151,17 +158,40 @@ function render(){
 }
 // Profilwahl
 let pickColor=COLORS[0];
+let editMode=false,asking=null;
 function openPick(){
+ if(asking&&profiles[asking]){const p=profiles[asking];
+  $('plist').innerHTML=`<div class="pask">${av(p)}<div>„${esc(p.name)}“ wirklich löschen?<br><small style="font-weight:400">Fortschritt und Punkte sind dann weg, auf allen Geräten.</small></div><div class="row"><button class="btn del" id="pyes" type="button">Ja, löschen</button><button class="btn" id="pno" type="button">Nein</button></div></div>`;
+  $('newform').hidden=true;$('addp').hidden=true;$('pclose').hidden=true;$('pedit').hidden=true;$('pick').hidden=false;return}
+ asking=null;
  const ps=Object.entries(profiles).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
- $('plist').innerHTML=ps.map(([id,p])=>`<button class="pbtn ${id===me?'me':''}" data-id="${esc(id)}">${av(p)}<span>${esc(p.name)}</span></button>`).join('');
- $('newform').hidden=ps.length>0;$('addp').hidden=!ps.length;$('pclose').hidden=!me;
+ if(!ps.length)editMode=false;
+ $('plist').classList.toggle('edit',editMode);
+ $('plist').innerHTML=ps.map(([id,p])=>`<button class="pbtn ${id===me?'me':''}" data-id="${esc(id)}" ${editMode?`aria-label="${esc(p.name)} löschen"`:''}>${av(p)}<span>${esc(p.name)}${id===me?' <small style="font-weight:500;opacity:.7">(du)</small>':''}</span></button>`).join('');
+ $('newform').hidden=ps.length>0||editMode;$('addp').hidden=!ps.length||editMode;$('pclose').hidden=!me&&!editMode;
+ $('pedit').hidden=!ps.length;$('pedit').textContent=editMode?'Fertig mit Löschen':'Profil löschen …';
+ $('pick').querySelector('p').textContent=editMode?'Tippe auf das Profil, das weg soll.':'Tippe auf deinen Namen.';
  $('sw').innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" class="${c===pickColor?'on':''}" style="background:${c}" aria-label="Farbe"></button>`).join('');
  $('pick').hidden=false;
 }
 function choose(id){
  me=id;LS.set('spielkiste.profile',id);$('pick').hidden=true;render();
 }
-$('plist').onclick=e=>{const b=e.target.closest('.pbtn');if(b)choose(b.dataset.id)};
+$('plist').onclick=e=>{
+ if(e.target.id==='pyes'){removeProfile(asking);asking=null;openPick();return}
+ if(e.target.id==='pno'){asking=null;openPick();return}
+ const b=e.target.closest('.pbtn');if(!b)return;
+ if(editMode){asking=b.dataset.id;openPick()}else choose(b.dataset.id)};
+$('pedit').onclick=()=>{editMode=!editMode;asking=null;openPick()};
+// Profil löschen: lokal entfernen und in der gemeinsamen Liste als gelöscht markieren
+function removeProfile(id){
+ const p=profiles[id];if(!p)return;
+ delete profiles[id];gone.add(id);LS.set('spielkiste.gone',[...gone]);
+ for(const g of GAMES)try{localStorage.removeItem(`spielkiste.${g.id}.${id}`)}catch(e){}
+ if(me===id){me=null;try{localStorage.removeItem('spielkiste.profile')}catch(e){}}
+ saveLocal();render();
+ if(db&&db.remove)db.remove(id,p);
+}
 $('addp').onclick=()=>{$('newform').hidden=false;$('addp').hidden=true;$('pname').focus()};
 $('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickColor=b.dataset.c;[...$('sw').children].forEach(x=>x.classList.toggle('on',x===b))};
 $('newform').onsubmit=e=>{
@@ -171,7 +201,7 @@ $('newform').onsubmit=e=>{
  if(first)for(const g of ['pfeile','farben']){const old=LS.get('spielkiste.'+g,null);if(old){LS.set(`spielkiste.${g}.${id}`,old);profiles[id].progress[g]=old;profiles[id].scores[g]=Math.max(0,(old.max||1)-1);try{localStorage.removeItem('spielkiste.'+g)}catch(e){}}}
  saveLocal();push(id);$('pname').value='';choose(id);
 };
-$('pclose').onclick=()=>$('pick').hidden=true;
+$('pclose').onclick=()=>{editMode=false;asking=null;if(me)$('pick').hidden=true;else openPick()};
 $('who').onclick=openPick;
 // Bestenliste
 let tab=GAMES[0].id;
@@ -229,10 +259,11 @@ let firstSync=true;
 function apply(list,fromCache){
  shared=true;const seen=new Set();
  list.forEach(({id,v})=>{if(!id||!v||typeof v.name!=='string')return;seen.add(id);
+  if(gone.has(id)||(v.progress&&v.progress._deleted)){if(profiles[id]){delete profiles[id];if(me===id){me=null;try{localStorage.removeItem('spielkiste.profile')}catch(e){}}}return}
   const mine=profiles[id];if(mine&&id===me&&(mine.t||0)>(v.t||0))return;
   profiles[id]={name:v.name.slice(0,16),color:col(v.color),scores:v.scores||{},progress:v.progress||{},t:v.t||0}});
- if(firstSync&&!fromCache){firstSync=false;for(const id of Object.keys(profiles))if(!seen.has(id))push(id)}
- saveLocal();if(!document.body.classList.contains('playing'))render();if(!$('board').hidden)drawBoard();if(!$('pick').hidden)openPick();
+ if(firstSync&&!fromCache){firstSync=false;for(const id of Object.keys(profiles))if(!seen.has(id))push(id);for(const id of gone)if(db&&db.remove)db.remove(id,null)}
+ saveLocal();if(!document.body.classList.contains('playing'))render();if(!$('board').hidden)drawBoard();if(!$('pick').hidden)openPick();else if(!me&&!document.body.classList.contains('playing'))openPick();
 }
 const SB=window.SPIELKISTE_SUPABASE;
 if(SB&&SB.url&&SB.key){
@@ -240,6 +271,8 @@ if(SB&&SB.url&&SB.key){
  const base=SB.url.replace(/\/+$/,'')+'/rest/v1/profiles',H={apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'};
  db={doc:p=>({set:v=>fetch(base+'?on_conflict=id',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},
   body:JSON.stringify({id:p.split('/')[1],name:String(v.name||'').slice(0,16),color:v.color||'',scores:v.scores||{},progress:v.progress||{},t:Math.round(v.t||Date.now())})}).then(r=>{if(!r.ok)throw new Error(r.status)})})};
+ // Gelöscht wird über eine Markierung, weil die Liste von außen nichts ganz entfernen darf
+ db.remove=id=>fetch(base+'?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({progress:{_deleted:true},scores:{},t:Date.now()})}).catch(()=>{});
  const pull=()=>fetch(base+'?select=*&limit=300',{headers:H}).then(r=>r.ok?r.json():Promise.reject()).then(rows=>apply(rows.map(r=>({id:r.id,v:r})),false)).catch(()=>{});
  pull();setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('playing'))pull()},15000);
  addEventListener('focus',pull);
