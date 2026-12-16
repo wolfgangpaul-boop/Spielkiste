@@ -95,6 +95,12 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 .node:disabled .tok i{background:#bba98a}
 .node.cur .tok{animation:cur 1.2s ease-in-out infinite}
 @keyframes cur{50%{box-shadow:0 5px 0 rgba(120,60,20,.25),0 0 0 9px rgba(255,200,58,.7)}}
+@media(max-width:400px){
+ .bar{gap:6px}.bar .btn{padding:0 12px;font-size:17px;min-width:48px}
+ .ttl b{font-size:19px}.ttl span{font-size:14px}
+ #meter{font-size:26px;min-width:84px}
+}
+@media(max-width:340px){.bar{gap:4px;padding-left:8px;padding-right:8px}.bar .btn{padding:0 8px;font-size:15px;min-width:46px}.ttl b{font-size:16px}.ttl span{font-size:13px}#meter{font-size:20px;min-width:62px;gap:0}}
 </style>
 </head>
 <body>
