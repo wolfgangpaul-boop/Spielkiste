@@ -16,10 +16,10 @@ body.bg #bgimg{opacity:1}
 #bgtint{position:fixed;inset:0;z-index:0;pointer-events:none;transition:background .8s}
 #cv{z-index:1}
 body[data-w="1"] #bgtint{background:linear-gradient(rgba(4,24,30,.18),rgba(4,24,30,.1))}
-body[data-w="2"] #bgimg{filter:sepia(.35) hue-rotate(-28deg) saturate(1.25) brightness(.92)}
-body[data-w="2"] #bgtint{background:linear-gradient(rgba(120,40,10,.25),rgba(255,140,60,.12) 60%,rgba(60,20,10,.25))}
-body[data-w="3"] #bgimg{filter:brightness(.5) saturate(.8) hue-rotate(18deg)}
-body[data-w="3"] #bgtint{background:radial-gradient(120% 70% at 50% 35%,rgba(40,60,140,.15),rgba(5,8,30,.55))}
+body[data-w="2"] #bgimg{background-image:url(../art/farben/abend.webp)}
+body[data-w="2"] #bgtint{background:linear-gradient(rgba(4,20,20,.15),rgba(4,20,20,.08))}
+body[data-w="3"] #bgimg{background-image:url(../art/farben/nacht.webp)}
+body[data-w="3"] #bgtint{background:linear-gradient(rgba(2,6,20,.12),rgba(2,6,20,.05))}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
 header.bar,footer.bar{position:relative;z-index:2}
 header.bar{background:linear-gradient(rgba(5,20,28,.55),rgba(5,20,28,0))}
@@ -622,19 +622,7 @@ $('next').onclick=()=>load(level+1);
 $('again').onclick=()=>load(level);
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Gemeinsame Levelkarte (levelmap.js). Welt-Bilder: das gemalte Labor in der Stimmung der Welt.
-const WBG={};
-function worldBg(look){
- if(WBG[look]!==undefined)return WBG[look];
- const im=document.querySelector('#bgimg')&&window.__laborImg;if(!im||!im.complete||!im.naturalWidth)return WBG[look]=undefined;
- try{const c=document.createElement('canvas');c.width=400;c.height=Math.round(400*im.naturalHeight/im.naturalWidth);const x=c.getContext('2d');
-  x.filter=['','none','sepia(.35) hue-rotate(-28deg) saturate(1.25) brightness(.92)','brightness(.5) saturate(.8) hue-rotate(18deg)'][look];
-  x.drawImage(im,0,0,c.width,c.height);x.filter='none';
-  if(look===2){x.fillStyle='rgba(255,140,60,.14)';x.fillRect(0,0,c.width,c.height)}
-  if(look===3){x.fillStyle='rgba(5,8,30,.35)';x.fillRect(0,0,c.width,c.height)}
-  WBG[look]=c.toDataURL('image/webp',.8);
- }catch(e){WBG[look]=''}
- return WBG[look];
-}
+const worldBg=look=>'../art/farben/'+['','labor','abend','nacht'][look]+'.webp';
 function openMap(celebrate){
  const top=Math.max(60,save.max);
  const worlds=[
@@ -682,7 +670,7 @@ document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url
  show();$('snd').onclick=()=>{real.click();show()}}
 Sound.song({bpm:88,mel:[64,0,67,69,67,0,64,62,60,0,62,64,0,0,0,0,65,0,64,62,64,0,67,0,62,0,0,64,60,0,0,0],bass:[48,52,45,48,41,43,48,43]});
 // gemaltes Hintergrundbild, falls vorhanden
-{const im=new Image();window.__laborImg=im;im.onload=()=>{document.body.classList.add('bg');if(T)drawBg()};im.src='../art/farben/labor.webp'}
+{const im=new Image();im.onload=()=>{document.body.classList.add('bg');if(T)drawBg()};im.src='../art/farben/labor.webp'}
 load(Math.max(1,save.level||1));
 if(location.hash==='#test')window.__fr={sol:()=>solve(T,1.5,150000,moves),won:()=>won,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap};
 requestAnimationFrame(frame);
