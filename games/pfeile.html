@@ -14,7 +14,7 @@ body{display:flex;flex-direction:column;color:#fff;overflow:hidden;position:rela
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M14 22h18v-8l14 14-14 14v-8H14z' fill='%23fff'/%3E%3C/svg%3E") 0 0/64px 64px}
 .bar{position:relative;z-index:2}
-.btn.toy,.bar .btn,#win .box .btn,#map header .btn{background:linear-gradient(#fff8e6,#f3d394);color:#6a3313;border:0;border-bottom:5px solid #c58646;box-shadow:0 5px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(200,130,60,.25);text-shadow:0 1px 0 rgba(255,255,255,.7);border-radius:18px;transition:transform .08s}
+.btn.toy,.bar .btn,#zbtn,#win .box .btn,#map header .btn{background:linear-gradient(#fff8e6,#f3d394);color:#6a3313;border:0;border-bottom:5px solid #c58646;box-shadow:0 5px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(200,130,60,.25);text-shadow:0 1px 0 rgba(255,255,255,.7);border-radius:18px;transition:transform .08s}
 .bar .btn:active,#win .box .btn:active,#map header .btn:active{transform:translateY(3px);border-bottom-width:2px;box-shadow:0 2px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9)}
 #hint,#win .box .btn.big{background:linear-gradient(#ffeb94,#ffbf2a);border-bottom-color:#cf8500;color:#5a2a00}
 .bar .btn svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
@@ -62,7 +62,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 #banner b{display:block;font:800 46px/1.05 var(--disp)}
 #banner.show{animation:ban 1.6s cubic-bezier(.3,1.5,.5,1) forwards}
 @keyframes ban{0%{transform:translate(-50%,0) scale(.3);opacity:0}18%{transform:translate(-50%,0) scale(1);opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(-50%,0) scale(1)}}
-#tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;background:rgba(255,250,235,.97);color:#5a2a12;font:700 20px/1.2 var(--disp);padding:10px 18px;border-radius:18px;box-shadow:0 6px 0 rgba(120,40,20,.25);text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;animation:tipin .4s ease}
+#pbar{display:flex;align-items:center;gap:10px;margin:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));position:relative;z-index:2}#pbar #prog{flex:1;margin:0}
+.btn#zbtn{width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center}
+#zbtn.out .zp{display:none}
+#tip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;background:rgba(255,250,235,.97);color:#5a2a12;font:700 20px/1.2 var(--disp);padding:10px 18px;border-radius:18px;box-shadow:0 6px 0 rgba(120,40,20,.25);text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;animation:tipin .4s ease}
 @keyframes tipin{from{opacity:0;transform:translate(-50%,-10px)}}
 #finger{position:fixed;z-index:5;font-size:52px;pointer-events:none;transform:translate(-30%,0);animation:finger 1s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
 @keyframes finger{50%{transform:translate(-30%,16px)}}
@@ -110,7 +113,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 </head>
 <body>
 <header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Karte</button></header>
-<div id="prog"><i></i></div>
+<div id="pbar"><div id="prog"><i></i></div><button class="btn" id="zbtn" hidden aria-label="Ganzes Brett oder vergrößern"><svg viewBox="0 0 24 24" width="28" height="28"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 10h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="zp" d="M10 7v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <main id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></main>
 <footer class="bar"><button class="btn" id="snd"></button><div id="meter" aria-label="Herzen"><span>♥</span><span>♥</span><span>♥</span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
 <canvas id="fx"></canvas>
@@ -209,7 +212,7 @@ function genOnce(def,r){
   const rs=new Set(ray),id=hy*w+hx,cells=[[hx,hy]],used=new Set([id]);let cx=hx,cy=hy,pd=d;
   // Das Feld direkt hinter der Spitze gehört immer zum Pfeil, damit er gerade in seine Richtung zeigt.
   const bx=hx-D[d][0],by=hy-D[d][1];
-  if(free(bx,by)){cx=bx;cy=by;cells.push([bx,by]);used.add(by*w+bx)}else if(pass<2)return null;
+  if(free(bx,by)){cx=bx;cy=by;cells.push([bx,by]);used.add(by*w+bx)}else if(pass<2||w>=9)return null;
   const want=pass<2?2+Math.floor(r()*(maxLen-1)):maxLen;
   while(cells.length>1&&cells.length<want){
    const opts=[];
@@ -220,7 +223,7 @@ function genOnce(def,r){
    else k=opts.includes(pd)&&r()<.5?pd:opts[r()*opts.length|0];
    cx-=D[k][0];cy-=D[k][1];pd=k;cells.push([cx,cy]);used.add(cy*w+cx);
   }
-  return cells.length<(pass<2?2:1)?null:{cells,d,ray,rs};
+  return cells.length<(pass<2||w>=9?2:1)?null:{cells,d,ray,rs};
  };
  const place=c=>{const i=arrows.length;let h=0;c.cells.forEach(([x,y])=>{const v=cellH(y*w+x);if(v>h)h=v});hA[i]=h+1;
   c.cells.forEach(([x,y])=>o[y*w+x]=i);c.ray.forEach(q=>owners[q].push(i));arrows.push({cells:c.cells.reverse(),d:c.d,ray:c.rs})};
@@ -302,7 +305,7 @@ function traySVG(){
 }
 function load(n,intro=true){
  level=n;L=gen(n);occ=L.o.slice();alive=L.arrows.length;mistakes=0;streak=0;busy=false;
- Object.assign(BASE,{x:-P-10,y:-P-10,w:L.w*U+2*P+20,h:L.h*U+2*P+24});Object.assign(VB,BASE);setVB();
+ Object.assign(BASE,{x:-P-10,y:-P-10,w:L.w*U+2*P+20,h:L.h*U+2*P+24});Object.assign(VB,BASE);setVB();requestAnimationFrame(autoZoom);
  svg.innerHTML=`<g id="world">${traySVG()}<g id="arrows">${L.arrows.map(arrowSVG).join('')}</g><g id="sparks"></g></g>`;
  $('lvl').textContent=isDaily(n)?`Tagesrätsel · ${L.name}`:`${n} · ${L.name}`;
  meter();prog();
@@ -315,7 +318,7 @@ function load(n,intro=true){
    e.style.animationDelay=(180+Math.hypot(x-cx,y-cy)*55+Math.random()*60|0)+'ms';e.classList.add('pop');e.addEventListener('animationend',()=>e.classList.remove('pop'),{once:true})});
   [200,380,560].forEach(t=>setTimeout(()=>Sound.play('pop'),t));
  }
- if(started&&!save.zt&&L.w>=10)setTimeout(()=>{if(level===n&&!zoomed()){save.zt=1;store();showTip('Großes Brett: Mit zwei Fingern auseinanderziehen zum Vergrößern.',5000);$('tip').dataset.z=1}},intro?1200:200);
+ if(started&&!save.zt&&L.w>=10)setTimeout(()=>{if(level===n&&zoomed()){save.zt=1;store();showTip('Mit einem Finger schieben, mit der Lupe oben rechts das ganze Brett sehen.',5000);$('tip').dataset.z=1}},intro?1200:200);
  if(n===1&&!save.tut&&started)setTimeout(()=>{if(level===1&&alive===L.arrows.length)tutorial()},intro?1100:100);
 }
 const meter=()=>{const st=starsFor(mistakes);[...$('meter').children].forEach((s,k)=>s.classList.toggle('off',k>=st))};
@@ -436,9 +439,9 @@ svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId)}ca
   pinch={d:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,w:VB.w,X:VB.x+(mx-o.ox)/o.a,Y:VB.y+(my-o.oy)/o.a,ox:o.ox,oy:o.oy,a:o.a};if(down)down.moved=true}});
 svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptr.size>=2&&pinch){const[p1,p2]=[...ptr.values()],d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
-  const nw=Math.max(minW(),Math.min(BASE.w,pinch.w*pinch.d/d)),a2=pinch.a*pinch.w/nw;VB.w=nw;VB.x=pinch.X-(mx-pinch.ox)/a2;VB.y=pinch.Y-(my-pinch.oy)/a2;clampVB();zoomTipOff()}
+  const nw=Math.max(minW(),Math.min(BASE.w,pinch.w*pinch.d/d)),a2=pinch.a*pinch.w/nw;VB.w=nw;VB.x=pinch.X-(mx-pinch.ox)/a2;VB.y=pinch.Y-(my-pinch.oy)/a2;clampVB();zoomTipOff();zIcon()}
  else if(down&&ptr.size===1){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!down.moved&&Math.hypot(dx,dy)>10&&zoomed())down.moved=true;
-  if(down.moved&&zoomed()){VB.x=down.vx-dx/down.a;VB.y=down.vy-dy/down.a;clampVB()}}});
+  if(down.moved&&zoomed()){VB.x=down.vx-dx/down.a;VB.y=down.vy-dy/down.a;clampVB();zoomTipOff()}}});
 const endPtr=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
  if(ptr.size===0){if(down&&!down.moved&&e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest&&el.closest('.arrow');if(g&&svg.contains(g))tap(+g.dataset.i,e)}down=null;pinch=null}
  else if(ptr.size===1){pinch=null;const[q]=[...ptr.values()];down={x:q.x,y:q.y,vx:VB.x,vy:VB.y,a:svg.getScreenCTM().a,moved:true}}};
@@ -448,6 +451,12 @@ let lastTapT=0;svg.addEventListener('dblclick',e=>e.preventDefault());
 // Vergrößert ein Pfeil nicht sichtbar? Dann dorthin schieben.
 function showArrow(i){if(!zoomed())return;const a=L.arrows[i],[x,y]=a.cells[a.cells.length-1],cx=x*U+U/2,cy=y*U+U/2;
  if(cx<VB.x+U*.6||cx>VB.x+VB.w-U*.6||cy<VB.y+U*.6||cy>VB.y+VB.h-U*.6){VB.x=cx-VB.w/2;VB.y=cy-VB.h/2;clampVB()}}
+// Große Bretter starten vergrößert, damit jedes Feld fingergroß ist (etwa 40 Bildpunkte).
+function cellPx(){const r=svg.getBoundingClientRect(),px=Math.min(r.width,r.height*BASE.w/BASE.h);return px/BASE.w*U}
+function zoomTo(px){const c=cellPx();if(!c)return;const nw=BASE.w*c/px,cx=VB.x+VB.w/2,cy=VB.y+VB.h/2;VB.w=nw;VB.h=nw*BASE.h/BASE.w;VB.x=cx-VB.w/2;VB.y=cy-VB.h/2;clampVB()}
+function autoZoom(){const big=cellPx()<34;$('zbtn').hidden=!big;if(big){Object.assign(VB,BASE);zoomTo(42)}zIcon()}
+const zIcon=()=>$('zbtn').classList.toggle('out',zoomed());
+$('zbtn').onclick=()=>{Sound.play('tap');if(zoomed()){Object.assign(VB,BASE);setVB()}else{Object.assign(VB,BASE);zoomTo(42)}zIcon()};
 function zoomTipOff(){if($('tip')&&$('tip').dataset.z)tipOff()}
 $('hint').onclick=()=>{
  if(busy)return;const i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;
