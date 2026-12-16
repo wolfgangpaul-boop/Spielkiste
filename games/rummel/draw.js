@@ -84,9 +84,10 @@ function paintGround(g){
  // Nachthimmel und Platz
  const B4=P.bg||[C.night1,C.night2,'#31164f','#241047'],bg=g.createLinearGradient(0,0,0,HT);[0,.35,.7,1].forEach((t,i)=>bg.addColorStop(t,B4[i]));g.fillStyle=bg;g.fillRect(0,0,W,HT);
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
- // leises Muster im Boden
+ // gemalter Boden, wenn es für den Tisch ein Bild gibt; sonst ein leises Muster
+ if(floor){const fw=W*1.3,fh=fw*floor.height/floor.width,fx=(W-fw)/2;g.drawImage(floor,fx,0,fw,fh);if(fh<HT){g.save();g.translate(0,2*fh);g.scale(1,-1);g.drawImage(floor,fx,0,fw,fh);g.restore()}if(P.floorShade){g.fillStyle=P.floorShade;g.fillRect(0,0,W,HT)}}
  g.save();g.lineCap='round';
- if(P.pat==='diamond'){g.globalAlpha=.07;g.fillStyle='#fff';for(let y=0;y<HT;y+=44)for(let x=-22;x<W;x+=44){g.beginPath();g.moveTo(x+22,y);g.lineTo(x+44,y+22);g.lineTo(x+22,y+44);g.lineTo(x,y+22);g.fill()}}
+ if(floor&&!P.floorPat){}else if(P.pat==='diamond'){g.globalAlpha=.07;g.fillStyle='#fff';for(let y=0;y<HT;y+=44)for(let x=-22;x<W;x+=44){g.beginPath();g.moveTo(x+22,y);g.lineTo(x+44,y+22);g.lineTo(x+22,y+44);g.lineTo(x,y+22);g.fill()}}
  else if(P.pat==='meadow'){for(let i=0;i<520;i++){const x=rnd()*W,y=200+rnd()*(HT-200),h=4+rnd()*6;g.strokeStyle=`rgba(${rnd()<.5?'30,110,50':'190,235,130'},${.12+rnd()*.14})`;g.lineWidth=1.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+2,y-h*.6,x+(rnd()-.5)*5,y-h);g.stroke()}
   for(let i=0;i<46;i++){const x=rnd()*W,y=210+rnd()*(HT-260),c=['#fff','#ffd6e6','#fff3a0'][i%3];g.globalAlpha=.5;for(let k=0;k<5;k++){g.fillStyle=c;g.beginPath();g.arc(x+3*Math.cos(k*1.257),y+3*Math.sin(k*1.257),1.9,0,TAU);g.fill()}g.fillStyle='#ffb300';g.beginPath();g.arc(x,y,1.5,0,TAU);g.fill()}}
  else if(P.pat==='waves'){g.strokeStyle='rgba(190,240,255,.09)';g.lineWidth=2;for(let y=20;y<HT;y+=34){g.beginPath();for(let x=0;x<=W;x+=8)g.lineTo(x,y+6*Math.sin(x*.035+y*.7));g.stroke()}
@@ -97,7 +98,7 @@ function paintGround(g){
    path(g,pts);g.strokeStyle='rgba(255,70,10,.16)';g.lineWidth=5;g.stroke();g.strokeStyle='rgba(255,170,50,.3)';g.lineWidth=1.4;g.stroke()}}
  g.restore();
  // Sterne (oder Funken, Luftblasen ...)
- if(P.stars)for(let i=0;i<150;i++){const x=rnd()*W,y=rnd()*HT,r=rnd()*1.3+.3;g.fillStyle=`rgba(255,${P.star[0]+rnd()*35|0},${P.star[1]+rnd()*80|0},${.15+rnd()*.5})`;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+ if(P.stars&&(!floor||P.floorPat))for(let i=0;i<150;i++){const x=rnd()*W,y=rnd()*HT,r=rnd()*1.3+.3;g.fillStyle=`rgba(255,${P.star[0]+rnd()*35|0},${P.star[1]+rnd()*80|0},${.15+rnd()*.5})`;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
  // warme Lichtinseln unter den Fahrgeschäften
  const pool=(x,y,r,col)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)};
  inF(g,()=>P.pools.forEach(q=>pool(...q)));
@@ -211,7 +212,8 @@ function mkCarousel(){const s=300,c=mk(s,s),g=c.getContext('2d');g.translate(s/2
  for(let k=0;k<16;k++){g.beginPath();g.moveTo(0,0);g.arc(0,0,r,k*TAU/16,(k+1)*TAU/16);g.closePath();g.fillStyle=k&1?'rgba(255,241,208,.2)':'rgba(255,111,181,.24)';g.fill()}
  g.strokeStyle='rgba(255,201,58,.7)';g.lineWidth=4;g.beginPath();g.arc(0,0,r-2,0,TAU);g.stroke();g.setLineDash([3,14]);g.lineCap='round';g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=5;g.beginPath();g.arc(0,0,r-12,0,TAU);g.stroke();
  g.setLineDash([]);g.fillStyle=C.gold;g.beginPath();g.arc(0,0,16,0,TAU);g.fill();g.fillStyle=C.red;g.beginPath();g.arc(0,0,9,0,TAU);g.fill();return c}
-RP.prerender=(cssW,cssH,dpr)=>{const scale=Math.min(cssW/W,cssH/(cssW>520?680:600));view={w:cssW,h:cssH,scale,dpr,ox:(cssW-W*scale)/2,vh:cssH/scale};K=Math.min(3,scale*dpr);
+let floor=null,lastFit=null;if(typeof Image!=='undefined'){const im=new Image();im.onload=()=>{floor=im;if(lastFit)RP.prerender(...lastFit)};im.src='../assets/flipper/'+(TH.id||'rummel')+'-boden.webp'}
+RP.prerender=(cssW,cssH,dpr)=>{lastFit=[cssW,cssH,dpr];const scale=Math.min(cssW/W,cssH/(cssW>520?680:600));view={w:cssW,h:cssH,scale,dpr,ox:(cssW-W*scale)/2,vh:cssH/scale};K=Math.min(3,scale*dpr);
  ground=mk(W*K,HT*K);let g=ground.getContext('2d');g.scale(K,K);paintGround(g);
  rampL=mk(W*K,HT*K);g=rampL.getContext('2d');g.scale(K,K);paintRamps(g);
  if(!sprites.ball){sprites.ball=mkBall();sprites.bump=mkBumper(false);sprites.bumpHot=mkBumper(true);sprites.car=mkCarousel();
