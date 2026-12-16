@@ -33,7 +33,7 @@ function lit(kind,i){const G=RP.G;
    return 0}
  case'ride':if(G.done[i])return 1;if(G.mode&&G.mode.i===i)return blink(3)?1:.15;return 0;
  case'x':return G.mult>=i?1:0;
- case'saver':return S.time<G.saver?(G.saver-S.time<4?(blink(5)?1:.1):1):G.state==='plunge'?1:0;
+ case'saver':return S.time<G.saver?(G.saver-S.time<4?(blink(5)?1:.1):1):G.state==='plunge'&&RP.RU.saver?1:0;
  case'kick':return G.kick[i]?1:0;
  case'lane':return G.lanes[i]?1:(G.state==='plunge'||G.first)&&G.skill===i?(blink(4)?1:.1):0;
  case'zelt':return G.zelt&&!G.mode?(blink(2)?1:.3):G.mb?(blink(4)?1:.3):0;
