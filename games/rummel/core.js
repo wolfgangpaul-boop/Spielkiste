@@ -66,7 +66,9 @@ T.posts=[[13,800,7],[363,800,7]];T.posts.forEach(q=>seg(q[0],q[1],q[0],q[1],{r:q
 T.slingPoly=[slingL,slingL.map(p=>[MX(p[0]),p[1]])];
 T.flips=[
  {px:114,py:988,len:62,rest:.42,up:-.62,r0:8.5,r1:5.5,side:0},
- {px:262,py:988,len:62,rest:PI-.42,up:PI+.62,r0:8.5,r1:5.5,side:1}];
+ {px:262,py:988,len:62,rest:PI-.42,up:PI+.62,r0:8.5,r1:5.5,side:1},
+ // kleiner dritter Flipper an der rechten Wand: schießt quer auf die Schießbude
+ {px:353,py:640,len:46,rest:PI-.95,up:PI+.1,r0:7,r1:5,side:1,mini:true}];
 for(const f of T.flips){f.a=f.rest;f.w=0;f.down=false;f.pa=f.a}
 // Fänger: Zelt (im Hof der Achterbahn, nur über die Bahn erreichbar), Losbude, Radnabe
 T.scoops=[{id:'zelt',x:84,y:442,r:12},{id:'lose',x:170,y:414,r:15},{id:'hub',x:230,y:286,r:12,vmax:900}];
@@ -140,6 +142,7 @@ function free(b){
  const k=clamp(Math.floor(b.y/BAND),0,grid.length-1),g=grid[k];for(let i=0;i<g.length;i++)if(g[i].on)hitSeg(b,g[i]);
  if(b.y<400){for(const c of S.bumpers)hitCircle(b,c,.4,560,'bumper');for(const c of S.gondolas)hitCircle(b,c,.45,0,'gondola')}
  else if(b.y>900){hitFlip(b,T.flips[0]);hitFlip(b,T.flips[1])}
+ else if(b.y>570&&b.y<710&&b.x>280)hitFlip(b,T.flips[2]);
  // Rampeneinfahrten
  if(b.y>490&&b.y<524&&b.vy<0&&!b.cool)for(const id in T.ramps){const r=T.ramps[id],ox=b.x-r.mx,oy=b.y-r.my,al=ox*r.dx+oy*r.dy,lat=Math.abs(-ox*r.dy+oy*r.dx),v=b.vx*r.dx+b.vy*r.dy;
   if(al>0&&al<26&&lat<r.hw&&v>r.vmin){b.st='ride';b.path=r.path;b.ramp=r;b.s=al;b.rv=v;b.alt=false;b.hidden=false;b.done=null;emit('rampIn',b,r.id);return}}
