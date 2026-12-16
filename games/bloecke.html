@@ -19,7 +19,7 @@ header .btn{background:linear-gradient(#f6d29a,#d99a52);color:#5a2e0c;box-shadow
 header .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8e5522,inset 0 2px 0 rgba(255,255,255,.55)}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;display:block;touch-action:none}
-footer.bar{gap:8px;padding-top:6px}
+footer.bar{gap:8px;padding-top:8px;touch-action:none}
 footer .btn{padding:0;min-width:56px;min-height:66px;flex:1;max-width:92px;background:transparent center/100% 100% no-repeat;border-radius:22px;color:transparent;font-size:0;transition:transform .06s,filter .06s}
 footer .btn:active,footer .btn.down{transform:translateY(3px) scale(.97);filter:brightness(.92)}
 footer #bh.used{filter:saturate(.25) brightness(.85)}
@@ -296,10 +296,18 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(dt,now);requestAnimationFrame(loop)}
 
 // ---------- Steuerung: Knöpfe (gedrückt halten wiederholt) und Wischen ----------
-function holdBtn(el,fn,rep){let t1,t2;const stop=()=>{clearTimeout(t1);clearInterval(t2)};
- el.addEventListener('pointerdown',e=>{e.preventDefault();fn();if(rep)t1=setTimeout(()=>t2=setInterval(fn,55),180)});
- ['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,stop))}
-holdBtn($('bl'),()=>move(-1),true);holdBtn($('bt'),()=>move(1),true);holdBtn($('br'),()=>rotate(1));holdBtn($('bd'),hardDrop);holdBtn($('bh'),doHold);
+// Die ganze Tastenleiste ist eine Fingerzone: keine toten Lücken zwischen den Tasten, senkrechtes Verrutschen
+// stört nicht, und beim Gedrückthalten kann man von ◀ nach ▶ gleiten. Mehrere Finger gleichzeitig gehen auch.
+const foot=document.querySelector('footer'),KEYFN={bh:doHold,bl:()=>move(-1),br:()=>rotate(1),bt:()=>move(1),bd:hardDrop},REP={bl:1,bt:1};
+const keyAt=x=>{let best=null,bd=1e9;for(const id in KEYFN){const r=$(id).getBoundingClientRect(),d=Math.abs(x-(r.left+r.width/2));if(d<bd){bd=d;best=id}}return best};
+const fingers=new Map();
+function press(f,id){f.id=id;$(id).classList.add('down');KEYFN[id]();if(REP[id])f.t1=setTimeout(()=>f.t2=setInterval(()=>KEYFN[f.id](),55),170)}
+function release(f){clearTimeout(f.t1);clearInterval(f.t2);if(f.id)$(f.id).classList.remove('down')}
+foot.addEventListener('pointerdown',e=>{e.preventDefault();const id=keyAt(e.clientX);if(!id)return;foot.setPointerCapture?.(e.pointerId);const f={};fingers.set(e.pointerId,f);press(f,id)});
+foot.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f||!REP[f.id])return;const id=keyAt(e.clientX);if(id!==f.id&&REP[id]){release(f);press(f,id)}});
+const up=e=>{const f=fingers.get(e.pointerId);if(f){release(f);fingers.delete(e.pointerId)}};
+foot.addEventListener('pointerup',up);foot.addEventListener('pointercancel',up);foot.addEventListener('lostpointercapture',up);
+addEventListener('contextmenu',e=>e.preventDefault());
 const inBox=(b,x,y)=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
 let gx=0,gy0=0,gsx=0,gsy=0,gt=0,gmoved=false,gid=null,gDown=0,hist=[];
 stage.addEventListener('pointerdown',e=>{if(state==='idle')return;const r=stage.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
@@ -313,7 +321,7 @@ function gEnd(e){if(e.pointerId!==gid)return;gid=null;const now=performance.now(
  const old=hist.find(h=>now-h[0]<120)||hist[0],vy=(e.clientY-old[1])/Math.max(16,now-old[0]);
  if(vy>1.1&&dyT>cs*1.5){hardDrop();return}
  if(dyT<-cs*2.2&&Math.abs(dyT)>Math.abs(dxT)*1.5&&now-gt<400){doHold();return}
- if(!gmoved&&now-gt<350&&Math.abs(dxT)<cs*.6&&Math.abs(dyT)<cs*.6){const r=stage.getBoundingClientRect();rotate(e.clientX-r.left<bx+CW*cs*.25?-1:1)}}
+ if(!gmoved&&now-gt<350&&Math.abs(dxT)<cs*.6&&Math.abs(dyT)<cs*.6){rotate(1)}}
 stage.addEventListener('pointerup',gEnd);stage.addEventListener('pointercancel',e=>{if(e.pointerId===gid)gid=null});
 addEventListener('keydown',e=>{const k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(k))e.preventDefault();if(e.repeat&&!['ArrowLeft','ArrowRight'].includes(k))return;
  if(k==='ArrowLeft')move(-1);else if(k==='ArrowRight')move(1);else if(k==='ArrowUp'||k==='x'||k==='X')rotate(1);else if(k==='z'||k==='Z'||k==='y'||k==='Y')rotate(-1);
