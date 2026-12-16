@@ -74,12 +74,10 @@ function start(){want=true;if(st.mode!==0||!ac())return;
  if(mpending||!song||timer)return;nextT=ctx.currentTime+.08;timer=setInterval(sched,70)}
 function stopSynth(){clearInterval(timer);timer=null}
 function stop(){want=false;stopSynth();if(msrc){const s=msrc;msrc=null;try{const t=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t);mgain.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}}
-const ICON=['<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 8a5 5 0 0 1 0 8M19.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'];
+const ICON=['🔊','🔉','🔇'];
 const LBL=['Musik und Geräusche an','Nur Geräusche','Ton aus'];
 function button(b){
- const draw=()=>{b.innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">${ICON[st.mode]}</svg>`;b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
+ const draw=()=>{b.classList.add('sndbtn');b.innerHTML=`<span class="sndico" aria-hidden="true">${ICON[st.mode]}</span>`;b.classList.toggle('off',st.mode===2);b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
  draw();
  b.addEventListener('click',()=>{st.mode=(st.mode+1)%3;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}draw();if(st.mode===0)start();else stop();if(st.mode<2)play('tap')});
 }

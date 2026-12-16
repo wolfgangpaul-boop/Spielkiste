@@ -78,7 +78,6 @@ ol.rank .av{width:38px;height:38px;font-size:18px}
 <img class="deco" src="art-kiste.webp" alt="">
 </header>
 <main id="list"></main>
-<iframe id="play" title="Spiel" allow="autoplay"></iframe>
 
 <div class="overlay" id="pick" hidden><div class="box"><h2>Wer spielt?</h2><p>Tippe auf deinen Namen.</p>
 <div class="plist" id="plist"></div>
@@ -121,7 +120,7 @@ const GAMES=[
   art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#e9c27e"/><path d="M8 20 H92 A12 12 0 0 1 92 44 H24 A12 12 0 0 0 24 68 H92 A12 12 0 0 1 92 92 H40" fill="none" stroke="#a8692e" stroke-width="14" stroke-linecap="round"/>${[[16,20,'#ff4d5a'],[30,20,'#ff4d5a'],[44,20,'#3d8bff'],[58,20,'#ffc531'],[72,20,'#ffc531'],[86,20,'#2fbf71'],[100,32,'#2fbf71'],[88,44,'#b06cff'],[74,44,'#ff4d5a'],[60,44,'#3d8bff'],[46,44,'#3d8bff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="rgba(0,0,0,.2)"/>`).join('')}<circle cx="56" cy="80" r="11" fill="#d08a1e" stroke="#7a4a1e" stroke-width="3"/><circle cx="56" cy="80" r="5" fill="#ff4d5a"/></svg>`}
 ];
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
-const $=id=>document.getElementById(id),list=$('list'),play=$('play');
+const $=id=>document.getElementById(id),list=$('list');let play=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let profiles=LS.get('spielkiste.profiles',{}),me=LS.get('spielkiste.profile',null),db=null,shared=false;
@@ -191,18 +190,32 @@ $('bclose').onclick=()=>$('board').hidden=true;
 function route(){
  const g=GAMES.find(x=>x.id===location.hash.slice(1));
  if(g){
-  if(!profiles[me]){location.hash='start';openPick();return}
+  if(!profiles[me]){history.replaceState(null,'','#start');route();openPick();return}
   const sp=profiles[me].progress&&profiles[me].progress[g.id],key=`spielkiste.${g.id}.${me}`;
   if(sp&&rank(sp)>rank(LS.get(key,null)))LS.set(key,sp);
-  if(play.dataset.id!==g.id){play.src=`games/${g.id}.html`;play.dataset.id=g.id}
+  if(!play||play.dataset.id!==g.id)mount(g.id);
   document.body.classList.add('playing');
- }else{document.body.classList.remove('playing');try{play.contentWindow.location.replace('about:blank')}catch(e){play.src='about:blank'}play.dataset.id='';render()}
+ }else{document.body.classList.remove('playing');if(play){unmount();render()}}
+}
+// Jedes Spiel bekommt einen frischen Rahmen; beim Verlassen wird er ganz entfernt.
+// So legt der Rahmen keine Einträge im Verlauf an (iPhone-Wischgeste „zurück“) und Ton, Zeitgeber und Animationen enden sicher.
+function mount(id){
+ unmount();
+ const f=document.createElement('iframe');
+ f.id='play';f.title='Spiel';f.allow='autoplay';f.dataset.id=id;f.src=`games/${id}.html`;
+ document.body.appendChild(f);play=f;
+}
+function unmount(){
+ document.querySelectorAll('iframe#play').forEach(f=>{try{f.contentWindow.postMessage('spielkiste:leave','*')}catch(e){}f.remove()});
+ play=null;
 }
 list.addEventListener('click',e=>{const b=e.target.closest('.game');if(!b)return;if(b.id==='bigbest'){drawBoard();$('board').hidden=false}else go(b.dataset.id)});
-function go(h){if(location.hash.slice(1)===h)route();else location.hash=h;setTimeout(()=>{if(location.hash.slice(1)===h&&(GAMES.some(g=>g.id===h)!==document.body.classList.contains('playing')||(GAMES.some(g=>g.id===h)&&play.dataset.id!==h)))route()},250)}
-addEventListener('hashchange',route);
+function go(h){if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);route()}
+addEventListener('hashchange',route);addEventListener('popstate',route);
+addEventListener('pageshow',e=>{if(e.persisted)route()});
 addEventListener('message',e=>{
- const d=e.data;if(d==='spielkiste:home'){go('start');return}
+ const d=e.data;if((d==='spielkiste:home'||d==='spielkiste:board')&&play&&e.source!==play.contentWindow)return;
+ if(d==='spielkiste:home'){go('start');return}
  if(d==='spielkiste:board'){go('start');drawBoard();$('board').hidden=false;return}
  if(d&&d.t==='spielkiste:save'&&profiles[me]&&GAMES.some(g=>g.id===d.game)){
   const p=profiles[me];p.progress=p.progress||{};p.scores=p.scores||{};
