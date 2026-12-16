@@ -1,0 +1,48 @@
+// Kirschgarten – der leichte Tisch: Der Sturm hat die Kirschen verstreut, Knopf hilft dem Igel bei der Ernte fürs Kirschfest
+(()=>{const RP=globalThis.RP=globalThis.RP||{},TAU=Math.PI*2;
+RP.CFG={mir:true,g:.9,
+ bump:{mode:'pts',br:15,pts:[[88,248],[140,272],[100,314]]},
+ ring:{mode:'pts',gr:10,pts:[[177,305,3,0,1.4,0],[184,254,3,1,1.4,1],[230,230,3,0,1.4,2],[276,254,3,1,1.4,3],[283,305,3,0,1.4,4]]}};
+const leaf=(g,x,y,a,s,c)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(s*.5,-s*.45,s,0);g.quadraticCurveTo(s*.5,s*.45,0,0);g.fill();g.restore()};
+RP.TH={id:'kirsch',idx:0,title:'Kirschgarten',sub:'Hilf dem Igel bei der Kirschernte',
+ rule:{saver:30,kickAlways:true,noTimer:true},
+ modes:[{name:'BLÜTEN',intro:'BLÜTENTANZ',hint:'TRIFF DIE BLÜTEN',n:8,anim:'blume'},{name:'GIESSEN',intro:'ALLES GIESSEN',hint:'FAHR SCHLAUCH UND BACH',n:3,anim:'wasser'},
+  {name:'KIRSCHBAUM',intro:'KIRSCHEN PFLÜCKEN',hint:'TRIFF DIE KIRSCHEN',n:5,anim:'kirsche'},{name:'KÖRBE',intro:'KÖRBE TRAGEN',hint:'TRIFF DAS BLINKLICHT',n:3,anim:'kirsche'}],
+ tx:{start:'DER STURM WAR DA. HILF DEM IGEL ERNTEN!',done:' GESCHAFFT!',allDone:'ALLE KÖRBE VOLL! AB INS VOGELHAUS!',next:'NÄCHSTER AUFTRAG IM VOGELHAUS',finale:'KIRSCHFEST!',mb:'KIRSCHEN-MULTIBALL',
+  booth:'SCHUPPEN OFFEN – TOPFSPIEL!',lock:'ASTLOCH FREI – AB IN DEN BAUM',rampA:['GIESSKANNE','GIESSKANNEN'],rampAAnim:'wasser',rampB:'PLITSCH PLATSCH!',kicks:'HECKE DICHT',kick:'HECKE!',
+  hole:'VOGELHAUS 1.000',hub:'ASTLOCH 1.500',fort:'DER IGEL SCHNUPPERT ...',fortAnim:'knopf',boothOpen:'SCHUPPEN OFFEN',lanes:'IGEL WACH',bell:'KANNE VOLL!',bellAnim:'wasser',
+  ringJack:'KIRSCHBAUM-JACKPOT',ringAnim:'kirsche',bonus:['BLÜTEN','GIESSKANNEN','KIRSCHEN','KÖRBE'],word:'ERNTE',sBooth:'SCHUPPEN: TOPFSPIEL',sLock:'ASTLOCH FREI',sFinale:'VOGELHAUS: KIRSCHFEST',sHole:'VOGELHAUS: ',cup:'TOPFSPIEL'},
+ lbl:{A:'GARTENSCHLAUCH',B:'BACH',mag:'IGEL',hole:'VOGELHAUS',booth:'SCHUPPEN',ring:'KIRSCHBAUM',kick:'HECKE'},
+ help:['<b>Links und rechts tippen</b> bewegt die Flipper. Halten fängt die Kugel.','<b>Abschuss:</b> Finger halten und loslassen.','Der leichte Tisch: Die <b>Hecke</b> wirft jede Kugel zurück, die außen entwischt, und nach dem Abschuss schützt dich der Retter lange. Es gibt keinen Zeitdruck.',
+  'Das <b>Vogelhaus</b> rechts in der Wand vergibt die Aufträge. Du triffst es mit dem kleinen Flipper links oder über den <b>Gartenschlauch</b>, wenn der Pfeil blinkt.','Vier Aufträge füllen vier Körbe. Sind alle voll, beginnt im Vogelhaus das <b>Kirschfest</b> mit drei Kugeln.',
+  '<b>E-R-N-T-E</b> umwerfen öffnet den Schuppen mit dem Topfspiel.','Der <b>Bach</b> bringt die Kugel zum kleinen Flipper. Die vier Ziele neben dem Vogelhaus öffnen das Astloch im <b>Kirschbaum</b>: Multiball.'],
+ C:{night1:'#3f9bd1',night2:'#58b98c',cream:'#fffbe8',gold:'#ffd34d',red:'#e0243f',redD:'#8e1230',pink:'#ff9ec4',insOff:'#1d5a34',clear:'#0f2e1c',lane:'#1f5a36',frame:'#1c4a2c',ink:'rgba(12,50,24,.85)',hole:'#0c2414'},
+ pal:{pat:'meadow',stars:false,dark:.15,darkC:'10,40,30',bg:['#3f9bd1','#58b98c','#3f9a55','#2f7d46'],pools:[[106,288,110,'rgba(255,170,205,.3)'],[230,286,125,'rgba(255,255,255,.2)'],[188,690,210,'rgba(255,240,150,.2)'],[30,610,70,'rgba(255,214,90,.2)']],
+  orn:['rgba(255,255,255,.25)','rgba(255,255,255,.45)'],crown:['rgba(255,255,255,.35)','rgba(255,214,90,.45)'],magLbl:'#fff6c9',mag:['#c9a06a','#8a5a2e','#4a2c12','#ffffff','#ffd98a','#c9772e','gold'],side:['#3d9a4a','#58b862'],
+  yard:['#7a5433','#553720'],pond:['#5ec8f0','#2f8fd0'],booth:['#b5651d','#e8c48a','#6b3a14'],sling:['#fff3b0','#ffc94d','rgba(224,36,63,.9)'],flip:['#ff8a9c','#e0243f','#8e1230'],ballTint:'255,190,210',
+  rampA:{k:'pipe'},rampB:{k:'flume'},lblA:'#e6ffd8',lblB:'#d8f6ff',lblRing:'#ffffff',bglow:'pink',rideCols:['#ff9ec4','#3fae6a','#e0243f','#ffb347'],rideGlow:['pink','green','red','gold'],bulbs:['white','pink','gold'],bulbOff:'#dfeccd',cannon:false},
+ art:{
+  // Beet: Reihen mit kleinen Pflanzen
+  yard(g){for(let y=366;y<480;y+=19){g.strokeStyle='rgba(40,22,8,.5)';g.lineWidth=5;g.beginPath();g.moveTo(52,y);g.lineTo(126,y+10);g.stroke();for(let x=60;x<124;x+=13){leaf(g,x,y+(x-52)*.135-2,-2.2,7,'#6fcf6a');leaf(g,x,y+(x-52)*.135-2,-.9,7,'#4caf50')}}},
+  // Vogelhaus um den Eingang in der Wand
+  hole(g,a){g.save();g.translate(31,610);g.rotate(.24);g.fillStyle='rgba(5,20,10,.4)';g.beginPath();g.roundRect(-15,-17,32,46,6);g.fill();const w=g.createLinearGradient(-17,0,13,0);w.addColorStop(0,'#f1cf96');w.addColorStop(1,'#b9773a');g.fillStyle=w;g.strokeStyle='#6b3a14';g.lineWidth=1.5;g.beginPath();g.roundRect(-17,-20,30,44,5);g.fill();g.stroke();
+   g.fillStyle=a.C.red;g.strokeStyle='#8e1230';g.beginPath();g.moveTo(-23,-17);g.lineTo(-2,-37);g.lineTo(19,-17);g.closePath();g.fill();g.stroke();g.fillStyle='#6b3a14';g.beginPath();g.arc(-2,19,2.4,0,TAU);g.fill();g.restore()},
+  // Baum: Stamm und Krone unter den Kirschen
+  ringBase(g,a){const w=a.T.wheel;g.save();g.translate(w.x,w.y);g.fillStyle='rgba(5,20,10,.3)';g.beginPath();g.ellipse(5,10,74,62,0,0,TAU);g.fill();
+   const tr=g.createLinearGradient(-9,0,9,0);tr.addColorStop(0,'#a0703f');tr.addColorStop(1,'#6b4321');g.fillStyle=tr;g.beginPath();g.moveTo(-9,20);g.lineTo(9,20);g.lineTo(14,84);g.lineTo(-14,84);g.closePath();g.fill();
+   [[0,-6,58,'#2f8f46'],[-44,6,34,'#39a352'],[44,6,34,'#39a352'],[-24,-36,36,'#43b35c'],[26,-36,36,'#43b35c'],[0,-12,40,'#4fc267']].forEach(q=>{g.fillStyle=q[3];g.beginPath();g.arc(q[0],q[1],q[2],0,TAU);g.fill()});
+   let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<46;i++){const an=r()*TAU,d=r()*62;leaf(g,d*Math.cos(an),-8+d*.8*Math.sin(an),r()*TAU,9,r()<.5?'#2c8a42':'#66d07c')}g.restore()},
+  gond(g,q,a){g.strokeStyle='#3b7a2a';g.lineWidth=1.6;g.beginPath();g.moveTo(q.x,q.y-q.r+2);g.quadraticCurveTo(q.x+3,q.y-q.r-6,q.x-2,q.y-q.r-9);g.stroke();leaf(g,q.x-2,q.y-q.r-9,-.5,8,'#5fd06f');
+   g.fillStyle='rgba(5,20,10,.35)';g.beginPath();g.arc(q.x+2,q.y+3,q.r,0,TAU);g.fill();const gr=g.createRadialGradient(q.x-3,q.y-4,1,q.x,q.y,q.r);gr.addColorStop(0,q.lit?'#fff':'#ff9aa8');gr.addColorStop(.35,q.lit?'#ff5a6e':'#e0243f');gr.addColorStop(1,'#8e1230');g.fillStyle=gr;g.beginPath();g.arc(q.x,q.y,q.r,0,TAU);g.fill();
+   if(q.lit||q.flash>0)a.lite(g,()=>a.glow(g,'white',q.x,q.y,20,Math.max(q.flash,q.lit?.5:0)))},
+  bump(g,hot){for(let k=0;k<5;k++){const an=k*TAU/5-Math.PI/2;g.fillStyle=hot?'#fff':'#ffd0e2';g.strokeStyle='#d96a9a';g.lineWidth=2;g.beginPath();g.ellipse(22*Math.cos(an),22*Math.sin(an),19,15,an,0,TAU);g.fill();g.stroke()}
+   const c=g.createRadialGradient(-4,-5,2,0,0,17);c.addColorStop(0,'#fff8c0');c.addColorStop(1,hot?'#ffe14d':'#f5a800');g.fillStyle=c;g.beginPath();g.arc(0,0,16,0,TAU);g.fill();g.strokeStyle='#a36a00';g.stroke()},
+  icon(g,i,x,y,col){g.save();g.translate(x,y);g.fillStyle=col;g.strokeStyle=col;g.lineWidth=1.8;g.lineCap='round';
+   if(i===0)for(let k=0;k<5;k++){g.beginPath();g.arc(5*Math.cos(k*TAU/5),5*Math.sin(k*TAU/5),3.4,0,TAU);g.fill()}
+   else if(i===1){g.beginPath();g.moveTo(0,-9);g.quadraticCurveTo(8,2,0,8);g.quadraticCurveTo(-8,2,0,-9);g.fill()}
+   else if(i===2){g.beginPath();g.arc(-4,4,4,0,TAU);g.arc(5,5,4,0,TAU);g.fill();g.beginPath();g.moveTo(-4,0);g.lineTo(1,-9);g.lineTo(5,1);g.stroke()}
+   else{g.beginPath();g.moveTo(-8,-1);g.lineTo(8,-1);g.lineTo(5,8);g.lineTo(-5,8);g.closePath();g.fill();g.beginPath();g.arc(0,-1,7,Math.PI,0);g.stroke()}g.restore()}},
+ anim:{
+  kirsche(t,d){const s=Math.round(2*Math.sin(t*5));d.line(16,4,9+s,16,2);d.line(16,4,23+s,18,2);d.circ(9+s,19,5,3,true);d.circ(23+s,21,5,3,true);d.px(7+s,17,1);d.px(21+s,19,1);d.rect(16,3,6,2,3);d.px(22,4,3)},
+  blume(t,d){const a=t*2;for(let k=0;k<5;k++)d.circ(16+7*Math.cos(a+k*TAU/5),14+7*Math.sin(a+k*TAU/5),4,k%2?3:2,true);d.circ(16,14,3,1,true);d.line(16,22,16,30,2)}}};
+})();

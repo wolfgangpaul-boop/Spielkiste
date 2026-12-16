@@ -32,8 +32,11 @@ header.bar{gap:8px}
 
 <script>
 // Der Rummelplatz hat eine eigene, neue Flipper-Technik (games/rummel/*.js). Die vier älteren Tische laufen mit der bisherigen.
-const KW_NEW=(()=>{try{if(sessionStorage.getItem('kw.pick')){sessionStorage.removeItem('kw.pick');return false}const k='spielkiste.flipper.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,''),s=JSON.parse(localStorage.getItem(k));return!!s&&s.table===4||/[?&]rummel/.test(location.search)}catch(e){return false}})();
-if(KW_NEW){['core','rules','dmd','draw','main'].forEach(n=>{const e=document.createElement('script');e.src='rummel/'+n+'.js?t='+Math.floor(Date.now()/6e4);e.async=false;document.body.appendChild(e)})}else
+const KW_READY=['rummel','kirsch'];
+const KW_IDS=['kirsch','meer','wueste','vulkan','rummel'];
+const KW_NEW=(()=>{try{if(sessionStorage.getItem('kw.pick')){sessionStorage.removeItem('kw.pick');return''}const q=/[?&]tisch=(\w+)/.exec(location.search);if(q&&KW_IDS.includes(q[1]))return q[1];if(/[?&]rummel/.test(location.search))return'rummel';
+ const k='spielkiste.flipper.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,''),s=JSON.parse(localStorage.getItem(k));return s&&KW_IDS[s.table]&&KW_READY.includes(KW_IDS[s.table])?KW_IDS[s.table]:''}catch(e){return''}})();
+if(KW_NEW){window.RP_TABLE=KW_NEW;[...(KW_NEW==='rummel'?[]:['t-'+KW_NEW]),'core','rules','dmd','draw','main'].forEach(n=>{const e=document.createElement('script');e.src='rummel/'+n+'.js?t='+Math.floor(Date.now()/6e4);e.async=false;document.body.appendChild(e)})}else
 {
 const KEY='spielkiste.flipper.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
 const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage');
@@ -706,11 +709,11 @@ addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key===' ')nudge();if(e.ke
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=false;if(e.key==='ArrowRight'||e.key==='l')keys.r=false;upd()});
 // ---------- Tischauswahl ----------
 function openPick(){
- $('tlist').innerHTML=TABLES.map((t,i)=>`<button class="tcard ${i===save.table?'cur':''}" data-i="${i}"><canvas width="140" height="252"></canvas><div><b>${t.name}</b><span>${t.sub}<br>Rekord: ${fmt(save.tables[i]||0)}</span></div></button>`).join('');
- [...$('tlist').querySelectorAll('canvas')].forEach((c,i)=>{const g=c.getContext('2d'),keep=T,kt=TOP,t=TABLES[i];T=t;TOP=topOf(t);const ps=Math.min(140/W,252/(H-TOP)),ox=(140-W*ps)/2;g.fillStyle='#2a1a10';g.fillRect(0,0,140,252);if(t.ext){const im=new Image();im.onload=()=>g.drawImage(im,0,0,140,252);im.src='../assets/flipper/rummel-vorschau.webp'}else{paintStatic(g,t,ps,true,ox);paintRamps(g,t,ps,ox)}T=keep;TOP=kt});
+ $('tlist').innerHTML=TABLES.map((t,i)=>`<button class="tcard ${i===save.table?'cur':''}" data-i="${i}"><canvas width="140" height="252"></canvas><div><b>${t.name}</b><span>${t.sub}<br>Rekord: ${fmt(KW_READY.includes(KW_IDS[i])?(save.rec||{})[KW_IDS[i]]||(i===4&&save.tables[4])||0:save.tables[i]||0)}</span></div></button>`).join('');
+ [...$('tlist').querySelectorAll('canvas')].forEach((c,i)=>{const g=c.getContext('2d'),keep=T,kt=TOP,t=TABLES[i];T=t;TOP=topOf(t);const ps=Math.min(140/W,252/(H-TOP)),ox=(140-W*ps)/2;g.fillStyle='#2a1a10';g.fillRect(0,0,140,252);if(KW_READY.includes(KW_IDS[i])){const im=new Image();im.onload=()=>g.drawImage(im,0,0,140,252);im.src='../assets/flipper/'+KW_IDS[i]+'-vorschau.webp'}else{paintStatic(g,t,ps,true,ox);paintRamps(g,t,ps,ox)}T=keep;TOP=kt});
  $('pick').hidden=false;
 }
-function play(i){if(TABLES[i].ext){save.table=i;store();location.reload();return}$('pick').hidden=true;started=false;setup(i);reset();store();Sound.splash(TABLES[i].name,()=>{started=true;serve();if(TABLES[i].modes)say('KNOPF: WILLKOMMEN AUF DEM RUMMELPLATZ!',240)},TABLES[i].sub)}
+function play(i){if(KW_READY.includes(KW_IDS[i])){save.table=i;store();location.reload();return}$('pick').hidden=true;started=false;setup(i);reset();store();Sound.splash(TABLES[i].name,()=>{started=true;serve();if(TABLES[i].modes)say('KNOPF: WILLKOMMEN AUF DEM RUMMELPLATZ!',240)},TABLES[i].sub)}
 $('tlist').onclick=e=>{const b=e.target.closest('.tcard');if(b)play(+b.dataset.i)};
 $('pclose').onclick=()=>{$('pick').hidden=true;if(!started)play(save.table)};
 $('tables').onclick=openPick;$('other').onclick=()=>{$('over').hidden=true;openPick()};

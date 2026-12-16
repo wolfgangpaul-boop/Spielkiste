@@ -1,4 +1,4 @@
-// Rummelplatz – Punktanzeige (128 × 32 Leuchtpunkte) mit Laufschrift, Bildern und Becherspiel
+// Kugelwirbel – Punktanzeige (128 × 32 Leuchtpunkte) mit Laufschrift, Bildern und Becherspiel
 (()=>{
 const RP=globalThis.RP,DW=128,DH=32,buf=new Uint8Array(DW*DH),PI=Math.PI,TAU=PI*2;
 const FONT={"A":"ehhvhhh","B":"uhhuhhu","C":"ehggghe","D":"uhhhhhu","E":"vgguggv","F":"vgguggg","G":"ehgnhhe","H":"hhhvhhh","I":"e44444e","J":"72222ic","K":"hikokih","L":"ggggggv","M":"hrllhhh","N":"hplljhh","O":"ehhhhhe","P":"uhhuggg","Q":"ehhhlid","R":"uhhukih","S":"fgge11u","T":"v444444","U":"hhhhhhe","V":"hhhhha4","W":"hhhllrh","X":"hha4ahh","Y":"hha4444","Z":"v1248gv","0":"ehjlphe","1":"4c4444e","2":"eh1248v","3":"u11e11u","4":"26aiv22","5":"vgu11he","6":"egguhhe","7":"v124888","8":"ehhehhe","9":"ehhf11e"," ":"0000000",".":"00000cc",",":"0000c48","!":"4444404","?":"eh12404","-":"000v000","–":"000v000","+":"044v440",":":"0cc0cc0","/":"11248gg","'":"4400000","Ä":"hehhvhh","Ö":"hehhhhe","Ü":"h0hhhhe","x":"00ha4ah","*":"0level0","<":"248g842",">":"8421248"},GL={};
@@ -27,6 +27,7 @@ const ANIM={
  lights(t){for(let i=0;i<8;i++){const on=(i+Math.floor(t*8))%3===0;circ(3+i*3.6,6+3*Math.sin(i/7*PI),1,on?3:1,true)}sprite(KNOPF,7,14)},
  feuer(){}
 };
+if(RP.TH&&RP.TH.anim){const api={px,rect,line,circ,sprite,text,KNOPF,PI,TAU};for(const k in RP.TH.anim){const f=RP.TH.anim[k];ANIM[k]=t=>f(t,api)}}
 const bursts=[];
 function fireworks(t,dt){if(Math.random()<dt*5)bursts.push({x:8+Math.random()*112,y:4+Math.random()*18,t:0,n:8+(Math.random()*5|0)});
  for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.t+=dt;if(b.t>.9){bursts.splice(i,1);continue}const r=b.t*16,br=b.t<.5?3:b.t<.7?2:1;for(let k=0;k<b.n;k++){const a=k*TAU/b.n;px(b.x+r*Math.cos(a),b.y+r*Math.sin(a)+b.t*b.t*6,br);if(b.t>.2)px(b.x+r*.6*Math.cos(a),b.y+r*.6*Math.sin(a)+b.t*b.t*6,1)}}}
@@ -39,7 +40,7 @@ function fit(s,maxW){ // in höchstens zwei Zeilen umbrechen
  if(tw(s)<=maxW)return[s];const w=s.split(' ');let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),m=Math.max(tw(a),tw(b));if(!best||m<best.m)best={m,l:[a,b]}}return best?best.l:[s]}
 function drawMsg(m,dt){const G=RP.G,slide=Math.max(0,1-m.age/.16),oy=Math.round(-slide*slide*32);
  if(m.anim==='feuer')fireworks(clock,dt);
- let hasPic=m.anim&&m.anim!=='feuer';if(hasPic&&!(m.big&&tw(m.t,2)<=92)&&Math.max(...fit(m.t,92).map(s=>tw(s)))>92)hasPic=false;const x0=hasPic?34:0,w=DW-x0-2;
+ let hasPic=m.anim&&m.anim!=='feuer'&&!!ANIM[m.anim];if(hasPic&&!(m.big&&tw(m.t,2)<=92)&&Math.max(...fit(m.t,92).map(s=>tw(s)))>92)hasPic=false;const x0=hasPic?34:0,w=DW-x0-2;
  if(hasPic&&oy===0)ANIM[m.anim](m.age);
  if(m.big&&tw(m.t,2)<=w){const blink=m.age%.5<.38;text(m.t,x0+(w-tw(m.t,2))/2+1,9+oy,blink?3:2,2)}
  else{const l=fit(m.t,w);if(l.length===1&&tw(l[0])>w){const off=Math.max(0,m.age-.4)*46;text(l[0],x0+w-off<x0?x0-(off-w)%(tw(l[0])+20)+20:x0+4-Math.min(off,tw(l[0])-w+8),12+oy,3)}
@@ -47,11 +48,11 @@ function drawMsg(m,dt){const G=RP.G,slide=Math.max(0,1-m.age/.16),oy=Math.round(
 function drawStatus(){const G=RP.G,S=RP.S,M=RP.MODES;
  text('KUGEL '+Math.min(3,G.ball),1,1,2);const r=G.mult>1?'BONUS x'+G.mult:G.extra?'EXTRA':'';text(r,DW-tw(r)-1,1,2);
  const sc=RP.fmt(G.score);ctext(sc,10,3,tw(sc,2)<=DW-2?2:1);
- let h;if(G.mode){const m=M[G.mode.i];h=m.name+' '+G.mode.n+'/'+G.mode.need+'  '+Math.ceil(G.mode.t)+'S'}
+ let h;if(G.mode){const m=M[G.mode.i];h=m.name+' '+G.mode.n+'/'+G.mode.need+(RP.RU.noTimer?'':'  '+Math.ceil(G.mode.t)+'S')}
  else if(G.mb)h='JACKPOT AUF DEN RAMPEN';else if(G.state==='plunge')h=clock%2<1?'HALTEN UND LOSLASSEN':'LINKS RECHTS: ZIEL';
- else if(G.lose)h='LOSBUDE: BECHERSPIEL';else if(G.lock)h='GONDEL FREI';
- else if(G.zelt)h=G.done.every(Boolean)?'ZELT: FEUERWERK':'ZELT: '+M[nextMode()].name;else h='';
- if(G.mode&&G.mode.t<10&&clock%.5<.25)return;ctext(h,25,2)}
+ else if(G.lose)h=RP.TX.sBooth;else if(G.lock)h=RP.TX.sLock;
+ else if(G.zelt)h=G.done.every(Boolean)?RP.TX.sFinale:RP.TX.sHole+M[nextMode()].name;else h='';
+ if(G.mode&&!RP.RU.noTimer&&G.mode.t<10&&clock%.5<.25)return;ctext(h,25,2)}
 function nextMode(){const G=RP.G;let i=(G.lastMode+1)%4;for(let k=0;k<4&&G.done[i];k++)i=(i+1)%4;return i}
 function drawCup(){const c=RP.G.cup,sl=RP.cupSlots(),X=[22,64,106];
  const cx=p=>X[0]+(X[2]-X[0])*p/2;
@@ -61,7 +62,7 @@ function drawCup(){const c=RP.G.cup,sl=RP.cupSlots(),X=[22,64,106];
   if((c.ph==='show'||c.ph==='show2')&&i===slot){circ(cx(p),17,3,3,true);px(cx(p)-1,16,1)}
   sprite(CUP,Math.round(cx(p))-9,Math.round(10-lift+arc))}
  if(c.ph==='show')ctext('WO IST DIE KUGEL?',24,2);else if(c.ph==='mix')ctext('PASS AUF ...',24,1);
- else if(c.ph==='pick'){if(clock%.8<.6){text('LINKS',8,24,3);text('BEIDE',50,24,3);text('RECHTS',88,24,3)}text('BECHERSPIEL',31,0,1)}
+ else if(c.ph==='pick'){if(clock%.8<.6){text('LINKS',8,24,3);text('BEIDE',50,24,3);text('RECHTS',88,24,3)}ctext(RP.TX.cup,0,1)}
  else{ctext(c.win?'RICHTIG! '+RP.fmt(c.prize):'SCHADE! TROSTPREIS',24,3)}}
 function drawBonus(){const b=RP.G.bonus,n=b.items.length,step=b.dur/(n+2.2),i=Math.floor(b.t/step);
  if(RP.G.tilt){ctext('TILT',9,3,2);return}
