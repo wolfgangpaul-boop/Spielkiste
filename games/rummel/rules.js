@@ -15,7 +15,7 @@ function add(n){if(G.tilt)return;G.score+=Math.round(n*(G.round||1)/10)*10}
 RP.newGame=()=>{timers=[];S.balls.length=0;Object.assign(G,{score:0,ball:1,extra:0,round:1,state:'plunge',done:[0,0,0,0],mode:null,zelt:true,loopings:0,loops:0,gondN:0,
   jack:15000,mb:null,over:false,lastMode:-1,cupRound:0,bells:0,prog:[0,0,0,0]});newBallState();serve();
  say('KNOPF SAGT: MACH DIE LICHTER AN!',{dur:3.2,anim:'knopf'})};
-function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[true,true],saver:0,bumpN:0,drops:0,lose:false,shoot:[0,0,0,0,0],lock:false,magnet:false,combo:0,comboT:0,
+function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[true,true],saver:0,bumpN:0,drops:0,lose:false,shoot:T.shoot.map(()=>0),lock:false,magnet:false,combo:0,comboT:0,
   spinA:0,spinV:0,lukH:0,lukV:0,tilt:false,warn:0,nudges:[],first:true,cup:null,bonus:null,inT:[0,0],mode:null,target:null,pull:0});
  T.drops.forEach(d=>{d.up=true;d.s.on=true});S.gondolas.forEach(g=>g.lit=false);T.magnet.pull=false;T.flips.forEach(f=>f.down=false)}
 function serve(auto){const b=RP.newBall();if(auto)after(.7,()=>{if(b.st==='plunger')RP.launch(b,.7)});else G.state='plunge';return b}
@@ -59,6 +59,7 @@ function cupUpd(dt){const c=G.cup;if(!c)return;c.t-=dt;
 RP.cupSlots=()=>{const c=G.cup,x=[0,1,2];if(c&&c.sw){const[a,b]=c.sw.ab,p=c.sw.p;x[a]=a+(b-a)*p;x[b]=b+(a-b)*p}return x};
 function lift(b){T.drops.forEach(d=>{d.up=true;d.s.on=true});G.drops=0;G.lose=false;sfx('whoosh');RP.ride(b,T.lift,{v:900,hidden:true,done:q=>{q.vx=0;q.vy=60;sfx('cork');fx('pop',q.x,q.y,'')}})}
 
+const TENT_OUT=[380,-60];
 // Blinkt das Zelt, biegt die Achterbahn dorthin ab
 RP.divert=r=>r.id==='A'&&G.zelt&&!G.mode&&!G.mb&&!G.cup;
 // ----- Ereignisse aus der Physik -----
@@ -93,9 +94,9 @@ function scoop(b,id,viaRamp){
  if(id==='zelt'){sfx('cork');
   if(G.mb){jackpot(b.x,b.y)}else if(G.zelt&&!G.mode){if(G.done.every(Boolean)){startMB('finale',b)}else modeStart()}else{add(1000);say('ZELT 1.000',{dur:1})}
   const up=G.mode&&MODES[G.mode.i].id==='karussell'&&G.mode.fresh;if(G.mode)G.mode.fresh=false;
-  after(G.mb?1:2.2,()=>{sfx('cork');if(up){sfx('whoosh');RP.ride(b,T.toTop,{v:1000,hidden:true,done:q=>{q.vx=0;q.vy=80}})}else RP.ride(b,T.tentOut,{v:420,done:q=>{q.vx=0;q.vy=240;q.cool=.2}})})}
+  after(G.mb?1:2.2,()=>{sfx('cork');if(up){sfx('whoosh');RP.ride(b,T.toTop,{v:1000,hidden:true,done:q=>{q.vx=0;q.vy=80}})}else{RP.release(b,TENT_OUT[0],TENT_OUT[1]);b.cool=.6}})}
  else if(id==='lose'){sfx('cork');add(2000);if(G.lose&&!G.mb)cupStart(b);else after(.6,()=>lift(b))}
- else if(id==='hub'){sfx('cork');if(G.lock&&!G.mb){G.lock=false;G.shoot=[0,0,0,0,0];startMB('gondel',b);after(2.4,()=>RP.release(b,0,260))}
+ else if(id==='hub'){sfx('cork');if(G.lock&&!G.mb){G.lock=false;G.shoot=T.shoot.map(()=>0);startMB('gondel',b);after(2.4,()=>RP.release(b,0,260))}
   else{add(1500);say('RADNABE 1.500',{dur:1});after(.7,()=>RP.release(b,40,240))}}}
 const FORT=[['10.000 PUNKTE',()=>add(10000)],['KANONEN GELADEN',()=>G.kick=[true,true]],['BONUS MAL ZWEI',()=>G.mult=Math.min(6,G.mult+1)],['KUGELRETTER',()=>G.saver=S.time+20],['LOSBUDE OFFEN',()=>{T.drops.forEach(d=>{d.up=false;d.s.on=false});G.drops=5;G.lose=true}]];
 function fortune(b){const f=FORT[Math.floor(Math.random()*FORT.length)];say('DIE WAHRSAGERIN SIEHT ...',{dur:1.5,anim:'kugel'});sfx('pour');
