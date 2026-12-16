@@ -22,7 +22,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 #prog i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ffe07a,#ffc93a);transition:width .35s ease}
 #lvl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{flex:1;display:flex;align-items:center;justify-content:center;padding:10px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));overflow:hidden;position:relative}
-#board{width:100%;height:100%;max-width:660px;touch-action:manipulation;overflow:visible}
+#board{width:100%;height:100%;max-width:660px;touch-action:none;overflow:visible}
 .arrow{cursor:pointer}.arrow.gone{pointer-events:none}
 .hit{fill:transparent}
 .arrow path{fill:none;stroke-linecap:round;stroke-linejoin:round}.arrow .he .hp{fill:var(--f)}
@@ -47,7 +47,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 @keyframes rv{0%{opacity:0;fill:#fff}40%{opacity:1;fill:#fff8d0}100%{opacity:1;fill:#ffcf3f}}
 .spark{animation:spark .6s ease-out forwards}
 @keyframes spark{to{transform:translate(var(--sx),var(--sy)) scale(.2);opacity:0}}
-#meter{display:flex;gap:2px;font-size:34px;line-height:1;min-width:116px;justify-content:center;color:#ffd23f;text-shadow:0 2px 0 rgba(90,10,20,.35)}
+#meter{display:flex;gap:4px;font-size:38px;line-height:1;min-width:116px;justify-content:center;color:#fff1f3;text-shadow:0 0 0 #000,0 3px 0 #9c1f35,0 -1px 0 #9c1f35,1px 0 0 #9c1f35,-1px 0 0 #9c1f35}
 #meter span{transition:transform .3s,color .3s,opacity .3s}
 #meter span.off{color:rgba(80,10,20,.35);text-shadow:none;transform:scale(.8)}
 #meter span.drop{animation:drop .5s ease}
@@ -107,7 +107,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 <header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Karte</button></header>
 <div id="prog"><i></i></div>
 <main id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></main>
-<footer class="bar"><button class="btn" id="snd"></button><div id="meter" aria-label="Sterne"><span>★</span><span>★</span><span>★</span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
+<footer class="bar"><button class="btn" id="snd"></button><div id="meter" aria-label="Herzen"><span>♥</span><span>♥</span><span>♥</span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
 <canvas id="fx"></canvas>
 
 <div class="overlay" id="win" hidden><div class="box"><div class="wst" id="wst"><span>★</span><span>★</span><span>★</span></div><div id="wworld"></div><h2 id="wtitle">Geschafft!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
@@ -174,10 +174,20 @@ function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^
 const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const parse=m=>{const rows=m.split('|'),w=rows[0].length,h=rows.length,c=new Uint8Array(w*h);rows.forEach((r,y)=>[...r].forEach((ch,x)=>c[y*w+x]=ch==='#'?1:0));return{w,h,c}};
 const worldOf=n=>WORLDS.find(W=>n>=W.from&&n<=W.to);
+// Bild in ein volles Rechteck einpassen: Alle Felder sind spielbar, das Motiv leuchtet am Ende auf.
+function fitMask(mo,W,H){
+ const sc=Math.min((W-1)/mo.w,(H-1)/mo.h),ox=(W-mo.w*sc)/2,oy=(H-mo.h*sc)/2,c=new Uint8Array(W*H),motif=new Uint8Array(W*H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){c[y*W+x]=1;const sx=Math.floor((x+.5-ox)/sc),sy=Math.floor((y+.5-oy)/sc);
+  if(sx>=0&&sy>=0&&sx<mo.w&&sy<mo.h&&mo.c[sy*mo.w+sx])motif[y*W+x]=1}
+ return{mask:{w:W,h:H,c},motif};
+}
 function levelDef(n){
- if(n<=SHAPES.length){const[name,m,ml]=SHAPES[n-1];return{name,mask:parse(m),maxLen:n>12?Math.min(ml,5):ml,seed:n*7919+13}}
- const[name,m]=SHAPES[12+(n-37)%(SHAPES.length-12)];
- return{name,mask:parse(m),maxLen:5,seed:n*7919+13};
+ const[name,m,ml]=n<=SHAPES.length?SHAPES[n-1]:SHAPES[12+(n-37)%(SHAPES.length-12)],mo=parse(m),seed=n*7919+13;
+ if(n<=12)return{name,mask:mo,motif:mo.c,pic:mo,maxLen:ml,seed};
+ // Welt 2: 9×12 bis 11×15, Welt 3: 12×16 bis 14×20, Bonus: 14×20
+ const t=n<=24?(n-13)/11:n<=36?(n-25)/11:1,W=n<=24?Math.round(9+t*2):n<=36?Math.round(12+t*2):14,H=n<=24?Math.round(12+t*3):n<=36?Math.round(16+t*4):20;
+ const f=fitMask(mo,W,H);
+ return{name,mask:f.mask,motif:f.motif,pic:mo,maxLen:n<=24?7:n<=36?9:12,seed};
 }
 // Pfeile werden nacheinander gesetzt; jeder neue Pfeil braucht freie Bahn bis zum Rand.
 // In umgekehrter Reihenfolge entfernt ist das Feld also immer lösbar.
@@ -216,7 +226,7 @@ function genOnce(def,r){
     const hx=id%w,hy=id/w|0;
     for(const d of shuffle([0,1,2,3],r)){const ray=rayOf(hx,hy,d);if(!ray)continue;
      const c=build(hx,hy,d,ray,pass);if(!c)continue;
-     let v=0;c.cells.forEach(([x,y])=>{const q=cellH(y*w+x);if(q>v)v=q});v+=r()*.9+(def.long?ray.length*.05:0);
+     let v=0;c.cells.forEach(([x,y])=>{const q=cellH(y*w+x);if(q>v)v=q});v+=r()*.9+(def.long?ray.length*def.long*.35:0);
      if(v>bv){bv=v;best=c}break}
     if(best&&++tried>=S)break;
    }
@@ -229,6 +239,7 @@ function genOnce(def,r){
    for(let i=arrows.length-1;i>=0;i--){const a=arrows[i],[tx,ty]=a.cells[0];
     if(Math.abs(tx-x)+Math.abs(ty-y)!==1||a.ray.has(q)||owners[q].some(k=>k>=i))continue;
     if(a.cells.length===1&&(x!==tx-D[a.d][0]||y!==ty-D[a.d][1]))continue; // Spitze bleibt gerade
+    if(a.cells.length>=maxLen+3)continue;
     a.cells.unshift([x,y]);o[q]=i;changed=true;break}}
  }
  let holes=0;for(let q=0;q<w*h;q++)if(M[q]&&o[q]<0)holes++;
@@ -238,7 +249,7 @@ function genOnce(def,r){
   f.forEach(i=>{out[i]=1;left--;arrows[i].cells.forEach(([x,y])=>oc[y*w+x]=-1)});rounds++}
  const singles=arrows.filter(a=>a.cells.length===1).length;
 const res={w,h,mask:M,arrows,o,holes,rounds,free0:arrows.filter(a=>blockedBy(a,o,w,h)<0).length};
- res.score=holes*10+singles*4-rounds*def.depth+res.free0*def.freeW-(arrows.length-singles)*def.many;return res;
+ res.score=holes*10+singles*7-rounds*def.depth+res.free0*def.freeW-(arrows.length-singles)*def.many;return res;
 }
 function blockedBy(a,oc,w,h){const[hx,hy]=a.cells[a.cells.length-1],[dx,dy]=D[a.d];
  for(let x=hx+dx,y=hy+dy;x>=0&&y>=0&&x<w&&y<h;x+=dx,y+=dy){const v=oc[y*w+x];if(v>=0)return v}return -1}
@@ -251,7 +262,7 @@ function gen(n){
  const r=rng(def.seed^0x5bd1),{w,h,o}=best;
  best.arrows.forEach((a,i)=>{const near=new Set();a.cells.forEach(([x,y])=>D.forEach(([dx,dy])=>{const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h){const v=o[Y*w+X];if(v>=0&&v!==i&&best.arrows[v].c)near.add(best.arrows[v].c)}}));
   const opts=shuffle(COLS.slice(),r);a.c=opts.find(c=>!near.has(c))||opts[0]});
- best.name=def.name;return best;
+ best.name=def.name;best.motif=def.motif;return best;
 }
 const mixc=(c,t,k)=>{const n=parseInt(c.slice(1),16),m=(v,s)=>Math.round(v+(s-v)*k);return`rgb(${m(n>>16,t)},${m(n>>8&255,t)},${m(n&255,t)})`};
 function arrowSVG(a,i){
@@ -273,12 +284,12 @@ function traySVG(){
   `<rect x="${-P+16}" y="${-P+16}" width="${W+2*P-32}" height="${H+2*P-32}" rx="34" fill="#d9a45f"/><rect x="${-P+16}" y="${-P+21}" width="${W+2*P-32}" height="${H+2*P-37}" rx="34" fill="url(#pan)"/>`;
  for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++)if(L.mask[y*L.w+x])s+=`<rect x="${x*U+7}" y="${y*U+7}" width="86" height="86" rx="20" fill="#cf9a55"/><rect x="${x*U+7}" y="${y*U+13}" width="86" height="80" rx="20" fill="#e3b673"/>`;
  s+='</g><g id="rv">';
- for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++)if(L.mask[y*L.w+x])s+=`<rect class="rv" data-k="${x+y}" x="${x*U+7}" y="${y*U+7}" width="86" height="86" rx="20"/>`;
+ for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++)if(L.motif[y*L.w+x])s+=`<rect class="rv" data-k="${x+y}" x="${x*U+7}" y="${y*U+7}" width="86" height="86" rx="20"/>`;
  return s+'</g>';
 }
 function load(n,intro=true){
  level=n;L=gen(n);occ=L.o.slice();alive=L.arrows.length;mistakes=0;streak=0;busy=false;
- svg.setAttribute('viewBox',`${-P-10} ${-P-10} ${L.w*U+2*P+20} ${L.h*U+2*P+24}`);
+ Object.assign(BASE,{x:-P-10,y:-P-10,w:L.w*U+2*P+20,h:L.h*U+2*P+24});Object.assign(VB,BASE);setVB();
  svg.innerHTML=`<g id="world">${traySVG()}<g id="arrows">${L.arrows.map(arrowSVG).join('')}</g><g id="sparks"></g></g>`;
  $('lvl').textContent=`${n} · ${L.name}`;
  meter();prog();
@@ -291,6 +302,7 @@ function load(n,intro=true){
    e.style.animationDelay=(180+Math.hypot(x-cx,y-cy)*55+Math.random()*60|0)+'ms';e.classList.add('pop');e.addEventListener('animationend',()=>e.classList.remove('pop'),{once:true})});
   [200,380,560].forEach(t=>setTimeout(()=>Sound.play('pop'),t));
  }
+ if(started&&!save.zt&&L.w>=10)setTimeout(()=>{if(level===n&&!zoomed()){save.zt=1;store();showTip('Großes Brett: Mit zwei Fingern auseinanderziehen zum Vergrößern.',5000);$('tip').dataset.z=1}},intro?1200:200);
  if(n===1&&!save.tut&&started)setTimeout(()=>{if(level===1&&alive===L.arrows.length)tutorial()},intro?1100:100);
 }
 const meter=()=>{const st=starsFor(mistakes);[...$('meter').children].forEach((s,k)=>s.classList.toggle('off',k>=st))};
@@ -385,10 +397,39 @@ function showTip(t,ms){tipOff();const d=document.createElement('div');d.id='tip'
 function tipOff(){$('tip')?.remove();$('finger')?.remove()}
 function finger(i){$('finger')?.remove();const p=headPoint(i),f=document.createElement('div');f.id='finger';f.textContent='👆';f.style.left=p.x+'px';f.style.top=(p.y+8)+'px';document.body.appendChild(f)}
 function tutorial(){const i=L.arrows.findIndex((a,k)=>!a.out&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;showTip('Tippe einen Pfeil an. Ist der Weg frei, fährt er hinaus!');finger(i)}
-svg.addEventListener('click',e=>{const g=e.target.closest('.arrow');if(g)tap(+g.dataset.i,e)});
+// Bedienung: Tippen löst Pfeile, zwei Finger zoomen, ein Finger schiebt (wenn vergrößert).
+const VB={x:0,y:0,w:1,h:1},BASE={x:0,y:0,w:1,h:1},ptr=new Map();let down=null,pinch=null;
+const setVB=()=>svg.setAttribute('viewBox',`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
+function clampVB(){const mw=minW();VB.w=Math.max(mw,Math.min(BASE.w,VB.w));VB.h=VB.w*BASE.h/BASE.w;
+ VB.x=Math.max(BASE.x,Math.min(BASE.x+BASE.w-VB.w,VB.x));VB.y=Math.max(BASE.y,Math.min(BASE.y+BASE.h-VB.h,VB.y));setVB()}
+// Größte Vergrößerung: ein Feld wird etwa 56 Bildpunkte breit
+function minW(){const r=svg.getBoundingClientRect(),px=Math.min(r.width,r.height*BASE.w/BASE.h)||300;return Math.min(BASE.w,px/56*U)}
+const zoomed=()=>VB.w<BASE.w-1;
+function screenOrigin(){const m=svg.getScreenCTM();return{a:m.a,ox:m.e+VB.x*m.a,oy:m.f+VB.y*m.a}}
+function zoomAt(cx,cy,f){const o=screenOrigin(),X=VB.x+(cx-o.ox)/o.a,Y=VB.y+(cy-o.oy)/o.a,nw=Math.max(minW(),Math.min(BASE.w,VB.w*f)),a2=o.a*VB.w/nw;
+ VB.w=nw;VB.x=X-(cx-o.ox)/a2;VB.y=Y-(cy-o.oy)/a2;clampVB()}
+svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptr.size===1)down={x:e.clientX,y:e.clientY,vx:VB.x,vy:VB.y,a:svg.getScreenCTM().a,moved:false,t:e.target};
+ else if(ptr.size===2){const[p1,p2]=[...ptr.values()],o=screenOrigin(),mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
+  pinch={d:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,w:VB.w,X:VB.x+(mx-o.ox)/o.a,Y:VB.y+(my-o.oy)/o.a,ox:o.ox,oy:o.oy,a:o.a};if(down)down.moved=true}});
+svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptr.size>=2&&pinch){const[p1,p2]=[...ptr.values()],d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
+  const nw=Math.max(minW(),Math.min(BASE.w,pinch.w*pinch.d/d)),a2=pinch.a*pinch.w/nw;VB.w=nw;VB.x=pinch.X-(mx-pinch.ox)/a2;VB.y=pinch.Y-(my-pinch.oy)/a2;clampVB();zoomTipOff()}
+ else if(down&&ptr.size===1){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!down.moved&&Math.hypot(dx,dy)>10&&zoomed())down.moved=true;
+  if(down.moved&&zoomed()){VB.x=down.vx-dx/down.a;VB.y=down.vy-dy/down.a;clampVB()}}});
+const endPtr=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
+ if(ptr.size===0){if(down&&!down.moved&&e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest&&el.closest('.arrow');if(g&&svg.contains(g))tap(+g.dataset.i,e)}down=null;pinch=null}
+ else if(ptr.size===1){pinch=null;const[q]=[...ptr.values()];down={x:q.x,y:q.y,vx:VB.x,vy:VB.y,a:svg.getScreenCTM().a,moved:true}}};
+svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',endPtr);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.15:1/1.15)},{passive:false});
+let lastTapT=0;svg.addEventListener('dblclick',e=>e.preventDefault());
+// Vergrößert ein Pfeil nicht sichtbar? Dann dorthin schieben.
+function showArrow(i){if(!zoomed())return;const a=L.arrows[i],[x,y]=a.cells[a.cells.length-1],cx=x*U+U/2,cy=y*U+U/2;
+ if(cx<VB.x+U*.6||cx>VB.x+VB.w-U*.6||cy<VB.y+U*.6||cy>VB.y+VB.h-U*.6){VB.x=cx-VB.w/2;VB.y=cy-VB.h/2;clampVB()}}
+function zoomTipOff(){if($('tip')&&$('tip').dataset.z)tipOff()}
 $('hint').onclick=()=>{
  if(busy)return;const i=L.arrows.findIndex((a,k)=>!a.out&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;
- Sound.play('ding');const e=gEl(i).firstChild;e.classList.remove('hint');void e.getBBox();e.classList.add('hint');
+ showArrow(i);Sound.play('ding');const e=gEl(i).firstChild;e.classList.remove('hint');void e.getBBox();e.classList.add('hint');
  finger(i);setTimeout(()=>$('finger')?.remove(),2400);
 };
 const go=n=>{if(slow)return load(n);svg.style.transition='opacity .18s';svg.style.opacity=0;setTimeout(()=>{load(n);svg.style.opacity=1},190)};
@@ -407,7 +448,7 @@ function openMap(){
   let ws=0;const cnt=to-W.from+1;for(let n=W.from;n<=to;n++)ws+=save.stars[n]||0;
   if(W.to<1e9){total+=cnt*3;got+=ws}
   h+=`<div class="wld" style="background:${W.c}">${W.name}<small>★ ${ws} / ${cnt*3}</small></div><div class="path" style="height:${cnt*STEP+10}px;--wc:${W.c}"><svg viewBox="0 0 100 ${cnt*STEP+10}" preserveAspectRatio="none"><polyline fill="none" stroke="${W.c}" stroke-opacity=".45" stroke-width="7" stroke-dasharray="2 14" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${[...Array(cnt)].map((_,k)=>`${ZX[k%4]},${k*STEP+43}`).join(' ')}"/></svg>`;
-  for(let n=W.from;n<=to;n++){const k=n-W.from,st=save.stars[n]||0,lock=n>save.max,m=levelDef(n).mask;
+  for(let n=W.from;n<=to;n++){const k=n-W.from,st=save.stars[n]||0,lock=n>save.max,m=levelDef(n).pic;
    h+=`<button class="node ${n===level?'cur':''}" data-n="${n}" ${lock?'disabled':''} style="left:${ZX[k%4]}%;top:${k*STEP}px"><span class="tok" style="fill:${lock?'#bba98a':st?W.c:'#c9a77a'}"><i>${n}</i>${lock?'<span style="font-size:30px">🔒</span>':miniSVG(m)}</span><span class="ns">${lock?'':'★'.repeat(st)+`<span class="o">${'★'.repeat(3-st)}</span>`}</span></button>`}
   h+='</div>';
  }
@@ -422,7 +463,7 @@ Sound.button($('snd'));
 Sound.song({bpm:100,mel:[72,0,76,0,79,0,76,74,72,0,74,76,74,0,69,0,67,0,72,0,76,0,74,72,74,0,72,0,67,0,0,0],bass:[48,55,57,53,48,55,53,55]});
 let started=false;load(save.level||1,false);
 Sound.splash('Pfeilwege',()=>{started=true;load(level)});
-window.__pf={load,gen,get L(){return L},tap,levelDef,SHAPES};
+window.__pf={load,gen,get L(){return L},tap,levelDef,SHAPES,showArrow};
 }
 </script>
 </body>
