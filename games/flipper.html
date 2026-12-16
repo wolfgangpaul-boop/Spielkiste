@@ -32,8 +32,8 @@ header.bar{gap:8px}
 
 <script>
 // Der Rummelplatz hat eine eigene, neue Flipper-Technik (games/rummel/*.js). Die vier älteren Tische laufen mit der bisherigen.
-const KW_READY=['rummel','kirsch'];
-const KW_IDS=['kirsch','meer','wueste','vulkan','rummel'];
+const KW_IDS0=['kirsch','meer','wueste','vulkan','rummel'],KW_READY=KW_IDS0;
+const KW_IDS=KW_IDS0;
 const KW_NEW=(()=>{try{if(sessionStorage.getItem('kw.pick')){sessionStorage.removeItem('kw.pick');return''}const q=/[?&]tisch=(\w+)/.exec(location.search);if(q&&KW_IDS.includes(q[1]))return q[1];if(/[?&]rummel/.test(location.search))return'rummel';
  const k='spielkiste.flipper.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,''),s=JSON.parse(localStorage.getItem(k));return s&&KW_IDS[s.table]&&KW_READY.includes(KW_IDS[s.table])?KW_IDS[s.table]:''}catch(e){return''}})();
 if(KW_NEW){window.RP_TABLE=KW_NEW;[...(KW_NEW==='rummel'?[]:['t-'+KW_NEW]),'core','rules','dmd','draw','main'].forEach(n=>{const e=document.createElement('script');e.src='rummel/'+n+'.js?t='+Math.floor(Date.now()/6e4);e.async=false;document.body.appendChild(e)})}else
@@ -59,27 +59,27 @@ const RAMP_RALLY={path:[[264,434],[284,350],[294,272],[282,216],[244,196]],ex:[-
 const RAMP_CRATER={path:[[264,434],[286,350],[294,270],[280,214],[248,184],[232,176]],saucer:0,name:'KRATERRAMPE'};
 const BLOCK_TARGETS=[[352,262],[322,296],[322,412],[352,446]],BLOCK_SMALL=[[352,262],[324,300],[352,334]];
 const TABLES=[
- {icon:'blossom',name:'Kirschgarten',sub:'Leicht · Kugelfänger und Kirschziele',g:1000,saver:15,outlanes:false,post:true,
+ {icon:'blossom',name:'Kirschgarten',sub:'Leicht · Hilf dem Igel bei der Kirschernte',g:1000,saver:15,outlanes:false,post:true,
   artTint:'#d4587c',th:{bg:'#2a0a16',f1:'#e0507a',f2:'#7a1438',wall:'#ffe3ec',rail:'#ffd0de',rub:'#ff3d6e',acc:'#ffd23f',lamp:'#ffe066',bump:['#fff6cf','#ffc93a','#d97a00'],plast:'rgba(76,201,240,.55)',ramp:'rgba(255,220,235,.28)'},
   goals:[['bumper',15,'BUMPER'],['standSet',1,'KIRSCHEN'],['saucer',2,'KIRSCHKORB'],['laneSet',2,'BAHNEN']],fest:'KIRSCHFEST',
   bumpers:[{x:140,y:206},{x:236,y:206},{x:188,y:280}],saucers:[{x:62,y:252,ex:420,ey:-180,pts:750,lbl:'KIRSCHKORB'}],
   block:BLOCK_TARGETS,standups:[[322,306,322,332],[322,342,322,368],[322,378,322,404]],drops:[],ramps:[],spinners:[],portals:[],deco:'kirsch'},
- {icon:'circle',name:'Meeresgrund',sub:'Mittel · Wellenrampe, Fallziele, Drehschild',g:1080,saver:12,outlanes:true,post:true,
+ {icon:'circle',name:'Meeresgrund',sub:'Mittel · Bring die Krake zum Lachen',g:1080,saver:12,outlanes:true,post:true,
   th:{bg:'#04222b',f1:'#1c9cb0',f2:'#073f52',wall:'#d9fbff',rail:'#bff4ff',rub:'#ffb703',acc:'#ffd166',lamp:'#7cf7ff',bump:['#e7fff6','#3ddc97','#0e8f62'],plast:'rgba(255,183,3,.5)',ramp:'rgba(200,250,255,.26)'},
   goals:[['ramp',3,'WELLENRAMPE'],['dropSet',1,'FALLZIELE'],['spin',16,'DREHSCHILD'],['bumper',25,'BUMPER']],fest:'PERLENFEST',
   extraFlip:{px:306,py:262},bumpers:[{x:160,y:206,r:22},{x:236,y:200,r:22},{x:198,y:280,r:22}],saucers:[],
   block:BLOCK_TARGETS,standups:[],drops:[[322,306,322,332],[322,342,322,368],[322,378,322,404]],dropBonus:'extra',ramps:[RAMP_WAVE],spinners:[[20,392,58,392]],portals:[],deco:'meer'},
- {icon:'sun',name:'Wüstenrallye',sub:'Schwer · Oasenrampe, Rallyerampe, Multiball',g:1200,saver:10,outlanes:true,multi:3,
+ {icon:'sun',name:'Wüstenrallye',sub:'Schwer · Mit der Blechlok zur Oase',g:1200,saver:10,outlanes:true,multi:3,
   th:{bg:'#2e1604',f1:'#f0a040',f2:'#a4520f',wall:'#fff1d6',rail:'#ffe2b0',rub:'#e63946',acc:'#ffffff',lamp:'#ffe08a',bump:['#fffbe8','#ffd166','#d98e04'],plast:'rgba(230,57,70,.5)',ramp:'rgba(255,241,214,.28)'},
   goals:[['ramp',4,'RAMPEN'],['saucer',2,'OASE'],['laneSet',2,'BAHNEN'],['bumper',30,'BUMPER']],fest:'KARAWANE',
   bumpers:[{x:150,y:250,r:20},{x:200,y:300,r:20},{x:146,y:336,r:20}],saucers:[{x:284,y:150,ex:-300,ey:260,pts:1000,lbl:'OASE'}],
   block:BLOCK_SMALL,standups:[],drops:[],ramps:[RAMP_DUNE,RAMP_RALLY],spinners:[[20,392,58,392]],portals:[],deco:'wueste'},
- {icon:'flame',name:'Vulkan',sub:'Profi · Kraterrampe, Portal, Lavaziele, Rückschuss',g:1320,saver:7,outlanes:true,kickback:true,
+ {icon:'flame',name:'Vulkan',sub:'Profi · Bring dem Drachen sein Feuer zurück',g:1320,saver:7,outlanes:true,kickback:true,
   th:{bg:'#120605',f1:'#5c1a0e',f2:'#1e0806',wall:'#ffb37a',rail:'#ffc79a',rub:'#ff6b1a',acc:'#ffd166',lamp:'#ff9a3c',bump:['#fff0c2','#ff8c1a','#b8320a'],plast:'rgba(255,107,26,.45)',ramp:'rgba(255,150,80,.24)'},
   goals:[['portal',2,'PORTAL'],['dropSet',1,'LAVAZIELE'],['saucer',3,'KRATER'],['bumper',30,'BUMPER']],fest:'AUSBRUCH',
   bumpers:[{x:106,y:222},{x:170,y:226},{x:136,y:290,move:30}],saucers:[{x:208,y:170,ex:-330,ey:190,pts:1500,lbl:'KRATER',erupt:1}],
   block:BLOCK_SMALL,standups:[],drops:[[140,398,166,398],[174,398,200,398],[208,398,234,398]],dropBonus:'lava',ramps:[RAMP_CRATER],spinners:[],portals:[{a:[318,392],b:[70,190],ex:300,ey:120}],deco:'vulkan'}
- ,{icon:'star',name:'Rummelplatz',sub:'Neu · Großer Tisch mit Achterbahn, Riesenrad, Aufträgen und Becherspiel',g:1150,saver:14,outlanes:true,kickback:true,kickName:'KANONE',ext:560,leftBlock:false,
+ ,{icon:'star',name:'Rummelplatz',sub:'Mittel · Mach mit Knopf die Lichter an',g:1150,saver:14,outlanes:true,kickback:true,kickName:'KANONE',ext:560,leftBlock:false,
   th:{bg:'#160a2a',f1:'#5a2a8c',f2:'#1d0f3a',wall:'#fff0d6',rail:'#ffe2a8',rub:'#ff4d6d',acc:'#ffd23f',lamp:'#ffe066',bump:['#fff6cf','#ff6fb5','#b0186a'],plast:'rgba(255,210,63,.5)',ramp:'rgba(255,230,180,.26)'},
   goals:[],fest:'FEUERWERK',
   modes:[{ev:'bumper',n:10,name:'KARUSSELL',intro:'AB INS KARUSSELL!',hint:'10 BUMPER'},{ev:'ramp',n:2,name:'ACHTERBAHN',intro:'ZWEIMAL ACHTERBAHN!',hint:'2 ACHTERBAHNEN'},{ev:'pod',n:4,name:'RIESENRAD',intro:'VIER GONDELN ANSCHALTEN!',hint:'4 GONDELN'},{ev:'shoot',n:3,name:'SCHIESSBUDE',intro:'TRIFF DIE BLINKENDEN!',hint:'3 TREFFER'}],

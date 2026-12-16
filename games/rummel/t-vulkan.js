@@ -1,0 +1,50 @@
+// Vulkan – der Tisch für Profis: Der kleine Drache hat sein Feuer verloren. Knopf bringt ihm vier Glutsteine, dann bricht der Vulkan als Feuerwerk aus
+(()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
+RP.CFG={mir:true,g:1.12,
+ bump:{mode:'pts',br:18,pts:[[110,284,22,0,1.3,0,18,0,22]]},
+ ring:{mode:'pts',gr:10,pts:[[174,271],[205.5,233.4],[254.5,233.4],[286,271]]},
+ hub:{cycle:5,open:.55}};
+RP.TH={id:'vulkan',idx:3,title:'Vulkan',sub:'Bring dem kleinen Drachen sein Feuer zurück',
+ rule:{saver:0,kickStart:false},dmd:[[40,8,4],[120,24,6],[224,70,10],[255,176,64]],
+ modes:[{name:'BROCKEN',intro:'LAVABROCKEN JAGEN',hint:'TRIFF DEN BROCKEN',n:6,t:45,anim:'glut'},{name:'LAVASTROM',intro:'LAVASTROM REITEN',hint:'FAHR STROM UND TUNNEL',n:4,t:45,anim:'glut'},
+  {name:'GLUTSTEINE',intro:'GLUTSTEINE SAMMELN',hint:'TRIFF DIE GLUTSTEINE',n:6,t:45,anim:'glut'},{name:'FUNKEN',intro:'FUNKENFLUG',hint:'TRIFF DAS BLINKLICHT',n:4,t:50,anim:'drache'}],
+ tx:{start:'DER KLEINE DRACHE HAT SEIN FEUER VERLOREN!',startAnim:'drache',done:' GESCHAFFT!',allDone:'VIER GLUTSTEINE! AB ZUM KRATER!',next:'NÄCHSTER AUFTRAG IM KRATER',finale:'VULKAN-FEUERWERK!',mb:'DRACHEN-MULTIBALL',
+  booth:'HÖHLE OFFEN – EIERSPIEL!',lock:'DRACHE GÄHNT – KUGEL INS MAUL',rampA:['LAVASTROM','LAVASTRÖME'],rampAAnim:'glut',rampB:'DURCH DEN TUNNEL!',rampBAnim:'drache',kicks:'FEUERSTOSS BEREIT',kick:'FEUERSTOSS!',
+  hole:'KRATER 1.000',hub:'DRACHE 1.500',fort:'DER LAVASEE BRODELT ...',fortAnim:'glut',boothOpen:'HÖHLE OFFEN',lanes:'LAVASEE BRODELT',bell:'BLASEBALG! FEUERSTOSS BEREIT',bellAnim:'glut',timeUp:'ZEIT UM – IM KRATER GEHT ES WEITER',
+  ringJack:'GLUT-JACKPOT',ringAnim:'glut',bonus:['BROCKEN','LAVASTRÖME','GLUTSTEINE','FEUER'],word:'FUNKE',sBooth:'HÖHLE: EIERSPIEL',sLock:'DRACHE GÄHNT',sFinale:'KRATER: FEUERWERK',sHole:'KRATER: ',cup:'EIERSPIEL'},
+ lbl:{A:'LAVASTROM',B:'TUNNEL',mag:'LAVASEE',hole:'KRATER',booth:'HÖHLE',ring:'DRACHE',kick:'STOSS'},
+ help:['<b>Links und rechts tippen</b> bewegt die Flipper. Halten fängt die Kugel.','<b>Abschuss:</b> Finger halten und loslassen.','<b>Rütteln:</b> schnell nach oben wischen. Nicht zu oft!','Der Tisch für Profis: Die Kugel ist am schnellsten, es gibt keinen Retter, und der <b>Feuerstoß</b> außen muss erst verdient werden (Blasebalg an der Wand oder fünf Lavaströme).',
+  'Der <b>Krater</b> rechts in der Wand vergibt die Aufträge. Du triffst ihn mit dem kleinen Flipper links oder über den <b>Lavastrom</b>, wenn der Pfeil blinkt. Jeder Auftrag bringt einen Glutstein.','Vier Glutsteine: Im Krater bricht der Vulkan als <b>Feuerwerk</b> aus, mit drei Kugeln.',
+  '<b>F-U-N-K-E</b> umwerfen öffnet die Höhle mit dem Eierspiel.','Der <b>Tunnel</b> bringt die Kugel zum kleinen Flipper. Die vier Ziele neben dem Krater lassen den <b>Drachen</b> gähnen. Sein Maul geht auf und zu: Triff es, wenn es offen ist, dann gibt es Multiball.'],
+ C:{night1:'#0d0610',night2:'#2a0a12',cream:'#ffe9c9',gold:'#ffb52e',red:'#ff4a1c',redD:'#8a1c04',redL:'#ffb199',pink:'#ff7a3c',wood1:'#8a8090',wood2:'#4a4352',woodD:'#16121c',steel1:'#d8d0e0',steel2:'#6a6478',insOff:'#1c0c10',clear:'#070308',frame:'#0d0610',lane:'#22101a',ink:'rgba(10,2,4,.9)',hole:'#050203'},
+ pal:{pat:'cracks',stars:true,star:[150,40],dark:.36,darkC:'6,1,2',bg:['#0d0610','#2a0a12','#3a0e0a','#1a0808'],pools:[[106,288,110,'rgba(255,90,20,.24)'],[230,286,130,'rgba(255,170,40,.2)'],[188,690,210,'rgba(255,80,20,.14)'],[30,610,80,'rgba(255,140,30,.22)']],
+  orn:['rgba(255,90,20,.25)','rgba(255,200,120,.35)'],crown:['rgba(255,90,20,.45)','rgba(255,200,60,.4)'],magLbl:'#ffc9a0',mag:['#ff9a4a','#b0300a','#2a0806','#ffffff','#ffe08a','#ff5a1c','red'],side:['#2a2028','#3a2c34'],
+  yard:['#3a0e0a','#1a0606'],pond:['#2a1030','#120818'],booth:['#3a2c34','#6a5868','#0d0610'],sling:['#ffc46b','#ff6a1c','rgba(255,240,160,.9)'],flip:['#ffb199','#ff4a1c','#8a1c04'],ballTint:'255,150,80',
+  rampA:{k:'flume',c:['#5a1004','#c9300a','#ff8a1c','rgba(255,240,160,.5)'],e:['#1a0a08','#5a5560','#a8a0b0','#2a2228'],rip:'255,230,120'},rampB:{k:'pipe',c:['#1e0a3a','#7a3fd6','#e0c8ff','#3f1c80']},lblA:'#ffc9a0',lblB:'#e0c8ff',lblRing:'#ffc9a0',
+  bglow:'red',rideCols:['#ff7a3c','#ff4a1c','#ffb52e','#ffe08a'],rideGlow:['red','red','gold','gold'],bulbs:['red','gold','gold'],bulbOff:'#5a2a1a',cannon:false},
+ art:{
+  yard(g){for(const q of[[78,390,20,12],[108,430,24,14],[80,462,16,9]]){const gr=g.createRadialGradient(q[0],q[1],1,q[0],q[1],q[2]);gr.addColorStop(0,'#ffe08a');gr.addColorStop(.5,'#ff6a1c');gr.addColorStop(1,'rgba(160,20,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(q[0],q[1],q[2],q[3],.2,0,TAU);g.fill()}},
+  pond(g){g.strokeStyle='rgba(180,120,255,.3)';g.lineWidth=2;for(let r=10;r<90;r+=13){g.beginPath();g.arc(296,410,r,0,TAU);g.stroke()}},
+  // Kraterrand um den Eingang
+  hole(g){g.save();g.translate(32,610);g.rotate(.24);g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.ellipse(2,4,22,28,0,0,TAU);g.fill();g.beginPath();for(let k=0;k<14;k++){const a=k*TAU/14,r=k&1?1:.82;g.lineTo(21*r*Math.cos(a),27*r*Math.sin(a))}g.closePath();g.fillStyle='#3a3038';g.fill();g.strokeStyle='#120c14';g.lineWidth=2;g.stroke();
+   const gr=g.createRadialGradient(0,0,6,0,0,19);gr.addColorStop(0,'#ffe08a');gr.addColorStop(.6,'#ff5a1c');gr.addColorStop(1,'rgba(120,10,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,14,20,0,0,TAU);g.fill();g.restore()},
+  // Drachenkopf: Die Nabe ist sein Maul
+  ringBase(g,a){const w=a.T.wheel;g.save();g.translate(w.x,w.y);g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(4,8,38,40,0,0,TAU);g.fill();
+   g.fillStyle='#2f7d5a';for(const s of[-1,1]){g.beginPath();g.moveTo(s*14,-30);g.lineTo(s*30,-56);g.lineTo(s*28,-22);g.closePath();g.fill()}
+   const gr=g.createRadialGradient(-10,-16,4,0,0,40);gr.addColorStop(0,'#8fe0a8');gr.addColorStop(.6,'#3fa870');gr.addColorStop(1,'#1f6a48');g.fillStyle=gr;g.beginPath();g.ellipse(0,-4,34,38,0,0,TAU);g.fill();g.strokeStyle='#124a30';g.lineWidth=2;g.stroke();
+   g.fillStyle='#ffe9a8';g.beginPath();g.ellipse(0,6,22,20,0,0,TAU);g.fill();for(const s of[-1,1]){g.fillStyle='#fff';g.beginPath();g.ellipse(s*13,-22,7,8,0,0,TAU);g.fill();g.fillStyle='#2a0806';g.beginPath();g.arc(s*13,-20,3.4,0,TAU);g.fill();g.fillStyle='#124a30';g.beginPath();g.arc(s*5,-8,1.8,0,TAU);g.fill()}g.restore()},
+  ring(g,w,a){const h=a.T.scoops[2];if(h.off){g.strokeStyle='#124a30';g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(w.x,w.y-3,13,.25,PI-.25);g.stroke()}},
+  gond(g,q,a){const hot=q.lit||q.flash>.3;g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.arc(q.x+2,q.y+3,q.r,0,TAU);g.fill();g.beginPath();g.moveTo(q.x,q.y-q.r-2);g.lineTo(q.x+q.r,q.y);g.lineTo(q.x,q.y+q.r+2);g.lineTo(q.x-q.r,q.y);g.closePath();
+   const gr=g.createLinearGradient(q.x-q.r,q.y-q.r,q.x+q.r,q.y+q.r);gr.addColorStop(0,hot?'#fff':'#ffd08a');gr.addColorStop(.5,hot?'#ffe08a':'#ff7a1c');gr.addColorStop(1,hot?'#ff9a2e':'#a82a04');g.fillStyle=gr;g.fill();g.strokeStyle='#3a0e04';g.lineWidth=1.5;g.stroke();
+   a.lite(g,()=>a.glow(g,'gold',q.x,q.y,q.lit?24:15,Math.max(q.flash,q.lit?.7:.25+.1*Math.sin(a.clock*4+q.k))))},
+  bump(g,hot){g.beginPath();[[39,0],[30,-25],[8,-39],[-20,-33],[-39,-10],[-34,20],[-12,38],[18,35]].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=hot?'#5a2a1a':'#2a2028';g.fill();g.strokeStyle='#0d0610';g.lineWidth=2.5;g.stroke();
+   g.lineCap='round';for(const[w,c]of[[7,'rgba(255,90,20,.6)'],[3,hot?'#fff':'#ffd060']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(8,-39);g.lineTo(-2,-8);g.lineTo(-34,20);g.moveTo(-2,-8);g.lineTo(18,35);g.moveTo(-2,-8);g.lineTo(30,-25);g.stroke()}},
+  icon(g,i,x,y,col){g.save();g.translate(x,y);g.fillStyle=col;g.strokeStyle=col;g.lineWidth=1.8;g.lineCap='round';g.lineJoin='round';
+   if(i===0){g.beginPath();g.moveTo(-8,6);g.lineTo(-5,-6);g.lineTo(4,-8);g.lineTo(9,5);g.lineTo(1,9);g.closePath();g.fill()}
+   else if(i===1){g.beginPath();g.moveTo(-9,2);g.quadraticCurveTo(-4.5,-7,0,2);g.quadraticCurveTo(4.5,11,9,2);g.stroke()}
+   else if(i===2){g.beginPath();g.moveTo(0,-9);g.lineTo(7,0);g.lineTo(0,9);g.lineTo(-7,0);g.closePath();g.fill()}
+   else{g.beginPath();for(let k=0;k<8;k++){const a=k*TAU/8,r=k&1?3:9;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.fill()}g.restore()}},
+ anim:{
+  drache(t,d){const b=Math.round(Math.sin(t*5));d.circ(13,14+b,8,3,true);d.rect(17,13+b,10,6,3);d.px(11,11+b,0);d.px(12,11+b,0);d.line(8,6+b,6,2+b,3);d.line(14,5+b,15,1+b,3);d.px(25,14+b,0);const n=(t*8|0)%4;for(let k=0;k<n;k++)d.circ(29+k*1,18+b-k*3,1,k<2?2:1,false)},
+  glut(t,d){const p=Math.sin(t*6)>0?3:2;d.line(16,3,26,14,p);d.line(26,14,16,27,p);d.line(16,27,6,14,p);d.line(6,14,16,3,p);for(let y=8;y<23;y++)d.line(16-Math.min(y-5,24-y,7),y,16+Math.min(y-5,24-y,7),y,y%3?2:1);d.px(13,11,3);d.px(14,10,3);for(let k=0;k<3;k++)d.px(4+k*11,2+((t*10+k*5)%6|0),1)}}};
+})();
