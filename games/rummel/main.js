@@ -39,7 +39,7 @@ function musApply(){const c=MUS.ctx;if(!c)return;const k=MUS.buf[MUS.want]?MUS.w
  try{Sound.stop()}catch(e){}
  if(MUS.cur===k)return;const old=MUS.node,s=c.createBufferSource(),g=c.createGain();s.buffer=MUS.buf[k];s.loop=true;g.gain.value=0;s.connect(g);g.connect(MUS.out);s.start();
  g.gain.setTargetAtTime(1,c.currentTime,.25);if(old){old.g.gain.setTargetAtTime(0,c.currentTime,.2);setTimeout(()=>{try{old.s.stop()}catch(e){}},1200)}MUS.node={s,g};MUS.cur=k}
-function musWake(){if(!MUS.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;MUS.ctx=new C();MUS.out=MUS.ctx.createGain();MUS.out.gain.value=.2;MUS.out.connect(MUS.ctx.destination);musDecode()}
+function musWake(){if(!MUS.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;MUS.ctx=new C();MUS.out=MUS.ctx.createGain();MUS.out.gain.value=.38;MUS.out.connect(MUS.ctx.destination);musDecode()}
  if(MUS.ctx.state==='suspended')MUS.ctx.resume();musApply()}
 // sound.js startet bei jeder Berührung seine eigene Musik neu; läuft unsere, wird sie gleich wieder angehalten.
 ['pointerdown','touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,()=>{if(!MUS.on)return;musWake();if(MUS.node)try{Sound.stop()}catch(e){}},true));
