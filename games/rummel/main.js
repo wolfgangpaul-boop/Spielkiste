@@ -8,7 +8,7 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if
 const css=document.createElement('style');css.textContent=`
 body{display:flex;flex-direction:column;background:#0b0620;color:#fff;overflow:hidden}
 #rphead{position:relative;z-index:3;padding:calc(6px + env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left));background:linear-gradient(#3a2412,#1c0f06);box-shadow:0 3px 0 #0a0503,0 6px 14px rgba(0,0,0,.5)}
-#rpdmd{display:block;width:100%;aspect-ratio:4/1;border-radius:8px;background:#140803;box-shadow:inset 0 0 0 2px #5b3212,inset 0 0 0 3px #000}
+#rpdmd{display:block;width:min(100%,50vh);margin:0 auto;aspect-ratio:4/1;border-radius:8px;background:#140803;box-shadow:inset 0 0 0 2px #5b3212,inset 0 0 0 3px #000}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .rpbtn{position:absolute;top:8px;z-index:2;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:16px;font:800 17px/1 var(--disp);color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522,0 5px 10px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6);opacity:.94}
