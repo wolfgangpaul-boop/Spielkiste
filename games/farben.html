@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Farbröhrchen</title>
+<meta name="claude:search" content="Ein Farben-Sortierspiel mit Glasröhrchen: Man gießt farbige Schichten von einem Röhrchen ins andere, bis jedes nur noch eine Farbe enthält. Mit Rückgängig, Neustart, Zusatzröhrchen und immer schwereren, lösbaren Leveln. Ähnlich bekannten Wasser- oder Ball-Sortierspielen.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../common.css">
+<script src="../sound.js"></script>
+<style>
+body{display:flex;flex-direction:column;background:#123c46;color:#fff;overflow:hidden}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));overflow:hidden}
+#tubes{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--tw)*.5 + 12px) var(--gap);max-width:100%}
+.tube{position:relative;width:var(--tw);height:var(--th);border:0;background:none;padding:0;transition:transform .18s ease;touch-action:manipulation}
+.glass{position:absolute;inset:0;border:3px solid rgba(232,251,255,.85);border-top:0;border-radius:0 0 calc(var(--tw)/2) calc(var(--tw)/2);background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.14) 35%,rgba(255,255,255,.03));overflow:hidden}
+.tube::before{content:'';position:absolute;left:-5px;right:-5px;top:-3px;height:6px;background:rgba(232,251,255,.9);border-radius:4px;z-index:1}
+.cork{position:absolute;left:8%;right:8%;top:calc(var(--tw)*-.42);height:calc(var(--tw)*.62);border-radius:7px 7px 4px 4px;background:linear-gradient(90deg,#8a5a2b,#c89058 40%,#9a6533);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);z-index:2;animation:cork .35s ease}
+@keyframes cork{from{transform:translateY(-30px);opacity:0}}
+.tube.sel{transform:translateY(-22px)}
+.tube.full .glass{box-shadow:0 0 16px rgba(255,201,58,.55)}
+.tube.no{animation:no .3s}
+@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.seg{position:absolute;left:0;right:0;height:var(--sh);background-image:linear-gradient(90deg,rgba(0,0,0,.2),rgba(255,255,255,.18) 38%,rgba(0,0,0,.12))}
+.seg.top::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:rgba(255,255,255,.35)}
+.seg.pop{animation:pop .45s ease-out}.seg.drain{height:0!important;transition:height .42s ease-in}
+.stream{position:fixed;width:8px;border-radius:4px;z-index:4;transform-origin:top;animation:stream .18s ease-out;pointer-events:none}.stream.end{transform-origin:bottom;transform:scaleY(0);transition:transform .2s}
+@keyframes stream{from{transform:scaleY(0)}}
+@keyframes pop{from{transform:scaleY(.2);transform-origin:bottom;opacity:.4}}
+.seg::after{content:'';position:absolute;left:14%;top:12%;width:16%;bottom:12%;background:rgba(255,255,255,.25);border-radius:9px}
+#moves{min-width:80px;text-align:center;font-weight:700;opacity:.9}
+footer.bar{flex-wrap:wrap;gap:8px}footer .btn{padding:0 13px;font-size:17px}
+</style>
+</head>
+<body>
+<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b>Farbröhrchen</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Level</button></header>
+<main id="stage"><div id="tubes"></div></main>
+<footer class="bar"><button class="btn" id="snd"></button><button class="btn" id="undo">↶ Rückgängig</button><button class="btn" id="add">+1 Glas</button><button class="btn" id="restart">Neu</button></footer>
+
+<div class="overlay" id="win" hidden><div class="box"><div class="stars">★★★</div><h2>Super!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="levels" hidden><div class="box"><h2>Level wählen</h2><div class="lvgrid" id="lvgrid"></div><button class="btn" id="lvclose">Schließen</button></div></div>
+
+<script>
+{
+const KEY='spielkiste.farben.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,''),CAP=4;
+const COLS=['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#f06292','#6d4c41','#26c6da','#c0ca33','#1a237e','#e0e0e0'];
+const $=id=>document.getElementById(id),box=$('tubes');
+let save={level:1,max:1,done:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s}}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'farben',save,score:save.max-1},'*')};
+let T,start,hist,sel=-1,moves,added,level,fresh=-1;
+
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const uni=a=>a.every(c=>c===a[0]);
+const complete=a=>a.length===CAP&&uni(a);
+const solved=t=>t.every(a=>!a.length||complete(a));
+const run=a=>{let n=1;while(n<a.length&&a[a.length-1-n]===a[a.length-1])n++;return n};
+const can=(t,i,j)=>i!==j&&t[i].length&&t[j].length<CAP&&(!t[j].length||t[j][t[j].length-1]===t[i][t[i].length-1]);
+function pour(t,i,j){const n=Math.min(run(t[i]),CAP-t[j].length);for(let k=0;k<n;k++)t[j].push(t[i].pop());return n}
+// Prüft per Suche, ob ein Level lösbar ist.
+function solvable(t0){
+ const t=t0.map(a=>a.slice()),seen=new Set();let nodes=0;
+ const key=()=>t.map(a=>String.fromCharCode(...a.map(c=>97+c))).sort().join('|');
+ const rec=()=>{
+  if(solved(t))return true;if(++nodes>80000)return false;
+  const k=key();if(seen.has(k))return false;seen.add(k);
+  for(let i=0;i<t.length;i++){if(!t[i].length||complete(t[i]))continue;
+   for(let j=0;j<t.length;j++){if(!can(t,i,j)||(!t[j].length&&uni(t[i])))continue;
+    const n=pour(t,i,j);if(rec())return true;for(let k=0;k<n;k++)t[i].push(t[j].pop())}}
+  return false};
+ return rec();
+}
+function gen(n){
+ const k=Math.min(3+Math.floor((n-1)/4),12);
+ for(let at=0;;at++){
+  const r=rng(n*1009+at*7+1),b=[];
+  for(let c=0;c<k;c++)for(let j=0;j<CAP;j++)b.push(c);
+  for(let i=b.length-1;i>0;i--){const j=r()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}
+  const t=[];for(let i=0;i<k;i++)t.push(b.slice(i*CAP,i*CAP+CAP));t.push([],[]);
+  if(t.some(complete))continue;
+  if(at>30||solvable(t))return t;
+ }
+}
+function size(){
+ const n=T.length,rows=n<=6?1:n<=14?2:3,per=Math.ceil(n/rows),W=$('stage').clientWidth-20,H=$('stage').clientHeight-20;
+ const gap=Math.max(8,Math.min(22,W/per*.25));
+ let tw=Math.min(70,(W-gap*(per-1))/per,((H-28*(rows-1))/rows-26)/(CAP*.92+.35));
+ tw=Math.max(26,tw);const sh=tw*.92;
+ box.style.cssText=`--tw:${tw}px;--th:${sh*CAP+tw*.35}px;--sh:${sh}px;--gap:${gap}px;max-width:${per*tw+(per-1)*gap+2}px`;
+}
+const inner=(a,popN)=>`<div class="glass">${a.map((c,j)=>`<div class="seg ${popN&&j>=a.length-popN?'pop':''} ${j===a.length-1?'top':''}" style="bottom:calc(var(--sh)*${j});background-color:${COLS[c]}"></div>`).join('')}</div>${complete(a)?'<div class="cork"></div>':''}`;
+function draw(){
+ size();
+ box.innerHTML=T.map((a,i)=>`<button class="tube ${i===sel?'sel':''} ${complete(a)?'full':''}" data-i="${i}" aria-label="Röhrchen ${i+1}">${inner(a)}</button>`).join('');
+ $('undo').disabled=!hist.length;$('add').disabled=added;
+}
+function load(n){
+ level=n;T=gen(n);start=JSON.stringify(T);hist=[];sel=-1;moves=0;added=false;
+ $('lvl').textContent='Level '+n;save.level=n;save.max=Math.max(save.max,n);store();
+ $('win').hidden=true;draw();
+}
+let busy=false;
+const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Gieß-Animation: Röhrchen anheben, zum Ziel schwenken, kippen, eingießen, zurückstellen.
+function animate(f,t,n,color){
+ busy=true;const el=box.children[f],tg=box.children[t],a=el.getBoundingClientRect(),b=tg.getBoundingClientRect();
+ const lift=el.classList.contains('sel')?22:0,dir=(b.left+b.width/2)>=(a.left+a.width/2)?1:-1,deg=dir*72,ang=deg*Math.PI/180;
+ const cx=a.left+a.width/2,cy=a.top+a.height/2+lift,lx=dir*a.width/2,ly=-a.height/2;
+ const rx=lx*Math.cos(ang)-ly*Math.sin(ang),ry=lx*Math.sin(ang)+ly*Math.cos(ang);
+ const mouthY=b.top-Math.max(14,b.width*.3),tx=b.left+b.width/2-(cx+rx),ty=mouthY-(cy+ry);
+ const T1=slow?60:380,T2=slow?60:480,T3=slow?60:360;
+ el.style.zIndex=5;el.style.transition=`transform ${T1}ms cubic-bezier(.3,.7,.3,1)`;el.style.transform=`translate(${tx}px,${ty}px) rotate(${deg}deg)`;
+ setTimeout(()=>{
+  const st=document.createElement('div'),sh=parseFloat(getComputedStyle(box).getPropertyValue('--sh')),fill=sh*(T[t].length-n);
+  st.className='stream';st.style.cssText=`left:${b.left+b.width/2-4}px;top:${mouthY}px;height:${Math.max(10,b.bottom-3-fill-mouthY)}px;background:${COLS[color]}`;
+  document.body.appendChild(st);
+  [...el.querySelectorAll('.seg')].slice(-n).forEach(q=>q.classList.add('drain'));
+  tg.innerHTML=inner(T[t],n);tg.classList.toggle('full',complete(T[t]));
+  Sound.play('pour');
+  setTimeout(()=>{
+   st.classList.add('end');setTimeout(()=>st.remove(),200);
+   el.innerHTML=inner(T[f]);el.style.transition=`transform ${T3}ms ease-in-out`;el.style.transform='';
+   if(complete(T[t]))Sound.play('cork');
+   setTimeout(()=>{busy=false;draw();if(solved(T))setTimeout(win,350)},T3);
+  },T2);
+ },T1);
+}
+function tap(i){
+ if(busy)return;
+ if(sel<0){if(T[i].length&&!complete(T[i])){sel=i;Sound.play('tap')}draw();return}
+ if(sel===i){sel=-1;draw();return}
+ if(can(T,sel,i)){
+  hist.push(JSON.stringify({T,added}));const f=sel,col=T[f][T[f].length-1],n=pour(T,f,i);moves++;sel=-1;animate(f,i,n,col);
+ }else if(T[i].length&&!complete(T[i])){sel=i;draw()}
+ else{Sound.play('bump');const el=box.children[i];el.classList.remove('no');void el.offsetWidth;el.classList.add('no')}
+}
+function win(){
+ save.done[level]=1;save.max=Math.max(save.max,level+1);save.level=level+1;store();
+ $('wintext').textContent=`Level ${level} geschafft in ${moves} Zügen.`;$('win').hidden=false;Sound.play('win');
+}
+box.addEventListener('click',e=>{const b=e.target.closest('.tube');if(b)tap(+b.dataset.i)});
+$('undo').onclick=()=>{if(!hist.length||busy)return;const s=JSON.parse(hist.pop());T=s.T;added=s.added;sel=-1;moves++;draw()};
+$('add').onclick=()=>{if(added||busy)return;hist.push(JSON.stringify({T,added}));T.push([]);added=true;sel=-1;draw()};
+$('restart').onclick=()=>load(level);
+$('next').onclick=()=>load(level+1);
+$('again').onclick=()=>load(level);
+$('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+$('lvbtn').onclick=()=>{
+ const top=Math.ceil((save.max+1)/20)*20;let s='';
+ for(let n=1;n<=top;n++)s+=`<button data-n="${n}" class="${save.done[n]?'done':''} ${n===level?'cur':''}" ${n>save.max?'disabled':''}>${n}</button>`;
+ $('lvgrid').innerHTML=s;$('levels').hidden=false;
+};
+$('lvgrid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){$('levels').hidden=true;load(+b.dataset.n)}};
+$('lvclose').onclick=()=>$('levels').hidden=true;
+addEventListener('resize',()=>T&&draw());
+Sound.button($('snd'));
+Sound.song({bpm:88,mel:[64,0,67,69,67,0,64,62,60,0,62,64,0,0,0,0,65,0,64,62,64,0,67,0,62,0,0,64,60,0,0,0],bass:[48,52,45,48,41,43,48,43]});
+load(save.level||1);
+Sound.splash('Farbröhrchen');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spielkiste</title>
+<meta name="claude:search" content="Eine Sammlung kleiner Handyspiele auf Deutsch mit Startseite, Spielerprofilen und gemeinsamer Familien-Bestenliste. Enthalten sind ein Pfeil-Rätsel, ein Farben-Sortierspiel mit Röhrchen, ein Mini-Flipper und ein Steine-Abräumspiel mit Ball und Schläger. Große Knöpfe, einfache Musik, ähnlich einer Casual-Games-App.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spielkiste">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffc93a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<script src="config.js"></script>
+<style>
+header.top{background:var(--sun);color:#1d1b2c;padding:calc(env(safe-area-inset-top) + 16px) max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left));position:relative;overflow:hidden}
+header.top>div{max-width:720px;margin:0 auto;position:relative}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+#who{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.55);border:0;border-radius:999px;padding:5px 16px 5px 5px;min-height:52px;font-weight:700;font-size:18px;color:#1d1b2c}
+#best{background:#1d1b2c;color:#fff;--btnbg:#1d1b2c;--btnink:#fff}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+h1{font:800 clamp(44px,12vw,60px)/1 var(--disp);margin:0}
+header.top p{margin:6px 0 0;font-size:19px;font-weight:500;padding-right:118px}header.top h1{padding-right:100px}
+.deco{position:absolute;right:max(10px,calc(50% - 360px));bottom:44px;width:128px;height:128px;border-radius:30px;box-shadow:0 8px 20px rgba(0,0,0,.18);transform:rotate(6deg)}@media(max-width:420px){.deco{width:104px;height:104px;bottom:52px}}
+main{max-width:720px;margin:-44px auto 0;padding:0 max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 28px) max(16px,env(safe-area-inset-left));display:grid;gap:16px;position:relative}
+.game{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center;background:var(--panel);border:0;border-radius:26px;padding:14px;text-align:left;box-shadow:0 5px 0 var(--line);width:100%}
+.game:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.game svg,.pic{width:104px;height:104px;border-radius:20px;display:block}.pic{position:relative;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.18)}.pic img{position:absolute;inset:0;width:100%;height:100%}
+.game h2{font:800 27px/1.05 var(--disp);margin:0 0 4px}
+.game p{margin:0 0 8px;color:var(--muted);font-size:17px;line-height:1.3}
+.trophy{background:#ffc93a;box-shadow:0 5px 0 #d9a21c}.trophy p{color:#3b3420}.trophy h2{color:#1d1b2c}.trophy .chip{background:#1d1b2c;color:#fff}
+.chip{display:inline-block;background:var(--sun);color:#1d1b2c;border-radius:999px;padding:3px 14px;font-weight:700;font-size:16px}
+#play{position:fixed;inset:0;border:0;width:100%;height:100%;display:none;background:var(--bg)}
+body.playing #play{display:block}
+body.playing{overflow:hidden}
+.plist{display:grid;gap:10px;margin:14px 0}
+.pbtn{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:light-dark(#f4efe2,#3a3460);padding:8px 14px 8px 8px;min-height:62px;font-weight:700;font-size:20px;text-align:left}
+.pbtn.me{outline:3px solid var(--acc)}
+#newform{display:grid;gap:12px;margin:4px 0 14px;text-align:left}
+#newform label{font-weight:700}
+#pname{font:inherit;font-size:20px;padding:12px 14px;border-radius:14px;border:2px solid light-dark(#e2d9c2,#4a4370);background:var(--bg);color:var(--ink);width:100%}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{width:46px;height:46px;border-radius:50%;border:0}
+.swatches button.on{outline:4px solid var(--ink);outline-offset:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+.tabs button{flex:none;border:0;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;background:light-dark(#f1ecdf,#3a3460)}
+.tabs button.on{background:var(--sun);color:#1d1b2c}
+ol.rank{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px;text-align:left}
+ol.rank li{display:flex;align-items:center;gap:10px;background:light-dark(#f8f4ea,#332d55);border-radius:16px;padding:8px 12px 8px 8px}
+ol.rank .pl{width:34px;text-align:center;font-weight:800;font-size:22px;flex:none}
+ol.rank li:nth-child(1) .pl{color:#e0a400}ol.rank li:nth-child(2) .pl{color:#8f98a8}ol.rank li:nth-child(3) .pl{color:#c0763a}
+ol.rank .nm{flex:1;font-weight:700;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.rank .sc{font-weight:800;font-size:19px;white-space:nowrap}
+ol.rank .av{width:36px;height:36px;font-size:17px}
+.note{font-size:15px;color:var(--muted);margin:0 0 14px}
+</style>
+</head>
+<body>
+<header class="top"><div>
+<div class="toprow"><button id="who"><span class="av" id="whoav">?</span><span id="whoname">Wer spielt?</span></button><button class="btn" id="best">Bestenliste</button></div>
+<h1>Spielkiste</h1>
+<p>Kleine Spiele für zwischendurch</p>
+</div>
+<img class="deco" src="art-kiste.webp" alt="">
+</header>
+<main id="list"></main>
+<iframe id="play" title="Spiel" allow="autoplay"></iframe>
+
+<div class="overlay" id="pick" hidden><div class="box"><h2>Wer spielt?</h2><p>Tippe auf deinen Namen.</p>
+<div class="plist" id="plist"></div>
+<form id="newform" hidden><label for="pname">Dein Name</label><input id="pname" maxlength="16" autocomplete="off" placeholder="z. B. Mama"><label>Deine Farbe</label><div class="swatches" id="sw"></div><button class="btn big" type="submit">Fertig</button></form>
+<div class="row"><button class="btn" id="addp">+ Neues Profil</button><button class="btn" id="pclose">Schließen</button></div></div></div>
+
+<div class="overlay" id="board" hidden><div class="box"><h2>Bestenliste</h2>
+<div class="tabs" id="tabs"></div><ol class="rank" id="rank"></ol><p class="note" id="bnote"></p>
+<button class="btn" id="bclose">Schließen</button></div></div>
+
+<script>
+{
+// Neue Spiele: Datei in games/ anlegen und hier einen Eintrag ergänzen.
+const GAMES=[
+ {id:'pfeile',name:'Pfeilwege',unit:n=>n+' Level',
+  text:'Tippe die Pfeile an, damit sie herausfliegen. Aber nur, wenn ihr Weg frei ist!',
+  art:`<svg viewBox="0 0 112 112"><defs><linearGradient id="ga" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb3b5"/><stop offset="1" stop-color="#ff3d48"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6ffe0"/><stop offset="1" stop-color="#14b877"/></linearGradient></defs><rect width="112" height="112" fill="#24265e"/>
+  <g fill="#3a3d80">${[0,1,2,3].map(y=>[0,1,2,3].map(x=>`<circle cx="${20+x*24}" cy="${20+y*24}" r="2.5"/>`).join('')).join('')}</g>
+  <g fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 92 L20 44 L44 44" stroke="url(#ga)"/><path d="M68 92 L92 92 L92 52" stroke="url(#gb)"/><path d="M44 68 L76 68" stroke="#ffc93a"/><path d="M68 20 L68 44" stroke="#4cc9f0"/></g>
+  <polygon points="58,44 44,35 44,53" fill="#ff3d48"/><polygon points="92,38 83,52 101,52" fill="#14b877"/><polygon points="90,68 76,59 76,77" fill="#ffc93a"/><polygon points="68,58 59,44 77,44" fill="#4cc9f0"/></svg>`},
+ {id:'farben',name:'Farbröhrchen',unit:n=>n+' Level',
+  text:'Gieße die Farben hin und her, bis jedes Röhrchen nur noch eine Farbe hat.',
+  art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#123c46"/>
+  ${[['#ff5a5f','#ff5a5f','#ff5a5f','#ff5a5f'],['#4cc9f0','#ffc93a','#ff5a5f','#4cc9f0'],['#ffc93a','#ffc93a','#4cc9f0','#ffc93a']].map((t,i)=>{const x=18+i*28;return `<g>${t.map((c,j)=>`<rect x="${x}" y="${82-j*16}" width="20" height="16" fill="${c}"/>`).join('')}<path d="M${x} 26 V88 a10 10 0 0 0 20 0 V26" fill="none" stroke="#e8fbff" stroke-width="3"/>${i===0?`<rect x="${x-1}" y="14" width="22" height="14" rx="4" fill="#b07a45"/>`:''}</g>`}).join('')}</svg>`},
+ {id:'flipper',name:'Kugelwirbel',unit:n=>n.toLocaleString('de-DE')+' Punkte',
+  text:'Ein kleiner Flipper: Links und rechts tippen, damit die Kugel im Spiel bleibt.',
+  art:`<svg viewBox="0 0 112 112"><defs><radialGradient id="gk" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a93a6"/></radialGradient></defs><rect width="112" height="112" fill="#7a1a3a"/><path d="M14 112 V40 A42 42 0 0 1 98 40 V112" fill="#a3244d"/>
+  <circle cx="40" cy="44" r="11" fill="#ffc93a" stroke="#fff" stroke-width="3"/><circle cx="72" cy="44" r="11" fill="#ffc93a" stroke="#fff" stroke-width="3"/><circle cx="56" cy="66" r="11" fill="#4cc9f0" stroke="#fff" stroke-width="3"/>
+  <path d="M24 92 L48 100 M88 92 L64 100" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="62" cy="84" r="6" fill="url(#gk)"/></svg>`},
+ {id:'steine',name:'Steinschlag',unit:n=>n.toLocaleString('de-DE')+' Punkte',
+  text:'Schiebe den Schläger und lass den Ball alle bunten Steine abräumen.',
+  art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#1f4e3d"/>${['#ff5a5f','#ffc93a','#4cc9f0','#b98cff'].map((c,r)=>[0,1,2,3].map(k=>(r+k)%3===2?'':`<rect x="${10+k*24}" y="${14+r*12}" width="20" height="9" rx="3" fill="${c}"/>`).join('')).join('')}
+  <circle cx="64" cy="76" r="6" fill="#fff"/><rect x="34" y="94" width="40" height="9" rx="4.5" fill="#fff"/></svg>`},
+ {id:'bloecke',name:'Blockregen',unit:n=>n.toLocaleString('de-DE')+' Punkte',
+  text:'Drehe und schiebe die fallenden Blöcke, bis volle Reihen verschwinden.',
+  art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#2a1640"/>${[[2,8,'#4cc9f0'],[3,8,'#4cc9f0'],[4,8,'#4cc9f0'],[5,8,'#4cc9f0'],[1,9,'#ff5a5f'],[2,9,'#ff5a5f'],[3,9,'#ffc93a'],[4,9,'#ffc93a'],[5,9,'#3ddc97'],[6,9,'#3ddc97'],[1,8,'#ff5a5f'],[6,8,'#3ddc97'],[3,2,'#b98cff'],[3,3,'#b98cff'],[4,3,'#b98cff'],[3,4,'#b98cff']].map(([x,y,c])=>`<rect x="${x*12+4}" y="${y*11-2}" width="11" height="10" rx="3" fill="${c}"/>`).join('')}</svg>`},
+ {id:'perlen',name:'Perlenpfad',unit:n=>n.toLocaleString('de-DE')+' Punkte',
+  text:'Schieße Perlen in die rollende Kette. Drei gleiche Farben verschwinden!',
+  art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#e9c27e"/><path d="M8 20 H92 A12 12 0 0 1 92 44 H24 A12 12 0 0 0 24 68 H92 A12 12 0 0 1 92 92 H40" fill="none" stroke="#a8692e" stroke-width="14" stroke-linecap="round"/>${[[16,20,'#ff4d5a'],[30,20,'#ff4d5a'],[44,20,'#3d8bff'],[58,20,'#ffc531'],[72,20,'#ffc531'],[86,20,'#2fbf71'],[100,32,'#2fbf71'],[88,44,'#b06cff'],[74,44,'#ff4d5a'],[60,44,'#3d8bff'],[46,44,'#3d8bff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="rgba(0,0,0,.2)"/>`).join('')}<circle cx="56" cy="80" r="11" fill="#d08a1e" stroke="#7a4a1e" stroke-width="3"/><circle cx="56" cy="80" r="5" fill="#ff4d5a"/></svg>`}
+];
+const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
+const $=id=>document.getElementById(id),list=$('list'),play=$('play');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let profiles=LS.get('spielkiste.profiles',{}),me=LS.get('spielkiste.profile',null),db=null,shared=false;
+const rank=s=>s?(s.best||s.max||0):0;
+const scoreOf=(p,g)=>(p.scores&&p.scores[g])||0;
+const col=c=>COLORS.includes(c)?c:COLORS[0];
+const av=p=>`<span class="av" style="background:${col(p.color)}">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</span>`;
+
+function saveLocal(){LS.set('spielkiste.profiles',profiles)}
+// Schreibt das eigene Profil in die gemeinsame Datenbank, ein Schreibvorgang nach dem anderen.
+let writing=false,dirty=false;
+function push(id){
+ if(!db||!profiles[id])return;
+ if(writing){dirty=id;return}
+ writing=true;
+ db.doc('profiles/'+id).set(profiles[id]).catch(()=>{}).finally(()=>{writing=false;if(dirty){const d=dirty;dirty=false;push(d)}});
+}
+function progress(g){
+ const p=profiles[me];if(!p)return 'Neu';const s=LS.get(`spielkiste.${g.id}.${me}`,null);
+ if(g.id==='flipper'||g.id==='bloecke'){const b=Math.max(rank(s),scoreOf(p,g.id));return b?'Rekord: '+b.toLocaleString('de-DE'):'Neu'}
+ return s&&s.level?'Level '+s.level:'Neu';
+}
+function render(){
+ const p=profiles[me];
+ $('whoav').outerHTML=p?av(p).replace('class="av"','class="av" id="whoav"'):'<span class="av" id="whoav" style="background:#1d1b2c">?</span>';
+ $('whoname').textContent=p?p.name:'Wer spielt?';
+ list.innerHTML=`<button class="game trophy" id="bigbest"><svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#1d1b2c"/><path d="M36 24h40v18a20 20 0 0 1-40 0z" fill="#ffc93a"/><path d="M36 30H24a12 12 0 0 0 14 16M76 30h12a12 12 0 0 1-14 16" fill="none" stroke="#ffc93a" stroke-width="5"/><rect x="50" y="60" width="12" height="16" fill="#e0a400"/><rect x="36" y="76" width="40" height="12" rx="4" fill="#ffc93a"/><circle cx="48" cy="34" r="4" fill="#fff" opacity=".6"/></svg><div><h2>Bestenliste</h2><p>Wer ist vorne? Alle Spiele, alle aus der Familie.</p><span class="chip">${Object.keys(profiles).length} Spieler</span></div></button>`+GAMES.map(g=>`<button class="game" data-id="${g.id}"><span class="pic">${g.art}<img src="art/${g.id}.webp" alt="" onerror="this.remove()"></span><div><h2>${g.name}</h2><p>${g.text}</p><span class="chip">${progress(g)}</span></div></button>`).join('');
+}
+// Profilwahl
+let pickColor=COLORS[0];
+function openPick(){
+ const ps=Object.entries(profiles).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||''));
+ $('plist').innerHTML=ps.map(([id,p])=>`<button class="pbtn ${id===me?'me':''}" data-id="${esc(id)}">${av(p)}<span>${esc(p.name)}</span></button>`).join('');
+ $('newform').hidden=ps.length>0;$('addp').hidden=!ps.length;$('pclose').hidden=!me;
+ $('sw').innerHTML=COLORS.map(c=>`<button type="button" data-c="${c}" class="${c===pickColor?'on':''}" style="background:${c}" aria-label="Farbe"></button>`).join('');
+ $('pick').hidden=false;
+}
+function choose(id){
+ me=id;LS.set('spielkiste.profile',id);$('pick').hidden=true;render();
+}
+$('plist').onclick=e=>{const b=e.target.closest('.pbtn');if(b)choose(b.dataset.id)};
+$('addp').onclick=()=>{$('newform').hidden=false;$('addp').hidden=true;$('pname').focus()};
+$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickColor=b.dataset.c;[...$('sw').children].forEach(x=>x.classList.toggle('on',x===b))};
+$('newform').onsubmit=e=>{
+ e.preventDefault();const name=$('pname').value.trim().slice(0,16);if(!name){$('pname').focus();return}
+ const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),first=!Object.keys(profiles).length;
+ profiles[id]={name,color:pickColor,scores:{},progress:{},t:Date.now()};
+ if(first)for(const g of ['pfeile','farben']){const old=LS.get('spielkiste.'+g,null);if(old){LS.set(`spielkiste.${g}.${id}`,old);profiles[id].progress[g]=old;profiles[id].scores[g]=Math.max(0,(old.max||1)-1);try{localStorage.removeItem('spielkiste.'+g)}catch(e){}}}
+ saveLocal();push(id);$('pname').value='';choose(id);
+};
+$('pclose').onclick=()=>$('pick').hidden=true;
+$('who').onclick=openPick;
+// Bestenliste
+let tab=GAMES[0].id;
+function drawBoard(){
+ const g=GAMES.find(x=>x.id===tab);
+ $('tabs').innerHTML=GAMES.map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}">${x.name}</button>`).join('');
+ const rows=Object.entries(profiles).map(([id,p])=>({id,p,s:scoreOf(p,g.id)})).sort((a,b)=>b.s-a.s);
+ $('rank').innerHTML=rows.length?rows.map((r,i)=>`<li><span class="pl">${i+1}</span>${av(r.p)}<span class="nm">${esc(r.p.name)}${r.id===me?' (du)':''}</span><span class="sc">${r.s?esc(g.unit(r.s)):'–'}</span></li>`).join(''):'<li>Noch keine Spieler.</li>';
+ $('bnote').textContent=shared?'Gemeinsame Liste für die ganze Familie.':'Diese Liste gilt im Moment nur für dieses Gerät.';
+}
+$('best').onclick=()=>{drawBoard();$('board').hidden=false};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.id;drawBoard()}};
+$('bclose').onclick=()=>$('board').hidden=true;
+// Spiele öffnen
+function route(){
+ const g=GAMES.find(x=>x.id===location.hash.slice(1));
+ if(g){
+  if(!profiles[me]){location.hash='start';openPick();return}
+  const sp=profiles[me].progress&&profiles[me].progress[g.id],key=`spielkiste.${g.id}.${me}`;
+  if(sp&&rank(sp)>rank(LS.get(key,null)))LS.set(key,sp);
+  if(play.dataset.id!==g.id){play.src=`games/${g.id}.html`;play.dataset.id=g.id}
+  document.body.classList.add('playing');
+ }else{document.body.classList.remove('playing');play.removeAttribute('src');play.dataset.id='';render()}
+}
+list.addEventListener('click',e=>{const b=e.target.closest('.game');if(!b)return;if(b.id==='bigbest'){drawBoard();$('board').hidden=false}else location.hash=b.dataset.id});
+addEventListener('hashchange',route);
+addEventListener('message',e=>{
+ const d=e.data;if(d==='spielkiste:home'){location.hash='start';return}
+ if(d==='spielkiste:board'){location.hash='start';drawBoard();$('board').hidden=false;return}
+ if(d&&d.t==='spielkiste:save'&&profiles[me]&&GAMES.some(g=>g.id===d.game)){
+  const p=profiles[me];p.progress=p.progress||{};p.scores=p.scores||{};
+  p.progress[d.game]=d.save;p.scores[d.game]=Math.max(scoreOf(p,d.game),+d.score||0);p.t=Date.now();
+  saveLocal();push(me);
+ }
+});
+// Gemeinsame Datenbank (nur wenn angemeldet über claude.ai)
+// Eingang der gemeinsamen Profile (aus claude.ai-Datenbank oder Firebase)
+let firstSync=true;
+function apply(list,fromCache){
+ shared=true;const seen=new Set();
+ list.forEach(({id,v})=>{if(!id||!v||typeof v.name!=='string')return;seen.add(id);
+  const mine=profiles[id];if(mine&&id===me&&(mine.t||0)>(v.t||0))return;
+  profiles[id]={name:v.name.slice(0,16),color:col(v.color),scores:v.scores||{},progress:v.progress||{},t:v.t||0}});
+ if(firstSync&&!fromCache){firstSync=false;for(const id of Object.keys(profiles))if(!seen.has(id))push(id)}
+ saveLocal();if(!document.body.classList.contains('playing'))render();if(!$('board').hidden)drawBoard();if(!$('pick').hidden)openPick();
+}
+const FB=window.SPIELKISTE_FIREBASE;
+if(FB&&FB.projectId&&FB.apiKey){
+ const base=`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FB.projectId)}/databases/(default)/documents/profiles`,key='key='+encodeURIComponent(FB.apiKey);
+ const enc=v=>v==null?{nullValue:null}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:Array.isArray(v)?{arrayValue:{values:v.map(enc)}}:{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,enc(x)]))}};
+ const dec=f=>!f?null:'integerValue'in f?+f.integerValue:'doubleValue'in f?f.doubleValue:'stringValue'in f?f.stringValue:'booleanValue'in f?f.booleanValue:'arrayValue'in f?(f.arrayValue.values||[]).map(dec):'mapValue'in f?Object.fromEntries(Object.entries(f.mapValue.fields||{}).map(([k,x])=>[k,dec(x)])):null;
+ db={doc:p=>({set:v=>fetch(`${base}/${encodeURIComponent(p.split('/')[1])}?${key}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:enc(v).mapValue.fields})}).then(r=>{if(!r.ok)throw new Error(r.status)})})};
+ const pull=()=>fetch(`${base}?pageSize=300&${key}`).then(r=>r.ok?r.json():Promise.reject()).then(j=>apply((j.documents||[]).map(d=>({id:d.name.split('/').pop(),v:dec({mapValue:{fields:d.fields||{}}})})),false)).catch(()=>{});
+ pull();setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('playing'))pull()},15000);
+ addEventListener('focus',pull);
+}else{
+ const connect=n=>{
+  if(!window.claude?.use){if(n<10)setTimeout(()=>connect(n+1),800);return}
+  window.claude.use('db').then(d=>{if(!d)return;db=d;
+   db.collection('profiles').onSnapshot(snap=>apply(snap.docs.filter(s=>s.exists).map(s=>({id:s.id||(s.ref&&s.ref.id),v:s.data()})),snap.metadata&&snap.metadata.fromCache),()=>{});
+  }).catch(()=>{});
+ };
+ connect(0);
+}
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+render();route();
+if(!profiles[me])openPick();
+}
+</script>
+</body>
+</html>

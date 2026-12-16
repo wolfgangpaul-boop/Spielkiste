@@ -1,0 +1,98 @@
+// Einfache Musik und Geräusche für alle Spiele (Web Audio, keine Dateien).
+(()=>{
+const K='spielkiste.sound';
+let st={mode:0}; // 0 = Musik + Geräusche, 1 = nur Geräusche, 2 = stumm
+try{Object.assign(st,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+let ctx=null,master,mus,mgain,timer=null,song=null,step=0,nextT=0,want=false;
+// Echte Klänge und Musik (mit ElevenLabs erzeugt); bis sie geladen sind, springt der kleine Synthesizer ein.
+const BASE=((document.currentScript&&document.currentScript.src)||location.href).replace(/[^/]*$/,'');
+const NAMES=['tap','pop','whoosh','bump','pour','cork','win','lose','bounce','brick','flip','bumper','ding','launch'];
+const VOL={tap:.45,flip:.55,bounce:.5,bump:.6,brick:.55,bumper:.65,ding:.6,pop:.7,whoosh:.6,launch:.7,pour:.8,cork:.7,win:.75,lose:.7};
+const VARY={bounce:1,brick:1,bumper:1,pop:1,ding:1,flip:1,tap:1};
+const raw={},buf={};
+NAMES.forEach(n=>fetch(BASE+'sfx/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
+function dec(n){const a=raw[n];if(!a||buf[n])return;delete raw[n];try{ctx.decodeAudioData(a,b=>{buf[n]=b},()=>{})}catch(e){}}
+const GAME=(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
+let mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
+if(GAME)fetch(BASE+'music/'+GAME+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){mraw=a;if(ctx)mdec()}else mpending=false}).catch(()=>{mpending=false});
+function mdec(){if(!mraw||mbuf)return;const a=mraw;mraw=null;try{ctx.decodeAudioData(a,b=>{mbuf=b;mpending=false;
+ const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;mLS=i/b.sampleRate;mLE=(j+1)/b.sampleRate;
+ if(want){stopSynth();start()}},()=>{mpending=false})}catch(e){mpending=false}}
+// iPhone: Ton erst nach einer echten Berührung (touchend/click) freischalten; die stille Audio-Datei
+// sorgt dafür, dass der Ton auch bei eingeschaltetem Stummschalter nicht ganz verschluckt wird.
+let silent=null;
+function unlockIOS(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!silent){silent=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');silent.loop=true;silent.setAttribute('playsinline','')}
+ const p=silent.play();if(p&&p.catch)p.catch(()=>{});
+ if(ctx){const b=ctx.createBuffer(1,1,22050),src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start(0)}
+}
+function ac(){
+ if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+  ctx=new C();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);
+  mus=ctx.createGain();mus.gain.value=.14;mus.connect(master);mgain=ctx.createGain();mgain.gain.value=.34;mgain.connect(master);Object.keys(raw).forEach(dec);mdec()}
+ if(ctx.state==='suspended')ctx.resume();
+ return ctx;
+}
+function tone(f,t,d,type,v,dest,slide){
+ const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+ if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g);g.connect(dest||master);o.start(t);o.stop(t+d+.03);
+}
+const FX={
+ tap:t=>tone(660,t,.08,'triangle',.25),
+ pop:t=>tone(500,t,.14,'sine',.35,0,1100),
+ whoosh:t=>tone(260,t,.28,'triangle',.2,0,1300),
+ bump:t=>tone(150,t,.16,'square',.12,0,90),
+ pour:t=>{tone(420,t,.1,'sine',.25,0,700);tone(520,t+.08,.12,'sine',.2,0,950)},
+ cork:t=>{tone(1000,t,.05,'square',.12,0,500);tone(1500,t+.06,.12,'sine',.2)},
+ win:t=>[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.11,.32,'triangle',.3)),
+ lose:t=>[392,330,262].forEach((f,i)=>tone(f,t+i*.17,.28,'triangle',.25)),
+ bounce:t=>tone(440,t,.06,'square',.1),
+ brick:t=>tone(650+Math.random()*350,t,.09,'square',.1),
+ flip:t=>tone(170,t,.06,'square',.12,0,110),
+ bumper:t=>tone(880,t,.1,'square',.13,0,1320),
+ ding:t=>tone(1320,t,.25,'sine',.25),
+ launch:t=>tone(200,t,.35,'sawtooth',.12,0,800)
+};
+function play(n){if(st.mode===2||!ac())return;const b=buf[n];
+ if(b){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;if(VARY[n])s.playbackRate.value=.94+Math.random()*.12;g.gain.value=VOL[n]||.7;s.connect(g);g.connect(master);s.start();return}
+ if(raw[n])dec(n);if(FX[n])FX[n](ctx.currentTime)}
+const mf=m=>440*2**((m-69)/12);
+function sched(){
+ if(!song)return;const e=60/song.bpm/2;
+ while(nextT<ctx.currentTime+.25){
+  const i=step%song.mel.length,n=song.mel[i];
+  if(n)tone(mf(n),nextT,e*.9,song.wave||'triangle',.5,mus);
+  if(i%2===0){const b=song.bass[(i>>1)%song.bass.length];if(b)tone(mf(b),nextT,e*1.8,'sine',.7,mus)}
+  nextT+=e;step++;
+ }
+}
+function start(){want=true;if(st.mode!==0||!ac())return;
+ if(mbuf){if(msrc)return;const s=ctx.createBufferSource();s.buffer=mbuf;s.loop=true;s.loopStart=mLS;s.loopEnd=mLE;const t=ctx.currentTime;mgain.gain.cancelScheduledValues(t);mgain.gain.setValueAtTime(0,t);mgain.gain.linearRampToValueAtTime(.34,t+1.2);s.connect(mgain);s.start(t,mLS);msrc=s;return}
+ if(mpending||!song||timer)return;nextT=ctx.currentTime+.08;timer=setInterval(sched,70)}
+function stopSynth(){clearInterval(timer);timer=null}
+function stop(){want=false;stopSynth();if(msrc){const s=msrc;msrc=null;try{const t=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t);mgain.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}}
+const ICON=['<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 8a5 5 0 0 1 0 8M19.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'];
+const LBL=['Musik und Geräusche an','Nur Geräusche','Ton aus'];
+function button(b){
+ const draw=()=>{b.innerHTML=`<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">${ICON[st.mode]}</svg>`;b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
+ draw();
+ b.addEventListener('click',()=>{st.mode=(st.mode+1)%3;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}draw();if(st.mode===0)start();else stop();if(st.mode<2)play('tap')});
+}
+const go=()=>{ac();unlockIOS();start()};['pointerdown','touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,go,true));
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){const w=want;stop();want=w;ctx.suspend()}else{ctx.resume();if(want)start()}});
+// Startbild: großer Titel und blinkendes "Tippe zum Starten".
+function splash(title,cb,sub){
+ const d=document.createElement('div');d.className='splash';
+ d.innerHTML=`<h2></h2>${sub?'<small></small>':''}<div class="blink">Tippe zum Starten</div>`;
+ d.querySelector('h2').textContent=title;if(sub)d.querySelector('small').textContent=sub;
+ d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();d.remove();ac();unlockIOS();start();play('tap');cb&&cb()},{once:true});
+ document.body.appendChild(d);
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-board]')&&parent!==window)parent.postMessage('spielkiste:board','*')});
+window.Sound={play,start,stop,button,splash,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
+})();
