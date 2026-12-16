@@ -15,14 +15,14 @@ header .ttl span{white-space:nowrap}
 header .ttl b{font-size:26px;letter-spacing:.5px;transition:transform .15s}
 header .ttl b.pump{transform:scale(1.18)}
 header #snd{flex:none;padding:0}
+header .btn{background:linear-gradient(#f6d29a,#d99a52);color:#5a2e0c;box-shadow:0 4px 0 #8e5522,inset 0 2px 0 rgba(255,255,255,.55);border-radius:18px;min-height:50px}
+header .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8e5522,inset 0 2px 0 rgba(255,255,255,.55)}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;display:block;touch-action:none}
 footer.bar{gap:8px;padding-top:6px}
-footer .btn{font-size:28px;padding:0;min-width:56px;min-height:62px;flex:1;max-width:88px;background:linear-gradient(#f3c987,#d99a52);color:#5a2e0c;box-shadow:0 4px 0 #9c6128,inset 0 2px 0 rgba(255,255,255,.5);border-radius:20px}
-footer .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9c6128,inset 0 2px 0 rgba(255,255,255,.5)}
-footer #bh{font-size:15px;font-weight:800;line-height:1}
-footer #bh.used{opacity:.45}
-footer svg{width:30px;height:30px;display:block;margin:auto}
+footer .btn{padding:0;min-width:56px;min-height:66px;flex:1;max-width:92px;background:transparent center/100% 100% no-repeat;border-radius:22px;color:transparent;font-size:0;transition:transform .06s,filter .06s}
+footer .btn:active,footer .btn.down{transform:translateY(3px) scale(.97);filter:brightness(.92)}
+footer #bh.used{filter:saturate(.25) brightness(.85)}
 .box .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
 .box .stats div{background:light-dark(#f6f0e2,#3a3460);border-radius:16px;padding:8px 6px;font-size:15px;color:var(--muted);font-weight:700}
 .box .stats b{display:block;font-size:24px;color:var(--ink);line-height:1.1}
@@ -34,11 +34,11 @@ footer svg{width:30px;height:30px;display:block;margin:auto}
 <header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Level</button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar">
- <button class="btn" id="bh" aria-label="Stein festhalten">Halten</button>
- <button class="btn" id="bl" aria-label="Nach links"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
- <button class="btn" id="br" aria-label="Drehen"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M19.5 3.5v5h-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
- <button class="btn" id="bt" aria-label="Nach rechts"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
- <button class="btn" id="bd" aria-label="Ganz fallen lassen"><svg viewBox="0 0 24 24"><path d="m6 5 6 6 6-6M6 11l6 6 6-6M5 21h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button class="btn" id="bh" aria-label="Stein festhalten"></button>
+ <button class="btn" id="bl" aria-label="Nach links"></button>
+ <button class="btn" id="br" aria-label="Drehen"></button>
+ <button class="btn" id="bt" aria-label="Nach rechts"></button>
+ <button class="btn" id="bd" aria-label="Ganz fallen lassen"></button>
 </footer>
 <div class="overlay" id="over" hidden><div class="box"><h2 id="overh">Spiel vorbei</h2><div class="rec" id="overrec" hidden>Neuer Rekord!</div><div class="stats" id="stats"></div><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn big" id="again">Nochmal</button></div></div></div>
 <div class="overlay" id="levels" hidden><div class="box"><h2>Startlevel</h2><p>Je höher, desto schneller.</p><div class="lvgrid" id="lvgrid"></div><button class="btn" id="lvclose">Schließen</button></div></div>
@@ -326,6 +326,35 @@ $('back').onclick=()=>{if(state!=='idle'&&state!=='over'&&score>save.best){save.
 $('lvbtn').onclick=()=>{pause();$('pause').hidden=true;const top=Math.max(10,Math.ceil(save.max/10)*10);let s='';for(let n=1;n<=top;n++)s+=`<button data-n="${n}" class="${n<=save.max?'done':''} ${n===startLevel?'cur':''}" ${n>save.max?'disabled':''}>${n}</button>`;$('lvgrid').innerHTML=s;$('levels').hidden=false};
 $('lvgrid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){$('levels').hidden=true;start(+b.dataset.n)}};
 $('lvclose').onclick=()=>{$('levels').hidden=true;if(state==='pause')resume()};
+
+// ---------- Tasten: glänzende Spielzeugtasten mit plastischen Symbolen, im Spiel gemalt ----------
+const KEYS={bh:{c:'#43c98a',i:'hold'},bl:{c:'#4d8cff',i:'left'},br:{c:'#a678f0',i:'rot'},bt:{c:'#4d8cff',i:'right'},bd:{c:'#ff8a3d',i:'drop'}};
+function rrp(c,x,y,w,h,r){c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function keyIcon(c,i,w,h){const s=Math.min(w,h),cxk=w/2,cyk=h/2-s*.03;c.beginPath();
+ if(i==='left'||i==='right'){const d=i==='left'?-1:1,a=s*.3;c.moveTo(cxk+d*a,cyk);c.lineTo(cxk-d*a*.15,cyk-a*.95);c.lineTo(cxk-d*a*.15,cyk-a*.42);c.lineTo(cxk-d*a,cyk-a*.42);c.lineTo(cxk-d*a,cyk+a*.42);c.lineTo(cxk-d*a*.15,cyk+a*.42);c.lineTo(cxk-d*a*.15,cyk+a*.95);c.closePath()}
+ else if(i==='rot'){const R=s*.22,t=s*.1,b=-Math.PI*.3,e=Math.PI*1.25;c.arc(cxk,cyk+s*.02,R+t/2,b,e,false);c.arc(cxk,cyk+s*.02,R-t/2,e,b,true);c.closePath();
+  const px=cxk+Math.cos(e)*R,py=cyk+s*.02+Math.sin(e)*R,tx=-Math.sin(e),ty=Math.cos(e),nx=Math.cos(e),ny=Math.sin(e),k=s*.14;
+  c.moveTo(px+tx*k*1.1,py+ty*k*1.1);c.lineTo(px+nx*k-tx*k*.25,py+ny*k-ty*k*.25);c.lineTo(px-nx*k-tx*k*.25,py-ny*k-ty*k*.25);c.closePath()}
+ else if(i==='drop'){const a=s*.25;for(const o of[-.95,-.3]){c.moveTo(cxk-a,cyk+a*o);c.lineTo(cxk,cyk+a*(o+.6));c.lineTo(cxk+a,cyk+a*o);c.lineTo(cxk+a,cyk+a*(o+.42));c.lineTo(cxk,cyk+a*(o+1.02));c.lineTo(cxk-a,cyk+a*(o+.42));c.closePath()}
+  rrp(c,cxk-a*1.05,cyk+a*.85,a*2.1,a*.34,a*.14)}
+ else if(i==='hold'){const q=s*.155,g=s*.016,x0=cxk-q*1.5,y0=cyk-q*1.35;
+  rrp(c,x0+q+g,y0+g,q-2*g,q-2*g,q*.22);for(let j=0;j<3;j++)rrp(c,x0+j*q+g,y0+q+g,q-2*g,q-2*g,q*.22);
+  const tw=s*.6,ty=cyk+q*1.05;c.moveTo(cxk-tw/2,ty-q*.55);c.lineTo(cxk-tw/2+q*.3,ty-q*.55);c.lineTo(cxk-tw/2+q*.3,ty);c.lineTo(cxk+tw/2-q*.3,ty);c.lineTo(cxk+tw/2-q*.3,ty-q*.55);c.lineTo(cxk+tw/2,ty-q*.55);c.lineTo(cxk+tw/2,ty+q*.3);c.lineTo(cxk-tw/2,ty+q*.3);c.closePath()}
+}
+function paintKey(el){const k=KEYS[el.id],w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,3),o=document.createElement('canvas');o.width=w*d;o.height=h*d;const c=o.getContext('2d');c.scale(d,d);
+ const r=Math.min(22,h*.32),lip=h*.08,col=k.c;
+ c.fillStyle='rgba(0,0,0,.28)';rr(c,1,lip+1,w-2,h-lip-1,r);c.fill();
+ c.fillStyle=shade(col,-.45);rr(c,1,lip*.4,w-2,h-lip*.4-1,r);c.fill();
+ let g=c.createLinearGradient(0,0,0,h-lip);g.addColorStop(0,shade(col,.38));g.addColorStop(.5,col);g.addColorStop(1,shade(col,-.15));c.fillStyle=g;rr(c,1,0,w-2,h-lip-2,r);c.fill();
+ const m=Math.min(w,h)*.1;g=c.createLinearGradient(0,m,0,h-lip-m);g.addColorStop(0,shade(col,.14));g.addColorStop(1,shade(col,-.08));c.fillStyle=g;rr(c,m,m*.8,w-2*m,h-lip-2-m*1.8,r*.7);c.fill();
+ c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1.5;rr(c,m,m*.8,w-2*m,h-lip-2-m*1.8,r*.7);c.stroke();
+ c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.ellipse(w*.3,h*.17,w*.17,h*.06,-.2,0,7);c.fill();
+ const ih=h-lip;
+ c.save();c.translate(0,ih*.045);keyIcon(c,k.i,w,ih);c.fillStyle=shade(col,-.5);c.globalAlpha=.75;c.fill();c.restore();
+ keyIcon(c,k.i,w,ih);g=c.createLinearGradient(0,ih*.25,0,ih*.75);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#e7e0f4');c.fillStyle=g;c.fill();
+  el.style.backgroundImage=`url(${o.toDataURL()})`}
+const paintKeys=()=>Object.keys(KEYS).forEach(id=>paintKey($(id)));
+new ResizeObserver(paintKeys).observe(document.querySelector('footer'));
 new ResizeObserver(fit).observe(stage);
 document.fonts&&document.fonts.ready.then(()=>{drawBg=null});
 Sound.button($('snd'));
