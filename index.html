@@ -46,16 +46,26 @@ body.playing{overflow:hidden}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swatches button{width:46px;height:46px;border-radius:50%;border:0}
 .swatches button.on{outline:4px solid var(--ink);outline-offset:2px}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
-.tabs button{flex:none;border:0;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700;background:light-dark(#f1ecdf,#3a3460)}
-.tabs button.on{background:var(--sun);color:#1d1b2c}
-ol.rank{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px;text-align:left}
-ol.rank li{display:flex;align-items:center;gap:10px;background:light-dark(#f8f4ea,#332d55);border-radius:16px;padding:8px 12px 8px 8px}
-ol.rank .pl{width:34px;text-align:center;font-weight:800;font-size:22px;flex:none}
-ol.rank li:nth-child(1) .pl{color:#e0a400}ol.rank li:nth-child(2) .pl{color:#8f98a8}ol.rank li:nth-child(3) .pl{color:#c0763a}
-ol.rank .nm{flex:1;font-weight:700;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-ol.rank .sc{font-weight:800;font-size:19px;white-space:nowrap}
-ol.rank .av{width:36px;height:36px;font-size:17px}
+#board .box{width:min(440px,100%);padding:22px 14px calc(18px + env(safe-area-inset-bottom))}
+#board h2{font-size:clamp(30px,9vw,38px)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 12px}
+.tabs button{border:0;border-radius:14px;padding:6px 2px 5px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:13px;line-height:1.1;background:light-dark(#f1ecdf,#3a3460);color:inherit}
+.tabs button img{width:32px;height:32px;border-radius:8px;flex:none}
+.tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs button.on{background:var(--sun);color:#1d1b2c;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
+ol.rank{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px;text-align:left}
+ol.rank li{display:grid;grid-template-columns:30px 38px minmax(0,1fr);align-items:center;gap:8px;background:light-dark(#f8f4ea,#332d55);border-radius:16px;padding:8px 12px 8px 6px}
+ol.rank li.me{box-shadow:inset 0 0 0 2px var(--sun)}
+ol.rank li.empty{display:block;text-align:center;padding:14px;color:var(--muted)}
+ol.rank .pl{text-align:center;font-weight:800;font-size:20px;line-height:1}
+ol.rank .pl.medal{font-size:24px}
+ol.rank .who{min-width:0;line-height:1.15}
+ol.rank .nm{display:block;font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.rank .nm small{font-weight:600;font-size:13px;color:var(--muted)}
+ol.rank .sc{display:block;font-weight:700;font-size:15px;color:var(--muted)}
+ol.rank li:nth-child(-n+3) .sc{color:light-dark(#8a5a00,#ffd166)}ol.rank .sc.none{color:var(--muted)!important;font-weight:600}#bnote{font-size:15px;margin:0 0 12px}
+ol.rank .av{width:38px;height:38px;font-size:18px}
+@media(max-width:360px){#board .box{padding:18px 10px}.tabs button{font-size:12px;min-height:56px}.tabs button img{width:28px;height:28px}ol.rank .nm{font-size:17px}}
 .note{font-size:15px;color:var(--muted);margin:0 0 14px}
 </style>
 </head>
@@ -168,10 +178,11 @@ $('who').onclick=openPick;
 let tab=GAMES[0].id;
 function drawBoard(){
  const g=GAMES.find(x=>x.id===tab);
- $('tabs').innerHTML=GAMES.map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}">${x.name}</button>`).join('');
- const rows=Object.entries(profiles).map(([id,p])=>({id,p,s:scoreOf(p,g.id)})).sort((a,b)=>b.s-a.s);
- $('rank').innerHTML=rows.length?rows.map((r,i)=>`<li><span class="pl">${i+1}</span>${av(r.p)}<span class="nm">${esc(r.p.name)}${r.id===me?' (du)':''}</span><span class="sc">${r.s?esc(g.unit(r.s)):'–'}</span></li>`).join(''):'<li>Noch keine Spieler.</li>';
- $('bnote').textContent=shared?'Gemeinsame Liste für die ganze Familie.':'Diese Liste gilt im Moment nur für dieses Gerät.';
+ $('tabs').innerHTML=GAMES.map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" aria-pressed="${x.id===tab}"><img src="art/${x.id}.webp" alt=""><span>${x.name}</span></button>`).join('');
+ const rows=Object.entries(profiles).map(([id,p])=>({id,p,s:scoreOf(p,g.id)})).sort((a,b)=>b.s-a.s||String(a.p.name).localeCompare(b.p.name));
+ const M=['🥇','🥈','🥉'];
+ $('rank').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===me?'me':''}"><span class="pl ${r.s&&i<3?'medal':''}">${r.s&&i<3?M[i]:i+1}</span>${av(r.p)}<span class="who"><span class="nm">${esc(r.p.name)}${r.id===me?' <small>(du)</small>':''}</span><span class="sc ${r.s?'':'none'}">${r.s?esc(g.unit(r.s)):'noch nicht gespielt'}</span></span></li>`).join(''):'<li class="empty">Noch keine Spieler.</li>';
+ $('bnote').textContent=shared?'Gemeinsame Liste der ganzen Familie':'Nur auf diesem Gerät gespeichert';
 }
 $('best').onclick=()=>{drawBoard();$('board').hidden=false};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.id;drawBoard()}};
