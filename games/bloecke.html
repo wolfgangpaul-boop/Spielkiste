@@ -12,6 +12,7 @@
 body{display:flex;flex-direction:column;background:#2a1543;color:#fff;overflow:hidden}
 header.bar{gap:8px}
 header .ttl span{white-space:nowrap}
+@media(max-width:390px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}header #snd{min-width:46px}header .ttl b{font-size:22px}header .ttl span{font-size:14px}}
 header .ttl b{font-size:26px;letter-spacing:.5px;transition:transform .15s}
 header .ttl b.pump{transform:scale(1.18)}
 header #snd{flex:none;padding:0}
@@ -162,6 +163,7 @@ function fit(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Mat
  const pad=10,gap=10;cs=Math.floor(Math.min((W-pad*2-gap-26)/(CW+3.3),(H-pad*2-26)/CH));cs=Math.max(cs,10);fr=Math.max(8,Math.round(cs*.42));
  const sw=Math.round(cs*3.3),total=CW*cs+fr*2+gap+sw;bx=Math.round((W-total)/2)+fr;by=Math.round((H-CH*cs)/2);
  side={x:bx+CW*cs+fr+gap,w:sw,y:by-fr};sprites={};drawBg=null}
+function ftext(c,t,x,y,px,wt,max){c.font=`${wt} ${Math.round(px)}px "Baloo 2",sans-serif`;const w=c.measureText(t).width;if(w>max){c.font=`${wt} ${Math.floor(px*max/w)}px "Baloo 2",sans-serif`}c.fillText(t,x,y)}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function shade(hex,k){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))));return`rgb(${f(r)},${f(g)},${f(b)})`}
 // Ein Stein wie aus glänzendem Spielzeug-Kunststoff, einmal pro Farbe und Größe vorgemalt.
@@ -196,7 +198,7 @@ function makeBg(){const o=document.createElement('canvas');o.width=W*dpr;o.heigh
  const sx=side.x,sw=side.w;
  const box=(yy,hh,label)=>{c.fillStyle='rgba(0,0,0,.25)';rr(c,sx+1,yy+4,sw,hh,cs*.5);c.fill();g=c.createLinearGradient(sx,yy,sx,yy+hh);g.addColorStop(0,'#f6d29a');g.addColorStop(1,'#cf9450');c.fillStyle=g;rr(c,sx,yy,sw,hh,cs*.5);c.fill();
   c.fillStyle='#3b1c5e';rr(c,sx+cs*.22,yy+cs*.95,sw-cs*.44,hh-cs*1.17,cs*.32);c.fill();
-  c.fillStyle='#6b3b12';c.font=`800 ${Math.round(cs*.62)}px "Baloo 2",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(label,sx+sw/2,yy+cs*.52)};
+  c.fillStyle='#6b3b12';c.textAlign='center';c.textBaseline='middle';ftext(c,label,sx+sw/2,yy+cs*.5,Math.max(14,cs*.78),800,sw-cs*.3)};
  side.hold={x:sx,y:side.y,w:sw,h:Math.round(cs*3.4)};box(side.hold.y,side.hold.h,'Halten');
  side.next={x:sx,y:side.hold.y+side.hold.h+cs*.6,w:sw,h:Math.round(cs*7.6)};box(side.next.y,side.next.h,'Nächste');
  side.info={x:sx,y:side.next.y+side.next.h+cs*.6,w:sw,h:Math.round(cs*5.2)};box(side.info.y,side.info.h,'Reihen');
@@ -253,11 +255,11 @@ function draw(dt,now){
  // Seitenfächer füllen
  if(side.hold){const h=side.hold,ms=Math.round(cs*.72);holdPulse=Math.max(0,holdPulse-dt*3);
   if(hold!=null){c.save();const s=1+holdPulse*.25,cxp=h.x+h.w/2,cyp=h.y+cs*.95+(h.h-cs*1.17)/2;c.translate(cxp,cyp);c.scale(s,s);drawMini(c,hold,0,0,ms,holdUsed?.4:1);c.restore()}
-  else{c.fillStyle='rgba(255,255,255,.35)';c.font=`700 ${Math.round(cs*.5)}px "Baloo 2",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('leer',h.x+h.w/2,h.y+cs*.95+(h.h-cs*1.17)/2)}
+  else{c.fillStyle='rgba(255,255,255,.35)';c.textAlign='center';c.textBaseline='middle';ftext(c,'leer',h.x+h.w/2,h.y+cs*.95+(h.h-cs*1.17)/2,Math.max(13,cs*.62),700,h.w-cs*.6)}
   const n=side.next;if(queue.length){drawMini(c,queue[0],n.x+n.w/2,n.y+cs*2.4,ms);drawMini(c,queue[1],n.x+n.w/2,n.y+cs*4.65,Math.round(cs*.55),.85);drawMini(c,queue[2],n.x+n.w/2,n.y+cs*6.45,Math.round(cs*.55),.7)}
-  const f=side.info;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.font=`800 ${Math.round(cs*1.05)}px "Baloo 2",sans-serif`;c.fillText(lines,f.x+f.w/2,f.y+cs*1.75);
-  c.fillStyle='#ffd16a';c.font=`700 ${Math.round(cs*.48)}px "Baloo 2",sans-serif`;c.fillText('Rekord',f.x+f.w/2,f.y+cs*2.95);
-  c.fillStyle='#fff';c.font=`800 ${Math.round(cs*(save.best>99999?.5:.62))}px "Baloo 2",sans-serif`;c.fillText(fmt(save.best),f.x+f.w/2,f.y+cs*3.65);
+  const f=side.info;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';ftext(c,String(lines),f.x+f.w/2,f.y+cs*1.75,Math.max(20,cs*1.2),800,f.w-cs*.6);
+  c.fillStyle='#ffd16a';ftext(c,'Rekord',f.x+f.w/2,f.y+cs*2.95,Math.max(13,cs*.64),800,f.w-cs*.5);
+  c.fillStyle='#fff';ftext(c,fmt(save.best),f.x+f.w/2,f.y+cs*3.7,Math.max(16,cs*.9),800,f.w-cs*.45);
   const lv=(lines%10)/10;c.fillStyle='rgba(255,255,255,.15)';rr(c,f.x+cs*.5,f.y+cs*4.35,f.w-cs,cs*.3,cs*.15);c.fill();c.fillStyle='#7ff0c6';rr(c,f.x+cs*.5,f.y+cs*4.35,Math.max(cs*.3,(f.w-cs)*lv),cs*.3,cs*.15);c.fill()}
  // Teilchen
  parts=parts.filter(p=>{p.t+=dt;if(p.t>p.life)return false;p.vy+=(p.kind==='conf'?6:22)*dt;if(p.kind==='conf'){p.vx*=.99;p.vy=Math.min(p.vy,4)}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.rot!=null)p.rot+=p.vr*dt;

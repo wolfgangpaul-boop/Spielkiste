@@ -13,6 +13,15 @@ body{display:flex;flex-direction:column;background:#c2561a;color:#fff;overflow:h
 header.bar,footer.bar{background:linear-gradient(#d9772e,#c2561a)}
 #stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 canvas{display:block;touch-action:none}
+.bar .btn,.box .btn{background:linear-gradient(#fff8e6,#f3d394);color:#6a3313;border:0;border-bottom:5px solid #c58646;box-shadow:0 5px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(200,130,60,.25);text-shadow:0 1px 0 rgba(255,255,255,.7);border-radius:18px;transition:transform .08s}
+.bar .btn:active,.box .btn:active{transform:translateY(3px);border-bottom-width:2px;box-shadow:0 2px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9)}
+.box .btn.big{background:linear-gradient(#ffeb94,#ffbf2a);border-bottom-color:#cf8500;color:#5a2a00}
+.bar .btn svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
+.box{background:linear-gradient(#fffaf0,#f6e3bd);color:#4a2608;border:4px solid #e4bd84}
+.box p{color:#7a4a1e}
+.lvgrid button{background:linear-gradient(#fff8e6,#f0d29c);color:#6a3313;border-bottom:4px solid #c58646!important}
+.lvgrid button.done{background:linear-gradient(#ffeb94,#ffbf2a);border-bottom-color:#cf8500!important}
+@media(max-width:340px){.bar{gap:6px;padding-left:8px;padding-right:8px}.bar .btn{padding:0 10px;font-size:16px;min-width:46px}}
 #ostars span{display:inline-block;opacity:0;transform:scale(.2) rotate(-40deg)}
 #ostars span.on{animation:starpop .45s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes starpop{to{opacity:1;transform:none}}
@@ -58,6 +67,7 @@ function spiral(){const p=[[-40,70],[20,90]];for(let k=0;k<=60;k++){const t=k/60
 function oval(){const p=[[440,60],[380,80]];for(let k=0;k<=50;k++){const t=k/50,a=-1.1-t*Math.PI*2.6,s=1-t*.42;p.push([200+170*s*Math.cos(a),330+260*s*Math.sin(a)])}return p}
 function heart(){const p=[[140,-40],[178,40],[236,122]];for(let k=0;k<=80;k++){const t=1.02+k/80*(TAU-.67),s=Math.sin(t);p.push([200+11*16*s*s*s,292-12*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))])}return p}
 function wave(){const p=[[440,120],[390,130]];for(let k=0;k<=90;k++){const t=k/90,a=-1.2+t*TAU*1.35,r=168-62*t+16*Math.sin(a*7);p.push([200+r*Math.cos(a),330+r*Math.sin(a)*1.16])}return p}
+function peanut(){const p=[[440,560],[390,540]];for(let k=0;k<=90;k++){const t=k/90,a=1.1-t*TAU*1.5,r=170-58*t+26*Math.cos(2*a);p.push([200+r*Math.cos(a)*.98,330+r*Math.sin(a)*1.22])}return p}
 const PATHS=[
  {name:'Bogen',pts:[[-40,100],[30,120],[46,300],[56,500],[200,578],[344,500],[352,300],[336,150],[262,112]],sh:[200,330]},
  {name:'Schlangenlinie',pts:[[-40,80],[320,80],[366,130],[320,180],[80,180],[38,230],[38,430],[80,480],[320,480],[366,530],[320,582],[120,582]],sh:[200,330]},
@@ -66,7 +76,10 @@ const PATHS=[
  {name:'Herz',pts:heart(),sh:[200,345]},
  {name:'Hufeisen',pts:[[-40,604],[36,560],[36,120],[86,62],[314,62],[364,120],[364,520],[314,584],[150,584],[104,530],[104,230],[150,176],[250,176],[296,230],[296,430]],sh:[200,390]},
  {name:'Rahmen',raw:roundPoly([[-40,60],[356,60],[356,596],[44,596],[44,132],[290,132],[290,526],[112,526],[112,216]],34),sh:[201,366]},
- {name:'Wellenring',pts:wave(),sh:[200,330]}
+ {name:'Wellenring',pts:wave(),sh:[200,330]},
+ {name:'Zickzack',pts:[[-40,60],[60,70],[140,110],[46,190],[140,270],[46,350],[140,430],[50,510],[110,590],[290,590],[350,510],[260,430],[354,350],[260,270],[354,190],[260,110],[300,60]],sh:[200,340]},
+ {name:'Burg',raw:roundPoly([[-40,72],[96,72],[96,196],[42,196],[42,334],[96,334],[96,470],[42,470],[42,594],[358,594],[358,470],[304,470],[304,334],[358,334],[358,196],[304,196],[304,96]],22),sh:[200,340]},
+ {name:'Erdnuss',pts:peanut(),sh:[200,330]}
 ];
 // Pfad gleichmäßig abtasten: ein Punkt alle 2 Pixel, dazu die Richtung
 PATHS.forEach(P=>{const s=P.raw||smooth(P.pts),o=[s[0]];let acc=0;for(let i=1;i<s.length;i++){let[ax,ay]=s[i-1];const[bx,by]=s[i];let l=Math.hypot(bx-ax,by-ay);
@@ -192,7 +205,7 @@ function makeSprites(){
   pw:Object.fromEntries(Object.keys(PW).map(k=>[k,mk(g=>{g.font='13px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(PW[k],0,1)})])),shadow:mk(g=>{const gr=g.createRadialGradient(0,0,2,0,0,BR+1);gr.addColorStop(0,'rgba(70,30,0,.45)');gr.addColorStop(1,'rgba(70,30,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,BR+1,0,TAU);g.fill()}),sz:sz/k};
 }
 function fit(){
- const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!P)return;scale=Math.min(w/W,h/H);dpr=Math.min(devicePixelRatio||1,2);
+ const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!P)return;scale=Math.min(w/W,h/H);dpr=Math.min(devicePixelRatio||1,3);
  cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cv.width=W*scale*dpr;cv.height=H*scale*dpr;makeSprites();
  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const b=bg.getContext('2d');b.setTransform(scale*dpr,0,0,scale*dpr,0,0);
  // Holzrahmen und oranges Spielbrett wie auf der Spielkarte
@@ -242,7 +255,7 @@ function draw(){
  // Zielhilfe
  if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
   for(let d=46+(frame*.8)%14;d<len-8;d+=14){c.beginPath();c.arc(sx+dx*d,sy+dy*d,2.6,0,TAU);c.fill()}
-  if(t.hit){c.beginPath();c.arc(t.x,t.y,BR,0,TAU);c.lineWidth=3;c.strokeStyle=COLS[cur].m;c.setLineDash([5,4]);c.lineDashOffset=-frame*.5;c.stroke();c.setLineDash([]);c.globalAlpha=.35;pearl(c,t.x,t.y,cur);c.globalAlpha=1}}
+  if(t.hit){c.beginPath();c.arc(t.x,t.y,BR+9,0,TAU);c.fillStyle='rgba(255,255,255,.22)';c.fill();c.beginPath();c.arc(t.x,t.y,BR,0,TAU);c.lineWidth=3;c.strokeStyle=COLS[cur].m;c.setLineDash([5,4]);c.lineDashOffset=-frame*.5;c.stroke();c.setLineDash([]);c.globalAlpha=.35;pearl(c,t.x,t.y,cur);c.globalAlpha=1}}
  // Werfer (türkis wie auf der Karte)
  c.save();c.translate(sx,sy);
  c.beginPath();c.arc(2,5,34,0,TAU);c.fillStyle='rgba(80,25,0,.35)';c.fill();
@@ -275,19 +288,28 @@ function draw(){
  if(intro>0&&state==='play'){const age=130-intro,a=Math.min(1,age/12,intro/20),sc=age<14?.6+age/14*.4:1;c.globalAlpha=a;c.save();c.translate(W/2,H*.36);c.scale(sc,sc);
   c.fillStyle='rgba(90,30,0,.55)';c.beginPath();c.roundRect?c.roundRect(-130,-48,260,96,26):c.rect(-130,-48,260,96);c.fill();
   c.font='800 44px "Baloo 2",sans-serif';c.fillStyle='#fff3a0';c.fillText('Level '+level,0,4);c.font='700 20px "Baloo 2",sans-serif';c.fillStyle='#fff';c.fillText(P.name,0,32);c.restore();c.globalAlpha=1}
+ if(paused){c.fillStyle='rgba(40,15,0,.55)';c.fillRect(0,0,W,H);c.textAlign='center';c.font='800 46px "Baloo 2",sans-serif';c.fillStyle='#fff3a0';c.fillText('Pause',W/2,H*.44);c.font='700 22px "Baloo 2",sans-serif';c.fillStyle='#fff';c.fillText('Tippe zum Weiterspielen',W/2,H*.44+40)}
 }
-let last=performance.now(),acc=0;
-function loop(now){acc+=Math.min(100,now-last)/16.667;last=now;while(acc>=1){step();acc--}A=acc;draw();requestAnimationFrame(loop)}
+let last=performance.now(),acc=0,paused=false;
+function keep(){if(score>save.best){save.best=score;store()}}
+function resume(){paused=false;last=performance.now();acc=0;Sound.play('tap')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keep();if(state==='play'&&balls.length)paused=true;aiming=false;pid=null}});
+addEventListener('pagehide',keep);
+function loop(now){if(paused){last=now;acc=0}else{acc+=Math.min(100,now-last)/16.667;last=now;while(acc>=1){step();acc--}}A=acc;draw();requestAnimationFrame(loop)}
 const toP=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 let aiming=false;
-cv.addEventListener('pointerdown',e=>{e.preventDefault();const[x,y]=toP(e),[sx,sy]=P.sh;if(Math.hypot(x-sx,y-sy)<38){swap();return}aim=Math.atan2(y-sy,x-sx);aiming=true});
-cv.addEventListener('pointermove',e=>{const[x,y]=toP(e),[sx,sy]=P.sh;if(aiming||e.pointerType==='mouse'){if(Math.hypot(x-sx,y-sy)>20)aim=Math.atan2(y-sy,x-sx)}});
-cv.addEventListener('pointerup',()=>{if(aiming){aiming=false;shoot()}});
-cv.addEventListener('pointercancel',()=>aiming=false);
+// Zielen: Finger irgendwo auf dem Brett (oder daneben) setzen und ziehen, Schuss beim Loslassen.
+// Zeigerfang hält den Finger fest, auch wenn er über die Leisten rutscht.
+let pid=null;
+stage.addEventListener('pointerdown',e=>{if(paused){resume();return}if(pid!==null)return;e.preventDefault();const[x,y]=toP(e),[sx,sy]=P.sh;
+ if(Math.hypot(x-sx,y-sy)<40){swap();return}pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(_){}aim=Math.atan2(y-sy,x-sx);aiming=true});
+addEventListener('pointermove',e=>{const[x,y]=toP(e),[sx,sy]=P.sh;if((aiming&&e.pointerId===pid)||(!aiming&&e.pointerType==='mouse')){if(Math.hypot(x-sx,y-sy)>20)aim=Math.atan2(y-sy,x-sx)}});
+addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;if(aiming){aiming=false;shoot()}});
+addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;aiming=false}});
 $('again').onclick=()=>{if($('again').dataset.won)start(level+1,true);else start(level)};
-$('restart').onclick=()=>start(level);
-$('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-$('lvbtn').onclick=()=>{const top=Math.max(20,Math.ceil(save.max/10)*10);let s='';for(let n=1;n<=top;n++){const st=save.stars[n]||(save.done[n]?1:0);
+$('restart').onclick=()=>{keep();start(level)};
+$('back').onclick=()=>{keep();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+$('lvbtn').onclick=()=>{keep();const top=Math.max(20,Math.ceil(save.max/10)*10);let s='';for(let n=1;n<=top;n++){const st=save.stars[n]||(save.done[n]?1:0);
   s+=`<button data-n="${n}" class="${save.done[n]?'done':''} ${n===level?'cur':''}" ${n>save.max?'disabled':''}>${n}<small>${st?'★'.repeat(st)+'☆'.repeat(3-st):'&nbsp;'}</small></button>`}
  $('lvgrid').innerHTML=s;$('levels').hidden=false};
 $('lvgrid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){$('levels').hidden=true;start(+b.dataset.n)}};
