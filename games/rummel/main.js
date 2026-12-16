@@ -33,7 +33,7 @@ RP.sfx=n=>{try{Sound.play(n)}catch(e){}};
 // Musik je Spielzustand: eigene Stücke (music/rummel-*.m4a) mit weichem Übergang. Fehlen sie, läuft die Kugelwirbel-Musik schneller.
 const MUS={ctx:null,out:null,buf:{},raw:{},cur:null,node:null,want:'main',on:false};
 const musicOn=()=>{try{return((JSON.parse(localStorage.getItem('spielkiste.sound'))||{}).mode||0)===0}catch(e){return true}};
-['main','mode','multi'].forEach(k=>fetch('../music/'+ID+'-'+k+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){MUS.raw[k]=a;musDecode()}}).catch(()=>{}));
+(TH.music||(ID==='rummel'?['main','mode','multi']:['main','mode'])).forEach(k=>fetch('../music/'+ID+'-'+k+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){MUS.raw[k]=a;musDecode()}}).catch(()=>{}));
 function musDecode(){if(!MUS.ctx)return;for(const k in MUS.raw){const a=MUS.raw[k];delete MUS.raw[k];MUS.ctx.decodeAudioData(a,b=>{MUS.buf[k]=b;musApply()},()=>{})}}
 function musApply(){const c=MUS.ctx;if(!c)return;const k=MUS.buf[MUS.want]?MUS.want:MUS.want==='multi'&&MUS.buf.mode?'mode':MUS.buf.main?'main':null,play=MUS.on&&musicOn()&&k,key=k+(k===MUS.want?'':'+');
  if(!play){if(MUS.node){const n=MUS.node;MUS.node=null;MUS.cur=null;n.g.gain.setTargetAtTime(0,c.currentTime,.12);setTimeout(()=>{try{n.s.stop()}catch(e){}},700)}
