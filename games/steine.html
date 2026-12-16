@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
 <style>
-body{display:flex;flex-direction:column;background:#173f22;color:#fff;overflow:hidden}
+body{display:flex;flex-direction:column;background:#173f22;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none}
 #stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;position:relative}
 canvas{display:block;touch-action:none}
 #tip{position:absolute;left:0;right:0;top:60%;text-align:center;pointer-events:none}
@@ -20,6 +20,10 @@ canvas{display:block;touch-action:none}
 .lvtotal{font-weight:800;color:var(--sun);font-size:20px;margin:-2px 0 0}
 .lvgrid button small{letter-spacing:-1px;color:#b07a00}
 .lvgrid button.done small{color:#7a4d00}
+/* Holzknöpfe passend zum Spielrahmen statt Glasknöpfe */
+.bar .btn{background:linear-gradient(#fbe7bd,#e6bd7a 55%,#d4a35c);color:#5a3510;border-radius:18px;box-shadow:0 5px 0 #9a6a2c,0 8px 12px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.7);text-shadow:0 1px 0 rgba(255,255,255,.5);transform:translateY(-3px);transition:transform .06s,box-shadow .06s}
+.bar .btn:active{transform:translateY(1px);box-shadow:0 1px 0 #9a6a2c,0 2px 4px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.6)}
+.ttl b{text-shadow:0 2px 0 rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
@@ -239,7 +243,7 @@ function step(rdt){
  if(intro>0){intro-=rdt;if(intro<=0&&state==='play'){intro=0;$('tip').hidden=!stuck}}
  const k=Math.min(1,rdt*28);const ox=pad.x;pad.x+=(pad.tx-pad.x)*k;
  pad.w+=((T.W>0?padW()+48:padW())-pad.w)*Math.min(1,rdt*8);pad.x=Math.max(pad.w/2+FR,Math.min(W-pad.w/2-FR,pad.x));pad.vx=pad.vx*.7+((pad.x-ox)/rdt)*.3;pad.sq=Math.max(0,pad.sq-rdt*5);
- if(state!=='play')return;
+ if(state!=='play'||paused)return;
  if(freeze>0){freeze-=rdt;return}
  lvTime+=dt;since+=dt;quiet+=dt;for(const key in T)if(T[key]>0)T[key]=Math.max(0,T[key]-dt);
  // Bomben-Kettenreaktion
@@ -387,6 +391,8 @@ function draw(){
  for(const k of caps)drawCap(c,k);
  drawPaddle(c);
  if(state!=='over')for(const b of balls)drawBall(c,b);
+ // Wischhinweis unter dem Schläger
+ if(state==='play'&&stuck&&intro<=0){const a=.55+Math.sin(clock*4)*.25;c.globalAlpha=a;c.fillStyle='#fff';c.textAlign='center';c.font='700 15px "Baloo 2",system-ui,sans-serif';c.fillText('‹  wischen zum Steuern  ›',W/2,H-16);c.globalAlpha=1}
  // Schrift
  c.textAlign='center';c.lineJoin='round';
  for(const t of texts){const q=1-t.t/t.m,a=Math.min(1,t.t/.3),sz=t.big?34*(q<.15?q/.15*1.2:1.2-Math.min(.2,(q-.15)*.6)):18;
@@ -405,6 +411,7 @@ function draw(){
  if(banner){const t=banner.t,a=t<.25?t/.25:t>1?Math.max(0,(1.3-t)/.3):1,s=t<.25?.6+t/.25*.4:1;c.globalAlpha=a;c.save();c.translate(W/2,H*.56);c.scale(s,s);
   c.textAlign='center';c.font='800 46px "Baloo 2",system-ui,sans-serif';c.lineWidth=8;c.strokeStyle='rgba(20,40,20,.7)';c.strokeText(banner.a,0,0);c.fillStyle='#ffd23f';c.fillText(banner.a,0,0);
   if(banner.b){c.font='800 24px "Baloo 2",system-ui,sans-serif';c.lineWidth=6;c.strokeText(banner.b,0,34);c.fillStyle='#fff';c.fillText(banner.b,0,34)}c.restore();c.globalAlpha=1}
+ if(paused){c.fillStyle='rgba(10,20,10,.55)';c.fillRect(0,0,W,H);c.textAlign='center';c.fillStyle='#ffd23f';c.font='800 44px "Baloo 2",system-ui,sans-serif';c.fillText('Pause',W/2,H*.45);c.fillStyle='#fff';c.font='700 20px "Baloo 2",system-ui,sans-serif';c.fillText('Tippe zum Weiterspielen',W/2,H*.45+36)}
  if(flash>0){c.fillStyle=`rgba(255,240,200,${flash*.5})`;c.fillRect(0,0,W,H)}
 }
 let last=performance.now(),acc=0;
@@ -412,12 +419,36 @@ function loop(now){acc+=Math.min(.1,(now-last)/1000);last=now;while(acc>=DT){ste
 
 // ---------- Bedienung ----------
 const toX=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left)/r.width*W};
-stage.addEventListener('pointerdown',e=>{e.preventDefault();pad.tx=toX(e);launch()});
-stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons||e.pressure>0)pad.tx=toX(e)});
+// Fingersteuerung: Der Schläger folgt der Fingerbewegung, egal wo der Finger liegt (auch unten auf der Leiste
+// oder ganz am Rand). So verdeckt der Finger nie den Schläger und rutscht nie aus dem Steuerbereich.
+let touchId=null,lastX=0,moved=0,paused=false;
+// Beim App-Wechsel oder Sperren anhalten; weiter geht es mit einem Tipp.
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!stuck)paused=true});
+const GAIN=1.25,clampTx=x=>Math.max(pad.w/2+FR,Math.min(W-pad.w/2-FR,x));
+const busy=()=>!$('over').hidden||!$('levels').hidden||document.querySelector('.splash');
+document.addEventListener('pointerdown',e=>{
+ if(e.target.closest('header,.overlay,.splash')||busy())return;
+ if(paused){paused=false;e.preventDefault();return}
+ if(e.pointerType==='mouse'){pad.tx=clampTx(toX(e));launch();return}
+ if(!e.target.closest('button'))e.preventDefault();touchId=e.pointerId;lastX=e.clientX;moved=0;try{stage.setPointerCapture(e.pointerId)}catch(err){}
+},{passive:false});
+const mv=e=>{
+ if(e.pointerType==='mouse'){if(!busy())pad.tx=clampTx(toX(e));return}
+ if(e.pointerId!==touchId)return;e.preventDefault();
+ const r=cv.getBoundingClientRect(),dx=(e.clientX-lastX)/r.width*W*GAIN;lastX=e.clientX;moved+=Math.abs(e.movementX||dx);pad.tx=clampTx(pad.tx+dx);
+};
+stage.addEventListener('pointermove',mv,{passive:false});
+document.addEventListener('pointermove',e=>{if(!stage.hasPointerCapture||!stage.hasPointerCapture(e.pointerId))mv(e)},{passive:false});
+const up=e=>{if(e.pointerId!==touchId)return;touchId=null;launch()};
+document.addEventListener('pointerup',up);
+// Wer beim Steuern über die Knöpfe unten wischt, löst sie nicht aus.
+document.addEventListener('click',e=>{if(moved>12&&e.target.closest('footer')){e.stopPropagation();e.preventDefault()}moved=0},true);document.addEventListener('pointercancel',e=>{if(e.pointerId===touchId)touchId=null});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')pad.tx=pad.x-40;if(e.key==='ArrowRight')pad.tx=pad.x+40;if(e.key===' '){e.preventDefault();launch()}});
 $('again').onclick=()=>{if(state==='won')start(level+1,true);else start(level)};
 $('restart').onclick=()=>start(level);
-$('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+const keepBest=()=>{if(score>save.best){save.best=score;store()}};
+addEventListener('pagehide',keepBest);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepBest()});
+$('back').onclick=()=>{keepBest();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 $('lvbtn').onclick=()=>{
  const top=Math.ceil((save.max+1)/20)*20;let s='',tot=0;
  for(let n=1;n<=top;n++){const st=save.stars[n]||(save.done[n]?1:0);tot+=st;s+=`<button data-n="${n}" class="${save.done[n]?'done':''} ${n===level?'cur':''}" ${n>save.max?'disabled':''}>${n}<small>${st?'★'.repeat(st):'&nbsp;'}</small></button>`}
