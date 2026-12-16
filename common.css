@@ -41,3 +41,7 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 .sndico{font-size:24px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));transition:transform .15s}
 .sndbtn:active .sndico{transform:scale(.85)}
 .sndbtn.off .sndico{opacity:.75}
+/* Einheitliche Spielzeug-Knöpfe in den Leisten (Holz); Spiele mit eigenem Stil überschreiben das */
+:where(.bar) .btn{background:linear-gradient(#f6d29a,#d99a52);color:#5a2e0c;text-shadow:0 1px 0 rgba(255,255,255,.55);border:0;border-radius:18px;box-shadow:0 4px 0 #8e5522,0 6px 10px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(140,80,30,.25);font-weight:800;transition:transform .08s}
+:where(.bar) .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8e5522,inset 0 2px 0 rgba(255,255,255,.55)}
+:where(.bar) .btn:disabled{filter:grayscale(.6);opacity:.6}
