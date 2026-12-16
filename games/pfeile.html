@@ -14,7 +14,7 @@ body{display:flex;flex-direction:column;color:#fff;overflow:hidden;position:rela
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M14 22h18v-8l14 14-14 14v-8H14z' fill='%23fff'/%3E%3C/svg%3E") 0 0/64px 64px}
 .bar{position:relative;z-index:2}
-.btn.toy,.bar .btn,#win .box .btn,#map header .btn{background:linear-gradient(#fff8e6,#f3d394);color:#6a3313;border:0;border-bottom:5px solid #c58646;box-shadow:0 5px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(200,130,60,.25);text-shadow:0 1px 0 rgba(255,255,255,.7);border-radius:18px;transition:transform .08s}
+.btn.toy,.bar .btn,#zbtn,#win .box .btn,#map header .btn{background:linear-gradient(#fff8e6,#f3d394);color:#6a3313;border:0;border-bottom:5px solid #c58646;box-shadow:0 5px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(200,130,60,.25);text-shadow:0 1px 0 rgba(255,255,255,.7);border-radius:18px;transition:transform .08s}
 .bar .btn:active,#win .box .btn:active,#map header .btn:active{transform:translateY(3px);border-bottom-width:2px;box-shadow:0 2px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9)}
 #hint,#win .box .btn.big{background:linear-gradient(#ffeb94,#ffbf2a);border-bottom-color:#cf8500;color:#5a2a00}
 .bar .btn svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
@@ -43,6 +43,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 #world.shake{animation:shake .32s ease}
 @keyframes shake{20%{transform:translate(-9px,3px)}40%{transform:translate(8px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(3px,0)}}
 .rv{fill:#ffd65a;opacity:0}
+.bdg{pointer-events:none;transition:opacity .25s}.arrow.gone .bdg.key{opacity:0}
+.bdg.open .bi{animation:unlock .6s ease forwards}.bdg.open .shk{transform:translate(0,-8px) rotate(-25deg);transform-origin:9px -3px;transition:transform .2s}
+@keyframes unlock{30%{transform:scale(1.3)}100%{transform:scale(0);opacity:0}}
 .rv.on{animation:rv .55s ease-out forwards}
 @keyframes rv{0%{opacity:0;fill:#fff}40%{opacity:1;fill:#fff8d0}100%{opacity:1;fill:#ffcf3f}}
 .spark{animation:spark .6s ease-out forwards}
@@ -59,7 +62,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 #banner b{display:block;font:800 46px/1.05 var(--disp)}
 #banner.show{animation:ban 1.6s cubic-bezier(.3,1.5,.5,1) forwards}
 @keyframes ban{0%{transform:translate(-50%,0) scale(.3);opacity:0}18%{transform:translate(-50%,0) scale(1);opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(-50%,0) scale(1)}}
-#tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;background:rgba(255,250,235,.97);color:#5a2a12;font:700 20px/1.2 var(--disp);padding:10px 18px;border-radius:18px;box-shadow:0 6px 0 rgba(120,40,20,.25);text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;animation:tipin .4s ease}
+#pbar{display:flex;align-items:center;gap:10px;margin:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));position:relative;z-index:2}#pbar #prog{flex:1;margin:0}
+.btn#zbtn{width:48px;height:48px;min-width:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center}
+#zbtn.out .zp{display:none}
+#tip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;background:rgba(255,250,235,.97);color:#5a2a12;font:700 20px/1.2 var(--disp);padding:10px 18px;border-radius:18px;box-shadow:0 6px 0 rgba(120,40,20,.25);text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;animation:tipin .4s ease}
 @keyframes tipin{from{opacity:0;transform:translate(-50%,-10px)}}
 #finger{position:fixed;z-index:5;font-size:52px;pointer-events:none;transform:translate(-30%,0);animation:finger 1s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
 @keyframes finger{50%{transform:translate(-30%,16px)}}
@@ -81,6 +87,8 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 #map header b{flex:1;text-align:center;font:800 26px var(--disp)}
 #map header span{font-weight:800;font-size:19px;min-width:76px;text-align:right}
 #mapscroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 0 calc(30px + env(safe-area-inset-bottom))}
+.daily{position:sticky;top:8px;z-index:3;display:flex;align-items:center;justify-content:space-between;width:calc(100% - 28px);margin:14px 14px 0;padding:14px 18px;border:0;border-radius:20px;background:linear-gradient(#ffeb94,#ffbf2a);border-bottom:6px solid #cf8500;box-shadow:0 5px 0 rgba(120,60,20,.25);color:#5a2a00;font:800 22px var(--disp)}
+.daily span{font-size:20px;color:#b36b00}.daily span i{font-style:normal;color:rgba(120,60,20,.3)}.daily:active{transform:translateY(3px)}
 .wld{margin:18px 14px 6px;padding:10px 16px;border-radius:20px;color:#fff;display:flex;align-items:center;justify-content:space-between;font:800 22px var(--disp);box-shadow:0 5px 0 rgba(0,0,0,.15)}
 .wld small{font-size:18px;opacity:.95}
 .path{position:relative;margin:0 auto;max-width:420px}
@@ -105,7 +113,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 </head>
 <body>
 <header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Karte</button></header>
-<div id="prog"><i></i></div>
+<div id="pbar"><div id="prog"><i></i></div><button class="btn" id="zbtn" hidden aria-label="Ganzes Brett oder vergrößern"><svg viewBox="0 0 24 24" width="28" height="28"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 10h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="zp" d="M10 7v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <main id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></main>
 <footer class="bar"><button class="btn" id="snd"></button><div id="meter" aria-label="Herzen"><span>♥</span><span>♥</span><span>♥</span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
 <canvas id="fx"></canvas>
@@ -181,13 +189,16 @@ function fitMask(mo,W,H){
   if(sx>=0&&sy>=0&&sx<mo.w&&sy<mo.h&&mo.c[sy*mo.w+sx])motif[y*W+x]=1}
  return{mask:{w:W,h:H,c},motif};
 }
+// Tagesrätsel: jeden Tag ein neues großes Brett, für alle in der Familie gleich
+const DAY0=Date.UTC(2026,0,1),today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-DAY0)/864e5)},DAILY=1e5,isDaily=n=>n>=DAILY;
 function levelDef(n){
+ if(isDaily(n)){const r=rng(n*31+7),[name,m]=SHAPES[12+(r()*(SHAPES.length-12)|0)],mo=parse(m),f=fitMask(mo,13,18);return{name,mask:f.mask,motif:f.motif,pic:mo,maxLen:10,seed:n*7919+13,locks:2}}
  const[name,m,ml]=n<=SHAPES.length?SHAPES[n-1]:SHAPES[12+(n-37)%(SHAPES.length-12)],mo=parse(m),seed=n*7919+13;
  if(n<=12)return{name,mask:mo,motif:mo.c,pic:mo,maxLen:ml,seed};
  // Welt 2: 9×12 bis 11×15, Welt 3: 12×16 bis 14×20, Bonus: 14×20
  const t=n<=24?(n-13)/11:n<=36?(n-25)/11:1,W=n<=24?Math.round(9+t*2):n<=36?Math.round(12+t*2):14,H=n<=24?Math.round(12+t*3):n<=36?Math.round(16+t*4):20;
  const f=fitMask(mo,W,H);
- return{name,mask:f.mask,motif:f.motif,pic:mo,maxLen:n<=24?7:n<=36?9:12,seed};
+ return{name,mask:f.mask,motif:f.motif,pic:mo,maxLen:n<=24?7:n<=36?9:12,seed,locks:n<25?0:n<31?1:n<37?2:3};
 }
 // Pfeile werden nacheinander gesetzt; jeder neue Pfeil braucht freie Bahn bis zum Rand.
 // In umgekehrter Reihenfolge entfernt ist das Feld also immer lösbar.
@@ -201,7 +212,7 @@ function genOnce(def,r){
   const rs=new Set(ray),id=hy*w+hx,cells=[[hx,hy]],used=new Set([id]);let cx=hx,cy=hy,pd=d;
   // Das Feld direkt hinter der Spitze gehört immer zum Pfeil, damit er gerade in seine Richtung zeigt.
   const bx=hx-D[d][0],by=hy-D[d][1];
-  if(free(bx,by)){cx=bx;cy=by;cells.push([bx,by]);used.add(by*w+bx)}else if(pass<2)return null;
+  if(free(bx,by)){cx=bx;cy=by;cells.push([bx,by]);used.add(by*w+bx)}else if(pass<2||w>=9)return null;
   const want=pass<2?2+Math.floor(r()*(maxLen-1)):maxLen;
   while(cells.length>1&&cells.length<want){
    const opts=[];
@@ -212,7 +223,7 @@ function genOnce(def,r){
    else k=opts.includes(pd)&&r()<.5?pd:opts[r()*opts.length|0];
    cx-=D[k][0];cy-=D[k][1];pd=k;cells.push([cx,cy]);used.add(cy*w+cx);
   }
-  return cells.length<(pass<2?2:1)?null:{cells,d,ray,rs};
+  return cells.length<(pass<2||w>=9?2:1)?null:{cells,d,ray,rs};
  };
  const place=c=>{const i=arrows.length;let h=0;c.cells.forEach(([x,y])=>{const v=cellH(y*w+x);if(v>h)h=v});hA[i]=h+1;
   c.cells.forEach(([x,y])=>o[y*w+x]=i);c.ray.forEach(q=>owners[q].push(i));arrows.push({cells:c.cells.reverse(),d:c.d,ray:c.rs})};
@@ -254,7 +265,7 @@ const res={w,h,mask:M,arrows,o,holes,rounds,free0:arrows.filter(a=>blockedBy(a,o
 function blockedBy(a,oc,w,h){const[hx,hy]=a.cells[a.cells.length-1],[dx,dy]=D[a.d];
  for(let x=hx+dx,y=hy+dy;x>=0&&y>=0&&x<w&&y<h;x+=dx,y+=dy){const v=oc[y*w+x];if(v>=0)return v}return -1}
 function gen(n){
- const def=levelDef(n),k=Math.min(1,Math.max(0,(n-6)/40));
+ const def=levelDef(n),k=isDaily(n)?1:Math.min(1,Math.max(0,(n-6)/40));
  // Schwierigkeit steigt: längere Abhängigkeitsketten, weniger sofort freie Pfeile
  def.depth=(n<=2?.5:1.5)+k*5;def.freeW=(n<=2?0:.5)+k*2.5;def.many=k*.6;def.long=k*.7;let best=null;
  for(let t=0,T=n<=6?30:Math.min(300,40+n*6);t<T;t++){const g=genOnce(def,rng(def.seed+t*1013));if(!best||g.score<best.score)best=g}
@@ -262,7 +273,12 @@ function gen(n){
  const r=rng(def.seed^0x5bd1),{w,h,o}=best;
  best.arrows.forEach((a,i)=>{const near=new Set();a.cells.forEach(([x,y])=>D.forEach(([dx,dy])=>{const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h){const v=o[Y*w+X];if(v>=0&&v!==i&&best.arrows[v].c)near.add(best.arrows[v].c)}}));
   const opts=shuffle(COLS.slice(),r);a.c=opts.find(c=>!near.has(c))||opts[0]});
- best.name=def.name;best.motif=def.motif;return best;
+ best.name=def.name;best.motif=def.motif;
+ // Schloss und Schlüssel ab Welt 3: Der Schlüsselpfeil wurde später gesetzt, muss also früher hinaus. So bleibt jedes Brett lösbar.
+ const nl=def.locks||0,ok=best.arrows.map((a,i)=>a.cells.length>=2?i:-1).filter(i=>i>=0),used=new Set();
+ for(let t=0,made=0;made<nl&&t<200;t++){const lo=ok[r()*ok.length*.6|0],hi=ok[(ok.length*.4+r()*ok.length*.6)|0];
+  if(lo==null||hi==null||lo>=hi||used.has(lo)||used.has(hi))continue;used.add(lo);used.add(hi);best.arrows[lo].lock=hi;best.arrows[hi].key=1;made++}
+ return best;
 }
 const mixc=(c,t,k)=>{const n=parseInt(c.slice(1),16),m=(v,s)=>Math.round(v+(s-v)*k);return`rgb(${m(n>>16,t)},${m(n>>8&255,t)},${m(n&255,t)})`};
 function arrowSVG(a,i){
@@ -275,7 +291,7 @@ function arrowSVG(a,i){
   `<path class="sh" d="${p}" ${da} transform="translate(4 8)"/><g class="hs" data-o="4,8" transform="translate(4 8) ${a.base}"><path class="hp" d="${HEAD}"/></g>`+
   `<path class="ed" d="${p}" ${da} stroke="${ed}"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hp" d="${HEAD}" style="--f:${ed}" stroke="${ed}" stroke-width="12"/></g>`+
   `<path class="bd" d="${p}" ${da} stroke="${a.c}"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hp hf" d="${HEAD}" style="--f:${a.c}" stroke="${a.c}" stroke-width="2"/></g>`+
-  `<path class="sn" d="${p}" stroke-dasharray="${sn} ${gap}" stroke-dashoffset="${-12}" transform="translate(-3 -5)"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hshine" d="M2 -20 L26 -7"/></g></g></g>`;
+  `<path class="sn" d="${p}" stroke-dasharray="${sn} ${gap}" stroke-dashoffset="${-12}" transform="translate(-3 -5)"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hshine" d="M2 -20 L26 -7"/></g>${a.key||a.lock!=null?(()=>{const[tx,ty]=a.cells[0],X=tx*U+U/2,Y=ty*U+U/2;return a.key?`<g class="bdg key" transform="translate(${X} ${Y})"><g class="bi"><circle r="27" fill="#ffd54a" stroke="#a8670a" stroke-width="5"/><circle cx="-8" cy="0" r="9" fill="none" stroke="#7a4300" stroke-width="6"/><path d="M1 0 H17 M12 0 V8 M17 0 V7" stroke="#7a4300" stroke-width="6" stroke-linecap="round" fill="none"/></g></g>`:`<g class="bdg lock" transform="translate(${X} ${Y})"><g class="bi"><circle r="27" fill="#fff4de" stroke="#7a4300" stroke-width="5"/><path class="shk" d="M-9 -3 V-10 A9 9 0 0 1 9 -10 V-3" fill="none" stroke="#7a4300" stroke-width="6"/><rect x="-14" y="-4" width="28" height="20" rx="5" fill="#e2a21c" stroke="#7a4300" stroke-width="4"/><circle cy="5" r="3.5" fill="#7a4300"/></g></g>`})():''}</g></g>`;
 }
 function traySVG(){
  const W=L.w*U,H=L.h*U;let s=`<defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dca6"/><stop offset="1" stop-color="#e0ac68"/></linearGradient><linearGradient id="pan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d39b"/><stop offset="1" stop-color="#ecc382"/></linearGradient></defs>`;
@@ -289,11 +305,11 @@ function traySVG(){
 }
 function load(n,intro=true){
  level=n;L=gen(n);occ=L.o.slice();alive=L.arrows.length;mistakes=0;streak=0;busy=false;
- Object.assign(BASE,{x:-P-10,y:-P-10,w:L.w*U+2*P+20,h:L.h*U+2*P+24});Object.assign(VB,BASE);setVB();
+ Object.assign(BASE,{x:-P-10,y:-P-10,w:L.w*U+2*P+20,h:L.h*U+2*P+24});Object.assign(VB,BASE);setVB();requestAnimationFrame(autoZoom);
  svg.innerHTML=`<g id="world">${traySVG()}<g id="arrows">${L.arrows.map(arrowSVG).join('')}</g><g id="sparks"></g></g>`;
- $('lvl').textContent=`${n} · ${L.name}`;
+ $('lvl').textContent=isDaily(n)?`Tagesrätsel · ${L.name}`:`${n} · ${L.name}`;
  meter();prog();
- save.level=n;save.max=Math.max(save.max,n);store();
+ if(!isDaily(n)){save.level=n;save.max=Math.max(save.max,n);store()}
  $('win').hidden=true;tipOff();
  if(intro&&!slow){
   $('tray').classList.add('pop');
@@ -302,7 +318,7 @@ function load(n,intro=true){
    e.style.animationDelay=(180+Math.hypot(x-cx,y-cy)*55+Math.random()*60|0)+'ms';e.classList.add('pop');e.addEventListener('animationend',()=>e.classList.remove('pop'),{once:true})});
   [200,380,560].forEach(t=>setTimeout(()=>Sound.play('pop'),t));
  }
- if(started&&!save.zt&&L.w>=10)setTimeout(()=>{if(level===n&&!zoomed()){save.zt=1;store();showTip('Großes Brett: Mit zwei Fingern auseinanderziehen zum Vergrößern.',5000);$('tip').dataset.z=1}},intro?1200:200);
+ if(started&&!save.zt&&L.w>=10)setTimeout(()=>{if(level===n&&zoomed()){save.zt=1;store();showTip('Mit einem Finger schieben, mit der Lupe oben rechts das ganze Brett sehen.',5000);$('tip').dataset.z=1}},intro?1200:200);
  if(n===1&&!save.tut&&started)setTimeout(()=>{if(level===1&&alive===L.arrows.length)tutorial()},intro?1100:100);
 }
 const meter=()=>{const st=starsFor(mistakes);[...$('meter').children].forEach((s,k)=>s.classList.toggle('off',k>=st))};
@@ -352,8 +368,13 @@ const PRAISE=[[3,'Super!'],[5,'Klasse!'],[8,'Wunderbar!'],[12,'Fantastisch!'],[1
 function floatText(txt,x,y){const d=document.createElement('div');d.className='float';d.textContent=txt;d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1150)}
 function tap(i,ev){
  const a=L.arrows[i];if(a.out||busy)return;
- const b=blockedBy(a,occ,L.w,L.h),g=gEl(i);tipOff();
+ const g=gEl(i);
+ if(a.lock!=null&&!L.arrows[a.lock].out){tipOff();Sound.play('bump');const in_=g.firstChild;in_.style.setProperty('--wx','8px');in_.style.setProperty('--wy','0px');in_.classList.remove('wig');void in_.getBBox();in_.classList.add('wig');
+  const kg=gEl(a.lock);if(kg){const k=kg.firstChild;showArrow(a.lock);k.classList.remove('hint');void k.getBBox();k.classList.add('hint')}
+  if(!save.tl){save.tl=1;store();showTip('Abgeschlossen! Erst muss der Pfeil mit dem Schlüssel hinaus.',3800)}return}
+ const b=blockedBy(a,occ,L.w,L.h);tipOff();
  if(b<0){
+  if(a.key)L.arrows.forEach((q,k)=>{if(q.lock===i){const bd=gEl(k)?.querySelector('.bdg.lock');if(bd){setTimeout(()=>{bd.classList.add('open');Sound.play('ding')},260)}}});
   Sound.play('whoosh');a.out=true;a.cells.forEach(([x,y])=>occ[y*L.w+x]=-1);alive--;fly(i,g);prog();
   streak++;const p=PRAISE.find(q=>q[0]===streak);
   if(p&&alive){setTimeout(()=>Sound.play('ding'),120);floatText(p[1],ev?ev.clientX:innerWidth/2,ev?ev.clientY-30:innerHeight/2)}
@@ -376,7 +397,11 @@ function reveal(){
  confetti();setTimeout(win,slow?400:1500);
 }
 function win(){
- const st=starsFor(mistakes),W=worldOf(level);
+ const st=starsFor(mistakes);
+ if(isDaily(level)){save.daily=save.daily||{};save.daily[level]=Math.max(save.daily[level]||0,st);store();
+  [...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
+  $('wintext').textContent='Morgen wartet ein neues Rätsel.';$('wtitle').textContent='Tagesrätsel gelöst!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}
+ const W=worldOf(level);
  save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=level+1;store();
  [...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
  $('wintext').textContent=mistakes===0?'Ohne einen einzigen Fehler!':mistakes===1?'Mit nur einem Fehler.':`Mit ${mistakes} Fehlern.`;
@@ -396,7 +421,7 @@ function headPoint(i){const a=L.arrows[i],[x,y]=a.cells[a.cells.length-1],m=svg.
 function showTip(t,ms){tipOff();const d=document.createElement('div');d.id='tip';d.textContent=t;$('stage').appendChild(d);if(ms)d._t=setTimeout(()=>d.remove(),ms)}
 function tipOff(){$('tip')?.remove();$('finger')?.remove()}
 function finger(i){$('finger')?.remove();const p=headPoint(i),f=document.createElement('div');f.id='finger';f.textContent='👆';f.style.left=p.x+'px';f.style.top=(p.y+8)+'px';document.body.appendChild(f)}
-function tutorial(){const i=L.arrows.findIndex((a,k)=>!a.out&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;showTip('Tippe einen Pfeil an. Ist der Weg frei, fährt er hinaus!');finger(i)}
+function tutorial(){const i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;showTip('Tippe einen Pfeil an. Ist der Weg frei, fährt er hinaus!');finger(i)}
 // Bedienung: Tippen löst Pfeile, zwei Finger zoomen, ein Finger schiebt (wenn vergrößert).
 const VB={x:0,y:0,w:1,h:1},BASE={x:0,y:0,w:1,h:1},ptr=new Map();let down=null,pinch=null;
 const setVB=()=>svg.setAttribute('viewBox',`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
@@ -414,9 +439,9 @@ svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId)}ca
   pinch={d:Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,w:VB.w,X:VB.x+(mx-o.ox)/o.a,Y:VB.y+(my-o.oy)/o.a,ox:o.ox,oy:o.oy,a:o.a};if(down)down.moved=true}});
 svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptr.size>=2&&pinch){const[p1,p2]=[...ptr.values()],d=Math.hypot(p1.x-p2.x,p1.y-p2.y)||1,mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2;
-  const nw=Math.max(minW(),Math.min(BASE.w,pinch.w*pinch.d/d)),a2=pinch.a*pinch.w/nw;VB.w=nw;VB.x=pinch.X-(mx-pinch.ox)/a2;VB.y=pinch.Y-(my-pinch.oy)/a2;clampVB();zoomTipOff()}
+  const nw=Math.max(minW(),Math.min(BASE.w,pinch.w*pinch.d/d)),a2=pinch.a*pinch.w/nw;VB.w=nw;VB.x=pinch.X-(mx-pinch.ox)/a2;VB.y=pinch.Y-(my-pinch.oy)/a2;clampVB();zoomTipOff();zIcon()}
  else if(down&&ptr.size===1){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!down.moved&&Math.hypot(dx,dy)>10&&zoomed())down.moved=true;
-  if(down.moved&&zoomed()){VB.x=down.vx-dx/down.a;VB.y=down.vy-dy/down.a;clampVB()}}});
+  if(down.moved&&zoomed()){VB.x=down.vx-dx/down.a;VB.y=down.vy-dy/down.a;clampVB();zoomTipOff()}}});
 const endPtr=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
  if(ptr.size===0){if(down&&!down.moved&&e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest&&el.closest('.arrow');if(g&&svg.contains(g))tap(+g.dataset.i,e)}down=null;pinch=null}
  else if(ptr.size===1){pinch=null;const[q]=[...ptr.values()];down={x:q.x,y:q.y,vx:VB.x,vy:VB.y,a:svg.getScreenCTM().a,moved:true}}};
@@ -426,15 +451,21 @@ let lastTapT=0;svg.addEventListener('dblclick',e=>e.preventDefault());
 // Vergrößert ein Pfeil nicht sichtbar? Dann dorthin schieben.
 function showArrow(i){if(!zoomed())return;const a=L.arrows[i],[x,y]=a.cells[a.cells.length-1],cx=x*U+U/2,cy=y*U+U/2;
  if(cx<VB.x+U*.6||cx>VB.x+VB.w-U*.6||cy<VB.y+U*.6||cy>VB.y+VB.h-U*.6){VB.x=cx-VB.w/2;VB.y=cy-VB.h/2;clampVB()}}
+// Große Bretter starten vergrößert, damit jedes Feld fingergroß ist (etwa 40 Bildpunkte).
+function cellPx(){const r=svg.getBoundingClientRect(),px=Math.min(r.width,r.height*BASE.w/BASE.h);return px/BASE.w*U}
+function zoomTo(px){const c=cellPx();if(!c)return;const nw=BASE.w*c/px,cx=VB.x+VB.w/2,cy=VB.y+VB.h/2;VB.w=nw;VB.h=nw*BASE.h/BASE.w;VB.x=cx-VB.w/2;VB.y=cy-VB.h/2;clampVB()}
+function autoZoom(){const big=cellPx()<34;$('zbtn').hidden=!big;if(big){Object.assign(VB,BASE);zoomTo(42)}zIcon()}
+const zIcon=()=>$('zbtn').classList.toggle('out',zoomed());
+$('zbtn').onclick=()=>{Sound.play('tap');if(zoomed()){Object.assign(VB,BASE);setVB()}else{Object.assign(VB,BASE);zoomTo(42)}zIcon()};
 function zoomTipOff(){if($('tip')&&$('tip').dataset.z)tipOff()}
 $('hint').onclick=()=>{
- if(busy)return;const i=L.arrows.findIndex((a,k)=>!a.out&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;
+ if(busy)return;const i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;
  showArrow(i);Sound.play('ding');const e=gEl(i).firstChild;e.classList.remove('hint');void e.getBBox();e.classList.add('hint');
  finger(i);setTimeout(()=>$('finger')?.remove(),2400);
 };
 const go=n=>{if(slow)return load(n);svg.style.transition='opacity .18s';svg.style.opacity=0;setTimeout(()=>{load(n);svg.style.opacity=1},190)};
 $('restart').onclick=()=>go(level);
-$('next').onclick=()=>{$('win').hidden=true;go(level+1)};
+$('next').onclick=()=>{$('win').hidden=true;go(isDaily(level)?(save.level||1):level+1)};
 $('again').onclick=()=>{$('win').hidden=true;go(level)};
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Levelkarte: drei Welten als Pfad, jedes Level zeigt sein Bild.
@@ -449,15 +480,17 @@ function openMap(){
   if(W.to<1e9){total+=cnt*3;got+=ws}
   h+=`<div class="wld" style="background:${W.c}">${W.name}<small>★ ${ws} / ${cnt*3}</small></div><div class="path" style="height:${cnt*STEP+10}px;--wc:${W.c}"><svg viewBox="0 0 100 ${cnt*STEP+10}" preserveAspectRatio="none"><polyline fill="none" stroke="${W.c}" stroke-opacity=".45" stroke-width="7" stroke-dasharray="2 14" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${[...Array(cnt)].map((_,k)=>`${ZX[k%4]},${k*STEP+43}`).join(' ')}"/></svg>`;
   for(let n=W.from;n<=to;n++){const k=n-W.from,st=save.stars[n]||0,lock=n>save.max,m=levelDef(n).pic;
-   h+=`<button class="node ${n===level?'cur':''}" data-n="${n}" ${lock?'disabled':''} style="left:${ZX[k%4]}%;top:${k*STEP}px"><span class="tok" style="fill:${lock?'#bba98a':st?W.c:'#c9a77a'}"><i>${n}</i>${lock?'<span style="font-size:30px">🔒</span>':miniSVG(m)}</span><span class="ns">${lock?'':'★'.repeat(st)+`<span class="o">${'★'.repeat(3-st)}</span>`}</span></button>`}
+   h+=`<button class="node ${n===level?'cur':''}" data-n="${n}" ${lock?'disabled':''} style="left:${ZX[k%4]}%;top:${k*STEP}px"><span class="tok" style="fill:${lock?'#bba98a':st?W.c:'#c9a77a'}"><i>${n}</i>${lock?'<svg viewBox="-20 -24 40 44" style="width:34px;height:38px"><path d="M-9 -3 V-11 A9 9 0 0 1 9 -11 V-3" fill="none" stroke="#a08a68" stroke-width="5"/><rect x="-14" y="-4" width="28" height="21" rx="5" fill="#c9b38c" stroke="#a08a68" stroke-width="3"/><circle cy="6" r="3.5" fill="#8a7454"/></svg>':miniSVG(m)}</span><span class="ns">${lock?'':'★'.repeat(st)+`<span class="o">${'★'.repeat(3-st)}</span>`}</span></button>`}
   h+='</div>';
  }
+ const td=DAILY+today(),ds=(save.daily||{})[td]||0;
+ h=`<button class="daily" id="daily"><b>Tagesrätsel</b><span>${ds?'★'.repeat(ds)+'<i>'+'★'.repeat(3-ds)+'</i>':'Heute noch offen'}</span></button>`+h;
  $('mapscroll').innerHTML=h;$('mapstars').textContent=`★ ${got}`;$('map').hidden=false;
  const c=$('mapscroll').querySelector('.node.cur')||$('mapscroll').querySelector(`.node[data-n="${save.max}"]`);
  if(c)$('mapscroll').scrollTop=c.offsetTop+c.parentNode.offsetTop-$('mapscroll').clientHeight/2+40;
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
-$('mapscroll').onclick=e=>{const b=e.target.closest('.node');if(b&&!b.disabled){Sound.play('tap');$('map').hidden=true;go(+b.dataset.n)}};
+$('mapscroll').onclick=e=>{if(e.target.closest('#daily')){Sound.play('tap');$('map').hidden=true;go(DAILY+today());return}const b=e.target.closest('.node');if(b&&!b.disabled){Sound.play('tap');$('map').hidden=true;go(+b.dataset.n)}};
 $('lvclose').onclick=()=>{Sound.play('tap');$('map').hidden=true};
 Sound.button($('snd'));
 Sound.song({bpm:100,mel:[72,0,76,0,79,0,76,74,72,0,74,76,74,0,69,0,67,0,72,0,76,0,74,72,74,0,72,0,67,0,0,0],bass:[48,55,57,53,48,55,53,55]});
