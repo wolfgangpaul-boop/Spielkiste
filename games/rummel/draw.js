@@ -155,14 +155,16 @@ function paintRamps(g){g.lineCap='round';g.lineJoin='round';
   g.save();g.translate(.55,.7);path(g,pts);g.strokeStyle=low;g.lineWidth=w*.42;g.stroke();g.restore();
   g.save();g.translate(-.55,-.7);path(g,pts);g.strokeStyle=hi;g.lineWidth=Math.max(.9,w*.3);g.stroke();g.restore()};
  const ST=['#1c2233','#a9b2c6','#ffffff','#5d6680'],RD=['#3d0612','#e63950','#ffd0d6','#8e1230'];
- const cross=(pts,step,half,w,c)=>{for(let i=step;i<pts.length-2;i+=step){const a=pts[i-1],b=pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=hyp(dx,dy)||1,nx=-dy/l*half,ny=dx/l*half;tube([[pts[i][0]-nx,pts[i][1]-ny],[pts[i][0]+nx,pts[i][1]+ny]],w,...c)}};
- const wire=pts=>{cross(pts,9,7.5,2,ST);for(const o of[-7.5,7.5])tube(offset(pts,o),2.8,...ST)};
+ // Querstreben in gleichem Abstand entlang der Bahn
+ const cross=(pts,gap,half,w,c,first=gap/2)=>{let acc=first;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],l=hyp(dx,dy)||1e-6;acc-=l;if(acc>0)continue;acc+=gap;const nx=-dy/l*half,ny=dx/l*half;tube([[b[0]-nx,b[1]-ny],[b[0]+nx,b[1]+ny]],w,...c)}};
+ // Drahtbahn: zwei Rohre, alle paar Handbreit ein Haltebügel
+ const wire=pts=>{for(const o of[-7.5,7.5])tube(offset(pts,o),2.8,...ST);cross(pts,46,9.5,2.4,ST,20)};
  // Wildwasser: durchsichtige Rinne bis zum Becken, danach Drahtbahn zur Einlaufbahn
- const PB=T.ramps.B.path,sB=sAt(PB,354,410),B=cut(PB,0,sB);path(g,B);g.strokeStyle='rgba(80,190,255,.3)';g.lineWidth=23;g.stroke();g.strokeStyle='rgba(140,225,255,.22)';g.lineWidth=14;g.stroke();
+ const PB=T.ramps.B.path,sB=sAt(PB,354,410),B=cut(PB,0,sB);RP._sB=sB;g.save();g.translate(3,6);path(g,B);g.strokeStyle='rgba(4,2,18,.35)';g.lineWidth=25;g.stroke();g.restore();path(g,B);g.strokeStyle='#0d4f80';g.lineWidth=24;g.stroke();g.strokeStyle='#1c86bd';g.lineWidth=19;g.stroke();g.strokeStyle='#3fb0e0';g.lineWidth=10;g.stroke();g.strokeStyle='rgba(190,240,255,.35)';g.lineWidth=3;g.stroke();
  for(const o of[-11.5,11.5])tube(offset(B,o),3.2,'#0b2c50','#8fd0f0','#ffffff','#3f7fa8');
  wire(cut(PB,sB-4,PB.len));
  // Achterbahn: zwei rote Schienen mit Schwellen, Rückweg als Drahtbahn
- const drawCoaster=pts=>{cross(pts,7,9.5,2.2,['#1c2233','#7d869c','#e6ebf5','#454d63']);for(const o of[-9.5,9.5])tube(offset(pts,o),3.6,...RD)};
+ const drawCoaster=pts=>{cross(pts,11,12,2.6,['#2a1608','#8a5a2e','#d9a066','#5b3212']);for(const o of[-9.5,9.5])tube(offset(pts,o),3.6,...RD)};
  const PA=T.ramps.A.path,sA=sAt(PA,54,400);drawCoaster(cut(PA,0,sA));wire(cut(PA,sA-4,PA.len));drawCoaster(T.ramps.A.alt.pts);
  // Zelt steht über der Bahn: die Kugel verschwindet darin
  g.save();g.translate(80,434);g.fillStyle='rgba(5,2,20,.45)';g.beginPath();g.ellipse(4,7,30,27,0,0,TAU);g.fill();
@@ -301,8 +303,11 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  for(const b of S.balls)if(b.st==='held'&&vis(b.y)){g.globalAlpha=.85;g.drawImage(sprites.ball,b.x-R*.8,b.y-R*.8,R*1.6,R*1.6);g.globalAlpha=1}
  // Rampen darüber
  g.drawImage(rampL,0,y0*K,W*K,(y1-y0)*K,0,y0,W,y1-y0);
- // Wasser läuft
- {const B=T.ramps.B.path;g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.6;g.lineCap='round';for(let s=(clock*140)%46;s<B.len;s+=46){const p=RP.at(B,s),q=RP.at(B,s+9);if(vis(p[1],20)){g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}}}
+ // Wasser läuft: kleine Wellen quer zur Rinne, nur dort, wo Wasser ist
+ {const B=T.ramps.B.path,end=RP._sB||0;g.lineCap='round';for(let s=(clock*110)%20;s<end-6;s+=20){const p=RP.at(B,s);if(!vis(p[1],20))continue;const l=hyp(p[2],p[3])||1,tx=p[2]/l,ty=p[3]/l,nx=-ty,ny=tx,w=7,k=(s/20|0)%2?1:-1;
+   g.strokeStyle='rgba(235,250,255,.55)';g.lineWidth=1.5;g.beginPath();g.moveTo(p[0]-nx*w,p[1]-ny*w);g.quadraticCurveTo(p[0]+tx*5,p[1]+ty*5,p[0]+nx*w,p[1]+ny*w);g.stroke();
+   g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(p[0]+nx*4*k-tx*8,p[1]+ny*4*k-ty*8,1.1,0,TAU);g.fill()}
+  if(end){const p=RP.at(B,end);if(vis(p[1],30))for(let k=0;k<5;k++){const a=clock*3+k*1.3,r=4+3*Math.sin(a);g.fillStyle='rgba(235,250,255,.6)';g.beginPath();g.arc(p[0]+7*Math.cos(k*1.26),p[1]+3+5*Math.sin(k*1.26+clock),r*.5,0,TAU);g.fill()}}}
  for(const b of S.balls)if(b.st==='ride')drawBall(b,true);
  // Rohr der Losbude: Lichtpunkt läuft mit
  for(const b of S.balls)if(b.st==='ride'&&b.hidden&&vis(b.y)){g.globalCompositeOperation='lighter';glow(g,'green',b.x,b.y,22,.9);g.globalCompositeOperation='source-over'}
