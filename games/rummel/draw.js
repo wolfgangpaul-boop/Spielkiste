@@ -149,17 +149,20 @@ function paintGround(g){
 function cut(P,s0,s1){const o=[];for(let i=0;i<P.pts.length;i++)if(P.cum[i]>=s0&&P.cum[i]<=s1)o.push(P.pts[i]);return o}
 function sAt(P,x,y){let best=0,bd=1e9;P.pts.forEach((q,i)=>{const d=hyp(q[0]-x,q[1]-y);if(d<bd){bd=d;best=P.cum[i]}});return best}
 function paintRamps(g){g.lineCap='round';g.lineJoin='round';
- const wire=pts=>{for(const o of[-7.5,7.5]){const q=offset(pts,o);path(g,q);g.strokeStyle='rgba(20,24,40,.55)';g.lineWidth=2.8;g.stroke();g.strokeStyle='#dfe5f2';g.lineWidth=1.5;g.stroke()}
-  for(let i=6;i<pts.length-2;i+=7){const a=pts[i-1],b=pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=hyp(dx,dy)||1,nx=-dy/l*7.5,ny=dx/l*7.5;g.strokeStyle='rgba(223,229,242,.8)';g.lineWidth=1.3;g.beginPath();g.moveTo(pts[i][0]-nx,pts[i][1]-ny);g.lineTo(pts[i][0]+nx,pts[i][1]+ny);g.stroke()}};
+ // Rohr aus Metall: Schatten aufs Feld, dunkler Rand, Körper, Schattenseite und Glanzlicht
+ const tube=(pts,w,dark,mid,hi,low)=>{g.save();g.translate(2.2,3.6);path(g,pts);g.strokeStyle='rgba(4,2,18,.3)';g.lineWidth=w+1.2;g.stroke();g.restore();
+  path(g,pts);g.strokeStyle=dark;g.lineWidth=w+1.6;g.stroke();g.strokeStyle=mid;g.lineWidth=w;g.stroke();
+  g.save();g.translate(.55,.7);path(g,pts);g.strokeStyle=low;g.lineWidth=w*.42;g.stroke();g.restore();
+  g.save();g.translate(-.55,-.7);path(g,pts);g.strokeStyle=hi;g.lineWidth=Math.max(.9,w*.3);g.stroke();g.restore()};
+ const ST=['#1c2233','#a9b2c6','#ffffff','#5d6680'],RD=['#3d0612','#e63950','#ffd0d6','#8e1230'];
+ const cross=(pts,step,half,w,c)=>{for(let i=step;i<pts.length-2;i+=step){const a=pts[i-1],b=pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=hyp(dx,dy)||1,nx=-dy/l*half,ny=dx/l*half;tube([[pts[i][0]-nx,pts[i][1]-ny],[pts[i][0]+nx,pts[i][1]+ny]],w,...c)}};
+ const wire=pts=>{cross(pts,9,7.5,2,ST);for(const o of[-7.5,7.5])tube(offset(pts,o),2.8,...ST)};
  // Wildwasser: durchsichtige Rinne bis zum Becken, danach Drahtbahn zur Einlaufbahn
  const PB=T.ramps.B.path,sB=sAt(PB,354,410),B=cut(PB,0,sB);path(g,B);g.strokeStyle='rgba(80,190,255,.3)';g.lineWidth=23;g.stroke();g.strokeStyle='rgba(140,225,255,.22)';g.lineWidth=14;g.stroke();
- for(const o of[-11.5,11.5]){path(g,offset(B,o));g.strokeStyle='rgba(8,40,80,.7)';g.lineWidth=3.6;g.stroke();g.strokeStyle='#dff6ff';g.lineWidth=1.8;g.stroke()}
+ for(const o of[-11.5,11.5])tube(offset(B,o),3.2,'#0b2c50','#8fd0f0','#ffffff','#3f7fa8');
  wire(cut(PB,sB-4,PB.len));
  // Achterbahn: zwei rote Schienen mit Schwellen, Rückweg als Drahtbahn
- const drawCoaster=pts=>{const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+hyp(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
-  let next=6;for(let i=1;i<pts.length;i++){while(next<=cum[i]){const t=(next-cum[i-1])/(cum[i]-cum[i-1]),x=pts[i-1][0]+(pts[i][0]-pts[i-1][0])*t,y=pts[i-1][1]+(pts[i][1]-pts[i-1][1])*t,dx=pts[i][0]-pts[i-1][0],dy=pts[i][1]-pts[i-1][1],l=hyp(dx,dy)||1,nx=-dy/l*11,ny=dx/l*11;
-    g.strokeStyle='rgba(60,25,8,.85)';g.lineWidth=3.4;g.beginPath();g.moveTo(x-nx,y-ny);g.lineTo(x+nx,y+ny);g.stroke();g.strokeStyle='#d9a066';g.lineWidth=1.8;g.stroke();next+=13}}
-  for(const o of[-9.5,9.5]){const q=offset(pts,o);path(g,q);g.strokeStyle='#5c0a1c';g.lineWidth=4.2;g.stroke();g.strokeStyle=C.red;g.lineWidth=2.6;g.stroke();g.save();g.translate(-.5,-.6);path(g,q);g.strokeStyle='#ffb0ba';g.lineWidth=.9;g.stroke();g.restore()}};
+ const drawCoaster=pts=>{cross(pts,7,9.5,2.2,['#1c2233','#7d869c','#e6ebf5','#454d63']);for(const o of[-9.5,9.5])tube(offset(pts,o),3.6,...RD)};
  const PA=T.ramps.A.path,sA=sAt(PA,54,400);drawCoaster(cut(PA,0,sA));wire(cut(PA,sA-4,PA.len));drawCoaster(T.ramps.A.alt.pts);
  // Zelt steht über der Bahn: die Kugel verschwindet darin
  g.save();g.translate(80,434);g.fillStyle='rgba(5,2,20,.45)';g.beginPath();g.ellipse(4,7,30,27,0,0,TAU);g.fill();

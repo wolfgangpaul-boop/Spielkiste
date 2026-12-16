@@ -33,7 +33,7 @@ header.bar{gap:8px}
 <script>
 // Der Rummelplatz hat eine eigene, neue Flipper-Technik (games/rummel/*.js). Die vier älteren Tische laufen mit der bisherigen.
 const KW_NEW=(()=>{try{if(sessionStorage.getItem('kw.pick')){sessionStorage.removeItem('kw.pick');return false}const k='spielkiste.flipper.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,''),s=JSON.parse(localStorage.getItem(k));return!!s&&s.table===4||/[?&]rummel/.test(location.search)}catch(e){return false}})();
-if(KW_NEW){['core','rules','dmd','draw','main'].forEach(n=>{const e=document.createElement('script');e.src='rummel/'+n+'.js?v=4';e.async=false;document.body.appendChild(e)})}else
+if(KW_NEW){['core','rules','dmd','draw','main'].forEach(n=>{const e=document.createElement('script');e.src='rummel/'+n+'.js?v=5';e.async=false;document.body.appendChild(e)})}else
 {
 const KEY='spielkiste.flipper.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
 const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage');
