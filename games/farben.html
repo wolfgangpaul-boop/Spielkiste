@@ -10,8 +10,16 @@
 <script src="../sound.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#0f3440 radial-gradient(120% 80% at 50% 30%,#1f5a66 0%,#123c48 45%,#0a2430 100%)}
-body.bg{background:linear-gradient(rgba(4,24,30,.18),rgba(4,24,30,.1)),url(../art/farben/labor.webp) center bottom/cover no-repeat #0f3440}
-#cv{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:manipulation}
+#bgimg{position:fixed;inset:0;z-index:0;pointer-events:none;background:url(../art/farben/labor.webp) center bottom/cover no-repeat;opacity:0;transition:opacity .6s,filter .8s}
+body.bg #bgimg{opacity:1}
+#bgtint{position:fixed;inset:0;z-index:0;pointer-events:none;transition:background .8s}
+#cv{z-index:1}
+body[data-w="1"] #bgtint{background:linear-gradient(rgba(4,24,30,.18),rgba(4,24,30,.1))}
+body[data-w="2"] #bgimg{filter:sepia(.35) hue-rotate(-28deg) saturate(1.25) brightness(.92)}
+body[data-w="2"] #bgtint{background:linear-gradient(rgba(120,40,10,.25),rgba(255,140,60,.12) 60%,rgba(60,20,10,.25))}
+body[data-w="3"] #bgimg{filter:brightness(.5) saturate(.8) hue-rotate(18deg)}
+body[data-w="3"] #bgtint{background:radial-gradient(120% 70% at 50% 35%,rgba(40,60,140,.15),rgba(5,8,30,.55))}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
 header.bar,footer.bar{position:relative;z-index:2}
 header.bar{background:linear-gradient(rgba(5,20,28,.55),rgba(5,20,28,0))}
 footer.bar{background:linear-gradient(rgba(5,20,28,0),rgba(5,20,28,.6));gap:6px;flex-wrap:nowrap}
@@ -60,12 +68,12 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 .lv button:disabled{background:rgba(0,0,0,.25);color:rgba(255,255,255,.7);box-shadow:none}
 .lv button .st{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:13px;letter-spacing:-1px;color:var(--sun);text-shadow:0 1px 0 #8a5c00,0 0 3px rgba(0,0,0,.4);white-space:nowrap}
 .lv button .st i{font-style:normal;color:rgba(0,0,0,.28);text-shadow:none}
-.lv button .tag{position:absolute;top:-6px;right:-6px;font-size:17px}
+.lv button .tag{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:linear-gradient(#ffe27a,#e9a21a);color:#5a3300;font-size:12px;line-height:20px;box-shadow:0 2px 0 #8a5a00}
 @media(prefers-reduced-motion:reduce){.lv button.cur{animation:none}}
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas>
+<div id="bgimg"></div><div id="bgtint"></div><canvas id="cv"></canvas>
 <header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Level</button></header>
 <main id="stage"></main>
 <footer class="bar">
@@ -83,52 +91,61 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 <script>
 {
 // ---- Löser: findet den kürzesten Weg (für Zielzüge und Tipps) ----
+// Jede Farbe hat 4 Schichten. Röhrchen können 3, 4 oder 5 Plätze haben (CAPS),
+// eingefroren sein (taut nach FRZ[i] Zügen auf) oder verschlossen (öffnet, wenn LCK[i] fertig ist).
 const CAP=4;
+let CAPS=[],FRZ=[],LCK=[];
+function setMeta(n,x){x=x||{};CAPS=[];FRZ=[];LCK=[];for(let i=0;i<n;i++){CAPS[i]=(x.c&&x.c[i])||CAP;FRZ[i]=(x.f&&x.f[i])||0;LCK[i]=(x.l&&x.l[i])||''}}
 const uni=a=>a.every(c=>c===a[0]);
 const complete=a=>a.length===CAP&&uni(a);
 const solved=t=>t.every(a=>!a.length||complete(a));
 const run=a=>{let n=1;while(n<a.length&&a[a.length-1-n]===a[a.length-1])n++;return n};
-const can=(t,i,j)=>i!==j&&t[i].length>0&&t[j].length<CAP&&(!t[j].length||t[j][t[j].length-1]===t[i][t[i].length-1]);
-function pour(t,i,j){const n=Math.min(run(t[i]),CAP-t[j].length);for(let k=0;k<n;k++)t[j].push(t[i].pop());return n}
-const keyOf=t=>t.map(a=>a.join('')).sort().join('|');
+const capOf=i=>CAPS[i]||CAP;
+const colorDone=(t,c)=>t.some(a=>complete(a)&&a[0]===c);
+const usable=(t,i,g)=>(FRZ[i]||0)<=g&&(!LCK[i]||colorDone(t,LCK[i]));
+const can=(t,i,j,g=1e9)=>i!==j&&t[i].length>0&&t[j].length<capOf(j)&&(!t[j].length||t[j][t[j].length-1]===t[i][t[i].length-1])&&usable(t,i,g)&&usable(t,j,g);
+function pour(t,i,j){const n=Math.min(run(t[i]),capOf(j)-t[j].length);for(let k=0;k<n;k++)t[j].push(t[i].pop());return n}
+const plain=()=>!FRZ.some(x=>x)&&!LCK.some(x=>x)&&!CAPS.some(x=>x!==CAP);
+const keyOf=(t,g)=>plain()?t.map(a=>a.join('')).sort().join('|'):t.map(a=>a.join('')).join('|')+'#'+FRZ.filter(f=>f>g).length;
 function runs(t){let r=0;for(const a of t)for(let k=0;k<a.length;k++)if(!k||a[k]!==a[k-1])r++;return r}
-function moveList(t){
- const out=[];let emptyUsed=false;
+function moveList(t,g=1e9){
+ const out=[],emptyUsed={};
  for(let j=0;j<t.length;j++){
-  if(!t[j].length){if(emptyUsed)continue;}
+  const ek=capOf(j)+'/'+usable(t,j,g);
+  if(!t[j].length&&emptyUsed[ek])continue;
   for(let i=0;i<t.length;i++){
-   if(!can(t,i,j)||complete(t[i]))continue;
-   if(!t[j].length&&uni(t[i]))continue;
+   if(!can(t,i,j,g)||complete(t[i]))continue;
+   if(!t[j].length&&uni(t[i])&&capOf(i)>=CAP)continue;
    out.push([i,j]);
   }
-  if(!t[j].length)emptyUsed=true;
+  if(!t[j].length)emptyUsed[ek]=1;
  }
  return out;
 }
-// Gewichtete A*-Suche. Gibt Zugliste [[von,nach],...] zurück oder null.
-function solve(t0,W=1,cap=200000){
+// Gewichtete A*-Suche ab Zug g0. Gibt Zugliste [[von,nach],...] zurück oder null.
+function solve(t0,W=1,cap=200000,g0=0){
  const k=new Set(t0.flat()).size;
  const start=t0.map(a=>a.slice());
  const heap=[],seen=new Map();
  const push=n=>{heap.push(n);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p].f<=heap[i].f)break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l].f<heap[m].f)m=l;if(r<heap.length&&heap[r].f<heap[m].f)m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
- push({t:start,g:0,f:W*(runs(start)-k),path:null});seen.set(keyOf(start),0);
+ push({t:start,g:g0,f:W*(runs(start)-k),path:null});seen.set(keyOf(start,g0),g0);
  let nodes=0;
  while(heap.length){
   const n=pop();
   if(solved(n.t)){const p=[];for(let q=n.path;q;q=q.prev)p.unshift(q.m);return p}
   if(++nodes>cap)return null;
-  for(const m of moveList(n.t)){
+  for(const m of moveList(n.t,n.g)){
    const t=n.t.map(a=>a.slice());pour(t,m[0],m[1]);
-   const key=keyOf(t),g=n.g+1;
+   const g=n.g+1,key=keyOf(t,g);
    if(seen.has(key)&&seen.get(key)<=g)continue;seen.set(key,g);
-   push({t,g,f:g+W*(runs(t)-k),path:{m,prev:n.path}});
+   push({t,g,f:(g-g0)+W*(runs(t)-k),path:{m,prev:n.path}});
   }
  }
  return null;
 }
 // 60 handverlesene Level: Röhrchen (unten→oben), Zielzüge (vom Löser bewiesen kürzester Weg), verdeckte Farben
-const LEVELS=[["eeef,fffe,",3,0],["afaf,fafa,",7,0],["ddbh,dbff,ffhh,hdbb,,",9,0],["ceee,fgfc,fgea,fcga,aagc,,",14,0],["cdeg,cccd,ddag,aegg,eeaa,,",10,0],["eggb,gchd,cece,ehdh,gcbb,hddb,,",17,0],["gccg,fdah,caac,hgfd,gdff,hhda,,",16,0],["jahg,gbah,chjc,bjbk,akgc,ckkh,gajb,,",22,0],["kigg,fidc,kfcl,ddfd,klki,lgif,clgc,,",21,0],["gdda,abag,fdgd,ffbg,babf,",15,0],["glkk,ddef,hllg,klhe,ckgd,fhdc,efgc,ehcf,,",23,0],["laaf,khll,fihi,ddia,bkdf,bhih,kbal,bfdk,,",24,0],["hlff,bidc,jhfi,hdcj,blbc,libl,ichd,jdfj,,",26,0],["akgf,alll,fkid,akgg,dgkf,icil,fcic,ddac,,",24,0],["cbcg,dgad,cbbg,dbgc,aaad,",14,0],["ldge,glea,lgej,cdfj,dljf,agaf,afcc,cedj,,",26,1],["fbaf,heab,ahfe,dkfd,biba,dkhk,iidi,hkee,,",25,1],["ajac,jflj,giig,gefc,gece,clji,lffi,alae,,",25,1],["ijdk,jbeh,jbhl,ddek,dhll,kiib,jeib,khle,,",25,1],["geeg,dccd,bbch,hgdb,egdc,ehbh,",17,0],["hgdh,eeeh,gceg,cdcc,ghdd,",12,0],["dgcg,ehhd,heee,hcgd,cgdc,",13,0],["ebce,bcfg,gbef,efcb,fgcg,",17,0],["cbdb,acde,cece,dbbe,aada,",15,0],["echc,deca,hddh,bhed,aabb,bace,",16,0],["fcea,dfcf,hheh,cddd,aefa,haec,",18,0],["bfhf,hghe,debg,hddb,fgbd,egef,",19,0],["dcec,cfef,bfcd,hebb,hfhh,eddb,",17,0],["dgga,geac,dbcc,geea,dedc,babb,",17,0],["hgec,dcdg,adaa,ehah,gecd,cghe,",18,0],["lekb,ccgb,igai,jhle,hjkg,blel,jcba,iaha,ejig,hkkc,,",31,0],["kcbk,dahg,clji,gchj,ghhl,dkij,biaa,icak,gddl,bbjl,,",30,0],["hjcc,ldgh,cefg,eljd,fidh,kikl,cejf,kkeg,hjlg,idfi,,",31,0],["glja,kicb,cbkj,ejea,icgi,ljal,aege,hhbh,cgkb,ilkh,,",33,0],["jfkh,bijg,ieje,dfhf,fcbk,ikcj,cehg,iddg,dgbe,hkcb,,",32,0],["eecb,ikfc,jefa,jhib,bhgg,kfaa,gbki,fgch,aijc,khej,,",29,1],["jbie,hedk,jigh,ccbl,gjbh,ldki,clkk,jgge,cdhb,deil,,",31,1],["dlac,cglb,kgcl,aiff,dfid,eieb,ggla,edik,kafk,bcbe,,",32,1],["kbbh,jgfj,hhel,falf,jadg,edlb,aggj,adkh,eefb,kldk,,",31,1],["aahe,hbbb,ccag,behg,hcea,cegg,",15,0],["hglb,cibg,cahe,jbii,jekb,kchg,afai,lalf,ekjg,kcef,jhlf,,",36,0],["gjke,bbci,ball,igfa,jelg,calk,bijg,fdjc,fked,dfei,acdk,,",35,0],["afed,dcjb,habk,hadc,ciek,iiel,jfje,khfa,jhbl,kdbi,fcll,,",34,0],["cdab,akdh,iaei,bhlj,gdkj,kace,hhei,lcck,blib,jdge,ljgg,,",35,0],["cjch,bace,aafk,jhdh,dikh,dkeb,ifjf,bede,lifa,jcil,blkl,,",36,0],["halb,cfeh,jgdc,ggab,fdle,jjhg,lace,ibii,bfle,cdfa,djhi,,",33,1],["gclk,digl,jbhc,kabd,fjgi,fgkj,fcjd,fhlh,achd,iali,akbb,,",37,1],["bdfc,kllg,hjdi,iibh,lfke,ddef,fjij,ebkg,khgc,lhbe,cgcj,,",33,1],["edhf,lgij,jaab,gfag,ljla,bibk,dhgf,kibk,jfdl,eihe,kehd,,",36,1],["edka,faai,acfd,fckk,decd,eiik,icfe,",20,0],["jicb,eeah,aade,idfl,jidl,cgkf,gbhc,fbll,cjjg,fkdg,akhb,ikhe,,",37,0],["liha,jllh,cbbk,jiej,fhkl,kgad,ecfj,dgeg,cbci,efbi,kfaa,ddhg,,",37,0],["gflc,jkll,fhjc,hgfa,cgha,diij,eadi,elfj,kheb,bcad,kbdk,begi,,",38,0],["ckji,hlie,dbef,ckaa,ifja,ghjl,bcdg,efjd,cdbg,hklb,hkea,gifl,,",40,0],["gefk,agbj,hecl,bkif,edcj,blcg,dalk,hikh,fbfl,hjid,gdec,iaja,,",41,0],["fhli,ccij,gbaf,dcjg,bafl,ildg,fhei,dehh,kabd,kabk,jjlg,kece,,",38,1],["dkhk,iikc,cbbg,fbcj,adfe,ledj,jdig,bahk,aehl,gejh,allf,icfg,,",37,1],["acjk,habj,ihfj,ilbj,edce,dkci,fhbl,akgf,bcgh,idll,dkgf,agee,,",41,1],["dhgi,kila,dcll,jhjc,jcbb,fgfh,acdb,ggei,kbea,kdhk,jfea,eifl,,",38,1],["gegj,gcja,dcka,cajj,edkc,kkea,gded,",21,0]];
+const LEVELS=[["eeef,fffe,",3,0],["afaf,fafa,",7,0],["ddbh,dbff,ffhh,hdbb,,",9,0],["ceee,fgfc,fgea,fcga,aagc,,",14,0],["cdeg,cccd,ddag,aegg,eeaa,,",10,0],["eggb,gchd,cece,ehdh,gcbb,hddb,,",17,0],["gccg,fdah,caac,hgfd,gdff,hhda,,",16,0],["jahg,gbah,chjc,bjbk,akgc,ckkh,gajb,,",22,0],["kigg,fidc,kfcl,ddfd,klki,lgif,clgc,,",21,0],["gdda,abag,fdgd,ffbg,babf,",15,0],["glkk,ddef,hllg,klhe,ckgd,fhdc,efgc,ehcf,,",23,0],["iabi,iafa,fhbd,fddh,bkkk,hkfa,dihb,,",20,0,{"f":{"1":4}}],["dflh,ffhj,jjli,idbf,didl,jhbb,lhib,,",20,0,{"f":{"2":5}}],["fdal,kfga,gdcl,fdck,gcgd,lkaa,lkcf,,",23,0,{"f":{"0":6}}],["cbcg,dgad,cbbg,dbgc,aaad,",14,0],["ldge,glea,lgej,cdfj,dljf,agaf,afcc,cedj,,",26,1],["fbaf,heab,ahfe,dkfd,biba,dkhk,iidi,hkee,,",25,1],["ajac,jflj,giig,gefc,gece,clji,lffi,alae,,",25,1],["ijdk,jbeh,jbhl,ddek,dhll,kiib,jeib,khle,,",25,1],["geeg,dccd,bbch,hgdb,egdc,ehbh,",17,0],["iiel,lckf,gekf,kifg,legk,cicl,fecg,,",22,0,{"c":{"7":5,"8":3}}],["bgld,bdii,dilk,lfgl,igff,bkbf,kdkg,,",22,0,{"c":{"7":5,"8":3}}],["ebhc,jjgi,jigc,bheh,biee,igcb,hcjg,,",22,0,{"c":{"7":5,"8":3}}],["cfda,ghhf,afcg,badf,gchc,badg,dbhb,,",23,0,{"c":{"7":5,"8":3}}],["chdl,hcfl,fdhc,ljad,fjbb,adbh,ablj,fcaj,,",27,0,{"l":{"3":"h"}}],["fehe,hgeh,gjdf,faeb,jdga,djba,dgab,fjhb,,",27,0,{"l":{"5":"f"}}],["eaii,cgee,faic,kakc,llga,fcfe,lgfi,klkg,,",24,0,{"l":{"3":"e"}}],["dlhh,efij,hifc,llfd,ldjc,fiee,ehji,dcjc,,",24,0,{"l":{"4":"e"}}],["gbef,fgfl,giac,cilg,bebc,iila,eaca,blef,,",26,0,{"l":{"7":"g"}}],["hgec,dcdg,adaa,ehah,gecd,cghe,",18,0],["jkec,ljli,blie,ijaj,aakc,cilk,bgee,gagg,bbck,,",26,0,{"f":{"1":4},"l":{"3":"b"}}],["gbhd,lkii,dhaj,akkk,ahhb,bjba,dldj,lggl,ijig,,",26,0,{"f":{"5":4},"l":{"8":"a"}}],["llec,lkgi,ddel,chhe,iedc,kidi,hgff,fkgf,cghk,,",27,0,{"f":{"6":6},"l":{"7":"l"}}],["bclc,hlek,hkci,ahil,iigh,back,lgak,agee,bgeb,,",29,0,{"f":{"1":5},"l":{"2":"g"}}],["kgid,kceb,edhg,eiig,ejdg,hjbk,hkjh,cdib,bjcc,,",30,0,{"f":{"1":4},"l":{"6":"c"}}],["jack,jefe,hfaf,gkcg,figh,haei,bacb,ckjj,iehg,bkbi,,",33,1,{"f":{"5":5}}],["lgki,bhcg,ekjh,jiec,bddk,glji,hljk,bcgl,ebed,cidh,,",32,1,{"f":{"8":6}}],["dgdk,clic,ekkl,addk,eeff,fggb,biaf,beag,iclc,abil,,",29,1,{"f":{"7":5}}],["fgah,fddj,bgbj,jbaf,fgek,jadl,beka,hlkg,hlek,dleh,,",34,1,{"f":{"7":4}}],["dcjc,feej,edhh,dhcf,hdjj,ceff,",16,0,{"l":{"2":"f"}}],["cjaj,hajk,gble,lckk,hhel,igic,jeba,kcha,iigl,gbeb,,",31,0,{"c":{"10":5,"11":3},"l":{"5":"a"}}],["dkcf,fjlf,kcia,ejck,diaa,bejc,iael,elbf,bjbd,ikdl,,",34,0,{"c":{"10":5,"11":3},"l":{"4":"l"}}],["hlde,kdij,bfli,ikjf,heab,daja,afdb,lhhl,jief,kbek,,",32,0,{"c":{"10":5,"11":3},"l":{"4":"i"}}],["ajcg,khhc,hjbl,lagb,kbik,ldai,kcij,ddac,blgi,jhgd,,",33,0,{"c":{"10":5,"11":3},"l":{"3":"k"}}],["kjlf,chki,afak,cahl,lfji,aibb,hjli,cbdh,dddf,kjbc,,",32,0,{"c":{"10":5,"11":3},"l":{"5":"j"}}],["gchi,lbji,febf,abla,hjgd,ebid,cade,icle,fhda,jjhc,fglg,,",35,1,{"f":{"3":5,"10":4}}],["gdii,fdhk,fchk,gblb,ahgb,jfjj,fcld,daic,clbk,ajha,lgki,,",35,1,{"f":{"1":6,"6":5}}],["igci,djfl,gkei,hfjk,hclg,bcbf,dleb,jdbg,flee,hckk,dhij,,",36,1,{"f":{"3":6,"9":6}}],["lgad,kdbe,jkfd,ihij,ijbf,affe,hkgj,lklb,dlae,ieag,hbgh,,",36,1,{"f":{"1":6,"2":3}}],["edka,faai,acfd,fckk,decd,eiik,icfe,",20,0],["acab,gedd,jlic,gaei,jleh,libh,bekh,bcci,ajkl,hggj,dkdk,,",36,0,{"f":{"8":5},"l":{"1":"k","6":"c"}}],["fegl,gceh,dcdb,hbhi,aelk,fili,dcid,hglb,aakg,fbkc,akfe,,",38,0,{"f":{"5":4},"l":{"1":"l","9":"i"}}],["hhge,gdbe,dfcb,dfda,fgfe,ckal,lkbg,hakj,kjch,jlbc,jeal,,",37,0,{"f":{"4":6},"l":{"5":"f","6":"e"}}],["hidk,hahc,gege,bgbk,lcld,ljha,jjka,jcbi,kdib,elie,dgca,,",37,0,{"f":{"4":3},"l":{"9":"d","10":"k"}}],["kjel,ljhd,gdcb,gekf,bgdh,kfcb,ghkf,jlaf,ejbe,aacl,dhca,,",37,0,{"f":{"2":3},"l":{"5":"e","8":"l"}}],["faak,dgkh,lehb,eice,cagd,dikc,lfff,kijb,bich,lleh,jdbg,jajg,,",37,1,{"c":{"12":5,"13":3}}],["behi,ical,gdia,ckia,dlkf,hclf,jjba,bdgf,dlke,fghb,kcee,jgjh,,",38,1,{"c":{"12":5,"13":3}}],["caca,eblj,hagd,fkif,eklb,ghfb,kleh,gdea,ifbi,ijdh,ccdj,jlkg,,",40,1,{"c":{"12":5,"13":3}}],["cadh,jcil,ifak,egjg,fail,hkci,dbac,behj,dhjl,lkde,fggk,fbeb,,",39,1,{"c":{"12":5,"13":3}}],["fbhg,igfi,cell,gkbk,ibgj,adkc,hcji,jdhe,elel,hbad,acdf,kfja,,",40,1,{"f":{"8":3},"l":{"0":"k"}}]];
 // ---- Spiel ----
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
 const KEY='spielkiste.farben.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
@@ -150,14 +167,24 @@ function genLevel(n){
   for(let i=b.length-1;i>0;i--){const j=r()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}
   const t=[];for(let i=0;i<k;i++)t.push(b.slice(i*CAP,i*CAP+CAP));t.push([],[]);
   if(t.some(complete))continue;
-  const p=solve(t,1.4,60000);if(p||at>8)return{t,par:p?p.length:k*3,mys};
+  // Abwechselnd Mechaniken: gefroren, Schloss, Größen
+  const x={},kind=n%4;
+  if(kind===1)x.f={[r()*k|0]:3+(r()*4|0)};
+  if(kind===2){const i=r()*k|0,free=[...L.slice(0,k)].filter(c=>!t[i].includes(c));x.l={[i]:free[r()*free.length|0]}}
+  if(kind===3)x.c={[k]:5,[k+1]:3};
+  setMeta(t.length,x);
+  const p=solve(t,1.4,60000);if(p||at>8){if(!p)setMeta(t.length,{});return{t,par:p?p.length:k*3,mys,x:p?x:{}}}
  }
 }
 function levelData(n){
- if(n<=LEVELS.length){const[s,par,m]=LEVELS[n-1];return{t:s.split(',').map(x=>[...x]),par,mys:!!m}}
+ if(n<=LEVELS.length){const[s,par,m,x]=LEVELS[n-1];return{t:s.split(',').map(x=>[...x]),par,mys:!!m,x:x||{}}}
  return genLevel(n);
 }
 const worldOf=n=>Math.ceil(n/10);
+// Drei Stimmungen im Wechsel alle 20 Level: Tag-Labor, Abend-Labor, Nacht-Labor mit Glühwürmchen
+const LOOK=[null,{c:'255,250,220',a:.12,sp:1},{c:'255,190,120',a:.16,sp:.8},{c:'210,255,140',a:.55,sp:1.6,glow:1}];
+const lookOf=n=>((Math.ceil(n/20)-1)%3)+1;
+const worldLook=n=>LOOK[lookOf(n||1)];
 const knobel=n=>n<=60&&LEVELS[n-1][0].split(',').filter(x=>!x).length===1;
 
 // ---- Zustand ----
@@ -167,7 +194,9 @@ let pours=0;          // laufende Gieß-Animationen
 let hintMv=null,tut=null,revealed=[],started=false;
 
 // ---- Geometrie ----
-let W=0,H=0,dpr=1,tw=40,L=160,segH=36,rad=15,pos=[],rows=[],poly=[],unit=1;
+let W=0,H=0,dpr=1,tw=40,L=160,segH=36,rad=15,pos=[],rows=[],poly=[],unit=1,GEO={};
+// Geometrie eines Röhrchens (3, 4 oder 5 Plätze) als aktuelle setzen
+function geo(i){const G=GEO[capOf(i)]||GEO[4];poly=G.poly;L=G.L;return G}
 function layout(){
  dpr=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
@@ -176,10 +205,10 @@ function layout(){
  let best=null;
  for(let r=1;r<=3;r++){
   const per=Math.ceil(n/r);
-  const wW=avW/(per+(per-1)*.6),wH=avH/(r*4.95+.9);
+  const mc=Math.max(4,...T.map((_,i)=>capOf(i))),wW=avW/(per+(per-1)*.6),wH=avH/(r*(mc*.9+1.35)+.9);
   const w=Math.min(wW,wH,70);if(!best||w>best.w*1.04)best={w,r,per};
  }
- tw=best.w;segH=tw*.9;L=segH*CAP+tw*.42;rad=tw*.42;
+ tw=best.w;segH=tw*.9;L=segH*Math.max(4,...T.map((_,i)=>capOf(i)))+tw*.42;rad=tw*.42;
  const rowH=avH/best.r,gap=tw*.6;
  pos=[];rows=[];
  for(let r=0;r<best.r;r++){
@@ -190,10 +219,10 @@ function layout(){
   rows.push({x0:Math.max(4,x0-tw*1.05),x1:Math.min(W-4,x0+span-tw+tw*1.05),y});
  }
  // Röhrchen als Vieleck (lokal: x nach rechts, y nach oben, Boden-Mitte = 0,0)
- poly=[[-tw/2,L]];
- for(let k=0;k<=12;k++){const a=Math.PI*k/12;poly.push([-tw/2*Math.cos(a),rad-rad*Math.sin(a)])}
- poly.push([tw/2,L]);
- unit=areaUpTo(segH*CAP)/CAP;
+ for(const cp of [3,4,5]){const Lc=segH*cp+tw*.42,pg=[[-tw/2,Lc]];
+  for(let k=0;k<=12;k++){const a=Math.PI*k/12;pg.push([-tw/2*Math.cos(a),rad-rad*Math.sin(a)])}
+  pg.push([tw/2,Lc]);GEO[cp]={L:Lc,poly:pg}}
+ geo(-1);unit=areaUpTo(segH*CAP)/CAP;
  drawBg();
 }
 function area(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2}
@@ -210,11 +239,11 @@ function clip(p,s,c,sn,keepAbove){
 }
 const areaUpTo=s=>area(clip(poly,s,1,0));
 // Höhe der Oberfläche für Volumen v (in Einheiten) bei Neigung ang.
-function levelFor(v,ang){
+function levelFor(v,ang,pl=poly){
  const c=Math.cos(ang),sn=Math.sin(ang);let lo=Infinity,hi=-Infinity;
- for(const q of poly){const h=q[1]*c-q[0]*sn;if(h<lo)lo=h;if(h>hi)hi=h}
+ for(const q of pl){const h=q[1]*c-q[0]*sn;if(h<lo)lo=h;if(h>hi)hi=h}
  const target=v*unit;if(target<=0)return lo;
- for(let k=0;k<24;k++){const m=(lo+hi)/2;if(area(clip(poly,m,c,sn))<target)lo=m;else hi=m}
+ for(let k=0;k<24;k++){const m=(lo+hi)/2;if(area(clip(pl,m,c,sn))<target)lo=m;else hi=m}
  return (lo+hi)/2;
 }
 // Winkel, bei dem Volumen v gerade die Ausgusskante erreicht.
@@ -243,7 +272,7 @@ function drawBg(){
   const y=r.y,h=tw*.34,x0=r.x0,x1=r.x1;
   bg.fillStyle='rgba(0,0,0,.28)';bg.beginPath();bg.ellipse((x0+x1)/2,y+h+tw*.3,(x1-x0)/2+6,tw*.22,0,0,7);bg.fill();
   // hintere Leiste
-  const by=y-L*.66;wood(bg,x0+tw*.15,by,x1-x0-tw*.3,tw*.26,.75);
+  const by=y-GEO[4].L*.66;wood(bg,x0+tw*.15,by,x1-x0-tw*.3,tw*.26,.75);
   // Pfosten
   wood(bg,x0+tw*.15,by,tw*.22,y-by+2,.65);wood(bg,x1-tw*.37,by,tw*.22,y-by+2,.65);
   // Bodenbrett
@@ -261,13 +290,13 @@ function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);
 
 // ---- Darstellung je Röhrchen ----
 function rebuild(i){vis[i]=T[i].map((c,j)=>({c,v:1,hid:Hid[i][j]}))}
-function newAnim(){return{lift:0,lt:0,ox:0,oy:0,ang:0,sl:0,slv:0,shake:0,corkT:1,noCork:false,glow:0,busy:false,pour:null}}
+function newAnim(){return{fz:false,lk:false,unT:1,lift:0,lt:0,ox:0,oy:0,ang:0,sl:0,slv:0,shake:0,corkT:1,noCork:false,glow:0,busy:false,pour:null}}
 
 // ---- Partikel ----
 let parts=[];
 function burst(x,y,col,n,spd,kind){for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=spd*(.4+Math.random()*.8);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*.5,g:kind==='conf'?260:420,life:0,max:kind==='conf'?2.2:.7+Math.random()*.4,col:Array.isArray(col)?col[k%col.length]:col,r:kind==='conf'?4+Math.random()*4:2+Math.random()*3,kind:kind||'dot',rot:Math.random()*6,vr:(Math.random()-.5)*12})}}
 function floatText(x,y,txt,col){parts.push({x,y,vx:0,vy:-60,g:0,life:0,max:1.2,txt,col:col||'#fff',kind:'txt'})}
-function bubbles(i,n){const p=pos[i];for(let k=0;k<n;k++)parts.push({x:p.x+(Math.random()-.5)*tw*.5,y:p.y-tw*.3-Math.random()*segH,vx:0,vy:-30-Math.random()*40,g:-20,life:-Math.random()*.4,max:.5+Math.random()*.4,r:1.2+Math.random()*2.2,kind:'bub',lim:p.y-levelFor(T[i].length,0)+3})}
+function bubbles(i,n){geo(i);const p=pos[i];for(let k=0;k<n;k++)parts.push({x:p.x+(Math.random()-.5)*tw*.5,y:p.y-tw*.3-Math.random()*segH,vx:0,vy:-30-Math.random()*40,g:-20,life:-Math.random()*.4,max:.5+Math.random()*.4,r:1.2+Math.random()*2.2,kind:'bub',lim:p.y-levelFor(T[i].length,0)+3})}
 
 // ---- Zeichnen ----
 let last=performance.now(),clock=0;
@@ -277,6 +306,7 @@ function frame(now){
 }
 function step(dt){
  for(let i=0;i<A.length;i++){const a=A[i];
+  if(T){const fz=frozenLeft(i)>0,lk=lockedNow(i);if(a.fz&&!fz)thaw(i);if(a.lk&&!lk)unlock(i);a.fz=fz;a.lk=lk;if(!lk&&a.unT<1)a.unT=Math.min(1,a.unT+dt*1.6)}
   const want=(i===sel?1:0);a.lift+=(want-a.lift)*Math.min(1,dt*(want?16:12));
   // Schwappen (gedämpfte Feder)
   a.slv+=(-a.sl*140-a.slv*7)*dt;a.sl+=a.slv*dt;
@@ -296,7 +326,10 @@ function render(){
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  g.drawImage(bgc,0,0,W,H);
  // schwebende Lichtpunkte
- for(const m of motes){const y=((m.y-clock*m.s*.03)%1+1)%1*H,x=m.x*W+Math.sin(clock*m.s+m.p)*12;g.fillStyle=`rgba(255,250,220,${.06+.06*Math.sin(clock*1.3+m.p)})`;g.beginPath();g.arc(x,y,m.r,0,7);g.fill()}
+ const wl=worldLook(level);
+ for(const m of motes){const y=((m.y-clock*m.s*.03*wl.sp)%1+1)%1*H,x=m.x*W+Math.sin(clock*m.s+m.p)*12*wl.sp,al=wl.a*(.5+.5*Math.sin(clock*1.3*wl.sp+m.p));
+  if(wl.glow){const gr=g.createRadialGradient(x,y,0,x,y,m.r*3);gr.addColorStop(0,`rgba(${wl.c},${al})`);gr.addColorStop(1,`rgba(${wl.c},0)`);g.fillStyle=gr;g.beginPath();g.arc(x,y,m.r*3,0,7);g.fill()}
+  else{g.fillStyle=`rgba(${wl.c},${al})`;g.beginPath();g.arc(x,y,m.r,0,7);g.fill()}}
  const order=[...A.keys()].sort((a,b)=>(A[a].pour?1:0)-(A[b].pour?1:0));
  for(const i of order)if(!A[i].pour)drawTube(i);
  for(const i of order)if(A[i].pour)drawStream(A[i].pour);
@@ -320,6 +353,7 @@ function place(i){
  return{x:p.x+sh,y:p.y-a.lift*tw*.55+Math.sin(clock*3+i)*a.lift*2,ang:0};
 }
 function drawTube(i){
+ geo(i);
  const a=A[i],pl=place(i),ang=pl.ang,c=Math.cos(ang),sn=Math.sin(ang);
  const full=complete(T[i])&&!a.pour&&!a.noCork;
  g.save();g.translate(pl.x,pl.y);g.rotate(ang);g.scale(1,-1);
@@ -368,6 +402,7 @@ function drawTube(i){
   g.fillStyle='rgba(60,30,10,.35)';for(let q=0;q<5;q++){g.beginPath();g.arc(-cw*.3+q*cw*.15,ch*.1+(q%2)*ch*.18,tw*.03,0,7);g.fill()}
   g.restore()}
  g.restore();
+ if(!a.pour)drawSpecial(i,pl);
 }
 function path(p){g.beginPath();p.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
 function drawStream(P){
@@ -382,14 +417,14 @@ function drawStream(P){
 }
 function drawHint(){
  const[f,t]=hintMv,pulse=.5+.5*Math.sin(clock*6);
- for(const[i,txt] of [[f,'1'],[t,'2']]){const pl=place(i);
+ for(const[i,txt] of [[f,'1'],[t,'2']]){geo(i);const pl=place(i);
   g.save();g.strokeStyle=`rgba(255,215,64,${.6+.4*pulse})`;g.lineWidth=4;g.setLineDash([8,6]);g.lineDashOffset=-clock*30;
   rr(g,pl.x-tw*.85,pl.y-L-tw*.4,tw*1.7,L+tw*.8,tw*.5);g.stroke();g.restore();
   const y=pl.y-L-tw*.75-pulse*6;g.fillStyle='#ffd740';g.beginPath();g.arc(pl.x,y,15,0,7);g.fill();
   g.fillStyle='#1d1b2c';g.font="800 20px 'Baloo 2',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText(txt,pl.x,y+1)}
 }
 function drawTut(){
- const i=tut.step===0?tut.f:tut.t,pl=place(i),k=(clock*1.4)%1,b=Math.abs(Math.sin(clock*4));
+ const i=tut.step===0?tut.f:tut.t;geo(i);const pl=place(i),k=(clock*1.4)%1,b=Math.abs(Math.sin(clock*4));
  // pulsierender Ring um das Röhrchen
  g.save();g.strokeStyle=`rgba(255,215,64,${1-k})`;g.lineWidth=4;rr(g,pl.x-tw*(.75+k*.4),pl.y-L-tw*(.35+k*.4),tw*(1.5+k*.8),L+tw*(.7+k*.8),tw*.6);g.stroke();g.restore();
  // goldener Pfeil darüber
@@ -399,14 +434,60 @@ function drawTut(){
  g.beginPath();g.moveTo(-sz*.38,-sz*1.3);g.lineTo(sz*.38,-sz*1.3);g.lineTo(sz*.38,-sz*.35);g.lineTo(sz*.85,-sz*.35);g.lineTo(0,sz*.55);g.lineTo(-sz*.85,-sz*.35);g.lineTo(-sz*.38,-sz*.35);g.closePath();g.fill();
  g.shadowColor='transparent';g.strokeStyle='#8a5a00';g.lineWidth=2;g.stroke();g.restore();
 }
+function thaw(i){geo(i);const p=pos[i];Sound.play('brick');setTimeout(()=>Sound.play('pop'),90);A[i].glow=.6;
+ burst(p.x,p.y-L*.5,['#e8f8ff','#bfe6ff','#ffffff','#9fd4ff'],26,230,'dot');floatText(p.x,p.y-L-tw*.6,'Aufgetaut!','#dff4ff')}
+function unlock(i){geo(i);const p=pos[i];A[i].unT=0;Sound.play('cork');setTimeout(()=>Sound.play('ding'),150);
+ burst(p.x,p.y-L*.5,['#ffd740','#fff3c0',PAL[LCK[i]]],22,200,'star');floatText(p.x,p.y-L-tw*.6,'Offen!','#fff3c0')}
+// Eis und Schloss über dem Röhrchen
+function drawSpecial(i,pl){
+ const a=A[i];
+ if(frozenLeft(i)>0){
+  g.save();g.translate(pl.x,pl.y);g.scale(1,-1);
+  const ig=g.createLinearGradient(-tw/2,0,tw/2,L);ig.addColorStop(0,'rgba(225,245,255,.9)');ig.addColorStop(.45,'rgba(170,220,255,.72)');ig.addColorStop(1,'rgba(240,252,255,.92)');
+  path(poly);g.fillStyle=ig;g.fill();
+  g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=1.6;const r=rng(i*97+3);
+  for(let q=0;q<7;q++){const x=(r()-.5)*tw*.8,y=r()*L*.9+tw*.2,l=tw*(.15+r()*.25);g.beginPath();for(let k=0;k<3;k++){const an=k*Math.PI/3+r()*.3;g.moveTo(x-Math.cos(an)*l,y-Math.sin(an)*l);g.lineTo(x+Math.cos(an)*l,y+Math.sin(an)*l)}g.stroke()}
+  g.save();g.shadowColor='rgba(120,200,255,.9)';g.shadowBlur=12;g.lineWidth=Math.max(3,tw*.1);g.strokeStyle='rgba(200,238,255,1)';path(poly);g.stroke();g.restore();
+  // Eiszapfen am Rand
+  g.fillStyle='rgba(235,250,255,.95)';for(let q=0;q<4;q++){const x=-tw*.45+q*tw*.3;g.beginPath();g.moveTo(x,L+tw*.05);g.lineTo(x+tw*.12,L+tw*.05);g.lineTo(x+tw*.06,L-tw*(.2+(q%2)*.18));g.closePath();g.fill()}
+  g.restore();
+  // Zähler
+  const y=pl.y-L-tw*.62,rr2=Math.max(13,tw*.36);
+  g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=6;g.shadowOffsetY=2;
+  const bg2=g.createRadialGradient(pl.x-rr2*.3,y-rr2*.3,1,pl.x,y,rr2);bg2.addColorStop(0,'#ffffff');bg2.addColorStop(1,'#7cc4f2');
+  g.fillStyle=bg2;g.beginPath();g.arc(pl.x,y,rr2,0,7);g.fill();g.restore();
+  g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(pl.x,y,rr2,0,7);g.stroke();
+  g.fillStyle='#174a73';g.font=`800 ${Math.round(rr2*1.15)}px 'Baloo 2',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(frozenLeft(i),pl.x,y+1);
+ }
+ if(lockedNow(i)||a.unT<1){
+  const k=lockedNow(i)?0:easeOut(a.unT),alpha=1-k;if(alpha<=0)return;
+  g.save();g.globalAlpha=alpha;
+  const cy=pl.y-L*.5,col=PAL[LCK[i]];
+  // Ketten
+  g.save();g.beginPath();g.rect(pl.x-tw*.62,pl.y-L-tw*.1,tw*1.24,L+tw*.3);g.clip();
+  for(const sgn of [-1,1]){g.save();g.translate(pl.x,cy);g.rotate(sgn*1.15);
+   for(let q=-7;q<=7;q++){const x=q*tw*.24;g.strokeStyle='#4a4e57';g.lineWidth=Math.max(3.5,tw*.11);g.beginPath();g.ellipse(x,0,tw*.15,tw*.08,0,0,7);g.stroke();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.2;g.beginPath();g.ellipse(x,-1,tw*.13,tw*.06,0,Math.PI,2*Math.PI);g.stroke()}
+   g.restore()}
+  g.restore();
+  // Vorhängeschloss
+  const w=tw*1.02,h=tw*.84,y0=cy-h*.2+k*tw*1.5;
+  g.lineWidth=Math.max(3.5,tw*.12);g.strokeStyle='#8d939c';g.beginPath();g.arc(pl.x,y0-k*tw*.25,w*.3,Math.PI,0);g.stroke();
+  g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=6;g.shadowOffsetY=3;
+  const lg=g.createLinearGradient(0,y0,0,y0+h);lg.addColorStop(0,shade(col,.35));lg.addColorStop(1,shade(col,-.25));
+  g.fillStyle=lg;rr(g,pl.x-w/2,y0,w,h,tw*.14);g.fill();g.shadowColor='transparent';
+  g.strokeStyle='#ffd34d';g.lineWidth=2.5;rr(g,pl.x-w/2,y0,w,h,tw*.14);g.stroke();
+  g.fillStyle='rgba(30,20,10,.7)';g.beginPath();g.arc(pl.x,y0+h*.42,h*.13,0,7);g.fill();g.fillRect(pl.x-h*.05,y0+h*.45,h*.1,h*.28);
+  g.restore();
+ }
+}
 // ---- Spiellogik ----
 function load(n){
- level=n;const d=levelData(n);T=d.t;par=d.par;mys=d.mys;
+ level=n;const d=levelData(n);T=d.t;par=d.par;mys=d.mys;setMeta(T.length,d.x);
  Hid=T.map(a=>a.map((_,j)=>mys&&j<a.length-1));
  hist=[];revealed=[];sel=-1;moves=0;added=false;hinted=false;won=false;hintMv=null;tweens.length=0;parts=[];
  vis=[];A=T.map(()=>newAnim());T.forEach((_,i)=>rebuild(i));
  save.level=n;save.max=Math.max(save.max,n);store();
- $('win').hidden=true;$('lvl').textContent='Level '+n;
+ $('win').hidden=true;$('lvl').textContent='Level '+n;document.body.dataset.w=lookOf(n);
  layout();ui();
  // Röhrchen hüpfen herein
  A.forEach((a,i)=>{a.lift=-1.6;a.sl=(i%2?.25:-.25)});
@@ -415,8 +496,14 @@ function load(n){
 }
 const empties=n=>n<=LEVELS.length?LEVELS[n-1][0].split(',').filter(x=>!x).length:2;
 const firstMys=LEVELS.findIndex(l=>l[2])+1;
+const firstOf=key=>LEVELS.findIndex(l=>l[3]&&l[3][key])+1;
+const firstF=firstOf('f'),firstL=firstOf('l'),firstC=firstOf('c');
 function intro(n){
+ if(n>1&&(n-1)%20===0)setTimeout(()=>floatText(W/2,H*.42,['','Tag-Labor','Abend-Labor','Nacht-Labor'][lookOf(n)],'#fff3c0'),400);
  if(n===1){tut={step:0,f:0,t:2};toast('Tippe ein Röhrchen an, dann ein anderes zum Gießen.',5000)}
+ else if(n===firstF)toast('Neu: Eingefrorene Röhrchen! Die Zahl zeigt, nach wie vielen Zügen sie auftauen.',5500);
+ else if(n===firstC)toast('Neu: Röhrchen in anderen Größen! Das kleine fasst nur 3, das große 5 Schichten.',5500);
+ else if(n===firstL)toast('Neu: Schlösser! Das Röhrchen öffnet sich, wenn die Farbe des Schlosses fertig ist.',5500);
  else if(n===firstMys)toast('Neu: Verdeckte Farben! Sie zeigen sich, sobald darüber frei wird.',5000);
  else if(empties(n)===1&&empties(n-1)!==1)toast('Knobel-Level: nur ein leeres Röhrchen!',3500);
  else if(n===61)toast('Du hast alle 60 Level geschafft! Ab jetzt gibt es endlos neue.',5000);
@@ -432,12 +519,14 @@ function tap(i){
  if(tut&&tut.step===1&&i!==tut.t&&i!==tut.f)return;
  if(A[i].busy)return;
  if(sel<0){
+  if(!usable(T,i,moves)){blocked(i);return}
   if(T[i].length&&!complete(T[i])){sel=i;Sound.play('tap');A[i].slv+=(Math.random()-.5)*3;if(tut)tut.step=1}
   else nope(i);
   return;
  }
  if(sel===i){sel=-1;Sound.play('tap');if(tut)tut.step=0;return}
- if(can(T,sel,i)){
+ if(!usable(T,i,moves)){blocked(i);return}
+ if(can(T,sel,i,moves)){
   hist.push(snapshot());const f=sel;sel=-1;hintMv=null;
   const col=T[f][T[f].length-1],before=T[i].length,n=pour(T,f,i);moves++;
   Hid[i].push(...Array(n).fill(false));Hid[f].length=T[f].length;
@@ -447,14 +536,21 @@ function tap(i){
  else nope(i);
 }
 function nope(i){Sound.play('bump');A[i].shake=1}
+const CNAME={a:'Rot',b:'Orange',c:'Gelb',d:'Grün',e:'Blau',f:'Lila',g:'Rosa',h:'Türkis',i:'Braun',j:'Hellgrün',k:'Dunkelblau',l:'Weiß'};
+const frozenLeft=i=>Math.max(0,(FRZ[i]||0)-moves);
+const lockedNow=i=>!!LCK[i]&&!colorDone(T,LCK[i]);
+function blocked(i){nope(i);sel=-1;
+ if(frozenLeft(i))toast(`Eingefroren! Taut nach ${frozenLeft(i)} ${frozenLeft(i)===1?'Zug':'Zügen'} auf.`,2600);
+ else if(lockedNow(i))toast(`Verschlossen! Öffnet sich, wenn ${CNAME[LCK[i]]} fertig sortiert ist.`,3000)}
 async function animPour(f,t,n,col,before){
  const a=A[f],b=A[t];pours++;a.busy=b.busy=true;b.noCork=complete(T[t]);
+ const Gt=geo(t),Lt=Gt.L,polyT=Gt.poly,Gf=geo(f),polyF=Gf.poly;
  const p0=place(f),dx=pos[t].x-pos[f].x,need=L*.85,roomL=pos[t].x,roomR=W-pos[t].x;
  // Zum Ziel hin neigen; der Körper liegt auf der Seite, von der das Röhrchen kommt (wenn dort Platz ist)
  let dir=Math.abs(dx)>tw*.3?Math.sign(dx):(pos[t].x<W/2?-1:1);
  if(dir>0&&roomL<need&&roomR>=need)dir=-1;else if(dir<0&&roomR<need&&roomL>=need)dir=1;
  const vTot=T[f].length+n,a0=pourAngle(vTot,dir),a1=dir*Math.min(1.85,Math.abs(pourAngle(T[f].length,dir)));
- const lipL=[dir*tw/2,L],mouthY=pos[t].y-L-tw*.18;
+ const lipL=[dir*tw/2,L],mouthY=pos[t].y-Lt-tw*.18;
  const lipX=pos[t].x-dir*tw*.08;
  const org=ang=>{const c=Math.cos(ang),s=Math.sin(ang);return{x:lipX-(lipL[0]*c+lipL[1]*s),y:mouthY-(lipL[0]*s-lipL[1]*c)}};
  const P={ox:p0.x,oy:p0.y,ang:0,stream:null};a.pour=P;a.lift=0;
@@ -465,7 +561,7 @@ async function animPour(f,t,n,col,before){
  const src=vis[f],dst=vis[t];
  const srcTop=src.slice(src.length-n);dst.push(...Array(n).fill(0).map(()=>({c:col,v:0,hid:false})));
  const lip=()=>{const c=Math.cos(P.ang),s=Math.sin(P.ang);return{x:P.ox+lipL[0]*c+lipL[1]*s,y:P.oy+lipL[0]*s-lipL[1]*c}};
- const surf=()=>{let v=0;for(const u of dst)v+=u.v;return pos[t].y-levelFor(v,0)};
+ const surf=()=>{let v=0;for(const u of dst)v+=u.v;return pos[t].y-levelFor(v,0,polyT)};
  P.stream={c:col,w:1,len:0,cut:0,x0:0,y0:0,y1:0};
  Sound.play('pour');
  const dur=260+n*170;
@@ -483,9 +579,9 @@ async function animPour(f,t,n,col,before){
  tween(150,k=>{s.cut=k;s.w=1-k*.4}).then(()=>{P.stream=null});
  b.slv+=dir*2.2;bubbles(t,6+n*2);
  // Verdeckte Farbe aufdecken
- if(Hid[f].length&&src.length&&src[src.length-1].hid){src[src.length-1].hid=false;Hid[f][Hid[f].length-1]=false;revealed.push([f,Hid[f].length-1,T[f][T[f].length-1]]);const pl=place(f);burst(pl.x,pl.y-levelFor(src.length,0),['#fff',PAL[src[src.length-1].c]],10,90,'star');setTimeout(()=>Sound.play('pop'),120)}
+ if(Hid[f].length&&src.length&&src[src.length-1].hid){src[src.length-1].hid=false;Hid[f][Hid[f].length-1]=false;revealed.push([f,Hid[f].length-1,T[f][T[f].length-1]]);const pl=place(f);burst(pl.x,pl.y-levelFor(src.length,0,polyF),['#fff',PAL[src[src.length-1].c]],10,90,'star');setTimeout(()=>Sound.play('pop'),120)}
  // Röhrchen voll?
- if(complete(T[t])){b.noCork=false;b.corkT=0;b.glow=1;setTimeout(()=>{Sound.play('cork');const p=pos[t];burst(p.x,p.y-L,[PAL[col],'#fff','#ffd740'],22,190,'star');if(!solved(T))floatText(p.x,p.y-L-tw*.8,PRAISE[Math.random()*PRAISE.length|0])},220);setTimeout(()=>Sound.play('ding'),360)}
+ if(complete(T[t])){b.noCork=false;b.corkT=0;b.glow=1;setTimeout(()=>{Sound.play('cork');const p=pos[t];burst(p.x,p.y-Lt,[PAL[col],'#fff','#ffd740'],22,190,'star');if(!solved(T))floatText(p.x,p.y-Lt-tw*.8,PRAISE[Math.random()*PRAISE.length|0])},220);setTimeout(()=>Sound.play('ding'),360)}
  // zurück
  const back=pos[f],e1=org(a1);
  await tween(380,k=>{const q=ease(k);P.ox=e1.x+(back.x-e1.x)*q;P.oy=e1.y+(back.y-e1.y)*q-Math.sin(q*Math.PI)*tw*.4;P.ang=a1*(1-q)});
@@ -495,7 +591,7 @@ async function animPour(f,t,n,col,before){
 function afterMove(){
  if(pours)return;
  if(solved(T)&&!won){won=true;setTimeout(win,450);return}
- if(!moveList(T).length&&!solved(T)){toast(added?'Keine Züge mehr. Tippe auf Zurück oder Neu.':'Keine Züge mehr. Tippe auf Zurück oder nimm ein Glas dazu.',3800);$('undo').classList.remove('pulse');void $('undo').offsetWidth;$('undo').classList.add('pulse')}
+ if(!moveList(T,moves).length&&!moveList(T).length&&!solved(T)){toast(added?'Keine Züge mehr. Tippe auf Zurück oder Neu.':'Keine Züge mehr. Tippe auf Zurück oder nimm ein Glas dazu.',3800);$('undo').classList.remove('pulse');void $('undo').offsetWidth;$('undo').classList.add('pulse')}
 }
 function starsFor(){
  const slack=Math.max(1,Math.round(par*(mys?.25:.1)));
@@ -521,7 +617,7 @@ function win(){
 function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||2500)}
 function hint(){
  if(won||pours)return;
- let p=solve(T,2,30000)||solve(T,4,60000);
+ let p=solve(T,2,30000,moves)||solve(T,4,60000,moves);
  if(!p||!p.length){toast(added?'Von hier geht es nicht weiter. Tippe auf Zurück.':'Von hier geht es nicht weiter. Tippe auf Zurück oder nimm ein Glas dazu.',3500);return}
  hinted=true;sel=-1;hintMv=p[0];Sound.play('whoosh');toast('Gieße von 1 nach 2.',2000);
 }
@@ -529,7 +625,7 @@ function hint(){
 // ---- Bedienung ----
 function pick(x,y){
  let best=-1,bd=1e9;
- pos.forEach((p,i)=>{const dx=Math.abs(x-p.x),top=p.y-L-tw*1.1,bot=p.y+tw*.6;
+ pos.forEach((p,i)=>{geo(i);const dx=Math.abs(x-p.x),top=p.y-L-tw*1.1,bot=p.y+tw*.6;
   if(dx<tw*.5+tw*.3&&y>top&&y<bot){if(dx<bd){bd=dx;best=i}}});
  return best;
 }
@@ -554,7 +650,7 @@ function openMap(){
   let s=0,btn='';
   for(let n=(w-1)*10+1;n<=w*10;n++){const d=save.done[n]||0;s+=d;
    const lock=n>save.max;
-   btn+=`<button data-n="${n}" class="${n===level?'cur':''}" ${lock?'disabled':''}>${lock?'🔒':n}${knobel(n)&&!lock?'<span class="tag">🧩</span>':''}${d?`<span class="st">${'★'.repeat(d)}<i>${'★'.repeat(3-d)}</i></span>`:''}</button>`}
+   btn+=`<button data-n="${n}" class="${n===level?'cur':''}" ${lock?'disabled':''}>${n}${knobel(n)&&!lock?'<span class="tag">K</span>':''}${d?`<span class="st">${'★'.repeat(d)}<i>${'★'.repeat(3-d)}</i></span>`:''}</button>`}
   total+=s;
   html+=`<div class="world ${(w-1)*10+1>save.max?'locked':''}" style="background:linear-gradient(160deg,${col},${shade(col,-.3)})"><h3>${w}. ${name}</h3><div class="sub"><span>Level ${(w-1)*10+1}–${w*10}</span><span>★ ${s}/30</span></div><div class="lv">${btn}</div></div>`;
  }
@@ -597,7 +693,7 @@ Sound.song({bpm:88,mel:[64,0,67,69,67,0,64,62,60,0,62,64,0,0,0,0,65,0,64,62,64,0
 // gemaltes Hintergrundbild, falls vorhanden
 {const im=new Image();im.onload=()=>{document.body.classList.add('bg');if(T)drawBg()};im.src='../art/farben/labor.webp'}
 load(Math.max(1,save.level||1));
-if(location.hash==='#test')window.__fr={pos:()=>pos,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap};
+if(location.hash==='#test')window.__fr={sol:()=>solve(T,1.5,150000,moves),won:()=>won,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap};
 requestAnimationFrame(frame);
 Sound.splash('Farbröhrchen',()=>{started=true;intro(level)});
 }
