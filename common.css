@@ -166,7 +166,7 @@ html[data-skin=honig]{--k-face:linear-gradient(#ffe7a6,#f7b839 55%,#e8981b);--k-
 /* Edlerer Look für Fenster (Geschafft, Verloren, Pause): warmes Papier, feine Goldlinie, ruhige Schatten.
    Spiele mit eigenem Fensterstil überschreiben das in ihrem eigenen <style>. */
 .overlay{background:radial-gradient(ellipse at center,rgba(22,16,42,.45),rgba(8,6,20,.8));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.box{background:linear-gradient(#fffdf8,#f5ecda);color:#3e2a16;border-radius:26px;
+.box{color-scheme:light;background:linear-gradient(#fffdf8,#f5ecda);color:#3e2a16;border-radius:26px;
  box-shadow:0 26px 60px rgba(0,0,0,.45),0 0 0 1px rgba(140,100,40,.28),inset 0 0 0 6px #fffaf0,inset 0 0 0 7px rgba(185,145,75,.38)}
 .box h2{color:#4a2c12;letter-spacing:.01em}
 .box p{color:#7a6048}
