@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Murmelbahn</title>
+<meta name="claude:search" content="Murmelbahn: bunte Murmeln rollen eine Holzbahn hinunter, man tippt auf Weichen, damit jede Murmel im Becher ihrer Farbe landet. 60 Level in sechs Welten mit Kippweichen, Farbtöpfen und zwei Trichtern, Sterne, Levelkarte, danach endlose Level.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../common.css">
+<script src="../sound.js"></script>
+<script src="../levelmap.js"></script>
+<style>
+body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#3b2414 radial-gradient(120% 90% at 50% 30%,#6e4527 0%,#4a2d18 55%,#2a180b 100%)}
+header.bar,footer.bar{position:relative;z-index:2}
+header.bar{background:linear-gradient(rgba(30,15,5,.55),rgba(30,15,5,0))}
+footer.bar{background:linear-gradient(rgba(30,15,5,0),rgba(30,15,5,.55));gap:8px;flex-wrap:nowrap;padding-top:4px}
+#stage{flex:1;position:relative;z-index:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ttl b{text-shadow:0 2px 6px rgba(0,0,0,.4);white-space:nowrap}
+#info{display:block;font-size:15px;opacity:.9;font-weight:600;white-space:nowrap}
+@media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:13px}}
+footer .tb,header .btn{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
+footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:92px;padding:5px 4px 4px;min-height:50px;border-radius:18px;font-size:13px;line-height:1.05}
+footer .tb .ic{display:block;width:32px;height:32px;background:center/contain no-repeat}
+@media not ((min-width:900px) and (min-aspect-ratio:5/4)){footer .tb .lb{display:none}}
+footer .tb.on{background:linear-gradient(#ffe28a,#f0b43c 55%,#c98a1e);color:#5a2e0c;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+#toast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:5;max-width:min(92vw,420px);width:max-content;padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.95);color:#1d1b2c;font-weight:700;font-size:17px;line-height:1.25;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#win,#fail,#pause{background:rgba(20,10,4,.45)}
+#win .box{position:relative;overflow:visible;padding-top:34px}
+#win .stars{display:flex;justify-content:center;gap:6px;margin:-4px 0 4px}
+#win .stars i{display:inline-block;font-size:58px;line-height:1;transform:scale(0);color:light-dark(#e6dfcc,#4a4370)}
+#win .stars i.on{color:var(--sun);text-shadow:0 3px 0 #d49a12,0 0 18px rgba(255,201,58,.6)}
+#win .stars i.show{animation:star .5s cubic-bezier(.2,1.6,.4,1) forwards}
+#win .stars i:nth-child(2){font-size:70px;margin-top:-12px}
+@keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+#win .tip{font-size:15px;margin:-8px 0 16px}
+</style>
+</head>
+<body>
+<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Level</button></header>
+<main id="stage"><canvas id="cv"></canvas></main>
+<footer class="bar">
+ <button class="tb" id="snd"></button>
+ <button class="tb" id="pausebtn" aria-label="Pause"><i class="ic" data-i="pause"></i><span class="lb">Pause</span></button>
+ <button class="tb" id="redo" aria-label="Neu starten"><i class="ic" data-i="redo"></i><span class="lb">Neu starten</span></button>
+</footer>
+<div id="toast"></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Geschafft!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="fail" hidden><div class="box"><h2>Schade!</h2><p id="failtext">Drei Murmeln sind im falschen Becher gelandet.</p><div class="row"><button class="btn" id="fmap">Levelkarte</button><button class="btn big" id="fagain">Nochmal</button></div></div></div>
+<div class="overlay" id="pause" hidden><div class="box"><h2>Pause</h2><p>Die Murmeln warten auf dich.</p><div class="row"><button class="btn big" id="resume">Weiter</button></div></div></div>
+
+<script>
+{
+// ---------- Farben ----------
+const PAL=[
+ {n:'Rot',c:'#e8453c',l:'#ff9b8a',d:'#8e1c14'},
+ {n:'Blau',c:'#2f7ee0',l:'#9cc8ff',d:'#123f86'},
+ {n:'Gelb',c:'#f6c428',l:'#fff0a0',d:'#9c6d00'},
+ {n:'Grün',c:'#36ad55',l:'#a6eab3',d:'#165f2a'},
+ {n:'Lila',c:'#9a5bd8',l:'#d9b8ff',d:'#4d2387'},
+ {n:'Orange',c:'#f2852b',l:'#ffc99a',d:'#94450a'}];
+const GREY={n:'Grau',c:'#cfcac0',l:'#ffffff',d:'#7d776b'};
+const colOf=i=>i<0?GREY:PAL[i];
+
+// ---------- Welten ----------
+const WORLDS=[
+ {name:'Erste Bahn',color:'#b8742f',tint:'#6e4527',neu:''},
+ {name:'Werkstatt',color:'#3d7fc4',tint:'#5a4a3a',neu:'Jetzt sind oft zwei Murmeln gleichzeitig unterwegs.'},
+ {name:'Kippweichen',color:'#2a9d8f',tint:'#3f5a4c',neu:'Neu: Blaue Kippweichen klappen nach jeder Murmel von selbst um.'},
+ {name:'Farbtöpfe',color:'#c9493d',tint:'#6a3a30',neu:'Neu: Graue Murmeln müssen durch einen Farbtopf. Dort bekommen sie ihre Farbe.'},
+ {name:'Zwei Trichter',color:'#7a5bc4',tint:'#4a3f62',neu:'Neu: Murmeln kommen jetzt aus zwei Trichtern.'},
+ {name:'Meisterbahn',color:'#b8862a',tint:'#5e4a22',neu:'Die Meisterbahn: alles zusammen und schneller.'}];
+const MAIN=60;
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// Einstellungen eines Levels: Becher, Weichen, Tempo, Abstand, Mechaniken
+function cfg(n){
+ const w=Math.min(5,Math.floor((n-1)/10)),k=(n-1)%10,over=Math.max(0,n-MAIN);
+ const c={n,w,seed:n*7919+17};
+ if(n<=MAIN){
+  c.cups=[[2,2,2,3,3,3,3,3,3,4],[3,3,3,4,3,4,4,4,4,5],[3,3,4,3,4,4,4,4,5,5],[3,4,4,4,4,4,5,4,5,5],[3,4,4,4,5,4,5,5,5,5],[4,5,5,5,5,6,5,6,6,6]][w][k];
+  c.count=[6,7,8,8,9,9,10,10,11,12][k]+w*2;
+  c.speed=.085+w*.011+k*.0022;
+  c.gap=Math.max(1.45,[4.6,3.6,3.3,3.2,3.0,2.5][w]-k*.08);
+  c.flip=w===2?(k<3?1:k<7?1+(k%2):2):w>=3&&w!==4?(k%3===0?0:1):w===4?(k%2):0;
+  if(w===5)c.flip=1+(k>5?1:0);
+  c.paint=w===3?(k<4?1:k<8?1+(k%2):2):w===5?(k%2?1:0):w===4&&k>6?1:0;
+  c.entries=w===4?2:w===5&&k%3!==1?2:1;
+ }else{
+  const r=rng(n*31+5);
+  c.cups=4+Math.floor(r()*3);c.count=Math.min(30,20+Math.floor(over/3));
+  c.speed=Math.min(.19,.15+over*.0015);c.gap=Math.max(1.15,1.5-over*.01);
+  c.flip=Math.floor(r()*3);c.paint=Math.floor(r()*2);c.entries=r()<.6?2:1;
+ }
+ return c;
+}
+
+// ---------- Bahn bauen ----------
+// Knoten: src (Trichter), sw (Weiche), cup (Becher). Kanten: von Knoten zu Knoten, mit optionalem Farbtopf.
+let nodes=[],edges=[],cups=[],srcs=[],sws=[];
+function buildLevel(c){
+ const r=rng(c.seed);nodes=[];edges=[];cups=[];srcs=[];sws=[];
+ // Becherfarben: zufällige Auswahl aus der Palette
+ const order=[0,1,2,3,4,5].sort(()=>r()-.5);
+ for(let i=0;i<c.cups;i++)cups.push(node({type:'cup',i,col:order[i],x:(i+.5)/c.cups,got:[],shake:0,glow:0}));
+ // Bereiche der Trichter
+ const ranges=c.entries===1?[[0,c.cups-1]]:(()=>{const ov=c.cups>=5?2:1,mid=Math.floor((c.cups-ov)/2);return[[0,mid+ov-1],[mid,c.cups-1]]})();
+ let maxD=0;
+ const build=(a,b,d,ti)=>{
+  if(a===b)return cups[a];
+  let m=Math.floor((a+b-1)/2);if(b-a>=2&&r()<.5)m=Math.min(b-1,Math.max(a,m+(r()<.5?-1:1)));
+  const s=node({type:'sw',d,ti,state:r()<.5?0:1,flip:false,ang:0,x:(cups[a].x+cups[b].x)/2});maxD=Math.max(maxD,d);sws.push(s);
+  const L=build(a,m,d+1,ti),R=build(m+1,b,d+1,ti);link(s,L,0);link(s,R,1);return s};
+ ranges.forEach(([a,b],ti)=>{const root=build(a,b,0,ti);const s=node({type:'src',ti,x:root.x,q:[],t:0});srcs.push(s);link(s,root,0)});
+ const rows=maxD+1;
+ for(const s of sws){s.row=(s.d+(s.ti?.5:0))/(rows+(srcs.length>1?.5:0));s.ang=s.state?1:0}
+ // Kippweichen: zufällige Weichen (nicht die erste eines Trichters, solange es nur eine Weiche gibt)
+ const cand=sws.slice().sort(()=>r()-.5);
+ for(let i=0,f=0;i<cand.length&&f<c.flip;i++){if(cand[i].d===0&&sws.length>2&&f===0&&c.flip<2&&r()<.6)continue;cand[i].flip=true;f++}
+ // Farbtöpfe auf der letzten Kante vor einem Becher
+ const ce=edges.filter(e=>e.b.type==='cup').sort(()=>r()-.5),potCups=new Set();
+ for(const e of ce){if(potCups.size>=c.paint)break;if(potCups.has(e.b.i))continue;e.paint=e.b.col;potCups.add(e.b.i)}
+ // Murmeln: Farben je Trichter aus den erreichbaren Bechern, graue nur mit Farbtopf in Reichweite
+ const reach=s=>{const seen=new Set(),pot={v:false},st=[s];while(st.length){const x=st.pop();for(const e of x.out){if(e.paint>=0)pot.v=true;if(e.b.type==='cup')seen.add(e.b);else st.push(e.b)}}return{cups:[...seen],pot:pot.v}};
+ const total=c.count;let left=total,last=-9,last2=-9;
+ srcs.forEach((s,si)=>{const R2=reach(s),cols=R2.cups.map(x=>x.col);s.cols=cols;s.pot=R2.pot;
+  const cnt=si===srcs.length-1?left:Math.round(total/srcs.length);left-=cnt;
+  for(let i=0;i<cnt;i++){let col;
+   if(R2.pot&&r()<.3)col=-1;
+   else{let tries=0;do{col=cols[Math.floor(r()*cols.length)]}while(tries++<4&&col===last&&col===last2);}
+   last2=last;last=col;s.q.push(col)}
+  s.t=-1.2-si*c.gap*.5});
+}
+function node(o){o.out=[];o.id=nodes.length;nodes.push(o);return o}
+function link(a,b,side){const e={a,b,side,paint:-1,pts:null,len:1,id:edges.length};edges.push(e);a.out[side]=e;return e}
+
+// ---------- Zustand ----------
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+const KEY='spielkiste.murmeln.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
+let save={level:1,max:1,stars:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,stars:{...(s.stars||{})}}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'murmeln',save,score:save.max-1},'*')};
+const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let errLog=[],level=1,C=null,marbles=[],fx=[],errors=0,done=0,spawned=0,state='idle',paused=false,started=false,clock=0,winT=0;
+let W=0,H=0,dpr=1,ox=0,oy=0,bw=0,bh=0,tw=14,mr=9,sr=18,cw=60,chh=52,cupY=0,speedPx=60,staticL=null,bgImg=null;
+const HEARTS=3;
+
+// ---------- Anordnung ----------
+function layout(){
+ const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2.5,devicePixelRatio||1);
+ cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ if(!C)return;
+ // Brett: höchstens 1,6-mal so breit wie hoch (am PC), am Handy die volle Fläche
+ const padX=Math.max(10,W*.03);bh=H-16;bw=Math.min(W-padX*2,bh*1.6,Math.max(360,cups.length*170));
+ ox=(W-bw)/2;oy=8;
+ const spacing=bw/cups.length;
+ tw=Math.max(11,Math.min(20,Math.min(spacing*.2,bh*.03)));mr=tw*.66;sr=tw*1.35;
+ cw=Math.min(spacing*.82,tw*5.2);chh=Math.min(cw*.82,bh*.13);
+ cupY=oy+bh-chh-10;
+ const topY=oy+tw*3.6,swTop=topY+tw*3.2,swBot=cupY-Math.max(tw*7,bh*.16);
+ for(const n of nodes){
+  n.px=ox+n.x*bw;
+  if(n.type==='src')n.py=topY;else if(n.type==='cup')n.py=cupY;
+ }
+ // Weichen gleichmäßig zwischen oben und unten
+ const rowsMax=Math.max(0,...sws.map(s=>s.row));
+ for(const s of sws)s.py=swTop+(rowsMax>0?s.row/rowsMax:0)*(swBot-swTop);
+ // Zwei Trichter: auseinanderziehen, falls sie sich zu nahe kommen
+ if(srcs.length===2&&Math.abs(srcs[0].px-srcs[1].px)<tw*6){srcs[0].px-=tw*2;srcs[1].px+=tw*2}
+ for(const e of edges)geom(e);
+ speedPx=C.speed*bh;
+ drawStatic();
+}
+function geom(e){
+ const A=e.a,B=e.b,ax=A.px,ay=A.py,bx=B.px,by=B.py-(B.type==='cup'?chh*.15:0);
+ const dy=by-ay,pts=[];
+ const c1x=ax,c1y=ay+dy*.5,c2x=bx,c2y=by-dy*.5;
+ const N=32;let len=0,px=ax,py=ay;
+ for(let i=0;i<=N;i++){const t=i/N,u=1-t,x=u*u*u*ax+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*bx,y=u*u*u*ay+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*by;if(i)len+=Math.hypot(x-px,y-py);pts.push([x,y,len]);px=x;py=y}
+ e.pts=pts;e.len=len;
+}
+function at(e,s){ // Position bei Strecke s (px) auf Kante e
+ const p=e.pts;if(s<=0)return[p[0][0],p[0][1],0];if(s>=e.len){const a=p[p.length-2],b=p[p.length-1];return[b[0],b[1],Math.atan2(b[1]-a[1],b[0]-a[0])]}
+ let lo=0,hi=p.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(p[m][2]<s)lo=m;else hi=m}
+ const a=p[lo],b=p[hi],t=(s-a[2])/Math.max(1e-6,b[2]-a[2]);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])];
+}
+
+// ---------- Zeichnen: Hintergrund und Bahn (einmal) ----------
+function woodBg(c){
+ const t=WORLDS[C.w].tint;
+ const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,shade(t,18));gr.addColorStop(1,shade(t,-28));c.fillStyle=gr;c.fillRect(0,0,W,H);
+ if(bgImg&&bgImg.complete&&bgImg.naturalWidth){const s=Math.max(W/bgImg.naturalWidth,H/bgImg.naturalHeight);c.globalAlpha=.9;c.drawImage(bgImg,(W-bgImg.naturalWidth*s)/2,(H-bgImg.naturalHeight*s)/2,bgImg.naturalWidth*s,bgImg.naturalHeight*s);c.globalAlpha=1;c.fillStyle='rgba(20,10,4,.25)';c.fillRect(0,0,W,H);return}
+ // Brett mit Maserung
+ const r=rng(99);c.save();c.globalAlpha=.08;
+ for(let i=0;i<70;i++){const y=r()*H,a=6+r()*30;c.strokeStyle=r()<.5?'#000':'#fff';c.lineWidth=.6+r()*1.8;c.beginPath();c.moveTo(0,y);for(let x=0;x<=W;x+=W/12)c.lineTo(x,y+Math.sin(x/(60+a*3)+i)*a*.4);c.stroke()}
+ c.restore();
+ const v=c.createRadialGradient(W/2,H*.4,Math.min(W,H)*.2,W/2,H*.45,Math.max(W,H)*.8);v.addColorStop(0,'rgba(255,220,170,.10)');v.addColorStop(1,'rgba(0,0,0,.35)');c.fillStyle=v;c.fillRect(0,0,W,H);
+}
+function shade(hex,p){let n=parseInt(hex.slice(1),16),r=n>>16,g2=n>>8&255,b=n&255;const f=p/100;const m=v=>Math.max(0,Math.min(255,Math.round(f>0?v+(255-v)*f:v*(1+f))));return'#'+((1<<24)|(m(r)<<16)|(m(g2)<<8)|m(b)).toString(16).slice(1)}
+function trace(c,e){c.beginPath();e.pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]))}
+function drawStatic(){
+ staticL=document.createElement('canvas');staticL.width=cv.width;staticL.height=cv.height;const c=staticL.getContext('2d');c.scale(dpr,dpr);
+ woodBg(c);
+ c.lineCap='round';c.lineJoin='round';
+ // Schatten
+ c.save();c.translate(2,4);c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=tw+6;for(const e of edges){trace(c,e);c.stroke()}c.restore();
+ for(const e of edges){trace(c,e);c.strokeStyle='#4f2c12';c.lineWidth=tw+5;c.stroke()}
+ for(const e of edges){trace(c,e);c.strokeStyle='#dcae6e';c.lineWidth=tw+1;c.stroke()}
+ for(const e of edges){trace(c,e);c.strokeStyle='#a87436';c.lineWidth=tw*.5;c.stroke()}
+ c.save();c.translate(-tw*.22,-tw*.22);c.globalAlpha=.45;for(const e of edges){trace(c,e);c.strokeStyle='#fff2d2';c.lineWidth=1.4;c.stroke()}c.restore();
+ // Farbtöpfe
+ for(const e of edges)if(e.paint>=0){const[x,y]=at(e,e.len*.55);pot(c,x,y,colOf(e.paint))}
+ // Trichter
+ for(const s of srcs)funnel(c,s.px,s.py);
+ // Becher (hinterer Teil)
+ for(const u of cups)cupBack(c,u);
+}
+function pot(c,x,y,col){
+ const R=tw*1.05;c.save();c.translate(x,y);
+ c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(2,R*1.1,R*1.25,R*.35,0,0,7);c.fill();
+ const gr=c.createLinearGradient(-R,0,R,0);gr.addColorStop(0,'#c9c2b4');gr.addColorStop(.45,'#fbf7ee');gr.addColorStop(1,'#9d9587');
+ c.fillStyle=gr;c.beginPath();c.moveTo(-R*1.15,-R*.3);c.lineTo(R*1.15,-R*.3);c.quadraticCurveTo(R*1.05,R*1.1,0,R*1.1);c.quadraticCurveTo(-R*1.05,R*1.1,-R*1.15,-R*.3);c.fill();
+ c.fillStyle=col.c;c.beginPath();c.ellipse(0,-R*.3,R*1.15,R*.42,0,0,7);c.fill();
+ c.fillStyle=col.l;c.globalAlpha=.6;c.beginPath();c.ellipse(-R*.35,-R*.4,R*.4,R*.13,0,0,7);c.fill();c.globalAlpha=1;
+ c.strokeStyle=col.d;c.lineWidth=1.5;c.beginPath();c.ellipse(0,-R*.3,R*1.15,R*.42,0,0,7);c.stroke();
+ // Tropfen
+ c.fillStyle=col.c;c.beginPath();c.moveTo(R*.55,-R*.1);c.quadraticCurveTo(R*.75,R*.5,R*.55,R*.62);c.quadraticCurveTo(R*.35,R*.5,R*.55,-R*.1);c.fill();
+ c.restore();
+}
+function funnel(c,x,y){
+ const R=tw*1.9;c.save();c.translate(x,y);
+ c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(3,R*.2,R*1.1,R*.5,0,0,7);c.fill();
+ const gr=c.createLinearGradient(-R,0,R,0);gr.addColorStop(0,'#8a5528');gr.addColorStop(.4,'#e6b779');gr.addColorStop(1,'#6e3f18');
+ c.fillStyle=gr;c.beginPath();c.moveTo(-R,-R*.9);c.lineTo(R,-R*.9);c.lineTo(tw*.7,R*.35);c.lineTo(-tw*.7,R*.35);c.closePath();c.fill();
+ c.fillStyle='#3a1f0a';c.beginPath();c.ellipse(0,-R*.9,R,R*.28,0,0,7);c.fill();
+ c.strokeStyle='#f3d29d';c.lineWidth=2;c.beginPath();c.ellipse(0,-R*.9,R,R*.28,0,Math.PI,7);c.stroke();
+ c.restore();
+}
+function cupShape(c,u,inset){
+ const x=u.px,y=u.py,w=cw/2-inset,h=chh-inset;
+ c.beginPath();c.moveTo(x-w,y);c.lineTo(x+w,y);c.lineTo(x+w*.82,y+h*.78);c.quadraticCurveTo(x+w*.78,y+h,x+w*.55,y+h);c.lineTo(x-w*.55,y+h);c.quadraticCurveTo(x-w*.78,y+h,x-w*.82,y+h*.78);c.closePath();
+}
+function cupBack(c,u){
+ c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(u.px+3,u.py+chh+3,cw*.42,chh*.12,0,0,7);c.fill();
+ c.fillStyle='#2a160a';c.beginPath();c.ellipse(u.px,u.py,cw/2,chh*.16,0,0,7);c.fill();
+}
+function cupFront(c,u,shake){
+ const col=colOf(u.col);c.save();if(shake)c.translate(Math.sin(clock*60)*shake*6,0);
+ cupShape(c,u,0);const gr=c.createLinearGradient(u.px-cw/2,0,u.px+cw/2,0);gr.addColorStop(0,'#7a4a20');gr.addColorStop(.38,'#e8bc80');gr.addColorStop(.6,'#c58c4c');gr.addColorStop(1,'#5e3414');c.fillStyle=gr;c.fill();
+ // Farbband
+ c.save();cupShape(c,u,0);c.clip();
+ const by=u.py+chh*.3,bh2=chh*.34;const g2=c.createLinearGradient(0,by,0,by+bh2);g2.addColorStop(0,col.l);g2.addColorStop(.35,col.c);g2.addColorStop(1,col.d);c.fillStyle=g2;c.fillRect(u.px-cw,by,cw*2,bh2);
+ c.fillStyle='rgba(255,255,255,.18)';c.fillRect(u.px-cw,by,cw*2,2);
+ c.restore();
+ c.strokeStyle='#3a1f0a';c.lineWidth=2;cupShape(c,u,0);c.stroke();
+ // Rand
+ c.strokeStyle='#f2cf98';c.lineWidth=3;c.beginPath();c.ellipse(u.px,u.py,cw/2-1,chh*.16,0,0,Math.PI);c.stroke();
+ if(u.glow>0){c.globalAlpha=u.glow;c.strokeStyle=u.glowCol||'#fff6c0';c.lineWidth=5;cupShape(c,u,-3);c.stroke();c.globalAlpha=1}
+ c.restore();
+}
+function marble(c,x,y,col,rot,r){
+ r=r||mr;
+ c.fillStyle='rgba(0,0,0,.32)';c.beginPath();c.ellipse(x+r*.25,y+r*.85,r*.9,r*.32,0,0,7);c.fill();
+ const gr=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);gr.addColorStop(0,col.l);gr.addColorStop(.45,col.c);gr.addColorStop(1,col.d);
+ c.fillStyle=gr;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+ // Wirbel im Glas, dreht sich beim Rollen
+ c.save();c.beginPath();c.arc(x,y,r*.92,0,7);c.clip();c.strokeStyle='rgba(255,255,255,.38)';c.lineWidth=r*.28;c.beginPath();c.ellipse(x,y,r*.95,r*.35,rot,0,Math.PI);c.stroke();c.restore();
+ c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.ellipse(x-r*.38,y-r*.42,r*.26,r*.17,-.6,0,7);c.fill();
+}
+
+// ---------- Weg je Trichter (leuchtet) ----------
+function route(s){const path=[];let n=s,guard=0;while(n&&n.type!=='cup'&&guard++<20){const e=n.type==='sw'?n.out[n.state]:n.out[0];path.push(e);n=e.b}return{path,cup:n}}
+
+// ---------- Spielschleife ----------
+let last=0;
+function frame(now){
+ requestAnimationFrame(frame);
+ const dt=Math.min(.05,last?(now-last)/1000:0);last=now;
+ if(!paused&&started)step(dt);
+ draw();
+}
+function step(dt){
+ clock+=dt;
+ for(const s of sws){const t=s.state?1:0;s.ang+=(t-s.ang)*Math.min(1,dt*16)}
+ for(const u of cups){u.shake=Math.max(0,u.shake-dt*2.2);u.glow=Math.max(0,u.glow-dt*1.6)}
+ if(state==='play'){
+  for(const s of srcs){if(!s.q.length)continue;s.t+=dt;if(s.t>=C.gap){s.t-=C.gap;const col=s.q.shift();marbles.push({col,e:s.out[0],s:0,rot:0,born:clock});spawned++;Sound.play('tap');ui()}}
+  for(const m of marbles.slice()){
+   m.s+=speedPx*dt;m.rot+=speedPx*dt/mr;
+   while(m.s>=m.e.len){
+    const ex=m.s-m.e.len,n=m.e.b;
+    if(n.type==='cup'){arrive(m,n);break}
+    const e=n.out[n.state];if(n.flip){n.state^=1;n.pulse=1;Sound.play('flip')}else Sound.play('bounce');
+    m.e=e;m.s=ex;m.painted=false;(m.trail=m.trail||[]).push(n.id+':'+(e.side)+(n.flip?'f':''));
+   }
+   if(m.e&&m.e.paint>=0&&!m.painted&&m.s>=m.e.len*.55){m.painted=true;if(m.col!==m.e.paint){m.col=m.e.paint;const[x,y]=at(m.e,m.s);burst(x,y,[colOf(m.col).c,colOf(m.col).l],14,120);Sound.play('pour')}}
+  }
+  if(!marbles.length&&srcs.every(s=>!s.q.length)&&errors<HEARTS)win();
+ }
+ for(const s of sws)if(s.pulse)s.pulse=Math.max(0,s.pulse-dt*2.5);
+ for(const f of fx){f.t+=dt;if(f.kind!=='txt'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*dt;f.rot+=f.vr*dt}else f.y-=30*dt}
+ fx=fx.filter(f=>f.t<f.life);
+}
+function arrive(m,u){
+ marbles.splice(marbles.indexOf(m),1);
+ if(m.col===u.col){done++;u.got.push(m.col);u.glow=1;u.glowCol='#fff3b0';Sound.play('ding');burst(u.px,u.py,[colOf(u.col).c,'#fff6c8'],12,160);
+  if(window.Coach)Coach.did('cup')}
+ else{errors++;errLog.push({col:m.col,cup:u.col,path:m.trail});u.shake=1;u.glow=1;u.glowCol='#ff6a5a';Sound.play('bump');setTimeout(()=>Sound.play('brick'),60);
+  burst(u.px,u.py-chh*.1,[colOf(m.col).c,colOf(m.col).l,colOf(m.col).d],16,220,'shard');
+  fx.push({kind:'txt',x:u.px,y:u.py-chh*.6,t:0,life:1.4,txt:'Falscher Becher!'});
+  if(errors>=HEARTS)lose()}
+ ui();
+}
+function burst(x,y,cols,n,sp,kind){for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=sp*(.4+Math.random());fx.push({kind:kind||'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.6,r:kind==='conf'?4+Math.random()*4:2+Math.random()*3,col:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*12,t:0,life:.7+Math.random()*.6})}}
+
+function draw(){
+ g.setTransform(dpr,0,0,dpr,0,0);
+ if(!staticL){g.fillStyle='#3b2414';g.fillRect(0,0,W,H);return}
+ g.drawImage(staticL,0,0,W,H);
+ if(!C)return;
+ // Leuchtender Weg je Trichter
+ g.lineCap='round';g.lineJoin='round';
+ for(const s of srcs){const{path,cup}=route(s);
+  g.save();g.strokeStyle='rgba(255,246,200,.35)';g.lineWidth=tw*.62;g.shadowColor='#ffd76a';g.shadowBlur=10;for(const e of path){trace(g,e);g.stroke()}g.restore();
+  // wandernde Lichtpunkte zeigen die Richtung
+  g.save();g.setLineDash([1,tw*1.6]);g.lineDashOffset=-clock*tw*3.2;g.strokeStyle='#fffbe6';g.lineWidth=tw*.38;g.shadowColor='#fff0a0';g.shadowBlur=8;
+  g.beginPath();let first=true;for(const e of path)for(const p of e.pts){if(first){g.moveTo(p[0],p[1]);first=false}else g.lineTo(p[0],p[1])}g.stroke();g.restore()}
+ // Murmeln in den Bechern
+ for(const u of cups){
+  const n=u.got.length,per=Math.max(3,Math.floor((cw*.7)/(mr*1.5)));
+  for(let i=Math.max(0,n-per*2);i<n;i++){const k=i%per,row=Math.floor(i/per)%2;const x=u.px+(k-(per-1)/2)*mr*1.45+(row?mr*.7:0),y=u.py+chh*.05-row*mr*.9;marble(g,x,y,colOf(u.got[i]),0,mr*.8)}
+ }
+ // Becher vorne
+ for(const u of cups){cupFront(g,u,u.shake);
+  if(srcs.some(s=>route(s).cup===u)){g.save();g.globalAlpha=.5+.3*Math.sin(clock*4);g.fillStyle='#fff3b0';g.beginPath();g.moveTo(u.px,u.py+chh+12);g.lineTo(u.px-9,u.py+chh+22);g.lineTo(u.px+9,u.py+chh+22);g.closePath();g.fill();g.restore()}}
+ // Weichen
+ for(const s of sws)drawSwitch(s);
+ // Murmeln auf der Bahn
+ for(const m of marbles){const[x,y]=at(m.e,m.s);marble(g,x,y,colOf(m.col),m.rot)}
+ // Vorschau im Trichter
+ for(const s of srcs){
+  const R=tw*1.9;for(let i=Math.min(2,s.q.length-1);i>=0;i--){const col=colOf(s.q[i]);const k=i===0?Math.min(1,Math.max(0,(s.t+.6)/C.gap)):0;
+   const x=s.px+(i===0?0:(i===1?-1:1)*R*.55),y=s.py-R*.95+(i===0?R*.15+k*R*.4:-R*.05);marble(g,x,y,col,0,mr*(i?0.8:1))}
+ }
+ // Herzen
+ for(let i=0;i<HEARTS;i++)heart(g,ox+18+i*30,oy+16,i<HEARTS-errors);
+ // Effekte
+ for(const f of fx){const a=1-f.t/f.life;g.globalAlpha=Math.max(0,a);
+  if(f.kind==='txt'){g.font='800 18px "Baloo 2",system-ui';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(80,20,10,.85)';g.lineWidth=4;g.strokeText(f.txt,f.x,f.y);g.fillText(f.txt,f.x,f.y)}
+  else if(f.kind==='shard'){g.save();g.translate(f.x,f.y);g.rotate(f.rot);g.fillStyle=f.col;g.beginPath();g.moveTo(-f.r,-f.r*.6);g.lineTo(f.r*1.2,0);g.lineTo(-f.r*.4,f.r);g.closePath();g.fill();g.restore()}
+  else{g.fillStyle=f.col;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}}
+ g.globalAlpha=1;
+ // Startzeichen
+ if(state==='ready'){const t=readyT;g.save();g.globalAlpha=Math.min(1,t*3,(2.2-t)*3);g.font='800 46px "Baloo 2",system-ui';g.textAlign='center';g.fillStyle='#ffe28a';g.strokeStyle='rgba(50,20,5,.8)';g.lineWidth=7;const s=t<1.2?'Level '+level:'Los!';g.strokeText(s,W/2,H*.45);g.fillText(s,W/2,H*.45);g.restore()}
+}
+let readyT=0;
+function drawSwitch(s){
+ const x=s.px,y=s.py,R=sr;
+ g.save();g.translate(x,y);
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(2,4,R*1.05,0,7);g.fill();
+ const gr=g.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R);
+ if(s.flip){gr.addColorStop(0,'#c8f1ff');gr.addColorStop(.5,'#3fa6d6');gr.addColorStop(1,'#165a86')}else{gr.addColorStop(0,'#fff1b0');gr.addColorStop(.5,'#e0a73c');gr.addColorStop(1,'#8a5a12')}
+ g.fillStyle=gr;g.beginPath();g.arc(0,0,R,0,7);g.fill();
+ g.strokeStyle=s.flip?'#0e3e60':'#5a3a08';g.lineWidth=2;g.stroke();
+ if(s.pulse){g.globalAlpha=s.pulse;g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(0,0,R*(1.6-s.pulse*.5),0,7);g.stroke();g.globalAlpha=1}
+ // Pfeil zeigt zur gewählten Seite, die andere Seite ist mit einem Riegel zu
+ const eL=s.out[0],eR=s.out[1];const pL=at(eL,Math.min(eL.len*.3,R*3)),pR=at(eR,Math.min(eR.len*.3,R*3));
+ const aL=Math.atan2(pL[1]-y,pL[0]-x),aR=Math.atan2(pR[1]-y,pR[0]-x),a=aL+(aR-aL)*s.ang;
+ g.restore();
+ {const shut=s.state?eL:eR,q=at(shut,Math.min(shut.len*.45,R*2.1)),pa=q[2]+Math.PI/2;g.save();g.translate(q[0],q[1]);g.rotate(pa);
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.roundRect(-tw*.95+1,-tw*.22+2,tw*1.9,tw*.44,tw*.2);g.fill();
+  g.fillStyle='#7a2a1a';g.beginPath();g.roundRect(-tw*.95,-tw*.22,tw*1.9,tw*.44,tw*.2);g.fill();g.fillStyle='rgba(255,200,170,.5)';g.fillRect(-tw*.8,-tw*.17,tw*1.6,tw*.1);g.restore()}
+ g.save();g.translate(x,y);g.rotate(a);
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(-R*.45+1,-R*.2+2);g.lineTo(R*.25+1,-R*.2+2);g.lineTo(R*.25+1,-R*.48+2);g.lineTo(R*.92+1,2);g.lineTo(R*.25+1,R*.48+2);g.lineTo(R*.25+1,R*.2+2);g.lineTo(-R*.45+1,R*.2+2);g.closePath();g.fill();
+ g.fillStyle=s.flip?'#ffffff':'#4a2a06';g.beginPath();g.moveTo(-R*.45,-R*.2);g.lineTo(R*.25,-R*.2);g.lineTo(R*.25,-R*.48);g.lineTo(R*.92,0);g.lineTo(R*.25,R*.48);g.lineTo(R*.25,R*.2);g.lineTo(-R*.45,R*.2);g.closePath();g.fill();
+ g.rotate(-a);
+ if(s.flip){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.arc(0,0,R*.8,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,R*.8,Math.PI*.15,Math.PI*.7);g.stroke()}
+ g.restore();
+}
+function heart(c,x,y,on){
+ c.save();c.translate(x,y);const s=11;
+ c.beginPath();c.moveTo(0,s*.9);c.bezierCurveTo(-s*1.4,-s*.1,-s*.8,-s*1.2,0,-s*.45);c.bezierCurveTo(s*.8,-s*1.2,s*1.4,-s*.1,0,s*.9);
+ c.fillStyle=on?'#ff5a5f':'rgba(0,0,0,.35)';c.fill();c.strokeStyle=on?'#7a1218':'rgba(255,255,255,.35)';c.lineWidth=2;c.stroke();
+ if(on){c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(-s*.45,-s*.45,s*.22,s*.14,-.6,0,7);c.fill()}
+ c.restore();
+}
+
+// ---------- Bedienung ----------
+cv.addEventListener('pointerdown',e=>{
+ if(!C||paused)return;
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ let best=null,bd=1e9;for(const s of sws){const d=Math.hypot(s.px-x,s.py-y);if(d<bd){bd=d;best=s}}
+ const reach=Math.max(48,sr*2.8);
+ if(best&&bd<reach){best.state^=1;Sound.play('flip');best.pulse=.6;if(window.Coach)Coach.did('tap')}
+});
+
+// ---------- Ablauf ----------
+function load(n){
+ level=n;save.level=n;save.max=Math.max(save.max,n);keep();
+ C=cfg(n);buildLevel(C);marbles=[];fx=[];errors=0;done=0;spawned=0;paused=false;
+ ['win','fail','pause'].forEach(id=>$(id).hidden=true);
+ $('lvl').textContent='Level '+n;
+ const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.src='../art/murmeln/welt'+(w+1)+'.webp';
+ layout();ui();
+ state='ready';readyT=0;
+}
+function tick(){ // Startzeichen, dann rollen
+ if(state==='ready'&&started&&!paused){readyT+=.05;if(readyT>=2.2){state='play'}}
+}
+setInterval(tick,50);
+function ui(){$('info').textContent=`${done} von ${C.count} Murmeln`;$('pausebtn').classList.toggle('on',paused)}
+function win(){
+ if(state!=='play')return;state='won';
+ const s=errors===0?3:errors===1?2:1;
+ save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1;store();
+ Sound.play('win');
+ for(const u of cups)burst(u.px,u.py,[colOf(u.col).c,'#ffc93a','#fff'],14,300,'conf');
+ setTimeout(()=>{
+  $('wint').textContent=['','Geschafft!','Sehr schön!','Perfekt!'][s];
+  $('wintext').textContent=`Alle ${C.count} Murmeln sind angekommen.`;
+  $('wintip').textContent=s<3?'Ohne falschen Becher gibt es drei Sterne.':'';
+  const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
+  $('win').hidden=false;
+  st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
+ },1100);
+}
+function lose(){if(state!=='play')return;state='lost';Sound.play('lose');setTimeout(()=>{$('fail').hidden=false},900)}
+function intro(){
+ if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[C.w].neu)setTimeout(()=>toast('Neue Welt: '+WORLDS[C.w].name+'. '+WORLDS[C.w].neu,4200),300);
+ else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3000),300);
+ if(window.Coach&&!Coach.seen('murmeln'))setTimeout(coach,600);
+}
+function coach(){
+ const R=()=>cv.getBoundingClientRect();const s=sws[0];if(!s)return;
+ const pos=()=>({x:R().left+s.px,y:R().top+s.py});
+ const u=route(srcs[0]).cup;
+ Coach.run('murmeln',[
+  {id:'tap',at:pos,tip:'bottom',text:'Tippe auf die Weiche. Der leuchtende Weg zeigt, wohin die nächste Murmel rollt.'},
+  {id:'cup',at:()=>({x:R().left+u.px,y:R().top+u.py+chh/2}),tip:'top',text:'Jede Murmel soll in den Becher mit ihrer Farbe. Oben im Trichter siehst du, welche als Nächstes kommt.'}]);
+}
+function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||2500)}
+function setPause(p){if(state==='won'||state==='lost')p=false;paused=p;$('pause').hidden=!p;ui()}
+$('pausebtn').onclick=()=>{Sound.play('tap');setPause(!paused)};
+$('resume').onclick=()=>{Sound.play('tap');setPause(false)};
+$('redo').onclick=()=>{Sound.play('tap');load(level)};
+$('next').onclick=()=>{Sound.play('tap');load(level+1);intro()};
+$('again').onclick=()=>{Sound.play('tap');load(level)};
+$('fagain').onclick=()=>{Sound.play('tap');load(level)};
+$('fmap').onclick=()=>{Sound.play('tap');openMap()};
+$('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){store();if(state==='play'||state==='ready')setPause(true)}});
+function openMap(){
+ const wasPaused=paused;if(state==='play')setPause(true);
+ const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:w.color,bg:'../art/murmeln/welt'+(k+1)+'.webp'}));
+ worlds.push({name:'Endlose Bahn',from:MAIN+1,to:1e9,color:'#6a4f3a',bg:'../art/murmeln/welt6.webp'});
+ LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
+  special:n=>n<=MAIN&&n%10===0?{kind:'end'}:null,
+  onPick:n=>{Sound.play('tap');load(n);intro()},
+  onClose:()=>{}});
+}
+$('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
+let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(layout)});
+
+// ---------- Gemalte Symbole für die Holzknöpfe ----------
+function icon(name){
+ const Z=96,c=document.createElement('canvas');c.width=c.height=Z;const x=c.getContext('2d');x.scale(Z/48,Z/48);
+ const draw=col=>{x.strokeStyle=x.fillStyle=col;x.lineCap='round';x.lineJoin='round';x.lineWidth=6.5;x.beginPath();
+  if(name==='pause'){x.beginPath();x.roundRect(11,9,9,30,3);x.fill();x.beginPath();x.roundRect(28,9,9,30,3);x.fill()}
+  else if(name==='redo'){x.lineWidth=5.5;x.beginPath();x.arc(24,25,13,-Math.PI*.15,Math.PI*1.35);x.stroke();x.beginPath();x.moveTo(30,5);x.lineTo(39,15);x.lineTo(27,18);x.closePath();x.fill()}
+  else if(name==='music'||name==='sound'||name==='mute'){
+   if(name==='music'){x.beginPath();x.ellipse(15,37,7,5.5,-.4,0,7);x.fill();x.beginPath();x.ellipse(35,32,7,5.5,-.4,0,7);x.fill();x.lineWidth=4;x.beginPath();x.moveTo(21,36);x.lineTo(21,10);x.lineTo(41,5);x.lineTo(41,31);x.stroke();x.lineWidth=6;x.beginPath();x.moveTo(21,12);x.lineTo(41,7);x.stroke()}
+   else{x.beginPath();x.moveTo(6,18);x.lineTo(14,18);x.lineTo(25,9);x.lineTo(25,39);x.lineTo(14,30);x.lineTo(6,30);x.closePath();x.fill();
+    x.lineWidth=4.5;if(name==='sound'){x.beginPath();x.arc(26,24,8,-.8,.8);x.stroke();x.beginPath();x.arc(26,24,15,-.8,.8);x.stroke()}
+    else{x.beginPath();x.moveTo(31,17);x.lineTo(43,31);x.moveTo(43,17);x.lineTo(31,31);x.stroke()}}}
+ };
+ x.save();x.translate(0,2.2);x.globalAlpha=.55;draw('#4a250a');x.restore();
+ const gr=x.createLinearGradient(0,4,0,44);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#f3dcc0');draw(gr);
+ return c.toDataURL();
+}
+document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url(${icon(e.dataset.i)})`);
+{const real=document.createElement('button');real.hidden=true;document.body.appendChild(real);Sound.button(real);
+ const IC=['music','sound','mute'].map(icon);
+ const show=()=>{const l=real.getAttribute('aria-label')||'';const m=/Ton aus/.test(l)?2:/Nur/.test(l)?1:0;$('snd').innerHTML=`<i class="ic" style="background-image:url(${IC[m]})"></i><span class="lb">${['Musik','Töne','Stumm'][m]}</span>`;$('snd').setAttribute('aria-label',l)};
+ show();$('snd').onclick=()=>{real.click();show()}}
+Sound.song({bpm:92,mel:[72,0,76,0,79,0,76,0,74,0,77,0,81,0,77,0,72,0,76,0,79,0,84,0,83,0,79,0,74,0,0,0],bass:[48,53,48,55,48,53,55,43]});
+
+load(Math.max(1,save.level||1));
+requestAnimationFrame(frame);
+if(location.hash==='#test')window.__mb={load,cfg,sws:()=>sws,srcs:()=>srcs,cups:()=>cups,marbles:()=>marbles,edges:()=>edges,route,state:()=>state,errors:()=>errors,errLog:()=>errLog,done:()=>done,start:()=>{started=true;state='play'},
+ speed:k=>{C.speed*=k;C.gap/=k;speedPx=C.speed*bh},setGap:v=>{C.gap=v},geo:()=>({W,H,ox,oy,bw,bh,tw,sr,cw,chh})};
+Sound.splash('Murmelbahn',()=>{started=true;intro()});
+}
+</script>
+</body>
+</html>

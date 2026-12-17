@@ -65,7 +65,7 @@ main{max-width:1136px;margin:0 auto;padding:12px max(18px,env(safe-area-inset-ri
 .family .ft{flex:1;min-width:0;font-weight:700;font-size:17px;line-height:1.25}
 .family .ft small{display:block;color:rgba(255,255,255,.6);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .family .arrow{font:800 26px var(--disp);color:#ffd75e}
-@media(max-width:360px){.shelf{gap:18px 10px}.tile b{font-size:14.5px;letter-spacing:-.2px}.tile span{font-size:13px}.hero{min-height:170px;padding:16px}.hero .art{width:150px;height:150px;margin-top:-75px}.brand span{display:none}}
+@media(max-width:360px){.shelf{gap:18px 10px}.tile b{font-size:13.5px;letter-spacing:-.3px}.tile span{font-size:13px}.hero{min-height:170px;padding:16px}.hero .art{width:150px;height:150px;margin-top:-75px}.brand span{display:none}}
 @media(min-width:700px){.shelf{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}.hero{min-height:260px;padding:32px 36px}.hero .art{width:280px;height:280px;margin-top:-140px;right:40px}.tile b{font-size:20px}}
 @media(min-width:1000px){.homegrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:stretch}.homegrid .family{flex-direction:column;justify-content:center;text-align:center;padding:24px}.homegrid .family .ft small{white-space:normal}.homegrid .family .ft{flex:none;font-size:22px}.homegrid .family .avs .av{width:54px;height:54px;font-size:22px}.homegrid .family .arrow{display:none}}
 #play{position:fixed;inset:0;border:0;width:100%;height:100%;display:none;background:var(--bg)}
@@ -160,7 +160,19 @@ const GAMES=[
   art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#2f6b4a"/><g stroke="#7a4a1e" stroke-width="2.5" stroke-linejoin="round">
   <path d="M16 18 H46 C44 10 58 10 56 18 H86 V48 C94 46 94 60 86 58 V88 H56 C58 96 44 96 46 88 H16 V58 C24 60 24 46 16 48 Z" fill="#ffc93a"/>
   <path d="M16 18 H46 C44 10 58 10 56 18 H51 V53 C59 51 59 65 51 63 V53 H16 Z" fill="#ff7a59"/>
-  <path d="M60 64 H92 V100 H60 V86 C52 88 52 76 60 78 Z" fill="#4cc9f0" transform="rotate(-12 76 82)"/></g></svg>`}
+  <path d="M60 64 H92 V100 H60 V86 C52 88 52 76 60 78 Z" fill="#4cc9f0" transform="rotate(-12 76 82)"/></g></svg>`},
+ {id:'murmeln',name:'Murmelbahn',unit:n=>n+' Level',
+  text:'Tippe auf die Weichen, damit jede Murmel im Becher ihrer Farbe landet.',
+  art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#5a3a20"/><g fill="none" stroke-linecap="round"><path d="M56 14 V34 C56 50 28 50 28 70 V84 M56 34 C56 50 84 50 84 70 V84" stroke="#3a2210" stroke-width="15"/><path d="M56 14 V34 C56 50 28 50 28 70 V84 M56 34 C56 50 84 50 84 70 V84" stroke="#e2b373" stroke-width="10"/></g>
+  <circle cx="56" cy="34" r="9" fill="#e0a73c" stroke="#5a3a08" stroke-width="2"/><path d="M52 30 L60 38 M60 32 V38 H54" stroke="#4a2a06" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M16 84 H40 L37 102 H19 Z" fill="#c58c4c"/><rect x="16" y="88" width="24" height="6" fill="#e8453c"/><path d="M72 84 H96 L93 102 H75 Z" fill="#c58c4c"/><rect x="72" y="88" width="24" height="6" fill="#2f7ee0"/>
+  <circle cx="34" cy="58" r="6" fill="#e8453c"/><circle cx="32" cy="56" r="2" fill="#fff" opacity=".8"/><circle cx="56" cy="14" r="6" fill="#2f7ee0"/><circle cx="54" cy="12" r="2" fill="#fff" opacity=".8"/></svg>`},
+ {id:'wasser',name:'Wassergarten',unit:n=>n+' Level',
+  text:'Öffne und schließe Schleusen, bis jedes Beet genau seine Tropfen bekommt.',
+  art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#4f7a34"/><rect y="40" width="112" height="6" fill="#c9b896"/><rect y="74" width="112" height="6" fill="#c9b896"/><g fill="none" stroke-linecap="round"><path d="M56 18 V30 C56 44 30 44 30 60 V82 M56 30 C56 44 82 44 82 60 V82" stroke="#8e8a80" stroke-width="12"/><path d="M56 18 V30 C56 44 30 44 30 60 V82 M56 30 C56 44 82 44 82 60 V82" stroke="#2f86d8" stroke-width="7"/></g>
+  <ellipse cx="56" cy="16" rx="14" ry="8" fill="#b9b2a2"/><ellipse cx="56" cy="16" rx="8" ry="4" fill="#2f86d8"/><rect x="68" y="44" width="20" height="5" rx="2" fill="#a96f37"/><rect x="68" y="38" width="3" height="14" fill="#6b4420"/><rect x="85" y="38" width="3" height="14" fill="#6b4420"/>
+  <rect x="14" y="84" width="32" height="18" rx="4" fill="#a96f37"/><rect x="18" y="88" width="24" height="10" fill="#5a3a20"/><rect x="66" y="84" width="32" height="18" rx="4" fill="#a96f37"/><rect x="70" y="88" width="24" height="10" fill="#5a3a20"/>
+  ${[[24,86,'#ff6b8a'],[34,86,'#ffcf3a'],[76,86,'#b98cff'],[88,86,'#ff8a3a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`).join('')}</svg>`}
 ];
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
 const $=id=>document.getElementById(id),list=$('list');let play=null;
