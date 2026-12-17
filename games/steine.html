@@ -278,7 +278,7 @@ function hitBrick(b,force){
  if(b.kind==='s'&&!force){b.f=.12;Sound.play('bump');burst(b.x+b.w/2,b.y+b.h/2,'#fff',3,120,'spark');return}
  if(b.kind==='s')return;
  b.f=.12;
- if(force||b.hp<=1){Sound.play(b.kind==='bomb'?'pop':'brick');freeze=Math.max(freeze,.028);addShake(1.6);kill(b,force==='bomb')}
+ if(force||b.hp<=1){Sound.play(b.kind==='bomb'?'pop':'brick',b.kind==='bomb'?null:{rate:[1,1.122,1.26,1.498,1.682,2,2.245][Math.min(combo|0,6)]});freeze=Math.max(freeze,.028);addShake(1.6);kill(b,force==='bomb')}
  else{b.hp--;Sound.play('bump');addShake(1);score+=5;hud();burst(b.x+b.w/2,b.y+b.h/2,'#fff',5,140,'spark')}
 }
 function explode(b){
