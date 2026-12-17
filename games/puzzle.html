@@ -113,7 +113,10 @@ const CATS=[
  {name:'Auf Reisen',m:[['venedig','Venedig'],['alpendorf','Alpendorf'],['tulpen','Tulpenfeld'],['lavendel','Lavendelfeld'],['toskana','Toskana'],['dampflok','Dampflok'],['ballone','Heißluftballons'],['burg','Burg am Fluss']]},
  {name:'Tierwelt',m:[['fuechse','Füchse im Herbst'],['pinguine','Pinguine'],['vogelhaus','Vogelhaus im Winter'],['schmetterlinge','Schmetterlinge'],['pferde','Pferdekoppel'],['igel','Igel im Laub'],['eichhoernchen','Eichhörnchen'],['rehe','Waldlichtung']]},
  {name:'Gemütlich',m:[['kueche','Weihnachtsbäckerei'],['stube','Gute Stube'],['blumenladen','Blumenladen'],['weihnachtsmarkt','Weihnachtsmarkt'],['winterwald','Winterwald'],['kuerbis','Herbsternte'],['kaffeetafel','Kaffeetafel'],['sternennacht','Sternennacht']]}];
-const MOTIFS=CATS.flatMap(c=>c.m);
+// Zusätzliche Gruppe nur fürs freie Puzzle (und Endlos-Level): prächtige, fotonahe Landschaften. Die Level 1–48 bleiben bei CATS.
+const TRAUM={name:'Traumlandschaften',m:[['seealpen','Alpensee im Morgenlicht'],['kueste','Steilküste'],['dolomiten','Dolomiten'],['herbstsee','Indian Summer'],['island','Island'],['mohnfeld','Mohnfeld'],['highlands','Schottische Highlands'],['kirschsee','Kirschblüte am See']]};
+const SHOW=[TRAUM,...CATS];
+const MOTIFS=SHOW.flatMap(c=>c.m);
 // Stufen der Levelkarte: je acht Level, die Teilezahl steigt von 16 bis 144.
 const WORLDS=[{name:'Erste Puzzles',color:'#4f9a3a'},{name:'Schon geübt',color:'#2f86c9'},{name:'Knobelzeit',color:'#d4783a'},{name:'Für Kenner',color:'#8a5a2b'},{name:'Profis',color:'#b0466e'},{name:'Meisterpuzzle',color:'#5b4fb0'}];
 const GRID=[[4,4],[5,4],[5,5],[6,5],[6,6],[6,6],[7,6],[7,7],
@@ -126,10 +129,10 @@ const GRID=[[4,4],[5,4],[5,5],[6,5],[6,6],[6,6],[7,6],[7,7],
 const FREE=[[4,4],[6,6],[8,8],[10,10],[12,12]];
 const MAIN=GRID.length;
 // Bilder, die schon gemalt sind (die übrigen kommen nach und nach; bis dahin springt ein fertiges ein)
-const READY=new Set('garten bauernhof obstgarten baeckerei fenster huehner bienen markt leuchtturm hafen alpen herbstwald wasserfall fjord nordlicht oase reisterrassen japangarten bergsee riff strand muehle schwaene segeln venedig alpendorf tulpen lavendel ballone burg toskana dampflok fuechse pinguine vogelhaus schmetterlinge winterwald eichhoernchen weihnachtsmarkt blumenladen sternennacht kaffeetafel kueche stube pferde igel rehe kuerbis'.split(' '));
+const READY=new Set('garten bauernhof obstgarten baeckerei fenster huehner bienen markt leuchtturm hafen alpen herbstwald wasserfall fjord nordlicht oase reisterrassen japangarten bergsee riff strand muehle schwaene segeln venedig alpendorf tulpen lavendel ballone burg toskana dampflok fuechse pinguine vogelhaus schmetterlinge winterwald eichhoernchen weihnachtsmarkt blumenladen sternennacht kaffeetafel kueche stube pferde igel rehe kuerbis seealpen kueste dolomiten herbstsee island mohnfeld highlands kirschsee'.split(' '));
 const RL=MOTIFS.filter(m=>READY.has(m[0]));
 // Motiv eines Levels: reihum aus den Themen
-function levelMotif(n){const k=(n-1)%(MOTIFS.length),c=k%CATS.length,i=Math.floor(k/CATS.length)%8;let m=CATS[c].m[i];if(!READY.has(m[0]))m=RL[(n*5)%RL.length];return m}
+function levelMotif(n){if(n>MAIN&&n%3===0){const t=TRAUM.m.filter(m=>READY.has(m[0]));if(t.length)return t[(n/3|0)%t.length]}const k=(n-1)%(CATS.length*8),c=k%CATS.length,i=Math.floor(k/CATS.length)%8;let m=CATS[c].m[i];if(!READY.has(m[0]))m=RL[(n*5)%RL.length];return m}
 function levelInfo(n){
  const m=levelMotif(n),g=n<=MAIN?GRID[n-1]:[[11,11],[12,11],[12,12]][n%3];
  return{mode:'level',n,seed:n,id:m[0],name:m[1],cols:g[0],rows:g[1],world:Math.min(WORLDS.length,Math.ceil(n/8))};
@@ -548,7 +551,7 @@ function openHome(){
  const al=MOTIFS.filter(m=>save.album&&save.album[m[0]]);
  $('halb').innerHTML=al.length?`<h3>Meine Bilder <small style="font-size:.6em;opacity:.8">${al.length} von ${RL.length}</small></h3><div class="alb">${al.map(m=>`<button type="button" data-v="${m[0]}" aria-label="${m[1]}"><img src="${thumb(m[0])}" alt="" loading="lazy"></button>`).join('')}</div>`:'';
  $('mcnt').innerHTML=FREE.map((g,i)=>`<button type="button" data-k="${i}" class="${i===k?'on':''}">${g[0]*g[1]}</button>`).join('');
- $('mmot').innerHTML=CATS.map(c=>{const ms=c.m.filter(m=>READY.has(m[0]));return ms.length?`<h4>${c.name}</h4><div class="mot">${ms.map(m=>`<button type="button" data-id="${m[0]}" aria-label="${m[1]}"><img src="${thumb(m[0])}" alt="" loading="lazy"><span>${m[1]}</span></button>`).join('')}</div>`:''}).join('');
+ $('mmot').innerHTML=SHOW.map(c=>{const ms=c.m.filter(m=>READY.has(m[0]));return ms.length?`<h4>${c.name}</h4><div class="mot">${ms.map(m=>`<button type="button" data-id="${m[0]}" aria-label="${m[1]}"><img src="${thumb(m[0])}" alt="" loading="lazy"><span>${m[1]}</span></button>`).join('')}</div>`:''}).join('');
  $('win').hidden=true;$('home').hidden=false;$('home').scrollTop=0;
 }
 const closeHome=()=>{$('home').hidden=true};
