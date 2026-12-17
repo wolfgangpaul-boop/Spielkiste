@@ -215,6 +215,12 @@ function mkCarousel(){const s=300,c=mk(s,s),g=c.getContext('2d');g.translate(s/2
  g.strokeStyle='rgba(255,201,58,.7)';g.lineWidth=4;g.beginPath();g.arc(0,0,r-2,0,TAU);g.stroke();g.setLineDash([3,14]);g.lineCap='round';g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=5;g.beginPath();g.arc(0,0,r-12,0,TAU);g.stroke();
  g.setLineDash([]);g.fillStyle=C.gold;g.beginPath();g.arc(0,0,16,0,TAU);g.fill();g.fillStyle=C.red;g.beginPath();g.arc(0,0,9,0,TAU);g.fill();return c}
 let floor=null,lastFit=null;if(typeof Image!=='undefined'){const im=new Image();im.onload=()=>{floor=im;if(lastFit)RP.prerender(...lastFit)};im.src='../assets/flipper/'+(TH.id||'rummel')+'-boden.webp'}
+// Gemalte Einzelbilder des Tisches (TH.sprites: Name -> Datei in assets/flipper). Der Schatten wird einmal eingebacken.
+// Solange ein Bild fehlt, zeichnet der Tisch die Form selbst.
+const SPR={};let sprT=0;
+if(typeof Image!=='undefined')for(const k in(TH.sprites||{})){const im=new Image();im.onload=()=>{const pad=Math.round(im.width*.08),c=mk(im.width+2*pad,im.height+2*pad),g=c.getContext('2d');
+  g.shadowColor='rgba(4,2,18,.5)';g.shadowBlur=pad*.5;g.shadowOffsetX=pad*.3;g.shadowOffsetY=pad*.5;g.drawImage(im,pad,pad);SPR[k]={c,w:im.width,h:im.height,pad};
+  clearTimeout(sprT);sprT=setTimeout(()=>{sprites.ball=null;if(lastFit)RP.prerender(...lastFit)},80)};im.src='../assets/flipper/'+TH.sprites[k]}
 RP.prerender=(cssW,cssH,dpr)=>{lastFit=[cssW,cssH,dpr];const scale=Math.min(cssW/W,cssH/(cssW>520?680:600));view={w:cssW,h:cssH,scale,dpr,ox:(cssW-W*scale)/2,vh:cssH/scale};K=Math.min(3,scale*dpr);
  ground=mk(W*K,HT*K);let g=ground.getContext('2d');g.scale(K,K);paintGround(g);
  rampL=mk(W*K,HT*K);g=rampL.getContext('2d');g.scale(K,K);paintRamps(g);
@@ -225,6 +231,9 @@ const GLOWOF={'#ffd23f':'gold','#ff5a5f':'red','#7ee081':'green','#6cc5ff':'blue
 function glow(g,n,x,y,r,a=1){if(a<=0)return;g.globalAlpha=Math.min(1,a);g.drawImage(sprites['g_'+n],x-r,y-r,r*2,r*2);g.globalAlpha=1}
 
 const api={C,P,LB,PI,TAU,X,sg,mk,path,stripes,rail,post,label,insert,knopf,glow,blink,S,T,get clock(){return clock},lite:(g,f)=>{g.globalCompositeOperation='lighter';f();g.globalCompositeOperation='source-over'}};
+// zeichnet das Bild k mittig auf (x,y) in Breite w; gibt false zurück, wenn es (noch) nicht da ist
+api.spr=(g,k,x,y,w,o={})=>{const s=SPR[k];if(!s)return false;const f=w/s.w;g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot);if(o.flip||(o.keep&&flipT))g.scale(-1,1);if(o.a!=null)g.globalAlpha=o.a;
+ g.drawImage(s.c,-(s.w/2+s.pad)*f,-(s.h/2+s.pad)*f,s.c.width*f,s.c.height*f);g.restore();return true};
 // ---------- Effekte ----------
 RP.fx=(n,a,b,c)=>{
  if(n==='spark')for(let i=0;i<9;i++){const an=Math.random()*TAU,v=60+Math.random()*220;parts.push({x:a,y:b,vx:v*Math.cos(an),vy:v*Math.sin(an),t:0,d:.35+Math.random()*.3,c:['#fff','#ffd23f','#ff6fb5'][i%3],r:1.6})}
