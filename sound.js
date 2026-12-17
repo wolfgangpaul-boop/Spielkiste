@@ -127,7 +127,13 @@ function splash(title,cb,sub){
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')&&parent!==window)parent.postMessage('spielkiste:board','*')});
 // Tempo der Musik (z. B. schneller je Welt); 1 = normal
 function rate(x){mrate=Math.max(.5,Math.min(2,+x||1));if(msrc&&ctx)try{msrc.playbackRate.setTargetAtTime(mrate,ctx.currentTime,.3)}catch(e){msrc.playbackRate.value=mrate}}
-window.Sound={play,start,stop,button,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
+// leises Rollgeräusch (z. B. Murmeln): Lautstärke 0..1 setzen, 0 = aus
+let rollG=null;function roll(v){v=st.mode===2?0:Math.max(0,Math.min(1,v||0));if(!ctx){if(!v||!ac())return}
+ if(!rollG){const n=ctx.sampleRate*2,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<n;i++){last=(last+.04*(Math.random()*2-1))/1.04;d[i]=last*3.2}
+  const src=ctx.createBufferSource();src.buffer=b;src.loop=true;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=520;const f2=ctx.createBiquadFilter();f2.type='peaking';f2.frequency.value=180;f2.gain.value=6;
+  rollG=ctx.createGain();rollG.gain.value=0;src.connect(f).connect(f2).connect(rollG).connect(master);src.start()}
+ rollG.gain.setTargetAtTime(v*.5,ctx.currentTime,.08)}
+window.Sound={play,roll,start,stop,button,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
 })();
 // ---------- Mini-Anleitung beim ersten Spielen (einmalig je Spiel) ----------
 // Coach.run(game, steps): steps = [{id, at:()=>({x,y}) im Fenster, move:[dx,dy] für Wischen (sonst Tippen), text}]
