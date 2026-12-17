@@ -122,7 +122,7 @@ function lanternSprite(C,sc,star,ix){
  const r=R0*sc,S=Math.ceil(r*5),cx=S/2,cy=S/2,bw=r*.95,bh=r*1.15;
  const mk=()=>{const c=document.createElement('canvas');c.width=Math.ceil(S*dpr);c.height=Math.ceil(S*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);return[c,x]};
  // Schein (eigenes Bild, flackert beim Zeichnen)
- const[gc,gx]=mk();const h=gx.createRadialGradient(cx,cy+bh*.2,r*.2,cx,cy,r*2.45);h.addColorStop(0,`rgba(${C.g},.6)`);h.addColorStop(.4,`rgba(${C.g},.2)`);h.addColorStop(1,`rgba(${C.g},0)`);gx.fillStyle=h;gx.fillRect(0,0,S,S);
+ const[gc,gx]=mk();const h=gx.createRadialGradient(cx,cy,r*.1,cx,cy,r*2.45);h.addColorStop(0,`rgba(255,245,215,.55)`);h.addColorStop(.25,`rgba(${C.g},.42)`);h.addColorStop(.55,`rgba(${C.g},.13)`);h.addColorStop(1,`rgba(${C.g},0)`);gx.fillStyle=h;gx.fillRect(0,0,S,S);
  const[c,x]=mk();
  const P=LIMG[ix];if(P&&P.complete&&P.naturalWidth){const hh=r*3.1;x.drawImage(P,cx-hh/2,cy-hh*.37,hh,hh);return{c,S,g:gc}}
  const body=()=>{x.beginPath();x.moveTo(cx-bw*.62,cy-bh);x.bezierCurveTo(cx-bw*1.25,cy-bh*.5,cx-bw*1.2,cy+bh*.6,cx-bw*.55,cy+bh);x.lineTo(cx+bw*.55,cy+bh);x.bezierCurveTo(cx+bw*1.2,cy+bh*.6,cx+bw*1.25,cy-bh*.5,cx+bw*.62,cy-bh);x.closePath()};
@@ -183,7 +183,7 @@ let fails=0,hintOn=false,hint=null,hintT=0;
 function load(n){
  level=Math.max(1,n);const prevW=L?L.w:-1;L=cfg(level);save.level=level;save.max=Math.max(save.max,level);keep();
  sizeFor();makeSprites();if(L.w!==prevW)makeBg();
- seed++;const r=rng(level*977+seed*31);lan=[];rings=[];parts=[];texts=[];popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;
+ seed++;const r=rng(level*977+seed*31);lan=[];rings=[];parts=[];texts=[];flashes=[];skyGlow=0;popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;
  hintOn=level<=3||fails>=1;
  const top=H*.1,bot=H*.8;const sp=(16+L.w*2)*L.fast*Math.sqrt(W*H)/600;
  // Ebene 1: Laternen bilden zwei, drei kleine Gruppen, damit der erste Tipp gelingt
@@ -200,7 +200,10 @@ function load(n){
  const mk=L.goal/L.lan*100;$('mark').style.left=mk+'%';$('markt').style.left=mk+'%';$('markt').textContent='Ziel';
  hud();
 }
-let wind=0,windT=0;
+let wind=0,windT=0,flashes=[],skyGlow=0,skyCol='255,220,160';
+// weicher Lichtpunkt (für Funken und Glut), einmal gerendert
+const DOT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.85)');g.addColorStop(.45,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
+const tinted={};function tintDot(col){if(tinted[col])return tinted[col];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(DOT,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,64,64);x.globalCompositeOperation='lighter';x.globalAlpha=.55;x.drawImage(DOT,16,16,32,32);return tinted[col]=c}
 function hud(){$('cnt').textContent=popped;$('goal').textContent='/ '+L.goal;$('fill').style.width=(popped/L.lan*100)+'%';
  $('info').textContent=level>MAIN?'Endlose Nacht':WORLDS[L.w].name}
 let toastT=0;function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
@@ -218,7 +221,8 @@ function pop(o,src){
  if(o.big)sc*=1.35;
  if(o.star){sparks++;texts.push({x:o.x,y:o.y-R0,t:0,s:'+1 Funke',c:'#fff3c4'});chime(15,.18)}
  addRing(o.x,o.y,o.col,sc,chain);
- chime(Math.min(15,chain),.2);burst(o.x,o.y,o.col,o.big?26:16,o.big?190:140);rocket(o.x,o.y,o.col);shreds(o.x,o.y,o.col,o.big?14:9);
+ chime(Math.min(15,chain),.2);burst(o.x,o.y,o.col,o.big?22:14,o.big?170:120);embers(o.x,o.y,o.col,o.big?16:10);rocket(o.x,o.y,o.col);shreds(o.x,o.y,o.col,o.big?14:9);
+ flashes.push({x:o.x,y:o.y,t:0,g:COLS[o.col]?COLS[o.col].g:'255,240,200',r:R0*(o.big?9:6.5)});skyGlow=Math.min(.1,skyGlow+.03);skyCol=COLS[o.col]?COLS[o.col].g:'255,240,200';
  if(o.mate&&o.mate.alive){const m=o.mate;setTimeout(()=>{if(m.alive&&state==='chain'){m.hp=1;pop(m,{col:m.col,scale:sc})}},140)}
  if(popped===L.goal){texts.push({x:W/2,y:H*.3,t:0,s:'Ziel erreicht!',c:'#ffe08a',big:1});chime(12,.25);setTimeout(()=>chime(16,.22),110)}
  if(popped===L.lan){texts.push({x:W/2,y:H*.4,t:0,s:'Alle Laternen!',c:'#fff',big:1})}
@@ -226,6 +230,7 @@ function pop(o,src){
 }
 function burst(x,y,col,n,sp){const C=col>=0?COLS[col]:{c:'#fff3c4',l:'#fff'};for(let i=0;i<n;i++){const a=Math.random()*7,v=sp*(.3+Math.random()*.8);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,life:.6+Math.random()*.6,c:Math.random()<.5?C.c:C.l,s:1.5+Math.random()*2.2})}}
 function shreds(x,y,col,n){if(parts.length>700)return;const C=col>=0?COLS[col]:{c:'#fff3c4',l:'#fff'};for(let i=0;i<n;i++){const a=Math.random()*7,v=40+Math.random()*90;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,t:0,life:1.1+Math.random()*.7,c:Math.random()<.5?C.c:C.l,s:R0*(.18+Math.random()*.2),sh:1,rot:Math.random()*7,vr:(Math.random()-.5)*12})}}
+function embers(x,y,col,n){if(parts.length>700)return;const C=col>=0?COLS[col]:{c:'#fff3c4',l:'#fff'};for(let i=0;i<n;i++){parts.push({x:x+(Math.random()-.5)*R0,y:y+(Math.random()-.5)*R0,vx:(Math.random()-.5)*50,vy:-30-Math.random()*70,t:0,life:1.2+Math.random()*1.1,c:Math.random()<.6?'#ffcf7a':C.l,s:1.6+Math.random()*2,em:1,ph:Math.random()*7})}}
 function rocket(x,y,col){if(parts.length>700)return;parts.push({x,y,vx:(Math.random()-.5)*30,vy:-260-Math.random()*120,t:0,life:.75,c:col>=0?COLS[col].l:'#fff',s:2.4,rk:col})}
 
 // ---------- Eingabe ----------
@@ -259,9 +264,10 @@ function update(dt){clock+=dt;
   if(k.t<gr)k.r=k.max*(1-Math.pow(1-k.t/gr,3));else if(k.t<gr+k.hold)k.r=k.max;else k.r=k.max*Math.max(0,1-(k.t-gr-k.hold)/.35);
   if(k.t<gr+k.hold+.15)for(const o of lan){if(!o.alive||o.lastRing===k)continue;const rr=R0*(o.big?1.45:1);if(Math.hypot(o.x-k.x,o.y-k.y)<k.r+rr*.8){o.lastRing=k;pop(o,k)}}}
  rings=rings.filter(k=>k.t<.32+k.hold+.35);
- for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.rk!==undefined){p.vy+=200*dt;if(p.t>=p.life){p.dead=true;burstSky(p)}}else if(p.sh){p.vy+=90*dt;p.vx*=.97;p.vy*=.985;p.rot+=p.vr*dt;p.vx+=Math.sin(p.t*6+p.rot)*14*dt}else{p.vy+=60*dt;p.vx*=.98}}
+ for(const p of parts){p.px=p.x;p.py=p.y;p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.rk!==undefined){p.vy+=200*dt;if(p.t>=p.life){p.dead=true;burstSky(p)}}else if(p.em){p.vy-=12*dt;p.vx+=Math.sin(p.t*5+p.ph)*30*dt;p.vx*=.98}else if(p.sh){p.vy+=90*dt;p.vx*=.97;p.vy*=.985;p.rot+=p.vr*dt;p.vx+=Math.sin(p.t*6+p.rot)*14*dt}else{p.vy+=60*dt;p.vx*=.98}}
  parts=parts.filter(p=>!p.dead&&p.t<p.life);
  for(const x of texts)x.t+=dt;texts=texts.filter(x=>x.t<(x.big?1.8:1.1));
+ for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);skyGlow=Math.max(0,skyGlow-dt*.45);
  shake=Math.max(0,shake-dt*10);
  if(state==='aim'&&hintOn){hintT-=dt;if(hintT<=0){hint=bestSpot();hintT=.25}}
  if(state==='chain'&&!rings.length){
@@ -296,10 +302,17 @@ function draw(){
  if(state==='aim'&&hint&&hint.alive&&started){const p=.5+.5*Math.sin(clock*4);c.strokeStyle=`rgba(255,240,200,${.35+.45*p})`;c.lineWidth=3;c.setLineDash([8,8]);c.lineDashOffset=-clock*20;c.beginPath();c.arc(hint.x,hint.y,RING*(.92+.08*p),0,7);c.stroke();c.setLineDash([]);
   c.fillStyle=`rgba(255,240,200,${.06+.06*p})`;c.beginPath();c.arc(hint.x,hint.y,RING,0,7);c.fill()}
  // Ringe
- for(const k of rings){const C=k.col>=0?COLS[k.col]:{g:'255,240,200',l:'#fff'};const f=k.t<.32+k.hold?1:Math.max(0,1-(k.t-.32-k.hold)/.35);
-  const gr=c.createRadialGradient(k.x,k.y,k.r*.2,k.x,k.y,Math.max(1,k.r));gr.addColorStop(0,`rgba(${C.g},${.32*f})`);gr.addColorStop(.75,`rgba(${C.g},${.14*f})`);gr.addColorStop(1,`rgba(${C.g},0)`);c.fillStyle=gr;c.beginPath();c.arc(k.x,k.y,k.r,0,7);c.fill();
-  c.strokeStyle=`rgba(${C.g},${.85*f})`;c.lineWidth=2.5;c.shadowColor=`rgba(${C.g},1)`;c.shadowBlur=14;c.beginPath();c.arc(k.x,k.y,k.r,0,7);c.stroke();c.shadowBlur=0;
-  for(let i=0;i<10;i++){const a=i/10*Math.PI*2+k.t*1.5;c.fillStyle=`rgba(255,255,255,${.7*f})`;c.beginPath();c.arc(k.x+Math.cos(a)*k.r,k.y+Math.sin(a)*k.r,1.6,0,7);c.fill()}}
+ c.globalCompositeOperation='lighter';
+ for(const k of rings){const C=k.col>=0?COLS[k.col]:{g:'255,240,200',l:'#fff'};const f=k.t<.32+k.hold?1:Math.max(0,1-(k.t-.32-k.hold)/.35);if(k.r<2)continue;
+  // weicher Lichtschleier mit leuchtendem, unscharfem Rand (keine harte Linie)
+  const gr=c.createRadialGradient(k.x,k.y,0,k.x,k.y,k.r*1.12);gr.addColorStop(0,`rgba(${C.g},${.04*f})`);gr.addColorStop(.7,`rgba(${C.g},${.03*f})`);gr.addColorStop(.85,`rgba(${C.g},${.13*f})`);gr.addColorStop(.89,`rgba(255,250,235,${.26*f})`);gr.addColorStop(.93,`rgba(${C.g},${.09*f})`);gr.addColorStop(1,`rgba(${C.g},0)`);
+  c.fillStyle=gr;c.beginPath();c.arc(k.x,k.y,k.r*1.12,0,7);c.fill();
+  // funkelnde Lichtpunkte am Rand
+  const sp=tintDot(`rgb(${C.g})`);for(let i=0;i<8;i++){const a=i/8*Math.PI*2+k.t*.9+k.step,tw=.5+.5*Math.sin(clock*8+i*2.3),rr=k.r*(.98+.02*Math.sin(i)),sz=(3+tw*5)*f;c.globalAlpha=f*(.3+.5*tw);c.drawImage(sp,k.x+Math.cos(a)*rr-sz,k.y+Math.sin(a)*rr-sz,sz*2,sz*2)}c.globalAlpha=1}
+ // Aufleuchten beim Platzen
+ for(const fl of flashes){const q=fl.t/.45,a=Math.pow(1-q,2),rr=fl.r*(.55+.6*q);const gr=c.createRadialGradient(fl.x,fl.y,0,fl.x,fl.y,rr);gr.addColorStop(0,`rgba(255,252,240,${.6*a})`);gr.addColorStop(.25,`rgba(${fl.g},${.3*a})`);gr.addColorStop(1,`rgba(${fl.g},0)`);c.fillStyle=gr;c.beginPath();c.arc(fl.x,fl.y,rr,0,7);c.fill()}
+ if(skyGlow>0.005){const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(${skyCol},${skyGlow*.5})`);gr.addColorStop(1,`rgba(${skyCol},${skyGlow})`);c.fillStyle=gr;c.fillRect(-10,-10,W+20,H+20)}
+ c.globalCompositeOperation='source-over';
  // Spiegelung im See
  const hy=lakeY;c.save();c.beginPath();c.rect(0,hy,W,H-hy);c.clip();c.globalAlpha=.22;
  for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':'')];const ry=hy+(hy-o.y)*.35;c.drawImage(sp.c,o.x-sp.S/2,ry-sp.S/2+Math.sin(clock*3+o.x)*2,sp.S,sp.S*.6)}
@@ -312,9 +325,13 @@ function draw(){
  for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':'')];const bob=Math.sin(o.ph*1.7)*1.5,sc=1+o.hit*.25;
   const fl=.78+.14*Math.sin(clock*9+o.ph*5)+.08*Math.sin(clock*23+o.x);c.save();c.translate(o.x,o.y+bob);c.rotate(Math.sin(o.ph*1.1)*.06+wind*.002);c.scale(sc,sc);c.globalCompositeOperation='lighter';c.globalAlpha=fl;c.drawImage(sp.g,-sp.S/2,-sp.S/2,sp.S,sp.S);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(sp.c,-sp.S/2,-sp.S/2,sp.S,sp.S);c.restore();
   if(o.big&&o.hp===1){c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.arc(o.x,o.y+bob,R0*1.9,0,7);c.stroke();c.setLineDash([])}}
- for(const p of parts){if(!p.sh)continue;const a=Math.min(1,2*(1-p.t/p.life));c.save();c.globalAlpha=a;c.translate(p.x,p.y);c.rotate(p.rot);c.scale(1,Math.abs(Math.cos(p.rot*1.3))+.15);c.fillStyle=p.c;c.fillRect(-p.s,-p.s*.6,p.s*2,p.s*1.2);c.restore()}
+ for(const p of parts){if(!p.sh)continue;const q=p.t/p.life,a=Math.min(1,2.2*(1-q));c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.scale(1,Math.abs(Math.cos(p.rot*1.3))+.15);
+  const sh=()=>{c.beginPath();c.moveTo(-p.s,-p.s*.3);c.lineTo(p.s*.2,-p.s*.6);c.lineTo(p.s,p.s*.1);c.lineTo(-p.s*.3,p.s*.6);c.closePath()};c.globalAlpha=a;c.fillStyle=p.c;sh();c.fill();c.globalAlpha=a*Math.min(.85,q*1.4);c.fillStyle='#2a1208';sh();c.fill();
+  c.globalCompositeOperation='lighter';c.globalAlpha=a*.35*(.6+.4*Math.sin(clock*20+p.rot));c.strokeStyle='#ffb347';c.lineWidth=1.2;sh();c.stroke();c.restore()}
  c.globalAlpha=1;c.globalCompositeOperation='lighter';
- for(const p of parts){if(p.sh)continue;const a=Math.max(0,1-p.t/p.life);c.fillStyle=p.c;c.globalAlpha=a;c.beginPath();c.arc(p.x,p.y,p.s*(p.rk!==undefined?1:a+.3),0,7);c.fill();if(p.rk!==undefined){c.globalAlpha=a*.4;c.beginPath();c.arc(p.x,p.y+8,p.s*.8,0,7);c.fill()}}
+ for(const p of parts){if(p.sh)continue;const a=Math.max(0,1-p.t/p.life);const d=tintDot(p.c);
+  if(p.px!==undefined&&(p.rk!==undefined||p.em)){c.globalAlpha=a*.5;c.strokeStyle=p.c;c.lineWidth=p.s*.7;c.beginPath();c.moveTo(p.px+(p.px-p.x)*3,p.py+(p.py-p.y)*3);c.lineTo(p.x,p.y);c.stroke()}
+  const fl=p.em?.6+.4*Math.sin(clock*18+p.ph):1,sz=p.s*(p.rk!==undefined?3.2:p.em?3:2.6)*(p.em?1:a*.6+.4);c.globalAlpha=a*fl;c.drawImage(d,p.x-sz,p.y-sz,sz*2,sz*2)}
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
  for(const x of texts){const life=x.big?1.8:1.1,a=Math.min(1,(life-x.t)*3),s=x.big?Math.min(W*.09,44):18;c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tw=c.measureText(x.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
  c.globalAlpha=1;
