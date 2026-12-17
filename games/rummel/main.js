@@ -28,18 +28,18 @@ body.wide:before{content:"";position:fixed;inset:0;background:inherit;filter:blu
 body.wide #rphead{grid-column:1;grid-row:1;background:none;box-shadow:none;padding:22px 22px 8px}
 body.wide #rpdmd{max-width:560px}
 body.wide #stage{grid-column:2;grid-row:1/3;width:min(77vh,52vw);box-shadow:0 0 0 3px #1c0f06,0 0 0 9px #5b3212,0 0 0 12px #1c0f06,0 20px 60px rgba(0,0,0,.7)}
-body.wide .rpside{display:block;overflow:auto;padding:14px 26px 22px;font:600 17px/1.4 var(--body,system-ui);color:#fff1d0}
+body.wide .rpside{display:block;overflow:auto;padding:14px 26px 22px;font:600 17px/1.4 var(--font);color:#fff1d0}
 body.wide #rpl{grid-column:1;grid-row:2}body.wide #rpr{grid-column:3;grid-row:1/3;align-self:center}
 .rpside .keys{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:16px}.rpside .keys .rpkey{justify-self:start}
 .rpside h3{font:800 22px/1.1 var(--disp);color:#ffd23f;margin:14px 0 8px;letter-spacing:.5px}
 .rpside .card{background:rgba(20,10,4,.62);border:2px solid rgba(255,210,120,.28);border-radius:16px;padding:12px 16px;margin:0 auto 14px;max-width:520px}
 .rpside ul{margin:0;padding-left:20px}.rpside li{margin:5px 0}
 .rpjob{display:flex;align-items:center;gap:10px;margin:6px 0;opacity:.6}.rpjob.on{opacity:1}.rpjob.now{opacity:1;color:#ffd23f}
-.rpjob i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,241,208,.6);display:grid;place-items:center;font:800 14px/1 system-ui;font-style:normal}.rpjob.on i{background:#7ee081;border-color:#7ee081;color:#12301a}
-.rpkey{display:inline-block;min-width:26px;padding:2px 7px;margin:0 2px;border-radius:7px;background:#f6d29a;color:#5a2e0c;font:800 14px/1.4 system-ui;text-align:center;box-shadow:0 2px 0 #8e5522}
+.rpjob i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,241,208,.6);display:grid;place-items:center;font:800 14px/1 var(--font);font-style:normal}.rpjob.on i{background:#7ee081;border-color:#7ee081;color:#12301a}
+.rpkey{display:inline-block;min-width:26px;padding:2px 7px;margin:0 2px;border-radius:7px;background:#f6d29a;color:#5a2e0c;font:800 14px/1.4 var(--font);text-align:center;box-shadow:0 2px 0 #8e5522}
 #pausehint{position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:rgba(8,4,26,.55);font:800 26px var(--disp);color:#ffd23f}`;
 document.head.appendChild(css);if(TH.C&&TH.C.clear)document.body.style.background=TH.C.clear;
-document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Spielkiste">‹</button><canvas id="rpdmd" aria-label="Punktanzeige"></canvas><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
+document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Spielkiste"><i class="ar" aria-hidden="true"></i></button><canvas id="rpdmd" aria-label="Punktanzeige"></canvas><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
 <aside class="rpside" id="rpl"><div class="card"><h3 style="margin-top:0" id="rptitle"></h3><div id="rpsub" style="opacity:.8;margin-bottom:6px"></div><div id="rpjobs"></div><div id="rpstat" style="margin-top:8px"></div></div></aside>
 <main id="stage"><canvas id="cv"></canvas><div id="banner"></div></main>
 <aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><div class="keys"><span class="rpkey">⇧ links</span><span>linker Flipper</span><span class="rpkey">⇧ rechts</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">↑</span><span>rütteln</span><span class="rpkey">Esc</span><span>Pause, Regeln</span></div></div></aside>
