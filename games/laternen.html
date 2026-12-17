@@ -100,7 +100,13 @@ function chime(step,vol=.22){
   for(const [m,v,d] of [[1,vol,1.2],[2.01,vol*.35,.6],[3,vol*.12,.35]]){const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';o.frequency.value=f*m;gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+.008);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+d+.05)}
  }catch(e){}
 }
-function whoosh(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);n.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(2400,t+.4);const gn=ac.createGain();gn.gain.value=.12;n.connect(f).connect(gn).connect(ac.destination);n.start(t)}catch(e){}}
+function whoosh(vol=.12,len=.5){if(localStorage.getItem('spielkiste.sound')&&/"mode":2/.test(localStorage.getItem('spielkiste.sound')))return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);n.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(2400,t+len*.8);const gn=ac.createGain();gn.gain.value=vol;n.connect(f).connect(gn).connect(ac.destination);n.start(t)}catch(e){}}
+
+// Knistern: viele kurze, unregelmäßige Knackser wie brennendes Papier
+let crackleN=0;
+function crackle(vol=.18,len=.7){if(localStorage.getItem('spielkiste.sound')&&/"mode":2/.test(localStorage.getItem('spielkiste.sound')))return;if(crackleN>3)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const sr=ac.sampleRate,t=ac.currentTime,b=ac.createBuffer(1,sr*len,sr),d=b.getChannelData(0);
+ let i=0;while(i<d.length){i+=Math.floor(sr*(.004+Math.random()*.03*(1+i/d.length*2)));const a=(.4+Math.random()*.6)*Math.pow(1-i/d.length,1.5),L=Math.floor(sr*(.0008+Math.random()*.002));for(let j=0;j<L&&i+j<d.length;j++)d[i+j]+=(Math.random()*2-1)*a*(1-j/L)}
+ const n=ac.createBufferSource();n.buffer=b;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1400;const gn=ac.createGain();gn.gain.value=vol;n.connect(f).connect(gn).connect(ac.destination);n.start(t);crackleN++;n.onended=()=>crackleN--}catch(e){}}
 
 // ---------- Zufall ----------
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -186,7 +192,7 @@ function load(n){
  level=Math.max(1,n);const prevW=L?L.w:-1;L=cfg(level);save.level=level;save.max=Math.max(save.max,level);keep();
  sizeFor();makeSprites();if(L.w!==prevW)makeBg();
  const r=rng(level*977+4242);lan=[];rings=[];parts=[];texts=[];flashes=[];skyGlow=0;popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;
- hintOn=level<=3||fails>=1;
+ hintOn=false;
  const top=H*.1,bot=H*.8;const sp=(16+L.w*2)*L.fast*Math.sqrt(W*H)/600;
  // Ebene 1: Laternen bilden zwei, drei kleine Gruppen, damit der erste Tipp gelingt
  const centers=level<=2?[[.3,.38],[.68,.6],[.5,.25]].map(([a,b])=>[a*W,top+b*(bot-top)]):null;
@@ -214,6 +220,7 @@ let toastT=0;function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.clas
 function bestSpot(){const A=lan.filter(o=>o.alive);let b=null,bc=-1;for(const o of A){let c=0;for(const q of A)if(Math.hypot(q.x-o.x,q.y-o.y)<RING*.95)c+=q.big?.6:1;if(c>bc){bc=c;b=o}}return b}
 
 // ---------- Ringe und Kette ----------
+const GROW=.6;
 function addRing(x,y,col,scale,step){rings.push({x,y,col,r:0,max:RING*scale,t:0,step,scale,hold:1.05+Math.min(.5,scale-1)})}
 function pop(o,src){
  o.hp--;o.hit=1;
@@ -226,7 +233,7 @@ function pop(o,src){
  addRing(o.x,o.y,o.col,sc,chain);
  for(const q of lan){if(!q.alive||q===o)continue;const dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy)||1,R=RING*2.2*sc;if(d<R){const f=(1-d/R);q.kx=(q.kx||0)+dx/d*f*22;q.ky=(q.ky||0)+dy/d*f*16;q.swv=(q.swv||0)+(dx>0?1:-1)*f*5.5}}
  {const P={5:'Schön!',10:'Toll!',15:'Wunderbar!',20:'Fantastisch!',25:'Unglaublich!',30:'Meisterhaft!'}[chain];if(P){texts=texts.filter(t=>!t.pr);texts.push({x:W/2,y:H*.5,t:0,s:P,c:'#fff1c4',big:1,pr:1});chime(16,.22);setTimeout(()=>chime(19,.18),90);shake=Math.min(9,shake+3);for(let i=0;i<3;i++)setTimeout(()=>{const x=W*(.2+Math.random()*.6),y=H*(.15+Math.random()*.3);const rr={x,y,rk:o.col,t:1,life:1,c:'#fff'};burstSky(rr)},i*120)}}
- chime(Math.min(15,chain),.2);burst(o.x,o.y,o.col,o.big?22:14,o.big?170:120);embers(o.x,o.y,o.col,o.big?16:10);rocket(o.x,o.y,o.col);shreds(o.x,o.y,o.col,o.big?14:9);
+ if(chain<=12||chain%3===0){crackle(.16,.6+Math.random()*.4);whoosh(.05,.45)}chime(Math.min(15,chain),.2);burst(o.x,o.y,o.col,o.big?22:14,o.big?170:120);embers(o.x,o.y,o.col,o.big?16:10);rocket(o.x,o.y,o.col);shreds(o.x,o.y,o.col,o.big?14:9);
  flashes.push({x:o.x,y:o.y,t:0,g:COLS[o.col]?COLS[o.col].g:'255,240,200',r:R0*(o.big?9:6.5)});skyGlow=Math.min(.1,skyGlow+.03);skyCol=COLS[o.col]?COLS[o.col].g:'255,240,200';
  if(o.mate&&o.mate.alive){const m=o.mate;setTimeout(()=>{if(m.alive&&state==='chain'){m.hp=1;pop(m,{col:m.col,scale:sc})}},140)}
  if(popped===L.goal){texts.push({x:W/2,y:H*.3,t:0,s:'Ziel erreicht!',c:'#ffe08a',big:1});chime(12,.25);setTimeout(()=>chime(16,.22),110)}
@@ -275,10 +282,10 @@ function update(dt){clock+=dt;
   o.swv=(o.swv||0)-(o.sw||0)*40*dt;o.swv*=Math.pow(.18,dt);o.sw=(o.sw||0)+o.swv*dt}
  // Paare halten Abstand (Schnur)
  for(const o of lan){const m=o.mate;if(!m||!o.alive||!m.alive||o>m)continue;const dx=m.x-o.x,dy=m.y-o.y,d=Math.hypot(dx,dy)||1,want=RING*.9,f=(d-want)/d*.5;if(Math.abs(dx)<W/2){o.x+=dx*f*dt*4;o.y+=dy*f*dt*4;m.x-=dx*f*dt*4;m.y-=dy*f*dt*4}}
- for(const k of rings){k.t+=dt;const gr=.32;
-  if(k.t<gr)k.r=k.max*(1-Math.pow(1-k.t/gr,3));else if(k.t<gr+k.hold)k.r=k.max;else k.r=k.max*Math.max(0,1-(k.t-gr-k.hold)/.35);
+ for(const k of rings){k.t+=dt;const gr=GROW;
+  if(k.t<gr)k.r=k.max*(1-Math.pow(1-k.t/gr,2));else if(k.t<gr+k.hold)k.r=k.max;else k.r=k.max*Math.max(0,1-(k.t-gr-k.hold)/.35);
   if(k.t<gr+k.hold+.15)for(const o of lan){if(!o.alive||o.lastRing===k||(o.dark&&k.col===-2))continue;const rr=R0*(o.big?1.45:1);if(Math.hypot(o.x-k.x,o.y-k.y)<k.r+rr*.8){o.lastRing=k;pop(o,k)}}}
- rings=rings.filter(k=>k.t<.32+k.hold+.35);
+ rings=rings.filter(k=>k.t<GROW+k.hold+.35);
  for(const p of parts){p.px=p.x;p.py=p.y;p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.rk!==undefined){p.vy+=200*dt;if(p.t>=p.life){p.dead=true;burstSky(p)}}else if(p.em){p.vy-=12*dt;p.vx+=Math.sin(p.t*5+p.ph)*30*dt;p.vx*=.98}else if(p.sh){p.vy+=90*dt;p.vx*=.97;p.vy*=.985;p.rot+=p.vr*dt;p.vx+=Math.sin(p.t*6+p.rot)*14*dt}else{p.vy+=60*dt;p.vx*=.98}}
  parts=parts.filter(p=>!p.dead&&p.t<p.life);
  for(const x of texts)x.t+=dt;texts=texts.filter(x=>x.t<(x.big?1.8:1.1));
@@ -318,10 +325,13 @@ function draw(){
   c.fillStyle=`rgba(255,240,200,${.06+.06*p})`;c.beginPath();c.arc(hint.x,hint.y,RING,0,7);c.fill()}
  // Ringe
  c.globalCompositeOperation='lighter';
- for(const k of rings){const C=k.col>=0?COLS[k.col]:{g:'255,240,200',l:'#fff'};const f=k.t<.32+k.hold?1:Math.max(0,1-(k.t-.32-k.hold)/.35);if(k.r<2)continue;
+ for(const k of rings){const C=k.col>=0?COLS[k.col]:{g:'255,240,200',l:'#fff'};const f=k.t<GROW+k.hold?1:Math.max(0,1-(k.t-GROW-k.hold)/.35);if(k.r<2)continue;const grow=Math.max(0,1-k.t/GROW);
   // weicher Lichtschleier mit leuchtendem, unscharfem Rand (keine harte Linie)
   const gr=c.createRadialGradient(k.x,k.y,0,k.x,k.y,k.r*1.12);gr.addColorStop(0,`rgba(${C.g},${.04*f})`);gr.addColorStop(.7,`rgba(${C.g},${.03*f})`);gr.addColorStop(.85,`rgba(${C.g},${.13*f})`);gr.addColorStop(.89,`rgba(255,250,235,${.26*f})`);gr.addColorStop(.93,`rgba(${C.g},${.09*f})`);gr.addColorStop(1,`rgba(${C.g},0)`);
   c.fillStyle=gr;c.beginPath();c.arc(k.x,k.y,k.r*1.12,0,7);c.fill();
+  // Schwung: helle Bogenstriche wirbeln mit der wachsenden Welle nach außen
+  if(grow>0){c.save();c.lineCap='round';for(let i=0;i<6;i++){const a0=i/6*Math.PI*2+k.step*1.7+k.t*2.6,len=.55+.25*Math.sin(i*1.9);
+   for(let j=0;j<4;j++){const rr=k.r*(1-j*.05);c.strokeStyle=j?`rgba(${C.g},${.16*grow*(1-j/4)})`:`rgba(255,248,230,${.42*grow})`;c.lineWidth=(j?5:2.2)*(1-j*.15);c.beginPath();c.arc(k.x,k.y,rr,a0-j*.06,a0+len-j*.06);c.stroke()}}c.restore()}
   // funkelnde Lichtpunkte am Rand
   const sp=tintDot(`rgb(${C.g})`);for(let i=0;i<8;i++){const a=i/8*Math.PI*2+k.t*.9+k.step,tw=.5+.5*Math.sin(clock*8+i*2.3),rr=k.r*(.98+.02*Math.sin(i)),sz=(3+tw*5)*f;c.globalAlpha=f*(.3+.5*tw);c.drawImage(sp,k.x+Math.cos(a)*rr-sz,k.y+Math.sin(a)*rr-sz,sz*2,sz*2)}c.globalAlpha=1}
  // Aufleuchten beim Platzen
