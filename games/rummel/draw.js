@@ -453,6 +453,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  // Hinweis beim ersten Abschuss
  if(RP.tour){const y=cy+vh*.9;g.globalAlpha=.9;label(g,TH.title?TH.title.toUpperCase():'RUMMELPLATZ',188,y-18,{size:15,col:C.gold,lw:5});label(g,RP.kbd?'TASTE DRÜCKEN ZUM SPIELEN':'TIPPEN ZUM SPIELEN',188,y,{size:10,col:'#fff',lw:4});g.globalAlpha=1}
  else if(G.state==='plunge'&&!G.pull){const a=.65+.35*Math.sin(clock*5);g.globalAlpha=a;label(g,RP.kbd?'LEERTASTE HALTEN':'TIPPEN UND HALTEN',246,1020,{size:13,col:'#fff',lw:4});label(g,'KURZ = SANFT · LANG = STARK',246,1038,{size:10,col:C.gold,lw:4});g.globalAlpha=1}
+ else if(G.state==='plunge'&&G.pull){g.globalAlpha=.85;label(g,RP.kbd?'PFEIL HOCH = SCHWÄCHER':'RUNTER = STÄRKER · HOCH = SCHWÄCHER',238,1024,{size:10,col:'#fff',lw:4});label(g,RP.kbd?'ESC = ABBRECHEN':'GANZ ZURÜCK = ABBRECHEN',238,1040,{size:9.5,col:C.gold,lw:4});g.globalAlpha=1}
  else if(G.state==='play'&&G.ball===1&&S.time<9&&!RP.kbd){g.globalAlpha=.8;label(g,'LINKS TIPPEN',78,1030,{size:11,col:'#fff',lw:4});label(g,'RECHTS TIPPEN',298,1030,{size:11,col:'#fff',lw:4});g.globalAlpha=1}
 };
 RP.view=()=>view;

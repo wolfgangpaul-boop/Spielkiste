@@ -44,7 +44,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 #world.shake{animation:shake .32s ease}
 @keyframes shake{20%{transform:translate(-9px,3px)}40%{transform:translate(8px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(3px,0)}}
 .rv{fill:#ffd65a;opacity:0}
-.bdg{pointer-events:none;transition:opacity .25s}.arrow.gone .bdg.key{opacity:0}
+.bdg{pointer-events:none;transition:opacity .25s}.arrow.gone .bdg.key,.arrow.gone .bdg.sl{opacity:0}
 .bdg.open .bi{animation:unlock .6s ease forwards}.bdg.open .shk{transform:translate(0,-8px) rotate(-25deg);transform-origin:9px -3px;transition:transform .2s}
 @keyframes unlock{30%{transform:scale(1.3)}100%{transform:scale(0);opacity:0}}
 .rv.on{animation:rv .55s ease-out forwards}
@@ -203,7 +203,7 @@ function shapeMask(mo,W,H){const sc=Math.min(W/mo.w,H/mo.h),w=Math.max(mo.w,Math
 // Tagesrätsel: jeden Tag ein neues großes Brett, für alle in der Familie gleich
 const DAY0=Date.UTC(2026,0,1),today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-DAY0)/864e5)},DAILY=1e5,isDaily=n=>n>=DAILY;
 function levelDef(n){
- if(isDaily(n)){const r=rng(n*31+7),[name,m]=SHAPES[12+(r()*(SHAPES.length-12)|0)],mo=parse(m),mk=shapeMask(mo,13,18);return{name,mask:mk,motif:mk.c,pic:mo,maxLen:10,seed:n*7919+13,locks:2}}
+ if(isDaily(n)){const r=rng(n*31+7),[name,m]=SHAPES[12+(r()*(SHAPES.length-12)|0)],mo=parse(m),mk=shapeMask(mo,13,18);return{name,mask:mk,motif:mk.c,pic:mo,maxLen:10,seed:n*7919+13,locks:2,slides:1}}
  const[name,m,ml]=n<=SHAPES.length?SHAPES[n-1]:SHAPES[12+(n-SHAPES.length-1)%(SHAPES.length-12)],mo=parse(m),seed=n*7919+13;
  // Welt 1: Motive wachsen schon ab Level 4 auf bis zu 1,8-fache Größe, damit es nicht zu leicht bleibt
  if(n<=12){const k=n<=3?1:1+(n-3)/9*.8,mk=k>1?shapeMask(mo,Math.round(mo.w*k),Math.round(mo.h*k)):mo;return{name,mask:mk,motif:mk.c,pic:mo,maxLen:ml+(n>3?2:0),seed}}
@@ -211,7 +211,7 @@ function levelDef(n){
  const T=n<=60?110+(n-13)/47*220:330,f=mo.c.reduce((a,v)=>a+v,0),sc=Math.sqrt(T/f),
   W=Math.min(20,Math.round(mo.w*sc)),H=Math.min(28,Math.round(mo.h*sc));
  const mk=shapeMask(mo,W,H);
- return{name,mask:mk,motif:mk.c,pic:mo,maxLen:n<=24?8:n<=36?10:12,seed,locks:n<19?1:n<25?2:n<37?3:4};
+ return{name,mask:mk,motif:mk.c,pic:mo,maxLen:n<=24?8:n<=36?10:12,seed,locks:n<19?1:n<25?2:n<37?3:4,slides:n<25?0:n<37?1:n<49?2:3};
 }
 // Pfeile werden nacheinander gesetzt; jeder neue Pfeil braucht freie Bahn bis zum Rand.
 // In umgekehrter Reihenfolge entfernt ist das Feld also immer lösbar.
@@ -280,8 +280,15 @@ function blockedBy(a,oc,w,h){const[hx,hy]=a.cells[a.cells.length-1],[dx,dy]=D[a.
 function gen(n){
  const def=levelDef(n),k=isDaily(n)?1:Math.min(1,Math.max(0,(n-3)/30));
  // Schwierigkeit steigt: längere Abhängigkeitsketten, weniger sofort freie Pfeile
- def.depth=(n<=2?.5:1.5)+k*5;def.freeW=(n<=2?0:.5)+k*2.5;def.many=k*.6;def.long=k*.7;let best=null;
- for(let t=0,T=n<=6?30:Math.min(300,40+n*6);t<T;t++){const g=genOnce(def,rng(def.seed+t*1013));if(!best||g.score<best.score)best=g}
+ def.depth=(n<=2?.5:1.5)+k*5;def.freeW=(n<=2?0:.5)+k*2.5;def.many=k*.6;def.long=k*.7;const all=[];
+ for(let t=0,T=n<=6?30:Math.min(300,40+n*6);t<T;t++)all.push(genOnce(def,rng(def.seed+t*1013)));
+ all.sort((a,b)=>a.score-b.score);
+ // Rutschpfeile brauchen ein passendes Brett: die besten Bretter der Reihe nach versuchen
+ const ns=def.slides||0,T1=performance.now();let pick=null;
+ for(let q=0;q<all.length&&q<12;q++){const b=finish(def,all[q]);if(!pick||(b.slides||0)>(pick.slides||0))pick=b;if(!ns||b.slides>=ns||performance.now()-T1>700)break}
+ return pick;
+}
+function finish(def,best){
  // Farben: Nachbarn bekommen möglichst verschiedene Farben
  const r=rng(def.seed^0x5bd1),{w,h,o}=best;
  best.arrows.forEach((a,i)=>{const near=new Set();a.cells.forEach(([x,y])=>D.forEach(([dx,dy])=>{const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<w&&Y<h){const v=o[Y*w+X];if(v>=0&&v!==i&&best.arrows[v].c)near.add(best.arrows[v].c)}}));
@@ -291,8 +298,51 @@ function gen(n){
  const nl=def.locks||0,ok=best.arrows.map((a,i)=>a.cells.length>=2?i:-1).filter(i=>i>=0),used=new Set();
  for(let t=0,made=0;made<nl&&t<200;t++){const lo=ok[r()*ok.length*.6|0],hi=ok[(ok.length*.4+r()*ok.length*.6)|0];
   if(lo==null||hi==null||lo>=hi||used.has(lo)||used.has(hi))continue;used.add(lo);used.add(hi);best.arrows[lo].lock=hi;best.arrows[hi].key=1;made++}
+ // Rutschpfeile ab Welt 3: Ein Pfeil wird ein Stück zurückgeschoben, sodass sein Ende anderen den Weg versperrt.
+ // Behalten wird das nur, wenn das Brett lösbar bleibt und man ohne Rutschen nicht durchkommt: Dann zählt die Reihenfolge.
+ const ns=def.slides||0;
+ if(ns){const T0=performance.now(),M=def.mask.c,B={w,h,arrows:best.arrows,o:best.o};let made=0;
+  const rebuild=()=>{best.o.fill(-1);best.arrows.forEach((q,k)=>q.cells.forEach(([x,y])=>best.o[y*w+x]=k));B.arrows=best.arrows};
+  for(let t=0;t<1500&&made<ns&&performance.now()-T0<450;t++){const i=r()*best.arrows.length|0,a=best.arrows[i];if(a.slide||a.key||a.lock!=null||a.cells.length<2)continue;
+   const c=a.cells,n2=c.length,[dx,dy]=D[a.d];let seg=1;while(seg<n2&&c[n2-1-seg][0]===c[n2-1][0]-dx*seg&&c[n2-1-seg][1]===c[n2-1][1]-dy*seg)seg++;
+   if(seg<2)continue;const j=1+(r()*Math.min(4,seg-1)|0);
+   // Platz hinter dem Pfeilende: freie Felder oder ein kurzer Nachbarpfeil, der dafür entfällt
+   // das Ende wächst als Schlange in freie Felder (oder in einen kurzen Nachbarpfeil, der dafür entfällt)
+   const ext=[],own=new Set(c.map(([x,y])=>y*w+x));let z=-1,cx=c[0][0],cy=c[0][1];
+   for(let m=1;m<=j;m++){const opts=[];for(const[ddx,ddy]of D){const x=cx+ddx,y=cy+ddy,id=y*w+x;if(x<0||y<0||x>=w||y>=h||!M[id]||own.has(id))continue;const v=best.o[id];
+     if(v>=0){const q=best.arrows[v];if((z>=0&&v!==z)||v===i||q.key||q.lock!=null||q.slide||q.cells.length>6)continue}opts.push([x,y,v])}
+    if(!opts.length)break;const[x,y,v]=opts[r()*opts.length|0];if(v>=0)z=v;own.add(y*w+x);ext.push([x,y]);cx=x;cy=y}
+   if(ext.length<j)continue;
+   // nur sinnvoll, wenn das neue Ende einem Pfeil X im Weg liegt, auf den der Pfeil vor S (über Umwege) wartet: Dann entsteht ein Kreis
+   {const ray=u=>{const q=best.arrows[u],cc=q.cells,[hx,hy]=cc[cc.length-1],[ddx,ddy]=D[q.d],out=[];for(let x=hx+ddx,y=hy+ddy;x>=0&&y>=0&&x<w&&y<h;x+=ddx,y+=ddy)out.push(y*w+x);return out};
+    const waits=u=>{const st=new Set();for(const id of ray(u)){const v=best.o[id];if(v>=0&&v!==i)st.add(v)}return st};
+    const reach=new Set(),stack=[...waits(i)];while(stack.length){const v=stack.pop();if(reach.has(v))continue;reach.add(v);for(const q of waits(v))stack.push(q)}
+    const eids=new Set(ext.map(([x,y])=>y*w+x));let hit=false;for(const X of reach){if(X===z)continue;if(ray(X).some(id=>eids.has(id))){hit=true;break}}
+    if(!hit)continue}
+   const snap=best.arrows.map(q=>({...q}));
+   a.cells=ext.reverse().concat(c.slice(0,n2-j));a.slide=1;
+   if(z>=0){best.arrows.splice(z,1);best.arrows.forEach(q=>{if(q.lock!=null&&q.lock>z)q.lock--})}
+   rebuild();
+   if(!slGreedy(slState(B),[])&&slSolve(slState(B),0,new Set())){made++;continue}
+   best.arrows=snap;rebuild()}
+  // dazu ein Rutschpfeil als Falle: zu früh angetippt rutscht er dorthin, wo er stört
+  for(let t=0;t<40;t++){const i=r()*best.arrows.length|0,a=best.arrows[i];if(!a.slide&&!a.key&&a.lock==null&&a.cells.length>=2){a.slide=1;if(slSolve(slState(B),0,new Set()))break;a.slide=0}}
+  best.slides=made}
  return best;
 }
+// ---- Rutschpfeile: Zustand, Lückenmaß, Löser ----
+function slState(B){return{w:B.w,h:B.h,A:B.arrows,o:Int16Array.from(B.o),cells:B.arrows.map(a=>a.cells),out:new Uint8Array(B.arrows.length).fill(0).map((_,i)=>B.arrows[i].out?1:0)}}
+function slGap(st,i){const a=st.A[i],c=st.cells[i],[hx,hy]=c[c.length-1],[dx,dy]=D[a.d];let k=0;
+ for(let x=hx+dx,y=hy+dy;x>=0&&y>=0&&x<st.w&&y<st.h;x+=dx,y+=dy){if(st.o[y*st.w+x]>=0)return k;k++}return -1}
+function slOk(st,i){const a=st.A[i];return !st.out[i]&&(a.lock==null||st.out[a.lock])}
+function slMove(st,i,k){const a=st.A[i],c=st.cells[i],[dx,dy]=D[a.d],[hx,hy]=c[c.length-1],seq=c.slice();for(let m=1;m<=k;m++)seq.push([hx+dx*m,hy+dy*m]);
+ c.forEach(([x,y])=>st.o[y*st.w+x]=-1);const nc=seq.slice(k);nc.forEach(([x,y])=>st.o[y*st.w+x]=i);st.cells[i]=nc;return nc}
+function slGreedy(st,mv){let ch=true,left=0;while(ch){ch=false;left=0;for(let i=0;i<st.A.length;i++){if(st.out[i])continue;if(slOk(st,i)&&slGap(st,i)<0){st.out[i]=1;st.cells[i].forEach(([x,y])=>st.o[y*st.w+x]=-1);mv.push(i);ch=true}else left++}}return left===0}
+function slSolve(st,depth,seen){const mv=[];if(slGreedy(st,mv))return mv;if(depth>8)return null;
+ const key=st.A.map((a,i)=>a.slide&&!st.out[i]?st.cells[i][0].join(','):st.out[i]?'x':'').join('|');if(seen.has(key))return null;seen.add(key);
+ for(let i=0;i<st.A.length;i++){if(!st.A[i].slide||!slOk(st,i))continue;const k=slGap(st,i);if(k<1)continue;
+  const s2={...st,o:Int16Array.from(st.o),cells:st.cells.slice(),out:Uint8Array.from(st.out)};slMove(s2,i,k);const r=slSolve(s2,depth+1,seen);if(r)return mv.concat([{s:i}],r)}
+ return null}
 const mixc=(c,t,k)=>{const n=parseInt(c.slice(1),16),m=(v,s)=>Math.round(v+(s-v)*k);return`rgb(${m(n>>16,t)},${m(n>>8&255,t)},${m(n&255,t)})`};
 function arrowSVG(a,i){
  const pts=a.cells.map(([x,y])=>[x*U+U/2,y*U+U/2]),[hx,hy]=pts[pts.length-1],[dx,dy]=D[a.d];
@@ -304,7 +354,7 @@ function arrowSVG(a,i){
   `<path class="sh" d="${p}" ${da} transform="translate(4 8)"/><g class="hs" data-o="4,8" transform="translate(4 8) ${a.base}"><path class="hp" d="${HEAD}"/></g>`+
   `<path class="ed" d="${p}" ${da} stroke="${ed}"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hp" d="${HEAD}" style="--f:${ed}" stroke="${ed}" stroke-width="12"/></g>`+
   `<path class="bd" d="${p}" ${da} stroke="${a.c}"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hp hf" d="${HEAD}" style="--f:${a.c}" stroke="${a.c}" stroke-width="2"/></g>`+
-  `<path class="sn" d="${p}" stroke-dasharray="${sn} ${gap}" stroke-dashoffset="${-12}" transform="translate(-3 -5)"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hshine" d="M2 -20 L26 -7"/></g>${a.key||a.lock!=null?(()=>{const[tx,ty]=a.cells[0],X=tx*U+U/2,Y=ty*U+U/2;return a.key?`<g class="bdg key" transform="translate(${X} ${Y})"><g class="bi"><circle r="27" fill="#ffd54a" stroke="#a8670a" stroke-width="5"/><circle cx="-8" cy="0" r="9" fill="none" stroke="#7a4300" stroke-width="6"/><path d="M1 0 H17 M12 0 V8 M17 0 V7" stroke="#7a4300" stroke-width="6" stroke-linecap="round" fill="none"/></g></g>`:`<g class="bdg lock" transform="translate(${X} ${Y})"><g class="bi"><circle r="27" fill="#fff4de" stroke="#7a4300" stroke-width="5"/><path class="shk" d="M-9 -3 V-10 A9 9 0 0 1 9 -10 V-3" fill="none" stroke="#7a4300" stroke-width="6"/><rect x="-14" y="-4" width="28" height="20" rx="5" fill="#e2a21c" stroke="#7a4300" stroke-width="4"/><circle cy="5" r="3.5" fill="#7a4300"/></g></g>`})():''}</g></g>`;
+  `<path class="sn" d="${p}" stroke-dasharray="${sn} ${gap}" stroke-dashoffset="${-12}" transform="translate(-3 -5)"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hshine" d="M2 -20 L26 -7"/></g>${a.key||a.lock!=null?(()=>{const[tx,ty]=a.cells[0],X=tx*U+U/2,Y=ty*U+U/2;return a.key?`<g class="bdg key" transform="translate(${X} ${Y})"><g class="bi"><circle r="27" fill="#ffd54a" stroke="#a8670a" stroke-width="5"/><circle cx="-8" cy="0" r="9" fill="none" stroke="#7a4300" stroke-width="6"/><path d="M1 0 H17 M12 0 V8 M17 0 V7" stroke="#7a4300" stroke-width="6" stroke-linecap="round" fill="none"/></g></g>`:`<g class="bdg lock" transform="translate(${X} ${Y})"><g class="bi"><circle r="27" fill="#fff4de" stroke="#7a4300" stroke-width="5"/><path class="shk" d="M-9 -3 V-10 A9 9 0 0 1 9 -10 V-3" fill="none" stroke="#7a4300" stroke-width="6"/><rect x="-14" y="-4" width="28" height="20" rx="5" fill="#e2a21c" stroke="#7a4300" stroke-width="4"/><circle cy="5" r="3.5" fill="#7a4300"/></g></g>`})():''}${a.slide?(()=>{const[tx,ty]=a.cells[0];return`<g class="bdg sl" transform="translate(${tx*U+U/2} ${ty*U+U/2}) rotate(${ANG[a.d]})"><circle r="36" fill="#4fb3ff" stroke="#fff" stroke-width="6"/><path d="M-18 -14 L-4 0 L-18 14 M2 -14 L16 0 L2 14" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`})():''}</g></g>`;
 }
 function traySVG(){
  const W=L.w*U,H=L.h*U;let s=`<defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dca6"/><stop offset="1" stop-color="#e0ac68"/></linearGradient><linearGradient id="pan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d39b"/><stop offset="1" stop-color="#ecc382"/></linearGradient></defs>`;
@@ -333,6 +383,7 @@ function load(n,intro=true){
  }
  const hasLock=L.arrows.some(a=>a.lock!=null);
  if(started&&hard()&&!Coach.seen('pfeile-herzen'))setTimeout(()=>{if(level===n)lockCoach(true)},intro?1300:300);
+ else if(started&&L.arrows.some(a=>a.slide)&&!Coach.seen('pfeile-rutsch'))setTimeout(()=>{if(level===n)slideCoach()},intro?1300:300);
  else if(started&&hasLock&&!Coach.seen('pfeile-schloss'))setTimeout(()=>{if(level===n)lockCoach()},intro?1300:300);
  else if(started&&!save.zt&&!$('zbtn').hidden)setTimeout(()=>{if(level===n&&!zoomed()){save.zt=1;store();showTip('Großes Brett! Zum Vergrößern die Lupe oben rechts antippen oder mit zwei Fingern ziehen.',5000);$('tip').dataset.z=1}},intro?1200:200);
  if(n===1&&!save.tut&&started)setTimeout(()=>{if(level===1&&alive===L.arrows.length)tutorial()},intro?1100:100);
@@ -398,7 +449,10 @@ function tap(i,ev){
   streak++;const p=PRAISE.find(q=>q[0]===streak);
   if(p&&alive){setTimeout(()=>Sound.play('ding'),120);floatText(p[1],ev?ev.clientX:innerWidth/2,ev?ev.clientY-30:innerHeight/2)}
   if(level===1&&!save.tut){save.tut=1;store()}
-  if(!alive){busy=true;setTimeout(reveal,slow?200:720)}
+  if(!alive){busy=true;setTimeout(reveal,slow?200:720)}else checkStuck();
+ }else if(a.slide&&slideGap(i)>0){
+  // Rutschpfeil: fährt bis zum Hindernis und bleibt dort liegen
+  slideArrow(i,g,b);
  }else{
   mistakes++;streak=0;const before=[...$('meter').children].filter(s=>!s.classList.contains('off')).length;meter();
   if(starsFor(mistakes)<before){const s=$('meter').children[before-1];s.classList.remove('drop');void s.offsetWidth;s.classList.add('drop')}
@@ -407,6 +461,21 @@ function tap(i,ev){
   if(!save.tb){save.tb=1;store();showTip('Da steht ein Pfeil im Weg. Tippe zuerst den anderen weg!',3800)}
  }
 }
+function slideGap(i){const a=L.arrows[i],[hx,hy]=a.cells[a.cells.length-1],[dx,dy]=D[a.d];let k=0;
+ for(let x=hx+dx,y=hy+dy;x>=0&&y>=0&&x<L.w&&y<L.h;x+=dx,y+=dy){if(occ[y*L.w+x]>=0)return k;k++}return -1}
+function slideArrow(i,g,b){const a=L.arrows[i],k=slideGap(i),[dx,dy]=D[a.d],[hx,hy]=a.cells[a.cells.length-1],seq=a.cells.slice();
+ for(let m=1;m<=k;m++)seq.push([hx+dx*m,hy+dy*m]);
+ a.cells.forEach(([x,y])=>occ[y*L.w+x]=-1);a.cells=seq.slice(k);a.cells.forEach(([x,y])=>occ[y*L.w+x]=i);
+ Coach.did('slide');Sound.play('whoosh',{rate:.8});busy=true;g.classList.add('gone');
+ const reach=k*U,dur=slow?100:Math.min(520,220+k*70),t0=performance.now(),old={...a,cells:seq.slice(0,seq.length-k)};
+ old.base=a.base;
+ const step=now=>{const t=Math.min(1,(now-t0)/dur),e=1-(1-t)*(1-t);setS(g,old,reach*e);
+  if(t<1)requestAnimationFrame(step);else{hitFx(b,dx,dy);const tmp=document.createElement('div');tmp.innerHTML=`<svg>${arrowSVG(a,i)}</svg>`;g.replaceWith(tmp.firstChild.firstChild);busy=false;checkStuck()}};
+ requestAnimationFrame(step)}
+// Festgefahren: kein Pfeil kann hinaus und kein Rutschpfeil kann rutschen
+function checkStuck(){if(!alive)return;
+ const can=L.arrows.some((a,i)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&(blockedBy(a,occ,L.w,L.h)<0||(a.slide&&slideGap(i)>0)));
+ if(can)return;busy=true;setTimeout(()=>{showTip('Festgefahren! Kein Pfeil kommt mehr weiter. Das Brett beginnt von vorn.');setTimeout(()=>go(level),2400)},500)}
 // Alle Pfeile weg: Das Bild leuchtet auf, dann Konfetti und Sterne.
 function reveal(){
  const rv=[...svg.querySelectorAll('.rv')];
@@ -442,6 +511,10 @@ function showTip(t,ms){tipOff();const d=document.createElement('div');d.id='tip'
 function tipOff(){$('tip')?.remove();$('finger')?.remove()}
 function finger(i){$('finger')?.remove();const p=headPoint(i),f=document.createElement('div');f.id='finger';f.textContent='👆';f.style.left=p.x+'px';f.style.top=(p.y+8)+'px';document.body.appendChild(f)}
 // Mini-Anleitung beim ersten Brett mit Schlössern
+function slideCoach(){const i=L.arrows.findIndex(a=>a.slide&&!a.out);if(i<0)return;
+ const at=()=>{const b=gEl(i)?.querySelector('.bdg.sl');if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+ tipOff();Coach.run('pfeile-rutsch',[{id:'sl1',at,text:'Neu: Rutschpfeil (blauer Knopf mit Doppelpfeil)! Ist sein Weg versperrt, rutscht er trotzdem los, bis zum Hindernis, und bleibt dort liegen.'},
+  {id:'sl2',at,text:'Das kostet kein Herz. Aber Vorsicht: Am neuen Platz kann er anderen den Weg versperren. Manchmal muss man ihn genau im richtigen Moment rutschen lassen.'}])}
 function lockCoach(hearts){const li=L.arrows.findIndex(a=>a.lock!=null&&!a.out),ki=li<0?-1:L.arrows[li].lock;if(li<0&&!hearts)return;
  const at=(i,c)=>()=>{const b=gEl(i)?.querySelector('.bdg.'+c);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
  const hs=hearts?[{id:'h',at:()=>{const r=$('meter').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'Neue Welt, neue Regel: Jeder Fehlklick kostet jetzt ein Herz. Nach drei Fehlern beginnt das Brett neu. Erst schauen, dann tippen!'}]:[],
@@ -489,7 +562,9 @@ const zIcon=()=>$('zbtn').classList.toggle('out',zoomed());
 $('zbtn').onclick=()=>{Sound.play('tap');if(zoomed()){Object.assign(VB,BASE);setVB()}else{Object.assign(VB,BASE);zoomTo(42)}zIcon()};
 function zoomTipOff(){if($('tip')&&$('tip').dataset.z)tipOff()}
 $('hint').onclick=()=>{
- if(busy)return;const i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;
+ if(busy)return;let i=-1;
+ if(L.arrows.some(a=>a.slide&&!a.out)){const mv=slSolve(slState({w:L.w,h:L.h,arrows:L.arrows,o:occ}),0,new Set());if(mv&&mv.length)i=typeof mv[0]==='object'?mv[0].s:mv[0]}
+ if(i<0)i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;
  showArrow(i);Sound.play('ding');const e=gEl(i).firstChild;e.classList.remove('hint');void e.getBBox();e.classList.add('hint');
  finger(i);setTimeout(()=>$('finger')?.remove(),2400);
 };

@@ -36,12 +36,13 @@ const getA=u=>fetch(u).then(r=>r.ok?r.arrayBuffer():null);
 NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+GAME+'/'+n+'.mp3').catch(()=>null).then(a=>a||getA(BASE+'sfx/'+n+'.mp3')):getA(BASE+'sfx/'+n+'.mp3')).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
 let mpause=0,mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
 // Zweites Stück im Wechsel (music/<spiel>-2.m4a), nur wo es eines gibt
+const MVER=2; // hochzählen, wenn Musikdateien neu sind: umgeht alte Zwischenspeicher
 const TWO=['pfeile','farben','puzzle'];let alt=null,araw=null;
-if(TWO.includes(GAME))fetch(BASE+'music/'+GAME+'-2.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{});
+if(TWO.includes(GAME))fetch(BASE+'music/'+GAME+'-2.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{});
 const edges=b=>{const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;return[i/b.sampleRate,(j+1)/b.sampleRate]};
 function adec(){if(!araw)return;const a=araw;araw=null;try{ctx.decodeAudioData(a,b=>{const[l,e]=edges(b);alt={b,l,e}},()=>{})}catch(e){}}
 function swap(){if(!alt)return;const o={b:mbuf,l:mLS,e:mLE};mbuf=alt.b;mLS=alt.l;mLE=alt.e;alt=o}
-if(GAME)fetch(BASE+'music/'+GAME+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){mraw=a;if(ctx)mdec()}else mpending=false}).catch(()=>{mpending=false});
+if(GAME)fetch(BASE+'music/'+GAME+'.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){mraw=a;if(ctx)mdec()}else mpending=false}).catch(()=>{mpending=false});
 function mdec(){if(!mraw||mbuf)return;const a=mraw;mraw=null;try{ctx.decodeAudioData(a,b=>{mbuf=b;mpending=false;
  const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;mLS=i/b.sampleRate;mLE=(j+1)/b.sampleRate;
  if(want){stopSynth();start()}},()=>{mpending=false})}catch(e){mpending=false}}

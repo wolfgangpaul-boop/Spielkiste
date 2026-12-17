@@ -466,11 +466,26 @@ function drawSwitch(s){
   if(on>.02)for(let k=0;k<2;k++){const q=at(e,Math.min(e.len*.6,R*(2.1+k*1.1)+((clock*1.6)%1)*R*.5)),ca=q[2],ch=tw*.8;g.save();g.translate(q[0],q[1]);g.rotate(ca);g.globalAlpha=on*(.95-k*.25);
    g.strokeStyle='rgba(70,35,0,.8)';g.lineWidth=ch*.62;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-ch*.5+1,-ch*.75+1.5);g.lineTo(ch*.35+1,1.5);g.lineTo(-ch*.5+1,ch*.75+1.5);g.stroke();
    g.strokeStyle='#ffd24a';g.shadowColor='rgba(255,200,80,.95)';g.shadowBlur=10;g.lineWidth=ch*.4;g.beginPath();g.moveTo(-ch*.5,-ch*.75);g.lineTo(ch*.35,0);g.lineTo(-ch*.5,ch*.75);g.stroke();g.restore()}}
- if(LEV.complete&&LEV.naturalWidth){const im=s.flip?tintLev():LEV,D=R*4.6;g.save();g.translate(x,y);
-  // Messing-Hebel wie auf der App-Kachel: Drehpunkt auf der Gabelung, Arm zeigt in die offene Bahn
-  g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=5;g.shadowOffsetX=2;g.shadowOffsetY=3;g.rotate(a+Math.PI/2);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
+ if(LEV.complete&&LEV.naturalWidth){const im=s.flip?tintLev():LEV;
+  // Weichenzunge: eine Messingklappe, die von der Gabelung aus den Eingang der gesperrten Bahn zudeckt und beim Umschalten hinüberschwenkt
+  {const tip=(e,o)=>{const q=at(e,Math.min(e.len*.5,R*2.4)),t=q[2];let nx=-Math.sin(t),ny=Math.cos(t);const qo=at(o,Math.min(o.len*.5,R*2.4));
+    if((q[0]+nx-qo[0])**2+(q[1]+ny-qo[1])**2<(q[0]-nx-qo[0])**2+(q[1]-ny-qo[1])**2){nx=-nx;ny=-ny}return[q[0]+nx*tw*.62-x,q[1]+ny*tw*.62-y]};
+   const tL=tip(eL,eR),tR=tip(eR,eL),dL=Math.atan2(tL[1],tL[0]),dR=Math.atan2(tR[1],tR[0]),lL=Math.hypot(...tL),lR=Math.hypot(...tR);
+   let da=dL-dR;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;const k=s.ang,A=dR+da*k,Lz=lR+(lL-lR)*k,w0=tw*.62,w1=tw*.34;
+   g.save();g.translate(x,y);g.rotate(A);
+   g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=6;g.shadowOffsetX=2;g.shadowOffsetY=3;
+   const zg=g.createLinearGradient(0,-w0/2,0,w0/2);if(s.flip){zg.addColorStop(0,'#e9f7ff');zg.addColorStop(.45,'#7cc0e6');zg.addColorStop(1,'#2a6288')}else{zg.addColorStop(0,'#fff0b8');zg.addColorStop(.45,'#d6a246');zg.addColorStop(1,'#7a5214')}
+   g.fillStyle=zg;g.beginPath();g.moveTo(0,-w0/2);g.lineTo(Lz-w1/2,-w1/2);g.arc(Lz-w1/2,0,w1/2,-Math.PI/2,Math.PI/2);g.lineTo(0,w0/2);g.closePath();g.fill();
+   g.shadowColor='transparent';g.strokeStyle=s.flip?'rgba(15,50,80,.85)':'rgba(70,42,8,.85)';g.lineWidth=1.6;g.stroke();
+   g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.2;g.beginPath();g.moveTo(R*.5,-w0*.28);g.lineTo(Lz-w1*.6,-w1*.22);g.stroke();
+   g.restore()}
+  // Knopf auf der Gabelung zum Antippen
+  g.save();g.translate(x,y);const kr=R*.62,kg=g.createRadialGradient(-kr*.35,-kr*.4,kr*.1,0,0,kr);
+  if(s.flip){kg.addColorStop(0,'#e6f6ff');kg.addColorStop(.55,'#6fb4dc');kg.addColorStop(1,'#245a80')}else{kg.addColorStop(0,'#fff1c0');kg.addColorStop(.55,'#c9953a');kg.addColorStop(1,'#6e4a12')}
+  g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=5;g.shadowOffsetY=3;g.fillStyle=kg;g.beginPath();g.arc(0,0,kr,0,7);g.fill();g.shadowColor='transparent';
+  g.strokeStyle=s.flip?'rgba(20,60,90,.8)':'rgba(80,50,10,.8)';g.lineWidth=1.5;g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(-kr*.45,0);g.lineTo(kr*.45,0);g.stroke();
   if(s.pulse){g.globalAlpha=s.pulse;g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(0,0,R*(1.6-s.pulse*.5),0,7);g.stroke();g.globalAlpha=1}
-  if(s.flip){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.arc(0,0,R*.75,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,R*.75,Math.PI*.15,Math.PI*.7);g.stroke()}
+  if(s.flip){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.arc(0,0,R*.95,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,R*.95,Math.PI*.15,Math.PI*.7);g.stroke()}
   g.restore();return}
  if(P){const im=s.flip?tinted('weiche','~#7cc6ff',0,1):ART.weiche,D=R*2.45;g.save();g.translate(x,y);
   g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=6;g.shadowOffsetX=2;g.shadowOffsetY=4;g.rotate(a-Math.PI/2);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
