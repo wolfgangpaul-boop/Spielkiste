@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Steinschlag</title>
-<meta name="claude:search" content="Ein Steine-Abräumspiel: Man schiebt mit dem Finger einen Schläger und lässt den Ball gegen bunte Steinmuster prallen, bis alle Steine weg sind. Mit 37 handgebauten Leveln in vier Welten (Wiese, Eis, Lava, Nacht), Bossgegnern alle 10 Level, wandernden Steinreihen, Teleportern und Ballsteinen, die später deutlich schwerer werden, danach endlos neue, Sternen je Level, Bomben- und Geschenksteinen, Extras wie Breitschläger, Mehrfachball, Feuerball, Zeitlupe, Fänger, Laser, Netz und Extraleben, im Stil klassischer Breakout-Spiele.">
+<meta name="claude:search" content="Ein Steine-Abräumspiel: Man schiebt mit dem Finger einen Schläger und lässt den Ball gegen bunte Steinmuster prallen, bis alle Steine weg sind. Mit 80 handgebauten Leveln in vier Welten (Wiese, Eis, Lava, Nacht), Bossgegnern alle 10 Level, wandernden Steinreihen, Teleportern und Ballsteinen, die später deutlich schwerer werden, danach endlos neue, Sternen je Level, Bomben- und Geschenksteinen, Extras wie Breitschläger, Mehrfachball, Feuerball, Zeitlupe, Fänger, Laser, Netz und Extraleben, im Stil klassischer Breakout-Spiele.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
@@ -97,7 +97,51 @@ const LEVELS=[
  ['Welle',['r........r','or......ro','yor....roy','gyor..royg','tgyorroygt','btgy??ygtb','.btgyygtb.','..btggtb..']],
  ['Irrgarten',['rrrrrrrrrr','#.######.#','oooo**oooo','###.##.###','yyyyyyyyyy','.#.#..#.#.','gg?gggg?gg']],
  ['Portalburg',['@%%%%%%%%&','%RR+..+RR%','%OO?##?OO%','##########','..........','.k.k..k.k.','..kkkkkk..','..........','&........@']],
- ['Rutschbahn',['...vvvv...','VVVVVVVVVV','..%%%%....','oooooooooo','....tttt..','%%%%%%%%%%','..+gg+....','##......##'],{move:{0:1.6,2:-1.4,4:1.7,6:-1.5}}]
+ ['Rutschbahn',['...vvvv...','VVVVVVVVVV','..%%%%....','oooooooooo','....tttt..','%%%%%%%%%%','..+gg+....','##......##'],{move:{0:1.6,2:-1.4,4:1.7,6:-1.5}}],
+ // Level 38–80: neue Handlevel, je Welt neun Bilder und ein Boss
+ ['Eule',['.k......k.','.kk....kk.','.kkkkkkkk.','kYYkkkkYYk','kY#kkkk#Yk','kYYkoOkYYk','.kkkookkk.','..kk??kk..','..k.kk.k..']],
+ ['Mondsichel',['....vvv...','..vVVv....','.vVv......','.vV.......','vVv....*..','vVv.......','.vV.......','.vVv....?.','..vVVv....','....vvv...']],
+ ['Schattenriese',['..........','..........','..........','..........','..........','%.v.vv.v.%','.#.%..%.#.'],{boss:0}],
+ ['Marienkäfer',['....kk....','...kkkk...','..rrkkrr..','.rKrrrrKr.','.rrrrrrrr.','.rKrr?rKr.','.rrrrrrrr.','..rKrrKr..','...rrrr...']],
+ ['Tulpen',['r..o..v..y','rr.oo.vv.y','RR.OO.VV.Y','.g..g..g..','.g..g..g..','.G?.G*.G?.','gggggggggg','%%%%%%%%%%']],
+ ['Bienenstock',['..yYyYyy..','.yYkYkYky.','yYkYkYkYky','YkYk??kYkY','yYkYkYkYky','.yYkYkYky.','..yYyYyy..','....##....']],
+ ['Gartenzaun',['g.g.g.g.g.','GgGgGgGgGg','..........','o#o#oo#o#o','OOOOOOOOOO','o*o?oo?o*o','..........','b.b.b.b.b.'],{move:{0:1.2,7:-1.2}}],
+ ['Schmetterling',['v........v','vV......Vv','vVb....bVv','vVbb??bbVv','.vVbbbbVv.','..vVkkVv..','.vVbkkbVv.','vVb.kk.bVv','vV..kk..Vv']],
+ ['Pusteblume',['.y..y..y..','..y.yy.y..','.yy*yy*yy.','..yyyyyy..','.yy?yy?yy.','...yyyy...','....gg....','....gg....','...gGGg...']],
+ ['Maulwurfshügel',['..........','..........','....kk....','...kKKk...','..kK??Kk..','.kKk++kKk.','kKkkkkkkKk','%%%%%%%%%%','#%#%##%#%#']],
+ ['Schnecke',['..oooo....','.oOOOOo...','oOyyyyOo..','oOy??yOo..','oOyyyOo...','.oOOOo..k.','..ooo..kk.','gggggggggg','GGGGGGGGGG']],
+ ['Wiesenwind',['rrrr......','..........','......oooo','..........','yyyy......','..........','......gggg','..........','tttt?.....'],{move:{0:1.6,2:-1.6,4:1.5,6:-1.5,8:1.4}}],
+ ['Steinriese kehrt zurück',['..........','..........','..........','..........','..........','g.%.gg.%.g','#.G.##.G.#'],{boss:0}],
+ ['Schneeflocke',['....bb....','.b..bb..b.','..bbBBbb..','...BttB...','bbBt??tBbb','...BttB...','..bbBBbb..','.b..bb..b.','....bb....']],
+ ['Pinguin',['...kkkk...','..kkkkkk..','.kkTkkTkk.','.kktttttk.','.kttoottk.','.ktt??ttk.','.ktttttttk','..ktttttk.','...oo.oo..']],
+ ['Iglu',['...tttt...','..tTtTtt..','.tTtTtTtt.','tTtTtTtTtt','TtTt##tTtT','tTt#..#tTt','TtT#..#TtT','%%%%..%%%%']],
+ ['Eiszapfen',['%%%%%%%%%%','tTtTtTtTtT','.tTt.tTt.t','.tT..tT..t','..t...t...','..?...*...','..........','bbbbbbbbbb','BBBBBBBBBB']],
+ ['Eisschollen',['tttt......','TTTT..bbbb','......BBBB','..tttt....','..TT??....','......bbbb','vvvv..BBBB','VVVV......'],{move:{0:1.4,1:1.4,3:-1.3,4:-1.3,6:1.5,7:1.5}}],
+ ['Schlitten',['..........','r........r','r........r','rrrrrrrrrr','RRRRRRRRRR','.oO?..?Oo.','..........','#.#.#.#.#.','.%.%.%.%.%']],
+ ['Nordlicht',['g.t.b.v.g.','.g.t.b.v.g','gGtTbBvVgG','.g.t.b.v.g','g.t.b.v.g.','%*%?%%?%*%','##..##..##','..........','tttttttttt']],
+ ['Kristallhöhle',['##########','#tTbBbBtT#','#T@....&T#','#b......b#','#B.+**+.B#','#b......b#','#T&....@T#','#tTbBbBtT#','##......##']],
+ ['Schneemann',['...kkkk...','...kkkk...','..kkkkkk..','...tttt...','..tktktt..','..tttott..','...tttt...','..tttttt..','.tt?tt?tt.','..tttttt..']],
+ ['Eiskönigin',['..........','..........','..........','..........','..........','t.%.tt.%.t','.T#T..T#T.'],{boss:1}],
+ ['Vulkan',['....rr....','...rRRr...','...oOOo...','..o%**%o..','..O%??%O..','.oOoooOo..','.%%%%%%%%.','%%%%%%%%%%']],
+ ['Feuervogel',['r........r','rR......Rr','.rRo..oRr.','..rRooRr..','...ROOR...','..rRo?Rr..','.rR.yy.Rr.','r...yy...r','....YY....']],
+ ['Glutnester',['%r%.%o%.%y','%*%.%*%.%*','%%%.%%%.%%','..........','y%.r%.o%.r','*%.*%.*%.*','%%.%%.%%.%','..........','RRRRRRRRRR']],
+ ['Lavastrom',['OOOOOOOOOO','..........','....RRRRRR','..........','OOOOOO....','..........','....RRRRRR','..........','?%%%%%%%%?'],{move:{0:1.7,2:-1.5,4:1.6,6:-1.7}}],
+ ['Schmiede',['##......##','#OOOOOOOO#','#O%%%%%%O#','#O%****%O#','#O%%%%%%O#','#OOOOOOOO#','##..??..##','....##....','..%%..%%..']],
+ ['Drachenei',['....rr....','...rOOr...','..rOyyOr..','.rOyRRyOr.','.rOyR?yOr.','.rOyRRyOr.','..rOyyOr..','...rOOr...','....rr....']],
+ ['Magmatunnel',['@%%%%%%%%%','RRRRRRRRR%','%%%%%%%%R%','%rrrrrrrR%','%r%%%%%%%%','%r++oooo&.','%%%%%%%%%%','..........','&.......@.']],
+ ['Feuerwerk',['r...o...y.','.r..o..y..','..r.o.y...','...*O*....','rrO*?*Oyy.','...*O*....','..r.o.y...','.r..o..y..','r...o...y.']],
+ ['Glühende Treppe',['R.........','RR........','oRR.......','ooRR......','yooRR.....','yyooRR....','?yyooRR...','%%%%%%%RR.','##..##..#R']],
+ ['Lavadrache erwacht',['..........','..........','..........','..........','..........','*.%.RR.%.*','RR.#%%#.RR'],{boss:2}],
+ ['Sternbild',['k.......k.','.K.....K..','..k.?.k...','...KkK....','..kK*Kk...','...KkK....','..k...k...','.K.....K..','k.......k.']],
+ ['Laterne',['....##....','...vvvv...','..vVyyVv..','..vy??yv..','..vVyyVv..','..vy**yv..','..vVyyVv..','...vvvv...','....##....']],
+ ['Geisterschloss',['k.kk..kk.k','kkkkkkkkkk','kKkKkkKkKk','kk#v??v#kk','kkkvvvvkkk','kKk%..%kKk','kkk%..%kkk','%%%%..%%%%']],
+ ['Komet',['........yY','......yYYy','....oyYYy.','..roOyy...','rRoOy.....','.rRo......','..r.......','..........','?........?']],
+ ['Planeten',['..oo...bb.','.oOOo.bBBb','.oO*o.b?Bb','..oo...bb.','..........','.vv....gg.','vVVv..gGGg','vV?v..gG*g','.vv....gg.'],{move:{0:1.1,1:1.1,2:1.1,3:1.1,5:-1.1,6:-1.1,7:-1.1,8:-1.1}}],
+ ['Uhrwerk',['..%%%%%%..','.%kkkkkk%.','%kkKkkKkk%','%kk.#..kk%','%kK.#..Kk%','%kk.##.kk%','%kkK??Kkk%','.%kkkkkk%.','..%%%%%%..']],
+ ['Mitternacht',['VVVVVVVVVV','V%V%V%V%VV','KKKKKKKKKK','K*K?KK?K*K','BBBBBBBBBB','B%B%B%B%BB','..........','#.#.##.#.#']],
+ ['Portalgarten',['@vvvv....&','vVVVv.....','vV?Vv.....','vVVVv..kkk','vvvv..kKKk','......kK?k','&.....kKKk','.......kkk','........@.']],
+ ['Himmelsleiter',['#.......y#','#......yY#','#.....yYo#','#....yYoO#','#...yYoOr#','#..yYoOrR#','#.yYoOrR?#','#yYoOrR**#','#%%%%%%%%#','#........#']],
+ ['Nachtkönig',['..........','..........','..........','..........','..........','%.V.%%.V.%','#K.%##%.K#'],{boss:1}]
 ];
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // Ab Level 21: neue Muster, die mit dem Level schwerer werden.
@@ -180,7 +224,7 @@ function coach(){const at=()=>{const r=cv.getBoundingClientRect(),k=r.width/W;re
 function start(n,keepScore){setTimeout(coach,1200);
  level=n;if(!keepScore){score=0;lives=3}lost=0;build(n);pad={x:W/2,w:padW(),tx:W/2,vx:0,sq:0};
  caps=[];parts=[];texts=[];shots=[];booms=[];rings=[];T={W:0,S:0,F:0,K:0,L:0};net=false;combo=0;best=0;lvTime=0;since=0;quiet=0;slowmo=0;freeze=0;
- state='play';intro=1.35;{const nm=levelDef(n)[0];banner={t:0,a:boss?'Boss!':'Level '+n,b:boss?boss.n:n%10===1?WORLDS[world].n+(nm!=='Level '+n?' · '+nm:''):nm!=='Level '+n?nm:''}}serve();
+ state='play';intro=1.35;{const nm=levelDef(n)[0];banner={t:0,a:boss?'Boss!':'Level '+n,b:boss?(nm!=='Boss'?nm:boss.n):n%10===1?WORLDS[world].n+(nm!=='Level '+n?' · '+nm:''):nm!=='Level '+n?nm:''}}serve();
  save.level=n;save.max=Math.max(save.max,n);store();hud();$('over').hidden=true;
 }
 function hud(){$('score').textContent=fmt(score);$('lvl').textContent='Level '+level}
@@ -576,7 +620,7 @@ function openMap(celebrate){
   worlds.push({name:Wd.n+(round?' '+(round+1):''),from:i*10+1,to:(i+1)*10,color:Wd.a,bg:HASBG&&HAVE.includes(BG[Wd.amb])?'../assets/steine/'+BG[Wd.amb]+'.webp':undefined})}
  worlds[worlds.length-1].to=1e9;
  LevelMap.open({title:'Levelkarte',worlds,totalStars:top*3,stars:n=>save.stars[n]||(save.done[n]?1:0),max:save.max,current:Math.min(level,save.max),
-  special:n=>n%10===0?{kind:'boss',badge:'♛',label:BOSSES[(n/10-1)%BOSSES.length].n}:null,
+  special:n=>n%10===0?{kind:'boss',badge:'♛',label:n<=LEVELS.length?LEVELS[n-1][0]:BOSSES[(n/10-1)%BOSSES.length].n}:null,
   celebrate,onPick:n=>{$('over').hidden=true;start(n)}});
 }
 const HASBG=true,HAVE=['wiese','eis','lava','nacht'];
