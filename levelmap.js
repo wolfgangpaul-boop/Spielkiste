@@ -13,7 +13,7 @@ function close(){
 }
 
 // Knotenpositionen: Schlangenlinie über die Breite, Level 1 oben.
-const STEP=104,TOP=150;
+const STEP=104,TOP=200; // TOP: Platz unter dem Weltbanner, damit die Spielfigur über Level 1 den Weltnamen nicht verdeckt
 const xOf=i=>50+30*Math.sin(i*Math.PI/3.2);
 
 function open(o){
