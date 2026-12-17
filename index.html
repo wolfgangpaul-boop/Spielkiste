@@ -67,6 +67,14 @@ main{max-width:1136px;margin:0 auto;padding:12px max(18px,env(safe-area-inset-ri
 .family .ft{flex:1;min-width:0;font-weight:700;font-size:17px;line-height:1.25}
 .family .ft small{display:block;color:rgba(255,255,255,.6);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .family .arrow{font:800 26px var(--disp);color:#ffd75e}
+.family .podium{display:none}
+@media(min-width:1000px){.homegrid .family .podium{display:grid;gap:8px;width:100%;max-width:340px;margin-top:6px;text-align:left}
+ .family .podium em{font-style:normal;font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:rgba(236,228,210,.6);text-align:center}
+ .family .pr{display:grid;grid-template-columns:28px 36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 12px 6px 8px;border-radius:14px;background:rgba(255,240,210,.07);box-shadow:inset 0 0 0 1px rgba(255,215,140,.14)}
+ .family .pr .av{width:34px;height:34px;font-size:16px;margin:0;border-width:2px}
+ .family .pr b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.family .pr span:last-child{font-weight:700;font-size:15px;color:#e9c77a;white-space:nowrap}
+ .family .pr i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:800 15px/1 var(--disp);color:#4a2a08;background:linear-gradient(#fbe39a,#d9a23a)}
+ .family .pr i.m1{background:linear-gradient(#f1f1f1,#a9adb5)}.family .pr i.m2{background:linear-gradient(#f3c79a,#b0703c)}}
 @media(max-width:360px){.shelf{gap:18px 10px}.tile b{font-size:13.5px;letter-spacing:-.3px}.tile span{font-size:13px}.hero{min-height:170px;padding:16px}.hero .art{width:150px;height:150px;margin-top:-75px}.brand span{display:none}}
 @media(min-width:700px){.shelf{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}.hero{min-height:260px;padding:32px 36px}.hero .art{width:280px;height:280px;margin-top:-140px;right:40px}.tile b{font-size:20px}}
 @media(min-width:1000px){.homegrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:stretch}.homegrid .family{flex-direction:column;justify-content:center;text-align:center;padding:24px}.homegrid .family .ft small{white-space:normal}.homegrid .family .ft{flex:none;font-size:22px}.homegrid .family .avs .av{width:54px;height:54px;font-size:22px}.homegrid .family .arrow{display:none}}
@@ -262,6 +270,9 @@ function progress(g){
  if(g.id==='flipper'||g.id==='bloecke'){const b=Math.max(rank(s),scoreOf(p,g.id));return b?'Rekord: '+b.toLocaleString('de-DE'):'Neu'}
  return s&&s.level?'Level '+s.level:'Neu';
 }
+// Kleines Siegertreppchen auf der Bestenlisten-Kachel (am PC sichtbar): die drei Besten im zuletzt gespielten Spiel
+function podium(g){const rows=Object.values(profiles).map(p=>({p,s:scoreOf(p,g.id)})).filter(r=>r.s).sort((a,b)=>b.s-a.s).slice(0,3);if(!rows.length)return'';
+ return`<span class="podium"><em>${esc(g.name)}</em>${rows.map((r,i)=>`<span class="pr"><i class="m${i}">${i+1}</i>${av(r.p)}<b>${esc(r.p.name)}</b><span>${esc(g.unit(r.s))}</span></span>`).join('')}</span>`}
 function render(){
  const p=profiles[me];
  $('whoav').outerHTML=p?av(p).replace('class="av"','class="av" id="whoav"'):'<span class="av" id="whoav" style="background:#1d1b2c">?</span>';
@@ -269,7 +280,7 @@ function render(){
  $('hello').textContent=p?'Hallo '+p.name+'!':'Hallo!';
  const last=GAMES.find(g=>g.id===LS.get('spielkiste.last',''))||GAMES[0],ps=Object.values(profiles);
  list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
- `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} ${ps.length===1?'Spieler':'Spieler'} in der Familie</small></span><span class="arrow">›</span></button></div>`+
+ `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} ${ps.length===1?'Spieler':'Spieler'} in der Familie</small></span>${podium(last)}<span class="arrow">›</span></button></div>`+
  `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GAMES.map(g=>{const pr=progress(g);return`<button class="game tile" data-id="${g.id}"><span class="pic"><img src="art/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()"></span><b>${g.name}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':esc(pr.replace('Rekord: ','★ '))}</span></button>`}).join('')+`</div>`;
 }
 // Profilwahl
