@@ -88,7 +88,7 @@ const px=c=>[ox+S*Math.sqrt(3)*(c.q+c.r/2),oy+S*1.5*c.r];
 function layout(){
  const b=cv.getBoundingClientRect();W=b.width;H=b.height;dpr=Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  if(!L)return;const rad=L.r,top=Math.min(150,H*.24);
- S=Math.min((W-20)/(Math.sqrt(3)*(2*rad+1)),(H-top-20)/(3*rad+2));ox=W/2;oy=top+(H-top)/2;
+ S=Math.min((W-48)/(Math.sqrt(3)*(2*rad+1)),(H-top-28)/(3*rad+2));ox=W/2;oy=top+(H-top)/2;
  makeBg();
 }
 function makeBg(){
