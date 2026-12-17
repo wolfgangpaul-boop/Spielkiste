@@ -246,7 +246,11 @@ function coach(){if(matchMedia('(hover:hover) and (pointer:fine)').matches){Coac
   {id:'rot',at:pc,text:'Kurz antippen: Der Stein dreht sich.'},
   {id:'drop',at:()=>{const p=pc();return{x:p.x,y:p.y-14}},move:[0,30],text:'Nach unten wischen: Der Stein fällt sofort ganz hinunter.'},
   {id:'hold',at:()=>{const r=$('bh').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'„Halten“ legt einen Stein zur Seite, für später.'}])}
-function start(l,m=mode){setTimeout(coach,1600);mode=m;save.mode=m;if(m==='tasks'){task=Math.max(1,Math.min(TASKN,l||1));tdef=taskDef(task);used=0;taskWon=false;l=tdef.lv}else if(m!=='marathon')l=1;else{startLevel=l;save.start=l}store();rnd=m==='daily'?seeded('blockregen-'+today()):Math.random;clock=0;tspinChain=0;rings=[];theme=themeOf(l);drawBg=null;music();grid=empty();score=0;shown=0;lines=0;level=l;combo=-1;b2b=false;maxCombo=0;tetrises=0;hold=null;holdUsed=false;
+// Mini-Anleitung bei der ersten Aufgabe jeder Art. Das Spiel wartet, solange sie zu sehen ist.
+let taskTip=false;
+function taskNews(){if(mode!=='tasks'||state!=='play'||Coach.active())return;const k=tdef.kind==='clear'?'schutt':'reihen';if(Coach.seen('bloecke-'+k))return;
+ Coach.run('bloecke-'+k,[{id:'t',text:k==='schutt'?'Neu: Aufgaben! Unten liegt grauer Schutt mit Lücken. Füll die Lücken, dann verschwindet die Reihe. Ziel: allen Schutt wegräumen, bevor die Steine ausgehen.':'Neu: Hier zählen Reihen. Schaff '+tdef.N+' volle Reihen, bevor die Steine ausgehen.'}]);taskTip=true}
+function start(l,m=mode){setTimeout(coach,1600);setTimeout(taskNews,1900);mode=m;save.mode=m;if(m==='tasks'){task=Math.max(1,Math.min(TASKN,l||1));tdef=taskDef(task);used=0;taskWon=false;l=tdef.lv}else if(m!=='marathon')l=1;else{startLevel=l;save.start=l}store();rnd=m==='daily'?seeded('blockregen-'+today()):Math.random;clock=0;tspinChain=0;rings=[];theme=themeOf(l);drawBg=null;music();grid=empty();score=0;shown=0;lines=0;level=l;combo=-1;b2b=false;maxCombo=0;tetrises=0;hold=null;holdUsed=false;
  queue=[];bag=[];parts=[];texts=[];flashes=[];trails=[];rowOff.fill(0);banner={s:m==='marathon'?'Los geht’s!':m==='tasks'?(tdef.kind==='clear'?'Räum den grauen Schutt weg!':tdef.N+' Reihen schaffen!'):MODES[m].n,t:0};if(m==='tasks')tdef.rows.forEach((row,i)=>grid[CH-tdef.rows.length+i]=row.slice());bgHueT=hueOf(l);
  $('bh').classList.remove('used');$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=true;state='play';spawn();hud();$('score').textContent=mode==='sprint'?tfmt(0):'0';Sound.start()}
 function pause(){if(state!=='play'&&state!=='clear')return;pausedFrom=state;state='pause';softDown=false;$('pmode').textContent=MODES[mode].n;$('plv').hidden=mode!=='marathon'&&mode!=='tasks';$('plv').textContent=mode==='tasks'?'Aufgabe wählen':'Startlevel wählen';$('pend').hidden=mode!=='zen';$('pause').hidden=false}
@@ -389,7 +393,7 @@ function draw(dt,now){
 }
 
 // ---------- Spielablauf ----------
-function update(dt){
+function update(dt){if(taskTip){if(Coach.active())return;taskTip=false;last=performance.now()}
  if(state==='clear'){clearT+=dt;if(clearT>=.26)finishClear();return}
  if(state==='over'){overT+=dt;return}
  if(state==='play'||state==='clear'){if(mode==='sprint'||mode==='daily'){clock+=dt;if(mode==='daily'){if(clock>=DAILY_T){finish('time');return}hud()}}else clock+=dt}

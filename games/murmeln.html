@@ -352,7 +352,8 @@ function frame(now){
  if(!paused&&started)step(dt);
  draw();
 }
-function step(dt){
+let newsTip=false; // Mini-Anleitung zur neuen Welt: Spiel wartet, bis „Verstanden“ getippt ist
+function step(dt){if(newsTip){if(Coach.active())return;newsTip=false}
  clock+=dt;
  for(const s of sws){const t=s.state?1:0;s.ang+=(t-s.ang)*Math.min(1,dt*16)}
  for(const u of cups){u.shake=Math.max(0,u.shake-dt*2.2);u.glow=Math.max(0,u.glow-dt*1.6)}
@@ -521,7 +522,7 @@ function win(){
 }
 function lose(){if(state!=='play')return;state='lost';Sound.play('lose');setTimeout(()=>{$('fail').hidden=false},900)}
 function intro(){
- if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[C.w].neu)setTimeout(()=>toast('Neue Welt: '+WORLDS[C.w].name+'. '+WORLDS[C.w].neu,4200),300);
+ if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[C.w].neu)setTimeout(()=>{const k='murmeln-welt'+C.w,t='Neue Welt: '+WORLDS[C.w].name+'. '+WORLDS[C.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
  else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3000),300);
  if(window.Coach&&!Coach.seen('murmeln'))setTimeout(coach,600);
 }

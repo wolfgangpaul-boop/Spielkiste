@@ -161,6 +161,7 @@ window.Sound={play,roll,start,stop,button,splash,rate,song(s){song=s;step=0},sta
  function el(t,c){const e=document.createElement(t);if(c)e.className=c;return e}
  function clear(){if(!run)return;run.dot.remove();run.tip.remove();cancelAnimationFrame(run.raf)}
  function show(){const st=run.steps[run.i];if(!st){finish();return}
+  if(st.key){seen[st.key]=1;try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
   const dot=run.dot,tip=run.tip;dot.className='co-dot '+(st.move?'sw':'tap');
   if(st.move){dot.style.setProperty('--dx',st.move[0]+'px');dot.style.setProperty('--dy',st.move[1]+'px')}
   tip.innerHTML=`${run.steps.length>1?`<small>${run.i+1} von ${run.steps.length}</small>`:''}${st.text}<br><button type="button">Verstanden</button>`;
