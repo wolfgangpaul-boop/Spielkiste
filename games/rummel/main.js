@@ -41,7 +41,7 @@ document.head.appendChild(css);if(TH.C&&TH.C.clear)document.body.style.backgroun
 document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Spielkiste">‹</button><canvas id="rpdmd" aria-label="Punktanzeige"></canvas><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
 <aside class="rpside" id="rpl"><div class="card"><h3 style="margin-top:0" id="rptitle"></h3><div id="rpsub" style="opacity:.8;margin-bottom:6px"></div><div id="rpjobs"></div><div id="rpstat" style="margin-top:8px"></div></div></aside>
 <main id="stage"><canvas id="cv"></canvas><div id="banner"></div></main>
-<aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><span class="rpkey">←</span> <span class="rpkey">A</span> linker Flipper &nbsp; <span class="rpkey">→</span> <span class="rpkey">L</span> rechter Flipper<br><span class="rpkey">↑</span> rütteln &nbsp; <span class="rpkey">Esc</span> Pause<br>Abschuss: Maus oder Flippertaste halten und loslassen.</div><div class="card"><h3 style="margin-top:0">So geht's</h3><ul>${(TH.help||HELP).slice(3).map(t=>"<li>"+t+"</li>").join("")}</ul></div></aside>
+<aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><span class="rpkey">⇧ links</span> linker Flipper<br><span class="rpkey">⇧ rechts</span> rechter Flipper<br><span class="rpkey">Leertaste</span> Abschuss: halten und loslassen<br><span class="rpkey">↑</span> oder <span class="rpkey">X</span> rütteln &nbsp; <span class="rpkey">Esc</span> Pause<br><small>Auch möglich: Strg links/rechts, Pfeiltasten, A und L.</small></div><div class="card"><h3 style="margin-top:0">So geht's</h3><ul>${(TH.help||HELP).slice(3).map(t=>"<li>"+t+"</li>").join("")}</ul></div></aside>
 <div class="overlay" id="menu" hidden><div class="box"><h2>Pause</h2><p id="menurec"></p><div class="rpcol"><button class="btn big" id="mgo">Weiter</button><button class="btn" id="mrules">So geht's</button><div class="row"><button class="btn" id="msnd"></button><button class="btn" id="mtab">Anderer Tisch</button><button class="btn" id="mnew">Neu</button></div></div></div></div>
 <div class="overlay" id="rules" hidden><div class="box"><h2>So geht's</h2><ul class="rprules">${(TH.help||HELP).map(t=>"<li>"+t+"</li>").join("")}</ul><button class="btn big" id="rok">Alles klar</button></div></div>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="oother">Anderer Tisch</button><button class="btn big" id="oagain">Nochmal</button></div></div></div>`;
@@ -100,15 +100,26 @@ RP.onOver=score=>{save.games++;const rec=score>(save.rec[ID]||0);if(rec){save.re
  setTimeout(()=>{$('overtext').textContent=RP.fmt(score)+' Punkte'+(rec?' – neuer Rekord!':' · Rekord: '+RP.fmt(save.rec[ID]||0));$('over').hidden=false;RP.sfx(rec?'win':'lose')},1400)};
 
 // ----- Eingaben -----
-const touches=new Map(),swipe=new Map();let pulling=false;const keys={l:false,r:false};
+const touches=new Map(),swipe=new Map();let pulling=false;const keys={l:false,r:false,p:false};
 function upd(){const v=[...touches.values()],l=v.includes(0)||keys.l,r=v.includes(1)||keys.r;if(l!==upd.l){upd.l=l;RP.flip(0,l)}if(r!==upd.r){upd.r=r;RP.flip(1,r)}
- const any=l||r;if(G.state==='plunge'){if(any&&!pulling){pulling=true;G.pull=0}else if(!any&&pulling){pulling=false;RP.plunge(Math.max(.25,G.pull));G.pull=0}}else pulling=false}
+ const any=l||r||keys.p;if(G.state==='plunge'){if(any&&!pulling){pulling=true;G.pull=0}else if(!any&&pulling){pulling=false;RP.plunge(Math.max(.25,G.pull));G.pull=0}}else pulling=false}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('.rpbtn'))return;e.preventDefault();if(!started||paused)return;try{stage.setPointerCapture(e.pointerId)}catch(_){}
  const r=stage.getBoundingClientRect();touches.set(e.pointerId,e.clientX-r.left<r.width/2?0:1);swipe.set(e.pointerId,{y:e.clientY,t:performance.now(),done:false});upd()});
 stage.addEventListener('pointermove',e=>{const q=swipe.get(e.pointerId);if(q&&!q.done&&q.y-e.clientY>56&&performance.now()-q.t<350){q.done=true;RP.nudge()}});
 const up=e=>{touches.delete(e.pointerId);swipe.delete(e.pointerId);upd()};['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,up));
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowUp'||e.key===' ')RP.nudge();if(e.key==='ArrowLeft'||e.key==='a')keys.l=true;if(e.key==='ArrowRight'||e.key==='l')keys.r=true;if(e.key==='Escape')openMenu();upd()});
-addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=false;if(e.key==='ArrowRight'||e.key==='l')keys.r=false;upd()});
+// Tasten wie am alten PC-Flipper: Umschalt (oder Strg, Pfeile, A/L) = Flipper, Leertaste = Abschuss, Pfeil hoch oder X = rütteln
+const KL=e=>e.code==='ShiftLeft'||e.code==='ControlLeft'||e.code==='ArrowLeft'||e.code==='KeyA',KR=e=>e.code==='ShiftRight'||e.code==='ControlRight'||e.code==='ArrowRight'||e.code==='KeyL',KP=e=>e.code==='Space'||e.code==='ArrowDown'||e.code==='Enter'||e.code==='NumpadEnter';
+RP.kbd=typeof matchMedia!=='undefined'&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const sp=document.querySelector('.splash');
+ if(sp){if(KP(e)){e.preventDefault();sp.click()}return}
+ if(e.code==='Escape'){if(!e.repeat)openMenu();return}
+ if(!started||paused||document.querySelector('.overlay:not([hidden])'))return;
+ if(KL(e)||KR(e)||KP(e)||e.code==='ArrowUp'||e.code==='KeyX')e.preventDefault();if(e.repeat)return;RP.kbd=true;
+ if(e.code==='ArrowUp'||e.code==='KeyX')RP.nudge();if(KL(e))keys.l=true;if(KR(e))keys.r=true;if(KP(e))keys.p=true;upd()});
+addEventListener('keyup',e=>{if(KL(e))keys.l=false;if(KR(e))keys.r=false;if(KP(e))keys.p=false;
+ if(e.key==='Shift'&&!e.getModifierState('Shift')&&!e.getModifierState('Control')){keys.l=false;keys.r=false} // Windows meldet das Loslassen der zweiten Umschalttaste nicht immer
+ upd()});
+addEventListener('blur',()=>{keys.l=keys.r=keys.p=false;touches.clear();upd()});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ----- Menü -----

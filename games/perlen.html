@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Perlenpfad</title>
-<meta name="claude:search" content="Ein Kugel-Schießspiel: Ketten bunter Perlen rollen auf Holzpfaden zu Löchern. Man schießt Perlen in die Kette; drei oder mehr gleiche Farben verschwinden, Lücken schließen sich und lösen Kettenreaktionen aus. Reisekarte mit fünf Gebieten, über 20 Pfade, zwei Ketten gleichzeitig, Tunnel und Brücken, fahrender Werfer, Sterne, Zielhilfe und Sonderperlen.">
+<meta name="claude:search" content="Ein Kugel-Schießspiel: Ketten bunter Perlen rollen auf Holzpfaden zu Löchern. Man schießt Perlen in die Kette; drei oder mehr gleiche Farben verschwinden, Lücken schließen sich und lösen Kettenreaktionen aus. Reisekarte mit zehn Gebieten, über 30 Pfade, zwei Ketten gleichzeitig, Tunnel und Brücken, fahrender Werfer, Sterne, Zielhilfe und Sonderperlen.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
@@ -43,7 +43,7 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if
 const W=400,H=640,BR=12,D=24,TAU=Math.PI*2,RAILY=590;
 const COLS=[
  {m:'#ff3b4e',d:'#a3122a',l:'#ff9aa4'},{m:'#ffc21a',d:'#b86f00',l:'#fff0a0'},{m:'#2cc46b',d:'#0d6e38',l:'#a6f0c4'},
- {m:'#2f86ff',d:'#123d9c',l:'#a9d0ff'},{m:'#a45cff',d:'#4f1d9a',l:'#dcc0ff'},{m:'#f5f5f5',d:'#8d8d99',l:'#ffffff'}];
+ {m:'#2f86ff',d:'#123d9c',l:'#a9d0ff'},{m:'#a45cff',d:'#4f1d9a',l:'#dcc0ff'},{m:'#f5f5f5',d:'#8d8d99',l:'#ffffff'},{m:'#1fd0d8',d:'#0a6f78',l:'#a8f4f6'}];
 const PW={bomb:'💣',back:'⏪',slow:'🐢'};
 
 // ---------- Pfade (handgebaut) ----------
@@ -66,6 +66,17 @@ const ring=(r,a0,turn,pre)=>curve(pre,70,t=>{const a=a0+t*turn;return[200+r*Math
 const mirror=p=>p.map(([x,y])=>[400-x,y]);
 const twinL=[[-40,600],[40,560],[44,360],[50,160],[92,74],[150,82],[160,162]];
 const fallL=[[-40,70],[140,80],[160,124],[64,170],[52,222],[150,262],[160,304],[64,352],[58,420],[150,474]];
+// neue Pfade für die Gebiete 6 bis 10
+const flower=()=>curve([[440,292],[416,318]],120,t=>{const a=-t*TAU*1.42,r=168-68*t+20*Math.cos(4*a);return[200+r*Math.cos(a),330+r*Math.sin(a)*1.17]});
+const starSp=()=>curve([[200,-40],[200,40]],130,t=>{const a=-Math.PI/2+t*TAU*1.4,r=(160-66*t)*(1+.15*Math.cos(5*(a+Math.PI/2)));return[200+r*Math.cos(a),330+r*Math.sin(a)*1.18]});
+const dspiral=ph=>curve(ph<0?[[200,-40],[200,60]]:[[200,680],[200,600]],80,t=>{const a=ph+t*TAU*1.05,r=180-78*t;return[200+r*Math.cos(a),330+r*Math.sin(a)*1.18]});
+const trefoil=()=>curve([[-40,200],[30,210]],140,k=>{const t=-1.85+k*(TAU-.5);return[200+62*(Math.sin(t)+2*Math.sin(2*t)),262+62*(Math.cos(t)-2*Math.cos(2*t))*.92]});
+const organ=()=>{const xs=[44,106,168,230,292,354],p=[[44,-40]];xs.forEach((x,i)=>{const down=i%2===0;p.push([x,down?72:470],[x,down?470:72])});p.push([354,72]);return roundPoly(p.slice(0,-1),28)};
+const lasso=()=>{const p=roundPoly([[-40,594],[362,594],[362,64],[36,64],[36,300]],40);return p.concat(curve([],70,t=>{const a=Math.PI-t*TAU*1.15,r=150-58*t;return[200+r*Math.cos(a),330+r*Math.sin(a)*1.15]}))};
+const cloud=()=>curve([[-40,330],[20,330]],130,t=>{const a=Math.PI+t*TAU*1.4,r=162-64*t+18*Math.abs(Math.sin(3*a));return[200+r*Math.cos(a),330+r*Math.sin(a)*1.18]});
+const snail2=(cx,cy,a0,r0,pre)=>curve(pre,60,t=>{const a=a0+t*TAU*1.4,r=r0-r0*.58*t;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
+const drop=()=>curve([[440,560],[392,520]],120,t=>{const a=.75-t*TAU*1.45,r=(168-66*t)*(1+.22*Math.sin(a));return[200+r*Math.cos(a)*.95,316+r*Math.sin(a)*1.12]});
+const waveRows=()=>{const p=[[-40,80]];[[80,1],[220,-1],[360,1]].forEach(([y,d],i)=>{for(let k=0;k<=24;k++){const x=d>0?30+k*14:370-k*14;p.push([x,y+16*Math.sin(k*.75)])}if(i<2)p.push([d>0?380:20,y+70])});return p};
 const M=(name,tr,o={})=>({name,tr:tr.map(t=>Array.isArray(t)?{pts:t}:t),sh:o.sh||[200,330],rail:!!o.rail});
 const MAPS=[
  M('Bogen',[[[-40,100],[30,120],[46,300],[56,500],[200,578],[344,500],[352,300],[336,150],[262,112]]]),
@@ -89,16 +100,31 @@ const MAPS=[
  M('Doppelring',[ring(176,Math.PI*1.12,TAU*.84,[[-40,40],[30,90]]),ring(118,-Math.PI/2,-TAU*.82,[[200,-40],[200,40],[200,110]])]),
  M('Terrassen',[{raw:roundPoly([[-40,66],[350,66],[350,166],[50,166],[50,266],[350,266],[350,366],[50,366],[50,456],[230,456]],40)}],{rail:true}),
  M('Tor',[[[-40,540],[30,520],[46,340],[56,140],[200,62],[344,140],[352,340],[336,490],[262,528]]],{sh:[200,300]}),
- M('Zwei Flüsse',[{raw:roundPoly([[-40,64],[350,64],[350,150],[60,150],[60,236]],38)},{raw:roundPoly([[440,580],[50,580],[50,494],[340,494],[340,410]],38)}],{sh:[200,322]})
+ M('Zwei Flüsse',[{raw:roundPoly([[-40,64],[350,64],[350,150],[60,150],[60,236]],38)},{raw:roundPoly([[440,580],[50,580],[50,494],[340,494],[340,410]],38)}],{sh:[200,322]}),
+ M('Blume',[flower()]),
+ M('Seestern',[starSp()]),
+ M('Doppelspirale',[dspiral(-Math.PI/2),dspiral(Math.PI/2)]),
+ M('Kleeblatt',[trefoil()],{rail:true}),
+ M('Orgel',[{raw:organ()}],{rail:true}),
+ M('Lasso',[{raw:lasso()}]),
+ M('Wolke',[cloud()]),
+ M('Drei Schnecken',[snail2(98,150,-Math.PI/2,80,[[-40,60],[60,68]]),snail2(302,150,-Math.PI/2,80,[[440,60],[340,68]]),snail2(200,524,Math.PI/2,82,[[-40,598],[100,596]])]),
+ M('Tropfen',[drop()]),
+ M('Wellenbahn',[waveRows()],{rail:true})
 ];
 const BYNAME=Object.fromEntries(MAPS.map((m,i)=>[m.name,i]));
-// Reisekarte: fünf Gebiete à 10 Level, je eigener Look; danach geht es in Runden weiter
+// Reisekarte: zehn Gebiete à 10 Level, je eigener Look; danach geht es in Runden weiter
 const AREAS=[
  {name:'Sonnenwiese',sub:'Gemütlicher Anfang',felt:['#f59a3e','#e2711f','#c4561a'],bar:['#d9772e','#c2561a'],deco:'flower',mat:'wood',maps:['Bogen','Schlangenlinie','Ellipse','Tor','Spirale','Herz','Terrassen','Hufeisen','Zwillinge','Brücke']},
  {name:'Waldsee',sub:'Tunnel und zwei Ketten',felt:['#8fd16f','#55a443','#2f6b2e'],bar:['#4f9a45','#2f6b2e'],deco:'leaf',mat:'stone',maps:['Rahmen','Maulwurf','Wellenring','Zwei Flüsse','Zickzack','Burg','Wasserfall','Erdnuss','Schnecken','Doppelring']},
  {name:'Meeresbucht',sub:'Brücken über dem Wasser',felt:['#7fd3f0','#3a96cf','#1d5d94'],bar:['#3a8fc7','#1d5d94'],deco:'wave',mat:'sand',maps:['Ellipse','Brücke','Spirale','Zwillinge','Acht','Herz','Maulwurf','Schnecken','Wellenring','Doppelring']},
  {name:'Wüstentempel',sub:'Schneller und mehr Farben',felt:['#f6d896','#dcaa58','#a8752e'],bar:['#c99a4a','#8a5e22'],deco:'dune',mat:'sandstone',maps:['Burg','Zwei Flüsse','Rahmen','Erdnuss','Terrassen','Hufeisen','Zickzack','Brücke','Zwillinge','Spirale']},
- {name:'Sternennacht',sub:'Für Perlen-Profis',felt:['#7a68d8','#4a3796','#22185a'],bar:['#4a3796','#22185a'],deco:'star',mat:'night',maps:['Doppelring','Acht','Schnecken','Wellenring','Maulwurf','Herz','Wasserfall','Zwillinge','Brücke','Erdnuss']}
+ {name:'Sternennacht',sub:'Für Perlen-Profis',felt:['#7a68d8','#4a3796','#22185a'],bar:['#4a3796','#22185a'],deco:'star',mat:'night',maps:['Doppelring','Acht','Schnecken','Wellenring','Maulwurf','Herz','Wasserfall','Zwillinge','Brücke','Erdnuss']},
+ {name:'Kirschblütental',sub:'Neue Pfade',felt:['#f7a8c4','#e0709a','#a8406a'],bar:['#d8668f','#a8406a'],deco:'flower',mat:'wood',maps:['Blume','Bogen','Wolke','Tropfen','Orgel','Seestern','Lasso','Doppelspirale','Herz','Kleeblatt']},
+ {name:'Eisgipfel',sub:'Drei Ketten auf einmal',felt:['#bfe6f5','#7fb8dc','#3f7aa8'],bar:['#5f9cc8','#3f7aa8'],deco:'star',mat:'stone',maps:['Wolke','Drei Schnecken','Spirale','Wellenbahn','Doppelspirale','Burg','Seestern','Zwei Flüsse','Kleeblatt','Lasso']},
+ {name:'Vulkaninsel',sub:'Sieben Farben',felt:['#e8845a','#b0462a','#5a180c'],bar:['#b0462a','#6a1e10'],deco:'dune',mat:'sandstone',maps:['Tropfen','Orgel','Blume','Drei Schnecken','Acht','Lasso','Wasserfall','Seestern','Doppelspirale','Wolke']},
+ {name:'Zauberwald',sub:'Für Meister',felt:['#6fcab2','#2f7a78','#173f4a'],bar:['#2f7a78','#173f4a'],deco:'leaf',mat:'night',maps:['Kleeblatt','Seestern','Wellenbahn','Drei Schnecken','Blume','Maulwurf','Doppelspirale','Tropfen','Orgel','Lasso']},
+ {name:'Regenbogenschloss',sub:'Das große Finale',felt:['#e88ad0','#a0409a','#4a1450'],bar:['#a0409a','#4a1450'],deco:'star',mat:'night',maps:['Lasso','Drei Schnecken','Doppelspirale','Wolke','Kleeblatt','Orgel','Seestern','Wellenbahn','Tropfen','Blume']}
 ];
 const MATS={
  wood:{rim:['#e4bd84','#fbe7c2','#f2d6a4'],tr:['#b97a3c','#cf9555','#d9a364'],hole:['#f6dfb2','#d6a868']},
@@ -120,9 +146,18 @@ function prep(m){if(m.ready)return m;m.ready=1;
    const q=mark[i];let lo=1e9,hi=-1;for(let x=i;x<=j;x++){lo=Math.min(lo,own[x]);hi=Math.max(hi,own[x])}
    t.tun.push({a:Math.max(0,i*2-16),b:j*2+16});m.tr[q].br.push({a:Math.max(0,lo-12),b:Math.min(m.tr[q].s.length-1,hi+12)});i=j}});
  return m}
-function levelCfg(n){const r=Math.floor((n-1)/50),a=Math.floor((n-1)/10)%5,i=(n-1)%10,map=prep(MAPS[BYNAME[AREAS[a].maps[i]]]),nch=map.tr.length,e=Math.min(n,60);
- const count=Math.min(150,40+e*3+r*12);
- return{map,area:AREAS[a],round:r,ncol:n<3?3:n<9?4:n<24?5:6,count:nch>1?Math.round(count*.62):count,speed:Math.min(1.5,.45+e*.02+r*.12)*(nch>1?.76:1)*(map.rail?.85:1),pw:n>=3?.035:0}}
+// Schwierigkeit: Wie lange braucht die Kette ohne Treffer bis zum Loch? Das ist die eigentliche Herausforderung.
+// Darum bremst eine Zielzeit kurze Pfade; sonst gilt die Tempokurve (sie steigt mit dem Level).
+// Level 1 und 2 ganz sanft, danach spürbar knapper; ab Level 71 sieben Farben. Nach Level 100 Runden mit knapperer Zeit.
+const NL=AREAS.length*10;
+const lerpA=(A,x)=>{if(x<=A[0][0])return A[0][1];for(let i=1;i<A.length;i++)if(x<=A[i][0]){const[a,p]=A[i-1],[b,q]=A[i];return p+(q-p)*(x-a)/(b-a)}return A[A.length-1][1]};
+const TIME=[[1,42],[2,40],[3,34],[10,27],[20,23],[30,21],[50,19],[70,18.5],[100,17]],COUNT=[[1,40],[2,45],[5,68],[10,92],[20,110],[30,128],[50,150],[100,170]];
+function levelCfg(n){const r=Math.floor((n-1)/NL),a=Math.floor((n-1)/10)%AREAS.length,i=(n-1)%10,map=prep(MAPS[BYNAME[AREAS[a].maps[i]]]),nch=map.tr.length,e=Math.min(n,NL);
+ const count=Math.round(lerpA(COUNT,e)+r*12),Len=Math.min(...map.tr.map(t=>t.len));
+ const secs=lerpA(TIME,e)*Math.pow(.9,r)*(nch>2?1.8:nch>1?1.45:1)*(map.rail?1.3:1);
+ const curve=(.45+Math.min(e,50)*.02+Math.max(0,e-50)*.003+(n>=3?.05+.1*Math.min(1,(n-2)/8):0)+r*.1)*(nch>2?.6:nch>1?.76:1)*(map.rail?.85:1);
+ const speed=Math.max(.28,Math.min(curve,.78*Len/(60*secs-.22*Len/4)));
+ return{map,area:AREAS[a],round:r,ncol:n<3?3:n<7?4:n<20?5:n<71?6:7,count:nch>2?Math.round(count*.45):nch>1?Math.round(count*.62):count,speed,pw:n>=3?.035:0}}
 
 // ---------- Spielzustand ----------
 let cfg,map,chains=[],ncol,speed,shot,cur,nxt,aim=-Math.PI/2,score=0,level,state='idle',frame=0,combo=1,railX=200;
@@ -133,7 +168,13 @@ const allBalls=()=>chains.flatMap(c=>c.balls);
 const present=()=>{const set=[...new Set(allBalls().map(b=>b.c))];return set.length?set:[...Array(ncol).keys()]};
 const pick=()=>{const p=present();return p[Math.random()*p.length|0]};
 const shPos=()=>map.rail?[railX,RAILY]:map.sh;
-function start(n,keep){
+// Einmalige Mini-Anleitung am Werfer. Die Kette wartet, solange sie zu sehen ist.
+function coach(){if(map.rail)return;const sc=(x,y)=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+x*k,y:r.top+y*k}},sh=()=>{const[x,y]=shPos();return sc(x,y)};
+ Coach.run('perlen',[
+  {id:'shot',at:()=>{const[x,y]=shPos();return sc(x+50,y-55)},move:[-30,-45],tip:'top',text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Mit der Maus zielen. Die Punkte zeigen, wohin die Perle fliegt. Klicken schießt.':'Finger aufs Feld legen und zielen. Die Punkte zeigen, wohin die Perle fliegt. Loslassen schießt.'},
+  {id:'swap',at:sh,text:'Den Werfer antippen: Er tauscht die Perle gegen die nächste.'},
+  {id:'abort',at:()=>{const[x,y]=shPos();return sc(x,y-90)},move:[0,80],tip:'top',text:'Doch nicht schießen? Beim Zielen den Finger zurück auf den Werfer ziehen, dann loslassen.'}])}
+function start(n,keep){setTimeout(()=>{if(map)coach()},2600);
  level=n;cfg=levelCfg(n);map=cfg.map;ncol=cfg.ncol;speed=cfg.speed;
  chains=map.tr.map(T=>({T,balls:[],toSpawn:cfg.count,rush:true,rev:0,lastHead:0,run:0,rc:0}));
  shot=null;coins=[];parts=[];rings=[];texts=[];pops=[];combo=1;shake=0;slow=0;intro=140;bonus=null;stars=3;winT=0;railX=200;aim=-Math.PI/2;if(!keep)score=0;
@@ -183,6 +224,7 @@ function stepChain(ch){
  for(let i=0;i<B.length;i++){const b=B[i];if(b.chk>0&&--b.chk===0){combo=1;if(check(ch,i))break}}
 }
 function step(){
+ if(Coach.active()&&state==='play'&&!shot&&intro<=0){frame++;return}
  frame++;for(const ch of chains)for(const b of ch.balls){b.ps=b.s;if(b.vo){b.vo*=.72;if(Math.abs(b.vo)<.3)b.vo=0}}
  if(shot){shot.px=shot.x;shot.py=shot.y}if(intro>0)intro--;if(swapAnim>0)swapAnim--;if(recoil>0)recoil--;if(flash>0)flash--;
  shake*=.86;if(shake<.3)shake=0;
@@ -223,8 +265,8 @@ function insert(ch,i){
  if(ahead){idx=i;nb.s=b.s+D;B.splice(i,0,nb)}else{idx=i+1;nb.s=b.s;B.splice(i+1,0,nb);b.s+=D;b.vo=(b.vo||0)-D}
  pushFront(B,idx-1);shot=null;Sound.play('bounce');combo=1;shake=Math.max(shake,1.5);
 }
-function shoot(){if(state!=='play'||shot||intro>120)return;const[sx,sy]=shPos();shot={x:sx+Math.cos(aim)*34,y:sy+Math.sin(aim)*34,vx:Math.cos(aim)*17,vy:Math.sin(aim)*17,c:cur};cur=nxt;nxt=pick();recoil=8;Sound.play('flip')}
-function swap(){if(state!=='play')return;[cur,nxt]=[nxt,cur];swapAnim=10;Sound.play('tap')}
+function shoot(){if(state!=='play'||shot||intro>120)return;const[sx,sy]=shPos();shot={x:sx+Math.cos(aim)*34,y:sy+Math.sin(aim)*34,vx:Math.cos(aim)*17,vy:Math.sin(aim)*17,c:cur};cur=nxt;nxt=pick();recoil=8;Sound.play('flip');Coach.did('shot')}
+function swap(){if(state!=='play')return;[cur,nxt]=[nxt,cur];swapAnim=10;Sound.play('tap');Coach.did('swap')}
 function end(won){
  let rec=false;
  if(won){const b=300+level*40+(stars-1)*250;score+=b;save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1)}
@@ -233,7 +275,7 @@ function end(won){
  $('ostars').hidden=!won;$('ostars').innerHTML=[1,2,3].map(i=>i<=stars?'<span>★</span>':'<span><i>★</i></span>').join('');
  $('overh').textContent=won?(newArea?'Gebiet geschafft!':stars===3?'Perfekt!':'Geschafft!'):'Schade!';
  $('overtext').textContent=won?`Level ${level} gelöst · ${score.toLocaleString('de-DE')} Punkte${rec?' · Neuer Rekord!':''}`:`Die Perlen sind ins Loch gerollt. ${score.toLocaleString('de-DE')} Punkte.`;
- $('overtip').textContent=won?(newArea?`Weiter geht die Reise: ${AREAS[(level/10)%5].name}.`:stars<3?'Tipp: Je weiter die Perlen vom Loch wegbleiben, desto mehr Sterne.':''):(map.rail?'Tipp: Der Werfer fährt mit deinem Finger. Tippe auf ihn, um die Perle zu tauschen.':'Tipp: Tippe auf den Werfer, um die Perle zu tauschen.');
+ $('overtip').textContent=won?(newArea?`Weiter geht die Reise: ${AREAS[(level/10)%AREAS.length].name}.`:stars<3?'Tipp: Je weiter die Perlen vom Loch wegbleiben, desto mehr Sterne.':''):(map.rail?'Tipp: Der Werfer fährt mit deinem Finger. Tippe auf ihn, um die Perle zu tauschen.':'Tipp: Finger halten und zielen, beim Loslassen fliegt die Perle. Doch nicht? Finger zurück auf den Werfer ziehen. Werfer antippen tauscht die Perle.');
  $('again').textContent=won?(newArea?'Zur Karte':'Weiter'):'Nochmal';$('again').dataset.won=won?1:'';
  setTimeout(()=>{$('over').hidden=false;if(won)$('ostars').querySelectorAll('span').forEach((s,i)=>setTimeout(()=>{s.classList.add('on');if(i<stars)Sound.play('ding')},250+i*280))},won?200:500);
 }
@@ -360,7 +402,8 @@ function draw(){
   if(Math.abs(sp)>.4){c.fillStyle='#9a6a08';c.font='800 15px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('★',q.x,q.y+bob+1);c.textBaseline='alphabetic'}c.globalAlpha=1}
  pops=pops.filter(p=>{p.t--;if(p.t>8)pearl(c,p.x,p.y,p.c);else if(p.t>0){const k=p.t/8;c.globalAlpha=k;pearl(c,p.x,p.y,p.c,0,1+(1-k)*.6);c.globalAlpha=1}return p.t>0});
  const[sx,sy]=shPos();
- if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
+ if(state==='play'&&!shot&&abort){c.beginPath();c.arc(sx,sy,46,0,TAU);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.setLineDash([6,5]);c.stroke();c.setLineDash([])}
+ else if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
   for(let d=46+(frame*.8)%14;d<len-8;d+=14){c.beginPath();c.arc(sx+dx*d,sy+dy*d,2.6,0,TAU);c.fill()}
   if(t.hit){c.beginPath();c.arc(t.x,t.y,BR+9,0,TAU);c.fillStyle='rgba(255,255,255,.22)';c.fill();c.beginPath();c.arc(t.x,t.y,BR,0,TAU);c.lineWidth=3;c.strokeStyle=COLS[cur].m;c.setLineDash([5,4]);c.lineDashOffset=-frame*.5;c.stroke();c.setLineDash([]);c.globalAlpha=.35;pearl(c,t.x,t.y,cur);c.globalAlpha=1}}
  // Werfer
@@ -405,26 +448,27 @@ function loop(now){if(paused){last=now;acc=0}else{acc+=Math.min(100,now-last)/16
 const toP=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 // Steuerung. Normal: Finger setzen und ziehen, Schuss beim Loslassen, Werfer antippen = tauschen.
 // Fahrender Werfer: folgt dem Finger waagrecht (der Finger liegt unter dem Geschehen), Schuss beim Loslassen.
-let aiming=false,pid=null,downOn=false,moved=false,sx0=0;
+let aiming=false,pid=null,downOn=false,moved=false,sx0=0,abort=false;
 const setRail=x=>{railX=Math.max(40,Math.min(360,x))};
 stage.addEventListener('pointerdown',e=>{if(paused){resume();return}if(pid!==null||!map)return;e.preventDefault();const[x,y]=toP(e),[sx,sy]=shPos();
  downOn=Math.hypot(x-sx,y-sy)<40;moved=false;sx0=x;
  if(!map.rail&&downOn){swap();return}
- pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(_){}aiming=true;
+ pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(_){}aiming=true;abort=false;
  if(map.rail){aim=-Math.PI/2;if(!downOn)setRail(x)}else aim=Math.atan2(y-sy,x-sx)});
 addEventListener('pointermove',e=>{if(!map)return;const[x,y]=toP(e),[sx,sy]=shPos();
  if(map.rail){if(aiming&&e.pointerId===pid){if(Math.abs(x-sx0)>8)moved=true;if(moved||!downOn)setRail(x)}return}
+ if(aiming&&e.pointerId===pid)abort=Math.hypot(x-sx,y-sy)<46||y>H-4;
  if((aiming&&e.pointerId===pid)||(!aiming&&e.pointerType==='mouse')){if(Math.hypot(x-sx,y-sy)>20)aim=Math.atan2(y-sy,x-sx)}});
-addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;if(!aiming)return;aiming=false;if(map.rail&&downOn&&!moved)swap();else shoot()});
-addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;aiming=false}});
+addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;if(!aiming)return;aiming=false;if(map.rail&&downOn&&!moved)swap();else if(abort){abort=false;Sound.play?.('tap');Coach.did('abort')}else shoot()});
+addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;aiming=false;abort=false}});
 $('again').onclick=()=>{if($('again').dataset.won){if(level%10===0){$('over').hidden=true;openMap({level,stars:save.stars[level]||1})}else start(level+1,true)}else start(level)};
 $('restart').onclick=()=>{keep();start(level)};
 $('back').onclick=()=>{keep();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-// Levelkarte (gemeinsam für alle Spiele): fünf Gebiete, danach die Weltreise in Runden
+// Levelkarte (gemeinsam für alle Spiele): zehn Gebiete, danach die Weltreise in Runden
 function openMap(celebrate){keep();
  LevelMap.open({title:'Levelkarte',
-  worlds:[...AREAS.map((A,i)=>({name:A.name,from:i*10+1,to:i*10+10,color:A.felt[1]})),{name:'Weltreise',from:51,to:1e9,color:'#7a5ad6'}],
-  stars:n=>save.stars[n]||(save.done[n]?1:0),max:save.max,current:level,totalStars:150,
+  worlds:[...AREAS.map((A,i)=>({name:A.name,from:i*10+1,to:i*10+10,color:A.felt[1]})),{name:'Weltreise',from:NL+1,to:1e9,color:'#7a5ad6'}],
+  stars:n=>save.stars[n]||(save.done[n]?1:0),max:save.max,current:level,totalStars:NL*3,
   special:n=>n%10===0?{kind:'end',label:'Gebietsziel'}:levelCfg(n).map.rail?{kind:'key',label:'Werfer fährt'}:null,
   celebrate,onPick:n=>start(n)})}
 $('lvbtn').onclick=()=>openMap();
@@ -434,11 +478,11 @@ Sound.song({bpm:104,mel:[69,72,76,0,74,72,69,0,67,69,72,0,69,0,0,0,69,72,76,79,7
 level=save.level||1;cfg=levelCfg(level);map=cfg.map;chains=[];cur=0;nxt=1;theme();fit();hud();requestAnimationFrame(loop);
 Sound.splash('Perlenpfad',()=>start(level));
 // zum Testen: window.__perlen
-window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,
+window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,shPos,
  win(){chains.forEach(c=>{c.balls=[];c.toSpawn=0})},
  dbg:()=>({b:chains.flatMap(ch=>ch.balls.filter(b=>!hidden(ch.T,b.s)).map(b=>[...at(ch.T,b.s),b.c])),cur,state,rail:map.rail}),
  shootAt(x,y){if(map.rail){setRail(x);aim=-Math.PI/2}else{const[sx,sy]=shPos();aim=Math.atan2(y-sy,x-sx)}shoot()},
- maps:MAPS.map(m=>m.name),lv:name=>{for(let n=1;n<=50;n++)if(levelCfg(n).map.name===name)return n}};
+ cfg:levelCfg,maps:MAPS.map(m=>m.name),lv:name=>{for(let n=1;n<=NL;n++)if(levelCfg(n).map.name===name)return n}};
 }
 </script>
 </body>
