@@ -21,8 +21,8 @@ header .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8e5522,inset 0 
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;display:block;touch-action:none}
 footer.bar{gap:8px;padding-top:8px;touch-action:none}
-footer .btn{padding:0;min-width:56px;min-height:66px;flex:1;max-width:92px;background:transparent center/100% 100% no-repeat;border-radius:22px;color:transparent;font-size:0;transition:transform .06s,filter .06s}
-footer .btn:active,footer .btn.down{transform:translateY(3px) scale(.97);filter:brightness(.92)}
+footer .btn{box-shadow:none;border:0;padding:0;min-width:56px;min-height:66px;flex:1;max-width:92px;background:transparent center/100% 100% no-repeat;border-radius:22px;color:transparent;font-size:0;transition:transform .06s,filter .06s}
+footer .btn:active,footer .btn.down{transform:translateY(3px) scale(.97);filter:brightness(.92);box-shadow:none}
 footer #bh.used{filter:saturate(.25) brightness(.85)}
 /* Wischfeld: eine Rille, in der der Finger den Stein schiebt. Antippen dreht, nach unten wischen lässt fallen. */
 #pad{position:relative;flex:1 1 auto;min-width:0;max-width:300px;height:66px;border-radius:24px;touch-action:none;cursor:grab;
