@@ -138,7 +138,7 @@ function nextBall(){G.score+=G.bonus.sum;G.bonus=null;
 // ----- Eingaben -----
 RP.flip=(side,down)=>{const f=T.flips;if(G.tilt||G.state==='over')down=false;
  if(G.cup&&G.cup.ph==='pick'){if(down){const p=G.cup.press||(G.cup.press={t:S.time,l:0,r:0});if(side)p.r=1;else p.l=1}return}
- f[side].down=down;if(f[2].side===side)f[2].down=down;
+ f[side].down=down;for(let i=2;i<f.length;i++)if(f[i].side===side)f[i].down=down;
  if(down){sfx('flip');if(G.state==='plunge'||G.first)G.skill=(G.skill+(side?1:2))%3;else{const l=G.lanes;G.lanes=side?[l[2],l[0],l[1]]:[l[1],l[2],l[0]]}}};
 RP.nudge=()=>{if(G.state!=='play'||G.tilt)return;const now=S.time;G.nudges=G.nudges.filter(t=>now-t<5);G.nudges.push(now);
  for(const b of S.balls)if(b.st==='free'){b.vy-=170;b.vx+=(Math.random()-.5)*150}fx('shake',9);sfx('bump');
