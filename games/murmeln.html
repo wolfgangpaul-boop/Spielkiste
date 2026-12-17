@@ -164,7 +164,7 @@ function layout(){
  tw=Math.max(11,Math.min(20,Math.min(spacing*.2,bh*.03)));mr=tw*.66;sr=tw*1.35;
  cw=Math.min(spacing*.82,tw*5.2);chh=Math.min(cw*.82,bh*.13);
  cupY=oy+bh-chh-10;
- const topY=oy+tw*3.6,swTop=topY+tw*(nodes.some(n=>n.type==='join')?7.4:3.2),swBot=cupY-Math.max(tw*7,bh*.16);
+ const nearH=srcs.some(n=>n.x*bw<120),topY=oy+tw*3.6+(nearH?30:0),swTop=topY+tw*(nodes.some(n=>n.type==='join')?7.4:3.2),swBot=cupY-Math.max(tw*7,bh*.16);
  for(const n of nodes){
   n.px=ox+n.x*bw;
   if(n.type==='src')n.py=topY;else if(n.type==='cup')n.py=cupY;else if(n.type==='join')n.py=topY+tw*4.2;
@@ -181,7 +181,12 @@ function layout(){
 function geom(e){
  const A=e.a,B=e.b,ax=A.px,ay=A.py,bx=B.px,by=B.py+(B.type==='cup'?chh*.02:0);
  const dy=by-ay,pts=[];
- const c1x=ax,c1y=ay+dy*.5,c2x=bx,c2y=by-dy*.5;
+ // Aus einer Weiche laufen die Bahnen schräg heraus, damit die Drehscheibe die Richtung schon in sich zeigt
+ // und laufen geradlinig auf die Weichenmitte zu, so passt die Rinne der Drehscheibe genau an beide Ränder
+ const fromSw=A.type==='sw',toSw=B.type==='sw',dx=bx-ax;
+ // höchstens 45° schräg, damit jede Bahn oben in die Scheibe hinein- und unten herausläuft
+ const v1=fromSw?Math.max(dy*.4,tw*3.4):dy*.5,v2=toSw?Math.max(dy*.4,tw*3.4):dy*.5,cl=(v,m)=>Math.max(-m,Math.min(m,v));
+ const c1x=fromSw?ax+cl(dx*.4,v1):ax,c1y=ay+v1,c2x=toSw?bx-cl(dx*.4,v2):bx,c2y=by-v2;
  const N=32;let len=0,px=ax,py=ay;
  for(let i=0;i<=N;i++){const t=i/N,u=1-t,x=u*u*u*ax+3*u*u*t*c1x+3*u*t*t*c2x+t*t*t*bx,y=u*u*u*ay+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*by;if(i)len+=Math.hypot(x-px,y-py);pts.push([x,y,len]);px=x;py=y}
  e.pts=pts;e.len=len;
@@ -442,6 +447,26 @@ function draw(){
  if(state==='ready'){const t=readyT;g.save();g.globalAlpha=Math.min(1,t*3,(2.2-t)*3);g.font='800 46px "Baloo 2",system-ui';g.textAlign='center';g.fillStyle='#ffe28a';g.strokeStyle='rgba(50,20,5,.8)';g.lineWidth=7;const s=t<1.2?'Level '+level:'Los!';g.strokeText(s,W/2,H*.45);g.fillText(s,W/2,H*.45);g.restore()}
 }
 let readyT=0,drops=[];
+const SCH0=new Image();SCH0.src='../art/murmeln/scheibe0.webp';
+// Drehscheibe für eine Stellung: glatte Holzscheibe, darin die echten Bahnstücke (Zulauf + offene Bahn), daher immer bündig
+function discImg(s,t,D){const key=t+'|'+Math.round(D*dpr)+'|'+Math.round(s.px)+','+Math.round(s.py);s.dc=s.dc||{};if(s.dc[t]&&s.dc[t].key===key)return s.dc[t].c;
+ const c=document.createElement('canvas'),P=Math.ceil(D*dpr);c.width=c.height=P;const x=c.getContext('2d');x.scale(dpr,dpr);
+ x.drawImage(s.flip?tintSch0():SCH0,0,0,D,D);
+ x.save();x.beginPath();x.arc(D/2,D/2,D*.425,0,7);x.clip();x.translate(D/2-s.px,D/2-s.py);
+ // Rinne = die echten Bahnstücke (Zulauf und offene Bahn), daher exakt bündig mit den Bahnen draußen
+ const inE=edges.find(e=>e.b===s),out=s.out[t];
+ if(inE)paintRange(x,inE,Math.max(0,inE.len-D),inE.len+2);paintRange(x,out,0,Math.min(out.len,D));
+ x.restore();
+ // Messing-Drehachse in der Mitte (verdeckt die Knickstelle der Rinne)
+ {const hr=(tw+7)*.36,hg=x.createRadialGradient(D/2-hr*.35,D/2-hr*.4,hr*.1,D/2,D/2,hr);hg.addColorStop(0,'#fff2c2');hg.addColorStop(.55,'#c9953a');hg.addColorStop(1,'#6e4a12');
+  x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=3;x.shadowOffsetY=1.5;x.fillStyle=hg;x.beginPath();x.arc(D/2,D/2,hr,0,7);x.fill();x.restore();
+  x.strokeStyle='rgba(80,50,10,.85)';x.lineWidth=1.2;x.beginPath();x.arc(D/2,D/2,hr,0,7);x.stroke();x.lineWidth=1.6;x.beginPath();x.moveTo(D/2-hr*.55,D/2+hr*.2);x.lineTo(D/2+hr*.55,D/2-hr*.2);x.stroke()}
+ // leichte Innenschattierung: die Rinne liegt in der Scheibe
+ const gr=x.createRadialGradient(D/2,D/2,D*.3,D/2,D/2,D*.43);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(40,20,0,.25)');x.fillStyle=gr;x.beginPath();x.arc(D/2,D/2,D*.43,0,7);x.fill();
+ s.dc[t]={key,c};return c}
+function paintRange(c,e,s0,s1){const T=ART.bahn,th=tw+7,sc=T.naturalHeight/th,ds=1.5;
+ for(let d=s0;d<Math.min(e.len,s1);d+=ds){const[x,y,a]=at(e,d+ds/2);const sx=((d*sc)%T.naturalWidth),sw=Math.min(ds*sc+1,T.naturalWidth-sx);c.save();c.translate(x,y);c.rotate(a);c.drawImage(T,sx,0,sw,T.naturalHeight,-ds/2-.6,-th/2,ds+1.2,th);c.restore()}}
+let sch0T=null;function tintSch0(){if(sch0T)return sch0T;const c=document.createElement('canvas');c.width=SCH0.naturalWidth;c.height=SCH0.naturalHeight;const x=c.getContext('2d');x.filter='grayscale(1)';x.drawImage(SCH0,0,0);x.filter='none';x.globalCompositeOperation='multiply';x.fillStyle='#9ad4ff';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(SCH0,0,0);return sch0T=c}
 const SCH=new Image();SCH.src='../art/murmeln/scheibe.webp';let schT=null;
 function tintSch(){if(schT)return schT;const c=document.createElement('canvas');c.width=SCH.naturalWidth;c.height=SCH.naturalHeight;const x=c.getContext('2d');x.filter='grayscale(1)';x.drawImage(SCH,0,0);x.filter='none';x.globalCompositeOperation='multiply';x.fillStyle='#9ad4ff';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(SCH,0,0);return schT=c}
 const LEV=new Image();LEV.src='../art/murmeln/hebel.webp';let levT=null;
@@ -462,21 +487,14 @@ function drawSwitch(s){
  const eL=s.out[0],eR=s.out[1];const pL=at(eL,Math.min(eL.len*.3,R*3)),pR=at(eR,Math.min(eR.len*.3,R*3));
  const aL=Math.atan2(pL[1]-y,pL[0]-x),aR=Math.atan2(pR[1]-y,pR[0]-x),a=aL+(aR-aL)*s.ang;
  g.restore();
- // Richtung auf einen Blick: gesperrte Bahn abgedunkelt, offene Bahn mit leuchtenden Pfeilen
- for(const [e,on] of [[eL,1-s.ang],[eR,s.ang]]){const L=Math.min(e.len*.7,R*4.2);
-  if(on<.98){g.save();g.lineCap='round';const n=14;for(let i=0;i<n;i++){const p0=at(e,L*i/n),p1=at(e,L*(i+1)/n);g.strokeStyle=`rgba(25,12,4,${.52*(1-on)*(1-i/n*.6)})`;g.lineWidth=tw+8;g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0],p1[1]);g.stroke()}g.restore()}
-}
  if(LEV.complete&&LEV.naturalWidth){const im=s.flip?tintLev():LEV;
   // Drehscheibe: die eingelassene Rinne verbindet sichtbar die obere Bahn mit der offenen; beim Umschalten dreht sie sich wie eine Münze um
-  if(SCH.complete&&SCH.naturalWidth){const inE=edges.find(e=>e.b===s);let dIn=-Math.PI/2;if(inE){const q=at(inE,Math.max(0,inE.len-R*1.5));dIn=Math.atan2(q[1]-y,q[0]-x)}
-   const mid=(u,v)=>{let d=v-u;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return u+d/2};
-   const dA=at(eL,Math.min(eL.len*.5,R*2.4)),dB=at(eR,Math.min(eR.len*.5,R*2.4)),aLo=Math.atan2(dA[1]-y,dA[0]-x),aRo=Math.atan2(dB[1]-y,dB[0]-x);
-   const k=s.ang,right=k>=.5,sx=Math.max(.06,Math.abs(2*k-1)),D=R*3.3,im=s.flip?tintSch():SCH;
-   const rho=right?mid(dIn,aRo)-348*Math.PI/180:mid(dIn,aLo)-192*Math.PI/180;
-   g.save();g.translate(x,y);g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=7;g.shadowOffsetX=2;g.shadowOffsetY=4;
-   const ax=right?aRo:aLo;g.rotate(ax);g.scale(sx,1);g.rotate(-ax);g.rotate(rho);if(!right)g.scale(-1,1);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
+  if(SCH0.complete&&SCH0.naturalWidth&&ok('bahn')){const t=s.state?1:0,near=Math.min(...sws.filter(o=>o!==s).map(o=>Math.hypot(o.px-x,o.py-y)),1e9),D=Math.max(R*2.4,Math.min(R*3.3,near*.94));
+   const dir=e=>{const q=at(e,Math.min(e.len*.5,R*2.4));return Math.atan2(q[1]-y,q[0]-x)};const aT=dir(t?eR:eL),aO=dir(t?eL:eR);
+   let dd=aO-aT;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;const p=1-Math.abs(t-s.ang),rot=(1-p)*dd;
+   const im=discImg(s,t,D);g.save();g.translate(x,y);g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=7;g.shadowOffsetX=2;g.shadowOffsetY=4;g.rotate(rot);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
    if(s.pulse){g.globalAlpha=s.pulse;g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(0,0,D*.5*(1.25-s.pulse*.2),0,7);g.stroke();g.globalAlpha=1}
-   if(s.flip){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.beginPath();g.arc(0,0,D*.56,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,D*.56,Math.PI*.15,Math.PI*.7);g.stroke()}
+   if(s.flip){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.beginPath();g.arc(0,0,D*.58,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,D*.58,Math.PI*.15,Math.PI*.7);g.stroke()}
    g.restore();return}
  }
  if(P){const im=s.flip?tinted('weiche','~#7cc6ff',0,1):ART.weiche,D=R*2.45;g.save();g.translate(x,y);
