@@ -409,7 +409,7 @@ function load(n){
  C=cfg(n);buildLevel(C);marbles=[];fx=[];errors=0;done=0;spawned=0;paused=false;
  ['win','fail','pause'].forEach(id=>$(id).hidden=true);
  $('lvl').textContent='Level '+n;
- const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.src='../art/murmeln/brett.webp';
+ const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.onerror=()=>{if(!bgImg.dataset.f){bgImg.dataset.f=1;bgImg.src='../art/murmeln/brett.webp'}};bgImg.src='../art/murmeln/welt'+(w+1)+'.webp';
  layout();ui();
  state='ready';readyT=0;
 }
