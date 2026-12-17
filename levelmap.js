@@ -36,7 +36,8 @@ function open(o){
  if(o.daily){const d=document.createElement('button');d.className='lm-daily'+(o.daily.done?' done':'');d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=o.daily.title||'Tagesaufgabe';d.querySelector('span').textContent=o.daily.text||'';d.onclick=()=>{snd('tap');const f=o.daily.onClick;close();f&&f()};root.querySelector('.lm-daily-slot').appendChild(d)}
 
  // Beim Feiern ist das neue Level zuerst noch zu und springt dann auf.
- const fresh=o.celebrate&&o.celebrate.unlock!==false?o.celebrate.level+1:0;
+ // Nur ein wirklich neu freigespieltes Level (noch ohne Sterne, ganz vorn) startet zu; schon geschaffte bleiben, wie sie sind.
+ const fresh=o.celebrate&&o.celebrate.unlock!==false&&!(starsOf(o.celebrate.level+1)>0)&&o.celebrate.level+1>=(o.max||0)?o.celebrate.level+1:0;
  let gi=0;const nodeEls={};
  for(const w of worlds){
   const sec=document.createElement('section');sec.className='lm-world';sec.style.setProperty('--wc',w.color||'#2fa38f');
@@ -85,7 +86,7 @@ function open(o){
  requestAnimationFrame(()=>{scrollTo(startN,false);if(o.celebrate)celebrate(o.celebrate)});
 
  // Nach einem Sieg: Sterne fliegen in den Knoten, Weg zum nächsten Level, Schloss springt auf, Figur hüpft weiter.
- function celebrate({level,stars}){
+ function celebrate({level,stars}){stars=Math.max(stars||0,Math.min(3,starsOf(level)||0));
   const a=nodeEls[level],b=nodeEls[level+1];if(!a)return;
   a.querySelector('.lm-stars')?.classList.remove('none');const sEl=a.querySelectorAll('.lm-stars i');sEl.forEach(i=>i.classList.remove('on'));
   for(let i=0;i<Math.min(3,stars||0);i++)setTimeout(()=>{sEl[i].classList.add('on','pop');snd('ding')},350+i*260);
