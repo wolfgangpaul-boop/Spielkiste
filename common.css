@@ -1,9 +1,11 @@
-:root{color-scheme:light dark;--bg:light-dark(#fff9ec,#1b1830);--ink:light-dark(#1d1b2c,#f6f2ff);--panel:light-dark(#ffffff,#2b2647);--muted:light-dark(#5f5a74,#bdb6d6);--line:light-dark(#f0dfb6,#15122a);--sun:#ffc93a;--acc:#ff5a5f;--disp:'Baloo 2',ui-rounded,'Arial Rounded MT Bold',system-ui,sans-serif}
+/* Eine Schrift für die ganze Spielkiste: Literata (SIL OFL), selbst mitgeliefert. Regeln: DESIGN.md */
+@font-face{font-family:Spielschrift;src:url(fonts/literata.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff9ec,#1b1830);--ink:light-dark(#1d1b2c,#f6f2ff);--panel:light-dark(#ffffff,#2b2647);--muted:light-dark(#5f5a74,#bdb6d6);--line:light-dark(#f0dfb6,#15122a);--sun:#ffc93a;--acc:#ff5a5f;--font:Spielschrift,Georgia,serif;--disp:var(--font)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--disp);overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 var(--disp);font-variant-numeric:lining-nums tabular-nums;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .bar{display:flex;align-items:center;gap:10px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}
@@ -106,11 +108,11 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 .lm-pic{position:absolute;z-index:1;width:74px;margin-top:-40px;padding:6px 6px 4px;border-radius:16px;background:#fffaf0;box-shadow:0 4px 0 rgba(60,30,5,.25),0 6px 14px rgba(0,0,0,.25);text-align:center;pointer-events:none;transform:rotate(-3deg)}
 .lm-pic.r{margin-left:52px}.lm-pic.l{margin-left:-126px;transform:rotate(3deg)}
 .lm-pic img{display:block;width:62px;height:62px}
-.lm-pic span{display:block;font:700 12px/1.2 var(--disp);color:#5a3a18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm-pic span{display:block;font:700 14px/1.2 var(--disp);color:#5a3a18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lm-node.sp-key .lm-badge{background:#e0a000}
 .lm-node.sp-end .lm-badge{background:#7a3fd0}
 .lm-node.sp-boss .lm-disc,.lm-node.sp-end .lm-disc{border-radius:24px}
-.lm-label{margin-top:-2px;padding:2px 8px;border-radius:9px;background:rgba(74,38,16,.85);color:#fff;font:700 13px/1.2 var(--disp);white-space:nowrap}
+.lm-label{margin-top:-2px;padding:2px 8px;border-radius:9px;background:rgba(74,38,16,.85);color:#fff;font:700 14px/1.2 var(--disp);white-space:nowrap}
 .lm-pin{position:absolute;z-index:4;width:0;height:0;pointer-events:none;transition:left .6s ease,top .6s ease}
 .lm-pin span{position:absolute;left:-21px;top:-104px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 8px rgba(0,0,0,.35);font:800 20px/1 var(--disp);color:#fff;animation:lmbob 1.1s ease-in-out infinite}
 .lm-pin span::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top:9px solid #fff;border-bottom:0}
@@ -131,7 +133,7 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
  html.pcwide body>header.bar .ttl b{font-size:34px}
  html.pcwide body>header.bar .ttl span{font-size:19px}
  html.pcwide body>footer.bar>*:not(.btn){flex:none}
- html.pcwide body>footer.bar .tb{flex:none;width:100%;max-width:200px;min-height:60px;flex-direction:row;justify-content:flex-start;gap:clamp(6px,.8vw,12px);padding:0 clamp(8px,1.2vw,18px);font-size:clamp(13px,1.25vw,18px);overflow:hidden;white-space:nowrap}
+ html.pcwide body>footer.bar .tb{flex:none;width:100%;max-width:200px;min-height:60px;flex-direction:row;justify-content:flex-start;gap:clamp(6px,.8vw,12px);padding:0 clamp(8px,1.2vw,18px);font-size:clamp(14px,1.25vw,18px);overflow:hidden;white-space:nowrap}
  html.pcwide body>main{margin:22px 0}
  html.pcwide #stage>svg{max-width:none}
 }
@@ -177,7 +179,7 @@ html[data-skin=honig]{--k-face:linear-gradient(#ffe7a6,#f7b839 55%,#e8981b);--k-
 .box .btn:active{transform:translateY(2px)}
 /* ---------- Edler Look, Runde 2 ---------- */
 /* Ruhige Zahlenschrift für Punkte, Level und Titel oben: klassische Buchschrift, gleich breite Ziffern. */
-:root{--num:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+:root{--num:Spielschrift,Georgia,serif}
 header .ttl b{font-family:var(--num);font-weight:700;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em}
 header .ttl span{letter-spacing:.02em}
 /* Sterne im Fenster: goldene Prägung, nicht verdiente Sterne sind ins Papier gedrückt. */
@@ -221,3 +223,15 @@ html.scene footer.bar{background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,var(--
 }
 /* Levelkarte behält ihre Holzleiste, auch wenn das Spiel die Bühne nutzt */
 html.scene .lm-head.bar{background:linear-gradient(#e9b56d,#d9984d)!important;box-shadow:0 4px 0 rgba(110,55,15,.35),0 8px 18px rgba(0,0,0,.25)!important}
+/* ---------- Zurück-Knopf: gezeichneter Pfeil in einer kleinen Münze statt Schriftzeichen (DESIGN.md) ---------- */
+.ar{position:relative;display:inline-block;flex:none;width:28px;height:28px;margin:0 10px 0 -4px;vertical-align:-8px;border-radius:50%;
+ background:rgba(0,0,0,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.35)}
+.ar::before{content:'';position:absolute;left:8px;top:12.5px;width:13px;height:3px;border-radius:2px;background:currentColor}
+.ar::after{content:'';position:absolute;left:8.5px;top:9px;width:7px;height:7px;border-left:3px solid currentColor;border-bottom:3px solid currentColor;border-radius:0 0 0 2px;transform:rotate(45deg)}
+.btn:has(> .ar){display:inline-flex;align-items:center}
+.rpbtn .ar{margin:0;vertical-align:middle}
+/* Am Handy zeigt Zurück nur den Pfeil (Knopf 52 × 52), damit Titel und Spielstand ganz in die Leiste passen; am PC Pfeil + Wort. */
+@media(max-width:699px){
+ .btn:has(> .ar){font-size:0!important;width:52px;min-width:52px!important;padding:0!important;justify-content:center;flex:none}
+ .btn:has(> .ar) .ar{margin:0;width:30px;height:30px;background:none;box-shadow:none;transform:scale(1.2)}
+}

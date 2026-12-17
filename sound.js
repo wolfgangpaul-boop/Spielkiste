@@ -1,4 +1,6 @@
 // Einfache Musik und Geräusche für alle Spiele (Web Audio, keine Dateien).
+// Spielschrift (Literata) früh laden; sobald sie da ist, zeichnen die Spiele ihre Leinwand neu (resize), damit kein Ersatzschrift-Text stehen bleibt.
+try{document.fonts.load('700 20px Spielschrift').then(()=>dispatchEvent(new Event('resize')))}catch(e){}
 (()=>{
 const K='spielkiste.sound';
 let st={mode:0}; // 0 = Musik + Geräusche, 1 = nur Geräusche, 2 = stumm
@@ -124,23 +126,24 @@ function start(){want=true;if(st.mode!==0||!ac())return;
 function stopSynth(){clearInterval(timer);timer=null}
 function stop(){want=false;stopSynth();clearTimeout(mpause);if(msrc){const s=msrc;msrc=null;try{const t=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t);mgain.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}}
 // Plastisch gemaltes Lautsprecher-Symbol (wie die Spielzeugtasten), keine Strichgrafik und kein Systememoji
-function speaker(mode){
+function speaker(mode,dark){
  const S=30,d=Math.min(devicePixelRatio||1,3),cv=document.createElement('canvas');cv.width=cv.height=S*d;cv.style.width=cv.style.height=S+'px';cv.className='sndico';
  const c=cv.getContext('2d');c.scale(d,d);c.lineCap='round';c.lineJoin='round';
  const body=()=>{c.beginPath();c.moveTo(4,11.5);c.lineTo(9,11.5);c.lineTo(15,6);c.quadraticCurveTo(16.5,5.2,16.5,7);c.lineTo(16.5,23);c.quadraticCurveTo(16.5,24.8,15,24);c.lineTo(9,18.5);c.lineTo(4,18.5);c.quadraticCurveTo(2.5,18.5,2.5,17);c.lineTo(2.5,13);c.quadraticCurveTo(2.5,11.5,4,11.5);c.closePath()};
  const marks=()=>{c.beginPath();if(mode===2){c.moveTo(20.5,11);c.lineTo(27.5,19);c.moveTo(27.5,11);c.lineTo(20.5,19)}else{c.arc(17,15,5.2,-.85,.85);if(mode===0){c.moveTo(17+9.6*Math.cos(-.9),15+9.6*Math.sin(-.9));c.arc(17,15,9.6,-.9,.9)}}};
  const paint=(dy,fill,stroke)=>{c.save();c.translate(0,dy);body();c.fillStyle=fill;c.fill();marks();c.strokeStyle=stroke;c.lineWidth=3.2;c.stroke();c.restore()};
- paint(1.6,'rgba(90,40,10,.55)',mode===2?'rgba(120,20,20,.55)':'rgba(90,40,10,.55)');
- const g=c.createLinearGradient(0,5,0,25);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#efe3cf');
+ // Auf hellen Knöpfen dunkel gemalt, auf dunklen hell (DESIGN.md: nie hell auf hell)
+ if(dark)paint(1.2,'rgba(255,255,255,.7)','rgba(255,255,255,.7)');else paint(1.6,'rgba(90,40,10,.55)',mode===2?'rgba(120,20,20,.55)':'rgba(90,40,10,.55)');
+ const g=c.createLinearGradient(0,5,0,25);if(dark){g.addColorStop(0,'#7a4418');g.addColorStop(1,'#4a2508')}else{g.addColorStop(0,'#ffffff');g.addColorStop(1,'#efe3cf')}
  const red=c.createLinearGradient(0,10,0,20);red.addColorStop(0,'#ff7b6e');red.addColorStop(1,'#d93a32');
  c.save();body();c.fillStyle=g;c.fill();c.restore();
  c.save();marks();c.strokeStyle=mode===2?red:g;c.lineWidth=3.2;c.stroke();c.restore();
- c.save();c.beginPath();c.ellipse(8,12.8,3.2,1.1,-.2,0,7);c.fillStyle='rgba(255,255,255,.9)';c.fill();c.restore();
+ if(!dark){c.save();c.beginPath();c.ellipse(8,12.8,3.2,1.1,-.2,0,7);c.fillStyle='rgba(255,255,255,.9)';c.fill();c.restore()}
  return cv;
 }
 const LBL=['Musik und Geräusche an','Nur Geräusche','Ton aus'];
 function button(b){
- const draw=()=>{b.classList.add('sndbtn');b.textContent='';const ic=speaker(st.mode);ic.setAttribute('aria-hidden','true');b.appendChild(ic);b.classList.toggle('off',st.mode===2);b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
+ const draw=()=>{b.classList.add('sndbtn');b.textContent='';const m=getComputedStyle(b).color.match(/[\d.]+/g)||[255,255,255],dark=(.2126*m[0]+.7152*m[1]+.0722*m[2])<110;const ic=speaker(st.mode,dark);ic.setAttribute('aria-hidden','true');b.appendChild(ic);b.classList.toggle('off',st.mode===2);b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
  draw();
  b.addEventListener('click',()=>{st.mode=(st.mode+1)%3;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}draw();if(st.mode===0)start();else stop();if(st.mode<2)play('tap')});
 }
@@ -178,9 +181,9 @@ window.Sound={play,roll,start,stop,button,splash,rate,song(s){song=s;step=0},sta
  .co-dot.tap{animation:coT 1.2s ease-in-out infinite}@keyframes coT{0%,100%{transform:scale(1)}45%{transform:scale(.78)}}
  .co-dot.sw{animation:coS 1.8s ease-in-out infinite}@keyframes coS{0%{transform:translate(0,0);opacity:0}12%{opacity:1}70%{transform:translate(var(--dx),var(--dy));opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
  .co-tip{position:fixed;z-index:41;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 28px));box-sizing:border-box;background:#fffaf0;color:#4a2a10;
-  border-radius:20px;padding:12px 14px 10px;font:700 18px/1.3 "Baloo 2",system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:coIn .25s ease-out}
- .co-tip small{display:block;font-size:13px;color:#a07a50;margin-bottom:2px}
- .co-tip button{margin-top:8px;border:0;border-radius:14px;padding:8px 18px;min-height:44px;font:800 16px "Baloo 2",system-ui,sans-serif;color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522}
+  border-radius:20px;padding:12px 14px 10px;font:700 18px/1.3 Spielschrift,system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:coIn .25s ease-out}
+ .co-tip small{display:block;font-size:14px;color:#7a5a3a;margin-bottom:2px}
+ .co-tip button{margin-top:8px;border:0;border-radius:14px;padding:8px 18px;min-height:44px;font:800 16px Spielschrift,system-ui,sans-serif;color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522}
  @keyframes coIn{from{opacity:0;transform:translate(-50%,8px)}}`;
  function el(t,c){const e=document.createElement(t);if(c)e.className=c;return e}
  function clear(){if(!run)return;run.dot.remove();run.tip.remove();cancelAnimationFrame(run.raf)}

@@ -1,0 +1,133 @@
+# Gestaltungsregeln der Spielkiste
+
+Für wen: Familie, vor allem Spielerinnen um die 70. Alles muss **auf einen Blick lesbar** und **ohne Rätseln bedienbar** sein, auf kleinem iPhone genauso wie am PC. Der Look ist **edel und ruhig**: warme Nacht, gemalte Bilder, Papierfenster, feine Goldkanten. Keine Bonbonfarben, kein Durcheinander.
+
+Jede Änderung wird gegen diese Regeln geprüft. Wer eine Regel bricht, schreibt im Code dazu, warum.
+
+---
+
+## 1. Schrift: eine Familie für alles
+
+- **Eine einzige Schrift: Literata** (Buchschrift für Bildschirme, frei unter SIL Open Font License, Wolfgangs Wahl vom 17.12.2026). Variable Schrift mit optischer Größe: kleine Texte werden automatisch kräftiger, große feiner. Selbst mitgeliefert in `fonts/literata.woff2` (110 KB), nicht von Google geladen: schneller, offline, kein Datenabfluss.
+- Der Name im Code ist neutral: **`Spielschrift`**. CSS: `var(--font)` (alte Namen `--disp`, `--num` zeigen darauf). Canvas: `ctx.font='700 20px Spielschrift,serif'`. Ein Schriftwechsel ist damit eine Zeile in `common.css`.
+- Gilt für Startseite, Fenster, Knöpfe, Leisten **und** für Text, den Spiele auf die Leinwand (Canvas) zeichnen. `sound.js` lädt die Schrift früh und löst danach ein `resize` aus, damit Spiele ihre Leinwand mit der richtigen Schrift neu zeichnen.
+- Erlaubte Ausnahme: echte Anzeige-Technik im Spiel selbst, z. B. die Punktmatrix-Anzeige im Flipper. Sie ist ein gezeichnetes Bauteil, keine Schrift.
+- **Gewichte** (nur diese vier):
+  | Gewicht | Wofür |
+  |---|---|
+  | 500 | Fließtext ab 18 px auf hellem Grund |
+  | 600 | Fließtext und Hinweise auf dunklem Grund oder über Bildern, Untertitel |
+  | 700 | Knöpfe, Namen, Punkte |
+  | 800 | nur Überschriften und große Zahlen (Level, Punkte im Kopf) |
+- Ziffern für Punkte, Züge, Zeiten immer **gleich breit** (`font-variant-numeric: tabular-nums`), damit Zahlen beim Hochzählen nicht springen.
+- Keine VERSALIEN für ganze Sätze. Kleine Versal-Zeilen mit Sperrung (z. B. „LOS GEHT'S“) nur als Überzeile, höchstens drei Wörter.
+- Zeilenlänge für Erklärtexte höchstens ca. 40 Zeichen auf dem Handy, 60 am PC. Zeilenabstand 1,35 bis 1,5.
+
+## 2. Größen: was ist lesbar?
+
+| Element | Mindestgröße | Normal |
+|---|---|---|
+| Fließtext, Erklärungen, Anleitungen | 17 px | 18–19 px |
+| Nebentext (Untertitel, Hinweis unter einer Liste) | 15 px | 16 px |
+| Knopfbeschriftung | 17 px | 18–21 px |
+| Beschriftung unter Symbolknöpfen (z. B. „Tipp“, „Neu“) | 14 px, Gewicht 700 (auf sehr kleinen Handys ≤ 360 px: 13 px, lange Wörter mit Trennstelle `&shy;`) | 15 px |
+| Überschrift im Fenster | 26 px | 30–38 px |
+| Spieltitel im Startbild | 38 px | bis 76 px |
+
+- **Unter 14 px gibt es keinen lesbaren Text.** Alles darunter ist Verzierung und darf keine Information tragen.
+- Text muss bei 200 % Systemvergrößerung noch passen (umbrechen statt abschneiden). Namen dürfen mit „…“ gekürzt werden, Anweisungen nie.
+
+## 3. Kontrast: die harte Regel
+
+Grundlage ist WCAG 2.2. Wir legen die Latte höher, weil ältere Augen mehr Kontrast brauchen.
+
+| Was | Mindestens (WCAG AA) | Unser Ziel |
+|---|---|---|
+| Normaler Text (unter 24 px, bzw. unter 19 px fett) | 4,5 : 1 | **7 : 1** |
+| Großer Text (ab 24 px, oder ab 19 px fett) | 3 : 1 | 4,5 : 1 |
+| Symbole, Knopfränder, Auswahlringe, Fortschrittsbalken | 3 : 1 | 4,5 : 1 |
+| Ausgegraute (gesperrte) Knöpfe | keine Pflicht | Beschriftung bleibt erkennbar |
+
+Feste Regeln, die daraus folgen:
+
+1. **Dunkel auf hell oder hell auf dunkel, nie dunkel auf dunkel oder hell auf hell.** Gilt auch für Symbole (z. B. kein hellblaues Lautsprechersymbol auf cremefarbenem Knopf).
+2. **Fenster sind immer helles Papier mit dunkler Tinte**, auch im Dunkelmodus von Windows, macOS, iOS. In Fenstern kein `light-dark()`, keine Systemfarben; das Fenster setzt `color-scheme: light`.
+3. **Leisten und Text über der Spielszene sind hell** (Lichtschrift `#fff4de` oder Weiß) mit leichtem Schatten.
+4. **Text über gemalten Bildern** steht nie direkt auf dem Bild, sondern auf einer ruhigen Platte (halbdurchsichtig dunkel oder Papier) oder bekommt einen deutlichen Schatten. Geprüft wird gegen die **hellste** Stelle des Bildes hinter dem Text.
+5. **Information nie nur über Farbe.** Die Auswahl in einer Liste wird zusätzlich durch Rahmen, Größe oder Haken gezeigt, nicht nur gelb gefärbt.
+6. Halbdurchsichtige Schrift (`opacity` unter 0,85) nur für Verzierung.
+
+## 4. Farben (Bausteine)
+
+| Name | Wert | Einsatz | Kontrast |
+|---|---|---|---|
+| Nacht | `#140f28` | Grund der Startseite | Weiß 18,6 : 1 |
+| Papier | `#fffaf0` / Verlauf `#fffdf8 → #f5ecda` | Fenster, Listenzeilen | – |
+| Tinte | `#3e2a16` | Haupttext auf Papier | 13 : 1 |
+| Tinte Überschrift | `#4a2c12` | Fenstertitel | 10,8 : 1 |
+| Tinte leise | `#6b5038` | Nebentext auf Papier | 7,1 : 1 |
+| Bernstein | `#7a4e0c` | Punkte/Level auf Papier | 6,9 : 1 |
+| Goldring | `#a8701a` | Auswahlring, eigene Zeile | 4 : 1 (Bauteil) |
+| Goldknopf | Verlauf `#fbe39a → #ecba55 → #dc9f37`, Schrift `#4a2a08` | Hauptknopf | 7,2 : 1 |
+| Papierknopf | Verlauf `#fdf8ee → #efe4cd`, Schrift `#5a3a1a` | Nebenknopf im Fenster | 8,1 : 1 |
+| Lichtschrift | `#fff4de` | Text auf dunklen Leisten und Holz | ≥ 9 : 1 |
+| Gold hell | `#f0cf84` | Überzeilen auf Nacht | 12,4 : 1 |
+
+Jedes Spiel darf eigene Weltfarben für Bild und Holz haben. Text- und Knopffarben kommen aus dieser Tabelle.
+
+## 5. Knöpfe
+
+- **Größe:** mindestens 52 × 52 px Tippfläche (Apple verlangt 44), Hauptknopf 60 px hoch. Zwischen zwei Knöpfen mindestens 8 px Luft.
+- **Ein Hauptknopf pro Ansicht** (Gold). Alles andere ist Nebenknopf (Holz bzw. Papier). Wenn zwei Knöpfe gleich wichtig aussehen, weiß niemand, wohin.
+- **Beschriftung mit Wort.** Ein Symbol allein nur bei allgemein bekannten Zeichen (Ton, Pause) und dann mit `aria-label`. Unter Symbolknöpfen in der Fußleiste steht das Wort.
+- **Rückmeldung beim Tippen:** Knopf sinkt 2 px ein (`translateY(2px)`) oder schrumpft auf 96 %. Gesperrte Knöpfe: 40 % Deckkraft, nicht unsichtbar.
+- **Symbole sind gezeichnet** (CSS/Canvas oder gemalte Bilder im gleichen Stil), **keine Emojis** und keine Schriftzeichen als Symbol (kein „‹“, „★“ als Knopfbild).
+- **Zurück-Knopf:** immer oben links (am PC oben in der Seitenleiste), gleicher Aufbau in allen Spielen: `<button class="btn"><i class="ar"></i>Zurück</button>`. Am PC Münze mit gezeichnetem Pfeil plus Wort, **am Handy (unter 700 px) nur der Pfeil** auf einem 52 × 52-Knopf, damit Titel und Spielstand ganz in die Leiste passen. Das regelt `common.css` automatisch.
+- **Text bleibt im Feld.** Kein Text darf aus einem Knopf, einer Kachel oder einer Leiste herausragen oder abgeschnitten werden. Wenn der Platz nicht reicht: erst Symbol statt Wort (wie beim Zurück-Knopf), dann sauber umbrechen (Trennstelle), nie mit „…“ kürzen. Ausnahme: frei gewählte Spielernamen dürfen mit „…“ enden.
+
+## 6. Fenster (Ergebnis, Pause, Bestenliste, Anleitung)
+
+- Helles Papier, Ecken 26 px, Innenabstand 22–28 px, Breite höchstens 460 px, mittig. Hintergrund dahinter abgedunkelt.
+- Aufbau von oben nach unten: **Überschrift → kurzer Satz → Inhalt → Knöpfe**. Höchstens zwei Knöpfe nebeneinander; der Hauptknopf ist Gold.
+- Jedes Fenster hat einen klaren Ausgang („Schließen“, „Weiter“), unten, gut erreichbar mit dem Daumen.
+- Fenster blenden sanft ein (≈ 0,3 s), springen nicht.
+
+## 7. Abstände und Raster
+
+- Raster aus 4er-Schritten: **4, 8, 12, 16, 24, 32 px.** Keine krummen Werte wie 13 px Abstand.
+- Gleiches bekommt gleiche Abstände (alle Listenzeilen gleich, alle Kacheln gleich).
+- Unten mindestens 16 px plus `env(safe-area-inset-bottom)` Abstand, damit nichts mit der Wischleiste von iPhone und Android kollidiert.
+- Spielfelder starten ganz sichtbar, nichts liegt unter Leisten verborgen.
+- Am PC wird die Breite genutzt (Spielfläche größer, Leisten breiter), aber Text bleibt in lesbaren Spalten und Fenster bleiben schmal.
+
+## 8. Bewegung und Ton
+
+- Bewegungen ruhig: 150–350 ms, weiche Kurven. Nichts blinkt dauernd außer „Tippe zum Starten“.
+- `prefers-reduced-motion` abschalten respektieren.
+- Oft wiederholte Geräusche variieren leicht und sind angenehm leise.
+
+## 9. Wann ist Design gut? (Prüfliste vor jedem Live-Stellen)
+
+Eine Ansicht ist gut, wenn alle Punkte mit Ja beantwortet sind:
+
+1. **Fünf-Sekunden-Probe:** Weiß man nach fünf Sekunden, was das ist und wohin man tippen soll?
+2. **Lesen ohne Brille:** Ist jeder Text ≥ Mindestgröße und ≥ Zielkontrast (Abschnitt 2 und 3)? Auch im Dunkelmodus?
+3. **Eine Schrift:** Kommt nur die eine Familie vor, in höchstens zwei Gewichten pro Ansicht plus Überschrift?
+4. **Ein Hauptknopf:** Gibt es genau einen goldenen Knopf (oder keinen)?
+5. **Ruhe:** Höchstens drei Farben für Text pro Ansicht, Abstände aus dem Raster, nichts klebt am Rand.
+6. **Gleich wie überall:** Zurück oben links mit Pfeil-Münze, Fenster als Papier, Knöpfe im Stil des Spiels.
+7. **Alle Geräte:** angeschaut auf kleinem iPhone (320 × 568), großem iPhone (430 × 932) und PC (1366 × 820), dazu Windows-Dunkelmodus.
+8. **Überlauf-Prüfung:** automatischer Test, der jeden sichtbaren Text gegen seinen Knopf/Kasten und den Bildschirmrand misst (Skript in den Projektdateien `spielkiste/plan/design-tests/ovf.js`), auf allen vier Größen ohne Befund.
+9. **Nahaufnahme:** Screenshot in doppelter Auflösung angeschaut, keine abgeschnittenen Buchstaben, keine Überlappungen.
+
+## 10. Kontrast schnell prüfen
+
+```
+python3 - <<'PY'
+def L(h):
+  r,g,b=[int(h.lstrip('#')[i:i+2],16)/255 for i in (0,2,4)]
+  f=lambda c:c/12.92 if c<=.03928 else ((c+.055)/1.055)**2.4
+  return .2126*f(r)+.7152*f(g)+.0722*f(b)
+a,b='3e2a16','fffaf0'; x,y=sorted([L(a),L(b)]); print(round((y+.05)/(x+.05),1))
+PY
+```

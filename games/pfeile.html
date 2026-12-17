@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pfeilwege</title>
 <meta name="claude:search" content="Ein Pfeil-Rätsel im Holzkasten: Farbige, gebogene Pfeile liegen in einem Bild aus Rillen. Tippt man einen Pfeil an, gleitet er hinaus, aber nur, wenn der Weg frei ist. Sind alle Pfeile weg, ist das Bild entdeckt. 36 handgebaute Bildlevel in drei Welten mit Levelkarte und Sternen, danach Bonuslevel.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
 <script src="../levelmap.js"></script>
@@ -88,11 +88,11 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
  .ttl b{font-size:19px}.ttl span{font-size:14px}
  #meter{font-size:26px;min-width:84px}
 }
-@media(max-width:340px){.bar{gap:4px;padding-left:8px;padding-right:8px}.bar .btn{padding:0 8px;font-size:15px;min-width:46px}.ttl b{font-size:16px}.ttl span{font-size:13px}#meter{font-size:20px;min-width:62px;gap:0}}
+@media(max-width:340px){.bar{gap:4px;padding-left:8px;padding-right:8px}.bar .btn{padding:0 8px;font-size:15px;min-width:46px}.ttl b{font-size:16px}.ttl span{font-size:15px}#meter{font-size:20px;min-width:62px;gap:0}}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
 <div id="pbar"><div id="prog"><i></i></div><button class="btn" id="zbtn" hidden aria-label="Ganzes Brett oder vergrößern"><svg viewBox="0 0 24 24" width="28" height="28"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 10h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="zp" d="M10 7v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <main id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></main>
 <footer class="bar"><div id="meter" aria-label="Herzen"><span>♥</span><span>♥</span><span>♥</span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>

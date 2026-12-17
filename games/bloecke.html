@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Blockregen</title>
 <meta name="claude:search" content="Ein Puzzle mit fallenden Blöcken aus vier Steinen im Holzspielzeug-Look: Blöcke schieben, drehen und festhalten, volle Reihen verschwinden mit Funkeln. Mit großen Knöpfen, Wischsteuerung, drei Vorschausteinen, Halten-Fach, Schattenstein, Kombos, steigendem Tempo und Startlevel-Auswahl.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
 <style>
@@ -59,7 +59,7 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Menü</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Menü</button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar">
  <button class="btn" id="bh" aria-label="Stein festhalten"></button>
@@ -69,7 +69,7 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 <div class="overlay" id="over" hidden><div class="box"><h2 id="overh">Spiel vorbei</h2><div class="rec" id="overrec" hidden>Neuer Rekord!</div><div class="stats" id="stats"></div><div class="row"><button class="btn" id="omodes">Spielart</button><button class="btn" data-board id="oboard">Bestenliste</button><button class="btn big" id="again">Nochmal</button></div></div></div>
 <div class="overlay" id="levels" hidden><div class="box"><h2>Startlevel</h2><p>Je höher, desto schneller.</p><div class="lvgrid" id="lvgrid"></div><button class="btn" id="lvclose">Schließen</button></div></div>
 <div class="overlay" id="pause" hidden><div class="box"><h2>Pause</h2><p id="pmode"></p><div class="col"><button class="btn big" id="pgo">Weiter</button><button class="btn" id="pnew">Neu starten</button><button class="btn" id="pmodes">Andere Spielart</button><button class="btn" id="plv">Startlevel wählen</button><button class="btn" id="pend">Beenden und auswerten</button></div></div></div>
-<div class="modescreen" id="modes" hidden><header class="bar"><button class="btn" id="mclose">‹ Zurück</button><div class="ttl"><b>Spielart</b></div><span class="pill" id="mpill"></span></header><div class="modes" id="modelist"></div></div>
+<div class="modescreen" id="modes" hidden><header class="bar"><button class="btn" id="mclose"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Spielart</b></div><span class="pill" id="mpill"></span></header><div class="modes" id="modelist"></div></div>
 
 <script>
 {
@@ -265,7 +265,7 @@ function fit(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Mat
  const pad=10,gap=10;cs=Math.floor(Math.min((W-pad*2-gap-26)/(CW+3.3),(H-pad*2-26)/CH));cs=Math.max(cs,10);fr=Math.max(8,Math.round(cs*.42));
  const wide=W>(CW+3.3)*cs*1.9,sw=Math.round(cs*(wide?4.4:3.3)),total=CW*cs+fr*2+gap+sw;/* PC: Seitenfächer breiter */bx=Math.round((W-total)/2)+fr;by=Math.round((H-CH*cs)/2);
  side={x:bx+CW*cs+fr+gap,w:sw,y:by-fr};sprites={};drawBg=null}
-function ftext(c,t,x,y,px,wt,max){c.font=`${wt} ${Math.round(px)}px "Baloo 2",sans-serif`;const w=c.measureText(t).width;if(w>max){c.font=`${wt} ${Math.floor(px*max/w)}px "Baloo 2",sans-serif`}c.fillText(t,x,y)}
+function ftext(c,t,x,y,px,wt,max){c.font=`${wt} ${Math.round(px)}px Spielschrift,sans-serif`;const w=c.measureText(t).width;if(w>max){c.font=`${wt} ${Math.floor(px*max/w)}px Spielschrift,sans-serif`}c.fillText(t,x,y)}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function shade(hex,k){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))));return`rgb(${f(r)},${f(g)},${f(b)})`}
 // Ein Stein wie aus glänzendem Spielzeug-Kunststoff, einmal pro Farbe und Größe vorgemalt.
@@ -384,11 +384,11 @@ function draw(dt,now){
  texts=texts.filter(t=>{t.t+=dt;if(t.t<0)return true;const life=1.3;if(t.t>life)return false;
   const k=Math.min(1,t.t/.18),sc=t.t<.18?.4+.8*easeOut(k)+.0:1.2-.2*Math.min(1,(t.t-.18)/.15),a=Math.min(1,(life-t.t)/.3);
   const X=bx+CW*cs/2,Y=by+Math.max(1.4,Math.min(CH-1.4,t.y-t.t*.9))*cs;c.globalAlpha=a;c.save();c.translate(X,Y);
-  c.font=`800 ${Math.round(cs*t.size)}px "Baloo 2",sans-serif`;const fw=c.measureText(t.s).width,lim=CW*cs*.9/1.2;c.scale(sc*Math.min(1,lim/fw),sc*Math.min(1,lim/fw));c.lineWidth=cs*.28;c.strokeStyle='rgba(40,10,60,.85)';c.strokeText(t.s,0,0);c.fillStyle=t.c;c.fillText(t.s,0,0);c.restore();c.globalAlpha=1;return true});
+  c.font=`800 ${Math.round(cs*t.size)}px Spielschrift,sans-serif`;const fw=c.measureText(t.s).width,lim=CW*cs*.9/1.2;c.scale(sc*Math.min(1,lim/fw),sc*Math.min(1,lim/fw));c.lineWidth=cs*.28;c.strokeStyle='rgba(40,10,60,.85)';c.strokeText(t.s,0,0);c.fillStyle=t.c;c.fillText(t.s,0,0);c.restore();c.globalAlpha=1;return true});
  if(banner){banner.t+=dt;const life=1.6,t=banner.t;if(t>life)banner=null;else{
   const k=t<.3?easeOut(t/.3):t>life-.3?1-(t-(life-.3))/.3:1;const X=bx+CW*cs/2,Y=by+CH*cs*.36;
   c.globalAlpha=k;c.fillStyle='rgba(30,8,50,.55)';c.fillRect(bx,Y-cs*1.3,CW*cs,cs*2.6);c.save();c.translate(X+(1-k)*-40,Y);
-  c.font=`800 ${Math.round(cs*1.6)}px "Baloo 2",sans-serif`;c.lineWidth=cs*.3;c.strokeStyle='rgba(40,10,60,.9)';c.strokeText(banner.s,0,0);c.fillStyle='#ffd84a';c.fillText(banner.s,0,0);c.restore();c.globalAlpha=1}}
+  c.font=`800 ${Math.round(cs*1.6)}px Spielschrift,sans-serif`;c.lineWidth=cs*.3;c.strokeStyle='rgba(40,10,60,.9)';c.strokeText(banner.s,0,0);c.fillStyle='#ffd84a';c.fillText(banner.s,0,0);c.restore();c.globalAlpha=1}}
  c.restore(); // Ende Wackeln
  if(glow>0){c.fillStyle=`rgba(255,240,200,${glow*.45})`;c.fillRect(0,0,W,H);glow=Math.max(0,glow-dt*3)}
  // Punktezähler zählt weich hoch
@@ -468,7 +468,7 @@ function cardArt(k){const w=124,h=104,o=document.createElement('canvas');o.width
  fill.forEach((v,i)=>{if(v){const x=i%6,y=rows-3+Math.floor(i/6);c.drawImage(sprite(COLORS[k==='tasks'?7:(i*3+k.length)%7],s),x0+x*s,y0+y*s,s,s)}});
  const P=MODES[k].p,m=ROT[P][0];for(const[x,y]of m)c.drawImage(sprite(COLORS[P],s),x0+(x+1)*s,y0+(y+1)*s,s,s);
  if(k==='sprint'){const cx2=w-24,cy2=28;c.fillStyle='#fff';c.beginPath();c.arc(cx2,cy2,18,0,7);c.fill();c.fillStyle='#e8e2f4';c.fillRect(cx2-4,cy2-25,8,6);
-  c.strokeStyle='#ff5a5f';c.lineWidth=3;c.beginPath();c.arc(cx2,cy2,14,-Math.PI/2,Math.PI*.9);c.stroke();c.fillStyle='#2b1a3d';c.font='800 14px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('40',cx2,cy2+1)}
+  c.strokeStyle='#ff5a5f';c.lineWidth=3;c.beginPath();c.arc(cx2,cy2,14,-Math.PI/2,Math.PI*.9);c.stroke();c.fillStyle='#2b1a3d';c.font='800 14px Spielschrift,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('40',cx2,cy2+1)}
  return o.toDataURL()}
 function showModes(){const L=$('modelist');L.innerHTML='';for(const k in MODES){const M=MODES[k],b=document.createElement('button');b.className='mode'+(k===mode?' on':'');
   const rec=k==='tasks'?'Aufgabe '+Math.min(save.task||1,TASKN)+' von '+TASKN:k==='marathon'?(save.best?'Rekord '+fmt(save.best):''):k==='zen'?(save.zen?'Rekord '+fmt(save.zen):''):k==='sprint'?(save.sprint?'Bestzeit '+tfmt(save.sprint):''):((save.tst||{})[dailyTask()]?'Heute geschafft':'Aufgabe '+dailyTask());

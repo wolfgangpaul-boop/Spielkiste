@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Farbröhrchen</title>
 <meta name="claude:search" content="Ein Farben-Sortierspiel mit Glasröhrchen: Man gießt farbige Schichten von einem Röhrchen ins andere, bis jedes nur noch eine Farbe enthält. 160 handverlesene Level mit Sternen, Levelkarte, verdeckten Farben, Tipps, Rückgängig und Zusatzglas, danach endlose Level.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
 <script src="../levelmap.js"></script>
@@ -28,11 +28,11 @@ footer.bar{background:linear-gradient(rgba(5,20,28,0),rgba(5,20,28,.6));gap:6px;
 .ttl b{text-shadow:0 2px 6px rgba(0,0,0,.4)}
 #info{display:block;font-size:15px;opacity:.9;font-weight:600}
 #info,.ttl b{white-space:nowrap}
-@media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:13px}#levels .top h2{font-size:24px}#levels .total{font-size:16px}#levels .top .btn{padding:0 12px;font-size:16px}}
+@media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:14px}#levels .top h2{font-size:24px}#levels .total{font-size:16px}#levels .top .btn{padding:0 12px;font-size:16px}}
 footer .tb,header .btn{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
 footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:84px;padding:5px 4px 4px;min-height:60px;border-radius:18px;font-size:13px;line-height:1.05}
 footer .tb .ic{display:block;width:30px;height:30px;background:center/contain no-repeat}
-@media(max-width:360px){footer .tb{font-size:11.5px;min-width:0;letter-spacing:-.2px}footer.bar{gap:5px}}
+@media(max-width:360px){footer .tb{font-size:13px;min-width:0;hyphens:manual;line-height:1}footer.bar{gap:5px}}
 #ucount{position:absolute;top:-7px;right:-5px;min-width:24px;height:24px;padding:0 5px;box-sizing:border-box;border-radius:12px;background:#ffd23f;color:#5a3a08;font-size:14px;line-height:24px;text-shadow:none;box-shadow:0 2px 0 #b98a10}#ucount:empty{display:none}
 footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
 footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
@@ -55,11 +55,11 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 </head>
 <body>
 <div id="bgimg"></div><div id="bgtint"></div><canvas id="cv"></canvas>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Karte</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Karte</button></header>
 <main id="stage"></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
- <button class="tb" id="undo"><i class="ic" data-i="undo"></i>Rückgängig<span id="ucount"></span></button>
+ <button class="tb" id="undo"><i class="ic" data-i="undo"></i>Rück&shy;gängig<span id="ucount"></span></button>
  <button class="tb" id="hint"><i class="ic" data-i="hint"></i>Tipp</button>
  <button class="tb" id="add"><i class="ic" data-i="add"></i>+1 Glas</button>
  <button class="tb" id="restart"><i class="ic" data-i="new"></i>Neu</button>
@@ -319,7 +319,7 @@ function render(){
  if(hintMv)drawHint();
  if(tut)drawTut();
  for(const p of parts){if(p.life<0)continue;const k=1-p.life/p.max;g.globalAlpha=Math.max(0,Math.min(1,k*1.6));
-  if(p.kind==='txt'){g.font=`800 ${Math.round(26+tw*.1)}px 'Baloo 2',sans-serif`;g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.35)';g.strokeText(p.txt,p.x,p.y);g.fillStyle=p.col;g.fillText(p.txt,p.x,p.y)}
+  if(p.kind==='txt'){g.font=`800 ${Math.round(26+tw*.1)}px Spielschrift,sans-serif`;g.textAlign='center';g.lineWidth=5;g.strokeStyle='rgba(0,0,0,.35)';g.strokeText(p.txt,p.x,p.y);g.fillStyle=p.col;g.fillText(p.txt,p.x,p.y)}
   else if(p.kind==='conf'){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=p.col;g.fillRect(-p.r,-p.r*.45,p.r*2,p.r*.9);g.restore()}
   else if(p.kind==='bub'){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.2;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.stroke()}
   else if(p.kind==='star'){star(p.x,p.y,p.r*1.6,p.col)}
@@ -354,7 +354,7 @@ function drawTube(i){
    let pg=clip(poly,s,lc,ls);if(sPrev>-1e8)pg=clip(pg,sPrev,lc,ls,true);
    const col=u[j].hid?HIDDEN:PAL[u[j].c];
    path(pg);g.fillStyle=col;g.fill();
-   if(u[j].hid&&Math.abs(ang)<.2){for(let q=0;q<Math.round(v);q++){g.save();g.scale(1,-1);g.fillStyle='rgba(255,255,255,.55)';g.font=`800 ${Math.round(segH*.62)}px 'Baloo 2',sans-serif`;g.textAlign='center';g.textBaseline='middle';const yy=(levelFor(acc-v+q+.5,0));g.fillText('?',0,-yy+segH*.04);g.restore()}}
+   if(u[j].hid&&Math.abs(ang)<.2){for(let q=0;q<Math.round(v);q++){g.save();g.scale(1,-1);g.fillStyle='rgba(255,255,255,.55)';g.font=`800 ${Math.round(segH*.62)}px Spielschrift,sans-serif`;g.textAlign='center';g.textBaseline='middle';const yy=(levelFor(acc-v+q+.5,0));g.fillText('?',0,-yy+segH*.04);g.restore()}}
    // Trennlinie leicht heller
    topS=s;sPrev=s;
   }
@@ -403,7 +403,7 @@ function drawHint(){
   g.save();g.strokeStyle=`rgba(255,215,64,${.6+.4*pulse})`;g.lineWidth=4;g.setLineDash([8,6]);g.lineDashOffset=-clock*30;
   rr(g,pl.x-tw*.85,pl.y-L-tw*.4,tw*1.7,L+tw*.8,tw*.5);g.stroke();g.restore();
   const y=pl.y-L-tw*.75-pulse*6;g.fillStyle='#ffd740';g.beginPath();g.arc(pl.x,y,15,0,7);g.fill();
-  g.fillStyle='#1d1b2c';g.font="800 20px 'Baloo 2',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText(txt,pl.x,y+1)}
+  g.fillStyle='#1d1b2c';g.font="800 20px Spielschrift,sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText(txt,pl.x,y+1)}
 }
 function drawTut(){
  const i=tut.step===0?tut.f:tut.t;geo(i);const pl=place(i),k=(clock*1.4)%1,b=Math.abs(Math.sin(clock*4));
@@ -439,7 +439,7 @@ function drawSpecial(i,pl){
   const bg2=g.createRadialGradient(pl.x-rr2*.3,y-rr2*.3,1,pl.x,y,rr2);bg2.addColorStop(0,'#ffffff');bg2.addColorStop(1,'#7cc4f2');
   g.fillStyle=bg2;g.beginPath();g.arc(pl.x,y,rr2,0,7);g.fill();g.restore();
   g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(pl.x,y,rr2,0,7);g.stroke();
-  g.fillStyle='#174a73';g.font=`800 ${Math.round(rr2*1.15)}px 'Baloo 2',sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(frozenLeft(i),pl.x,y+1);
+  g.fillStyle='#174a73';g.font=`800 ${Math.round(rr2*1.15)}px Spielschrift,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(frozenLeft(i),pl.x,y+1);
  }
  if(lockedNow(i)||a.unT<1){
   const k=lockedNow(i)?0:easeOut(a.unT),alpha=1-k;if(alpha<=0)return;

@@ -1,7 +1,7 @@
 // Kugelwirbel – Zeichnen: vorgemalter Tisch, Lichter, bewegte Teile, Kugeln, Rampen, Funken
 (()=>{
 const RP=globalThis.RP,T=RP.T,S=RP.S,W=RP.W,HT=RP.HT,R=RP.R,PI=Math.PI,TAU=PI*2,hyp=Math.hypot;
-const FONT="800 10px 'Baloo 2',ui-rounded,system-ui,sans-serif";
+const FONT="800 10px Spielschrift,ui-rounded,system-ui,sans-serif";
 const TH=RP.TH||{},A=TH.art||{},X=RP.X,mir=T.mir,sg=mir?-1:1;
 // Farben, Muster und Beschriftung kommen vom Tisch; ohne Angabe gilt der Rummelplatz
 const C=Object.assign({night1:'#150c36',night2:'#2a1458',night3:'#3b1750',cream:'#fff1d0',gold:'#ffc93a',red:'#e63950',redD:'#8e1230',redL:'#ff9aa8',teal:'#2ec4b6',blue:'#5cc8ff',pink:'#ff6fb5',wood1:'#f7d9a0',wood2:'#c98a3e',woodD:'#5b3212',steel1:'#f4f6fb',steel2:'#8b93a8',insOff:'#1a0f38',clear:'#0b0620',frame:'#120826',ink:'rgba(20,8,50,.85)',hole:'#07031a'},TH.C);
@@ -75,7 +75,7 @@ function post(g,x,y,r=4.5,rub=C.red){if(rub===C.red&&api.spr(g,'pfosten',x,y,(r+
 function label(g,s,x,y,o={}){g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot);if(flipT)g.scale(-1,1);g.font=FONT.replace('10px',(o.size||10)+'px');g.textAlign='center';g.textBaseline='middle';
  if('letterSpacing'in g)g.letterSpacing=(o.sp??1)+'px';g.lineJoin='round';g.strokeStyle=o.stroke||C.ink;g.lineWidth=o.lw||3;g.strokeText(s,0,0);g.fillStyle=o.col||C.cream;g.fillText(s,0,0);g.restore()}
 // Aufgedruckte Schrift der Spielfeldplatte: flach, golden, mit feiner dunkler Kontur – liegt unter Lack und Bauteilen
-const PF="Copperplate,'Copperplate Gothic Bold','Copperplate Gothic',Rockwell,'Roboto Slab',Georgia,serif",INK='#f1cd6b',INKD='rgba(34,16,2,.9)';
+const PF="Spielschrift,Georgia,serif",INK='#f1cd6b',INKD='rgba(34,16,2,.9)';
 function ink(g,t,x,y,o={}){g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot);if(flipT)g.scale(-1,1);const sz=o.size||9;g.font='700 '+sz+'px '+PF;if('letterSpacing'in g)g.letterSpacing=(sz*.16)+'px';g.textAlign=o.left?(flipT?'right':'left'):'center';g.textBaseline='middle';g.lineJoin='round';
  const w=g.measureText(t).width;g.strokeStyle=INKD;g.lineWidth=2.2;g.strokeText(t,0,0);g.fillStyle=INK;g.fillText(t,0,0);
  if(o.orn!==0)for(const d of[-1,1]){const cx=d*(w/2+sz*.95);g.beginPath();g.moveTo(cx-sz*.34,0);g.lineTo(cx,-sz*.34);g.lineTo(cx+sz*.34,0);g.lineTo(cx,sz*.34);g.closePath();g.strokeStyle=INKD;g.lineWidth=1.6;g.stroke();g.fillStyle=INK;g.fill();

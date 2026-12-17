@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bilderpuzzle</title>
 <meta name="claude:search" content="Ein Puzzlespiel (Jigsaw) mit gemalten Bildern: Teile aus der Ablage aufs Brett ziehen, sie rasten am richtigen Platz ein. 40 Level in fünf Welten von 9 bis 64 Teilen, Sterne, Levelkarte, Vorlage, Ränder-Filter und Tipps, danach endlose Level.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
 <script src="../levelmap.js"></script>
@@ -21,7 +21,7 @@ footer.bar{background:linear-gradient(rgba(40,20,8,0),rgba(40,20,8,.55));gap:6px
 .ttl b{text-shadow:0 2px 6px rgba(0,0,0,.4)}
 #info{display:block;font-size:15px;opacity:.9;font-weight:600}
 #info,.ttl b{white-space:nowrap}
-@media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:13px}}
+@media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:14px}}
 footer .tb,header .btn,.pg{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
 footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:84px;padding:5px 4px 4px;min-height:60px;border-radius:18px;font-size:13px;line-height:1.05}
 footer .tb .ic{display:block;width:32px;height:32px;background:center/contain no-repeat}
@@ -66,7 +66,7 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 #home .mot{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 #home .mot button{border:0;padding:0;border-radius:16px;overflow:hidden;background:#3a2a1a;color:#fff;position:relative;aspect-ratio:1;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 #home .mot img{width:100%;height:100%;object-fit:cover;display:block}
-#home .mot span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:700 15px/1.1 var(--disp);background:linear-gradient(transparent,rgba(0,0,0,.75))}
+#home .mot span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:700 15px/1.1 var(--disp);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;background:linear-gradient(transparent,rgba(0,0,0,.75))}
 #viewer[hidden]{display:none}
 #viewb{margin-top:12px;min-height:48px;font-size:18px}
 #viewer{position:fixed;inset:0;z-index:30;touch-action:none;background:rgba(12,6,2,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));color:#fff;cursor:pointer}
@@ -87,7 +87,7 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Level</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Level</button></header>
 <main id="stage"><canvas id="cv"></canvas><button class="pg" id="prev" aria-label="Vorherige Teile">‹</button><button class="pg" id="next2" aria-label="Weitere Teile">›</button></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
@@ -97,7 +97,7 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 </footer>
 <div id="toast"></div>
 
-<div id="home" hidden><header class="bar"><button class="btn" id="hback">‹ Zurück</button><div class="ttl"><b>Bilderpuzzle</b></div><span class="hsp"></span></header>
+<div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Bilderpuzzle</b></div><span class="hsp"></span></header>
 <div class="hw"><div id="hcont"></div><div id="halb"></div><h3>Freies Puzzle</h3><p class="mh">Wie viele Teile?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><div id="mmot"></div></div></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div>
 <div id="viewer" hidden><div class="vrow"><button class="vnav" id="vprev" type="button" aria-label="Voriges Bild">‹</button><img id="vimg" alt="" draggable="false"><button class="vnav" id="vnext" type="button" aria-label="Nächstes Bild">›</button></div><p id="vcap"></p><p class="vh" id="vhint">Antippen zum Schließen</p></div>
@@ -317,7 +317,7 @@ function frame(now){
   if(off)g.restore();
  }
  // Seitenanzeige
- if(pages()>1&&!won){g.fillStyle='rgba(255,240,220,.85)';g.font="700 14px 'Baloo 2',sans-serif";g.textAlign='center';g.fillText(`${page+1} / ${pages()}`,tr.x+tr.w-23,tr.y+tr.h/2+50)}
+ if(pages()>1&&!won){g.fillStyle='rgba(255,240,220,.85)';g.font="700 14px Spielschrift,sans-serif";g.textAlign='center';g.fillText(`${page+1} / ${pages()}`,tr.x+tr.w-23,tr.y+tr.h/2+50)}
  if(!tray.length&&!won&&introT<0){}
  // fliegende Teile (Tipp)
  for(const f of fx.filter(f=>f.kind==='fly')){const p=P[f.i];f.t+=dt;const u=Math.min(1,f.t/f.d),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
@@ -341,7 +341,7 @@ function frame(now){
   // sanfte Funken über dem Bild
   if(winT>.4&&winT<4.6&&Math.random()<dt*24)fx.push({kind:'spark',x:bx+Math.random()*bw,y:by+Math.random()*bh*.9,vx:0,vy:-12-Math.random()*14,r:4+Math.random()*7,col:Math.random()<.5?'#fff8d0':'#ffd75e',rot:0,vr:0,t:0,life:1.2+Math.random()*.8});
   // Bildname auf einem Schild
-  const a=Math.max(0,Math.min(1,(winT-.7)/.5));if(a>0){g.save();g.globalAlpha=a;const fs=Math.max(18,Math.min(30,bw*.065));g.font=`800 ${fs}px 'Baloo 2',sans-serif`;const tw=g.measureText(info.name).width+fs*1.6,th=fs*1.7,x0=bx+bw/2-tw/2,y0=by+bh-th-Math.min(22,bh*.05)+(1-a)*12;
+  const a=Math.max(0,Math.min(1,(winT-.7)/.5));if(a>0){g.save();g.globalAlpha=a;const fs=Math.max(18,Math.min(30,bw*.065));g.font=`800 ${fs}px Spielschrift,sans-serif`;const tw=g.measureText(info.name).width+fs*1.6,th=fs*1.7,x0=bx+bw/2-tw/2,y0=by+bh-th-Math.min(22,bh*.05)+(1-a)*12;
    g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=14;g.shadowOffsetY=4;g.fillStyle='rgba(60,32,12,.82)';g.beginPath();g.roundRect(x0,y0,tw,th,th/2);g.fill();g.shadowColor='transparent';
    g.strokeStyle='rgba(255,215,120,.9)';g.lineWidth=2;g.stroke();g.fillStyle='#fff6dc';g.textAlign='center';g.textBaseline='middle';g.fillText(info.name,bx+bw/2,y0+th/2+1);g.restore()}
  }
