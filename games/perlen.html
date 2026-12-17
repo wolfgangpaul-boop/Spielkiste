@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Perlenpfad</title>
 <meta name="claude:search" content="Ein Kugel-Schießspiel: Ketten bunter Perlen rollen auf Holzpfaden zu Löchern. Man schießt Perlen in die Kette; drei oder mehr gleiche Farben verschwinden, Lücken schließen sich und lösen Kettenreaktionen aus. Reisekarte mit zehn Gebieten, über 30 Pfade, zwei Ketten gleichzeitig, Tunnel und Brücken, fahrender Werfer, Sterne, Zielhilfe und Sonderperlen.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
 <script src="../levelmap.js"></script>
@@ -29,7 +29,7 @@ canvas{display:block;touch-action:none}
 /* Fingerzone unten: keine Knöpfe, an die man aus Versehen kommt. Hier liegt der Finger beim Steuern. */
 footer.bar.zone{padding-top:6px}
 .fz{flex:1;max-width:420px;height:58px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:none;
- background:rgba(0,0,0,.22);box-shadow:inset 0 3px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.12);color:rgba(255,255,255,.55);font:800 15px "Baloo 2",system-ui,sans-serif;letter-spacing:.02em;user-select:none;-webkit-user-select:none}
+ background:rgba(0,0,0,.22);box-shadow:inset 0 3px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.12);color:rgba(255,255,255,.55);font:800 15px Spielschrift,system-ui,sans-serif;letter-spacing:.02em;user-select:none;-webkit-user-select:none}
 .fz i{font-style:normal;font-size:20px;opacity:.8}
 header #snd{flex:none;padding:0}
 @media (hover:hover) and (pointer:fine){footer.bar.zone{display:none}}
@@ -38,7 +38,7 @@ header .ttl span{white-space:nowrap}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar zone"><div class="fz" id="fz"><i>‹</i><span id="fzt">Fingerablage</span><i>›</i></div></footer>
 <div class="overlay" id="over" hidden><div class="box"><div class="stars" id="ostars" hidden></div><h2 id="overh">Schade!</h2><p id="overtext"></p><p id="overtip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn big" id="again">Nochmal</button></div></div></div>
@@ -314,7 +314,7 @@ function makeSprites(){
   gloss:mk(g=>{g.beginPath();g.arc(0,0,BR-.5,0,TAU);g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1.2;g.stroke();
    const gr=g.createRadialGradient(-4,-5,0,-4,-5,6);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(-4,-5,6,4.5,-.6,0,TAU);g.fill();
    g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(4,6,3.5,1.6,-.6,0,TAU);g.fill()}),
-  pw:Object.fromEntries(Object.keys(PW).map(k=>[k,mk(g=>{g.font='13px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(PW[k],0,1)})])),
+  pw:Object.fromEntries(Object.keys(PW).map(k=>[k,mk(g=>{g.font='600 13px Spielschrift,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(PW[k],0,1)})])),
   shadow:mk(g=>{const gr=g.createRadialGradient(0,0,2,0,0,BR+1);gr.addColorStop(0,'rgba(70,30,0,.45)');gr.addColorStop(1,'rgba(70,30,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,BR+1,0,TAU);g.fill()}),sz:sz/k};
 }
 // kleine Verzierungen auf dem Filz, je Gebiet
@@ -441,7 +441,7 @@ function draw(){
  if(fg){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(fg,0,0);c.restore()}
  for(const q of coins){const a=Math.min(1,q.t/30),sp=Math.cos(frame*.12),bob=Math.sin(frame*.08)*2;c.globalAlpha=a;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(q.x+2,q.y+16,13,4,0,0,TAU);c.fill();
   const cg=c.createLinearGradient(q.x-14,0,q.x+14,0);cg.addColorStop(0,'#b8860b');cg.addColorStop(.5,'#fff1a0');cg.addColorStop(1,'#c99412');c.fillStyle=cg;c.beginPath();c.ellipse(q.x,q.y+bob,Math.max(2,15*Math.abs(sp)),15,0,0,TAU);c.fill();c.strokeStyle='#8a6008';c.lineWidth=2;c.stroke();
-  if(Math.abs(sp)>.4){c.fillStyle='#9a6a08';c.font='800 15px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('★',q.x,q.y+bob+1);c.textBaseline='alphabetic'}c.globalAlpha=1}
+  if(Math.abs(sp)>.4){c.fillStyle='#9a6a08';c.font='800 15px Spielschrift,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('★',q.x,q.y+bob+1);c.textBaseline='alphabetic'}c.globalAlpha=1}
  pops=pops.filter(p=>{if(p.t>8)pearl(c,p.x,p.y,p.c);else if(p.t>0){const k=p.t/8;c.globalAlpha=k;pearl(c,p.x,p.y,p.c,0,1+(1-k)*.6);c.globalAlpha=1}return p.t>0});
  const[sx,sy]=shPos();
  if(state==='play'&&!shot&&abort){c.beginPath();c.arc(sx,sy,46,0,TAU);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.setLineDash([6,5]);c.stroke();c.setLineDash([])}
@@ -467,19 +467,19 @@ function draw(){
  if(flash){c.fillStyle=`rgba(255,250,220,${flash/40})`;c.fillRect(0,0,W,H)}
  c.textAlign='center';c.lineJoin='round';
  texts=texts.filter(t=>{t.t-=FN;const age=t.T-t.t;c.globalAlpha=Math.min(1,t.t/18);
-  if(t.big){const sc=age<10?.4+age/10*.75-(age>7?(age-7)*.05:0):1;c.save();c.translate(t.x,t.y-age*.25);c.scale(sc,sc);c.font='800 40px "Baloo 2",sans-serif';c.lineWidth=8;c.strokeStyle='rgba(60,20,0,.75)';c.strokeText(t.s,0,0);c.fillStyle='#fff3a0';c.fillText(t.s,0,0);c.restore()}
-  else{const y=t.y-22-age*.7;c.font='800 21px "Baloo 2",sans-serif';c.lineWidth=5;c.strokeStyle='rgba(60,20,0,.7)';c.strokeText(t.s,t.x,y);c.fillStyle='#fff';c.fillText(t.s,t.x,y)}
+  if(t.big){const sc=age<10?.4+age/10*.75-(age>7?(age-7)*.05:0):1;c.save();c.translate(t.x,t.y-age*.25);c.scale(sc,sc);c.font='800 40px Spielschrift,sans-serif';c.lineWidth=8;c.strokeStyle='rgba(60,20,0,.75)';c.strokeText(t.s,0,0);c.fillStyle='#fff3a0';c.fillText(t.s,0,0);c.restore()}
+  else{const y=t.y-22-age*.7;c.font='800 21px Spielschrift,sans-serif';c.lineWidth=5;c.strokeStyle='rgba(60,20,0,.7)';c.strokeText(t.s,t.x,y);c.fillStyle='#fff';c.fillText(t.s,t.x,y)}
   c.globalAlpha=1;return t.t>0});
  const tot=cfg.count*Math.max(1,chains.length),left=chains.reduce((a,ch)=>a+ch.toSpawn+ch.balls.length,0),pr=state==='play'||state==='lost'?1-left/tot:1;
  c.fillStyle='rgba(0,0,0,.28)';rr(c,140,22,120,9,5);c.fill();c.fillStyle='#ffe27a';rr(c,140,22,Math.max(9,120*pr),9,5);c.fill();
- c.font='700 14px "Baloo 2",sans-serif';c.fillStyle='rgba(255,250,235,.95)';c.textAlign='left';c.fillText(map.name,24,32);c.textAlign='right';c.fillText(left?'noch '+left:'',W-24,32);
- const rv=chains.some(ch=>ch.rev>0);c.textAlign='center';if(slow>0||rv){c.font='800 22px "Baloo 2",sans-serif';c.fillStyle='#fff';c.fillText((slow>0?'🐢 ':'')+(rv?'⏪':''),W/2,map.rail?H-70:H-24)}
+ c.font='700 14px Spielschrift,sans-serif';c.fillStyle='rgba(255,250,235,.95)';c.textAlign='left';c.fillText(map.name,24,32);c.textAlign='right';c.fillText(left?'noch '+left:'',W-24,32);
+ const rv=chains.some(ch=>ch.rev>0);c.textAlign='center';if(slow>0||rv){c.font='800 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText((slow>0?'🐢 ':'')+(rv?'⏪':''),W/2,map.rail?H-70:H-24)}
  if(intro>0&&state==='play'){const age=140-intro,a=Math.min(1,age/12,intro/20),sc=age<14?.6+age/14*.4:1;c.globalAlpha=a;c.save();c.translate(W/2,H*.36);c.scale(sc,sc);
   c.fillStyle='rgba(40,15,0,.6)';rr(c,-150,-62,300,124,26);c.fill();
-  c.font='700 18px "Baloo 2",sans-serif';c.fillStyle='#ffe27a';c.fillText(cfg.area.name+(cfg.round?' · Runde '+(cfg.round+1):''),0,-30);
-  c.font='800 44px "Baloo 2",sans-serif';c.fillStyle='#fff3a0';c.fillText('Level '+level,0,12);c.font='700 19px "Baloo 2",sans-serif';c.fillStyle='#fff';
+  c.font='700 18px Spielschrift,sans-serif';c.fillStyle='#ffe27a';c.fillText(cfg.area.name+(cfg.round?' · Runde '+(cfg.round+1):''),0,-30);
+  c.font='800 44px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText('Level '+level,0,12);c.font='700 19px Spielschrift,sans-serif';c.fillStyle='#fff';
   c.fillText(map.name+(chains.length>1?' · zwei Ketten!':map.rail?' · Werfer fährt mit':''),0,42);c.restore();c.globalAlpha=1}
- if(paused){c.fillStyle='rgba(30,10,0,.55)';c.fillRect(0,0,W,H);c.textAlign='center';c.font='800 46px "Baloo 2",sans-serif';c.fillStyle='#fff3a0';c.fillText('Pause',W/2,H*.44);c.font='700 22px "Baloo 2",sans-serif';c.fillStyle='#fff';c.fillText('Tippe zum Weiterspielen',W/2,H*.44+40)}
+ if(paused){c.fillStyle='rgba(30,10,0,.55)';c.fillRect(0,0,W,H);c.textAlign='center';c.font='800 46px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText('Pause',W/2,H*.44);c.font='700 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText('Tippe zum Weiterspielen',W/2,H*.44+40)}
 }
 let last=performance.now(),acc=0,paused=false;
 function keep(){if(score>save.best){save.best=score;store()}}

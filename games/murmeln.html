@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Murmelbahn</title>
 <meta name="claude:search" content="Murmelbahn: bunte Murmeln rollen eine Holzbahn hinunter, man tippt auf Weichen, damit jede Murmel im Becher ihrer Farbe landet. 60 Level in sechs Welten mit Kippweichen, Farbtöpfen und zwei Trichtern, Sterne, Levelkarte, danach endlose Level.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
 <script src="../levelmap.js"></script>
@@ -18,7 +18,7 @@ footer.bar{background:linear-gradient(rgba(30,15,5,0),rgba(30,15,5,.55));gap:8px
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ttl b{text-shadow:0 2px 6px rgba(0,0,0,.4);white-space:nowrap}
 #info{display:block;font-size:15px;opacity:.9;font-weight:600;white-space:nowrap}
-@media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:13px}}
+@media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:14px}}
 footer .tb,header .btn{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
 footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:92px;padding:5px 4px 4px;min-height:50px;border-radius:18px;font-size:13px;line-height:1.05}
 footer .tb .ic{display:block;width:32px;height:32px;background:center/contain no-repeat}
@@ -39,7 +39,7 @@ footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Karte</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Karte</button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
@@ -441,12 +441,12 @@ function draw(){
  for(let i=0;i<HEARTS;i++)heart(g,ox+18+i*30,oy+16,i<HEARTS-errors);
  // Effekte
  for(const f of fx){const a=1-f.t/f.life;g.globalAlpha=Math.max(0,a);
-  if(f.kind==='txt'){g.font='800 18px "Baloo 2",system-ui';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(80,20,10,.85)';g.lineWidth=4;g.strokeText(f.txt,f.x,f.y);g.fillText(f.txt,f.x,f.y)}
+  if(f.kind==='txt'){g.font='800 18px Spielschrift,system-ui';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(80,20,10,.85)';g.lineWidth=4;g.strokeText(f.txt,f.x,f.y);g.fillText(f.txt,f.x,f.y)}
   else if(f.kind==='shard'){g.save();g.translate(f.x,f.y);g.rotate(f.rot);g.fillStyle=f.col;g.beginPath();g.moveTo(-f.r,-f.r*.6);g.lineTo(f.r*1.2,0);g.lineTo(-f.r*.4,f.r);g.closePath();g.fill();g.restore()}
   else{g.fillStyle=f.col;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}}
  g.globalAlpha=1;
  // Startzeichen
- if(state==='ready'){const t=readyT;g.save();g.globalAlpha=Math.min(1,t*3,(2.2-t)*3);g.font='800 46px "Baloo 2",system-ui';g.textAlign='center';g.fillStyle='#ffe28a';g.strokeStyle='rgba(50,20,5,.8)';g.lineWidth=7;const s=t<1.2?'Level '+level:'Los!';g.strokeText(s,W/2,H*.45);g.fillText(s,W/2,H*.45);g.restore()}
+ if(state==='ready'){const t=readyT;g.save();g.globalAlpha=Math.min(1,t*3,(2.2-t)*3);g.font='800 46px Spielschrift,system-ui';g.textAlign='center';g.fillStyle='#ffe28a';g.strokeStyle='rgba(50,20,5,.8)';g.lineWidth=7;const s=t<1.2?'Level '+level:'Los!';g.strokeText(s,W/2,H*.45);g.fillText(s,W/2,H*.45);g.restore()}
 }
 let readyT=0,drops=[];
 const SCH0=new Image();SCH0.src='../art/murmeln/scheibe0.webp';

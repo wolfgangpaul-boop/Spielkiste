@@ -29,7 +29,7 @@ function open(o){
  const p=PROFILE(),pc=(p&&p.color)||'#ff5a5f',pi=((p&&p.name)||'Du').trim().charAt(0).toUpperCase()||'D';
 
  root=document.createElement('div');root.className='lm';root.setAttribute('role','dialog');root.setAttribute('aria-label',o.title||'Levelkarte');
- root.innerHTML=`<header class="bar lm-head"><button class="btn lm-back">‹ Zurück</button><b class="lm-title"></b><span class="lm-total">★ ${got}${o.totalStars?' / '+o.totalStars:''}</span></header>
+ root.innerHTML=`<header class="bar lm-head"><button class="btn lm-back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i>Zurück</button><b class="lm-title"></b><span class="lm-total">★ ${got}${o.totalStars?' / '+o.totalStars:''}</span></header>
  <div class="lm-scroll"><div class="lm-daily-slot"></div><div class="lm-worlds"></div><div class="lm-end"></div></div><button class="lm-me" hidden>Zu mir</button>`;
  root.querySelector('.lm-title').textContent=o.title||'Levelkarte';
  const ws=root.querySelector('.lm-worlds');
@@ -66,6 +66,9 @@ function open(o){
   }
   gi+=cnt;ws.appendChild(sec);
  }
+ // Beschriftungen unter Sonder-Levels (z. B. "Steinriese kehrt zurück") nie über den Bildschirmrand hinaus
+ const fitLabels=()=>{const W=root.clientWidth||innerWidth;root.querySelectorAll('.lm-label').forEach(l=>{l.style.translate='';const r=l.getBoundingClientRect();if(!r.width)return;const dx=r.left<8?8-r.left:r.right>W-8?W-8-r.right:0;if(dx)l.style.translate=dx+'px 0'})};
+ requestAnimationFrame(fitLabels);addEventListener('resize',fitLabels);document.fonts&&document.fonts.ready.then(fitLabels);
  // Spielfigur am aktuellen Level
  const pin=document.createElement('div');pin.className='lm-pin';pin.innerHTML=`<span style="background:${esc(pc)}">${esc(pi)}</span>`;
  const place=n=>{const e=nodeEls[n];if(!e)return false;e.parentNode.appendChild(pin);pin.style.left=e.style.left;pin.style.top=e.style.top;return true};

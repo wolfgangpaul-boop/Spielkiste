@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Laternenfest</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
 <script src="../levelmap.js"></script>
@@ -20,13 +20,13 @@ footer.bar{background:linear-gradient(rgba(5,8,25,0),rgba(5,8,25,.7));gap:10px}
 .ttl{flex:1;text-align:center;line-height:1.1}
 .ttl b{display:block;font-size:24px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 #info{display:block;font-size:15px;opacity:.9;font-weight:600}
-#hud{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:30px;background:rgba(10,14,40,.55);box-shadow:inset 0 0 0 1.5px rgba(255,220,150,.25);font:800 22px/1 var(--disp,'Baloo 2'),sans-serif;pointer-events:none;white-space:nowrap}
+#hud{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:30px;background:rgba(10,14,40,.55);box-shadow:inset 0 0 0 1.5px rgba(255,220,150,.25);font:800 22px/1 var(--disp,Spielschrift),sans-serif;pointer-events:none;white-space:nowrap}
 #hud canvas{width:34px;height:34px}
 #hud .goal{font-size:15px;font-weight:700;opacity:.8}
 #bar{position:absolute;left:12%;right:12%;bottom:14px;height:12px;border-radius:8px;background:rgba(255,255,255,.12);z-index:3;overflow:visible;pointer-events:none}
 #bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#ffb347,#ffe08a);box-shadow:0 0 12px rgba(255,200,90,.7);transition:width .25s}
 #bar b{position:absolute;top:-6px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff}
-#bar s{position:absolute;top:-24px;font:800 13px/1 sans-serif;text-decoration:none;color:#ffe9b0;transform:translateX(-50%)}
+#bar s{position:absolute;top:-24px;font:800 14px/1 var(--font);text-decoration:none;color:#ffe9b0;transform:translateX(-50%)}
 #toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:5;max-width:min(92vw,420px);width:max-content;padding:12px 18px;border-radius:18px;background:rgba(255,248,230,.96);color:#2a1d10;font-weight:700;text-align:center;opacity:0;transition:.3s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .overlay{background:rgba(5,8,25,.5)}
@@ -40,7 +40,7 @@ footer.bar{background:linear-gradient(rgba(5,8,25,0),rgba(5,8,25,.7));gap:10px}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="snd"></button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="snd"></button></header>
 <main id="stage"><canvas id="cv"></canvas><div id="hud"><canvas id="hudic" width="68" height="68"></canvas><span id="cnt">0</span><span class="goal" id="goal"></span></div><div id="bar"><i id="fill"></i><b id="mark"></b><s id="markt"></s></div></main>
 <footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Karte</button></footer>
 <div id="toast"></div>
@@ -379,14 +379,14 @@ function draw(){
   if(p.px!==undefined&&(p.rk!==undefined||p.em)){c.globalAlpha=a*.5;c.strokeStyle=p.c;c.lineWidth=p.s*.7;c.beginPath();c.moveTo(p.px+(p.px-p.x)*3,p.py+(p.py-p.y)*3);c.lineTo(p.x,p.y);c.stroke()}
   const fl=p.gl?Math.max(0,Math.sin(clock*22+p.ph*3))*.9+.1:p.em?.6+.4*Math.sin(clock*18+p.ph):1,sz=p.s*(p.rk!==undefined?3.2:p.em?3:2.6)*(p.em?1:a*.6+.4);c.globalAlpha=a*fl;c.drawImage(d,p.x-sz,p.y-sz,sz*2,sz*2)}
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
- for(const x of texts){const life=x.life||(x.big?1.8:1.1),a=Math.min(1,(life-x.t)*3),pop=x.big?1+Math.max(0,.5-x.t*3)*.8+(x.t<.12?-.4+x.t*3.3:0):1,s=(x.big?Math.min(W*.09,44):x.sm?14:18)*pop;c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;{const mw=c.measureText(x.s).width;if(mw>W*.9)c.font=`800 ${s*W*.9/mw}px "Baloo 2",sans-serif`}c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tw=c.measureText(x.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
+ for(const x of texts){const life=x.life||(x.big?1.8:1.1),a=Math.min(1,(life-x.t)*3),pop=x.big?1+Math.max(0,.5-x.t*3)*.8+(x.t<.12?-.4+x.t*3.3:0):1,s=(x.big?Math.min(W*.09,44):x.sm?14:18)*pop;c.globalAlpha=a;c.font=`800 ${s}px Spielschrift,sans-serif`;{const mw=c.measureText(x.s).width;if(mw>W*.9)c.font=`800 ${s*W*.9/mw}px Spielschrift,sans-serif`}c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tw=c.measureText(x.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
  c.globalAlpha=1;
  // Was jetzt zu tun ist: große, klare Zeile unten
  if(started&&$('win').hidden){let msg='',a=1;
   if(state==='aim'){a=.65+.35*Math.sin(clock*4);msg=sparks>1?`Du hast ${sparks} Funken: tippe in den Himmel`:'Dein Funke ist bereit: tippe in den Himmel'}
   else if(state==='chain')msg=chain>1?`Kette: ${chain} Laternen`:'';
   else if(state==='retry'){a=.65+.35*Math.sin(clock*4);msg='Tippe für einen neuen Versuch'}
-  if(msg){c.font=`800 ${Math.max(16,Math.min(22,W*.05))}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(10,8,30,.8)';c.globalAlpha=a;c.strokeText(msg,W/2,H-66);c.fillStyle='#ffe9b8';c.fillText(msg,W/2,H-66);c.globalAlpha=1}}
+  if(msg){c.font=`800 ${Math.max(16,Math.min(22,W*.05))}px Spielschrift,sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(10,8,30,.8)';c.globalAlpha=a;c.strokeText(msg,W/2,H-66);c.fillStyle='#ffe9b8';c.fillText(msg,W/2,H-66);c.globalAlpha=1}}
  c.restore();
 }
 function drawHudIc(){const x=$('hudic').getContext('2d');if(!sprites[0])return setTimeout(drawHudIc,50);const s=sprites[0];x.clearRect(0,0,68,68);x.drawImage(s.g,0,0,68,68);x.drawImage(s.c,0,0,68,68)}drawHudIc();

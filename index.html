@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="common.css">
 <script src="config.js?v=2"></script>
 <style>
@@ -57,15 +57,15 @@ main{max-width:1136px;margin:0 auto;padding:12px max(18px,env(safe-area-inset-ri
 .tile .pic{background:linear-gradient(#3a2a1c,#2a1d12)}.tile .pic img{opacity:0;transition:opacity .25s}.tile .pic img.in{opacity:1}
 .tile:hover .pic{transform:translateY(-4px) rotate(-2deg)}
 .tile:active .pic{transform:scale(.94)}
-.tile b{font:800 18px/1.1 var(--disp);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile span{margin-top:-4px;font-size:14px;font-weight:700;color:rgba(255,255,255,.62);white-space:nowrap}
+.tile b{font:800 18px/1.1 var(--disp);max-width:100%;hyphens:manual;overflow-wrap:normal}
+.tile span{margin-top:-4px;font-size:14px;font-weight:700;color:rgba(255,255,255,.78);white-space:nowrap}
 .tile span.go{color:#ffd75e}
 .family{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border-radius:22px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .family .avs{display:flex}
 .family .avs .av{width:40px;height:40px;font-size:18px;margin-left:-10px;border:3px solid #241c45}
 .family .avs .av:first-child{margin-left:0}
 .family .ft{flex:1;min-width:0;font-weight:700;font-size:17px;line-height:1.25}
-.family .ft small{display:block;color:rgba(255,255,255,.6);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.family .ft small{display:block;color:rgba(255,255,255,.72);font-weight:600;font-size:15px}
 .family .arrow{font:800 26px var(--disp);color:#ffd75e}
 .family .podium{display:none}
 @media(min-width:1000px){.homegrid .family .podium{display:grid;gap:8px;width:100%;max-width:340px;margin-top:6px;text-align:left}
@@ -75,7 +75,8 @@ main{max-width:1136px;margin:0 auto;padding:12px max(18px,env(safe-area-inset-ri
  .family .pr b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.family .pr span:last-child{font-weight:700;font-size:15px;color:#e9c77a;white-space:nowrap}
  .family .pr i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:800 15px/1 var(--disp);color:#4a2a08;background:linear-gradient(#fbe39a,#d9a23a)}
  .family .pr i.m1{background:linear-gradient(#f1f1f1,#a9adb5)}.family .pr i.m2{background:linear-gradient(#f3c79a,#b0703c)}}
-@media(max-width:360px){.shelf{gap:18px 10px}.tile b{font-size:13.5px;letter-spacing:-.3px}.tile span{font-size:13px}.hero{min-height:170px;padding:16px}.hero .art{width:150px;height:150px;margin-top:-75px}.brand span{display:none}}
+@media(max-width:360px){.shelf{gap:18px 10px}.tile b{font-size:16px}.tile span{font-size:14px}.hero{min-height:170px;padding:16px}.hero .art{width:150px;height:150px;margin-top:-75px}}
+@media(max-width:440px){.brand span{display:none}}
 @media(min-width:700px){.shelf{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}.hero{min-height:260px;padding:32px 36px}.hero .art{width:280px;height:280px;margin-top:-140px;right:40px}.tile b{font-size:20px}}
 @media(min-width:1000px){.homegrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:stretch}.homegrid .family{flex-direction:column;justify-content:center;text-align:center;padding:24px}.homegrid .family .ft small{white-space:normal}.homegrid .family .ft{flex:none;font-size:22px}.homegrid .family .avs .av{width:54px;height:54px;font-size:22px}.homegrid .family .arrow{display:none}}
 #play{position:fixed;inset:0;border:0;width:100%;height:100%;display:none;background:var(--bg);opacity:0;transform:scale(1.02);transition:opacity .34s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
@@ -99,31 +100,39 @@ body.playing{overflow:hidden}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swatches button{width:46px;height:46px;border-radius:50%;border:0}
 .swatches button.on{outline:4px solid var(--ink);outline-offset:2px}
-#board .box{width:min(440px,100%);padding:22px 14px calc(18px + env(safe-area-inset-bottom))}
+/* Bestenliste: helles Papierfenster, nur dunkle Schrift auf hellem Grund (Regeln in DESIGN.md), Spiele als Bildsymbole. */
+#board .box{width:min(460px,100%);padding:22px 16px calc(18px + env(safe-area-inset-bottom))}
 #board h2{font-size:clamp(30px,9vw,38px)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 12px}
-.tabs button{border:0;border-radius:14px;padding:6px 2px 5px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:13px;line-height:1.1;background:light-dark(#f1ecdf,#3a3460);color:inherit}
-.tabs button img{width:32px;height:32px;border-radius:8px;flex:none}
-.tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tabs button.on{background:var(--sun);color:#1d1b2c;box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
-ol.rank{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px;text-align:left}
-ol.rank li{display:grid;grid-template-columns:30px 38px minmax(0,1fr);align-items:center;gap:8px;background:light-dark(#f8f4ea,#332d55);border-radius:16px;padding:8px 12px 8px 6px}
-ol.rank li.me{box-shadow:inset 0 0 0 2px var(--sun)}
-ol.rank li.empty{display:block;text-align:center;padding:14px;color:var(--muted)}
-ol.rank .pl{text-align:center;font-weight:800;font-size:20px;line-height:1}
-ol.rank .pl.medal{font-size:24px}
-ol.rank .who{min-width:0;line-height:1.15}
-ol.rank .nm{display:block;font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-ol.rank .nm small{font-weight:600;font-size:13px;color:var(--muted)}
-ol.rank .sc{display:block;font-weight:700;font-size:15px;color:var(--muted)}
-ol.rank li:nth-child(-n+3) .sc{color:light-dark(#8a5a00,#ffd166)}ol.rank .sc.none{color:var(--muted)!important;font-weight:600}#bnote{font-size:15px;margin:0 0 12px}
-ol.rank .av{width:38px;height:38px;font-size:18px}
-@media(max-width:360px){#board .box{padding:18px 10px}.tabs button{font-size:12px;min-height:56px}.tabs button img{width:28px;height:28px}ol.rank .nm{font-size:17px}}
+.gpick{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;margin:14px 0 6px}
+.gpick button{flex:0 0 calc((100% - 32px)/5);max-width:66px;aspect-ratio:1;padding:0;border:0;border-radius:16px;background:none;position:relative;transition:transform .15s}
+.gpick button img{display:block;width:100%;height:100%;border-radius:15px;box-shadow:0 2px 5px rgba(80,50,10,.25)}
+.gpick button:not(.on) img{filter:saturate(.8) brightness(.96)}
+.gpick button.on{transform:scale(1.06)}
+.gpick button.on::after{content:'';position:absolute;inset:-5px;border-radius:20px;box-shadow:0 0 0 3px #a8701a,0 4px 12px rgba(160,100,20,.35);pointer-events:none}
+.gname{font-weight:800;font-size:22px;color:#4a2c12;margin:6px 0 12px;line-height:1.2}
+ol.rank{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px;text-align:left}
+ol.rank li{display:grid;grid-template-columns:34px 40px minmax(0,1fr);align-items:center;gap:10px;background:#fffaf0;color:#3e2a16;border-radius:16px;padding:9px 14px 9px 8px;box-shadow:inset 0 0 0 1px rgba(150,110,50,.25)}
+ol.rank li.me{box-shadow:inset 0 0 0 3px #a8701a}
+ol.rank li.empty{display:block;text-align:center;padding:14px;color:#6b5038}
+ol.rank .pl{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-weight:800;font-size:18px;line-height:1;color:#6b5038}
+ol.rank .pl.m0{color:#4a2a08;background:linear-gradient(#fbe39a,#d9a23a);box-shadow:inset 0 0 0 1px rgba(120,75,10,.35)}
+ol.rank .pl.m1{color:#33363c;background:linear-gradient(#f4f4f4,#b4b8c0);box-shadow:inset 0 0 0 1px rgba(60,60,70,.3)}
+ol.rank .pl.m2{color:#4a2508;background:linear-gradient(#f3c79a,#c07e45);box-shadow:inset 0 0 0 1px rgba(110,55,15,.35)}
+ol.rank .who{min-width:0;line-height:1.2}
+ol.rank .nm{display:block;font-weight:800;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol.rank .nm small{font-weight:600;font-size:15px;color:#6b5038}
+ol.rank .sc{display:block;font-weight:700;font-size:16px;color:#7a4e0c;font-variant-numeric:tabular-nums}
+ol.rank .sc.none{color:#6b5038;font-weight:600}
+#bnote{font-size:15px;margin:0 0 12px;color:#6b5038}
+ol.rank .av{width:40px;height:40px;font-size:18px}
+#board .box{display:flex;flex-direction:column;overflow:hidden}#board .box>*{flex:none}#board ol.rank{flex:0 1 auto;min-height:60px;overflow:auto;padding:2px}#board #bclose{align-self:center}
+@media(max-height:680px){#board .box{padding-top:16px}#board h2{font-size:28px;margin-bottom:0}.gpick{margin:8px 0 2px;gap:8px 6px}.gpick button{max-width:50px}.gname{font-size:19px;margin:2px 0 8px}ol.rank{gap:6px}ol.rank li{padding:6px 12px 6px 6px}#bnote{margin-bottom:8px}}
+@media(max-width:360px){#board .box{padding:18px 12px}.gpick{gap:8px 6px}.gpick button{flex-basis:calc((100% - 24px)/5)}ol.rank li{grid-template-columns:32px 36px minmax(0,1fr);gap:8px}ol.rank .av{width:36px;height:36px}ol.rank .nm{font-size:18px}}
 .note{font-size:15px;color:var(--muted);margin:0 0 14px}
 
 /* Edler Look: warme Nacht statt Bonbonfarben, feine Goldlinien, Buchschrift für Überschriften (wie in den Spielen). */
 body:not(.playing){background:radial-gradient(120% 60% at 80% -10%,rgba(160,112,40,.38) 0%,transparent 60%),radial-gradient(90% 50% at -10% 10%,rgba(120,40,70,.4) 0%,transparent 55%),#140f28}
-.hello h1,.hero h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-weight:700;letter-spacing:.005em}
+.hello h1,.hero h2{font-family:Spielschrift,Georgia,serif;font-weight:700;letter-spacing:.005em}
 .hello p{color:rgba(255,240,215,.72)}
 .hero{box-shadow:0 18px 40px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,215,140,.45)}
 .hero small{color:#f0cf84}
@@ -161,10 +170,10 @@ html.xmas .hero::after{background:linear-gradient(100deg,rgba(7,16,30,.86) 0%,rg
 html.xmas .hero{box-shadow:0 20px 44px rgba(0,0,0,.45),inset 0 0 0 1px rgba(233,199,122,.55),inset 0 0 0 5px rgba(7,16,30,.25)}
 html.xmas .family{background:linear-gradient(160deg,rgba(30,74,58,.5),rgba(14,30,48,.55));box-shadow:inset 0 0 0 1px rgba(233,199,122,.35),0 12px 28px rgba(0,0,0,.3)}
 html.xmas .family .avs .av{border-color:#122a33}
-html.xmas .family .ft small{color:rgba(236,228,210,.62)}
+html.xmas .family .ft small{color:rgba(236,228,210,.78)}
 html.xmas .family .arrow{color:#e9c77a}
 html.xmas .sect{justify-content:flex-start;gap:14px;align-items:center;margin-top:34px}
-html.xmas .sect h3{display:flex;align-items:center;gap:10px;font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-weight:700;font-size:24px;letter-spacing:.01em}
+html.xmas .sect h3{display:flex;align-items:center;gap:10px;font-family:Spielschrift,Georgia,serif;font-weight:700;font-size:24px;letter-spacing:.01em}
 html.xmas .sect h3::before{content:"";width:14px;height:14px;flex:none;background:#e9c77a;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 6px rgba(255,200,110,.7))}
 html.xmas .sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(233,199,122,.55),transparent)}
 html.xmas .tile .pic{box-shadow:0 12px 24px rgba(0,0,0,.45),0 0 0 1px rgba(233,199,122,.18)}
@@ -196,7 +205,7 @@ html.xmas #who{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(
 <div class="row"><button class="btn" id="addp">+ Neues Profil</button><button class="btn" id="pclose">Schließen</button></div><button class="linkbtn" id="pedit" type="button">Profil löschen …</button></div></div>
 
 <div class="overlay" id="board" hidden><div class="box"><h2>Bestenliste</h2>
-<div class="tabs" id="tabs"></div><ol class="rank" id="rank"></ol><p class="note" id="bnote"></p>
+<div class="gpick" id="tabs" role="tablist" aria-label="Spiel wählen"></div><div class="gname" id="gname"></div><ol class="rank" id="rank"></ol><p class="note" id="bnote"></p>
 <button class="btn" id="bclose">Schließen</button></div></div>
 
 <script>
@@ -247,6 +256,8 @@ const GAMES=[
 ];
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
 const $=id=>document.getElementById(id),list=$('list');let play=null;
+// Trennstellen für lange Spielnamen: lieber sauber umbrechen als abschneiden (DESIGN.md: Text bleibt im Feld)
+const HY={Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad'},hy=n=>HY[n]||n;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const gone=new Set(LS.get('spielkiste.gone',[]));
@@ -281,7 +292,7 @@ function render(){
  const last=GAMES.find(g=>g.id===LS.get('spielkiste.last',''))||GAMES[0],ps=Object.values(profiles);
  list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
  `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} ${ps.length===1?'Spieler':'Spieler'} in der Familie</small></span>${podium(last)}<span class="arrow">›</span></button></div>`+
- `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GAMES.map(g=>{const pr=progress(g);return`<button class="game tile" data-id="${g.id}"><span class="pic"><img src="art/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()"></span><b>${g.name}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':esc(pr.replace('Rekord: ','★ '))}</span></button>`}).join('')+`</div>`;
+ `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GAMES.map(g=>{const pr=progress(g);return`<button class="game tile" data-id="${g.id}"><span class="pic"><img src="art/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()"></span><b>${hy(g.name)}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':esc(pr.replace('Rekord: ','★ '))}</span></button>`}).join('')+`</div>`;
 }
 // Profilwahl
 let pickColor=COLORS[0];
@@ -334,10 +345,10 @@ $('who').onclick=openPick;
 let tab=GAMES[0].id;
 function drawBoard(){
  const g=GAMES.find(x=>x.id===tab);
- $('tabs').innerHTML=GAMES.map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" aria-pressed="${x.id===tab}"><img src="art/${x.id}.webp" alt=""><span>${x.name}</span></button>`).join('');
+ $('tabs').innerHTML=GAMES.map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" role="tab" aria-selected="${x.id===tab}" aria-label="${x.name}" title="${x.name}"><img src="art/${x.id}.webp" alt=""></button>`).join('');
+ $('gname').textContent=g.name;
  const rows=Object.entries(profiles).map(([id,p])=>({id,p,s:scoreOf(p,g.id)})).sort((a,b)=>b.s-a.s||String(a.p.name).localeCompare(b.p.name));
- const M=['🥇','🥈','🥉'];
- $('rank').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===me?'me':''}"><span class="pl ${r.s&&i<3?'medal':''}">${r.s&&i<3?M[i]:i+1}</span>${av(r.p)}<span class="who"><span class="nm">${esc(r.p.name)}${r.id===me?' <small>(du)</small>':''}</span><span class="sc ${r.s?'':'none'}">${r.s?esc(g.unit(r.s)):'noch nicht gespielt'}</span></span></li>`).join(''):'<li class="empty">Noch keine Spieler.</li>';
+ $('rank').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===me?'me':''}"><span class="pl ${r.s&&i<3?'m'+i:''}">${i+1}</span>${av(r.p)}<span class="who"><span class="nm">${esc(r.p.name)}${r.id===me?' <small>(du)</small>':''}</span><span class="sc ${r.s?'':'none'}">${r.s?esc(g.unit(r.s)):'noch nicht gespielt'}</span></span></li>`).join(''):'<li class="empty">Noch keine Spieler.</li>';
  $('bnote').textContent=shared?'Gemeinsame Liste der ganzen Familie':'Nur auf diesem Gerät gespeichert';
 }
 $('best').onclick=()=>{drawBoard();$('board').hidden=false};

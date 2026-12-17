@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Honigwaben</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
 <style>
@@ -30,7 +30,7 @@ footer.bar{background:linear-gradient(rgba(70,35,5,0),rgba(70,35,5,.6));gap:10px
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info">Prototyp</span></div><button class="btn" id="snd"></button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info">Prototyp</span></div><button class="btn" id="snd"></button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Level wählen</button></footer>
 <div id="toast"></div>
@@ -230,15 +230,15 @@ function draw(){
  c.fillStyle='rgba(90,45,5,.35)';c.beginPath();c.roundRect(W/2-hs*2.6,cy-hs*1.15,hs*5.2,hs*2.3,hs*.7);c.fill();
  c.fillStyle='#fff3d0';hexPath(c,W/2-hs*.9,cy,hs*.95);c.fill();drawPiece(c,W/2-hs*.9,cy,cur,hs*1.05);
  c.globalAlpha=.75;c.fillStyle='rgba(255,243,208,.6)';hexPath(c,W/2+hs*1.35,cy,hs*.65);c.fill();drawPiece(c,W/2+hs*1.35,cy,nxt,hs*.65);c.globalAlpha=1;
- c.fillStyle='#fff8e6';c.font=`700 ${Math.max(11,hs*.42)}px "Baloo 2",sans-serif`;c.textAlign='center';c.fillText('Jetzt',W/2-hs*.9,cy+hs*1.5);c.fillText('Danach',W/2+hs*1.35,cy+hs*1.5);
+ c.fillStyle='#fff8e6';c.font=`700 ${Math.max(11,hs*.42)}px Spielschrift,sans-serif`;c.textAlign='center';c.fillText('Jetzt',W/2-hs*.9,cy+hs*1.5);c.fillText('Danach',W/2+hs*1.35,cy+hs*1.5);
  // Stufenleiter
  const lw=Math.min(W*.9,S*11,top*.3*MAXS),sx=W/2-lw/2,ly=top*.9,st=lw/MAXS;
  for(let v=1;v<=MAXS;v++){const X=sx+st*(v-.5),known=v<=Math.max(save.seen||1,hi),isGoal=v===L.goal;
   c.fillStyle=isGoal?'rgba(255,255,255,.55)':'rgba(90,45,5,.3)';c.beginPath();c.arc(X,ly,st*.42,0,7);c.fill();
-  if(known)drawPiece(c,X,ly,v,st*.55,v<=hi?1:.45);else{c.fillStyle='rgba(255,255,255,.7)';c.font=`800 ${st*.4}px "Baloo 2",sans-serif`;c.fillText('?',X,ly+st*.14)}
+  if(known)drawPiece(c,X,ly,v,st*.55,v<=hi?1:.45);else{c.fillStyle='rgba(255,255,255,.7)';c.font=`800 ${st*.4}px Spielschrift,sans-serif`;c.fillText('?',X,ly+st*.14)}
   if(isGoal){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X,ly,st*.44,0,7);c.stroke()}}
  // Texte
- for(const x of texts){const life=x.big?2:1.1,a=Math.min(1,(life-x.t)*3),s=x.big?Math.min(W*.08,40):Math.max(16,S*.6);c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(80,35,0,.7)';const y=x.y-x.t*30;c.strokeText(x.s,x.x,y);c.fillStyle=x.c;c.fillText(x.s,x.x,y)}c.globalAlpha=1;
+ for(const x of texts){const life=x.big?2:1.1,a=Math.min(1,(life-x.t)*3),s=x.big?Math.min(W*.08,40):Math.max(16,S*.6);c.globalAlpha=a;c.font=`800 ${s}px Spielschrift,sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(80,35,0,.7)';const y=x.y-x.t*30;c.strokeText(x.s,x.x,y);c.fillStyle=x.c;c.fillText(x.s,x.x,y)}c.globalAlpha=1;
 }
 function drawBee(x,cx,cy,r,t){x.save();x.translate(cx,cy);x.fillStyle='rgba(255,255,255,.75)';const f=Math.sin(t*50)*.3;x.beginPath();x.ellipse(-r*.3,-r*.7,r*.5,r*.28,-.6+f,0,7);x.ellipse(r*.3,-r*.7,r*.5,r*.28,.6-f,0,7);x.fill();x.fillStyle='#ffc61a';x.beginPath();x.ellipse(0,0,r,r*.7,0,0,7);x.fill();x.fillStyle='#2b1a0a';x.fillRect(-r*.35,-r*.68,r*.22,r*1.36);x.fillRect(r*.15,-r*.68,r*.22,r*1.36);x.restore()}
 
