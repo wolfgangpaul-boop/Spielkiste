@@ -112,16 +112,19 @@ function layout(){
 // Größe hängt von der Dichte ab: gleiche Schwierigkeit auf Handy und PC
 function sizeFor(){const n=L?L.lan:14,k=L&&L.k||.55;const cell=Math.sqrt(W*H*.76/n);RING=cell*k;R0=Math.max(10,Math.min(26,cell*.16))}
 function makeSprites(){
- sprites={};for(let i=0;i<COLS.length;i++){sprites[i]=lanternSprite(COLS[i],1);sprites[i+'b']=lanternSprite(COLS[i],1.45)}
- sprites.star=lanternSprite({c:'#fff3c4',l:'#ffffff',g:'255,240,190'},1.1,true);
+ sprites={};for(let i=0;i<COLS.length;i++){sprites[i]=lanternSprite(COLS[i],1,false,i);sprites[i+'b']=lanternSprite(COLS[i],1.45,false,i)}
+ sprites.star=lanternSprite({c:'#fff3c4',l:'#ffffff',g:'255,240,190'},1.1,true,5);if(typeof drawHudIc==='function')drawHudIc();
 }
 function mix(h,k){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;if(k<0){r*=1+k;g*=1+k;b*=1+k}else{r+=(255-r)*k;g+=(255-g)*k;b+=(255-b)*k}return`rgb(${r|0},${g|0},${b|0})`}
-function lanternSprite(C,sc,star){
+// gemalte Laternen (fehlt eine, wird sie gezeichnet)
+const LIMG=[0,1,2,3,4,5].map(k=>{const i=new Image();i.onload=()=>{if(W)makeSprites()};i.src='../art/laternen/lan'+k+'.webp';return i});
+function lanternSprite(C,sc,star,ix){
  const r=R0*sc,S=Math.ceil(r*5),cx=S/2,cy=S/2,bw=r*.95,bh=r*1.15;
  const mk=()=>{const c=document.createElement('canvas');c.width=Math.ceil(S*dpr);c.height=Math.ceil(S*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);return[c,x]};
  // Schein (eigenes Bild, flackert beim Zeichnen)
  const[gc,gx]=mk();const h=gx.createRadialGradient(cx,cy+bh*.2,r*.2,cx,cy,r*2.45);h.addColorStop(0,`rgba(${C.g},.6)`);h.addColorStop(.4,`rgba(${C.g},.2)`);h.addColorStop(1,`rgba(${C.g},0)`);gx.fillStyle=h;gx.fillRect(0,0,S,S);
  const[c,x]=mk();
+ const P=LIMG[ix];if(P&&P.complete&&P.naturalWidth){const hh=r*3.1;x.drawImage(P,cx-hh/2,cy-hh*.37,hh,hh);return{c,S,g:gc}}
  const body=()=>{x.beginPath();x.moveTo(cx-bw*.62,cy-bh);x.bezierCurveTo(cx-bw*1.25,cy-bh*.5,cx-bw*1.2,cy+bh*.6,cx-bw*.55,cy+bh);x.lineTo(cx+bw*.55,cy+bh);x.bezierCurveTo(cx+bw*1.2,cy+bh*.6,cx+bw*1.25,cy-bh*.5,cx+bw*.62,cy-bh);x.closePath()};
  // Papier: innen heiß, zum Rand satt
  body();const b=x.createRadialGradient(cx,cy+bh*.45,r*.05,cx,cy+bh*.1,r*1.35);b.addColorStop(0,'#fffef2');b.addColorStop(.25,mix(C.l,.45));b.addColorStop(.6,C.l);b.addColorStop(1,C.c);x.fillStyle=b;x.fill();
@@ -323,7 +326,7 @@ function draw(){
   if(msg){c.font=`800 ${Math.max(16,Math.min(22,W*.05))}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(10,8,30,.8)';c.globalAlpha=a;c.strokeText(msg,W/2,H-66);c.fillStyle='#ffe9b8';c.fillText(msg,W/2,H-66);c.globalAlpha=1}}
  c.restore();
 }
-{const x=$('hudic').getContext('2d');const draw=()=>{if(!sprites[0])return setTimeout(draw,50);const s=sprites[0];x.clearRect(0,0,68,68);x.drawImage(s.g,0,0,68,68);x.drawImage(s.c,0,0,68,68)};draw()}
+function drawHudIc(){const x=$('hudic').getContext('2d');if(!sprites[0])return setTimeout(drawHudIc,50);const s=sprites[0];x.clearRect(0,0,68,68);x.drawImage(s.g,0,0,68,68);x.drawImage(s.c,0,0,68,68)}drawHudIc();
 
 // ---------- Anleitung, Levelkarte, Knöpfe ----------
 function coach(){
