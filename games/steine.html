@@ -231,7 +231,22 @@ function serve(){stuck=true;catchT=0;balls=[{x:pad.x,y:PY-BR-1,vx:0,vy:0,off:0,s
 function coach(){const at=()=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+pad.x*k,y:r.top+(PY+30)*k}};
  Coach.run('steine',[
   {id:'launch',at:()=>{const r=$('fz').getBoundingClientRect();if(!r.width)return null;return{x:r.left+r.width/2-40,y:r.top+r.height/2}},move:[80,0],text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Die Maus nach links und rechts bewegen: Der Schläger folgt. Klicken oder die Leertaste schickt die Kugel los.':'Finger hier unten in die Fingerzone legen und nach links oder rechts ziehen: Der Schläger folgt. Loslassen schickt die Kugel los.'}])}
-function start(n,keepScore){setTimeout(coach,1200);
+// Mini-Anleitung, wenn etwas Neues zum ersten Mal im Level liegt. Die Kugel bleibt am Schläger, bis man „Verstanden“ tippt.
+let newsOn=false;
+function news(){if(Coach.active()||!Coach.seen('steine')||state!=='play')return;
+ const sc=(x,y)=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+x*k,y:r.top+y*k}},bc=b=>()=>sc(b.x+b.w/2,b.y+b.h/2);
+ const L=[],f=(id,b,text)=>{if(b&&!Coach.seen('steine-'+id))L.push({id,at:typeof b==='function'?b:bc(b),text,key:'steine-'+id})};
+ if(boss)f('boss',()=>sc(boss.x,boss.y),'Ein Boss! Triff ihn immer wieder mit der Kugel. Weich dem aus, was er wirft.');
+ f('zwei',bricks.find(b=>b.max===2),'Neu: Dunkle Steine brauchen zwei Treffer.');
+ f('granit',bricks.find(b=>b.max===3),'Neu: Granit braucht drei Treffer.');
+ f('stahl',bricks.find(b=>b.kind==='s'),'Neu: Stahl geht nie kaputt. Spiel an ihm vorbei.');
+ f('bombe',bricks.find(b=>b.kind==='bomb'),'Neu: Eine Bombe! Triffst du sie, fliegen die Steine rundherum mit weg.');
+ f('geschenk',bricks.find(b=>b.kind==='gift'),'Neu: Ein Geschenk! Es lässt ein Extra fallen. Fang es mit dem Schläger auf.');
+ f('kugel',bricks.find(b=>b.kind==='ball'),'Neu: Triffst du diesen Stein, bekommst du eine Kugel dazu.');
+ f('tor',portals[0]&&(()=>sc(portals[0].x,portals[0].y)),'Neu: Ein Tor! Die Kugel fliegt hinein und kommt beim gleichen Tor wieder heraus.');
+ f('wandern',bricks.find(b=>b.mv),'Neu: Diese Reihe wandert hin und her.');
+ if(!L.length)return;newsOn=true;Coach.run('steine-neu',L,true)}
+function start(n,keepScore){setTimeout(coach,1200);setTimeout(news,1500);
  level=n;if(!keepScore){score=0;lives=3}lost=0;build(n);pad={x:W/2,w:padW(),tx:W/2,vx:0,sq:0};
  caps=[];parts=[];texts=[];shots=[];booms=[];rings=[];T={W:0,S:0,F:0,K:0,L:0};net=false;combo=0;best=0;lvTime=0;since=0;quiet=0;slowmo=0;freeze=0;
  state='play';intro=1.35;{const nm=levelDef(n)[0];banner={t:0,a:boss?'Boss!':'Level '+n,b:boss?(nm!=='Boss'?nm:boss.n):n%10===1?WORLDS[world].n+(nm!=='Level '+n?' · '+nm:''):nm!=='Level '+n?nm:''}}serve();
@@ -239,7 +254,7 @@ function start(n,keepScore){setTimeout(coach,1200);
 }
 function hud(){$('score').textContent=fmt(score);$('lvl').textContent='Level '+level}
 function launch(){
- if(state!=='play'||intro>0)return;Coach.did('launch');
+ if(state!=='play'||intro>0)return;if(newsOn){if(Coach.active()&&stuck)return;newsOn=false}Coach.did('launch');
  const sb=balls.filter(b=>b.stick!==undefined||stuck);if(!stuck&&!sb.length)return;
  if(stuck){stuck=false;const a=(Math.random()-.5)*.5,s=speed();balls[0].vx=s*Math.sin(a);balls[0].vy=-s*Math.cos(a);$('tip').hidden=true;Sound.play('launch');return}
  for(const b of sb){const off=Math.max(-1,Math.min(1,b.stick/(pad.w/2))),a=off*1.0,s=speed();b.vx=s*Math.sin(a);b.vy=-s*Math.cos(a);delete b.stick}

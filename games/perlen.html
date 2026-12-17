@@ -186,6 +186,15 @@ function coach(){if(map.rail)return;const sc=(x,y)=>{const r=cv.getBoundingClien
  Coach.run('perlen',[
   {id:'shot',at:()=>{const[x,y]=shPos();return sc(x+50,y-55)},move:[-30,-45],tip:'top',text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Mit der Maus zielen. Die Punkte zeigen, wohin die Perle fliegt. Klicken schießt.':'Finger aufs Feld legen und zielen. Die Punkte zeigen, wohin die Perle fliegt. Loslassen schießt.'},
   {id:'swap',at:sh,text:'Den Werfer antippen: Er tauscht die Perle gegen die nächste.'}])}
+// Mini-Anleitung, sobald etwas Neues zum ersten Mal auftaucht. Die Kette wartet, solange sie zu sehen ist.
+const NEWS={bomb:'Neu: Bombenperle! Triffst du ihre Farbe, fliegen auch die Perlen daneben mit weg.',back:'Neu: Rückwärtsperle! Triffst du ihre Farbe, rollt die Kette ein Stück zurück.',slow:'Neu: Schneckenperle! Triffst du ihre Farbe, rollt die Kette eine Weile langsamer.'};
+function news(){if(state!=='play'||intro>0||Coach.active()||!Coach.seen('perlen'))return;
+ const sc=(x,y)=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+x*k,y:r.top+y*k}},one=(id,at,text)=>{Coach.run('perlen-'+id,[{id,at,text}]);return true};
+ if(chains.length>1&&!Coach.seen('perlen-ketten')){const ch=chains[1];if(ch.balls.length&&one('ketten',()=>{const q=ch.balls[0];const[x,y]=at(ch.T,Math.max(0,q.s));return sc(x,y)},'Neu: Hier rollen mehrere Ketten. Pass auf alle auf, keine darf ins Loch.'))return}
+ if(map.rail&&!Coach.seen('perlen-schiene')&&one('schiene',()=>sc(railX,RAILY),'Neu: Der Werfer fährt unten auf einer Schiene. Er folgt deinem Finger nach links und rechts.'))return;
+ for(const ch of chains){if(ch.T.tun.length&&!Coach.seen('perlen-tunnel')){const u=ch.T.tun[0];if(ch.balls.some(q=>q.s>u.a-40)&&one('tunnel',()=>{const[x,y]=at(ch.T,u.a);return sc(x,y)},'Neu: Ein Tunnel! Perlen darunter kannst du nicht treffen. Warte, bis sie wieder herauskommen.'))return}
+  for(const q of ch.balls)if(q.pw&&!Coach.seen('perlen-'+q.pw)&&q.s>80&&!hidden(ch.T,q.s)){one(q.pw,()=>{const[x,y]=at(ch.T,q.s+(q.vo||0));return sc(x,y)},NEWS[q.pw]);return}}
+}
 function start(n,keep){setTimeout(()=>{if(map)coach()},2600);
  level=n;cfg=levelCfg(n);map=cfg.map;ncol=cfg.ncol;speed=cfg.speed;
  chains=map.tr.map(T=>({T,balls:[],toSpawn:cfg.count,rush:true,rev:0,lastHead:0,run:0,rc:0}));
@@ -236,6 +245,7 @@ function stepChain(ch){
  for(let i=0;i<B.length;i++){const b=B[i];if(b.chk>0&&--b.chk===0){combo=1;if(check(ch,i))break}}
 }
 function step(){
+ news();
  if(Coach.active()&&state==='play'&&!shot&&intro<=0){frame++;return}
  frame++;for(const ch of chains)for(const b of ch.balls){b.ps=b.s;if(b.vo){b.vo*=.72;if(Math.abs(b.vo)<.3)b.vo=0}}
  if(shot){shot.px=shot.x;shot.py=shot.y}if(intro>0)intro--;if(swapAnim>0)swapAnim--;if(recoil>0)recoil--;if(flash>0)flash--;

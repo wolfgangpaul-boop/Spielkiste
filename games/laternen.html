@@ -275,7 +275,8 @@ cv.addEventListener('pointerup',e=>{
 let last=0,paused=false;
 function frame(t){
  const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)update(dt);draw();requestAnimationFrame(frame)}
-function update(dt){clock+=dt;
+let newsTip=false; // Mini-Anleitung zur neuen Welt: Spiel wartet, bis „Verstanden“ getippt ist
+function update(dt){if(newsTip){if(Coach.active())return;newsTip=false}clock+=dt;
  const top=H*.06,bot=H*.82;
  // Wind: wechselt langsam die Richtung, Laternen ziehen seitlich und kommen auf der anderen Seite wieder
  if(L.wind){windT+=dt;wind=Math.sin(windT*.35)*Math.sqrt(W*H)/600*38}
@@ -395,7 +396,7 @@ function coach(){
   {id:'goal',at:()=>{const e=$('mark').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+4}},tip:'top',text:'Bring den Balken bis zur Ziel-Marke. Pro Versuch hast du nur einen Funken.'}]);
 }
 function intro(){
- if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[L.w].neu)setTimeout(()=>toast('Neue Welt: '+WORLDS[L.w].name+'. '+WORLDS[L.w].neu,4500),300);
+ if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[L.w].neu)setTimeout(()=>{const k='laternen-welt'+L.w,t='Neue Welt: '+WORLDS[L.w].name+'. '+WORLDS[L.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
  else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3000),300);
  if(window.Coach&&!Coach.seen('laternen'))setTimeout(coach,700);
 }
