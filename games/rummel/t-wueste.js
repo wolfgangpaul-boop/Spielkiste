@@ -1,6 +1,6 @@
 // Wüstenrallye – der schnelle Tisch: Knopf fährt mit der Blechlok durch die Wüste zur Oase, hängt Waggons an, holt Wasser und ist schneller als der Sandsturm
 (()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
-RP.CFG={g:1.06,
+RP.CFG={upFlip:true,g:1.06,
  // Schlucht als Einlauf, der Zug fährt einmal um das ganze obere Feld, Felsen und Wasserturm stehen im Gleisoval
  // Düne in Serpentinen, Piste als S-Kurve
  pathA:[[107,514],[104,490],[86,476],[66,466],[62,448],[78,438],[102,434],[114,420],[108,402],[88,396],[70,390],[64,374],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]],crestA:[70,390],
