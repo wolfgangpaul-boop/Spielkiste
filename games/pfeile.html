@@ -332,12 +332,15 @@ function load(n,intro=true){
   [200,380,560].forEach(t=>setTimeout(()=>Sound.play('pop'),t));
  }
  const hasLock=L.arrows.some(a=>a.lock!=null);
- if(started&&hasLock&&!Coach.seen('pfeile-schloss'))setTimeout(()=>{if(level===n)lockCoach()},intro?1300:300);
+ if(started&&hard()&&!Coach.seen('pfeile-herzen'))setTimeout(()=>{if(level===n)lockCoach(true)},intro?1300:300);
+ else if(started&&hasLock&&!Coach.seen('pfeile-schloss'))setTimeout(()=>{if(level===n)lockCoach()},intro?1300:300);
  else if(started&&!save.zt&&!$('zbtn').hidden)setTimeout(()=>{if(level===n&&!zoomed()){save.zt=1;store();showTip('Großes Brett! Zum Vergrößern die Lupe oben rechts antippen oder mit zwei Fingern ziehen.',5000);$('tip').dataset.z=1}},intro?1200:200);
  if(n===1&&!save.tut&&started)setTimeout(()=>{if(level===1&&alive===L.arrows.length)tutorial()},intro?1100:100);
 }
-const meter=()=>{const st=starsFor(mistakes);[...$('meter').children].forEach((s,k)=>s.classList.toggle('off',k>=st))};
-const starsFor=m=>m===0?3:m<=2?2:1;
+// Ab Welt 2 zählen die Herzen: jeder Fehlklick kostet eins, nach dem dritten beginnt das Brett neu.
+const hard=()=>level>12;
+const meter=()=>{const st=hard()?3-mistakes:starsFor(mistakes);[...$('meter').children].forEach((s,k)=>s.classList.toggle('off',k>=st))};
+const starsFor=m=>hard()?Math.max(1,3-m):m===0?3:m<=2?2:1;
 const prog=()=>$('prog').firstChild.style.width=(100*(1-alive/L.arrows.length))+'%';
 const gEl=i=>svg.querySelector(`.arrow[data-i="${i}"]`);
 // Pfeil gleitet entlang seiner eigenen Spur: Strichversatz für den Körper, Verschiebung für die Spitze.
@@ -400,6 +403,7 @@ function tap(i,ev){
   mistakes++;streak=0;const before=[...$('meter').children].filter(s=>!s.classList.contains('off')).length;meter();
   if(starsFor(mistakes)<before){const s=$('meter').children[before-1];s.classList.remove('drop');void s.offsetWidth;s.classList.add('drop')}
   bonk(i,b,g);
+  if(hard()&&mistakes>=3){busy=true;setTimeout(()=>{showTip('Alle Herzen weg! Das Brett beginnt von vorn. Erst schauen, dann tippen.');setTimeout(()=>go(level),2200)},600);return}
   if(!save.tb){save.tb=1;store();showTip('Da steht ein Pfeil im Weg. Tippe zuerst den anderen weg!',3800)}
  }
 }
@@ -438,10 +442,12 @@ function showTip(t,ms){tipOff();const d=document.createElement('div');d.id='tip'
 function tipOff(){$('tip')?.remove();$('finger')?.remove()}
 function finger(i){$('finger')?.remove();const p=headPoint(i),f=document.createElement('div');f.id='finger';f.textContent='👆';f.style.left=p.x+'px';f.style.top=(p.y+8)+'px';document.body.appendChild(f)}
 // Mini-Anleitung beim ersten Brett mit Schlössern
-function lockCoach(){const li=L.arrows.findIndex(a=>a.lock!=null&&!a.out);if(li<0)return;const ki=L.arrows[li].lock;
+function lockCoach(hearts){const li=L.arrows.findIndex(a=>a.lock!=null&&!a.out),ki=li<0?-1:L.arrows[li].lock;if(li<0&&!hearts)return;
  const at=(i,c)=>()=>{const b=gEl(i)?.querySelector('.bdg.'+c);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
- tipOff();Coach.run('pfeile-schloss',[{id:'key',at:at(ki,'key'),text:'Neu: Schlüssel! Dieser Pfeil trägt einen Schlüssel.'},
-  {id:'lock',at:at(li,'lock'),text:'Ein Pfeil mit Schloss bleibt stehen, bis sein Schlüssel-Pfeil hinausgefahren ist. Also zuerst den Schlüssel befreien!'}])}
+ const hs=hearts?[{id:'h',at:()=>{const r=$('meter').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'Neue Welt, neue Regel: Jeder Fehlklick kostet jetzt ein Herz. Nach drei Fehlern beginnt das Brett neu. Erst schauen, dann tippen!'}]:[],
+  ls=li<0?[]:[{id:'key',at:at(ki,'key'),text:'Neu: Schlüssel! Dieser Pfeil trägt einen Schlüssel.'},
+  {id:'lock',at:at(li,'lock'),text:'Ein Pfeil mit Schloss bleibt stehen, bis sein Schlüssel-Pfeil hinausgefahren ist. Also zuerst den Schlüssel befreien!'}];
+ tipOff();Coach.run(hearts?'pfeile-herzen':'pfeile-schloss',hs.concat(ls))}
 function tutorial(){const i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;showTip('Tippe einen Pfeil an. Ist der Weg frei, fährt er hinaus!');finger(i)}
 // Bedienung: Tippen löst Pfeile, zwei Finger zoomen, ein Finger schiebt (wenn vergrößert).
 const VB={x:0,y:0,w:1,h:1},BASE={x:0,y:0,w:1,h:1},ptr=new Map();let down=null,pinch=null;
@@ -515,7 +521,7 @@ Sound.button($('snd'));
 Sound.song({bpm:100,mel:[72,0,76,0,79,0,76,74,72,0,74,76,74,0,69,0,67,0,72,0,76,0,74,72,74,0,72,0,67,0,0,0],bass:[48,55,57,53,48,55,53,55]});
 let started=false;load(save.level||1,false);
 Sound.splash('Pfeilwege',()=>{started=true;load(level)});
-window.__pf={load,gen,get L(){return L},tap,levelDef,SHAPES,showArrow};
+window.__pf={load,gen,get L(){return L},get occ(){return occ},get mistakes(){return mistakes},blockedBy,tap,levelDef,SHAPES,showArrow};
 }
 </script>
 </body>
