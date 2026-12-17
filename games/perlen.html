@@ -25,12 +25,22 @@ canvas{display:block;touch-action:none}
 #ostars span.on{animation:starpop .45s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes starpop{to{opacity:1;transform:none}}
 #overtip{font-size:16px;margin-top:-8px}
+
+/* Fingerzone unten: keine Knöpfe, an die man aus Versehen kommt. Hier liegt der Finger beim Steuern. */
+footer.bar.zone{padding-top:6px}
+.fz{flex:1;max-width:420px;height:58px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:none;
+ background:rgba(0,0,0,.22);box-shadow:inset 0 3px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.12);color:rgba(255,255,255,.55);font:800 15px "Baloo 2",system-ui,sans-serif;letter-spacing:.02em;user-select:none;-webkit-user-select:none}
+.fz i{font-style:normal;font-size:20px;opacity:.8}
+header #snd{flex:none;padding:0}
+@media (hover:hover) and (pointer:fine){footer.bar.zone{display:none}}
+header .ttl span{white-space:nowrap}
+@media(max-width:390px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}header #snd{min-width:46px}header .ttl b{font-size:22px}header .ttl span{font-size:14px}}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Karte</button></header>
+<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
-<footer class="bar"><button class="btn" id="snd"></button><button class="btn" id="restart">Neu</button></footer>
+<footer class="bar zone"><div class="fz" id="fz"><i>‹</i><span id="fzt">Fingerablage</span><i>›</i></div></footer>
 <div class="overlay" id="over" hidden><div class="box"><div class="stars" id="ostars" hidden></div><h2 id="overh">Schade!</h2><p id="overtext"></p><p id="overtip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn big" id="again">Nochmal</button></div></div></div>
 
 <script>
@@ -172,8 +182,7 @@ const shPos=()=>map.rail?[railX,RAILY]:map.sh;
 function coach(){if(map.rail)return;const sc=(x,y)=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+x*k,y:r.top+y*k}},sh=()=>{const[x,y]=shPos();return sc(x,y)};
  Coach.run('perlen',[
   {id:'shot',at:()=>{const[x,y]=shPos();return sc(x+50,y-55)},move:[-30,-45],tip:'top',text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Mit der Maus zielen. Die Punkte zeigen, wohin die Perle fliegt. Klicken schießt.':'Finger aufs Feld legen und zielen. Die Punkte zeigen, wohin die Perle fliegt. Loslassen schießt.'},
-  {id:'swap',at:sh,text:'Den Werfer antippen: Er tauscht die Perle gegen die nächste.'},
-  {id:'abort',at:()=>{const[x,y]=shPos();return sc(x,y-90)},move:[0,80],tip:'top',text:'Doch nicht schießen? Beim Zielen den Finger zurück auf den Werfer ziehen, dann loslassen.'}])}
+  {id:'swap',at:sh,text:'Den Werfer antippen: Er tauscht die Perle gegen die nächste.'}])}
 function start(n,keep){setTimeout(()=>{if(map)coach()},2600);
  level=n;cfg=levelCfg(n);map=cfg.map;ncol=cfg.ncol;speed=cfg.speed;
  chains=map.tr.map(T=>({T,balls:[],toSpawn:cfg.count,rush:true,rev:0,lastHead:0,run:0,rc:0}));
@@ -450,11 +459,13 @@ const toP=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.wid
 // Fahrender Werfer: folgt dem Finger waagrecht (der Finger liegt unter dem Geschehen), Schuss beim Loslassen.
 let aiming=false,pid=null,downOn=false,moved=false,sx0=0,abort=false;
 const setRail=x=>{railX=Math.max(40,Math.min(360,x))};
-stage.addEventListener('pointerdown',e=>{if(paused){resume();return}if(pid!==null||!map)return;e.preventDefault();const[x,y]=toP(e),[sx,sy]=shPos();
+const down=e=>{if(paused){resume();return}if(pid!==null||!map)return;e.preventDefault();const[x,y]=toP(e),[sx,sy]=shPos();
  downOn=Math.hypot(x-sx,y-sy)<40;moved=false;sx0=x;
  if(!map.rail&&downOn){swap();return}
  pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(_){}aiming=true;abort=false;
- if(map.rail){aim=-Math.PI/2;if(!downOn)setRail(x)}else aim=Math.atan2(y-sy,x-sx)});
+ if(map.rail){aim=-Math.PI/2;if(!downOn)setRail(x)}else aim=Math.atan2(y-sy,x-sx)};
+stage.addEventListener('pointerdown',down);
+$('fz').addEventListener('pointerdown',e=>{if(map&&map.rail&&!paused)down(e);else e.preventDefault()});;
 addEventListener('pointermove',e=>{if(!map)return;const[x,y]=toP(e),[sx,sy]=shPos();
  if(map.rail){if(aiming&&e.pointerId===pid){if(Math.abs(x-sx0)>8)moved=true;if(moved||!downOn)setRail(x)}return}
  if(aiming&&e.pointerId===pid)abort=Math.hypot(x-sx,y-sy)<46||y>H-4;
@@ -462,7 +473,7 @@ addEventListener('pointermove',e=>{if(!map)return;const[x,y]=toP(e),[sx,sy]=shPo
 addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;if(!aiming)return;aiming=false;if(map.rail&&downOn&&!moved)swap();else if(abort){abort=false;Sound.play?.('tap');Coach.did('abort')}else shoot()});
 addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;aiming=false;abort=false}});
 $('again').onclick=()=>{if($('again').dataset.won){if(level%10===0){$('over').hidden=true;openMap({level,stars:save.stars[level]||1})}else start(level+1,true)}else start(level)};
-$('restart').onclick=()=>{keep();start(level)};
+const restartLevel=()=>{keep();start(level)};
 $('back').onclick=()=>{keep();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Levelkarte (gemeinsam für alle Spiele): zehn Gebiete, danach die Weltreise in Runden
 function openMap(celebrate){keep();
