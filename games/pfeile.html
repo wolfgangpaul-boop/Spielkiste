@@ -92,10 +92,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Karte</button></header>
+<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
 <div id="pbar"><div id="prog"><i></i></div><button class="btn" id="zbtn" hidden aria-label="Ganzes Brett oder vergrößern"><svg viewBox="0 0 24 24" width="28" height="28"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 10h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="zp" d="M10 7v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <main id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></main>
-<footer class="bar"><button class="btn" id="snd"></button><div id="meter" aria-label="Herzen"><span>♥</span><span>♥</span><span>♥</span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
+<footer class="bar"><div id="meter" aria-label="Herzen"><span>♥</span><span>♥</span><span>♥</span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
 <canvas id="fx"></canvas>
 
 <div class="overlay" id="win" hidden><div class="box"><div class="wst" id="wst"><span>★</span><span>★</span><span>★</span></div><div id="wworld"></div><h2 id="wtitle">Geschafft!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
@@ -183,7 +183,7 @@ let save={level:1,max:1,stars:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s}}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'pfeile',save,score:save.max-1},'*')};
 const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let L,occ,alive,mistakes,level,streak=0,lastOk=0,busy=false;
+let L,occ,alive,mistakes,level,streak=0,lastOk=0,busy=false,GLIDE=[1,1.122,1.26,1.498,1.682,2,1.682,1.498,1.26,1.122]; // Holzklang: jede Reihe Treffer spielt die nächste Note einer ruhigen Fünftonleiter
 
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -196,18 +196,22 @@ function fitMask(mo,W,H){
   if(sx>=0&&sy>=0&&sx<mo.w&&sy<mo.h&&mo.c[sy*mo.w+sx])motif[y*W+x]=1}
  return{mask:{w:W,h:H,c},motif};
 }
+// Motiv vergrößern: Das Brett hat die Form des Motivs (statt eines vollen Rechtecks), nur größer.
+function shapeMask(mo,W,H){const sc=Math.min(W/mo.w,H/mo.h),w=Math.max(mo.w,Math.round(mo.w*sc)),h=Math.max(mo.h,Math.round(mo.h*sc)),c=new Uint8Array(w*h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const sx=Math.min(mo.w-1,Math.floor((x+.5)*mo.w/w)),sy=Math.min(mo.h-1,Math.floor((y+.5)*mo.h/h));c[y*w+x]=mo.c[sy*mo.w+sx]}
+ return{w,h,c}}
 // Tagesrätsel: jeden Tag ein neues großes Brett, für alle in der Familie gleich
 const DAY0=Date.UTC(2026,0,1),today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-DAY0)/864e5)},DAILY=1e5,isDaily=n=>n>=DAILY;
 function levelDef(n){
- if(isDaily(n)){const r=rng(n*31+7),[name,m]=SHAPES[12+(r()*(SHAPES.length-12)|0)],mo=parse(m),f=fitMask(mo,13,18);return{name,mask:f.mask,motif:f.motif,pic:mo,maxLen:10,seed:n*7919+13,locks:2}}
+ if(isDaily(n)){const r=rng(n*31+7),[name,m]=SHAPES[12+(r()*(SHAPES.length-12)|0)],mo=parse(m),mk=shapeMask(mo,13,18);return{name,mask:mk,motif:mk.c,pic:mo,maxLen:10,seed:n*7919+13,locks:2}}
  const[name,m,ml]=n<=SHAPES.length?SHAPES[n-1]:SHAPES[12+(n-SHAPES.length-1)%(SHAPES.length-12)],mo=parse(m),seed=n*7919+13;
- if(n<=12)return{name,mask:mo,motif:mo.c,pic:mo,maxLen:ml,seed};
- // Welt 2: 9×12 bis 11×15, Welt 3: 12×16 bis 14×20, Welt 4: 14×20 bis 15×22, Welt 5: 15×22 bis 16×24, Bonus: 16×24
- const t=n<=24?(n-13)/11:n<=36?(n-25)/11:n<=48?(n-37)/11:n<=60?(n-49)/11:1,
-  W=n<=24?Math.round(9+t*2):n<=36?Math.round(12+t*2):n<=48?Math.round(14+t):n<=60?Math.round(15+t):16,
-  H=n<=24?Math.round(12+t*3):n<=36?Math.round(16+t*4):n<=48?Math.round(20+t*2):n<=60?Math.round(22+t*2):24;
- const f=fitMask(mo,W,H);
- return{name,mask:f.mask,motif:f.motif,pic:mo,maxLen:n<=24?7:n<=36?9:12,seed,locks:n<25?0:n<31?1:n<37?2:n<49?3:4};
+ // Welt 1: Motive wachsen schon ab Level 4 auf bis zu 1,8-fache Größe, damit es nicht zu leicht bleibt
+ if(n<=12){const k=n<=3?1:1+(n-3)/9*.8,mk=k>1?shapeMask(mo,Math.round(mo.w*k),Math.round(mo.h*k)):mo;return{name,mask:mk,motif:mk.c,pic:mo,maxLen:ml+(n>3?2:0),seed}}
+ // ab Welt 2: Motiv so groß skalieren, dass die gefüllte Fläche mit jedem Level wächst (Welt 2 ~110 Felder, ab Level 60 ~330), höchstens 20×28
+ const T=n<=60?110+(n-13)/47*220:330,f=mo.c.reduce((a,v)=>a+v,0),sc=Math.sqrt(T/f),
+  W=Math.min(20,Math.round(mo.w*sc)),H=Math.min(28,Math.round(mo.h*sc));
+ const mk=shapeMask(mo,W,H);
+ return{name,mask:mk,motif:mk.c,pic:mo,maxLen:n<=24?8:n<=36?10:12,seed,locks:n<19?1:n<25?2:n<37?3:4};
 }
 // Pfeile werden nacheinander gesetzt; jeder neue Pfeil braucht freie Bahn bis zum Rand.
 // In umgekehrter Reihenfolge entfernt ist das Feld also immer lösbar.
@@ -221,7 +225,7 @@ function genOnce(def,r){
   const rs=new Set(ray),id=hy*w+hx,cells=[[hx,hy]],used=new Set([id]);let cx=hx,cy=hy,pd=d;
   // Das Feld direkt hinter der Spitze gehört immer zum Pfeil, damit er gerade in seine Richtung zeigt.
   const bx=hx-D[d][0],by=hy-D[d][1];
-  if(free(bx,by)){cx=bx;cy=by;cells.push([bx,by]);used.add(by*w+bx)}else if(pass<2||w>=9)return null;
+  if(free(bx,by)){cx=bx;cy=by;cells.push([bx,by]);used.add(by*w+bx)}else return null;
   const want=pass<2?2+Math.floor(r()*(maxLen-1)):maxLen;
   while(cells.length>1&&cells.length<want){
    const opts=[];
@@ -232,7 +236,7 @@ function genOnce(def,r){
    else k=opts.includes(pd)&&r()<.5?pd:opts[r()*opts.length|0];
    cx-=D[k][0];cy-=D[k][1];pd=k;cells.push([cx,cy]);used.add(cy*w+cx);
   }
-  return cells.length<(pass<2||w>=9?2:1)?null:{cells,d,ray,rs};
+  return cells.length<2?null:{cells,d,ray,rs};
  };
  const place=c=>{const i=arrows.length;let h=0;c.cells.forEach(([x,y])=>{const v=cellH(y*w+x);if(v>h)h=v});hA[i]=h+1;
   c.cells.forEach(([x,y])=>o[y*w+x]=i);c.ray.forEach(q=>owners[q].push(i));arrows.push({cells:c.cells.reverse(),d:c.d,ray:c.rs})};
@@ -274,7 +278,7 @@ const res={w,h,mask:M,arrows,o,holes,rounds,free0:arrows.filter(a=>blockedBy(a,o
 function blockedBy(a,oc,w,h){const[hx,hy]=a.cells[a.cells.length-1],[dx,dy]=D[a.d];
  for(let x=hx+dx,y=hy+dy;x>=0&&y>=0&&x<w&&y<h;x+=dx,y+=dy){const v=oc[y*w+x];if(v>=0)return v}return -1}
 function gen(n){
- const def=levelDef(n),k=isDaily(n)?1:Math.min(1,Math.max(0,(n-6)/40));
+ const def=levelDef(n),k=isDaily(n)?1:Math.min(1,Math.max(0,(n-3)/30));
  // Schwierigkeit steigt: längere Abhängigkeitsketten, weniger sofort freie Pfeile
  def.depth=(n<=2?.5:1.5)+k*5;def.freeW=(n<=2?0:.5)+k*2.5;def.many=k*.6;def.long=k*.7;let best=null;
  for(let t=0,T=n<=6?30:Math.min(300,40+n*6);t<T;t++){const g=genOnce(def,rng(def.seed+t*1013));if(!best||g.score<best.score)best=g}
@@ -327,7 +331,9 @@ function load(n,intro=true){
    e.style.animationDelay=(180+Math.hypot(x-cx,y-cy)*55+Math.random()*60|0)+'ms';e.classList.add('pop');e.addEventListener('animationend',()=>e.classList.remove('pop'),{once:true})});
   [200,380,560].forEach(t=>setTimeout(()=>Sound.play('pop'),t));
  }
- if(started&&!save.zt&&L.w>=10)setTimeout(()=>{if(level===n&&zoomed()){save.zt=1;store();showTip('Mit einem Finger schieben, mit der Lupe oben rechts das ganze Brett sehen.',5000);$('tip').dataset.z=1}},intro?1200:200);
+ const hasLock=L.arrows.some(a=>a.lock!=null);
+ if(started&&hasLock&&!Coach.seen('pfeile-schloss'))setTimeout(()=>{if(level===n)lockCoach()},intro?1300:300);
+ else if(started&&!save.zt&&!$('zbtn').hidden)setTimeout(()=>{if(level===n&&!zoomed()){save.zt=1;store();showTip('Großes Brett! Zum Vergrößern die Lupe oben rechts antippen oder mit zwei Fingern ziehen.',5000);$('tip').dataset.z=1}},intro?1200:200);
  if(n===1&&!save.tut&&started)setTimeout(()=>{if(level===1&&alive===L.arrows.length)tutorial()},intro?1100:100);
 }
 const meter=()=>{const st=starsFor(mistakes);[...$('meter').children].forEach((s,k)=>s.classList.toggle('off',k>=st))};
@@ -383,8 +389,9 @@ function tap(i,ev){
   if(!save.tl){save.tl=1;store();showTip('Abgeschlossen! Erst muss der Pfeil mit dem Schlüssel hinaus.',3800)}return}
  const b=blockedBy(a,occ,L.w,L.h);tipOff();
  if(b<0){
+  Coach.did(a.key?'key':a.lock!=null?'lock':'x');
   if(a.key)L.arrows.forEach((q,k)=>{if(q.lock===i){const bd=gEl(k)?.querySelector('.bdg.lock');if(bd){setTimeout(()=>{bd.classList.add('open');Sound.play('ding')},260)}}});
-  Sound.play('whoosh');a.out=true;a.cells.forEach(([x,y])=>occ[y*L.w+x]=-1);alive--;fly(i,g);prog();
+  Sound.play('whoosh',{rate:GLIDE[(streak)%GLIDE.length]});a.out=true;a.cells.forEach(([x,y])=>occ[y*L.w+x]=-1);alive--;fly(i,g);prog();
   streak++;const p=PRAISE.find(q=>q[0]===streak);
   if(p&&alive){setTimeout(()=>Sound.play('ding'),120);floatText(p[1],ev?ev.clientX:innerWidth/2,ev?ev.clientY-30:innerHeight/2)}
   if(level===1&&!save.tut){save.tut=1;store()}
@@ -430,6 +437,11 @@ function headPoint(i){const a=L.arrows[i],[x,y]=a.cells[a.cells.length-1],m=svg.
 function showTip(t,ms){tipOff();const d=document.createElement('div');d.id='tip';d.textContent=t;$('stage').appendChild(d);if(ms)d._t=setTimeout(()=>d.remove(),ms)}
 function tipOff(){$('tip')?.remove();$('finger')?.remove()}
 function finger(i){$('finger')?.remove();const p=headPoint(i),f=document.createElement('div');f.id='finger';f.textContent='👆';f.style.left=p.x+'px';f.style.top=(p.y+8)+'px';document.body.appendChild(f)}
+// Mini-Anleitung beim ersten Brett mit Schlössern
+function lockCoach(){const li=L.arrows.findIndex(a=>a.lock!=null&&!a.out);if(li<0)return;const ki=L.arrows[li].lock;
+ const at=(i,c)=>()=>{const b=gEl(i)?.querySelector('.bdg.'+c);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+ tipOff();Coach.run('pfeile-schloss',[{id:'key',at:at(ki,'key'),text:'Neu: Schlüssel! Dieser Pfeil trägt einen Schlüssel.'},
+  {id:'lock',at:at(li,'lock'),text:'Ein Pfeil mit Schloss bleibt stehen, bis sein Schlüssel-Pfeil hinausgefahren ist. Also zuerst den Schlüssel befreien!'}])}
 function tutorial(){const i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;showTip('Tippe einen Pfeil an. Ist der Weg frei, fährt er hinaus!');finger(i)}
 // Bedienung: Tippen löst Pfeile, zwei Finger zoomen, ein Finger schiebt (wenn vergrößert).
 const VB={x:0,y:0,w:1,h:1},BASE={x:0,y:0,w:1,h:1},ptr=new Map();let down=null,pinch=null;
@@ -465,7 +477,8 @@ function showArrow(i){if(!zoomed())return;const a=L.arrows[i],[x,y]=a.cells[a.ce
 // Große Bretter starten vergrößert, damit jedes Feld fingergroß ist (etwa 40 Bildpunkte).
 function cellPx(){const r=svg.getBoundingClientRect(),px=Math.min(r.width,r.height*BASE.w/BASE.h);return px/BASE.w*U}
 function zoomTo(px){const c=cellPx();if(!c)return;const nw=BASE.w*c/px,cx=VB.x+VB.w/2,cy=VB.y+VB.h/2;VB.w=nw;VB.h=nw*BASE.h/BASE.w;VB.x=cx-VB.w/2;VB.y=cy-VB.h/2;clampVB()}
-function autoZoom(){const big=cellPx()<34;$('zbtn').hidden=!big;if(big){Object.assign(VB,BASE);zoomTo(42)}zIcon()}
+// Start immer mit dem ganzen Brett; bei kleinen Feldern erscheint die Lupe zum Vergrößern
+function autoZoom(){const big=cellPx()<34;$('zbtn').hidden=!big;Object.assign(VB,BASE);setVB();zIcon()}
 const zIcon=()=>$('zbtn').classList.toggle('out',zoomed());
 $('zbtn').onclick=()=>{Sound.play('tap');if(zoomed()){Object.assign(VB,BASE);setVB()}else{Object.assign(VB,BASE);zoomTo(42)}zIcon()};
 function zoomTipOff(){if($('tip')&&$('tip').dataset.z)tipOff()}

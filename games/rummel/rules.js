@@ -24,10 +24,11 @@ RP.newGame=()=>{timers=[];S.balls.length=0;Object.assign(G,{score:0,ball:1,extra
   jack:15000,tick:0,mb:null,over:false,lastMode:-1,cupRound:0,bells:0,prog:[0,0,0,0]});newBallState();serve();
  say(TX.start,{dur:3.2,anim:TX.startAnim})};
 function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[RU.kickStart,RU.kickStart],saver:0,bumpN:0,drops:0,lose:false,shoot:T.shoot.map(()=>0),lock:false,magnet:false,combo:0,comboT:0,hot:0,chain:0,chainT:0,
-  spinA:0,spinV:0,lukH:0,lukV:0,tilt:false,warn:0,nudges:[],first:true,cup:null,bonus:null,inT:[0,0],mode:null,target:null,pull:0});
+  spinA:0,spinV:0,lukH:0,lukV:0,tilt:false,warn:0,nudges:[],first:true,cup:null,bonus:null,inT:[0,0],mode:null,target:null,pull:0,aim:.3+Math.random()*.5});
  T.drops.forEach(d=>{d.up=true;d.s.on=true});S.gondolas.forEach(g=>g.lit=false);T.magnet.pull=false;T.flips.forEach(f=>f.down=false)}
 function serve(auto){const b=RP.newBall();if(auto)after(.7,()=>{if(b.st==='plunger')RP.launch(b,.7)});else G.state='plunge';return b}
-RP.plunge=p=>{const b=S.balls.find(b=>b.st==='plunger');if(b&&G.state==='plunge'){RP.launch(b,p);G.state='play';if(RU.saver)G.saver=Math.max(G.saver,S.time+RU.saver)}};
+RP.AIMW=.085; // halbe Breite des Skillshot-Felds auf der Abschuss-Anzeige
+RP.plunge=p=>{const b=S.balls.find(b=>b.st==='plunger');if(b&&G.state==='plunge'){RP.launch(b,p);G.state='play';if(G.aim&&Math.abs(p-G.aim)<=RP.AIMW){G.aim=0;add(10000);say('SKILLSHOT 10.000',{dur:2,big:true});sfx('win')}else G.aim=0;if(RU.saver)G.saver=Math.max(G.saver,S.time+RU.saver)}};
 const inPlay=()=>S.balls.filter(b=>b.st!=='lost').length;
 
 function modeStart(){let i=(G.lastMode+1)%4;for(let k=0;k<4&&G.done[i];k++)i=(i+1)%4;const m=MODES[i];G.lastMode=i;
@@ -137,7 +138,7 @@ function nextBall(){G.score+=G.bonus.sum;G.bonus=null;
 // ----- Eingaben -----
 RP.flip=(side,down)=>{const f=T.flips;if(G.tilt||G.state==='over')down=false;
  if(G.cup&&G.cup.ph==='pick'){if(down){const p=G.cup.press||(G.cup.press={t:S.time,l:0,r:0});if(side)p.r=1;else p.l=1}return}
- f[side].down=down;if(f[2].side===side)f[2].down=down;
+ f[side].down=down;for(let i=2;i<f.length;i++)if(f[i].side===side)f[i].down=down;
  if(down){sfx('flip');if(G.state==='plunge'||G.first)G.skill=(G.skill+(side?1:2))%3;else{const l=G.lanes;G.lanes=side?[l[2],l[0],l[1]]:[l[1],l[2],l[0]]}}};
 RP.nudge=()=>{if(G.state!=='play'||G.tilt)return;const now=S.time;G.nudges=G.nudges.filter(t=>now-t<5);G.nudges.push(now);
  for(const b of S.balls)if(b.st==='free'){b.vy-=170;b.vx+=(Math.random()-.5)*150}fx('shake',9);sfx('bump');

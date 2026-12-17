@@ -8,7 +8,9 @@ let ctx=null,master,mus,mgain,timer=null,song=null,step=0,nextT=0,want=false;
 const BASE=((document.currentScript&&document.currentScript.src)||location.href).replace(/[^/]*$/,'');
 const NAMES=['tap','pop','whoosh','bump','pour','cork','win','lose','bounce','brick','flip','bumper','ding','launch'];
 const VOL={tap:.45,flip:.55,bounce:.5,bump:.6,brick:.55,bumper:.65,ding:.6,pop:.7,whoosh:.6,launch:.7,pour:.8,cork:.7,win:.75,lose:.7};
-const VARY={bounce:1,brick:1,bumper:1,pop:1,ding:1,flip:1,tap:1};
+const VARY={bounce:1,brick:1,bumper:1,pop:1,ding:1,flip:1,tap:1,whoosh:1,bump:1,pour:1,cork:1};
+const MV=.27; // Musik etwas leiser als bisher (.34), Geräusche bleiben
+const lastT={}; // gleicher Klang kurz hintereinander: leiser, damit nichts hämmert
 const raw={},buf={};
 
 function dec(n){const a=raw[n];if(!a||buf[n])return;delete raw[n];try{ctx.decodeAudioData(a,b=>{buf[n]=b},()=>{})}catch(e){}}
@@ -16,15 +18,23 @@ const GAME=(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
 // Am PC (breiter Bildschirm) legen die Spiele ihre Leisten links und rechts neben das Spielfeld; der Flipper regelt das selbst.
 if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');
+// Knopf-Haut je Spiel (Farben und Material in common.css, html[data-skin=…]).
+if(['laternen','bloecke','murmeln','steine','perlen','honig'].includes(GAME))document.documentElement.dataset.skin=GAME;
+// „Neu“ in der unteren Leiste braucht einen zweiten Tipp, damit niemand aus Versehen sein Level verliert.
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('footer .btn,footer .tb');if(!b)return;
+ if(b.dataset.armed){clearTimeout(+b.dataset.armed);delete b.dataset.armed;b.classList.remove('armed');const t=b.__lbl;if(t)t[0].nodeValue=t[1];return}
+ const tn=[...b.childNodes].filter(n=>n.nodeType===3&&n.nodeValue.trim()).pop();if(!tn||!/^Neu( starten)?$/.test(tn.nodeValue.trim()))return;
+ e.stopImmediatePropagation();e.preventDefault();b.__lbl=[tn,tn.nodeValue];tn.nodeValue='Sicher?';b.classList.add('armed');
+ b.dataset.armed=setTimeout(()=>{delete b.dataset.armed;b.classList.remove('armed');tn.nodeValue=b.__lbl[1]},3000)},true);
 // Jedes Spiel hat eigene Geräusche in sfx/<spiel>/; fehlt eins, gilt das gemeinsame aus sfx/.
 const OWN={pfeile:['tap','whoosh','bump','pop','ding','win'],farben:['tap','whoosh','pour','cork','pop','ding','bump','win'],
  flipper:['flip','bumper','bounce','ding','launch','whoosh','brick','cork','tap','win','lose'],steine:['bounce','brick','bump','launch','ding','tap','cork','pop','lose','win'],
  bloecke:['tap','pop','bump','brick','ding','win','lose','cork','flip'],perlen:['flip','tap','bumper','ding','bump','bounce','whoosh','cork','pop','win','lose'],
- murmeln:['flip','bounce','ding','brick','pour','win','lose']};
+ murmeln:['flip','bounce','ding','brick','pour','win','lose'],laternen:['pop','bump','win','lose']};
 const own=new Set(OWN[GAME]||[]);
 const getA=u=>fetch(u).then(r=>r.ok?r.arrayBuffer():null);
 NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+GAME+'/'+n+'.mp3').catch(()=>null).then(a=>a||getA(BASE+'sfx/'+n+'.mp3')):getA(BASE+'sfx/'+n+'.mp3')).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
-let mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
+let mpause=0,mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
 if(GAME)fetch(BASE+'music/'+GAME+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){mraw=a;if(ctx)mdec()}else mpending=false}).catch(()=>{mpending=false});
 function mdec(){if(!mraw||mbuf)return;const a=mraw;mraw=null;try{ctx.decodeAudioData(a,b=>{mbuf=b;mpending=false;
  const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;mLS=i/b.sampleRate;mLE=(j+1)/b.sampleRate;
@@ -41,7 +51,7 @@ function unlockIOS(){
 function ac(){
  if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
   ctx=new C();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);
-  mus=ctx.createGain();mus.gain.value=.14;mus.connect(master);mgain=ctx.createGain();mgain.gain.value=.34;mgain.connect(master);Object.keys(raw).forEach(dec);mdec()}
+  mus=ctx.createGain();mus.gain.value=.14;mus.connect(master);mgain=ctx.createGain();mgain.gain.value=MV;mgain.connect(master);Object.keys(raw).forEach(dec);mdec()}
  if(ctx.state==='suspended')ctx.resume();
  return ctx;
 }
@@ -67,8 +77,9 @@ const FX={
  ding:t=>tone(1320,t,.25,'sine',.25),
  launch:t=>tone(200,t,.35,'sawtooth',.12,0,800)
 };
-function play(n){if(st.mode===2||!ac())return;const b=buf[n];
- if(b){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;if(VARY[n])s.playbackRate.value=.94+Math.random()*.12;g.gain.value=VOL[n]||.7;s.connect(g);g.connect(master);s.start();return}
+function play(n,o){if(st.mode===2||!ac())return;const b=buf[n];
+ if(b){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;let v=VOL[n]||.7;if(o&&o.rate){s.playbackRate.value=o.rate*(.995+Math.random()*.01);v*=.9+Math.random()*.15}else if(VARY[n]){s.playbackRate.value=.92+Math.random()*.16;v*=.82+Math.random()*.3}
+ const now=ctx.currentTime,gap=now-(lastT[n]||-9);lastT[n]=now;if(gap<.35)v*=.55+gap;g.gain.value=v;s.connect(g);g.connect(master);s.start();return}
  if(raw[n])dec(n);if(FX[n])FX[n](ctx.currentTime)}
 const mf=m=>440*2**((m-69)/12);
 function sched(){
@@ -81,10 +92,13 @@ function sched(){
  }
 }
 function start(){want=true;if(st.mode!==0||!ac())return;
- if(mbuf){if(msrc)return;const s=ctx.createBufferSource();s.buffer=mbuf;s.loop=true;s.loopStart=mLS;s.loopEnd=mLE;s.playbackRate.value=mrate;const t=ctx.currentTime;mgain.gain.cancelScheduledValues(t);mgain.gain.setValueAtTime(0,t);mgain.gain.linearRampToValueAtTime(.34,t+1.2);s.connect(mgain);s.start(t,mLS);msrc=s;return}
+ if(mbuf){if(msrc)return;const s=ctx.createBufferSource();s.buffer=mbuf;s.loop=true;s.loopStart=mLS;s.loopEnd=mLE;s.playbackRate.value=mrate;const t=ctx.currentTime;mgain.gain.cancelScheduledValues(t);mgain.gain.setValueAtTime(0,t);mgain.gain.linearRampToValueAtTime(MV,t+1.2);s.connect(mgain);s.start(t,mLS);msrc=s;
+  if(GAME!=='flipper'){clearTimeout(mpause);const len=(mLE-mLS)*2/mrate;mpause=setTimeout(()=>{if(msrc!==s)return;const t2=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t2);mgain.gain.linearRampToValueAtTime(0,t2+4);try{s.stop(t2+4.1)}catch(e){}msrc=null;
+   mpause=setTimeout(()=>{if(want)start()},(20+Math.random()*15)*1000)},len*1000)}
+  return}
  if(mpending||!song||timer)return;nextT=ctx.currentTime+.08;timer=setInterval(sched,70)}
 function stopSynth(){clearInterval(timer);timer=null}
-function stop(){want=false;stopSynth();if(msrc){const s=msrc;msrc=null;try{const t=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t);mgain.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}}
+function stop(){want=false;stopSynth();clearTimeout(mpause);if(msrc){const s=msrc;msrc=null;try{const t=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t);mgain.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}}
 // Plastisch gemaltes Lautsprecher-Symbol (wie die Spielzeugtasten), keine Strichgrafik und kein Systememoji
 function speaker(mode){
  const S=30,d=Math.min(devicePixelRatio||1,3),cv=document.createElement('canvas');cv.width=cv.height=S*d;cv.style.width=cv.style.height=S+'px';cv.className='sndico';
@@ -119,7 +133,13 @@ function splash(title,cb,sub){
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')&&parent!==window)parent.postMessage('spielkiste:board','*')});
 // Tempo der Musik (z. B. schneller je Welt); 1 = normal
 function rate(x){mrate=Math.max(.5,Math.min(2,+x||1));if(msrc&&ctx)try{msrc.playbackRate.setTargetAtTime(mrate,ctx.currentTime,.3)}catch(e){msrc.playbackRate.value=mrate}}
-window.Sound={play,start,stop,button,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
+// leises Rollgeräusch (z. B. Murmeln): Lautstärke 0..1 setzen, 0 = aus
+let rollG=null;function roll(v){v=st.mode===2?0:Math.max(0,Math.min(1,v||0));if(!ctx){if(!v||!ac())return}
+ if(!rollG){const n=ctx.sampleRate*2,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<n;i++){last=(last+.04*(Math.random()*2-1))/1.04;d[i]=last*3.2}
+  const src=ctx.createBufferSource();src.buffer=b;src.loop=true;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=520;const f2=ctx.createBiquadFilter();f2.type='peaking';f2.frequency.value=180;f2.gain.value=6;
+  rollG=ctx.createGain();rollG.gain.value=0;src.connect(f).connect(f2).connect(rollG).connect(master);src.start()}
+ rollG.gain.setTargetAtTime(v*.5,ctx.currentTime,.08)}
+window.Sound={play,roll,start,stop,button,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
 })();
 // ---------- Mini-Anleitung beim ersten Spielen (einmalig je Spiel) ----------
 // Coach.run(game, steps): steps = [{id, at:()=>({x,y}) im Fenster, move:[dx,dy] für Wischen (sonst Tippen), text}]

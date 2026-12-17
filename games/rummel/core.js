@@ -76,6 +76,8 @@ T.flips=[
  {px:262,py:988,len:62,rest:PI-.42,up:PI+.62,r0:8.5,r1:5.5,side:1},
  // kleiner dritter Flipper an der Bauchwand: schießt quer aufs Auftragsloch gegenüber
  mir?{px:23,py:640,len:46,rest:.7,up:-.25,r0:7,r1:5,side:0,mini:true,roll:7}:{px:353,py:640,len:46,rest:PI-.7,up:PI+.25,r0:7,r1:5,side:1,mini:true,roll:7}];
+// oberer Flipper: liegt auf der Schräge am Fuß des oberen Feldes (fester Zulauf von dort), schießt auf das Loch im Mittelaufbau
+if('upFlip'in CFG?CFG.upFlip:!Object.keys(CFG).length)T.flips.push(mir?{px:X(324),py:350,len:50,rest:.48,up:-.27,r0:7,r1:5,side:0,mini:true,upper:true,roll:9}:{px:324,py:350,len:50,rest:PI-.48,up:PI+.27,r0:7,r1:5,side:1,mini:true,upper:true,roll:9});
 for(const f of T.flips){f.a=f.rest;f.w=0;f.down=false;f.pa=f.a}
 // Fänger: Auftragsloch (in der Bauchwand), Bude hinter den Fallzielen, Nabe im Sonderteil
 const hub=Object.assign({x:230,y:286,r:12,vmax:900},CFG.hub||{});hub.x=X(hub.x);
@@ -114,7 +116,7 @@ function place(){const c=T.bumpC,w=T.wheel,t=S.time;
 place();
 let emit=()=>{};RP.onEvent=f=>emit=f;
 RP.newBall=(o={})=>{const b={x:T.plunger.x,y:T.plunger.y,vx:0,vy:0,px:0,py:0,st:'plunger',z:0,in:{},age:0,still:0,...o};b.px=b.x;b.py=b.y;S.balls.push(b);return b};
-RP.launch=(b,p)=>{if(b.st!=='plunger')return;b.st='free';b.vy=-(1930+240*clamp(p,0,1))*GS;b.vx=0;b.age=0;emit('launch',b,p)};
+RP.launch=(b,p)=>{if(b.st!=='plunger')return;b.st='free';b.vy=-(1450+720*clamp(p,0,1))*GS;b.vx=0;b.age=0;emit('launch',b,p)};
 RP.hold=(b,x,y)=>{b.st='held';b.x=x;b.y=y;b.vx=b.vy=0};
 RP.release=(b,vx,vy)=>{b.st='free';b.vx=vx*GS;b.vy=vy*GS;b.z=0;b.cool=.25};
 RP.ride=(b,path,o={})=>{b.st='ride';b.path=path;b.s=0;b.rv=o.v||600;b.ramp=o.ramp||null;b.hidden=!!o.hidden;b.done=o.done||null;b.alt=false};
@@ -136,17 +138,23 @@ function hitFlip(b,f){const dx=Math.cos(f.a),dy=Math.sin(f.a);let t=((b.x-f.px)*
  const imp=bounce(b,nx,ny,rr-d,f.w?FP.eMove:FP.eRest,sx,sy);
  // Rollwiderstand, damit eine gehaltene Kugel zur Ruhe kommt
  if(!f.w){const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,k=1-(f.roll||FP.roll)*DT;b.vx-=vt*tx*(1-k);b.vy-=vt*ty*(1-k)}
- b.onFlip=f;if(imp>260){b.aim=f.mini?2:1;emit('flipHit',b,f.side,imp)}}
+ b.onFlip=f;if(imp>260){b.aim=f.upper?3:f.mini?2:1;if(f.upper&&b.aim===3)b.ft=t;emit('flipHit',b,f.side,imp)}}
 // Zielhilfe: Wer fast richtig zielt, trifft. Dreht die Flugrichtung ein Stück zur nächsten Schussmitte.
 const AIMS=[[68,520],[X(107),514],[X(230),446],[X(269),514],[308,520]];
 // Der kleine Flipper zielt aufs Zelt: Wer ungefähr richtig liegt, trifft (mit Vorhalt für die Fallkurve)
 function assistMini(b){if((b.x-188)*sg<104||b.y>720)b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<500||b.vx*sg>-200)return;const z=T.scoops[0],d=hyp(z.x-b.x,z.y-b.y),drop=.5*G*(d/sp)*(d/sp);
  const a=Math.atan2(b.vy,b.vx),ta=Math.atan2(z.y-drop-b.y,z.x-b.x);let df=ta-a;while(df>PI)df-=TAU;while(df<-PI)df+=TAU;
  if(Math.abs(df)<FP.miniAim){b.vx=sp*Math.cos(ta);b.vy=sp*Math.sin(ta)}}
-function assist(b){if(b.aim===2)return assistMini(b);b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<900||b.vy>0)return;const a=Math.atan2(b.vx,-b.vy);let best=9,ta=0;
+// Der obere Flipper zielt auf das Loch im Mittelaufbau: Wer ungefähr richtig liegt, trifft
+function assistUp(b){const f=T.flips[3];if(hyp(b.x-f.px,b.y-f.py)>78||b.y>425)b.aim=0;let sp=hyp(b.vx,b.vy);if(sp<300||b.vy>0)return;sp=Math.min(sp,840);
+ const z=T.scoops[2],d=hyp(z.x-b.x,z.y-b.y),drop=.5*G*(d/sp)*(d/sp),a=Math.atan2(b.vy,b.vx);
+ // Treffer in der Flippermitte zielt genau, zum Rand hin streut der Schuss
+ const ta=Math.atan2(z.y-drop-b.y,z.x-b.x)+((b.ft||.5)-.55)*.8*sg;let df=ta-a;while(df>PI)df-=TAU;while(df<-PI)df+=TAU;
+ if(Math.abs(df)<FP.upAim){b.vx=sp*Math.cos(ta);b.vy=sp*Math.sin(ta)}}
+function assist(b){if(b.aim===3)return assistUp(b);if(b.aim===2)return assistMini(b);b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<900||b.vy>0)return;const a=Math.atan2(b.vx,-b.vy);let best=9,ta=0;
  for(const q of AIMS){const t=Math.atan2(q[0]-b.x,b.y-q[1]),d=Math.abs(t-a);if(d<best){best=d;ta=t}}
  if(best<.075){const n=a+(ta-a)*FP.assist;b.vx=sp*Math.sin(n);b.vy=-sp*Math.cos(n)}}
-const FP=RP.FP={acc:620,wmax:26,wdown:14,eMove:.3,eRest:.22,roll:2,assist:.6,miniAim:.95};
+const FP=RP.FP={acc:620,wmax:26,wdown:14,eMove:.3,eRest:.22,roll:2,assist:.6,miniAim:.95,upAim:1.8};
 function moveFlips(){for(const f of T.flips){const dir=Math.sign(f.up-f.rest);
  if(f.down){if(f.a===f.up){f.w=0;continue}f.w=dir*Math.min(FP.wmax,Math.abs(f.w)*(Math.sign(f.w)===dir?1:0)+FP.acc*DT);f.a+=f.w*DT;if((f.a-f.up)*dir>=0){f.a=f.up;f.w=0}}
  else{if(f.a===f.rest){f.w=0;continue}f.w=-dir*FP.wdown;f.a+=f.w*DT;if((f.a-f.rest)*dir<=0){f.a=f.rest;f.w=0}}}}
@@ -154,12 +162,13 @@ function moveFlips(){for(const f of T.flips){const dir=Math.sign(f.up-f.rest);
 function free(b){
  b.vy+=G*DT;b.vx+=S.nudge.x*DT;b.vy+=S.nudge.y*DT;
  const m=T.magnet;if(m.pull){const ex=m.x-b.x,ey=m.y-b.y,d=hyp(ex,ey);if(d<m.r+26&&!b.cool){const k=2600*DT;b.vx+=ex/(d+4)*k*8-b.vx*5*DT;b.vy+=ey/(d+4)*k*8-b.vy*5*DT;if(d<7&&hyp(b.vx,b.vy)<260){emit('magnet',b)}}}
- if(b.aim&&b.y<930&&(b.aim===2||!b.onFlip))assist(b);
+ if(b.aim&&b.y<930&&(b.aim>=2||!b.onFlip))assist(b);
  const sp=hyp(b.vx,b.vy);if(sp>VMAX){b.vx*=VMAX/sp;b.vy*=VMAX/sp}
  b.x+=b.vx*DT;b.y+=b.vy*DT;
  const k=clamp(Math.floor(b.y/BAND),0,grid.length-1),g=grid[k];for(let i=0;i<g.length;i++)if(g[i].on)hitSeg(b,g[i]);
  if(b.y<400){for(const c of S.bumpers)hitCircle(b,c,.4,560,'bumper');for(const c of S.gondolas)hitCircle(b,c,.45,0,'gondola')}
- else if(b.y>900){hitFlip(b,T.flips[0]);hitFlip(b,T.flips[1])}
+ if(T.flips[3]&&b.y>300&&b.y<420&&(b.x-188)*sg>60)hitFlip(b,T.flips[3]);
+ if(b.y>=400&&b.y>900){hitFlip(b,T.flips[0]);hitFlip(b,T.flips[1])}
  else if(b.y>570&&b.y<710&&(b.x-188)*sg>92)hitFlip(b,T.flips[2]);
  // Rampeneinfahrten
  if(b.y>490&&b.y<524&&b.vy<0&&!b.cool)for(const id in T.ramps){const r=T.ramps[id],ox=b.x-r.mx,oy=b.y-r.my,al=ox*r.dx+oy*r.dy,lat=Math.abs(-ox*r.dy+oy*r.dx),v=b.vx*r.dx+b.vy*r.dy;
