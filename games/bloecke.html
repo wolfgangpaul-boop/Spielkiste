@@ -378,7 +378,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 const inBox=(b,x,y)=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
 let gx=0,gy0=0,gsx=0,gsy=0,gt=0,gmoved=false,gid=null,gDown=0,hist=[];
 stage.addEventListener('pointerdown',e=>{if(state==='idle')return;const r=stage.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
- if(inBox(side.hold,X,Y)){doHold();return}if(inBox(side.next,X,Y)||inBox(side.info,X,Y)){pause();return}
+ if(inBox(side.hold,X,Y)){doHold();return}
  gid=e.pointerId;gx=gsx=e.clientX;gy0=gsy=e.clientY;gt=performance.now();gmoved=false;gDown=0;hist=[[gt,e.clientY]];stage.setPointerCapture?.(e.pointerId)});
 stage.addEventListener('pointermove',e=>{if(e.pointerId!==gid)return;const now=performance.now();hist.push([now,e.clientY]);while(hist.length>6)hist.shift();
  const step=cs*.85;let dx=e.clientX-gx;
@@ -386,9 +386,9 @@ stage.addEventListener('pointermove',e=>{if(e.pointerId!==gid)return;const now=p
  const dy=e.clientY-gy0;if(dy>cs*.9&&Math.abs(e.clientY-gsy)>Math.abs(e.clientX-gsx)*1.2){while(e.clientY-gy0>=cs*.9){gy0+=cs*.9;if(state==='play'&&cur&&!grounded()){cur.y++;score+=1;if(cur.y>lowest){lowest=cur.y;lockMoves=0}gravT=0}}gmoved=true;gDown=1}});
 function gEnd(e){if(e.pointerId!==gid)return;gid=null;const now=performance.now(),dyT=e.clientY-gsy,dxT=e.clientX-gsx;
  const old=hist.find(h=>now-h[0]<120)||hist[0],vy=(e.clientY-old[1])/Math.max(16,now-old[0]);
- if(vy>1.1&&dyT>cs*1.5){hardDrop();return}
- if(dyT<-cs*2.2&&Math.abs(dyT)>Math.abs(dxT)*1.5&&now-gt<400){doHold();return}
- if(!gmoved&&now-gt<350&&Math.abs(dxT)<cs*.6&&Math.abs(dyT)<cs*.6){rotate(1)}}
+ if(vy>1.6&&dyT>cs*2.5&&now-gt<450){hardDrop();return}
+ if(dyT<-cs*3&&Math.abs(dyT)>Math.abs(dxT)*2&&now-gt<400){doHold();return}
+ if(!gmoved&&now-gt<600&&Math.abs(dxT)<cs*.7&&Math.abs(dyT)<cs*.7){rotate(1)}}
 stage.addEventListener('pointerup',gEnd);stage.addEventListener('pointercancel',e=>{if(e.pointerId===gid)gid=null});
 addEventListener('keydown',e=>{const k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(k))e.preventDefault();if(e.repeat&&!['ArrowLeft','ArrowRight'].includes(k))return;
  if(k==='ArrowLeft')move(-1);else if(k==='ArrowRight')move(1);else if(k==='ArrowUp'||k==='x'||k==='X')rotate(1);else if(k==='z'||k==='Z'||k==='y'||k==='Y')rotate(-1);

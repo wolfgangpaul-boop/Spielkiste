@@ -233,7 +233,7 @@ function end(won){
  $('ostars').hidden=!won;$('ostars').innerHTML=[1,2,3].map(i=>i<=stars?'<span>★</span>':'<span><i>★</i></span>').join('');
  $('overh').textContent=won?(newArea?'Gebiet geschafft!':stars===3?'Perfekt!':'Geschafft!'):'Schade!';
  $('overtext').textContent=won?`Level ${level} gelöst · ${score.toLocaleString('de-DE')} Punkte${rec?' · Neuer Rekord!':''}`:`Die Perlen sind ins Loch gerollt. ${score.toLocaleString('de-DE')} Punkte.`;
- $('overtip').textContent=won?(newArea?`Weiter geht die Reise: ${AREAS[(level/10)%5].name}.`:stars<3?'Tipp: Je weiter die Perlen vom Loch wegbleiben, desto mehr Sterne.':''):(map.rail?'Tipp: Der Werfer fährt mit deinem Finger. Tippe auf ihn, um die Perle zu tauschen.':'Tipp: Tippe auf den Werfer, um die Perle zu tauschen.');
+ $('overtip').textContent=won?(newArea?`Weiter geht die Reise: ${AREAS[(level/10)%5].name}.`:stars<3?'Tipp: Je weiter die Perlen vom Loch wegbleiben, desto mehr Sterne.':''):(map.rail?'Tipp: Der Werfer fährt mit deinem Finger. Tippe auf ihn, um die Perle zu tauschen.':'Tipp: Finger halten und zielen, beim Loslassen fliegt die Perle. Doch nicht? Finger zurück auf den Werfer ziehen. Werfer antippen tauscht die Perle.');
  $('again').textContent=won?(newArea?'Zur Karte':'Weiter'):'Nochmal';$('again').dataset.won=won?1:'';
  setTimeout(()=>{$('over').hidden=false;if(won)$('ostars').querySelectorAll('span').forEach((s,i)=>setTimeout(()=>{s.classList.add('on');if(i<stars)Sound.play('ding')},250+i*280))},won?200:500);
 }
@@ -360,7 +360,8 @@ function draw(){
   if(Math.abs(sp)>.4){c.fillStyle='#9a6a08';c.font='800 15px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('★',q.x,q.y+bob+1);c.textBaseline='alphabetic'}c.globalAlpha=1}
  pops=pops.filter(p=>{p.t--;if(p.t>8)pearl(c,p.x,p.y,p.c);else if(p.t>0){const k=p.t/8;c.globalAlpha=k;pearl(c,p.x,p.y,p.c,0,1+(1-k)*.6);c.globalAlpha=1}return p.t>0});
  const[sx,sy]=shPos();
- if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
+ if(state==='play'&&!shot&&abort){c.beginPath();c.arc(sx,sy,46,0,TAU);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.setLineDash([6,5]);c.stroke();c.setLineDash([])}
+ else if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
   for(let d=46+(frame*.8)%14;d<len-8;d+=14){c.beginPath();c.arc(sx+dx*d,sy+dy*d,2.6,0,TAU);c.fill()}
   if(t.hit){c.beginPath();c.arc(t.x,t.y,BR+9,0,TAU);c.fillStyle='rgba(255,255,255,.22)';c.fill();c.beginPath();c.arc(t.x,t.y,BR,0,TAU);c.lineWidth=3;c.strokeStyle=COLS[cur].m;c.setLineDash([5,4]);c.lineDashOffset=-frame*.5;c.stroke();c.setLineDash([]);c.globalAlpha=.35;pearl(c,t.x,t.y,cur);c.globalAlpha=1}}
  // Werfer
@@ -405,18 +406,19 @@ function loop(now){if(paused){last=now;acc=0}else{acc+=Math.min(100,now-last)/16
 const toP=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 // Steuerung. Normal: Finger setzen und ziehen, Schuss beim Loslassen, Werfer antippen = tauschen.
 // Fahrender Werfer: folgt dem Finger waagrecht (der Finger liegt unter dem Geschehen), Schuss beim Loslassen.
-let aiming=false,pid=null,downOn=false,moved=false,sx0=0;
+let aiming=false,pid=null,downOn=false,moved=false,sx0=0,abort=false;
 const setRail=x=>{railX=Math.max(40,Math.min(360,x))};
 stage.addEventListener('pointerdown',e=>{if(paused){resume();return}if(pid!==null||!map)return;e.preventDefault();const[x,y]=toP(e),[sx,sy]=shPos();
  downOn=Math.hypot(x-sx,y-sy)<40;moved=false;sx0=x;
  if(!map.rail&&downOn){swap();return}
- pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(_){}aiming=true;
+ pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(_){}aiming=true;abort=false;
  if(map.rail){aim=-Math.PI/2;if(!downOn)setRail(x)}else aim=Math.atan2(y-sy,x-sx)});
 addEventListener('pointermove',e=>{if(!map)return;const[x,y]=toP(e),[sx,sy]=shPos();
  if(map.rail){if(aiming&&e.pointerId===pid){if(Math.abs(x-sx0)>8)moved=true;if(moved||!downOn)setRail(x)}return}
+ if(aiming&&e.pointerId===pid)abort=Math.hypot(x-sx,y-sy)<46||y>H-4;
  if((aiming&&e.pointerId===pid)||(!aiming&&e.pointerType==='mouse')){if(Math.hypot(x-sx,y-sy)>20)aim=Math.atan2(y-sy,x-sx)}});
-addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;if(!aiming)return;aiming=false;if(map.rail&&downOn&&!moved)swap();else shoot()});
-addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;aiming=false}});
+addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;if(!aiming)return;aiming=false;if(map.rail&&downOn&&!moved)swap();else if(abort){abort=false;Sound.play?.('tap')}else shoot()});
+addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;aiming=false;abort=false}});
 $('again').onclick=()=>{if($('again').dataset.won){if(level%10===0){$('over').hidden=true;openMap({level,stars:save.stars[level]||1})}else start(level+1,true)}else start(level)};
 $('restart').onclick=()=>{keep();start(level)};
 $('back').onclick=()=>{keep();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
@@ -434,7 +436,7 @@ Sound.song({bpm:104,mel:[69,72,76,0,74,72,69,0,67,69,72,0,69,0,0,0,69,72,76,79,7
 level=save.level||1;cfg=levelCfg(level);map=cfg.map;chains=[];cur=0;nxt=1;theme();fit();hud();requestAnimationFrame(loop);
 Sound.splash('Perlenpfad',()=>start(level));
 // zum Testen: window.__perlen
-window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,
+window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,shPos,
  win(){chains.forEach(c=>{c.balls=[];c.toSpawn=0})},
  dbg:()=>({b:chains.flatMap(ch=>ch.balls.filter(b=>!hidden(ch.T,b.s)).map(b=>[...at(ch.T,b.s),b.c])),cur,state,rail:map.rail}),
  shootAt(x,y){if(map.rail){setRail(x);aim=-Math.PI/2}else{const[sx,sy]=shPos();aim=Math.atan2(y-sy,x-sx)}shoot()},
