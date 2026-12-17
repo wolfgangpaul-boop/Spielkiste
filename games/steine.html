@@ -625,7 +625,7 @@ $('back').onclick=()=>{keepBest();if(parent!==window)parent.postMessage('spielki
 // Gemeinsame Levelkarte: je 10 Level eine Welt, das 10. Level ist ein Boss.
 const BG={pollen:'wiese',snow:'eis',ember:'lava',stars:'nacht'};
 function openMap(celebrate){
- const top=Math.max(40,Math.ceil((save.max+1)/10)*10),worlds=[];
+ const top=Math.max(LEVELS.length,Math.ceil((save.max+1)/10)*10),worlds=[];
  for(let i=0;i*10<top;i++){const Wd=WORLDS[i%WORLDS.length],round=Math.floor(i/WORLDS.length);
   worlds.push({name:Wd.n+(round?' '+(round+1):''),from:i*10+1,to:(i+1)*10,color:Wd.a,bg:HASBG&&HAVE.includes(BG[Wd.amb])?'../assets/steine/'+BG[Wd.amb]+'.webp':undefined})}
  worlds[worlds.length-1].to=1e9;

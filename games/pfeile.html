@@ -482,13 +482,16 @@ $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','
 // Levelkarte: gemeinsame Karte der Spielkiste (levelmap.js); jedes offene Level zeigt sein Bild als kleines Abzeichen.
 function picURL(m,c){let r='';for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.c[y*m.w+x])r+=`<rect x='${x}' y='${y}' width='1.05' height='1.05'/>`;const n=Math.max(m.w,m.h);
  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${(m.w-n)/2-.5} ${(m.h-n)/2-.5} ${n+1} ${n+1}' fill='${c}'>${r}</svg>`)}
+// Entdecktes Motiv als buntes Bildchen für die Karte: Pfeilfarben in schrägen Streifen auf hellem Grund
+function picColor(m){let r='';for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.c[y*m.w+x])r+=`<rect x='${x+.06}' y='${y+.06}' width='.88' height='.88' rx='.22' fill='${COLS[Math.floor((x+y)/2)%COLS.length]}'/>`;const n=Math.max(m.w,m.h);
+ return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${(m.w-n)/2-.6} ${(m.h-n)/2-.6} ${n+1.2} ${n+1.2}'>${r}</svg>`)}
 function openMap(celebrate){
  const td=DAILY+today(),ds=(save.daily||{})[td]||0;
  LevelMap.open({
   title:'Levelkarte',
   worlds:WORLDS.map(W=>({name:W.name,from:W.from,to:W.to,color:W.c,bg:W.bg})),
   stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)?save.level||1:level+(celebrate?1:0)),totalStars:SHAPES.length*3,
-  special:n=>n<=SHAPES.length&&n%12===0?{kind:'end',label:'Weltende'}:n===25?{kind:'key',label:'Schlösser'}:n===13?{img:picURL(levelDef(n).pic,'#fff'),label:'Große Bretter'}:n<=save.max?{img:picURL(levelDef(n).pic,'#fff')}:null,
+  special:n=>{const solved=save.stars[n]>0,d=solved?levelDef(n):null,pic=solved?{pic:picColor(d.pic),picName:d.name}:{};return n<=SHAPES.length&&n%12===0?{kind:'end',label:'Weltende',...pic}:n===25?{kind:'key',label:'Schlösser',...pic}:n===13?{kind:'key',badge:'⤢',label:'Große Bretter',...pic}:solved?{...pic,kind:'pic'}:null},
   daily:{title:'Tagesrätsel',text:ds?'★'.repeat(ds)+' geschafft':'Heute noch offen',done:!!ds,onClick:()=>go(DAILY+today())},
   celebrate,
   onPick:n=>go(n)
