@@ -69,9 +69,16 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 #home .mot span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:700 15px/1.1 var(--disp);background:linear-gradient(transparent,rgba(0,0,0,.75))}
 #viewer[hidden]{display:none}
 #viewb{margin-top:12px;min-height:48px;font-size:18px}
-#viewer{position:fixed;inset:0;z-index:30;background:rgba(12,6,2,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));color:#fff;cursor:pointer}
+#viewer{position:fixed;inset:0;z-index:30;touch-action:none;background:rgba(12,6,2,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));color:#fff;cursor:pointer}
 #viewer img{max-width:100%;max-height:calc(100% - 90px);aspect-ratio:1;object-fit:contain;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:vin .35s ease-out}
 @keyframes vin{from{transform:scale(.92);opacity:0}}
+#viewer .vrow{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex:0 1 auto;min-height:0;max-height:calc(100% - 90px)}
+#viewer .vrow img{min-width:0;max-height:100%;max-width:min(100%,calc(100vh - 140px));flex:0 1 auto;touch-action:none;user-select:none}
+#viewer .vnav{flex:0 0 auto;width:54px;height:84px;border:0;border-radius:16px;font:800 44px/1 var(--disp);color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522;cursor:pointer}
+#viewer .vnav[hidden]{display:none}
+@media (max-width:600px){#viewer .vnav{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));width:64px;height:56px}#vprev{left:16px}#vnext{right:16px}}
+@keyframes vl{from{transform:translateX(40px);opacity:0}}@keyframes vr{from{transform:translateX(-40px);opacity:0}}
+#viewer img.sl{animation:vl .28s ease-out}#viewer img.sr{animation:vr .28s ease-out}
 #vcap{font:800 26px var(--disp);margin:14px 0 2px}#viewer .vh{opacity:.7;margin:0;font-size:15px}
 #halb .alb{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
 #halb .alb button{flex:0 0 96px;height:96px;border:0;padding:0;border-radius:14px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.35);background:#3a2a1a}
@@ -93,7 +100,7 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 <div id="home" hidden><header class="bar"><button class="btn" id="hback">‹ Zurück</button><div class="ttl"><b>Bilderpuzzle</b></div><span class="hsp"></span></header>
 <div class="hw"><div id="hcont"></div><div id="halb"></div><h3>Freies Puzzle</h3><p class="mh">Wie viele Teile?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><div id="mmot"></div></div></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div>
-<div id="viewer" hidden><img id="vimg" alt=""><p id="vcap"></p><p class="vh">Antippen zum Schließen</p></div>
+<div id="viewer" hidden><div class="vrow"><button class="vnav" id="vprev" type="button" aria-label="Voriges Bild">‹</button><img id="vimg" alt="" draggable="false"><button class="vnav" id="vnext" type="button" aria-label="Nächstes Bild">›</button></div><p id="vcap"></p><p class="vh" id="vhint">Antippen zum Schließen</p></div>
 
 <script>
 {
@@ -545,9 +552,19 @@ function openHome(){
  $('win').hidden=true;$('home').hidden=false;$('home').scrollTop=0;
 }
 const closeHome=()=>{$('home').hidden=true};
-let vback=null;
-function viewPic(id,back){const m=MOTIFS.find(x=>x[0]===id);$('vimg').src=`../art/puzzle/${id}.webp`;$('vcap').textContent=m?m[1]:'';vback=back;$('viewer').hidden=false;Sound.play('whoosh')}
-$('viewer').onclick=()=>{$('viewer').hidden=true;Sound.play('tap');if(vback)vback()};
+// Großansicht: durch alle geschafften Bilder wischen (oder ‹ › / Pfeiltasten), Antippen schließt
+let vback=null,vlist=[],vi=0,vx=null;
+const albumIds=()=>MOTIFS.filter(m=>save.album&&save.album[m[0]]&&READY.has(m[0])).map(m=>m[0]);
+function vshow(d){const id=vlist[vi],m=MOTIFS.find(x=>x[0]===id),im=$('vimg');im.className='';void im.offsetWidth;if(d)im.className=d>0?'sl':'sr';im.src=`../art/puzzle/${id}.webp`;
+ const n=vlist.length;$('vcap').textContent=(m?m[1]:'')+(n>1?`  ·  ${vi+1} / ${n}`:'');$('vprev').hidden=$('vnext').hidden=n<2;$('vhint').textContent=n>1?'Wischen für weitere Bilder · Antippen schließt':'Antippen zum Schließen'}
+function vstep(d){if(vlist.length<2)return;vi=(vi+d+vlist.length)%vlist.length;Sound.play('whoosh');vshow(d)}
+function viewPic(id,back){vlist=albumIds();if(!vlist.includes(id))vlist.push(id);vi=vlist.indexOf(id);vback=back;$('viewer').hidden=false;Sound.play('whoosh');vshow(0)}
+function vclose(){$('viewer').hidden=true;Sound.play('tap');if(vback)vback()}
+$('viewer').addEventListener('pointerdown',e=>{if(e.target.closest('.vnav'))return;vx={x:e.clientX,y:e.clientY}});
+$('viewer').addEventListener('pointerup',e=>{if(e.target.closest('.vnav')||!vx)return;const dx=e.clientX-vx.x,dy=e.clientY-vx.y;vx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))vstep(dx<0?1:-1);else if(Math.hypot(dx,dy)<15)vclose()});
+$('viewer').addEventListener('pointercancel',()=>{vx=null});
+$('vprev').onclick=e=>{e.stopPropagation();vstep(-1)};$('vnext').onclick=e=>{e.stopPropagation();vstep(1)};
+addEventListener('keydown',e=>{if($('viewer').hidden)return;if(e.key==='ArrowRight')vstep(1);else if(e.key==='ArrowLeft')vstep(-1);else if(e.key==='Escape')vclose()});
 $('viewb').onclick=()=>{$('win').hidden=true;viewPic(info.id,()=>{$('win').hidden=false})};
 $('halb').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)viewPic(b.dataset.v,null)};
 $('hcont').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');
