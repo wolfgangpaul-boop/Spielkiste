@@ -139,13 +139,13 @@ html.xmas #play{z-index:6}
 #snow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none}
 html.xmas body:not(.playing) #snow{display:block}
 #xdeco{display:none}
-html.xmas body:not(.playing) #xdeco{display:block;position:absolute;left:0;right:0;top:0;height:clamp(150px,30vw,340px);z-index:1;pointer-events:none;background:url(art/weihnacht-kopf.webp) center top/cover no-repeat;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
-html.xmas .hello{margin-top:clamp(46px,9vw,96px)}
+html.xmas body:not(.playing) #xdeco{display:block;position:absolute;left:0;right:0;top:0;height:clamp(170px,24vw,250px);z-index:1;pointer-events:none;background:url(art/weihnacht-kopf.webp) center top/cover no-repeat;-webkit-mask-image:linear-gradient(#000 35%,rgba(0,0,0,.55) 68%,transparent);mask-image:linear-gradient(#000 35%,rgba(0,0,0,.55) 68%,transparent)}
+html.xmas .hello{margin-top:clamp(58px,11vw,150px)}
 .xkick{display:none}
 html.xmas .xkick{display:inline-flex;align-items:center;gap:10px;margin:0 0 6px;font:700 14px var(--disp);letter-spacing:2.2px;text-transform:uppercase;color:#e9c77a}
 html.xmas .xkick::before,html.xmas .xkick::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,#e9c77a)}
 html.xmas .xkick::after{background:linear-gradient(90deg,#e9c77a,transparent)}
-html.xmas .hello h1{text-shadow:0 2px 18px rgba(255,190,90,.18)}
+html.xmas .hello h1{text-shadow:0 2px 16px rgba(0,0,0,.55),0 0 30px rgba(255,190,90,.15)}
 html.xmas .hello p{color:rgba(236,228,210,.74)}
 html.xmas .hero::after{background:linear-gradient(100deg,rgba(7,16,30,.86) 0%,rgba(7,16,30,.5) 55%,rgba(7,16,30,.1) 100%)}
 html.xmas .hero{box-shadow:0 20px 44px rgba(0,0,0,.45),inset 0 0 0 1px rgba(233,199,122,.55),inset 0 0 0 5px rgba(7,16,30,.25)}
