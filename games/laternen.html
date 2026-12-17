@@ -314,7 +314,7 @@ function finish(){
  if(ok){
   fails=0;const two=L.goal+Math.ceil((L.lan-L.goal)/2),st=popped>=L.lan?3:popped>=two?2:1;
   save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);store();
-  Sound.play('win');if(st===3){finale();texts.push({x:W/2,y:H*.32,t:0,s:'Der ganze Himmel leuchtet!',c:'#f3d48a',big:1,life:3.4})}
+  Sound.play('win');if(st===3){finale();texts.push({x:W/2,y:H*.32,t:0,s:'Perfekt!',c:'#f3d48a',big:1,life:3.4})}
   setTimeout(()=>{$('wint').textContent=st===3?'Alle Laternen!':st===2?'Wunderschön!':'Geschafft!';$('wintext').textContent=`${popped} von ${L.lan} Laternen, längste Kette ${best}.`;
    $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chime(8+k*3,.18)},250+k*260))},st===3?4600:900);
  }else{
