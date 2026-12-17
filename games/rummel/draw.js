@@ -43,7 +43,13 @@ function lit(kind,i){const G=RP.G;
 function glowSprite(col,r){const c=mk(r*2,r*2),g=c.getContext('2d'),gr=g.createRadialGradient(r,r,0,r,r,r);gr.addColorStop(0,col);gr.addColorStop(.25,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.9;g.fillStyle=gr;g.fillRect(0,0,r*2,r*2);return c}
 function stripes(g,poly,c1,c2,w=10,ang=.6){g.save();path(g,poly,true);g.clip();const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,L=hyp(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
  g.translate(cx,cy);g.rotate(ang);for(let i=-Math.ceil(L/w);i<=Math.ceil(L/w);i++){g.fillStyle=i&1?c1:c2;g.fillRect(i*w,-L,w+.5,2*L)}g.restore()}
-function rail(g,pts,style,r){ // Wand mit Schatten, Körper und Glanzlicht
+// gemaltes Streifenbild entlang eines Weges auflegen (hin und zurück gelesen, damit keine Naht entsteht)
+function stripG(g,pts,k,w){const q=SPR[k];if(!q)return false;const sc=q.h/w,tw=q.w-2;let s=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],L=hyp(dx,dy);if(L<.01)continue;const n=Math.ceil(L/22),l=L/n,an=Math.atan2(dy,dx);
+  for(let j=0;j<n;j++){const sw=Math.max(1,l*sc),u=(s*sc)%(2*tw),sx=Math.min(tw-sw,Math.max(0,u<tw?u:2*tw-u-sw));g.save();g.translate(a[0]+dx*j/n,a[1]+dy*j/n);g.rotate(an);g.drawImage(q.c,q.pad+1+sx,q.pad,sw,q.h,-.7,-w/2,l+1.4,w);g.restore();s+=l}}return true}
+const WTEX={wood:['wand_holz',3.5],rail:['wand_stahl',3],rock:['wand_fels',5],fence:['wand_zaun',9]};
+function rail(g,pts,style,r){
+ {const t=WTEX[style];if(t&&SPR[t[0]]){g.lineCap='round';g.lineJoin='round';g.save();g.translate(2.5,4);path(g,pts);g.strokeStyle='rgba(5,2,20,.45)';g.lineWidth=r*2+2;g.stroke();g.restore();
+  if(style==='wood'||style==='rail'){path(g,pts);g.strokeStyle=style==='wood'?C.woodD:'#2b3146';g.lineWidth=r*2+2;g.stroke()}stripG(g,pts,t[0],r*2+t[1]);return}} // Wand mit Schatten, Körper und Glanzlicht
  const col={wood:[C.woodD,C.wood2,C.wood1],rail:['#2b3146',C.steel2,C.steel1],booth:[C.redD,C.red,C.redL],sling:[C.redD,C.red,C.redL],...(P.walls||{})}[style]||[C.woodD,C.wood2,C.wood1];
  g.lineCap='round';g.lineJoin='round';
  g.save();g.translate(2.5,4);path(g,pts);g.strokeStyle='rgba(5,2,20,.45)';g.lineWidth=r*2+2;g.stroke();g.restore();
@@ -195,9 +201,7 @@ function paintRamps(g){g.lineCap='round';g.lineJoin='round';
   path(g,pts);g.strokeStyle=c[0];g.lineWidth=24;g.stroke();g.strokeStyle=c[1];g.lineWidth=19;g.stroke();g.strokeStyle=c[2];g.lineWidth=10;g.stroke();g.strokeStyle=c[3];g.lineWidth=3;g.stroke();
   for(const q of[-11.5,11.5])tube(offset(pts,q),3.2,...(o.e||['#0b2c50','#8fd0f0','#ffffff','#3f7fa8']));RP._fl.push({P:PT,end:s1,col:o.rip||'235,250,255'})};
  const pipe=(pts,o)=>{tube(pts,17,...(o.c||['#143a22','#3fae6a','#c8ffd8','#1f6e40']));cross(pts,44,9.5,3.4,o.e||ST,22)};
- // gemaltes Bahnstück entlang des Weges auflegen (Streifenbild, hin und zurück gelesen, damit keine Naht entsteht)
- const strip=(pts,k,w)=>{const q=SPR[k];if(!q)return false;const sc=q.h/w,tw=q.w-2;let s=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],l=hyp(dx,dy);if(l<.01)continue;
-   const sw=Math.max(1,l*sc),u=(s*sc)%(2*tw),sx=Math.min(tw-sw,Math.max(0,u<tw?u:2*tw-u-sw));g.save();g.translate(a[0],a[1]);g.rotate(Math.atan2(dy,dx));g.drawImage(q.c,q.pad+1+sx,q.pad,sw,q.h,-.7,-w/2,l+1.4,w);g.restore();s+=l}return true};
+ const strip=(pts,k,w)=>stripG(g,pts,k,w);
  const TEX={coaster:['bahn_rot',30],flume:['bahn_wasser',27],pipe:['bahn_rohr',20]};
  const lay=(o,PT,s1)=>{const pts=cut(PT,0,s1),tx=o.tex?[o.tex,o.tw||TEX[o.k||'coaster'][1]]:TEX[o.k||'coaster'];if(strip(pts,tx[0],tx[1])){if(o.k==='flume'&&o.rip!==0)RP._fl.push({P:PT,end:s1,col:o.rip||'235,250,255'});return}o.k==='flume'?flume(PT,s1,pts,o):o.k==='pipe'?pipe(pts,o):coaster(pts,o)};
  const PA=T.ramps.A.path,sA=sAt(PA,X(54),400),PB=T.ramps.B.path;
@@ -225,7 +229,7 @@ let floor=null,lastFit=null;if(typeof Image!=='undefined'){const im=new Image();
 // Gemalte Einzelbilder des Tisches (TH.sprites: Name -> Datei in assets/flipper). Der Schatten wird einmal eingebacken.
 // Solange ein Bild fehlt, zeichnet der Tisch die Form selbst.
 const SPR={};let sprT=0;
-const SPRF=Object.assign({flip:'teil-flipper.webp',sling:'teil-schleuder.webp',knopf:'teil-knopf.webp',ziel:'teil-ziel.webp',pfosten:'teil-pfosten.webp',einfahrt:'teil-einfahrt.webp',bahn_rot:'bahn-rot.webp',bahn_wasser:'bahn-wasser.webp',bahn_rohr:'bahn-rohr.webp'},TH.sprites||(TH.id?{}:{karussell:'rummel-karussell.webp',bumper:'rummel-bumper.webp',gondel:'rummel-gondel.webp',zelt:'rummel-zelt.webp',tuch:'rummel-tuch.webp',rad:'rummel-rad.webp'}));
+const SPRF=Object.assign({flip:'teil-flipper.webp',sling:'teil-schleuder.webp',knopf:'teil-knopf.webp',ziel:'teil-ziel.webp',pfosten:'teil-pfosten.webp',einfahrt:'teil-einfahrt.webp',bahn_rot:'bahn-rot.webp',bahn_wasser:'bahn-wasser.webp',bahn_rohr:'bahn-rohr.webp',wand_holz:'wand-holz.webp',wand_stahl:'wand-stahl.webp',wand_fels:'wand-fels.webp',wand_zaun:'wand-zaun.webp',wand_arm:'wand-arm.webp'},TH.sprites||(TH.id?{}:{karussell:'rummel-karussell.webp',bumper:'rummel-bumper.webp',gondel:'rummel-gondel.webp',zelt:'rummel-zelt.webp',tuch:'rummel-tuch.webp',rad:'rummel-rad.webp'}));
 if(typeof Image!=='undefined')for(const k in SPRF){const im=new Image();im.onload=()=>{const pad=Math.round(im.width*.08),c=mk(im.width+2*pad,im.height+2*pad),g=c.getContext('2d');
   g.shadowColor='rgba(4,2,18,.5)';g.shadowBlur=pad*.5;g.shadowOffsetX=pad*.3;g.shadowOffsetY=pad*.5;g.drawImage(im,pad,pad);SPR[k]={c,w:im.width,h:im.height,pad};
   clearTimeout(sprT);sprT=setTimeout(()=>{sprites.ball=null;if(lastFit)RP.prerender(...lastFit)},80)};im.src='../assets/flipper/'+SPRF[k]}
@@ -240,6 +244,7 @@ function glow(g,n,x,y,r,a=1){if(a<=0)return;g.globalAlpha=Math.min(1,a);g.drawIm
 
 const api={C,P,LB,PI,TAU,X,sg,mk,path,stripes,rail,post,label,insert,knopf,glow,blink,S,T,get clock(){return clock},lite:(g,f)=>{g.globalCompositeOperation='lighter';f();g.globalCompositeOperation='source-over'}};
 // zeichnet das Bild k mittig auf (x,y) in Breite w; gibt false zurück, wenn es (noch) nicht da ist
+api.strip=stripG;
 api.spr=(g,k,x,y,w,o={})=>{const s=SPR[k];if(!s)return false;const f=w/s.w;g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot);if(o.flip||(o.keep&&flipT))g.scale(-1,1);if(o.a!=null)g.globalAlpha=o.a;
  g.drawImage(s.c,-(s.w/2+s.pad)*f,-(s.h/2+s.pad)*f,s.c.width*f,s.c.height*f);g.restore();return true};
 // ---------- Effekte ----------
