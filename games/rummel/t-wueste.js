@@ -1,8 +1,15 @@
 // Wüstenrallye – der schnelle Tisch: Knopf fährt mit der Blechlok durch die Wüste zur Oase, hängt Waggons an, holt Wasser und ist schneller als der Sandsturm
 (()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
 RP.CFG={g:1.06,
- bump:{mode:'pts',br:15.5,pts:[[84,250],[134,264],[102,314]]},
- ring:{mode:'pts',gr:9.5,pts:[0,1,2,3,4].map(k=>[230,286,0,40,1.1,k*.36,9.5,62,0])}};
+ // Schlucht als Einlauf, der Zug fährt einmal um das ganze obere Feld, Felsen und Wasserturm stehen im Gleisoval
+ // Düne in Serpentinen, Piste als S-Kurve
+ pathA:[[107,514],[104,490],[86,476],[66,466],[62,448],[78,438],[102,434],[114,420],[108,402],[88,396],[70,390],[64,374],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]],crestA:[70,390],
+ pathB:[[269,514],[276,476],[282,440],[296,402],[318,382],[340,390],[346,412],[330,428],[304,432],[292,448],[300,466],[322,472],[342,482],[344,506],[328,526],[313,536]],crestB:[340,390],
+ top:{rails:[[[128,78],[162,146]],[[248,78],[214,146]]],pins:[[188,104,6]],lanes:[[170,150,10],[188,150,10],[206,150,10]]},
+ lift:[[170,414],[166,380],[150,300],[150,200],[160,140],[164,118]],
+ bump:{mode:'pts',br:15.5,pts:[[120,252],[168,230],[172,282]]},
+ hub:{x:232,y:256},
+ ring:{mode:'pts',x:232,y:256,gr:9.5,pts:[0,1,2,3,4].map(k=>[188,254,0,54,.8,k*.3,9.5,114,0])}};
 const cactus=(g,x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);g.lineCap='round';g.strokeStyle='#1f6b3a';g.lineWidth=9;g.beginPath();g.moveTo(0,10);g.lineTo(0,-12);g.moveTo(-9,-2);g.lineTo(-9,4);g.lineTo(0,4);g.moveTo(9,-8);g.lineTo(9,-1);g.lineTo(0,-1);g.stroke();
  g.strokeStyle='#3fa35c';g.lineWidth=5;g.stroke();g.fillStyle='#ff8fb0';g.beginPath();g.arc(0,-15,2.5,0,TAU);g.fill();g.restore()};
 RP.TH={id:'wueste',idx:2,title:'Wüstenrallye',sub:'Mit der Blechlok zur Oase',
@@ -18,22 +25,29 @@ RP.TH={id:'wueste',idx:2,title:'Wüstenrallye',sub:'Mit der Blechlok zur Oase',
   'Der <b>Bahnhof</b> links in der Wand vergibt die Aufträge. Du triffst ihn mit dem kleinen Flipper rechts oder über die <b>Düne</b>, wenn der Pfeil blinkt.','Vier Etappen geschafft: Am Bahnhof startet das <b>Sandsturm-Rennen</b> mit drei Kugeln.',
   '<b>W-A-G-E-N</b> umwerfen öffnet den Saloon mit dem Hütchenspiel.','Die <b>Piste</b> bringt die Kugel zum kleinen Flipper. Die vier Ziele neben dem Bahnhof öffnen den Wasserturm: Multiball.'],
  C:{night1:'#3a1f5c',night2:'#b5493a',cream:'#fff1d0',gold:'#ffd23f',red:'#d9482b',redD:'#7a1f10',redL:'#ffb199',pink:'#ffb347',insOff:'#5a2a14',clear:'#1e0e08',frame:'#2a1408',lane:'#4a2412',ink:'rgba(60,24,8,.85)',hole:'#1a0a04'},
- pal:{pat:'dunes',floorShade:'rgba(90,30,10,.22)',stars:false,dark:.26,darkC:'40,14,4',bg:['#3a1f5c','#b5493a','#e08a3c','#c9742e'],pools:[[106,288,110,'rgba(255,200,120,.22)'],[230,270,125,'rgba(255,240,200,.2)'],[188,690,210,'rgba(255,220,120,.16)'],[30,610,70,'rgba(255,214,90,.2)']],
+ pal:{noBulbs:true,pat:'dunes',floorShade:'rgba(90,30,10,.22)',stars:false,dark:.26,darkC:'40,14,4',bg:['#3a1f5c','#b5493a','#e08a3c','#c9742e'],pools:[[106,288,110,'rgba(255,200,120,.22)'],[230,270,125,'rgba(255,240,200,.2)'],[188,690,210,'rgba(255,220,120,.16)'],[30,610,70,'rgba(255,214,90,.2)']],
   orn:['rgba(120,60,20,.3)','rgba(255,240,200,.4)'],crown:['rgba(60,170,120,.5)','rgba(90,200,230,.45)'],magLbl:'#d8fff0',mag:['#7fd0c0','#2a8f7a','#0f3a30','#ffffff','#a8fff0','#2ab8a0','cyan'],side:['#c9742e','#e8a85a'],
   yard:['#b5652a','#8a4518'],pond:['#d9964a','#b06a28'],booth:['#8a4a1c','#e8c48a','#4a2408'],sling:['#ffe9a8','#ffb347','rgba(217,72,43,.9)'],flip:['#ff9a7a','#d9482b','#7a1f10'],ballTint:'255,210,150',
   rampA:{k:'coaster',c:['#1c2233','#a9b2c6','#ffffff','#5d6680']},rampB:{k:'flume',c:['#8a4f1d','#c98a3e','#e8b96a','rgba(255,240,200,.4)'],e:['#4a2c12','#d9a066','#fff1d0','#8a5a2e'],rip:'120,70,30'},lblA:'#fff1d0',lblB:'#fff1d0',lblRing:'#fff1d0',
   bglow:'gold',rideCols:['#c98a5a','#ffb347','#d9482b','#5cc8ff'],rideGlow:['gold','gold','red','blue'],bulbs:['gold','white','gold'],bulbOff:'#8a5a2e',cannon:false},
  art:{
+  // Felsnadel in der Schlucht
+  pin(g,q){g.save();g.translate(q.x,q.y);g.fillStyle='rgba(30,10,4,.4)';g.beginPath();g.arc(2,4,q.r+2,0,TAU);g.fill();g.beginPath();for(let k=0;k<7;k++){const a=k*TAU/7,r=(q.r+1.5)*(k&1?1:.8);g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.fillStyle='#c9a27a';g.fill();g.strokeStyle='#4a2c12';g.lineWidth=1.5;g.stroke();g.restore()},
+  // Mitte: die Oase mit Wasserloch und Palmen
+  center(g){g.save();g.translate(188,662);g.fillStyle='rgba(80,40,10,.3)';g.beginPath();g.ellipse(3,6,86,62,0,0,TAU);g.fill();g.fillStyle='#e8c07a';g.beginPath();g.ellipse(0,0,86,62,0,0,TAU);g.fill();g.fillStyle='#7cc46a';g.beginPath();g.ellipse(0,0,72,50,0,0,TAU);g.fill();
+   const w=g.createRadialGradient(0,0,6,0,0,54);w.addColorStop(0,'#bff3ff');w.addColorStop(.6,'#3fb0e0');w.addColorStop(1,'#1c7fb0');g.fillStyle=w;g.beginPath();g.ellipse(0,0,54,36,0,0,TAU);g.fill();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1.3;for(const q of[40,26]){g.beginPath();g.ellipse(0,0,q,q*.66,0,.4,2.4);g.stroke()}
+   for(const[x,y,s]of[[-66,-34,1],[62,-40,1.15],[70,30,.9],[-58,40,1.05]]){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='rgba(40,20,5,.3)';g.beginPath();g.arc(3,5,15,0,TAU);g.fill();for(let k=0;k<7;k++){g.save();g.rotate(k*TAU/7);g.fillStyle=k&1?'#2f8f46':'#43b35c';g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(10,-7,22,0);g.quadraticCurveTo(10,5,0,0);g.fill();g.restore()}g.fillStyle='#8a5a2e';g.beginPath();g.arc(0,0,3.5,0,TAU);g.fill();g.restore()}
+   for(let k=0;k<3;k++){g.strokeStyle='rgba(120,60,20,.22)';g.lineWidth=2;g.beginPath();g.ellipse(0,0,104+k*16,78+k*13,0,k*.7,k*.7+2.2);g.stroke()}g.restore()},
   yard(g){cactus(g,76,392,1);cactus(g,108,430,1.15);cactus(g,82,456,.8)},
   pond(g){g.strokeStyle='rgba(120,60,20,.35)';g.lineWidth=2;for(let y=366;y<476;y+=14){g.beginPath();for(let x=245;x<335;x+=5)g.lineTo(x,y+4*Math.sin(x*.12+y));g.stroke()}cactus(g,298,400,.8)},
   // Bahnhofshäuschen um den Eingang
   hole(g,a){g.save();g.translate(31,610);g.rotate(.24);g.fillStyle='rgba(30,10,4,.45)';g.beginPath();g.roundRect(-15,-20,34,48,4);g.fill();const w=g.createLinearGradient(-18,0,14,0);w.addColorStop(0,'#f1cf96');w.addColorStop(1,'#c98a3e');g.fillStyle=w;g.strokeStyle='#5b3212';g.lineWidth=1.5;g.beginPath();g.roundRect(-18,-22,32,46,3);g.fill();g.stroke();
    g.fillStyle=a.C.red;g.beginPath();g.roundRect(-22,-30,40,10,3);g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(-2,-25,3.4,0,TAU);g.fill();g.stroke();g.restore()},
   // Gleis unter dem Zug, Wasserturm um die Nabe
-  ringBase(g,a){const w=a.T.wheel;g.save();g.lineCap='round';for(let k=0;k<40;k++){const t=k*TAU/40,c=Math.cos(t),n=Math.sin(t),x=w.x+62*c,y=w.y+40*n,l=Math.hypot(40*c,62*n),nx=40*c/l,ny=62*n/l;g.strokeStyle='#6b3f1c';g.lineWidth=4;g.beginPath();g.moveTo(x-nx*11,y-ny*11);g.lineTo(x+nx*11,y+ny*11);g.stroke()}
-   for(const o of[-6.5,6.5]){g.strokeStyle='#3a4056';g.lineWidth=4;g.beginPath();g.ellipse(w.x,w.y,62+o,40+o,0,0,TAU);g.stroke();g.strokeStyle='#c9ced9';g.lineWidth=1.6;g.stroke()}
+  ringBase(g,a){const w=a.T.wheel;g.save();g.lineCap='round';for(let k=0;k<64;k++){const t=k*TAU/64,c=Math.cos(t),n=Math.sin(t),x=188+114*c,y=254+54*n,l=Math.hypot(54*c,114*n),nx=54*c/l,ny=114*n/l;g.strokeStyle='#6b3f1c';g.lineWidth=4;g.beginPath();g.moveTo(x-nx*11,y-ny*11);g.lineTo(x+nx*11,y+ny*11);g.stroke()}
+   for(const o of[-6.5,6.5]){g.strokeStyle='#3a4056';g.lineWidth=4;g.beginPath();g.ellipse(188,254,114+o,54+o,0,0,TAU);g.stroke();g.strokeStyle='#c9ced9';g.lineWidth=1.6;g.stroke()}
    g.fillStyle='rgba(30,10,4,.4)';g.beginPath();g.arc(w.x+4,w.y+7,25,0,TAU);g.fill();for(let k=0;k<14;k++){g.beginPath();g.moveTo(w.x,w.y);g.arc(w.x,w.y,24,k*TAU/14,(k+1)*TAU/14);g.closePath();g.fillStyle=k&1?'#b9773a':'#d99a52';g.fill()}g.strokeStyle='#5b3212';g.lineWidth=2.5;g.beginPath();g.arc(w.x,w.y,24,0,TAU);g.stroke();g.restore()},
-  gond(g,q,a){g.save();g.translate(q.x,q.y);g.rotate(Math.atan2((q.x-q.x0)/62*40,-(q.y-q.y0)/40*62));g.fillStyle='rgba(30,10,4,.4)';g.beginPath();g.roundRect(-8,-6,20,17,3);g.fill();
+  gond(g,q,a){g.save();g.translate(q.x,q.y);g.rotate(Math.atan2((q.x-q.x0)/114*54,-(q.y-q.y0)/54*114));g.fillStyle='rgba(30,10,4,.4)';g.beginPath();g.roundRect(-8,-6,20,17,3);g.fill();
    if(q.k===4){g.fillStyle='#2b3146';g.beginPath();g.roundRect(-10,-8,20,16,3);g.fill();g.fillStyle=a.C.red;g.fillRect(-10,-8,7,16);g.fillStyle='#8b93a8';g.beginPath();g.arc(5,0,4,0,TAU);g.fill();g.fillStyle=a.C.gold;g.beginPath();g.arc(9,0,2,0,TAU);g.fill()}
    else{g.fillStyle=q.lit?'#ffd98a':'#b9773a';g.strokeStyle='#5b3212';g.lineWidth=1.4;g.beginPath();g.roundRect(-10,-8,20,16,3);g.fill();g.stroke();g.fillStyle=q.lit?'#fff':['#5cc8ff','#7ee081','#ffb347','#ff8fb0'][q.k];g.beginPath();g.roundRect(-6,-4.5,12,9,2);g.fill()}g.restore();
    if(q.lit||q.flash>0)a.lite(g,()=>a.glow(g,'gold',q.x,q.y,20,Math.max(q.flash,q.lit?.5:0)))},
