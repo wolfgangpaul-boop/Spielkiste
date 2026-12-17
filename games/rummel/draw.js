@@ -73,6 +73,23 @@ function post(g,x,y,r=4.5,rub=C.red){if(rub===C.red&&api.spr(g,'pfosten',x,y,(r+
  const gr=g.createRadialGradient(x-1.2,y-1.5,.3,x,y,r);gr.addColorStop(0,'#fff');gr.addColorStop(.5,'#c9cedb');gr.addColorStop(1,'#59607a');g.fillStyle=gr;g.beginPath();g.arc(x,y,r-.6,0,TAU);g.fill()}
 function label(g,s,x,y,o={}){g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot);if(flipT)g.scale(-1,1);g.font=FONT.replace('10px',(o.size||10)+'px');g.textAlign='center';g.textBaseline='middle';
  if('letterSpacing'in g)g.letterSpacing=(o.sp??1)+'px';g.lineJoin='round';g.strokeStyle=o.stroke||C.ink;g.lineWidth=o.lw||3;g.strokeText(s,0,0);g.fillStyle=o.col||C.cream;g.fillText(s,0,0);g.restore()}
+// Aufgedruckte Schrift der Spielfeldplatte: flach, golden, mit feiner dunkler Kontur – liegt unter Lack und Bauteilen
+const PF="Copperplate,'Copperplate Gothic Bold','Copperplate Gothic',Rockwell,'Roboto Slab',Georgia,serif",INK='#f1cd6b',INKD='rgba(34,16,2,.9)';
+function ink(g,t,x,y,o={}){g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot);if(flipT)g.scale(-1,1);const sz=o.size||9;g.font='700 '+sz+'px '+PF;if('letterSpacing'in g)g.letterSpacing=(sz*.16)+'px';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ const w=g.measureText(t).width;g.strokeStyle=INKD;g.lineWidth=2.2;g.strokeText(t,0,0);g.fillStyle=INK;g.fillText(t,0,0);
+ if(o.orn!==0)for(const d of[-1,1]){const cx=d*(w/2+sz*.95);g.beginPath();g.moveTo(cx-sz*.34,0);g.lineTo(cx,-sz*.34);g.lineTo(cx+sz*.34,0);g.lineTo(cx,sz*.34);g.closePath();g.strokeStyle=INKD;g.lineWidth=1.6;g.stroke();g.fillStyle=INK;g.fill();
+  g.strokeStyle=INK;g.lineWidth=.9;g.beginPath();g.moveTo(cx+d*sz*.6,0);g.lineTo(cx+d*sz*1.9,0);g.stroke()}
+ g.restore()}
+function arcText(g,t,r,mid,sz,bottom){g.font='700 '+sz+'px '+PF;if('letterSpacing'in g)g.letterSpacing='0px';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const ch=[...t],ws=ch.map(c=>g.measureText(c).width+sz*.2),tot=ws.reduce((a,b)=>a+b,0);let a=bottom?mid+tot/2/r:mid-tot/2/r;
+ ch.forEach((c,i)=>{const w=ws[i],ca=bottom?a-w/2/r:a+w/2/r;g.save();g.rotate(ca);g.translate(r,0);g.rotate(bottom?-PI/2:PI/2);g.strokeStyle=INKD;g.lineWidth=2;g.strokeText(c,0,0);g.fillStyle=INK;g.fillText(c,0,0);g.restore();a+=bottom?-w/r:w/r});return tot/r}
+// Schriftring um die Mittelscheibe: dunkles Band mit Goldlinien, die drei Namen laufen im Bogen mit
+function inkRing(g,cx,cy,R,tA,tB,tM){g.save();g.translate(cx,cy);if(flipT)g.scale(-1,1);const r0=R+3.5,r1=R+20.5,rm=(r0+r1)/2;
+ g.beginPath();g.arc(0,0,r1,0,TAU);g.arc(0,0,r0,0,TAU,true);g.fillStyle='rgba(6,6,22,.62)';g.fill();
+ g.strokeStyle=INK;g.lineWidth=1.1;for(const r of[r0+.9,r1-.9]){g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()}
+ g.strokeStyle='rgba(241,205,107,.45)';g.lineWidth=.6;for(const r of[r0+2.8,r1-2.8]){g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()}
+ const aL=flipT?-PI*.25:-PI*.75,aR=flipT?-PI*.75:-PI*.25;arcText(g,tA,rm,aL,8.6);arcText(g,tB,rm,aR,8.6);arcText(g,tM,rm,PI/2,8.6,true);
+ for(const a of[-PI/2,PI*.03,PI*.97]){g.save();g.rotate(a);g.translate(rm,0);g.rotate(PI/4);g.fillStyle=INK;g.fillRect(-2.2,-2.2,4.4,4.4);g.restore()}
+ g.restore()}
 function plate(g,t,x,y,o={}){ // Namensschild wie am Automaten: dunkel lackiert, goldene Kante, geprägte Schrift
  g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot);if(flipT)g.scale(-1,1);const sz=o.size||8.5;g.font=FONT.replace('10px',sz+'px');if('letterSpacing'in g)g.letterSpacing='1.4px';const tw=g.measureText(t).width,w=tw+sz*1.5,h=sz*1.75,r=h/2;
  g.fillStyle='rgba(2,2,12,.4)';g.beginPath();g.roundRect(-w/2+1.2,-h/2+2,w,h,r);g.fill();
@@ -142,7 +159,7 @@ function paintGround(g){
  // Wahrsagerin: Sternenkranz um die Glaskugel
  g.save();g.translate(T.magnet.x,T.magnet.y);for(let k=0;k<12;k++){g.rotate(TAU/12);g.fillStyle=P.crown[k&1];g.beginPath();g.moveTo(0,-24);g.lineTo(5,-50);g.lineTo(0,-58);g.lineTo(-5,-50);g.fill()}g.restore();
  }
- plate(g,LB.mag,188,746,{size:9});
+ inkRing(g,T.magnet.x,T.magnet.y,P.magR||75,LB.A,LB.B,LB.mag);
  inF(g,()=>{
  // Schmuckflächen außen
  const L=[[10,385],[14,440],[28,485],[50,526],[10,690]];if(P.floorFit!=='slice')stripes(g,[[0,385],...L,[0,690]],P.side[0],P.side[1],11,.5);if(P.floorFit!=='slice')stripes(g,[[400,385],[367,385],[363,440],[349,485],[326,526],[366,690],[400,690]],P.side[0],P.side[1],11,-.5);
@@ -154,7 +171,7 @@ function paintGround(g){
  if(A.pond)A.pond(g,api);else if(api.spr(g,'wasserP',288,415,200,{rot:PI/2})){}else{g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5;for(let y=370;y<475;y+=12){g.beginPath();for(let x=245;x<335;x+=4)g.lineTo(x,y+2*Math.sin(x*.3+y));g.stroke()}}g.restore();
  // Schussfeld vor der Bude
  g.fillStyle='rgba(10,4,34,.45)';g.fillRect(130,450,82,64);
- plate(g,LB.A,116,588,{rot:-.87,size:8});plate(g,LB.B,260,588,{rot:.87,size:8});
+
  g.fillStyle='#0c0624';path(g,[[131,362],[209,394],[209,444],[131,444]],true);g.fill();
  if(A.ground)A.ground(g,api)});
  // Abschussbahn
@@ -170,7 +187,7 @@ function paintGround(g){
  insert(g,'dot',188,966,'#7ee081',false,{r:11});insert(g,'dot',26,892,C.red,false,{r:8});insert(g,'dot',350,892,C.red,false,{r:8});
  T.lanes.forEach(l=>insert(g,'dot',l.x,l.y+26,C.gold,false,{r:7}));
  T.drops.forEach((d,i)=>{insert(g,'dot',d.x,470,'#7ee081',false,{r:6.5})});
- label(g,LB.saver,188,990,{size:7.5,col:'rgba(255,255,255,.6)',lw:2});label(g,LB.kick,27,874,{size:7,col:P.lblA,lw:2,sp:0});label(g,LB.kick,349,874,{size:7,col:P.lblA,lw:2,sp:0});
+ ink(g,LB.saver,188,990,{size:7.5,orn:0});ink(g,LB.kick,27,838,{size:7,rot:-Math.PI/2,orn:0});ink(g,LB.kick,349,838,{size:7,rot:Math.PI/2,orn:0});
  // Hau den Lukas: Messlatte hinter der rechten Wand
  const lk=T.lukas;g.fillStyle='#2a1140';g.beginPath();g.roundRect(lk.tx-7,lk.ty1-6,14,lk.ty0-lk.ty1+12,4);g.fill();const sc=g.createLinearGradient(0,lk.ty1,0,lk.ty0);sc.addColorStop(0,'#ff5a5f');sc.addColorStop(.5,'#ffc93a');sc.addColorStop(1,'#7ee081');g.fillStyle=sc;g.fillRect(lk.tx-4,lk.ty1,8,lk.ty0-lk.ty1);
  g.fillStyle='rgba(10,4,34,.55)';for(let k=1;k<8;k++)g.fillRect(lk.tx-4,lk.ty1+k*(lk.ty0-lk.ty1)/8,8,1.5);
@@ -189,7 +206,7 @@ function paintGround(g){
   for(let k=0;k<16;k++){g.beginPath();g.moveTo(0,0);g.arc(0,0,30,k*TAU/16,(k+1)*TAU/16);g.closePath();g.fillStyle=k&1?C.cream:C.red;g.fill()}
   g.strokeStyle=C.redD;g.lineWidth=2;g.beginPath();g.arc(0,0,30,0,TAU);g.stroke();g.fillStyle=C.gold;g.beginPath();g.arc(0,0,4,0,TAU);g.fill();g.restore()}
  g.fillStyle=C.hole;g.beginPath();g.ellipse(33,610,9,15,.24,0,TAU);g.fill();g.strokeStyle=C.gold;g.lineWidth=2;g.stroke();
- plate(g,LB.hole,72,611,{size:8});
+ ink(g,LB.hole,66,589,{size:8,orn:0});
  // Bude hinter den Fallzielen
  if(A.booth)A.booth(g,api);else{stripes(g,[[126,350],[214,385],[214,400],[126,365]],P.booth[0],P.booth[1],9,0);g.strokeStyle=P.booth[2];path(g,[[126,350],[214,385],[214,400],[126,365]],true);g.stroke()}
  label(g,LB.booth,170,375,{size:8.5,col:'#fff',stroke:P.booth[2],rot:.39,sp:1});
@@ -199,7 +216,7 @@ function paintGround(g){
  // Sonderteil: fester Unterbau
  const w=T.wheel;if(A.ringBase)A.ringBase(g,api);else if(w.mode==='spin'){g.save();g.lineCap='round';g.strokeStyle='rgba(5,2,20,.4)';g.lineWidth=7;g.beginPath();g.moveTo(w.x+3,w.y+5);g.lineTo(w.x-27,w.y+75);g.moveTo(w.x+3,w.y+5);g.lineTo(w.x+33,w.y+75);g.stroke();
  g.strokeStyle='#7c8aa8';g.lineWidth=5;g.beginPath();g.moveTo(w.x,w.y);g.lineTo(w.x-30,w.y+70);g.moveTo(w.x,w.y);g.lineTo(w.x+30,w.y+70);g.stroke();g.strokeStyle='#d5dcec';g.lineWidth=1.5;g.beginPath();g.moveTo(w.x-1,w.y);g.lineTo(w.x-31,w.y+70);g.moveTo(w.x-1,w.y);g.lineTo(w.x+29,w.y+70);g.stroke();g.restore()}
- plate(g,LB.ring,P.ringLbl?X(P.ringLbl[0]):Math.max(70,Math.min(300,w.x+52*sg)),P.ringLbl?P.ringLbl[1]:w.y-74,{size:8.5});
+ ink(g,LB.ring,P.ringLbl?X(P.ringLbl[0]):Math.max(70,Math.min(300,w.x+52*sg)),P.ringLbl?P.ringLbl[1]:w.y-74,{size:9});
  // Kanone links unten
  if(P.cannon)for(const cx of[26,350]){g.save();g.translate(cx,1040);g.fillStyle='#39405a';g.fillRect(-9,-26,18,40);g.fillStyle='#8b93a8';g.fillRect(-9,-26,5,40);g.fillStyle='#151a2e';g.beginPath();g.ellipse(0,-26,9,4,0,0,TAU);g.fill();g.fillStyle=C.wood2;g.beginPath();g.arc(-11,12,7,0,TAU);g.arc(11,12,7,0,TAU);g.fill();g.restore();}
  // Glühbirnen (aus)
@@ -289,7 +306,7 @@ RP.fx=(n,a,b,c)=>{
 // ---------- Kamera ----------
 function camUpdate(dt){const G=RP.G,vh=view.vh,maxY=HT-32-vh;let ty=maxY;
  // Überblick vor dem ersten Abschuss: einmal von oben nach unten über den Tisch fahren
- if(RP.tour){const u=RP.tour;if(maxY<80){RP.tour=null}else{u.t+=dt;const p=u.t<1?0:Math.min(1,(u.t-1)/u.dur),e=p*p*(3-2*p);cam.y=maxY*e;cam.vy=0;cam.sx=cam.sy=0;if(u.t>1+u.dur+.25)RP.tour=null;return}}
+ if(RP.tour){const u=RP.tour;if(maxY<80){RP.tour=null}else{u.t+=dt;const H0=1.2,H1=1.6,UP=1.3,c=u.t%(H0+u.dur+H1+UP);let p;if(c<H0)p=0;else if(c<H0+u.dur)p=(c-H0)/u.dur;else if(c<H0+u.dur+H1)p=1;else p=1-(c-H0-u.dur-H1)/UP;const e=p*p*(3-2*p);cam.y=maxY*e;cam.vy=0;cam.sx=cam.sy=0;return}}
  const live=S.balls.filter(b=>b.st!=='lost'&&!(b.st==='plunger'&&S.balls.length>1));
  if(G.cup){ty=cam.y}
  else if(live.length){ // tiefste Kugel führt; nahe den Flippern bleibt das Bild unten stehen
@@ -428,7 +445,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=dt;if(p.t>.9){pops.splice(i,1);continue}if(p.s)label(g,p.s,p.x,p.y-20-p.t*40,{size:15,col:C.gold})}
  moodOver(g,cy,vh,dt);
  // Hinweis beim ersten Abschuss
- if(RP.tour){const y=cy+vh*.9;g.globalAlpha=.9;label(g,TH.title?TH.title.toUpperCase():'RUMMELPLATZ',188,y-18,{size:15,col:C.gold,lw:5});label(g,RP.kbd?'TASTE DRÜCKEN ZUM ÜBERSPRINGEN':'TIPPEN ZUM ÜBERSPRINGEN',188,y,{size:10,col:'#fff',lw:4});g.globalAlpha=1}
+ if(RP.tour){const y=cy+vh*.9;g.globalAlpha=.9;label(g,TH.title?TH.title.toUpperCase():'RUMMELPLATZ',188,y-18,{size:15,col:C.gold,lw:5});label(g,RP.kbd?'TASTE DRÜCKEN ZUM SPIELEN':'TIPPEN ZUM SPIELEN',188,y,{size:10,col:'#fff',lw:4});g.globalAlpha=1}
  else if(G.state==='plunge'&&!G.pull){const a=.65+.35*Math.sin(clock*5);g.globalAlpha=a;label(g,RP.kbd?'LEERTASTE HALTEN':'TIPPEN UND HALTEN',246,1020,{size:13,col:'#fff',lw:4});label(g,'DANN LOSLASSEN',246,1038,{size:11,col:C.gold,lw:4});g.globalAlpha=1}
  else if(G.state==='play'&&G.ball===1&&S.time<9&&!RP.kbd){g.globalAlpha=.8;label(g,'LINKS TIPPEN',78,1030,{size:11,col:'#fff',lw:4});label(g,'RECHTS TIPPEN',298,1030,{size:11,col:'#fff',lw:4});g.globalAlpha=1}
 };

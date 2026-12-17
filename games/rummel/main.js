@@ -124,7 +124,7 @@ stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ----- Menü -----
 function openMenu(){pause(true);$('menurec').textContent='Rekord: '+RP.fmt(save.rec[ID]||0)+' Punkte';$('menu').hidden=false}
-function begin(){$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;MUS.on=true;MUS.want='main';musWake();RP.newGame();RP.tour={t:0,dur:4.2}}
+function begin(){$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;MUS.on=true;MUS.want='main';musWake();RP.newGame();RP.tour={t:0,dur:9}}
 const other=()=>{saveProgress();try{sessionStorage.setItem('kw.pick','1')}catch(e){}location.reload()};
 $('rpmenu').onclick=openMenu;$('mgo').onclick=()=>{$('menu').hidden=true;paused=false};
 $('mrules').onclick=()=>{$('rules').hidden=false};$('rok').onclick=()=>{$('rules').hidden=true};

@@ -21,8 +21,8 @@ header .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8e5522,inset 0 
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;display:block;touch-action:none}
 footer.bar{gap:8px;padding-top:8px;touch-action:none}
-footer .btn{padding:0;min-width:56px;min-height:66px;flex:1;max-width:92px;background:transparent center/100% 100% no-repeat;border-radius:22px;color:transparent;font-size:0;transition:transform .06s,filter .06s}
-footer .btn:active,footer .btn.down{transform:translateY(3px) scale(.97);filter:brightness(.92)}
+footer .btn{box-shadow:none;border:0;padding:0;min-width:56px;min-height:66px;flex:1;max-width:92px;background:transparent center/100% 100% no-repeat;border-radius:22px;color:transparent;font-size:0;transition:transform .06s,filter .06s}
+footer .btn:active,footer .btn.down{transform:translateY(3px) scale(.97);filter:brightness(.92);box-shadow:none}
 footer #bh.used{filter:saturate(.25) brightness(.85)}
 /* Wischfeld: eine Rille, in der der Finger den Stein schiebt. Antippen dreht, nach unten wischen lässt fallen. */
 #pad{position:relative;flex:1 1 auto;min-width:0;max-width:300px;height:66px;border-radius:24px;touch-action:none;cursor:grab;
@@ -113,9 +113,9 @@ let bgHue=275,bgHueT=275;const hueOf=l=>THEMES[themeOf(l)].h;
 const MODES={
  marathon:{n:'Klassisch',d:'Immer schneller, so weit du kommst.',p:2},
  tasks:{n:'Aufgaben',d:'40 Level: Schutt wegräumen und Reihen schaffen, mit wenigen Steinen.',p:5},
- zen:{n:'Entspannt',d:'Ruhig, ohne Verlieren.',p:3},
+ zen:{n:'Endlos',d:'Kein Spielende: Wird es oben voll, räumt sich die untere Hälfte von selbst weg.',p:3},
  sprint:{n:'40 Reihen',d:'40 Reihen auf Zeit.',p:0},
- daily:{n:'Tagesaufgabe',d:'2 Minuten, heute für alle gleich.',p:5}};
+ daily:{n:'Aufgabe des Tages',d:'Jeden Tag eine andere Aufgabe.',p:5}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
@@ -131,7 +131,9 @@ function taskDef(t){const r=seeded('aufgabe-'+t),kind=t%3===0?'lines':'clear';
   if(nh===2){let h2;do h2=r()*CW|0;while(h2===h||Math.abs(h2-h)===1);row[h2]=null}rows.push(row)}
  const lim=kind==='lines'?Math.ceil(N*(t<=10?3.3:t<=25?3:2.8))+4:Math.ceil(g*(t<=10?6:t<=25?5.5:5.2))+8;
  return{t,kind,rows,N,lim,lv:1+Math.floor((t-1)/5)}}
-let task=1,tdef=null,used=0,taskWon=false;
+let task=1,tdef=null,used=0,taskWon=false,dailyRun=false;
+// Aufgabe des Tages: eine der 40 Aufgaben, jeden Tag eine andere.
+const dailyTask=()=>1+Math.floor(seeded('tag-'+today())()*TASKN);
 const grayLeft=()=>grid.reduce((a,r)=>a+r.filter(v=>v===GRAY).length,0);
 const taskDone=()=>tdef.kind==='clear'?grayLeft()===0:lines>=tdef.N;
 const empty=()=>Array.from({length:CH},()=>Array(CW).fill(null));
@@ -153,7 +155,7 @@ function move(dx){if(state!=='play')return false;if(fits(cur.t,cur.r,cur.x+dx,cu
  cur.bump=dx;cur.bumpT=120;return false}
 function rotate(dir=1){if(state!=='play'||cur.t===1){if(state==='play'&&cur.t===1){cur.spin=dir;cur.spinT=160;Sound.play('pop')}return}
  const r2=(cur.r+dir+4)%4,K=(cur.t===0?KI:KJ)[''+cur.r+r2];
- for(let ki=0;ki<K.length;ki++){const[kx,ky]=K[ki];if(fits(cur.t,r2,cur.x+kx,cur.y-ky)){lastRot=true;lastKick=ki;cur.r=r2;cur.x+=kx;cur.y-=ky;cur.spin=dir;cur.spinT=160;touched();Sound.play('pop');return}}
+ for(let ki=0;ki<K.length;ki++){const[kx,ky]=K[ki];if(ky<0)continue;if(fits(cur.t,r2,cur.x+kx,cur.y-ky)){lastRot=true;lastKick=ki;cur.r=r2;cur.x+=kx;cur.y-=ky;cur.spin=dir;cur.spinT=160;touched();Sound.play('pop');return}}
 }
 function doHold(){if(state!=='play'||holdUsed)return;const t=cur.t;Sound.play('cork');
  if(hold==null){hold=t;spawn()}else{const h=hold;hold=t;spawn(h)}holdUsed=true;holdPulse=1;$('bh').classList.add('used');Coach.did('hold')}
@@ -217,19 +219,19 @@ function rescue(){for(let y=CH-10;y<CH;y++)grid[y].forEach((t,x)=>{if(t!=null&&!
 function music(){const r=1+Math.min(.2,theme*.04);if(Sound.rate)Sound.rate(r)}
 const gravity=l=>Math.max(.04,.85*Math.pow(.84,l-1)); // Sekunden pro Reihe
 const speed=()=>mode==='zen'?gravity(Math.min(level,4)):mode==='sprint'?gravity(2):gravity(level);
-function hud(){const L=$('lvl');if(mode==='sprint')L.textContent=Math.min(lines,SPRINT_N)+' von '+SPRINT_N+' Reihen';else if(mode==='daily')L.textContent='Noch '+Math.max(0,Math.ceil(DAILY_T-clock))+' s';else if(mode==='zen')L.textContent='Entspannt';else if(mode==='tasks'&&tdef)L.textContent='Aufgabe '+task;else L.textContent='Level '+level}
+function hud(){const L=$('lvl');if(mode==='sprint')L.textContent=Math.min(lines,SPRINT_N)+' von '+SPRINT_N+' Reihen';else if(mode==='daily')L.textContent='Noch '+Math.max(0,Math.ceil(DAILY_T-clock))+' s';else if(mode==='zen')L.textContent='Endlos';else if(mode==='tasks'&&tdef)L.textContent=dailyRun?'Aufgabe des Tages':'Aufgabe '+task;else L.textContent='Level '+level}
 function gameOver(){finish('topout')}
 function finish(why){if(state==='over')return;state='over';overT=0;cur=null;Sound.stop();Sound.play(why==='topout'?'lose':'win');$('pause').hidden=true;
  let rec=false,head='Spiel vorbei',extra='';
  if(mode==='marathon'){rec=score>save.best;if(rec)save.best=score}
  else if(mode==='zen'){rec=score>(save.zen||0);if(rec)save.zen=score;head='Schön gespielt!'}
  else if(mode==='sprint'){if(why==='goal'){rec=!save.sprint||clock<save.sprint;if(rec)save.sprint=+clock.toFixed(1);head='Geschafft!';extra=`<div>Zeit<b>${tfmt(clock)}</b></div><div>Bestzeit<b>${tfmt(save.sprint)}</b></div>`}else head='Leider zu hoch'}
- else if(mode==='tasks'){taskWon=why==='task';if(taskWon){const left=tdef.lim-used,st=left>=tdef.lim*.35?3:left>=tdef.lim*.15?2:1;save.tst=save.tst||{};save.tst[task]=Math.max(save.tst[task]||0,st);save.task=Math.max(save.task||1,task+1);head='Aufgabe geschafft!';extra=`<div>Sterne<b>${'★'.repeat(st)}${'☆'.repeat(3-st)}</b></div><div>Steine übrig<b>${left}</b></div>`}else head=why==='pieces'?'Keine Steine mehr':'Leider zu hoch'}
+ else if(mode==='tasks'){taskWon=why==='task';if(taskWon){const left=tdef.lim-used,st=left>=tdef.lim*.35?3:left>=tdef.lim*.15?2:1;save.tst=save.tst||{};save.tst[task]=Math.max(save.tst[task]||0,st);if(!dailyRun)save.task=Math.max(save.task||1,task+1);head='Aufgabe geschafft!';extra=`<div>Sterne<b>${'★'.repeat(st)}${'☆'.repeat(3-st)}</b></div><div>Steine übrig<b>${left}</b></div>`}else head=why==='pieces'?'Keine Steine mehr':'Leider zu hoch'}
  else if(mode==='daily'){const d=today();if(!save.daily||save.daily.d!==d)save.daily={d,best:0};rec=score>save.daily.best;if(rec)save.daily.best=score;head=why==='time'?'Zeit um!':'Spiel vorbei';extra=`<div>Heute bestes<b>${fmt(save.daily.best)}</b></div>`}
  store();
  setTimeout(()=>{if(rec){Sound.play('win');confetti(80)}
   $('overh').textContent=rec?'Super gespielt!':head;$('overrec').hidden=!rec;$('overrec').textContent=mode==='sprint'?'Neue Bestzeit!':'Neuer Rekord!';
-  $('oboard').hidden=mode!=='marathon';$('again').textContent=mode==='tasks'&&taskWon&&task<TASKN?'Weiter':'Nochmal';
+  $('oboard').hidden=mode!=='marathon';$('again').textContent=mode==='tasks'&&taskWon&&task<TASKN&&!dailyRun?'Weiter':'Nochmal';
   $('stats').innerHTML=mode==='tasks'?(taskWon?extra:`<div>Aufgabe<b>${task}</b></div><div>${tdef.kind==='clear'?'Noch grau':'Reihen'}<b>${tdef.kind==='clear'?grayLeft():lines+' von '+tdef.N}</b></div>`):(mode==='sprint'&&why==='goal'?extra:`<div>Punkte<b>${fmt(score)}</b></div><div>Reihen<b>${lines}</b></div>`)+(mode==='daily'?extra+`<div>Level<b>${level}</b></div>`:mode==='sprint'?(why==='goal'?`<div>Reihen<b>${lines}</b></div><div>Punkte<b>${fmt(score)}</b></div>`:''):`<div>Level<b>${level}</b></div><div>Beste Kombo<b>${Math.max(0,maxCombo)+1}</b></div>`);
   $('over').hidden=false},why==='topout'?1400:700)}
 // Einmalige Mini-Anleitung: zeigt am Wischfeld, was der Finger tut.
@@ -427,7 +429,7 @@ addEventListener('keydown',e=>{const k=e.key;if(['ArrowLeft','ArrowRight','Arrow
  else if(k==='ArrowDown')softDown=true;else if(k===' ')hardDrop();else if(k==='c'||k==='C'||k==='Shift')doHold();else if(k==='p'||k==='Escape')state==='pause'?resume():pause()});
 addEventListener('keyup',e=>{if(e.key==='ArrowDown')softDown=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('again').onclick=()=>mode==='tasks'?start(taskWon&&task<TASKN?task+1:task,'tasks'):start(startLevel);
+$('again').onclick=()=>mode==='tasks'?(start(taskWon&&task<TASKN&&!dailyRun?task+1:task,'tasks'),dailyRun&&(banner.s='Tagesaufgabe')):start(startLevel);
 // Bilder für die Spielart-Karten: kleine Szene in der Farbwelt der Spielart, im Spiel gezeichnet.
 function cardArt(k){const w=124,h=104,o=document.createElement('canvas');o.width=w*dpr;o.height=h*dpr;const c=o.getContext('2d');c.scale(dpr,dpr);
  const T=THEMES[{marathon:0,tasks:1,zen:2,sprint:4,daily:3}[k]],R=seeded('karte'+k);
@@ -447,21 +449,21 @@ function cardArt(k){const w=124,h=104,o=document.createElement('canvas');o.width
   c.strokeStyle='#ff5a5f';c.lineWidth=3;c.beginPath();c.arc(cx2,cy2,14,-Math.PI/2,Math.PI*.9);c.stroke();c.fillStyle='#2b1a3d';c.font='800 14px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('40',cx2,cy2+1)}
  return o.toDataURL()}
 function showModes(){const L=$('modelist');L.innerHTML='';for(const k in MODES){const M=MODES[k],b=document.createElement('button');b.className='mode'+(k===mode?' on':'');
-  const rec=k==='tasks'?'Aufgabe '+Math.min(save.task||1,TASKN)+' von '+TASKN:k==='marathon'?(save.best?'Rekord '+fmt(save.best):''):k==='zen'?(save.zen?'Rekord '+fmt(save.zen):''):k==='sprint'?(save.sprint?'Bestzeit '+tfmt(save.sprint):''):(save.daily&&save.daily.d===today()?'Heute '+fmt(save.daily.best):'Neu für heute');
+  const rec=k==='tasks'?'Aufgabe '+Math.min(save.task||1,TASKN)+' von '+TASKN:k==='marathon'?(save.best?'Rekord '+fmt(save.best):''):k==='zen'?(save.zen?'Rekord '+fmt(save.zen):''):k==='sprint'?(save.sprint?'Bestzeit '+tfmt(save.sprint):''):((save.tst||{})[dailyTask()]?'Heute geschafft':'Aufgabe '+dailyTask());
   b.innerHTML=`<img alt="" src="${cardArt(k)}"><span><b></b><small></small>${rec?'<em></em>':''}</span>`;b.querySelector('b').textContent=M.n;b.querySelector('small').textContent=M.d;if(rec)b.querySelector('em').textContent=rec;
-  b.onclick=()=>{$('modes').hidden=true;start(k==='marathon'?startLevel:k==='tasks'?Math.min(save.task||1,TASKN):1,k)};L.appendChild(b)}
+  b.onclick=()=>{$('modes').hidden=true;dailyRun=k==='daily';if(dailyRun){start(dailyTask(),'tasks');banner.s='Tagesaufgabe';return}start(k==='marathon'?startLevel:k==='tasks'?Math.min(save.task||1,TASKN):1,k)};L.appendChild(b)}
  $('mpill').textContent='Rekord '+fmt(save.best);$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=false;
  requestAnimationFrame(()=>{const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'center'})})}
 $('mclose').onclick=()=>{$('modes').hidden=true;if(state==='pause')$('pause').hidden=false;else if(state==='over')$('over').hidden=false;else $('back').onclick()};
 $('omodes').onclick=showModes;$('pmodes').onclick=showModes;
 $('pend').onclick=()=>{state=pausedFrom||'play';finish('quit')};
 $('plv').onclick=()=>{$('pause').hidden=true;openLevels()};
-$('pgo').onclick=resume;$('pnew').onclick=()=>{$('pause').hidden=true;mode==='tasks'?start(task,'tasks'):start(startLevel)};
+$('pgo').onclick=resume;$('pnew').onclick=()=>{$('pause').hidden=true;mode==='tasks'?(start(task,'tasks'),dailyRun&&(banner.s='Tagesaufgabe')):start(startLevel)};
 $('back').onclick=()=>{if(mode==='marathon'&&state!=='idle'&&state!=='over'&&score>save.best){save.best=score;store()}if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 $('lvbtn').onclick=()=>{if(state==='play'||state==='clear')pause();else if(state!=='pause')showModes()};
 function openLevels(){if(mode==='tasks'){const mx=save.task||1,ts=save.tst||{};let s='';for(let n=1;n<=TASKN;n++)s+=`<button data-n="${n}" class="${ts[n]?'done':''} ${n===task?'cur':''}" ${n>mx?'disabled':''}>${n}<small>${ts[n]?'★'.repeat(ts[n]):taskDef(n).kind==='clear'?'Schutt':'Reihen'}</small></button>`;$('lvgrid').innerHTML=s;$('levels').querySelector('h2').textContent='Aufgaben';$('levels').querySelector('p').textContent='Weniger Steine verbraucht, mehr Sterne.';$('levels').hidden=false;return}
  $('levels').querySelector('h2').textContent='Startlevel';$('levels').querySelector('p').textContent='Je höher, desto schneller.';const top=Math.max(10,Math.ceil(save.max/10)*10);let s='';for(let n=1;n<=top;n++)s+=`<button data-n="${n}" class="${n<=save.max?'done':''} ${n===startLevel?'cur':''}" ${n>save.max?'disabled':''}>${n}</button>`;$('lvgrid').innerHTML=s;$('levels').hidden=false}
-$('lvgrid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){$('levels').hidden=true;start(+b.dataset.n,mode==='tasks'?'tasks':'marathon')}};
+$('lvgrid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){$('levels').hidden=true;(dailyRun=false),start(+b.dataset.n,mode==='tasks'?'tasks':'marathon')}};
 $('lvclose').onclick=()=>{$('levels').hidden=true;if(state==='pause')$('pause').hidden=false};
 
 // ---------- Tasten: glänzende Spielzeugtasten mit plastischen Symbolen, im Spiel gemalt ----------
@@ -514,7 +516,7 @@ new ResizeObserver(fit).observe(stage);
 document.fonts&&document.fonts.ready.then(()=>{drawBg=null});
 Sound.button($('snd'));
 Sound.song({bpm:112,mel:[76,0,71,72,74,0,72,71,69,0,69,72,76,0,74,72,71,0,71,72,74,0,76,0,72,0,69,0,69,0,0,0],bass:[45,45,44,44,45,45,40,40]});
-fit();mode=MODES[save.mode]?save.mode:'marathon';theme=0;grid=empty();startLevel=save.start||1;level=startLevel;hud();$('score').textContent='0';requestAnimationFrame(loop);
+fit();mode=MODES[save.mode]&&save.mode!=='daily'?save.mode:'marathon';theme=0;grid=empty();startLevel=save.start||1;level=startLevel;hud();$('score').textContent='0';requestAnimationFrame(loop);
 Sound.splash('Blockregen',showModes);
 window.__bloecke={get state(){return state},get mode(){return mode},get lines(){return lines},set lines(v){lines=v},get clock(){return clock},set clock(v){clock=v},get level(){return level},finish,showModes,get score(){return score},get grid(){return grid},get cur(){return cur},hardDrop,move,rotate,doHold,start};
 }
