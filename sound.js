@@ -16,6 +16,14 @@ const GAME=(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
 // Am PC (breiter Bildschirm) legen die Spiele ihre Leisten links und rechts neben das Spielfeld; der Flipper regelt das selbst.
 if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');
+// Knopf-Haut je Spiel (Farben und Material in common.css, html[data-skin=…]).
+if(['laternen','bloecke','murmeln','steine','perlen','honig'].includes(GAME))document.documentElement.dataset.skin=GAME;
+// „Neu“ in der unteren Leiste braucht einen zweiten Tipp, damit niemand aus Versehen sein Level verliert.
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('footer .btn,footer .tb');if(!b)return;
+ if(b.dataset.armed){clearTimeout(+b.dataset.armed);delete b.dataset.armed;b.classList.remove('armed');const t=b.__lbl;if(t)t[0].nodeValue=t[1];return}
+ const tn=[...b.childNodes].filter(n=>n.nodeType===3&&n.nodeValue.trim()).pop();if(!tn||!/^Neu( starten)?$/.test(tn.nodeValue.trim()))return;
+ e.stopImmediatePropagation();e.preventDefault();b.__lbl=[tn,tn.nodeValue];tn.nodeValue='Sicher?';b.classList.add('armed');
+ b.dataset.armed=setTimeout(()=>{delete b.dataset.armed;b.classList.remove('armed');tn.nodeValue=b.__lbl[1]},3000)},true);
 // Jedes Spiel hat eigene Geräusche in sfx/<spiel>/; fehlt eins, gilt das gemeinsame aus sfx/.
 const OWN={pfeile:['tap','whoosh','bump','pop','ding','win'],farben:['tap','whoosh','pour','cork','pop','ding','bump','win'],
  flipper:['flip','bumper','bounce','ding','launch','whoosh','brick','cork','tap','win','lose'],steine:['bounce','brick','bump','launch','ding','tap','cork','pop','lose','win'],
