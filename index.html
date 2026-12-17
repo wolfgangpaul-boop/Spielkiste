@@ -17,23 +17,57 @@
 <link rel="stylesheet" href="common.css">
 <script src="config.js?v=2"></script>
 <style>
-header.top{background:var(--sun);color:#1d1b2c;padding:calc(env(safe-area-inset-top) + 16px) max(20px,env(safe-area-inset-right)) 64px max(20px,env(safe-area-inset-left));position:relative;overflow:hidden}
-header.top>div{max-width:720px;margin:0 auto;position:relative}
-.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
-#who{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.55);border:0;border-radius:999px;padding:5px 16px 5px 5px;min-height:52px;font-weight:700;font-size:18px;color:#1d1b2c}
-#best{background:#1d1b2c;color:#fff;--btnbg:#1d1b2c;--btnink:#fff}
+/* ---------- Startseite: Spiele-Regal statt Karten ---------- */
+html{background:#17122e}
+body:not(.playing){background:radial-gradient(120% 60% at 80% -10%,#5b3aa8 0%,transparent 60%),radial-gradient(90% 50% at -10% 10%,#c2414f 0%,transparent 55%),#17122e;color:#fff;min-height:100%}
+header.top{padding:calc(env(safe-area-inset-top) + 14px) max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left))}
+header.top>div{max-width:1100px;margin:0 auto}
+header.top{max-width:1136px;margin:0 auto}
+.toprow{display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font:800 24px/1 var(--disp);letter-spacing:.2px}
+.brand img{width:44px;height:44px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+#who{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border:0;border-radius:999px;padding:4px 14px 4px 4px;min-height:50px;font-weight:700;font-size:17px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+#who #whoname{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#best{min-height:50px;width:50px;padding:0;border-radius:50%;background:#ffc93a;color:#3a2600;display:grid;place-items:center;box-shadow:0 4px 0 #b9860f}
+#best svg{width:26px;height:26px}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
-h1{font:800 clamp(44px,12vw,60px)/1 var(--disp);margin:0}
-header.top p{margin:6px 0 0;font-size:19px;font-weight:500;padding-right:118px}header.top h1{padding-right:100px}@media(max-width:360px){header.top h1{font-size:40px;padding-right:96px}header.top p{font-size:17px;padding-right:100px}.deco{width:88px!important;height:88px!important}}
-.deco{position:absolute;right:max(10px,calc(50% - 360px));bottom:44px;width:128px;height:128px;border-radius:30px;box-shadow:0 8px 20px rgba(0,0,0,.18);transform:rotate(6deg)}@media(max-width:420px){.deco{width:104px;height:104px;bottom:52px}}
-main{max-width:720px;margin:-44px auto 0;padding:0 max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 28px) max(16px,env(safe-area-inset-left));display:grid;gap:16px;position:relative}
-.game{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:center;background:var(--panel);border:0;border-radius:26px;padding:14px;text-align:left;box-shadow:0 5px 0 var(--line);width:100%}
-.game:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
-.game svg,.pic{width:104px;height:104px;border-radius:20px;display:block}.pic{position:relative;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.18)}.pic img{position:absolute;inset:0;width:100%;height:100%}
-.game h2{font:800 27px/1.05 var(--disp);margin:0 0 4px}
-.game p{margin:0 0 8px;color:var(--muted);font-size:17px;line-height:1.3}
-.trophy{background:#ffc93a;box-shadow:0 5px 0 #d9a21c}.trophy p{color:#3b3420}.trophy h2{color:#1d1b2c}.trophy .chip{background:#1d1b2c;color:#fff}
-.chip{display:inline-block;background:var(--sun);color:#1d1b2c;border-radius:999px;padding:3px 14px;font-weight:700;font-size:16px}
+.hello{margin:22px 0 0}
+.hello h1{font:800 clamp(34px,9vw,52px)/1.05 var(--disp);margin:0}
+.hello p{margin:6px 0 0;font-size:18px;color:rgba(255,255,255,.72)}
+main{max-width:1136px;margin:0 auto;padding:12px max(18px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 34px) max(18px,env(safe-area-inset-left))}
+.game{border:0;background:none;color:inherit;padding:0;text-align:left;font:inherit}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;width:100%;min-height:190px;padding:20px;border-radius:30px;overflow:hidden;isolation:isolate;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.hero .bg{position:absolute;inset:0;z-index:-2;background:var(--hc,#333) center/cover;transform:scale(1.15);filter:blur(18px) saturate(1.3);opacity:.9}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(15,10,35,.82) 0%,rgba(15,10,35,.45) 55%,rgba(15,10,35,.1) 100%)}
+.hero .art{position:absolute;right:-14px;top:50%;width:200px;height:200px;margin-top:-100px;border-radius:44px;transform:rotate(8deg);box-shadow:0 16px 30px rgba(0,0,0,.4);z-index:-1}
+.hero small{display:block;font:700 15px var(--disp);letter-spacing:1.5px;text-transform:uppercase;color:#ffd75e}
+.hero h2{font:800 clamp(30px,8vw,44px)/1.05 var(--disp);margin:4px 0 2px;text-shadow:0 3px 12px rgba(0,0,0,.4)}
+.hero .prog{font-size:17px;color:rgba(255,255,255,.85)}
+.hero .playbtn{grid-column:1;justify-self:start;margin-top:14px;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 24px 0 18px;border-radius:999px;background:#ffc93a;color:#3a2600;font:800 20px var(--disp);box-shadow:0 5px 0 #b9860f}
+.hero .playbtn i{width:0;height:0;border-left:14px solid currentColor;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.hero:active .playbtn{transform:translateY(3px);box-shadow:0 2px 0 #b9860f}
+.sect{display:flex;align-items:baseline;justify-content:space-between;margin:30px 2px 12px}
+.sect h3{font:800 22px var(--disp);margin:0}
+.sect button{background:none;border:0;color:#ffd75e;font:700 17px var(--disp);min-height:44px;padding:0 4px}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 14px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.tile .pic{position:relative;width:100%;aspect-ratio:1;border-radius:26%;overflow:hidden;box-shadow:0 10px 22px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .15s}
+.tile .pic>svg,.tile .pic img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tile:hover .pic{transform:translateY(-4px) rotate(-2deg)}
+.tile:active .pic{transform:scale(.94)}
+.tile b{font:800 18px/1.1 var(--disp);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile span{margin-top:-4px;font-size:14px;font-weight:700;color:rgba(255,255,255,.62);white-space:nowrap}
+.tile span.go{color:#ffd75e}
+.family{display:flex;align-items:center;gap:14px;width:100%;padding:12px 16px;border-radius:22px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.family .avs{display:flex}
+.family .avs .av{width:40px;height:40px;font-size:18px;margin-left:-10px;border:3px solid #241c45}
+.family .avs .av:first-child{margin-left:0}
+.family .ft{flex:1;min-width:0;font-weight:700;font-size:17px;line-height:1.25}
+.family .ft small{display:block;color:rgba(255,255,255,.6);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.family .arrow{font:800 26px var(--disp);color:#ffd75e}
+@media(max-width:360px){.shelf{gap:18px 10px}.tile b{font-size:14.5px;letter-spacing:-.2px}.tile span{font-size:13px}.hero{min-height:170px;padding:16px}.hero .art{width:150px;height:150px;margin-top:-75px}.brand span{display:none}}
+@media(min-width:700px){.shelf{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px}.hero{min-height:260px;padding:32px 36px}.hero .art{width:280px;height:280px;margin-top:-140px;right:40px}.tile b{font-size:20px}}
+@media(min-width:1000px){.homegrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:22px;align-items:stretch}.homegrid .family{flex-direction:column;justify-content:center;text-align:center;padding:24px}.homegrid .family .ft small{white-space:normal}.homegrid .family .ft{flex:none;font-size:22px}.homegrid .family .avs .av{width:54px;height:54px;font-size:22px}.homegrid .family .arrow{display:none}}
 #play{position:fixed;inset:0;border:0;width:100%;height:100%;display:none;background:var(--bg)}
 body.playing #play{display:block}
 body.playing{overflow:hidden}
@@ -73,18 +107,13 @@ ol.rank li:nth-child(-n+3) .sc{color:light-dark(#8a5a00,#ffd166)}ol.rank .sc.non
 ol.rank .av{width:38px;height:38px;font-size:18px}
 @media(max-width:360px){#board .box{padding:18px 10px}.tabs button{font-size:12px;min-height:56px}.tabs button img{width:28px;height:28px}ol.rank .nm{font-size:17px}}
 .note{font-size:15px;color:var(--muted);margin:0 0 14px}
-@media(min-width:900px){header.top>div,main{max-width:1180px}main{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}main>.trophy{grid-column:1/-1}.game{grid-template-columns:140px minmax(0,1fr);padding:18px;gap:20px}.game .pic,.game svg{width:140px;height:140px;border-radius:26px}.game h2{font-size:32px}.game p{font-size:18px}.deco{right:max(20px,calc(50% - 570px))!important}}
-@media(min-width:1700px){main{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <header class="top"><div>
-<div class="toprow"><button id="who"><span class="av" id="whoav">?</span><span id="whoname">Wer spielt?</span></button><button class="btn" id="best">Bestenliste</button></div>
-<h1>Spielkiste</h1>
-<p>Kleine Spiele für zwischendurch</p>
-</div>
-<img class="deco" src="art-kiste.webp" alt="">
-</header>
+<div class="toprow"><div class="brand"><img src="art-kiste.webp" alt=""><span>Spielkiste</span></div><button id="who"><span class="av" id="whoav">?</span><span id="whoname">Wer spielt?</span></button><button class="btn" id="best" aria-label="Bestenliste"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A5 5 0 0 1 7 9V7zm11 0v2c0 .3 0 .6-.2.8A2 2 0 0 0 18 8V7z"/></svg></button></div>
+<div class="hello"><h1 id="hello">Hallo!</h1><p>Was spielen wir heute?</p></div>
+</div></header>
 <main id="list"></main>
 
 <div class="overlay" id="pick" hidden><div class="box"><h2>Wer spielt?</h2><p>Tippe auf deinen Namen.</p>
@@ -156,7 +185,11 @@ function render(){
  const p=profiles[me];
  $('whoav').outerHTML=p?av(p).replace('class="av"','class="av" id="whoav"'):'<span class="av" id="whoav" style="background:#1d1b2c">?</span>';
  $('whoname').textContent=p?p.name:'Wer spielt?';
- list.innerHTML=`<button class="game trophy" id="bigbest"><svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#1d1b2c"/><path d="M36 24h40v18a20 20 0 0 1-40 0z" fill="#ffc93a"/><path d="M36 30H24a12 12 0 0 0 14 16M76 30h12a12 12 0 0 1-14 16" fill="none" stroke="#ffc93a" stroke-width="5"/><rect x="50" y="60" width="12" height="16" fill="#e0a400"/><rect x="36" y="76" width="40" height="12" rx="4" fill="#ffc93a"/><circle cx="48" cy="34" r="4" fill="#fff" opacity=".6"/></svg><div><h2>Bestenliste</h2><p>Wer ist vorne? Alle Spiele, alle aus der Familie.</p><span class="chip">${Object.keys(profiles).length} Spieler</span></div></button>`+GAMES.map(g=>`<button class="game" data-id="${g.id}"><span class="pic">${g.art}<img src="art/${g.id}.webp" alt="" onerror="this.remove()"></span><div><h2>${g.name}</h2><p>${g.text}</p><span class="chip">${progress(g)}</span></div></button>`).join('');
+ $('hello').textContent=p?'Hallo '+p.name+'!':'Hallo!';
+ const last=GAMES.find(g=>g.id===LS.get('spielkiste.last',''))||GAMES[0],ps=Object.values(profiles);
+ list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/${last.id}.webp" alt=""><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
+ `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} ${ps.length===1?'Spieler':'Spieler'} in der Familie</small></span><span class="arrow">›</span></button></div>`+
+ `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GAMES.map(g=>{const pr=progress(g);return`<button class="game tile" data-id="${g.id}"><span class="pic">${g.art}<img src="art/${g.id}.webp" alt="" onerror="this.remove()"></span><b>${g.name}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':esc(pr.replace('Rekord: ','★ '))}</span></button>`}).join('')+`</div>`;
 }
 // Profilwahl
 let pickColor=COLORS[0];
@@ -242,7 +275,7 @@ function unmount(){
  play=null;
 }
 list.addEventListener('click',e=>{const b=e.target.closest('.game');if(!b)return;if(b.id==='bigbest'){drawBoard();$('board').hidden=false}else go(b.dataset.id)});
-function go(h){if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);route()}
+function go(h){if(GAMES.some(g=>g.id===h))LS.set('spielkiste.last',h);if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);route()}
 addEventListener('hashchange',route);addEventListener('popstate',route);
 addEventListener('pageshow',e=>{if(e.persisted)route()});
 addEventListener('message',e=>{
