@@ -7,6 +7,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
+<script src="../levelmap.js"></script>
+<meta name="claude:search" content="Laternenfest: Ein Tipp setzt einen Funken in den Nachthimmel, jede berührte Laterne platzt und zündet weitere. 60 Level in sechs Welten.">
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#0b1030}
 header.bar,footer.bar{position:relative;z-index:2}
@@ -37,28 +39,43 @@ footer.bar{background:linear-gradient(rgba(5,8,25,0),rgba(5,8,25,.7));gap:10px}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info">Prototyp</span></div><button class="btn" id="snd"></button></header>
+<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="snd"></button></header>
 <main id="stage"><canvas id="cv"></canvas><div id="hud"><canvas id="hudic" width="68" height="68"></canvas><span id="cnt">0</span><span class="goal" id="goal"></span></div><div id="bar"><i id="fill"></i><b id="mark"></b><s id="markt"></s></div></main>
-<footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Level wählen</button></footer>
+<footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Levelkarte</button></footer>
 <div id="toast"></div>
-<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Wunderschön!</h2><p id="wintext"></p><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
-<div class="overlay" id="pick" hidden><div class="box"><h2>Level wählen</h2><div class="row" id="picks" style="flex-wrap:wrap;gap:8px"></div></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Wunderschön!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button></div><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 <script>
 {
-// ---------- Level (Prototyp: 10 Level) ----------
-// n Laternen, goal = so viele müssen platzen; big = Doppellaternen (zwei Treffer), star = Sternlaternen (+1 Funke), moth = Nachtfalter (stehlen Licht: Ring schrumpft)
-const LEVELS=[
- {k:0.76,n:10,goal:4,cols:2,tip:'Tippe irgendwo in den Himmel. Dein Funke entzündet jede Laterne, die er berührt.'},
- {k:0.72,n:14,goal:7,cols:3,tip:'Jede Laterne, die platzt, wird selbst zum Funken. So entsteht eine Kette.'},
- {k:0.7,n:18,goal:10,cols:3,tip:'Trifft ein Funke eine Laterne gleicher Farbe, wird ihr Licht größer.'},
- {k:0.72,n:20,goal:12,cols:3,big:2,tip:'Große Laternen brauchen zwei Treffer.'},
- {k:0.7,n:22,goal:14,cols:4,star:1,tip:'Die Sternlaterne schenkt dir einen zweiten Funken.'},
- {k:0.7,n:24,goal:16,cols:4,big:3},
- {k:0.7,n:26,goal:18,cols:4,star:1,big:2,fast:1.25},
- {k:0.68,n:28,goal:21,cols:4,big:4,star:1},
- {k:0.68,n:30,goal:23,cols:5,big:3,star:2,fast:1.35},
- {k:0.67,n:34,goal:28,cols:5,big:5,star:2,fast:1.2},
-];
+// ---------- Welten und Level ----------
+// Jede Welt bringt etwas Neues; cfg(n) würfelt nichts, sondern rechnet die Werte aus (Positionen sind je Versuch neu).
+const WORLDS=[
+ {name:'Sommerabend',sky:['#070a24','#1b1d52','#3a2a5e'],neu:''},
+ {name:'Große Laternen',sky:['#0a0820','#2a1a50','#5a2c5e'],neu:'Große Laternen brauchen zwei Treffer und leuchten dann besonders weit.'},
+ {name:'Sternennacht',sky:['#050a1e','#14265a','#2c3f78'],neu:'Die Sternlaterne schenkt dir einen zweiten Funken.'},
+ {name:'Wind über dem See',sky:['#06121e','#123a52','#2f5a6e'],neu:'Der Wind treibt die Laternen. Warte auf den richtigen Moment.'},
+ {name:'Lampionketten',sky:['#140818','#3a1440','#6a2a4e'],neu:'Zwei Laternen an einer Schnur gehen gemeinsam auf.'},
+ {name:'Das große Fest',sky:['#0a0618','#2a1046','#6a2050'],neu:'Alles auf einmal: das große Fest.'}];
+const MAIN=60;
+function cfg(n){
+ const w=Math.min(5,Math.floor((n-1)/10)),k=(n-1)%10,over=Math.max(0,n-MAIN);
+ const c={n,w,k,cols:Math.min(5,2+Math.floor((n+3)/8)),big:0,star:0,wind:0,pairs:0,fast:1};
+ if(n<=MAIN){
+  c.lan=Math.min(36,10+w*3+Math.round(k*1.1));
+  c.ratio=Math.min(.86,[.42,.52,.56,.6,.62,.66][w]+k*.018);
+  c.k=[.78,.76,.74,.72,.71,.7][w]-k*.004;
+  if(w>=1)c.big=w===1?1+Math.floor(k/3):2+Math.floor(k/4);
+  if(w>=2)c.star=w===2?1:(k%3===0?2:1);
+  if(w===3||(w===5&&k%2===1))c.wind=1;
+  if(w>=4)c.pairs=w===4?2+Math.floor(k/3):3;
+  c.fast=1+w*.06+k*.01;
+ }else{c.lan=36;c.ratio=Math.min(.9,.82+over*.002);c.k=.68;c.big=4;c.star=2;c.wind=over%2;c.pairs=3;c.fast=1.4}
+ // sanfter Einstieg
+ if(n===1){c.lan=8;c.ratio=.38;c.k=.95;c.fast=.45;c.cols=2}
+ if(n===2){c.lan=11;c.ratio=.45;c.k=.86;c.fast=.6}
+ if(n===3){c.k=.82;c.fast=.75}
+ c.goal=Math.max(2,Math.round(c.lan*c.ratio));
+ return c;
+}
 const COLS=[
  {c:'#ff8a3d',l:'#ffd29a',g:'255,150,60'},   // Orange
  {c:'#ff4f6d',l:'#ffb3c0',g:'255,90,120'},   // Rot
@@ -93,7 +110,7 @@ function layout(){
  sizeFor();makeBg();makeSprites();
 }
 // Größe hängt von der Dichte ab: gleiche Schwierigkeit auf Handy und PC
-function sizeFor(){const n=L?L.n:14,k=L&&L.k||.55;const cell=Math.sqrt(W*H*.76/n);RING=cell*k;R0=Math.max(10,Math.min(26,cell*.16))}
+function sizeFor(){const n=L?L.lan:14,k=L&&L.k||.55;const cell=Math.sqrt(W*H*.76/n);RING=cell*k;R0=Math.max(10,Math.min(26,cell*.16))}
 function makeSprites(){
  sprites={};for(let i=0;i<COLS.length;i++){sprites[i]=lanternSprite(COLS[i],1);sprites[i+'b']=lanternSprite(COLS[i],1.45)}
  sprites.star=lanternSprite({c:'#fff3c4',l:'#ffffff',g:'255,240,190'},1.1,true);
@@ -118,7 +135,9 @@ function lanternSprite(C,sc,star){
 }
 function makeBg(){
  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const x=bg.getContext('2d');x.scale(dpr,dpr);
- const s=x.createLinearGradient(0,0,0,H);s.addColorStop(0,'#070a24');s.addColorStop(.55,'#1b1d52');s.addColorStop(.8,'#3a2a5e');s.addColorStop(1,'#1a1438');x.fillStyle=s;x.fillRect(0,0,W,H);
+ const Wo=WORLDS[L?L.w:0],im=IMG[L?L.w:0];
+ if(im&&im.complete&&im.naturalWidth){const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight);x.drawImage(im,(W-im.naturalWidth*sc)/2,(H-im.naturalHeight*sc)/2,im.naturalWidth*sc,im.naturalHeight*sc);return}
+ const s=x.createLinearGradient(0,0,0,H);s.addColorStop(0,Wo.sky[0]);s.addColorStop(.55,Wo.sky[1]);s.addColorStop(.8,Wo.sky[2]);s.addColorStop(1,'#140f30');x.fillStyle=s;x.fillRect(0,0,W,H);
  const r=rng(7);
  for(let i=0;i<W*H/900;i++){const y=r()*H*.78;x.fillStyle=`rgba(255,255,240,${.25+r()*.6})`;x.beginPath();x.arc(r()*W,y,r()*1.3+.2,0,7);x.fill()}
  // Mond
@@ -133,144 +152,187 @@ function makeBg(){
  // kleine Lichter am Ufer
  for(let i=0;i<9;i++){const X=r()*W,Y=hy-6-r()*8;const lg=x.createRadialGradient(X,Y,0,X,Y,10);lg.addColorStop(0,'rgba(255,200,120,.8)');lg.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=lg;x.fillRect(X-10,Y-10,20,20)}
 }
+// gemalte Hintergründe je Welt (fehlt eins, wird gezeichnet)
+const IMG=WORLDS.map((w,k)=>{const i=new Image();i.onload=()=>{if(L&&L.w===k)makeBg()};i.src='../art/laternen/welt'+(k+1)+'.webp';return i});
+const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'laternen',save,score:save.max-1},'*')};
+let fails=0,hintOn=false,hint=null,hintT=0;
 function load(n){
- level=Math.max(1,Math.min(LEVELS.length,n));L=LEVELS[level-1];save.level=level;save.max=Math.max(save.max,level);keep();
- sizeFor();makeSprites();
- seed++;const r=rng(level*977+seed*31);lan=[];rings=[];parts=[];texts=[];popped=0;chain=0;best=0;sparks=1;state='aim';
- const top=H*.1,bot=H*.8;const sp=(14+level*1.4)*(L.fast||1)*Math.sqrt(W*H)/600;
- for(let i=0;i<L.n;i++){let x,y,t=0;do{x=R0*2+r()*(W-R0*4);y=top+r()*(bot-top);t++}while(t<30&&lan.some(o=>Math.hypot(o.x-x,o.y-y)<R0*3));
-  const a=r()*Math.PI*2,v=sp*(.6+r()*.7);lan.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6,col:Math.floor(r()*L.cols),hp:1,big:false,star:false,ph:r()*7,alive:true,hit:0})}
- for(let i=0;i<(L.big||0);i++){const o=lan[i];o.big=true;o.hp=2}
- for(let i=0;i<(L.star||0);i++){const o=lan[L.n-1-i];o.star=true;o.col=-1}
+ level=Math.max(1,n);const prevW=L?L.w:-1;L=cfg(level);save.level=level;save.max=Math.max(save.max,level);keep();
+ sizeFor();makeSprites();if(L.w!==prevW)makeBg();
+ seed++;const r=rng(level*977+seed*31);lan=[];rings=[];parts=[];texts=[];popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;
+ hintOn=level<=3||fails>=1;
+ const top=H*.1,bot=H*.8;const sp=(16+L.w*2)*L.fast*Math.sqrt(W*H)/600;
+ // Ebene 1: Laternen bilden zwei, drei kleine Gruppen, damit der erste Tipp gelingt
+ const centers=level<=2?[[.3,.38],[.68,.6],[.5,.25]].map(([a,b])=>[a*W,top+b*(bot-top)]):null;
+ for(let i=0;i<L.lan;i++){let x,y,t=0;do{if(centers){const c=centers[i%centers.length];x=c[0]+(r()-.5)*RING*1.6;y=c[1]+(r()-.5)*RING*1.4}else{x=R0*2+r()*(W-R0*4);y=top+r()*(bot-top)}t++}while(t<30&&lan.some(o=>Math.hypot(o.x-x,o.y-y)<R0*2.6));
+  x=Math.max(R0*2,Math.min(W-R0*2,x));y=Math.max(top,Math.min(bot,y));
+  const a=r()*Math.PI*2,v=sp*(.6+r()*.7);lan.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6,col:Math.floor(r()*L.cols),hp:1,big:false,star:false,ph:r()*7,alive:true,hit:0,mate:null})}
+ for(let i=0;i<L.big;i++){const o=lan[i];o.big=true;o.hp=2}
+ for(let i=0;i<L.star;i++){const o=lan[L.lan-1-i];o.star=true;o.col=-1}
+ // Lampionketten: Paare, die sich gemeinsam bewegen
+ for(let i=0;i<L.pairs;i++){const a=lan[L.big+i*2],b=lan[L.big+i*2+1];if(!a||!b||a.star||b.star)continue;a.mate=b;b.mate=a;b.col=a.col;b.x=Math.min(W-R0*2,a.x+RING*.9);b.y=a.y;b.vx=a.vx;b.vy=a.vy}
+ wind=0;windT=r()*10;
  $('lvl').textContent='Level '+level;$('win').hidden=true;
- const mk=L.goal/L.n*100;$('mark').style.left=mk+'%';$('markt').style.left=mk+'%';$('markt').textContent='Ziel';
+ const mk=L.goal/L.lan*100;$('mark').style.left=mk+'%';$('markt').style.left=mk+'%';$('markt').textContent='Ziel';
  hud();
- if(L.tip&&started)toast(L.tip,4200);
 }
-function hud(){$('cnt').textContent=popped;$('goal').textContent='/ '+L.goal;$('fill').style.width=(popped/L.n*100)+'%';
- $('info').textContent=sparks>1?`Funken: ${sparks}`:'Prototyp';}
+let wind=0,windT=0;
+function hud(){$('cnt').textContent=popped;$('goal').textContent='/ '+L.goal;$('fill').style.width=(popped/L.lan*100)+'%';
+ $('info').textContent=level>MAIN?'Endlose Nacht':WORLDS[L.w].name}
 let toastT=0;function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
+// bester Platz für den Funken (für die Zielhilfe): die Laterne mit den meisten Nachbarn in Reichweite
+function bestSpot(){const A=lan.filter(o=>o.alive);let b=null,bc=-1;for(const o of A){let c=0;for(const q of A)if(Math.hypot(q.x-o.x,q.y-o.y)<RING*.95)c+=q.big?.6:1;if(c>bc){bc=c;b=o}}return b}
 
 // ---------- Ringe und Kette ----------
-function addRing(x,y,col,scale,step){
- rings.push({x,y,col,r:0,max:RING*scale,t:0,step,hold:1.05+Math.min(.5,scale-1)});
-}
+function addRing(x,y,col,scale,step){rings.push({x,y,col,r:0,max:RING*scale,t:0,step,scale,hold:1.05+Math.min(.5,scale-1)})}
 function pop(o,src){
  o.hp--;o.hit=1;
- if(o.hp>0){chime(Math.min(15,chain+1),.12);burst(o.x,o.y,o.col,6,90);return}
+ if(o.hp>0){chime(Math.min(15,chain+1),.12);burst(o.x,o.y,o.col,6,90);Sound.play('bump');return}
  o.alive=false;popped++;chain++;best=Math.max(best,chain);
  let sc=1;
  if(src&&src.col>=0&&src.col===o.col){sc=Math.min(1.7,(src.scale||1)+.18);texts.push({x:o.x,y:o.y-R0,t:0,s:'×'+sc.toFixed(1).replace('.',','),c:COLS[o.col].l})}
  if(o.big)sc*=1.35;
  if(o.star){sparks++;texts.push({x:o.x,y:o.y-R0,t:0,s:'+1 Funke',c:'#fff3c4'});chime(15,.18)}
- addRing(o.x,o.y,o.col,sc,chain);rings[rings.length-1].scale=sc;
+ addRing(o.x,o.y,o.col,sc,chain);
  chime(Math.min(15,chain),.2);burst(o.x,o.y,o.col,o.big?26:16,o.big?190:140);rocket(o.x,o.y,o.col);
+ if(o.mate&&o.mate.alive){const m=o.mate;setTimeout(()=>{if(m.alive&&state==='chain'){m.hp=1;pop(m,{col:m.col,scale:sc})}},140)}
  if(popped===L.goal){texts.push({x:W/2,y:H*.3,t:0,s:'Ziel erreicht!',c:'#ffe08a',big:1});chime(12,.25);setTimeout(()=>chime(16,.22),110)}
- if(popped===L.n){texts.push({x:W/2,y:H*.4,t:0,s:'Alle Laternen!',c:'#fff',big:1})}
+ if(popped===L.lan){texts.push({x:W/2,y:H*.4,t:0,s:'Alle Laternen!',c:'#fff',big:1})}
  shake=Math.min(6,shake+1.2);hud();
 }
 function burst(x,y,col,n,sp){const C=col>=0?COLS[col]:{c:'#fff3c4',l:'#fff'};for(let i=0;i<n;i++){const a=Math.random()*7,v=sp*(.3+Math.random()*.8);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,life:.6+Math.random()*.6,c:Math.random()<.5?C.c:C.l,s:1.5+Math.random()*2.2})}}
-function rocket(x,y,col){parts.push({x,y,vx:(Math.random()-.5)*30,vy:-260-Math.random()*120,t:0,life:.75,c:col>=0?COLS[col].l:'#fff',s:2.4,rk:col})}
+function rocket(x,y,col){if(parts.length>700)return;parts.push({x,y,vx:(Math.random()-.5)*30,vy:-260-Math.random()*120,t:0,life:.75,c:col>=0?COLS[col].l:'#fff',s:2.4,rk:col})}
 
 // ---------- Eingabe ----------
 cv.addEventListener('pointerdown',e=>{
- if(!started)return;
+ if(!started||!$('win').hidden)return;
+ if(state==='retry'){if(clock-endT>.4)load(level);return}
  const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
- if(state==='aim'||(state==='chain'&&sparks>0)){
-  if(sparks<=0)return;sparks--;if(state==='aim'){chain=0}state='chain';
-  addRing(x,y,-2,1.05,0);rings[rings.length-1].scale=1;whoosh();chime(0,.16);burst(x,y,-1,10,110);hud();
+ if(state==='aim'&&sparks>0){
+  sparks--;state='chain';hint=null;
+  addRing(x,y,-2,1.05,0);whoosh();Sound.play('pop');chime(0,.16);burst(x,y,-1,10,110);hud();
+  if(window.Coach)Coach.did('tap');
  }
 });
 
 // ---------- Ablauf ----------
-let last=0;
+let last=0,paused=false;
 function frame(t){
- const dt=Math.min(.05,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
+ const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)update(dt);draw();requestAnimationFrame(frame)}
 function update(dt){clock+=dt;
- // Laternen schweben
  const top=H*.06,bot=H*.82;
- for(const o of lan){if(!o.alive)continue;o.ph+=dt;o.x+=o.vx*dt;o.y+=o.vy*dt+Math.sin(o.ph*1.3)*dt*6;
-  const rr=R0*(o.big?1.45:1);if(o.x<rr){o.x=rr;o.vx=Math.abs(o.vx)}if(o.x>W-rr){o.x=W-rr;o.vx=-Math.abs(o.vx)}if(o.y<top){o.y=top;o.vy=Math.abs(o.vy)}if(o.y>bot){o.y=bot;o.vy=-Math.abs(o.vy)}
+ // Wind: wechselt langsam die Richtung, Laternen ziehen seitlich und kommen auf der anderen Seite wieder
+ if(L.wind){windT+=dt;wind=Math.sin(windT*.35)*Math.sqrt(W*H)/600*38}
+ for(const o of lan){if(!o.alive)continue;o.ph+=dt;o.x+=(o.vx+wind)*dt;o.y+=o.vy*dt+Math.sin(o.ph*1.3)*dt*6;
+  const rr=R0*(o.big?1.45:1);
+  if(L.wind){if(o.x<-rr)o.x=W+rr;if(o.x>W+rr)o.x=-rr}else{if(o.x<rr){o.x=rr;o.vx=Math.abs(o.vx)}if(o.x>W-rr){o.x=W-rr;o.vx=-Math.abs(o.vx)}}
+  if(o.y<top){o.y=top;o.vy=Math.abs(o.vy)}if(o.y>bot){o.y=bot;o.vy=-Math.abs(o.vy)}
   o.hit=Math.max(0,o.hit-dt*3)}
- // Ringe
+ // Paare halten Abstand (Schnur)
+ for(const o of lan){const m=o.mate;if(!m||!o.alive||!m.alive||o>m)continue;const dx=m.x-o.x,dy=m.y-o.y,d=Math.hypot(dx,dy)||1,want=RING*.9,f=(d-want)/d*.5;if(Math.abs(dx)<W/2){o.x+=dx*f*dt*4;o.y+=dy*f*dt*4;m.x-=dx*f*dt*4;m.y-=dy*f*dt*4}}
  for(const k of rings){k.t+=dt;const gr=.32;
   if(k.t<gr)k.r=k.max*(1-Math.pow(1-k.t/gr,3));else if(k.t<gr+k.hold)k.r=k.max;else k.r=k.max*Math.max(0,1-(k.t-gr-k.hold)/.35);
   if(k.t<gr+k.hold+.15)for(const o of lan){if(!o.alive||o.lastRing===k)continue;const rr=R0*(o.big?1.45:1);if(Math.hypot(o.x-k.x,o.y-k.y)<k.r+rr*.8){o.lastRing=k;pop(o,k)}}}
  rings=rings.filter(k=>k.t<.32+k.hold+.35);
- // Partikel
  for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.rk!==undefined){p.vy+=200*dt;if(p.t>=p.life){p.dead=true;burstSky(p)}}else{p.vy+=60*dt;p.vx*=.98}}
  parts=parts.filter(p=>!p.dead&&p.t<p.life);
  for(const x of texts)x.t+=dt;texts=texts.filter(x=>x.t<(x.big?1.8:1.1));
  shake=Math.max(0,shake-dt*10);
- // Ende einer Kette
+ if(state==='aim'&&hintOn){hintT-=dt;if(hintT<=0){hint=bestSpot();hintT=.25}}
  if(state==='chain'&&!rings.length){
-  if(sparks>0&&popped<L.n){state='aim2';hud();toast('Noch ein Funke! Tippe in den Himmel.',1800);state='aim'}
+  if(sparks>0&&popped<L.lan){state='aim';hud();toast('Noch ein Funke! Tippe noch einmal in den Himmel.',2200)}
   else{state='end';endT=clock;finish()}
  }
 }
-function burstSky(p){const C=p.rk>=0?COLS[p.rk]:{c:'#fff',l:'#fff3c4'};for(let i=0;i<22;i++){const a=i/22*Math.PI*2,v=70+Math.random()*30;parts.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.9+Math.random()*.4,c:i%2?C.c:C.l,s:1.8})}chime(Math.min(15,5+Math.floor(Math.random()*6)),.05)}
+function burstSky(p){if(parts.length>700)return;const C=p.rk>=0?COLS[p.rk]:{c:'#fff',l:'#fff3c4'};for(let i=0;i<22;i++){const a=i/22*Math.PI*2,v=70+Math.random()*30;parts.push({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.9+Math.random()*.4,c:i%2?C.c:C.l,s:1.8})}chime(Math.min(15,5+Math.floor(Math.random()*6)),.05)}
 function finish(){
  const ok=popped>=L.goal;
  if(ok){
-  const two=L.goal+Math.ceil((L.n-L.goal)/2),st=popped>=L.n?3:popped>=two?2:1;save.stars[level]=Math.max(save.stars[level]||0,st);if(level<LEVELS.length)save.max=Math.max(save.max,level+1);keep();
-  setTimeout(()=>{$('wint').textContent=st===3?'Alle Laternen!':st===2?'Wunderschön!':'Geschafft!';$('wintext').textContent=`${popped} von ${L.n} Laternen, längste Kette ${best}.`;$('next').textContent=level<LEVELS.length?'Weiter':'Von vorn';
+  fails=0;const two=L.goal+Math.ceil((L.lan-L.goal)/2),st=popped>=L.lan?3:popped>=two?2:1;
+  save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);store();
+  Sound.play('win');
+  setTimeout(()=>{$('wint').textContent=st===3?'Alle Laternen!':st===2?'Wunderschön!':'Geschafft!';$('wintext').textContent=`${popped} von ${L.lan} Laternen, längste Kette ${best}.`;
    $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chime(8+k*3,.18)},250+k*260))},900);
  }else{
-  const miss=L.goal-popped;toast(miss===1?'Ganz knapp! Nur eine Laterne hat gefehlt. Tippe für einen neuen Versuch.':`Knapp! Noch ${miss} Laternen. Tippe für einen neuen Versuch.`,2600);
+  fails++;const miss=L.goal-popped;Sound.play('lose');
+  toast((miss===1?'Ganz knapp! Nur eine Laterne hat gefehlt.':`Knapp! Noch ${miss} Laternen.`)+(fails>=1?' Der Leuchtkreis zeigt dir eine gute Stelle.':'')+' Tippe für einen neuen Versuch.',3200);
   state='retry';
  }
 }
-cv.addEventListener('pointerup',()=>{if(state==='retry'&&clock-endT>.5){load(level)}});
 
 // ---------- Zeichnen ----------
 function draw(){
  const c=g;c.setTransform(dpr,0,0,dpr,0,0);
  const sx=shake?(Math.random()-.5)*shake:0,sy=shake?(Math.random()-.5)*shake:0;
- if(bg)c.drawImage(bg,0,0,W,H);
+ if(bg)c.drawImage(bg,0,0,W,H);if(!L)return;
  c.save();c.translate(sx,sy);
- // funkelnde Sterne
- for(let i=0;i<14;i++){const x=(i*137.5%1)*W||((i*0.618)%1)*W,y=((i*0.371)%1)*H*.6,a=.5+.5*Math.sin(clock*2+i);c.fillStyle=`rgba(255,255,240,${a*.8})`;c.beginPath();c.arc(((i*0.618)%1)*W,y,1.4,0,7);c.fill()}
+ for(let i=0;i<14;i++){const y=((i*0.371)%1)*H*.6,a=.5+.5*Math.sin(clock*2+i);c.fillStyle=`rgba(255,255,240,${a*.8})`;c.beginPath();c.arc(((i*0.618)%1)*W,y,1.4,0,7);c.fill()}
+ // Zielhilfe: pulsierender Kreis, so groß wie der Funke
+ if(state==='aim'&&hint&&hint.alive&&started){const p=.5+.5*Math.sin(clock*4);c.strokeStyle=`rgba(255,240,200,${.35+.45*p})`;c.lineWidth=3;c.setLineDash([8,8]);c.lineDashOffset=-clock*20;c.beginPath();c.arc(hint.x,hint.y,RING*(.92+.08*p),0,7);c.stroke();c.setLineDash([]);
+  c.fillStyle=`rgba(255,240,200,${.06+.06*p})`;c.beginPath();c.arc(hint.x,hint.y,RING,0,7);c.fill()}
  // Ringe
  for(const k of rings){const C=k.col>=0?COLS[k.col]:{g:'255,240,200',l:'#fff'};const f=k.t<.32+k.hold?1:Math.max(0,1-(k.t-.32-k.hold)/.35);
-  const gr=c.createRadialGradient(k.x,k.y,k.r*.2,k.x,k.y,k.r);gr.addColorStop(0,`rgba(${C.g},${.32*f})`);gr.addColorStop(.75,`rgba(${C.g},${.14*f})`);gr.addColorStop(1,`rgba(${C.g},0)`);c.fillStyle=gr;c.beginPath();c.arc(k.x,k.y,k.r,0,7);c.fill();
+  const gr=c.createRadialGradient(k.x,k.y,k.r*.2,k.x,k.y,Math.max(1,k.r));gr.addColorStop(0,`rgba(${C.g},${.32*f})`);gr.addColorStop(.75,`rgba(${C.g},${.14*f})`);gr.addColorStop(1,`rgba(${C.g},0)`);c.fillStyle=gr;c.beginPath();c.arc(k.x,k.y,k.r,0,7);c.fill();
   c.strokeStyle=`rgba(${C.g},${.85*f})`;c.lineWidth=2.5;c.shadowColor=`rgba(${C.g},1)`;c.shadowBlur=14;c.beginPath();c.arc(k.x,k.y,k.r,0,7);c.stroke();c.shadowBlur=0;
-  // feine Funken auf dem Rand
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2+k.t*1.5;c.fillStyle=`rgba(255,255,255,${.7*f})`;c.beginPath();c.arc(k.x+Math.cos(a)*k.r,k.y+Math.sin(a)*k.r,1.6,0,7);c.fill()}}
  // Spiegelung im See
  const hy=H*.84;c.save();c.beginPath();c.rect(0,hy,W,H-hy);c.clip();c.globalAlpha=.22;
  for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':'')];const ry=hy+(hy-o.y)*.35;c.drawImage(sp.c,o.x-sp.S/2,ry-sp.S/2+Math.sin(clock*3+o.x)*2,sp.S,sp.S*.6)}
  c.restore();
+ // Schnüre der Lampionketten
+ c.strokeStyle='rgba(255,230,180,.55)';c.lineWidth=1.5;
+ for(const o of lan){const m=o.mate;if(!m||!o.alive||!m.alive||o>m||Math.abs(m.x-o.x)>W/2)continue;c.beginPath();c.moveTo(o.x,o.y-R0*1.1);c.quadraticCurveTo((o.x+m.x)/2,(o.y+m.y)/2-R0*.2+RING*.12,m.x,m.y-R0*1.1);c.stroke();
+  for(let i=1;i<4;i++){const t=i/4,X=o.x+(m.x-o.x)*t,Y=o.y-R0*1.1+(m.y-o.y)*t+Math.sin(t*Math.PI)*RING*.06;c.fillStyle=`rgba(${COLS[o.col]?COLS[o.col].g:'255,240,200'},.9)`;c.beginPath();c.arc(X,Y,2.2,0,7);c.fill()}}
  // Laternen
  for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':'')];const bob=Math.sin(o.ph*1.7)*1.5,sc=1+o.hit*.25;
-  c.save();c.translate(o.x,o.y+bob);c.rotate(Math.sin(o.ph*1.1)*.06);c.scale(sc,sc);c.drawImage(sp.c,-sp.S/2,-sp.S/2,sp.S,sp.S);c.restore();
+  c.save();c.translate(o.x,o.y+bob);c.rotate(Math.sin(o.ph*1.1)*.06+wind*.002);c.scale(sc,sc);c.drawImage(sp.c,-sp.S/2,-sp.S/2,sp.S,sp.S);c.restore();
   if(o.big&&o.hp===1){c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.arc(o.x,o.y+bob,R0*1.9,0,7);c.stroke();c.setLineDash([])}}
- // Partikel
  c.globalCompositeOperation='lighter';
  for(const p of parts){const a=Math.max(0,1-p.t/p.life);c.fillStyle=p.c;c.globalAlpha=a;c.beginPath();c.arc(p.x,p.y,p.s*(p.rk!==undefined?1:a+.3),0,7);c.fill();if(p.rk!==undefined){c.globalAlpha=a*.4;c.beginPath();c.arc(p.x,p.y+8,p.s*.8,0,7);c.fill()}}
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
- // Texte
- for(const x of texts){const life=x.big?1.8:1.1,a=Math.min(1,(life-x.t)*3),s=x.big?Math.min(W*.09,44):18;c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tx=Math.max(c.measureText(x.s).width/2+6,Math.min(W-c.measureText(x.s).width/2-6,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
+ for(const x of texts){const life=x.big?1.8:1.1,a=Math.min(1,(life-x.t)*3),s=x.big?Math.min(W*.09,44):18;c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tw=c.measureText(x.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
  c.globalAlpha=1;
- // Hinweis: Funke bereit
- if(state==='aim'&&started){const a=.45+.35*Math.sin(clock*4);c.fillStyle=`rgba(255,240,200,${a})`;c.font='700 16px "Baloo 2",sans-serif';c.textAlign='center';c.fillText(sparks>1?`Funken bereit: ${sparks}`:'Funke bereit: tippe in den Himmel',W/2,H-52)}
+ // Was jetzt zu tun ist: große, klare Zeile unten
+ if(started&&$('win').hidden){let msg='',a=1;
+  if(state==='aim'){a=.65+.35*Math.sin(clock*4);msg=sparks>1?`Du hast ${sparks} Funken: tippe in den Himmel`:'Dein Funke ist bereit: tippe in den Himmel'}
+  else if(state==='chain')msg=chain>1?`Kette: ${chain} Laternen`:'';
+  else if(state==='retry'){a=.65+.35*Math.sin(clock*4);msg='Tippe für einen neuen Versuch'}
+  if(msg){c.font=`800 ${Math.max(16,Math.min(22,W*.05))}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(10,8,30,.8)';c.globalAlpha=a;c.strokeText(msg,W/2,H-66);c.fillStyle='#ffe9b8';c.fillText(msg,W/2,H-66);c.globalAlpha=1}}
  c.restore();
 }
-// HUD-Laterne
 {const x=$('hudic').getContext('2d');const draw=()=>{if(!sprites[0])return setTimeout(draw,50);const s=sprites[0];x.clearRect(0,0,68,68);x.drawImage(s.c,0,0,68,68)};draw()}
 
-// ---------- Knöpfe ----------
-$('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+// ---------- Anleitung, Levelkarte, Knöpfe ----------
+function coach(){
+ const R=()=>cv.getBoundingClientRect();
+ Coach.run('laternen',[
+  {id:'tap',at:()=>{const h=hint||bestSpot();return h?{x:R().left+h.x,y:R().top+h.y}:null},tip:'bottom',text:'Tippe hierhin. Dein Funke entzündet jede Laterne, die er berührt, und jede platzende Laterne zündet weiter.'},
+  {id:'goal',at:()=>{const e=$('mark').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+4}},tip:'top',text:'Bring den Balken bis zur Ziel-Marke. Pro Versuch hast du nur einen Funken.'}]);
+}
+function intro(){
+ if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[L.w].neu)setTimeout(()=>toast('Neue Welt: '+WORLDS[L.w].name+'. '+WORLDS[L.w].neu,4500),300);
+ else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3000),300);
+ if(window.Coach&&!Coach.seen('laternen'))setTimeout(coach,700);
+}
+function openMap(){
+ const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:['#3a3a8a','#6a3a7a','#2a4a8a','#2a6a7a','#8a2a5a','#7a2a6a'][k],bg:'../art/laternen/welt'+(k+1)+'.webp'}));
+ worlds.push({name:'Endlose Nacht',from:MAIN+1,to:1e9,color:'#3a2a5a',bg:'../art/laternen/welt6.webp'});
+ LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
+  special:n=>n<=MAIN&&n%10===0?{kind:'end'}:null,
+  onPick:n=>{Sound.play('tap');fails=0;load(n);intro()},onClose:()=>{}});
+}
+$('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 $('redo').onclick=()=>{Sound.play('tap');load(level)};
 $('again').onclick=()=>{Sound.play('tap');load(level)};
-$('next').onclick=()=>{Sound.play('tap');load(level<LEVELS.length?level+1:1)};
-$('lvbtn').onclick=()=>{const p=$('picks');p.innerHTML='';for(let i=1;i<=LEVELS.length;i++){const b=document.createElement('button');b.className='btn';b.textContent=i+(save.stars[i]?' '+'★'.repeat(save.stars[i]):'');b.onclick=()=>{$('pick').hidden=true;load(i)};p.appendChild(b)}$('pick').hidden=false};
-$('pick').onclick=e=>{if(e.target.id==='pick')$('pick').hidden=true};
+$('next').onclick=()=>{Sound.play('tap');load(level+1);intro()};
+$('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
 Sound.button($('snd'));
 Sound.song({bpm:66,mel:[69,0,0,72,0,76,0,0,74,0,72,0,69,0,0,0,67,0,0,69,0,72,0,0,71,0,67,0,64,0,0,0],bass:[45,41,48,43,45,41,43,40]});
-addEventListener('resize',()=>{layout();for(const o of lan){o.x=Math.min(o.x,W-R0);o.y=Math.min(o.y,H*.8)}});
-layout();load(save.level||1);requestAnimationFrame(frame);
-if(location.hash==='#test')window.__lf={load,update,levels:LEVELS,lan:()=>lan,state:()=>state,popped:()=>popped,L:()=>L,tap:(x,y)=>{started=true;cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:x+cv.getBoundingClientRect().left,clientY:y+cv.getBoundingClientRect().top}))}};
-Sound.splash('Laternenfest',()=>{started=true;if(L.tip)toast(L.tip,4200)},'Prototyp');
+document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(!paused)last=performance.now()});
+let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{layout();for(const o of lan){o.x=Math.min(o.x,W-R0);o.y=Math.min(o.y,H*.8)}})});
+layout();load(Math.max(1,save.level||1));requestAnimationFrame(frame);
+if(location.hash==='#test')window.__lf={load,update,cfg,lan:()=>lan,state:()=>state,popped:()=>popped,L:()=>L,setFails:f=>fails=f,tap:(x,y)=>{started=true;cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:x+cv.getBoundingClientRect().left,clientY:y+cv.getBoundingClientRect().top}))}};
+Sound.splash('Laternenfest',()=>{started=true;intro()});
 }
 </script>
 </body>
