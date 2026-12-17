@@ -24,6 +24,16 @@ footer.bar{gap:8px;padding-top:8px;touch-action:none}
 footer .btn{padding:0;min-width:56px;min-height:66px;flex:1;max-width:92px;background:transparent center/100% 100% no-repeat;border-radius:22px;color:transparent;font-size:0;transition:transform .06s,filter .06s}
 footer .btn:active,footer .btn.down{transform:translateY(3px) scale(.97);filter:brightness(.92)}
 footer #bh.used{filter:saturate(.25) brightness(.85)}
+/* Wischfeld: eine Rille, in der der Finger den Stein schiebt. Antippen dreht, nach unten wischen lässt fallen. */
+#pad{position:relative;flex:1 1 auto;min-width:0;max-width:300px;height:66px;border-radius:24px;touch-action:none;cursor:grab;
+ background:linear-gradient(#2a2150,#3b2f6e);box-shadow:inset 0 4px 10px rgba(0,0,0,.55),inset 0 -2px 0 rgba(255,255,255,.12),0 2px 0 rgba(255,255,255,.08)}
+#padcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#knob{position:absolute;top:7px;bottom:7px;width:64px;left:50%;margin-left:-32px;border-radius:18px;pointer-events:none;
+ background:linear-gradient(#c7a8ff,#8f63e6);box-shadow:0 3px 0 #5a3aa8,0 0 18px rgba(185,150,255,.55),inset 0 2px 0 rgba(255,255,255,.5);transition:left .18s ease-out,transform .08s}
+#pad.on #knob{transition:transform .08s;transform:scale(1.06)}
+#knob.tap{transform:scale(.9)}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide #pad{flex:none;align-self:stretch;width:auto;max-width:none;height:76px}}
+@media (max-width:380px){footer .btn{flex:0 0 74px}#knob{width:52px;margin-left:-26px}}
 .box .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
 .box .stats div{background:light-dark(#f6f0e2,#3a3460);border-radius:16px;padding:8px 6px;font-size:15px;color:var(--muted);font-weight:700}
 .box .stats b{display:block;font-size:24px;color:var(--ink);line-height:1.1}
@@ -50,9 +60,7 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar">
  <button class="btn" id="bh" aria-label="Stein festhalten"></button>
- <button class="btn" id="bl" aria-label="Nach links"></button>
- <button class="btn" id="br" aria-label="Drehen"></button>
- <button class="btn" id="bt" aria-label="Nach rechts"></button>
+ <div id="pad" role="group" aria-label="Wischfeld: nach links oder rechts wischen schiebt den Stein, antippen dreht ihn"><canvas id="padcv"></canvas><span id="knob"></span></div>
  <button class="btn" id="bd" aria-label="Ganz fallen lassen"></button>
 </footer>
 <div class="overlay" id="over" hidden><div class="box"><h2 id="overh">Spiel vorbei</h2><div class="rec" id="overrec" hidden>Neuer Rekord!</div><div class="stats" id="stats"></div><div class="row"><button class="btn" id="omodes">Spielart</button><button class="btn" data-board id="oboard">Bestenliste</button><button class="btn big" id="again">Nochmal</button></div></div></div>
@@ -133,7 +141,7 @@ function rotate(dir=1){if(state!=='play'||cur.t===1){if(state==='play'&&cur.t===
  for(let ki=0;ki<K.length;ki++){const[kx,ky]=K[ki];if(fits(cur.t,r2,cur.x+kx,cur.y-ky)){lastRot=true;lastKick=ki;cur.r=r2;cur.x+=kx;cur.y-=ky;cur.spin=dir;cur.spinT=160;touched();Sound.play('pop');return}}
 }
 function doHold(){if(state!=='play'||holdUsed)return;const t=cur.t;Sound.play('cork');
- if(hold==null){hold=t;spawn()}else{const h=hold;hold=t;spawn(h)}holdUsed=true;holdPulse=1;$('bh').classList.add('used')}
+ if(hold==null){hold=t;spawn()}else{const h=hold;hold=t;spawn(h)}holdUsed=true;holdPulse=1;$('bh').classList.add('used');Coach.did('hold')}
 let holdPulse=0;
 function hardDrop(){if(state!=='play')return;const y0=cur.y;while(fits(cur.t,cur.r,cur.x,cur.y+1))cur.y++;const n=cur.y-y0;if(n>0)lastRot=false;
  score+=n*2;if(n>0){trails.push({cells:cellsOf(cur).map(([x,y])=>[x+cur.x,y]),y0:y0,y1:cur.y,c:COLORS[cur.t],t:0});cur.vy=cur.y}
@@ -208,7 +216,15 @@ function finish(why){if(state==='over')return;state='over';overT=0;cur=null;Soun
   $('oboard').hidden=mode!=='marathon';
   $('stats').innerHTML=(mode==='sprint'&&why==='goal'?extra:`<div>Punkte<b>${fmt(score)}</b></div><div>Reihen<b>${lines}</b></div>`)+(mode==='daily'?extra+`<div>Level<b>${level}</b></div>`:mode==='sprint'?(why==='goal'?`<div>Reihen<b>${lines}</b></div><div>Punkte<b>${fmt(score)}</b></div>`:''):`<div>Level<b>${level}</b></div><div>Beste Kombo<b>${Math.max(0,maxCombo)+1}</b></div>`);
   $('over').hidden=false},why==='topout'?1400:700)}
-function start(l,m=mode){mode=m;save.mode=m;if(m!=='marathon')l=1;else{startLevel=l;save.start=l}store();rnd=m==='daily'?seeded('blockregen-'+today()):Math.random;clock=0;tspinChain=0;rings=[];theme=themeOf(l);drawBg=null;music();grid=empty();score=0;shown=0;lines=0;level=l;combo=-1;b2b=false;maxCombo=0;tetrises=0;hold=null;holdUsed=false;
+// Einmalige Mini-Anleitung: zeigt am Wischfeld, was der Finger tut.
+function coach(){if(matchMedia('(hover:hover) and (pointer:fine)').matches){Coach.run('bloecke-pc',[{id:'key',text:'Mit der Tastatur: ← und → schieben den Stein, ↑ dreht ihn, die Leertaste lässt ihn fallen, Umschalt hält ihn fest. Mit der Maus kann man auch im lila Wischfeld ziehen und klicken.'}]);return}
+ const pc=()=>{const r=$('pad').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+ Coach.run('bloecke',[
+  {id:'move',at:()=>{const p=pc();return{x:p.x-40,y:p.y}},move:[80,0],text:'Hier mit dem Finger nach links oder rechts wischen. Der Stein wandert mit.'},
+  {id:'rot',at:pc,text:'Kurz antippen: Der Stein dreht sich.'},
+  {id:'drop',at:()=>{const p=pc();return{x:p.x,y:p.y-14}},move:[0,30],text:'Nach unten wischen: Der Stein fällt sofort ganz hinunter.'},
+  {id:'hold',at:()=>{const r=$('bh').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'„Halten“ legt einen Stein zur Seite, für später.'}])}
+function start(l,m=mode){setTimeout(coach,1600);mode=m;save.mode=m;if(m!=='marathon')l=1;else{startLevel=l;save.start=l}store();rnd=m==='daily'?seeded('blockregen-'+today()):Math.random;clock=0;tspinChain=0;rings=[];theme=themeOf(l);drawBg=null;music();grid=empty();score=0;shown=0;lines=0;level=l;combo=-1;b2b=false;maxCombo=0;tetrises=0;hold=null;holdUsed=false;
  queue=[];bag=[];parts=[];texts=[];flashes=[];trails=[];rowOff.fill(0);banner={s:m==='marathon'?'Los geht’s!':MODES[m].n,t:0};bgHueT=hueOf(l);
  $('bh').classList.remove('used');$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=true;state='play';spawn();hud();$('score').textContent=mode==='sprint'?tfmt(0):'0';Sound.start()}
 function pause(){if(state!=='play'&&state!=='clear')return;pausedFrom=state;state='pause';softDown=false;$('pmode').textContent=MODES[mode].n;$('plv').hidden=mode!=='marathon';$('pend').hidden=mode!=='zen';$('pause').hidden=false}
@@ -356,7 +372,7 @@ function update(dt){
  if(state==='play'||state==='clear'){if(mode==='sprint'||mode==='daily'){clock+=dt;if(mode==='daily'){if(clock>=DAILY_T){finish('time');return}hud()}}else clock+=dt}
  if(state!=='play'||!cur)return;
  if(grounded()){lockT+=dt;if(lockT>=.5){lock(false);return}gravT=0}
- else{const g=softDown?Math.min(.04,speed()/2):speed();gravT+=dt;
+ else{const g=softDown?Math.min(.04,speed()/2):speed();if(!Coach.active())gravT+=dt;
   while(gravT>=g&&cur&&!grounded()){gravT-=g;cur.y++;if(softDown)score+=1;if(cur.y>lowest){lowest=cur.y;lockMoves=0}}}
 }
 let last=performance.now();
@@ -365,12 +381,12 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);dr
 // ---------- Steuerung: Knöpfe (gedrückt halten wiederholt) und Wischen ----------
 // Die ganze Tastenleiste ist eine Fingerzone: keine toten Lücken zwischen den Tasten, senkrechtes Verrutschen
 // stört nicht, und beim Gedrückthalten kann man von ◀ nach ▶ gleiten. Mehrere Finger gleichzeitig gehen auch.
-const foot=document.querySelector('footer'),KEYFN={bh:doHold,bl:()=>move(-1),br:()=>rotate(1),bt:()=>move(1),bd:hardDrop},REP={bl:1,bt:1};
+const foot=document.querySelector('footer'),KEYFN={bh:doHold,bd:hardDrop},REP={};
 const keyAt=x=>{let best=null,bd=1e9;for(const id in KEYFN){const r=$(id).getBoundingClientRect(),d=Math.abs(x-(r.left+r.width/2));if(d<bd){bd=d;best=id}}return best};
 const fingers=new Map();
 function press(f,id){f.id=id;$(id).classList.add('down');KEYFN[id]();if(REP[id])f.t1=setTimeout(()=>f.t2=setInterval(()=>KEYFN[f.id](),55),170)}
 function release(f){clearTimeout(f.t1);clearInterval(f.t2);if(f.id)$(f.id).classList.remove('down')}
-foot.addEventListener('pointerdown',e=>{e.preventDefault();const id=keyAt(e.clientX);if(!id)return;foot.setPointerCapture?.(e.pointerId);const f={};fingers.set(e.pointerId,f);press(f,id)});
+foot.addEventListener('pointerdown',e=>{if(e.target.closest('#pad'))return;e.preventDefault();const id=keyAt(e.clientX);if(!id)return;foot.setPointerCapture?.(e.pointerId);const f={};fingers.set(e.pointerId,f);press(f,id)});
 foot.addEventListener('pointermove',e=>{const f=fingers.get(e.pointerId);if(!f||!REP[f.id])return;const id=keyAt(e.clientX);if(id!==f.id&&REP[id]){release(f);press(f,id)}});
 const up=e=>{const f=fingers.get(e.pointerId);if(f){release(f);fingers.delete(e.pointerId)}};
 foot.addEventListener('pointerup',up);foot.addEventListener('pointercancel',up);foot.addEventListener('lostpointercapture',up);
@@ -432,7 +448,7 @@ $('lvgrid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){$(
 $('lvclose').onclick=()=>{$('levels').hidden=true;if(state==='pause')$('pause').hidden=false};
 
 // ---------- Tasten: glänzende Spielzeugtasten mit plastischen Symbolen, im Spiel gemalt ----------
-const KEYS={bh:{c:'#43c98a',i:'hold',l:'Halten'},bl:{c:'#4d8cff',i:'left',l:'Links'},br:{c:'#a678f0',i:'rot',l:'Drehen'},bt:{c:'#4d8cff',i:'right',l:'Rechts'},bd:{c:'#ff8a3d',i:'drop',l:'Fallen'}};
+const KEYS={bh:{c:'#43c98a',i:'hold',l:'Halten'},bd:{c:'#ff8a3d',i:'drop',l:'Fallen'}};
 function rrp(c,x,y,w,h,r){c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function keyIcon(c,i,w,h){const s=Math.min(w,h)*.92,cxk=w/2,cyk=h/2+s*.02;c.beginPath();
  if(i==='left'||i==='right'){const d=i==='left'?-1:1,a=s*.3;c.moveTo(cxk+d*a,cyk);c.lineTo(cxk-d*a*.15,cyk-a*.95);c.lineTo(cxk-d*a*.15,cyk-a*.42);c.lineTo(cxk-d*a,cyk-a*.42);c.lineTo(cxk-d*a,cyk+a*.42);c.lineTo(cxk-d*a*.15,cyk+a*.42);c.lineTo(cxk-d*a*.15,cyk+a*.95);c.closePath()}
@@ -459,7 +475,24 @@ function paintKey(el){const k=KEYS[el.id],w=el.clientWidth,h=el.clientHeight;if(
  keyIcon(c,k.i,w,ih);g=c.createLinearGradient(0,ih*.25,0,ih*.75);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#e7e0f4');c.fillStyle=g;c.fill();
   el.style.backgroundImage=`url(${o.toDataURL()})`}
 const paintKeys=()=>Object.keys(KEYS).forEach(id=>paintKey($(id)));
-new ResizeObserver(paintKeys).observe(document.querySelector('footer'));
+// Wischfeld zeichnen: eingravierte Pfeile links und rechts, Dreh-Zeichen auf dem Knauf.
+function paintPad(){const cv=$('padcv'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,3);cv.width=w*d;cv.height=h*d;const c=cv.getContext('2d');c.scale(d,d);
+ c.fillStyle='rgba(255,255,255,.07)';for(let x=24;x<w-20;x+=14){c.beginPath();c.arc(x,h/2,1.6,0,7);c.fill()}
+ for(const[i,x]of[['left',30],['right',w-30]]){c.save();c.translate(x-24,h/2-24);keyIcon(c,i,48,48);c.fillStyle='rgba(205,185,255,.55)';c.fill();c.restore()}
+ const k=$('knob'),kw=k.clientWidth,kh=k.clientHeight,o=document.createElement('canvas');o.width=kw*d;o.height=kh*d;const q=o.getContext('2d');q.scale(d,d);keyIcon(q,'rot',kw,kh*1.15);q.fillStyle='#fff';q.fill();
+ k.style.background=`url(${o.toDataURL()}) center/100% 100% no-repeat,linear-gradient(#c7a8ff,#8f63e6)`}
+{const pad=$('pad'),knob=$('knob');let pid=null,x0=0,y0=0,px=0,t0=0,moved=false,drop=false;
+ const knobTo=x=>{const r=pad.getBoundingClientRect();knob.style.left=Math.max(30,Math.min(r.width-30,x-r.left))+'px'};
+ pad.addEventListener('pointerdown',e=>{e.preventDefault();if(pid!==null)return;pid=e.pointerId;pad.setPointerCapture?.(pid);x0=px=e.clientX;y0=e.clientY;t0=performance.now();moved=false;drop=false;pad.classList.add('on');knobTo(e.clientX)});
+ pad.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;const step=Math.max(26,pad.clientWidth/10);let dx=e.clientX-px;knobTo(e.clientX);
+  if(Math.abs(e.clientX-x0)>10||moved){while(dx>=step){move(1);px+=step;dx-=step;moved=true}while(dx<=-step){move(-1);px-=step;dx+=step;moved=true}if(moved)Coach.did('move')}
+  const dy=e.clientY-y0;drop=dy>34&&dy>Math.abs(e.clientX-x0)*1.3});
+ const end=e=>{if(e.pointerId!==pid)return;pid=null;pad.classList.remove('on');knob.style.left='50%';
+  if(e.type!=='pointerup')return;const dt=performance.now()-t0;
+  if(drop){hardDrop();Coach.did('drop');return}
+  if(!moved&&dt<650&&Math.abs(e.clientX-x0)<14&&Math.abs(e.clientY-y0)<14){rotate(1);Coach.did('rot');knob.classList.add('tap');setTimeout(()=>knob.classList.remove('tap'),110)}};
+ pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);pad.addEventListener('lostpointercapture',end)}
+new ResizeObserver(()=>{paintKeys();paintPad()}).observe(document.querySelector('footer'));
 new ResizeObserver(fit).observe(stage);
 document.fonts&&document.fonts.ready.then(()=>{drawBg=null});
 Sound.button($('snd'));

@@ -173,7 +173,11 @@ function baseSpeed(){return Math.min(300+level*8,560)+Math.min(lvTime*1.2,70)}
 const padW=()=>86-Math.min(level-1,30)*.6;
 function speed(){return baseSpeed()*(T.S>0?.62:1)}
 function serve(){stuck=true;catchT=0;balls=[{x:pad.x,y:PY-BR-1,vx:0,vy:0,off:0,sq:0}];$('tip').hidden=state!=='play'||intro>0}
-function start(n,keepScore){
+// Einmalige Mini-Anleitung am Schläger.
+function coach(){const at=()=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+pad.x*k,y:r.top+(PY+30)*k}};
+ Coach.run('steine',[
+  {id:'launch',at:()=>{const p=at();return{x:p.x-40,y:p.y}},move:[80,0],text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Die Maus nach links und rechts bewegen: Der Schläger folgt. Klicken oder die Leertaste schickt die Kugel los.':'Finger unten hinlegen und nach links oder rechts ziehen: Der Schläger folgt. Loslassen schickt die Kugel los.'}])}
+function start(n,keepScore){setTimeout(coach,1200);
  level=n;if(!keepScore){score=0;lives=3}lost=0;build(n);pad={x:W/2,w:padW(),tx:W/2,vx:0,sq:0};
  caps=[];parts=[];texts=[];shots=[];booms=[];rings=[];T={W:0,S:0,F:0,K:0,L:0};net=false;combo=0;best=0;lvTime=0;since=0;quiet=0;slowmo=0;freeze=0;
  state='play';intro=1.35;{const nm=levelDef(n)[0];banner={t:0,a:boss?'Boss!':'Level '+n,b:boss?boss.n:n%10===1?WORLDS[world].n+(nm!=='Level '+n?' · '+nm:''):nm!=='Level '+n?nm:''}}serve();
@@ -181,7 +185,7 @@ function start(n,keepScore){
 }
 function hud(){$('score').textContent=fmt(score);$('lvl').textContent='Level '+level}
 function launch(){
- if(state!=='play'||intro>0)return;
+ if(state!=='play'||intro>0)return;Coach.did('launch');
  const sb=balls.filter(b=>b.stick!==undefined||stuck);if(!stuck&&!sb.length)return;
  if(stuck){stuck=false;const a=(Math.random()-.5)*.5,s=speed();balls[0].vx=s*Math.sin(a);balls[0].vy=-s*Math.cos(a);$('tip').hidden=true;Sound.play('launch');return}
  for(const b of sb){const off=Math.max(-1,Math.min(1,b.stick/(pad.w/2))),a=off*1.0,s=speed();b.vx=s*Math.sin(a);b.vy=-s*Math.cos(a);delete b.stick}
