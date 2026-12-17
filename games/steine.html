@@ -12,9 +12,10 @@
 <style>
 body{display:flex;flex-direction:column;background:#173f22;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none}
 #stage{flex:1;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;touch-action:none;position:relative}
-/* Ist das Feld schmaler als die Bühne (PC), wird das Bild außerhalb sanft abgedunkelt: so sieht man die Wände ohne Rahmen. */
-canvas{box-shadow:-1px 0 0 rgba(255,255,255,.22),1px 0 0 rgba(255,255,255,.22),0 -1px 0 rgba(255,255,255,.3),0 0 0 100vmax rgba(0,0,0,.3),0 0 40px rgba(0,0,0,.35)}
-@media (min-width:900px) and (min-aspect-ratio:5/4){#stage{overflow:visible}}
+/* Wände: oben eine feine Lichtkante; am Handy sind links und rechts die Bildschirmränder die Wand. */
+canvas{box-shadow:0 -1px 0 rgba(255,255,255,.3)}
+/* Am PC: das Feld reicht von der Knopfleiste bis an den rechten Bildschirmrand (die rechte Leiste ist hier leer). */
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide body>main{grid-column:2/4;margin:0!important}canvas{box-shadow:-1px 0 0 rgba(255,255,255,.28),-14px 0 24px -14px rgba(0,0,0,.45)}}
 canvas{display:block;touch-action:none}
 #tip{position:absolute;left:0;right:0;top:60%;text-align:center;pointer-events:none}
 .stars i,.stars b{display:inline-block;font-style:normal;font-weight:inherit}
@@ -53,7 +54,8 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if
 const fmt=n=>n.toLocaleString('de-DE');
 
 // ---------- Spielfeld ----------
-const W=400,FR=3,BR=7,PH=15,COLN=10,CW=36.8,CH=21,BW=34,BH=17,GX=16,GY=70;
+const FR=3,BR=7,PH=15,COLN=10,CW=36.8,CH=21,BW=34,BH=17,GY=70;
+let W=400,GX=16; // Breite passt sich an: am PC füllt das Feld die ganze Fläche zwischen den Leisten, die Steine stehen mittig
 let H=640,PY=H-62; // Höhe passt sich dem Bildschirm an: am Handy füllt das Feld die ganze Breite
 const CLR={r:'#ff5a5f',o:'#ff9f1c',y:'#ffd23f',g:'#9fdc3c',t:'#2ed3b7',b:'#4ba3ff',v:'#a07cff',k:'#ff7eb6'};
 const ROWC='roygtbvk';
@@ -445,8 +447,13 @@ function levelWon(){
 
 // ---------- Zeichnen ----------
 let scale=1,dpr=1,K=1,bgCv=null,spr={};
-function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const oH=H;H=Math.max(560,Math.min(780,Math.round(W*h/w)));PY=H-62;
- if(H!==oH&&typeof balls!=='undefined'&&balls)balls.forEach(b=>{if(b.vy===0&&b.vx===0)b.y=PY-BR-1});scale=Math.min(w/W,h/H);dpr=Math.min(devicePixelRatio||1,3);K=scale*dpr;
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const oH=H,oW=W;
+ // Hochkant (Handy): 400 breit, Höhe nach Bildschirm. Breit (PC): 640 hoch, Breite nach Bildschirm. So füllt das Feld immer die ganze Bühne.
+ if(w/h<400/560){W=400;H=Math.max(560,Math.min(780,Math.round(W*h/w)))}else{H=640;W=Math.max(400,Math.min(900,Math.round(H*w/h)))}
+ PY=H-62;const nGX=(W-(COLN-1)*CW-BW)/2,dx=nGX-GX;GX=nGX;
+ if(typeof balls!=='undefined'&&balls&&(H!==oH||W!==oW)){
+  if(dx){for(const a of [bricks,portals,balls,caps,rocks,shots])(a||[]).forEach(o=>{o.x+=dx;if(o.bx!==undefined)o.bx+=dx});if(boss)boss.x+=dx;if(pad){pad.x+=dx;pad.tx+=dx}}
+  balls.forEach(b=>{if(b.vy===0&&b.vx===0)b.y=PY-BR-1})}scale=Math.min(w/W,h/H);dpr=Math.min(devicePixelRatio||1,3);K=scale*dpr;
  cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cv.width=Math.round(W*K);cv.height=Math.round(H*K);bgCv=null;spr={}}
 function mk(w,h){const c=document.createElement('canvas');c.width=Math.ceil(w*K);c.height=Math.ceil(h*K);const g=c.getContext('2d');g.scale(K,K);return [c,g]}
 function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else{c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}}
