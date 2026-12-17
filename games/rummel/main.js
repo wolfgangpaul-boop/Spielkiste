@@ -103,7 +103,7 @@ RP.onOver=score=>{save.games++;const rec=score>(save.rec[ID]||0);if(rec){save.re
 const touches=new Map(),swipe=new Map();let pulling=false;const keys={l:false,r:false,p:false};
 function upd(){const v=[...touches.values()],l=v.includes(0)||keys.l,r=v.includes(1)||keys.r;if(l!==upd.l){upd.l=l;RP.flip(0,l)}if(r!==upd.r){upd.r=r;RP.flip(1,r)}
  const any=l||r||keys.p;if(G.state==='plunge'){if(any&&!pulling){pulling=true;G.pull=0}else if(!any&&pulling){pulling=false;RP.plunge(Math.max(.25,G.pull));G.pull=0}}else pulling=false}
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.rpbtn'))return;e.preventDefault();if(!started||paused)return;try{stage.setPointerCapture(e.pointerId)}catch(_){}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.rpbtn'))return;e.preventDefault();if(!started||paused)return;if(RP.tour){RP.tour=null;return}try{stage.setPointerCapture(e.pointerId)}catch(_){}
  const r=stage.getBoundingClientRect();touches.set(e.pointerId,e.clientX-r.left<r.width/2?0:1);swipe.set(e.pointerId,{y:e.clientY,t:performance.now(),done:false});upd()});
 stage.addEventListener('pointermove',e=>{const q=swipe.get(e.pointerId);if(q&&!q.done&&q.y-e.clientY>56&&performance.now()-q.t<350){q.done=true;RP.nudge()}});
 const up=e=>{touches.delete(e.pointerId);swipe.delete(e.pointerId);upd()};['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,up));
@@ -114,7 +114,7 @@ addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.t
  if(sp){if(KP(e)){e.preventDefault();sp.click()}return}
  if(e.code==='Escape'){if(!e.repeat)openMenu();return}
  if(!started||paused||document.querySelector('.overlay:not([hidden])'))return;
- if(KL(e)||KR(e)||KP(e)||e.code==='ArrowUp'||e.code==='KeyX')e.preventDefault();if(e.repeat)return;RP.kbd=true;
+ if(KL(e)||KR(e)||KP(e)||e.code==='ArrowUp'||e.code==='KeyX')e.preventDefault();if(e.repeat)return;RP.kbd=true;if(RP.tour){RP.tour=null;return}
  if(e.code==='ArrowUp'||e.code==='KeyX')RP.nudge();if(KL(e))keys.l=true;if(KR(e))keys.r=true;if(KP(e))keys.p=true;upd()});
 addEventListener('keyup',e=>{if(KL(e))keys.l=false;if(KR(e))keys.r=false;if(KP(e))keys.p=false;
  if(e.key==='Shift'&&!e.getModifierState('Shift')&&!e.getModifierState('Control')){keys.l=false;keys.r=false} // Windows meldet das Loslassen der zweiten Umschalttaste nicht immer
@@ -124,7 +124,7 @@ stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ----- Menü -----
 function openMenu(){pause(true);$('menurec').textContent='Rekord: '+RP.fmt(save.rec[ID]||0)+' Punkte';$('menu').hidden=false}
-function begin(){$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;MUS.on=true;MUS.want='main';musWake();RP.newGame()}
+function begin(){$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;MUS.on=true;MUS.want='main';musWake();RP.newGame();RP.tour={t:0,dur:4.2}}
 const other=()=>{saveProgress();try{sessionStorage.setItem('kw.pick','1')}catch(e){}location.reload()};
 $('rpmenu').onclick=openMenu;$('mgo').onclick=()=>{$('menu').hidden=true;paused=false};
 $('mrules').onclick=()=>{$('rules').hidden=false};$('rok').onclick=()=>{$('rules').hidden=true};

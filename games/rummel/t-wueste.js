@@ -28,7 +28,7 @@ RP.TH={id:'wueste',sprites:{bahn_gleis:'bahn-auto-gleis.webp',bahn_sand:'bahn-au
  pal:{floorFit:'slice',floorFile:'wueste-platte.webp',tint:{wand_holz:22,sling:22},mood:'dust',noBulbs:true,pat:'dunes',floorShade:'rgba(40,10,6,.1)',stars:false,dark:.26,darkC:'40,14,4',bg:['#3a1f5c','#b5493a','#e08a3c','#c9742e'],pools:[[106,288,110,'rgba(255,200,120,.22)'],[230,270,125,'rgba(255,240,200,.2)'],[188,690,210,'rgba(255,220,120,.16)'],[30,610,70,'rgba(255,214,90,.2)']],
   orn:['rgba(120,60,20,.3)','rgba(255,240,200,.4)'],crown:['rgba(60,170,120,.5)','rgba(90,200,230,.45)'],magLbl:'#d8fff0',mag:['#7fd0c0','#2a8f7a','#0f3a30','#ffffff','#a8fff0','#2ab8a0','cyan'],side:['#c9742e','#e8a85a'],
   yard:['#b5652a','#8a4518'],pond:['#d9964a','#b06a28'],booth:['#8a4a1c','#e8c48a','#4a2408'],sling:['#ffe9a8','#ffb347','rgba(217,72,43,.9)'],flip:['#ff9a7a','#d9482b','#7a1f10'],ballTint:'255,210,150',
-  rampA:{tex:'bahn_gleis',k:'coaster',c:['#1c2233','#a9b2c6','#ffffff','#5d6680']},rampB:{tex:'bahn_sand',k:'flume',c:['#8a4f1d','#c98a3e','#e8b96a','rgba(255,240,200,.4)'],e:['#4a2c12','#d9a066','#fff1d0','#8a5a2e'],rip:'120,70,30'},lblA:'#fff1d0',lblB:'#fff1d0',lblRing:'#fff1d0',
+  rampA:{tex:'bahn_gleis',tw:21,k:'coaster',c:['#1c2233','#a9b2c6','#ffffff','#5d6680']},rampB:{tex:'bahn_sand',k:'flume',c:['#8a4f1d','#c98a3e','#e8b96a','rgba(255,240,200,.4)'],e:['#4a2c12','#d9a066','#fff1d0','#8a5a2e'],rip:'120,70,30'},lblA:'#fff1d0',lblB:'#fff1d0',lblRing:'#fff1d0',
   bglow:'gold',rideCols:['#c98a5a','#ffb347','#d9482b','#5cc8ff'],rideGlow:['gold','gold','red','blue'],bulbs:['gold','white','gold'],bulbOff:'#8a5a2e',cannon:false},
  art:{
   // Felsnadel in der Schlucht
