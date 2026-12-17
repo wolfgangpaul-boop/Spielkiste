@@ -154,3 +154,8 @@ html[data-skin=honig]{--k-face:linear-gradient(#ffe7a6,#f7b839 55%,#e8981b);--k-
 /* „Neu“ wartet auf den zweiten Tipp */
 .bar .btn.armed,.bar .tb.armed{outline:3px solid #ff6b5b;outline-offset:2px;animation:armed .5s ease-in-out infinite alternate}
 @keyframes armed{to{outline-color:rgba(255,107,91,.35)}}
+/* Knopfreihe in Fenstern (Geschafft, Verloren): Hauptknopf groß oben, die anderen mit Abstand darunter. */
+.box .row{gap:14px 12px;margin-top:8px}
+.box .row+.row{margin-top:14px}
+.box .row>.btn{flex:1 1 40%;min-height:52px}
+.box .row>.btn.big{flex-basis:100%;order:-1;min-height:60px}
