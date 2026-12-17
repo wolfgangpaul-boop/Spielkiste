@@ -119,6 +119,7 @@ Eine Ansicht ist gut, wenn alle Punkte mit Ja beantwortet sind:
 7. **Alle Geräte:** angeschaut auf kleinem iPhone (320 × 568), großem iPhone (430 × 932) und PC (1366 × 820), dazu Windows-Dunkelmodus.
 8. **Überlauf-Prüfung:** automatischer Test, der jeden sichtbaren Text gegen seinen Knopf/Kasten und den Bildschirmrand misst (Skript in den Projektdateien `spielkiste/plan/design-tests/ovf.js`), auf allen vier Größen ohne Befund.
 9. **Nahaufnahme:** Screenshot in doppelter Auflösung angeschaut, keine abgeschnittenen Buchstaben, keine Überlappungen.
+10. **Saubere Bahnen und Bauteile:** Jede Bahn, Rinne, Schiene und jedes Bauteil ist überall sauber: keine ausgefransten oder abstehenden Bildstücke, keine harten Schnittkanten, keine Lücken. Ecken und Spitzen sind ordentlich verbunden (Perlenpfad: gemaltes rundes Verbindungsstück), Enden laufen sauber in Loch, Höhle oder Tunnel aus. Vor dem Live-Stellen werden alle Karten/Pfade eines Spiels gesichtet, dazu Nahaufnahmen aller Ecken, Spitzen, Enden und Übergänge in doppelter Auflösung.
 
 ## 10. Kontrast schnell prüfen
 
