@@ -220,7 +220,7 @@ function pop(o,src){
  if(o.hp>0){chime(Math.min(15,chain+1),.12);burst(o.x,o.y,o.col,6,90);Sound.play('bump');return}
  o.alive=false;popped++;chain++;best=Math.max(best,chain);
  let sc=1;
- if(src&&src.col>=0&&src.col===o.col){sc=Math.min(1.7,(src.scale||1)+.18);texts.push({x:o.x,y:o.y-R0,t:0,s:'×'+sc.toFixed(1).replace('.',','),c:COLS[o.col].l})}
+ if(src&&src.col>=0&&src.col===o.col){sc=Math.min(1.7,(src.scale||1)+.18);texts.push({x:o.x,y:o.y-R0,t:0,s:'×'+sc.toFixed(1).replace('.',','),c:'#f3dca0',sm:1})}
  if(o.big)sc*=1.35;
  if(o.star){sparks++;texts.push({x:o.x,y:o.y-R0,t:0,s:'+1 Funke',c:'#fff3c4'});chime(15,.18)}
  addRing(o.x,o.y,o.col,sc,chain);
@@ -351,7 +351,7 @@ function draw(){
   if(p.px!==undefined&&(p.rk!==undefined||p.em)){c.globalAlpha=a*.5;c.strokeStyle=p.c;c.lineWidth=p.s*.7;c.beginPath();c.moveTo(p.px+(p.px-p.x)*3,p.py+(p.py-p.y)*3);c.lineTo(p.x,p.y);c.stroke()}
   const fl=p.em?.6+.4*Math.sin(clock*18+p.ph):1,sz=p.s*(p.rk!==undefined?3.2:p.em?3:2.6)*(p.em?1:a*.6+.4);c.globalAlpha=a*fl;c.drawImage(d,p.x-sz,p.y-sz,sz*2,sz*2)}
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
- for(const x of texts){const life=x.big?1.8:1.1,a=Math.min(1,(life-x.t)*3),pop=x.big?1+Math.max(0,.5-x.t*3)*.8+(x.t<.12?-.4+x.t*3.3:0):1,s=(x.big?Math.min(W*.09,44):18)*pop;c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tw=c.measureText(x.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
+ for(const x of texts){const life=x.big?1.8:1.1,a=Math.min(1,(life-x.t)*3),pop=x.big?1+Math.max(0,.5-x.t*3)*.8+(x.t<.12?-.4+x.t*3.3:0):1,s=(x.big?Math.min(W*.09,44):x.sm?14:18)*pop;c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tw=c.measureText(x.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
  c.globalAlpha=1;
  // Was jetzt zu tun ist: große, klare Zeile unten
  if(started&&$('win').hidden){let msg='',a=1;
