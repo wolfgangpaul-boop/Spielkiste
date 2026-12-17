@@ -164,7 +164,7 @@ function layout(){
  const spacing=bw/cups.length;
  tw=Math.max(11,Math.min(20,Math.min(spacing*.2,bh*.03)));mr=tw*.66;sr=tw*1.35;
  cw=Math.min(spacing*.82,tw*5.2);chh=Math.min(cw*.82,bh*.13);
- cupY=oy+bh-chh-10;
+ cupY=oy+bh-chh-22; // Luft zu den Knöpfen unten: die Becher stehen frei auf dem Brett
  const nearH=srcs.some(n=>n.x*bw<120),topY=oy+tw*3.6+(nearH?30:0),swTop=topY+tw*(nodes.some(n=>n.type==='join')?7.4:3.2),swBot=cupY-Math.max(tw*7,bh*.16);
  for(const n of nodes){
   n.px=ox+n.x*bw;
@@ -225,7 +225,8 @@ function lips(c,e,s0,r){if(!ok('bahn'))return;const T=ART.bahn,th=tw+7,sc=T.natu
 function woodBg(c){
  const t=WORLDS[C.w].tint;
  const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,shade(t,18));gr.addColorStop(1,shade(t,-28));c.fillStyle=gr;c.fillRect(0,0,W,H);
- if(bgImg&&bgImg.complete&&bgImg.naturalWidth){const s=Math.max(W/bgImg.naturalWidth,H/bgImg.naturalHeight);c.drawImage(bgImg,(W-bgImg.naturalWidth*s)/2,(H-bgImg.naturalHeight*s)/2,bgImg.naturalWidth*s,bgImg.naturalHeight*s);c.globalAlpha=.28;c.fillStyle=t;c.fillRect(0,0,W,H);c.globalAlpha=1;const v2=c.createRadialGradient(W/2,H*.4,Math.min(W,H)*.25,W/2,H*.45,Math.max(W,H)*.8);v2.addColorStop(0,'rgba(0,0,0,0)');v2.addColorStop(1,'rgba(0,0,0,.4)');c.fillStyle=v2;c.fillRect(0,0,W,H);return}
+ // Gemaltes Brett liegt randlos hinter der ganzen Seite (Scene), auch unter den Leisten; hier nur durchsichtig lassen.
+ if(Scene.ready){c.clearRect(0,0,W,H);return}
  // Brett mit Maserung
  const r=rng(99);c.save();c.globalAlpha=.08;
  for(let i=0;i<70;i++){const y=r()*H,a=6+r()*30;c.strokeStyle=r()<.5?'#000':'#fff';c.lineWidth=.6+r()*1.8;c.beginPath();c.moveTo(0,y);for(let x=0;x<=W;x+=W/12)c.lineTo(x,y+Math.sin(x/(60+a*3)+i)*a*.4);c.stroke()}
@@ -404,7 +405,7 @@ function burst(x,y,cols,n,sp,kind){for(let k=0;k<n;k++){const a=Math.random()*Ma
 function draw(){
  g.setTransform(dpr,0,0,dpr,0,0);
  if(!staticL){g.fillStyle='#3b2414';g.fillRect(0,0,W,H);return}
- g.drawImage(staticL,0,0,W,H);
+ g.clearRect(0,0,W,H);g.drawImage(staticL,0,0,W,H);
  if(!C)return;
  // Leuchtender Weg je Trichter
  g.lineCap='round';g.lineJoin='round';
@@ -539,7 +540,7 @@ function load(n){
  C=cfg(n);buildLevel(C);marbles=[];fx=[];drops=[];errors=0;done=0;spawned=0;paused=false;
  ['win','fail','pause'].forEach(id=>$(id).hidden=true);
  $('lvl').textContent='Level '+n;
- const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.onerror=()=>{if(!bgImg.dataset.f){bgImg.dataset.f=1;bgImg.src='../art/murmeln/brett.webp'}};bgImg.src='../art/murmeln/welt'+(w+1)+'.webp';
+ const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.onerror=()=>{if(!bgImg.dataset.f){bgImg.dataset.f=1;bgImg.src='../art/murmeln/brett.webp'}};bgImg.src='../art/murmeln/welt'+(w+1)+'.webp';{const t=WORLDS[w].tint,n=parseInt(t.slice(1),16);document.documentElement.style.setProperty('--scene-tint',`rgba(${n>>16},${n>>8&255},${n&255},.28)`);Scene.set('../art/murmeln/welt'+(w+1)+'.webp',()=>{if(C&&C.w===w)drawStatic()},[.1,.2,.8,.85])} // nur die saubere Brettmitte, ohne Kante und Werkzeug am Rand
  layout();ui();
  state='ready';readyT=0;
 }

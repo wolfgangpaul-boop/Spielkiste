@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
 <style>
+html{--scene-tint:rgba(0,0,0,.18)}
 body{display:flex;flex-direction:column;background:#2a1543;color:#fff;overflow:hidden}
 header.bar{gap:8px}
 header .ttl span{white-space:nowrap}
@@ -311,9 +312,11 @@ const easeOut=k=>1-Math.pow(1-k,3);
 function draw(dt,now){
  const c=cx;c.setTransform(dpr,0,0,dpr,0,0);
  bgHue+=(bgHueT-bgHue)*Math.min(1,dt*2);
- const g0=c.createLinearGradient(0,0,0,H);g0.addColorStop(0,`hsl(${bgHue},46%,25%)`);g0.addColorStop(1,`hsl(${bgHue-10},52%,12%)`);
- c.fillStyle=g0;c.fillRect(0,0,W,H);
- const IM=artOf(theme);if(IM){const k=Math.max(W/IM.naturalWidth,H/IM.naturalHeight),iw=IM.naturalWidth*k,ih=IM.naturalHeight*k;c.drawImage(IM,(W-iw)/2,(H-ih)/2,iw,ih);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,0,W,H)}
+ // Gemalte Welt liegt randlos hinter der ganzen Seite (Scene), auch unter den Leisten; ohne Bild der Farbverlauf.
+ const IM=artOf(theme);if(IM)Scene.set(IM.src);
+ if(IM&&Scene.ready&&Scene.url===IM.src)c.clearRect(0,0,W,H);
+ else{const g0=c.createLinearGradient(0,0,0,H);g0.addColorStop(0,`hsl(${bgHue},46%,25%)`);g0.addColorStop(1,`hsl(${bgHue-10},52%,12%)`);c.fillStyle=g0;c.fillRect(0,0,W,H);
+  if(IM){const k=Math.max(W/IM.naturalWidth,H/IM.naturalHeight),iw=IM.naturalWidth*k,ih=IM.naturalHeight*k;c.drawImage(IM,(W-iw)/2,(H-ih)/2,iw,ih)}}
  for(const d of rain){if(!reduce){d.y+=d.v*dt*(state==='play'?1:.4);d.r+=d.vr*dt}if(d.y>1.1){d.y=-.1;d.x=Math.random()}
   const s=cs*d.s,kind=THEMES[theme].rain,X=d.x*W,Y=(kind==='bubbles'?1-d.y:d.y)*H;c.save();
   if(kind==='bubbles'){c.globalAlpha=.22;c.strokeStyle='#cfefff';c.lineWidth=2;c.beginPath();c.arc(X+Math.sin(d.r*2)*8,Y,s*.35,0,7);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(X+Math.sin(d.r*2)*8-s*.12,Y-s*.12,s*.07,0,7);c.fill()}

@@ -150,7 +150,9 @@ function sample(pts){const o=[pts[0]];let acc=0;for(let i=1;i<pts.length;i++){le
  while(acc+l>=2){const t=(2-acc)/l;ax+=(bx-ax)*t;ay+=(by-ay)*t;o.push([ax,ay]);l=Math.hypot(bx-ax,by-ay);acc=0}acc+=l}return o}
 const onBoard=([x,y])=>x>14&&x<386&&y>14&&y<626;
 function prep(m){if(m.ready)return m;m.ready=1;
- m.tr.forEach(t=>{t.s=sample(t.raw||smooth(t.pts));t.len=(t.s.length-1)*2;t.tun=[];t.br=[];(t.ground||[]).forEach(([a,b])=>t.tun.push({a:a*t.len,b:b*t.len,g:1}))});
+ m.tr.forEach(t=>{t.s=sample(t.raw||smooth(t.pts));t.len=(t.s.length-1)*2;t.tun=[];t.br=[];(t.ground||[]).forEach(([a,b])=>t.tun.push({a:a*t.len,b:b*t.len,g:1}));
+  // Höhle: dort, wo die Bahn sichtbar ins Feld kommt, kommt die Kette aus einem Erdhügel (nicht aus dem Nichts am Rand)
+  {let i=t.s.findIndex(([x,y])=>x>24&&x<W-24&&y>24&&y<H-24);t.cave=Math.max(0,i)*2}})
  m.tr.forEach((t,k)=>{const n=t.s.length,mark=new Int32Array(n).fill(-1),own=new Int32Array(n);
   for(let i=0;i<n;i++){const p=t.s[i];if(!onBoard(p))continue;
    for(let q=0;q<=k;q++){const u=m.tr[q].s,lim=q===k?i-45:u.length;let best=-1,bd=27*27;for(let j=0;j<lim;j++){const dx=u[j][0]-p[0],dy=u[j][1]-p[1],d=dx*dx+dy*dy;if(d<bd){bd=d;best=j}}
@@ -176,7 +178,7 @@ function levelCfg(n){const r=Math.floor((n-1)/NL),a=Math.floor((n-1)/10)%AREAS.l
 let cfg,map,chains=[],ncol,speed,shot,cur,nxt,aim=-Math.PI/2,score=0,level,state='idle',frame=0,combo=1,railX=200;
 let coins=[],parts=[],rings=[],texts=[],pops=[],shake=0,slow=0,intro=0,bonus=null,stars=3,lastBeat=0,swapAnim=0,recoil=0,flash=0,winT=0;
 const at=(T,s)=>{const i=Math.max(0,Math.min(T.s.length-1,Math.round(s/2)));return T.s[i]};
-const hidden=(T,s)=>{if(s<0)return true;for(const u of T.tun)if(s>u.a&&s<u.b)return true;return false};
+const hidden=(T,s)=>{if(s<(T.cave||0))return true;for(const u of T.tun)if(s>u.a&&s<u.b)return true;return false};
 const allBalls=()=>chains.flatMap(c=>c.balls);
 const present=()=>{const set=[...new Set(allBalls().map(b=>b.c))];return set.length?set:[...Array(ncol).keys()]};
 const pick=()=>{const p=present();return p[Math.random()*p.length|0]};
@@ -368,24 +370,20 @@ function fit(){
  cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cv.width=W*scale*dpr;cv.height=H*scale*dpr;makeSprites();
  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const b=bg.getContext('2d');b.setTransform(scale*dpr,0,0,scale*dpr,0,0);
  const A=cfg.area;
- b.fillStyle=A.bar[1];b.fillRect(0,0,W,H);
- const wg=b.createLinearGradient(0,0,0,H);wg.addColorStop(0,'#fbe9c6');wg.addColorStop(1,'#e9c48b');b.fillStyle=wg;rr(b,0,0,W,H,26);b.fill();
- b.fillStyle='rgba(150,90,30,.18)';for(let i=0;i<40;i++)b.fillRect(0,i*16+((i*7)%5),W,1.2);
  const IM=artOf(A);
- if(IM){b.save();rr(b,12,12,W-24,H-24,20);b.clip();const k=Math.max((W-24)/IM.naturalWidth,(H-24)/IM.naturalHeight),iw=IM.naturalWidth*k,ih=IM.naturalHeight*k;b.drawImage(IM,12+(W-24-iw)/2,12+(H-24-ih)/2,iw,ih);b.restore()}
- else{const g=b.createRadialGradient(200,300,40,200,320,470);g.addColorStop(0,A.felt[0]);g.addColorStop(.7,A.felt[1]);g.addColorStop(1,A.felt[2]);
- b.fillStyle=g;rr(b,12,12,W-24,H-24,20);b.fill()}
- b.save();rr(b,12,12,W-24,H-24,20);b.clip();if(!IM)deco(b,A.deco);b.strokeStyle='rgba(0,0,0,.3)';b.lineWidth=8;b.shadowColor='rgba(0,0,0,.5)';b.shadowBlur=14;rr(b,8,8,W-16,H-16,22);b.stroke();b.restore();
- for(let i=0;i<900;i++){const x=(i*73.13)%W,y=(i*151.7+i*i*.013)%H;b.fillStyle=i%2?'rgba(255,240,220,.06)':'rgba(0,0,0,.06)';b.fillRect(x,y,2,2)}
+ // Gemaltes Gebiet: liegt randlos hinter der ganzen Seite (Scene), das Feld selbst bleibt durchsichtig – kein Rand, kein Rahmen.
+ if(IM)Scene.set(IM.src);
+ else{b.fillStyle=A.bar[1];b.fillRect(0,0,W,H);const g=b.createRadialGradient(200,300,40,200,320,470);g.addColorStop(0,A.felt[0]);g.addColorStop(.7,A.felt[1]);g.addColorStop(1,A.felt[2]);
+  b.fillStyle=g;rr(b,12,12,W-24,H-24,20);b.fill();b.save();rr(b,12,12,W-24,H-24,20);b.clip();deco(b,A.deco);b.restore()}
  // Schiene für den fahrenden Werfer
  if(map.rail){b.fillStyle='rgba(0,0,0,.25)';rr(b,26,RAILY-4,348,14,7);b.fill();const rg=b.createLinearGradient(0,RAILY-8,0,RAILY+8);rg.addColorStop(0,'#fbe7c2');rg.addColorStop(1,'#c99a5c');b.fillStyle=rg;rr(b,26,RAILY-8,348,14,7);b.fill()}
  // Holzrinnen ohne unterirdische Stücke
  const seg=(T,a,z)=>{const o=[];for(let i=Math.max(0,a|0);i<=Math.min(T.s.length-1,z|0);i++)o.push(T.s[i]);return o};
- const pieces=T=>{const gr=T.tun.filter(u=>u.g).sort((p,q)=>p.a-q.a);let st=0;const o=[];gr.forEach(u=>{o.push(seg(T,st,u.a/2));st=u.b/2});o.push(seg(T,st,T.s.length-1));return o};
+ const pieces=T=>{const gr=T.tun.filter(u=>u.g).sort((p,q)=>p.a-q.a);let st=(T.cave||0)/2;const o=[];gr.forEach(u=>{o.push(seg(T,st,u.a/2));st=u.b/2});o.push(seg(T,st,T.s.length-1));return o};
  const line=(pts,w,col,dx=0,dy=0,blur=0,cap='round')=>{if(pts.length<2)return;b.save();if(blur){b.shadowColor=col;b.shadowBlur=blur}b.lineWidth=w;b.strokeStyle=col;b.lineCap=cap;b.lineJoin='round';b.beginPath();pts.forEach(([x,y],i)=>i?b.lineTo(x+dx,y+dy):b.moveTo(x+dx,y+dy));b.stroke();b.restore()};
  const MT=MATS[A.mat],groove=(pts,cap)=>{line(pts,38,MT.rim[0],0,0,0,cap);line(pts,36,MT.rim[1],0,-1.5,0,cap);line(pts,34,MT.rim[2],0,0,0,cap);line(pts,27,MT.tr[0],0,0,0,cap);line(pts,25,MT.tr[1],0,1.5,0,cap);line(pts,20,MT.tr[2],0,2.5,0,cap);line(pts,3,MT.glow||'rgba(255,255,255,.18)',0,MT.glow?0:7,MT.glow?6:0,cap)};
  if(!IM)scenery(b,A.deco,map);
- map.tr.forEach(T=>pieces(T).forEach(p=>line(p,40,'rgba(40,15,0,.45)',0,5,10)));
+ map.tr.forEach(T=>pieces(T).forEach(p=>line(p,44,'rgba(25,12,0,.26)',0,7,16)));
  map.tr.forEach(T=>pieces(T).forEach(p=>groove(p)));
  // Tunnel: dunkle Öffnungen unter Brücken, Erdhügel bei unterirdischen Stücken
  const mouth=(T,s,dirIn)=>{const[x,y]=at(T,s),[x2,y2]=at(T,s+4),a=Math.atan2(y2-y,x2-x);b.save();b.translate(x,y);b.rotate(a);
@@ -393,6 +391,7 @@ function fit(){
  const mound=(T,s)=>{const[x,y]=at(T,s);b.save();b.translate(x,y);const gr=b.createRadialGradient(-6,-8,3,0,0,28);gr.addColorStop(0,'#b07a46');gr.addColorStop(1,'#6b4120');b.fillStyle='rgba(0,0,0,.3)';b.beginPath();b.ellipse(2,6,28,20,0,0,TAU);b.fill();b.fillStyle=gr;b.beginPath();b.ellipse(0,0,27,21,0,0,TAU);b.fill();
   b.fillStyle='#1a0b02';b.beginPath();b.ellipse(0,2,14,11,0,0,TAU);b.fill();b.restore()};
  map.tr.forEach(T=>T.tun.forEach(u=>{if(u.g){mound(T,u.a);mound(T,u.b)}else{mouth(T,u.a+14,true);mouth(T,u.b-14,false)}}));
+ map.tr.forEach(T=>mound(T,T.cave||0));
  // Brücken
  map.tr.forEach(T=>T.br.forEach(r=>{const p=seg(T,r.a,r.b);line(p,46,'rgba(30,10,0,.5)',0,7,12,'butt');line(p,46,MT.tr[0],0,0,0,'butt');groove(p,'butt');
   for(let i=r.a+4;i<r.b-2;i+=6){const[x,y]=T.s[i],[x2,y2]=T.s[Math.min(T.s.length-1,i+1)],a=Math.atan2(y2-y,x2-x);b.save();b.translate(x,y);b.rotate(a);b.fillStyle='rgba(90,50,15,.35)';b.fillRect(-.8,-17,1.6,34);b.restore()}}));
@@ -413,7 +412,7 @@ function traceAim(){const[sx,sy]=shPos(),dx=Math.cos(aim),dy=Math.sin(aim),R=(D-
   for(let i=0;i<m;i+=2){const ex=x-PX[i],ey=y-PX[i+1];if(ex*ex+ey*ey<R)return{x,y,hit:true}}}return{x,y,hit:false}}
 let A=1;const L=b=>b.ps==null||Math.abs(b.s-b.ps)>30?b.s:b.ps+(b.s-b.ps)*A;
 function draw(){
- if(!bg)return;const c=cx;c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);
+ if(!bg)return;const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(bg,0,0);
  const sk=shake?[(Math.random()-.5)*shake,(Math.random()-.5)*shake]:[0,0];c.setTransform(scale*dpr,0,0,scale*dpr,sk[0]*scale*dpr,sk[1]*scale*dpr);
  for(const ch of chains){const T=ch.T,[hx,hy]=T.s[T.s.length-1],h=headF(ch);
   [[.6,2],[.85,1]].forEach(([f,s])=>{if(hidden(T,T.len*f))return;const[x,y]=at(T,T.len*f),on=stars>s;star(c,x,y,on?9+Math.sin(frame*.08)*.8:8,on?'#ffd23f':'rgba(90,50,20,.45)',on?'#b86f00':null)});
