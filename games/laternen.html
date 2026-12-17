@@ -312,11 +312,11 @@ function finale(){const cols=[0,1,2,3,4,5].filter(k=>COLS[k]);for(let i=0;i<12;i
 function finish(){
  const ok=popped>=L.goal;
  if(ok){
-  fails=0;const two=L.goal+Math.ceil((L.lan-L.goal)/2),st=popped>=L.lan?3:popped>=two?2:1;
+  fails=0;const two=L.goal+Math.ceil((L.lan-L.goal)/2),three=Math.min(L.lan,Math.max(two+1,Math.ceil(L.lan*.9))),perfect=popped>=L.lan,st=popped>=three?3:popped>=two?2:1;
   save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);store();
-  Sound.play('win');if(st===3){finale();texts.push({x:W/2,y:H*.32,t:0,s:'Perfekt!',c:'#f3d48a',big:1,life:3.4})}
-  setTimeout(()=>{$('wint').textContent=st===3?'Alle Laternen!':st===2?'Wunderschön!':'Geschafft!';$('wintext').textContent=`${popped} von ${L.lan} Laternen, längste Kette ${best}.`;
-   $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chime(8+k*3,.18)},250+k*260))},st===3?4600:900);
+  Sound.play('win');if(perfect){finale();texts.push({x:W/2,y:H*.32,t:0,s:'Perfekt!',c:'#f3d48a',big:1,life:3.4})}
+  setTimeout(()=>{$('wint').textContent=perfect?'Alle Laternen!':st===3?'Fast alle!':st===2?'Wunderschön!':'Geschafft!';$('wintext').textContent=`${popped} von ${L.lan} Laternen, längste Kette ${best}.`;
+   $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chime(8+k*3,.18)},250+k*260))},perfect?4600:900);
  }else{
   fails++;const miss=L.goal-popped;Sound.play('lose');
   toast((miss===1?'Ganz knapp! Nur eine Laterne hat gefehlt.':`Knapp! Noch ${miss} Laternen.`)+' Tippe für einen neuen Versuch.',3200);
