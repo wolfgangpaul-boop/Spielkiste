@@ -51,7 +51,7 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 /* ---------- Gemeinsame Levelkarte (levelmap.js) ---------- */
 .lm{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#f6e6c4;color:#4a2610;animation:lmin .3s cubic-bezier(.2,.9,.3,1)}
 .lm.lm-out{animation:lmout .26s ease-in forwards}
-@keyframes lmin{from{transform:translateY(100%)}}@keyframes lmout{to{transform:translateY(100%)}}
+@keyframes lmin{from{opacity:0;transform:scale(1.03)}}@keyframes lmout{to{transform:translateY(100%)}}
 .lm-head{position:relative;z-index:3;background:linear-gradient(#e9b56d,#d9984d);box-shadow:0 4px 0 rgba(110,55,15,.35),0 8px 18px rgba(0,0,0,.25)}
 .lm-title{flex:1;text-align:center;font:800 24px/1.1 var(--disp);color:#4a2610;text-shadow:0 1px 0 rgba(255,255,255,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lm-total{flex:none;min-width:64px;text-align:center;background:#4a2610;color:#ffd75e;border-radius:999px;padding:6px 12px;font:800 17px/1 var(--disp);white-space:nowrap;box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
@@ -157,7 +157,7 @@ html[data-skin=honig]{--k-face:linear-gradient(#ffe7a6,#f7b839 55%,#e8981b);--k-
 /* Knopfreihe in Fenstern (Geschafft, Verloren): Hauptknopf groß oben, die anderen mit Abstand darunter. */
 .box .row{gap:14px 12px;margin-top:8px}
 .box .row+.row{margin-top:14px}
-.box .row>.btn{flex:1 1 40%;min-height:52px}
+.box .row>.btn{flex:1 1 auto;min-height:52px}
 .box .row>.btn.big{flex-basis:100%;order:-1;min-height:60px}
 /* Edlerer Look für Fenster (Geschafft, Verloren, Pause): warmes Papier, feine Goldlinie, ruhige Schatten.
    Spiele mit eigenem Fensterstil überschreiben das in ihrem eigenen <style>. */
@@ -171,3 +171,23 @@ html[data-skin=honig]{--k-face:linear-gradient(#ffe7a6,#f7b839 55%,#e8981b);--k-
 .box .btn.big{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;
  box-shadow:0 3px 0 #a86f1c,0 10px 18px rgba(160,100,20,.28),inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(150,95,20,.45)}
 .box .btn:active{transform:translateY(2px)}
+/* ---------- Edler Look, Runde 2 ---------- */
+/* Ruhige Zahlenschrift für Punkte, Level und Titel oben: klassische Buchschrift, gleich breite Ziffern. */
+:root{--num:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+header .ttl b{font-family:var(--num);font-weight:700;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em}
+header .ttl span{letter-spacing:.02em}
+/* Sterne im Fenster: goldene Prägung, nicht verdiente Sterne sind ins Papier gedrückt. */
+.box .stars i:not(.on){color:#e8dcc4;text-shadow:0 1px 0 #fff,0 -1px 0 rgba(140,105,50,.35)}
+.box .stars i.on{background:linear-gradient(170deg,#fff6cf 8%,#f4cc62 38%,#d9a23a 62%,#a8711c 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ text-shadow:none;filter:drop-shadow(0 2px 0 rgba(120,75,10,.55)) drop-shadow(0 0 12px rgba(255,205,100,.45))}
+/* Sanfter Lichtschimmer: ein Glanz zieht einmal über das Fenster, wenn es aufgeht. */
+.box{position:relative}
+.overlay:not([hidden]) .box::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:linear-gradient(105deg,transparent 30%,rgba(255,250,225,.75) 48%,rgba(255,236,170,.35) 54%,transparent 70%);background-size:250% 100%;background-position:120% 0;
+ mix-blend-mode:soft-light;animation:boxshine 1.8s .35s ease-out both}
+@keyframes boxshine{to{background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){.overlay:not([hidden]) .box::after{animation:none;display:none}}
+/* Ruhige Übergänge: Fenster und Menüs blenden sanft ein statt aufzuspringen. */
+.overlay:not([hidden]){animation:ovin .28s ease-out}
+@keyframes ovin{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.overlay:not([hidden]){animation:none}}
