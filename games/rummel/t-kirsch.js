@@ -10,7 +10,7 @@ RP.CFG={mir:true,g:.9,
  hub:{x:230,y:304},
  ring:{mode:'pts',x:230,y:304,gr:9.5,pts:[[272,170,0,4,1.4,0],[288,216,0,4,1.4,1],[232,184,0,4,1.4,2],[196,268,0,4,1.4,3],[160,300,0,4,1.4,4]]}};
 const leaf=(g,x,y,a,s,c)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(s*.5,-s*.45,s,0);g.quadraticCurveTo(s*.5,s*.45,0,0);g.fill();g.restore()};
-RP.TH={id:'kirsch',sprites:{baum:'kirsch-baum.webp',bluete:'kirsch-bluete.webp',kirsche:'kirsch-kirsche.webp',topf:'kirsch-topf.webp',haus:'kirsch-haus.webp',beet:'kirsch-beet.webp'},idx:0,title:'Kirschgarten',sub:'Hilf dem Igel bei der Kirschernte',
+RP.TH={id:'kirsch',sprites:{bahn_gruen:'bahn-auto-gruen.webp',bahn_bach:'bahn-auto-bach.webp',baum:'auto-kirsch-baum.webp',bluete:'auto-kirsch-bluete.webp',kirsche:'auto-kirsch-kirsche.webp',topf:'auto-kirsch-topf.webp',haus:'auto-kirsch-haus.webp',beet:'auto-kirsch-beet.webp'},idx:0,title:'Kirschgarten',sub:'Hilf dem Igel bei der Kirschernte',
  rule:{saver:15,regrow:12,noTimer:true},
  modes:[{name:'BLÜTEN',intro:'BLÜTENTANZ',hint:'TRIFF DIE BLÜTEN',n:8,anim:'blume'},{name:'GIESSEN',intro:'ALLES GIESSEN',hint:'FAHR SCHLAUCH UND BACH',n:3,anim:'wasser'},
   {name:'KIRSCHBAUM',intro:'KIRSCHEN PFLÜCKEN',hint:'TRIFF DIE KIRSCHEN',n:5,anim:'kirsche'},{name:'KÖRBE',intro:'KÖRBE TRAGEN',hint:'TRIFF DAS BLINKLICHT',n:3,anim:'kirsche'}],
@@ -23,10 +23,10 @@ RP.TH={id:'kirsch',sprites:{baum:'kirsch-baum.webp',bluete:'kirsch-bluete.webp',
   'Das <b>Vogelhaus</b> rechts in der Wand vergibt die Aufträge. Du triffst es mit dem kleinen Flipper links oder über den <b>Gartenschlauch</b>, wenn der Pfeil blinkt.','Vier Aufträge füllen vier Körbe. Sind alle voll, beginnt im Vogelhaus das <b>Kirschfest</b> mit drei Kugeln.',
   '<b>E-R-N-T-E</b> umwerfen öffnet den Schuppen mit dem Topfspiel.','Der <b>Bach</b> bringt die Kugel zum kleinen Flipper. Die vier Ziele neben dem Vogelhaus öffnen das Astloch im <b>Kirschbaum</b>: Multiball.'],
  C:{night1:'#3f9bd1',night2:'#58b98c',cream:'#fffbe8',gold:'#ffd34d',red:'#e0243f',redD:'#8e1230',pink:'#ff9ec4',insOff:'#1d5a34',clear:'#0f2e1c',lane:'#1f5a36',frame:'#1c4a2c',ink:'rgba(12,50,24,.85)',hole:'#0c2414'},
- pal:{mood:'petal',walls:{fence:['#6b4a2a','#f4ead6','#ffffff']},noBulbs:true,pat:'meadow',stars:false,dark:.15,floorShade:'rgba(8,60,40,.3)',darkC:'10,40,30',bg:['#3f9bd1','#58b98c','#3f9a55','#2f7d46'],pools:[[106,288,110,'rgba(255,170,205,.3)'],[230,286,125,'rgba(255,255,255,.2)'],[188,690,210,'rgba(255,240,150,.2)'],[30,610,70,'rgba(255,214,90,.2)']],
+ pal:{floorFit:'slice',floorFile:'kirsch-platte.webp',tint:{wand_holz:110,pfosten:0},mood:'petal',walls:{fence:['#6b4a2a','#f4ead6','#ffffff']},noBulbs:true,pat:'meadow',stars:false,dark:.15,floorShade:'rgba(4,30,20,.12)',darkC:'10,40,30',bg:['#3f9bd1','#58b98c','#3f9a55','#2f7d46'],pools:[[106,288,110,'rgba(255,170,205,.3)'],[230,286,125,'rgba(255,255,255,.2)'],[188,690,210,'rgba(255,240,150,.2)'],[30,610,70,'rgba(255,214,90,.2)']],
   orn:['rgba(255,255,255,.25)','rgba(255,255,255,.45)'],crown:['rgba(255,255,255,.35)','rgba(255,214,90,.45)'],magLbl:'#fff6c9',mag:['#c9a06a','#8a5a2e','#4a2c12','#ffffff','#ffd98a','#c9772e','gold'],side:['#3d9a4a','#58b862'],
   yard:['#7a5433','#553720'],pond:['#5ec8f0','#2f8fd0'],booth:['#b5651d','#e8c48a','#6b3a14'],sling:['#fff3b0','#ffc94d','rgba(224,36,63,.9)'],flip:['#ff8a9c','#e0243f','#8e1230'],ballTint:'255,190,210',
-  rampA:{k:'pipe'},rampB:{k:'flume'},lblA:'#e6ffd8',lblB:'#d8f6ff',lblRing:'#ffffff',bglow:'pink',rideCols:['#ff9ec4','#3fae6a','#e0243f','#ffb347'],rideGlow:['pink','green','red','gold'],bulbs:['white','pink','gold'],bulbOff:'#dfeccd',cannon:false},
+  rampA:{tex:'bahn_gruen',k:'pipe'},rampB:{tex:'bahn_bach',k:'flume'},lblA:'#e6ffd8',lblB:'#d8f6ff',lblRing:'#ffffff',bglow:'pink',rideCols:['#ff9ec4','#3fae6a','#e0243f','#ffb347'],rideGlow:['pink','green','red','gold'],bulbs:['white','pink','gold'],bulbOff:'#dfeccd',cannon:false},
  art:{
   // Blumentöpfe als Pfosten
   pin(g,q,a){if(a.spr(g,'topf',q.x,q.y,q.r*3))return;g.save();g.translate(q.x,q.y);g.fillStyle='rgba(5,20,10,.35)';g.beginPath();g.arc(2,4,q.r+2,0,TAU);g.fill();g.fillStyle='#c9673a';g.strokeStyle='#7a3414';g.lineWidth=1.5;g.beginPath();g.arc(0,0,q.r+1,0,TAU);g.fill();g.stroke();g.fillStyle='#5b3212';g.beginPath();g.arc(0,0,q.r-2,0,TAU);g.fill();
