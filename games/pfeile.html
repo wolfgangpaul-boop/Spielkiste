@@ -142,12 +142,39 @@ const SHAPES=[
  ['Laterne',`...#...|..###..|.#####.|#######|##.#.##|#.###.#|##.#.##|#######|.#####.|..###..`,9],
  ['Stern groß',`....#....|...###...|...###...|#########|.#######.|..#####..|..#####..|.###.###.|.##...##.|##.....##`,9],
  ['Riesenherz',`.###.###.|#########|#########|#########|#########|.#######.|..#####..|...###...|....#....`,9],
+ // Welt 4 Am Meer und Welt 5 Sternenreise
+ ['Krabbe',`#.......#|##.....##|.#.#.#.#.|..#####..|.#######.|#########|.#######.|#.#...#.#`,12],
+ ['Muschel',`....#....|..#####..|.#######.|#########|#.#.#.#.#|#########|.#######.|...###...|..#####..`,12],
+ ['Anker',`...###...|...#.#...|...###...|....#....|.#######.|....#....|#...#...#|##..#..##|.#######.|..#####..`,12],
+ ['Leuchtturm',`...###...|..#####..|...###...|...###...|..#####..|...###...|...###...|..#####..|..#####..|.#######.|#########`,12],
+ ['Segelboot',`....#....|....##...|...###...|..####...|.#####...|######...|....#....|#########|.#######.|..#####..`,12],
+ ['Qualle',`..#####..|.#######.|#########|#########|#.#.#.#.#|.#.#.#.#.|#.#.#.#.#|.#..#..#.|#...#...#`,12],
+ ['Krake',`..#####..|.#######.|##.###.##|#########|#########|.#######.|#.#.#.#.#|#.#.#.#.#|.#.#.#.#.`,12],
+ ['Delfin',`.....##....|....###....|..#######..|.#########.|###########|.#########.|...###..##.|....#....#.`,12],
+ ['Möwe',`.........|##.....##|###...###|.###.###.|..#####..|...###...|....#....`,12],
+ ['Palme',`.###.###.|#########|##.###.##|#...#...#|....#....|....#....|....#....|...###...|.#######.`,12],
+ ['Sonne',`#...#...#|.#..#..#.|..#####..|.#######.|#########|.#######.|..#####..|.#..#..#.|#...#...#`,12],
+ ['Seepferdchen',`..###..|.####..|##.##..|...##..|..###..|.####..|.###...|.####..|..###..|...##..|..##...`,12],
+ ['Planet',`....###....|..#######..|.#########.|#####.#####|###########|.#########.|..#######..|....###....`,12],
+ ['Ufo',`....###....|...#####...|.#########.|###########|#.#.#.#.#.#|.#########.|..#.....#..|.#.......#.`,12],
+ ['Rakete groß',`....#....|...###...|..#####..|..#.#.#..|..#####..|..##.##..|..#####..|.#######.|##.###.##|#..###..#|...#.#...|..#...#..`,12],
+ ['Roboter',`....#....|..#####..|..#.#.#..|..#####..|...###...|#########|#.#####.#|#.#####.#|..##.##..|..##.##..|.###.###.`,12],
+ ['Komet',`.......##|.....####|...######|.#######.|#######..|######...|#####....|.###.....`,12],
+ ['Sternschnuppe',`....#....|...###...|#########|.#######.|..#####..|.###.###.|##.....##|#........|.#.......|..#......`,12],
+ ['Herzballon',`.##.##.|#######|#######|.#####.|..###..|...#...|...#...|..#....|...#...|....#..`,12],
+ ['Schlüssel',`.###.....|#####....|##.##....|#####....|.###.....|..#......|..#......|..###....|..#......|..##.....`,12],
+ ['Gitarre',`...##|...#.|...##|...#.|..##.|.###.|#####|##.##|#####|.###.`,12],
+ ['Lokomotive',`#.....###|##....###|#########|#########|#########|.##...##.|#..#.#..#|.##...##.`,12],
+ ['Burg',`#.#...#.#|###...###|#.#.#.#.#|#########|###.#.###|#########|###...###|###...###`,12],
+ ['Regenbogen',`...#####...|.#########.|###.....###|##..###..##|#..#...#..#|#.#.....#.#|#.#.....#.#|#.#.....#.#`,12],
 ];
 const WORLDS=[
  {name:'Erste Schritte',from:1,to:12,c:'#2fa38f',bg:'../art/pfeile/welt1.webp'},
  {name:'Tierfreunde',from:13,to:24,c:'#e0802a',bg:'../art/pfeile/welt2.webp'},
  {name:'Winterfest',from:25,to:36,c:'#3c7fd6',bg:'../art/pfeile/welt3.webp'},
- {name:'Bonus',from:37,to:1e9,c:'#9a5ad6',bg:'../art/pfeile/welt4.webp'}];
+ {name:'Am Meer',from:37,to:48,c:'#1f8fb8',bg:'../art/pfeile/welt1.webp'},
+ {name:'Sternenreise',from:49,to:60,c:'#5a4fc0',bg:'../art/pfeile/welt3.webp'},
+ {name:'Bonus',from:61,to:1e9,c:'#9a5ad6',bg:'../art/pfeile/welt4.webp'}];
 const COLS=['#ef4b3c','#f6b820','#1fa99a','#2f7fdc','#8a5cf0','#ff8a1f','#ec5fa0','#5cbf3a'];
 const D=[[0,-1],[1,0],[0,1],[-1,0]],ANG=[-90,0,90,180];
 const HEAD='M48 0 L-8 -32 L-8 32 Z';
@@ -173,12 +200,14 @@ function fitMask(mo,W,H){
 const DAY0=Date.UTC(2026,0,1),today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-DAY0)/864e5)},DAILY=1e5,isDaily=n=>n>=DAILY;
 function levelDef(n){
  if(isDaily(n)){const r=rng(n*31+7),[name,m]=SHAPES[12+(r()*(SHAPES.length-12)|0)],mo=parse(m),f=fitMask(mo,13,18);return{name,mask:f.mask,motif:f.motif,pic:mo,maxLen:10,seed:n*7919+13,locks:2}}
- const[name,m,ml]=n<=SHAPES.length?SHAPES[n-1]:SHAPES[12+(n-37)%(SHAPES.length-12)],mo=parse(m),seed=n*7919+13;
+ const[name,m,ml]=n<=SHAPES.length?SHAPES[n-1]:SHAPES[12+(n-SHAPES.length-1)%(SHAPES.length-12)],mo=parse(m),seed=n*7919+13;
  if(n<=12)return{name,mask:mo,motif:mo.c,pic:mo,maxLen:ml,seed};
- // Welt 2: 9×12 bis 11×15, Welt 3: 12×16 bis 14×20, Bonus: 14×20
- const t=n<=24?(n-13)/11:n<=36?(n-25)/11:1,W=n<=24?Math.round(9+t*2):n<=36?Math.round(12+t*2):14,H=n<=24?Math.round(12+t*3):n<=36?Math.round(16+t*4):20;
+ // Welt 2: 9×12 bis 11×15, Welt 3: 12×16 bis 14×20, Welt 4: 14×20 bis 15×22, Welt 5: 15×22 bis 16×24, Bonus: 16×24
+ const t=n<=24?(n-13)/11:n<=36?(n-25)/11:n<=48?(n-37)/11:n<=60?(n-49)/11:1,
+  W=n<=24?Math.round(9+t*2):n<=36?Math.round(12+t*2):n<=48?Math.round(14+t):n<=60?Math.round(15+t):16,
+  H=n<=24?Math.round(12+t*3):n<=36?Math.round(16+t*4):n<=48?Math.round(20+t*2):n<=60?Math.round(22+t*2):24;
  const f=fitMask(mo,W,H);
- return{name,mask:f.mask,motif:f.motif,pic:mo,maxLen:n<=24?7:n<=36?9:12,seed,locks:n<25?0:n<31?1:n<37?2:3};
+ return{name,mask:f.mask,motif:f.motif,pic:mo,maxLen:n<=24?7:n<=36?9:12,seed,locks:n<25?0:n<31?1:n<37?2:n<49?3:4};
 }
 // Pfeile werden nacheinander gesetzt; jeder neue Pfeil braucht freie Bahn bis zum Rand.
 // In umgekehrter Reihenfolge entfernt ist das Feld also immer lösbar.
@@ -458,8 +487,8 @@ function openMap(celebrate){
  LevelMap.open({
   title:'Levelkarte',
   worlds:WORLDS.map(W=>({name:W.name,from:W.from,to:W.to,color:W.c,bg:W.bg})),
-  stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)?save.level||1:level+(celebrate?1:0)),totalStars:108,
-  special:n=>n===12||n===24||n===36?{kind:'end',label:'Weltende'}:n===25?{kind:'key',label:'Schlösser'}:n===13?{img:picURL(levelDef(n).pic,'#fff'),label:'Große Bretter'}:n<=save.max?{img:picURL(levelDef(n).pic,'#fff')}:null,
+  stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)?save.level||1:level+(celebrate?1:0)),totalStars:SHAPES.length*3,
+  special:n=>n<=SHAPES.length&&n%12===0?{kind:'end',label:'Weltende'}:n===25?{kind:'key',label:'Schlösser'}:n===13?{img:picURL(levelDef(n).pic,'#fff'),label:'Große Bretter'}:n<=save.max?{img:picURL(levelDef(n).pic,'#fff')}:null,
   daily:{title:'Tagesrätsel',text:ds?'★'.repeat(ds)+' geschafft':'Heute noch offen',done:!!ds,onClick:()=>go(DAILY+today())},
   celebrate,
   onPick:n=>go(n)
