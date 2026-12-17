@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wassergarten</title>
-<meta name="claude:search" content="Wassergarten: ein Terrassengarten am Hang. Schleusen antippen, damit das Wasser aus der Quelle so fließt, dass jedes Beet genau seine Tropfen bekommt. Wasser teilt sich gleichmäßig an Verzweigungen. 60 Level in sechs Gärten mit Teichen, Terrassenbeeten, zwei Quellen und Drehschleusen, Sterne, Levelkarte.">
+<meta name="claude:search" content="Wassergarten: ein Hang im Querschnitt. Oben sprudelt die Quelle, das Wasser fällt nach unten, läuft auf Kanten zur Seite und füllt Mulden. Mit wenigen Steinen (später auch Schaufeln) lenkt man es so, dass alle Blumen Wasser bekommen, aber Bienenstock und Igel trocken bleiben. 60 Level in sechs Gärten, Sterne nach Versuchen, Levelkarte.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
@@ -23,8 +23,12 @@ footer .tb,header .btn{position:relative;border:0;color:#fff8ec;font-weight:800;
 footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:92px;padding:5px 4px 4px;min-height:50px;border-radius:18px;font-size:13px;line-height:1.05}
 footer .tb .ic{display:block;width:32px;height:32px;background:center/contain no-repeat}
 @media not ((min-width:900px) and (min-aspect-ratio:5/4)){footer .tb .lb{display:none}}
-footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+footer .tb:active,header .btn:active,#go:active{transform:translateY(3px)}
 footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
+#go{flex:2.2;max-width:240px;min-height:56px;border:0;border-radius:20px;font:800 21px/1 var(--disp);color:#fff;text-shadow:0 1px 0 rgba(0,40,90,.6);background:linear-gradient(#7cc6ff,#2f86d8 60%,#1f63a8);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(10,40,90,.35),0 4px 0 #154a80,0 6px 10px rgba(0,0,0,.35);white-space:nowrap}
+#go.back{background:linear-gradient(#f6d29a,#d99a52);color:#5a2e0c;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #8e5522,0 6px 10px rgba(0,0,0,.3)}
+#go:disabled{opacity:.7}
+html.pcwide footer #go{flex:none;width:100%;max-width:200px;min-height:64px}
 #toast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:5;max-width:min(92vw,420px);width:max-content;padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.95);color:#1d1b2c;font-weight:700;font-size:17px;line-height:1.25;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #win{background:rgba(10,20,4,.35)}
@@ -44,8 +48,8 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
- <button class="tb" id="hint" aria-label="Tipp"><i class="ic" data-i="hint"></i><span class="lb">Tipp</span></button>
- <button class="tb" id="redo" aria-label="Von vorn"><i class="ic" data-i="redo"></i><span class="lb">Von vorn</span></button>
+ <button id="go">Wasser marsch!</button>
+ <button class="tb" id="redo" aria-label="Steine zurücknehmen"><i class="ic" data-i="redo"></i><span class="lb">Zurücknehmen</span></button>
 </footer>
 <div id="toast"></div>
 <div class="overlay low" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Alles blüht!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
@@ -54,330 +58,289 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 {
 // ---------- Gärten (Welten) ----------
 const WORLDS=[
- {name:'Kräutergarten',color:'#4f9a3a',hue:'#6f9a45',neu:''},
- {name:'Gemüsegarten',color:'#c9823a',hue:'#7d8f3f',neu:'Neu: Zwei Rinnen können in dasselbe Beet fließen. Der Teich nimmt jedes Wasser auf.'},
- {name:'Reisterrassen',color:'#2f9a7a',hue:'#5d9a5a',neu:'Neu: Terrassenbeete. Ist ein Terrassenbeet voll, fließt der Rest weiter nach unten.'},
- {name:'Rosengarten',color:'#c04a6a',hue:'#7a8a48',neu:'Neu: Jetzt gibt es zwei Quellen.'},
- {name:'Seerosenteich',color:'#3d7fc4',hue:'#5a8a62',neu:'Neu: Drehschleusen. Sie schicken das Wasser entweder links oder rechts entlang.'},
- {name:'Schlossgarten',color:'#8a6ad0',hue:'#6a8a4a',neu:'Der Schlossgarten: alles zusammen.'}];
+ {name:'Kräuterhang',color:'#4f9a3a',sky:['#bfe3f5','#eaf6ec'],earth:'#8a6038',neu:''},
+ {name:'Bienenwiese',color:'#d4a12a',sky:['#c6e6f2','#f3f3dc'],earth:'#8f6236',neu:'Bienenstöcke und Igel mögen kein Wasser. Sie müssen trocken bleiben.'},
+ {name:'Teichgarten',color:'#2f86c9',sky:['#b8dcf0','#e4f2f0'],earth:'#7d5a38',neu:'Mulden laufen voll. Erst wenn eine Mulde voll ist, fließt das Wasser über den Rand.'},
+ {name:'Zwei Quellen',color:'#2f9a7a',sky:['#c2e2ee','#eef4e2'],earth:'#86603a',neu:'Jetzt sprudeln zwei Quellen.'},
+ {name:'Gärtnerei',color:'#b0466e',sky:['#d6e2f2','#f4ede2'],earth:'#7a5434',neu:'Neu: die Schaufel. Tippe auf lockere Erde, um sie wegzugraben.'},
+ {name:'Schlossgarten',color:'#6a5ad0',sky:['#c9d6f0','#efe9f2'],earth:'#6e5236',neu:'Der Schlossgarten: alles zusammen.'}];
 const MAIN=60;
-const FLOWERS=['#ff6b8a','#ffcf3a','#b98cff','#ff8a3a','#ff4d5a','#ffffff','#6ec6ff'];
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 function cfg(n){
  const w=Math.min(5,Math.floor((n-1)/10)),k=(n-1)%10,over=Math.max(0,n-MAIN);
  const c={n,w,k};
  if(n<=MAIN){
-  c.rows=[[3,3,3,3,4,4,4,4,4,4],[4,4,4,4,4,5,5,5,5,5],[4,4,5,5,5,5,5,5,6,6],[4,5,5,5,5,5,6,6,6,6],[5,5,5,5,6,6,6,6,6,6],[5,6,6,6,6,6,6,6,6,6]][w][k];
-  c.cols=[[3,3,3,3,3,3,4,4,4,4],[3,4,4,4,4,4,4,4,5,5],[4,4,4,4,4,5,5,5,5,5],[4,4,4,5,5,5,5,5,5,5],[4,4,5,5,5,5,5,5,5,5],[5,5,5,5,5,5,5,5,5,5]][w][k];
-  c.gates=[[2,2,3,3,3,4,4,4,5,5],[3,4,4,4,5,5,5,6,6,6],[4,4,5,5,5,6,6,6,7,7],[4,5,5,6,6,6,7,7,7,8],[5,5,6,6,6,7,7,8,8,8],[6,7,7,8,8,8,9,9,10,10]][w][k];
-  c.minMoves=[[1,1,2,2,2,2,3,3,3,3],[2,2,3,3,3,3,4,4,4,4],[2,3,3,3,4,4,4,4,5,5],[3,3,3,4,4,4,5,5,5,5],[3,3,4,4,4,5,5,5,5,6],[4,4,5,5,5,5,6,6,6,6]][w][k];
-  c.merge=w>=1;c.pond=w===0?.45:w!==2?.25:.12;c.terrace=w===2?.45:w>=3?.22:0;c.springs=w===3||(w===5&&k%2===0)||(w===4&&k>6)?2:1;c.rot=w===4?(k<3?1:2):w===5?1:0;
+  c.cols=[6,7,7,7,7,8][w];c.rows=[8,9,10,10,10,11][w]+(k>6?1:0);
+  c.stones=[[1,1,1,1,1,2,1,2,2,2],[1,2,1,2,2,2,2,2,3,2],[2,2,2,2,2,3,2,3,3,3],[2,2,2,3,2,3,3,3,3,3],[1,1,2,2,2,2,2,3,2,3],[2,3,2,3,3,3,3,3,3,3]][w][k];
+  c.digs=w===4?(k<7?1:2):w===5?(k%3===1?0:1):0;
+  if(w===4&&k>=7)c.stones=Math.max(1,c.stones-1);
+  c.bad=w===0?0:w===1?(k<3?1:2):2+(k>5?1:0);
+  c.flowers=w===0?(k<4?1:2):k<5?2:3;
+  c.basins=w>=2?(k<5?1:2):0;
+  c.springs=w===3||(w===5&&k%2===1)?2:1;
  }else{
-  const r=rng(n*13+1);c.rows=6;c.cols=5;c.gates=8+Math.floor(r()*3);c.minMoves=Math.min(7,5+Math.floor(over/10));c.merge=true;c.pond=.2;c.terrace=.25;c.springs=r()<.5?2:1;c.rot=Math.floor(r()*3);
+  const r=rng(n*13+1);c.cols=8;c.rows=11+Math.floor(r()*2);c.stones=3;c.digs=r()<.5?1:0;c.bad=3;c.flowers=3;c.basins=2;c.springs=r()<.5?2:1;
  }
+ c.acts=c.stones+c.digs;
  return c;
 }
 
-// ---------- Garten bauen ----------
-// Knoten: spring (Quelle, Menge), j (Verzweigung), bed (Beet, braucht need), ter (Terrassenbeet: behält cap, Rest fließt weiter), pond (Teich).
-// Rinnen: von Knoten zu Knoten; manche haben eine Schleuse (offen/zu). Eine Drehschleuse sitzt an einer Verzweigung mit zwei Rinnen.
-let N=[],E=[],V=[],sol=null,minT=0,amount=0;
-function generate(c){
- for(let attempt=0;attempt<900;attempt++){
-  const r=rng(c.n*7717+attempt*104729+3);
-  if(tryBuild({...c,minMoves:Math.max(1,c.minMoves-Math.floor(attempt/150))},r))return true;
- }
- // Notfall: einfacher Garten
- for(let a=0;a<300;a++)if(tryBuild({...c,gates:3,minMoves:1,rows:4,cols:3,springs:1,rot:0,terrace:0,pond:.5,merge:true},rng(c.n*3+a)))return true;return false;
-}
-const WHY={};const why=k=>{WHY[k]=(WHY[k]||0)+1;return false};
-function tryBuild(c,r){
- N=[];E=[];V=[];sol=null;
- const R=c.rows,K=c.cols,grid=[];for(let y=0;y<R;y++)grid.push(new Array(K).fill(null));
- const mk=(type,x,y)=>{const o={id:N.length,type,x,y,out:[],inn:[],need:0,cap:0,rot:0,flower:FLOWERS[Math.floor(r()*FLOWERS.length)]};N.push(o);grid[y][x]=o;return o};
- // Quellen
- if(c.springs===1)mk('spring',Math.floor(K/2)-(K%2?0:(r()<.5?1:0)),0);
- else{mk('spring',Math.min(1,K-1)-(K>=5&&r()<.5?1:0),0);mk('spring',K-1-(K>=5&&r()<.5?1:0),0)}
- const used=new Set();
- for(let y=0;y<R-1;y++){
-  const row=grid[y].map((n,x)=>n?x:-1).filter(x=>x>=0);
-  for(const x of row){const n=grid[y][x];if(n.type==='bed'||n.type==='pond')continue;
-   // mögliche Ziele darunter, ohne Überkreuzung
-   let opts=[x-1,x,x+1].filter(t=>t>=0&&t<K);
-   opts=opts.filter(t=>!(t===x-1&&used.has(y+':'+(x-1)+'>'+x))&&!(t===x+1&&used.has(y+':'+(x+1)+'>'+x)));
-   let cnt=n.type==='spring'?(r()<.75?2:opts.length>=3&&r()<.5?3:2):r()<.7?2:r()<.6?1:3;
-   if(y===R-2&&cnt<2&&opts.length>=2)cnt=2;
-   cnt=Math.min(cnt,opts.length);
-   const pick=opts.sort(()=>r()-.5).slice(0,cnt).sort((a,b)=>a-b);
-   for(const t of pick){
-    let ch=grid[y+1][t];
-    if(ch&&!c.merge){continue}
-    if(!ch){const last=y+1===R-1;let type='j';
-     if(last)type=c.pond&&r()<c.pond?'pond':'bed';
-     else if(y+1>=1&&r()<.16)type='bed';
-     else if(c.terrace&&r()<c.terrace)type='ter';
-     ch=mk(type,t,y+1)}
-    if(ch.type==='spring')continue;
-    const e={id:E.length,a:n,b:ch,gate:false,open:true};E.push(e);n.out.push(e);ch.inn.push(e);used.add(y+':'+x+'>'+t);
-   }
+// ---------- Gelände ----------
+// Felder: 0 Luft, 1 Fels/Erde, 2 lockere Erde (wegschaufelbar), 3 Blume, 4 Bienenstock, 5 Igel, 6 Quelle
+const AIR=0,ROCK=1,DIRT=2,FLOWER=3,HIVE=4,HOG=5,SPRING=6;
+let G=null,Wd=0,Ht=0,stones=new Set(),digs=new Set(),solveInfo=null;
+const solid=(g,x,y,st,dg)=>{const v=g[y*Wd+x];if(v===ROCK)return true;if(v===DIRT)return!(dg&&dg.has(y*Wd+x));return!!(st&&st.has(y*Wd+x))};
+// Wasser ausbreiten: fällt, läuft auf Kanten zur Seite, füllt Mulden. Ergebnis je Feld: 0 trocken, 1 fließend, 2 stehend.
+function simulate(g,st,dg){
+ const N=Wd*Ht,wet=new Uint8Array(N);
+ const S=(x,y)=>x<0||x>=Wd||y<0||y>=Ht?false:solid(g,x,y,st,dg);
+ const set=(x,y,v)=>{if(x>=0&&x<Wd&&y>=0&&y<Ht&&wet[y*Wd+x]<v)wet[y*Wd+x]=v};
+ const floor=(x,y)=>y+1<Ht&&(S(x,y+1)||wet[(y+1)*Wd+x]===2);
+ let guard=0;
+ const fall=(x,y)=>{
+  if(++guard>3000)return;
+  while(true){
+   if(y>=Ht)return;
+   if(wet[y*Wd+x]===1&&!floor(x,y))return; // hier floss schon Wasser durch
+   set(x,y,1);
+   if(y+1>=Ht)return; // unten versickert
+   if(!floor(x,y)){y++;continue}
+   break;
   }
- }
- // Knoten ohne Abfluss werden Beete; Verzweigungen mit nur einer Rinne bleiben Durchlauf
- for(const n of N){if((n.type==='j'||n.type==='ter')&&!n.out.length)n.type='bed'}
- // Durchlaufstellen (eine Rinne rein, eine raus) zeichnen wir ohne Becken: die Rinne läuft einfach weiter
- for(const n of N)n.pass=n.type==='j'&&n.inn.length===1&&n.out.length===1;
- const beds=N.filter(n=>n.type==='bed');if(beds.length<2)return why('beds');
- if(N.some(n=>n.type!=='spring'&&!n.inn.length))return why('orphan');
- // Drehschleusen an Verzweigungen mit genau zwei Rinnen
- const two=N.filter(n=>(n.type==='j')&&n.out.length===2).sort(()=>r()-.5);
- for(let i=0;i<c.rot&&i<two.length;i++){two[i].rotor=true;V.push({kind:'rot',n:two[i]})}
- // Schleusen auf Rinnen von Verzweigungen (nicht an Drehschleusen)
- const cand=E.filter(e=>!e.a.rotor&&(e.a.out.length>=2||e.b.type==='bed'||e.b.type==='ter')).sort(()=>r()-.5);
- const gn=Math.max(1,c.gates-V.length);
- for(let i=0;i<gn&&i<cand.length;i++){cand[i].gate=true;V.push({kind:'gate',e:cand[i]})}
- if(V.length>14||V.length<2)return why('vars');
- // Terrassen: Anteil, den sie behalten
- for(const n of N)if(n.type==='ter')n.keep=[.5,1/3,2/3][Math.floor(r()*3)];
- // Lösung würfeln
- for(let t=0;t<60;t++){
-  let m=0;V.forEach((v,i)=>{if(v.kind==='rot'?r()<.5:r()<.68)m|=1<<i});
-  const f=flow(m,1,true);if(!f.ok){why('flood');continue}
-  if(beds.some(b=>f.in[b.id]<1e-9)){why('drybed');continue}
-  if(N.some(n=>n.type==='ter'&&f.in[n.id]<1e-9))continue;
-  // kleinste Quellmenge, bei der alles ganze Tropfen sind
-  let S=0;for(let s=4;s<=24;s++){const ok=N.every(n=>{if(n.type==='bed'||n.type==='ter'){const v=n.type==='bed'?f.in[n.id]*s:f.keepAmt[n.id]*s;return Math.abs(v-Math.round(v))<1e-6&&Math.round(v)>=1&&Math.round(v)<=8}return true});if(ok){S=s;break}}
-  if(!S){why('S');continue}
-  for(const n of N){if(n.type==='bed')n.need=Math.round(f.in[n.id]*S);if(n.type==='ter')n.cap=Math.round(f.keepAmt[n.id]*S)}
-  amount=S;for(const n of N)if(n.type==='spring')n.amt=S;
-  // Start: alle Schleusen offen, Drehschleusen links
-  const start=V.reduce((a,v,i)=>a|(v.kind==='gate'?1<<i:0),0);
-  // alle Lösungen suchen
-  const sols=[];for(let q=0;q<(1<<V.length);q++)if(solved(q))sols.push(q);
-  if(!sols.length){why('nosol');continue}
-  if(sols.includes(start)){why('startsolved');continue}
-  let best=99,bs=0;for(const q of sols){const d=popc(q^start);if(d<best){best=d;bs=q}}
-  if(best<c.minMoves){why('min');continue}
-  if(sols.length>Math.max(3,V.length)){why('many');continue}
-  sol=sols;minT=best;
-  setMask(start);
-  return true;
- }
- return why('tries');
+  // Auf Boden oder stehendem Wasser: zur Seite ausbreiten, notfalls Mulde füllen
+  while(y>=0){
+   if(++guard>3000)return;
+   let l=x,r=x,lo=false,ro=false;
+   while(true){if(!floor(l,y)){lo=true;break}if(l-1<0){lo=true;l=-1;break}if(S(l-1,y))break;l--}
+   while(true){if(!floor(r,y)){ro=true;break}if(r+1>=Wd){ro=true;r=Wd;break}if(S(r+1,y))break;r++}
+   if(!lo&&!ro){for(let i=l;i<=r;i++)set(i,y,2);y--;if(y<0)return;if(S(x,y))return;continue}
+   for(let i=Math.max(0,l);i<=Math.min(Wd-1,r);i++)set(i,y,1);
+   if(lo&&l>=0)fall(l,y+1);
+   if(ro&&r<Wd)fall(r,y+1);
+   return;
+  }
+ };
+ for(let x=0;x<Wd;x++)if(g[x]===SPRING){set(x,0,1);fall(x,1)}
+ return wet;
 }
-const popc=x=>{let c=0;while(x){c+=x&1;x>>>=1}return c};
-function apply(m){V.forEach((v,i)=>{const on=!!(m>>i&1);if(v.kind==='gate')v.e.open=on;else{v.n.rot=on?1:0}})}
-function isOpen(e){if(e.a.rotor)return e.a.out.indexOf(e)===e.a.rot;return e.open}
-// Wasser verteilen: Mengen je Knoten und Rinne. frac=true rechnet mit Anteilen (Terrassen behalten ihren Anteil).
-function flow(m,S,frac){
- const save=mask;apply(m);
- const inn=new Array(N.length).fill(0),ch=new Array(E.length).fill(0),keepAmt=new Array(N.length).fill(0),flood=new Array(N.length).fill(0);let ok=true;
- const order=N.slice().sort((a,b)=>a.y-b.y);
- for(const n of order){
-  let w=n.type==='spring'?(frac?S:n.amt):inn[n.id];
-  if(n.type==='bed'||n.type==='pond')continue;
-  if(n.type==='ter'){const k=frac?w*n.keep:Math.min(w,n.cap);keepAmt[n.id]=k;w-=k}
-  const outs=n.out.filter(isOpen);
-  if(w>1e-9){if(!outs.length){flood[n.id]=w;ok=false;continue}for(const e of outs){ch[e.id]=w/outs.length;inn[e.b.id]+=w/outs.length}}
- }
- apply(save);
- return{in:inn,ch,keepAmt,flood,ok};
+function judge(g,wet){
+ let ok=true,dry=0,bad=0;
+ for(let i=0;i<g.length;i++){if(g[i]===FLOWER&&!wet[i]){ok=false;dry++}if((g[i]===HIVE||g[i]===HOG)&&wet[i]){ok=false;bad++}}
+ return{ok,dry,bad};
 }
-function solved(m){const f=flow(m,0,false);if(!f.ok)return false;for(const n of N){if(n.type==='bed'&&Math.abs(f.in[n.id]-n.need)>1e-6)return false;if(n.type==='ter'&&f.in[n.id]<n.cap-1e-6)return false}return true}
+
+// Level bauen: Gelände würfeln, eine Lösung würfeln, Blumen und Verbotenes so setzen, dass genau diese Art Lösung nötig ist
+const HINT={1:[0,5],2:[0,13],3:[0,9],4:[0,3],5:[0,13],6:[1,0],7:[0,11],8:[1,4],9:[1,19],10:[1,5],11:[0,7],12:[0,139],13:[0,35],14:[0,26],15:[0,55],16:[0,15],17:[0,40],18:[0,12],19:[1,81],20:[0,19],21:[0,59],22:[0,31],23:[1,13],24:[0,76],25:[0,7],26:[0,256],27:[0,32],28:[0,251],29:[0,203],30:[0,215],31:[0,202],32:[0,216],33:[0,145],34:[1,10],35:[0,120],36:[1,4],37:[2,3],38:[0,243],39:[0,100],40:[1,20],41:[0,29],42:[0,7],43:[0,2],44:[0,125],45:[0,67],46:[0,129],47:[0,62],48:[1,75],49:[0,7],50:[0,27],51:[1,30],52:[1,76],53:[0,127],54:[0,242],55:[1,0],56:[0,43],57:[0,86],58:[0,0],59:[2,7],60:[1,14],61:[0,173],62:[1,46],63:[2,20],64:[2,20],65:[2,0],66:[0,94],67:[1,8],68:[1,29],69:[0,24],70:[1,97],71:[1,41],72:[1,100],73:[0,141],74:[0,16],75:[0,31],76:[0,178],77:[1,5],78:[1,34],79:[0,118],80:[1,88],81:[1,7],82:[2,33],83:[0,143],84:[1,15],85:[1,6],86:[3,19],87:[1,45],88:[1,113],89:[0,183],90:[1,11],91:[1,66],92:[0,16],93:[1,16],94:[1,57],95:[1,33],96:[0,142],97:[0,120],98:[1,26],99:[0,70],100:[0,239]};
+function generate(c){
+ // Stufen: erst die volle Aufgabe, dann schrittweise leichter, damit jedes Level schnell steht
+ const tiers=[c];let t={...c};
+ for(let i=0;i<4;i++){t={...t};if(t.stones>1&&(i%2===0||!t.digs))t.stones--;else if(t.digs)t.digs--;else if(t.flowers>1)t.flowers--;else t.bad=Math.max(0,t.bad-1);t.acts=t.stones+t.digs;tiers.push(t)}
+ tiers.push({...c,stones:1,digs:0,bad:1,flowers:1,basins:0,springs:1,acts:1});
+ const ok=(k,a,tr)=>{const T={...tiers[k],trusted:!!tr};if(tryBuild(T,rng(c.n*7717+a*104729+k*31337+11))){Object.assign(c,{stones:T.stones,digs:T.digs,acts:T.acts,tier:k,seed:a});return true}return false};
+ const h=HINT[c.n];if(h&&ok(h[0],h[1],1))return true; // vorab gesuchte Startzahl: Level steht sofort
+ for(let k=0;k<tiers.length;k++)for(let a=0;a<(k?120:260);a++)if(ok(k,a))return true;
+ return false;
+}
+function tryBuild(c,r){
+ Wd=c.cols;Ht=c.rows;const g=new Uint8Array(Wd*Ht);
+ const I=(x,y)=>y*Wd+x;
+ // Boden: Höhenprofil
+ let h=1+Math.floor(r()*2);
+ for(let x=0;x<Wd;x++){if(r()<.35)h=Math.max(1,Math.min(3,h+(r()<.5?-1:1)));for(let y=Ht-h;y<Ht;y++)g[I(x,y)]=ROCK}
+ // Felsvorsprünge
+ const ledges=Math.round(Ht/2.6)+Math.floor(r()*2);
+ for(let i=0;i<ledges;i++){const y=2+Math.floor(r()*(Ht-5)),len=2+Math.floor(r()*3),x0=Math.floor(r()*(Wd-len+1));
+  for(let x=x0;x<x0+len;x++)g[I(x,y)]=ROCK;
+  if(r()<.25&&y-1>1){const ex=r()<.5?x0:x0+len-1;g[I(ex,y-1)]=ROCK}}
+ // Mulden: Becken aus Fels mit Rand
+ for(let b=0;b<c.basins;b++){const y=3+Math.floor(r()*(Ht-6)),len=3+Math.floor(r()*2),x0=Math.floor(r()*(Wd-len+1));
+  for(let x=x0;x<x0+len;x++)g[I(x,y)]=ROCK;g[I(x0,y-1)]=ROCK;g[I(x0+len-1,y-1)]=ROCK;if(r()<.5&&y-2>1)g[I(r()<.5?x0:x0+len-1,y-2)]=ROCK}
+ // lockere Erde
+ if(c.digs){const cand=[];for(let i=Wd*2;i<Wd*(Ht-1);i++)if(g[i]===ROCK)cand.push(i);cand.sort(()=>r()-.5);for(let i=0;i<Math.min(cand.length,c.digs+2+Math.floor(r()*3));i++)g[cand[i]]=DIRT}
+ // Quellen in der obersten Reihe
+ for(let x=0;x<Wd;x++){g[I(x,0)]=AIR}
+ const sx=[];if(c.springs===1)sx.push(1+Math.floor(r()*(Wd-2)));else{const a=Math.floor(r()*Math.floor(Wd/2)),b=Math.ceil(Wd/2)+Math.floor(r()*Math.floor(Wd/2));sx.push(Math.min(a,Wd-1),Math.min(b,Wd-1))}
+ for(const x of sx){g[I(x,0)]=SPRING;g[I(x,1)]=AIR}
+ G=g;
+ const w0=simulate(g);
+ const blocked=i=>{const x=i%Wd,y=Math.floor(i/Wd);return y<=1&&sx.includes(x)||y===0};
+ const nearWet=(wet,i)=>{const x=i%Wd,y=Math.floor(i/Wd);return[[0,0],[1,0],[-1,0],[0,-1]].some(([dx,dy])=>{const X=x+dx,Y=y+dy;return X>=0&&X<Wd&&Y>=0&&Y<Ht&&wet[I(X,Y)]})};
+ // Lösung würfeln: Aktionen nahe dem aktuellen Wasser
+ const st=new Set(),dg=new Set();let wcur=w0;
+ for(let i=0;i<c.stones;i++){const cand=[];for(let j=0;j<g.length;j++)if(g[j]===AIR&&!st.has(j)&&!blocked(j)&&wcur[j])cand.push(j);if(!cand.length)return false;st.add(cand[Math.floor(r()*cand.length)]);wcur=simulate(g,st,dg)}
+ for(let i=0;i<c.digs;i++){const cand=[];for(let j=0;j<g.length;j++)if(g[j]===DIRT&&!dg.has(j)&&nearWet(wcur,j))cand.push(j);if(!cand.length)return false;dg.add(cand[Math.floor(r()*cand.length)]);wcur=simulate(g,st,dg)}
+ const w1=wcur;
+ // Standplätze: Luft mit festem Fels darunter (nicht auf Lösungsfeldern)
+ const ground=i=>{const x=i%Wd,y=Math.floor(i/Wd);return y>=2&&y+1<Ht&&g[i]===AIR&&g[I(x,y+1)]===ROCK&&!st.has(i)};
+ const onlyNew=[],onlyOld=[],nearDry=[];
+ for(let i=0;i<g.length;i++){if(!ground(i))continue;if(w1[i]&&!w0[i])onlyNew.push(i);else if(w0[i]&&!w1[i])onlyOld.push(i);else if(!w0[i]&&!w1[i]&&(nearWet(w0,i)||nearWet(w1,i)))nearDry.push(i)}
+ if(!onlyNew.length)return false;
+ onlyNew.sort(()=>r()-.5);
+ for(const i of onlyNew.slice(0,c.flowers))g[i]=FLOWER;
+ let nb=0;
+ for(const i of onlyOld.sort(()=>r()-.5).concat(nearDry.sort(()=>r()-.5))){if(nb>=c.bad)break;if(g[i]!==AIR)continue;g[i]=r()<.55?HIVE:HOG;nb++}
+ if(c.bad&&nb<1)return false;
+ // Prüfen: Ausgangslage darf nicht passen; gewürfelte Lösung muss passen
+ if(judge(g,simulate(g)).ok)return false;
+ if(!judge(g,simulate(g,st,dg)).ok)return false;
+ // Löser: keine Lösung mit weniger Aktionen, nicht zu viele Lösungen
+ const res=c.trusted?{min:c.acts,count:1,checks:0}:solve(g,c.stones,c.digs); // vorab geprüfte Level nicht nochmal lösen
+ if(res.checks>30000)return false;
+ if(res.min<c.acts)return false;
+ if(res.count>c.acts+2)return false;
+ solveInfo={sol:{st:[...st],dg:[...dg]},count:res.count,min:res.min,checks:res.checks};
+ return true;
+}
+// Alle sinnvollen Kombinationen bis zur erlaubten Zahl Steine und Schaufeln durchprobieren
+function solve(g,maxSt,maxDg){
+ const cells=[];for(let y=1;y<Ht;y++)for(let x=0;x<Wd;x++){const i=y*Wd+x;if(g[i]!==AIR)continue;if(y===1&&g[x]===SPRING)continue;cells.push(i)}
+ const dirt=[];for(let i=0;i<g.length;i++)if(g[i]===DIRT)dirt.push(i);
+ let min=99,count=0,checks=0;
+ const test=(st,dg)=>{checks++;const wet=simulate(g,st,dg);if(judge(g,wet).ok){const n=st.size+dg.size;if(n<min){min=n;count=0}if(n===min)count++;return wet}return wet};
+ // Steine nur auf Felder, die beim aktuellen Stand nass sind (sonst ändern sie nichts)
+ // jede Reihenfolge zulassen (ein Stein kann erst nach einem anderen nass werden), schon Gesehenes überspringen
+ const seen=new Set();
+ const recSt=(st,dg,left,from,wet)=>{
+  if(left===0)return;
+  for(const i of cells){if(st.has(i)||!wet[i])continue;st.add(i);const k=[...st].sort((a,b)=>a-b).join(',')+'|'+[...dg].sort((a,b)=>a-b).join(',');
+   if(!seen.has(k)){seen.add(k);const w2=test(st,dg);recSt(st,dg,left-1,0,w2)}st.delete(i);if(checks>30000)return}
+ };
+ const recDg=(dg,left,from)=>{const w=test(new Set(),dg);recSt(new Set(),dg,maxSt,0,w);if(left===0)return;for(const i of dirt){if(i<from)continue;dg.add(i);recDg(dg,left-1,i+1);dg.delete(i)}};
+ recDg(new Set(),maxDg,0);
+ return{min,count,checks};
+}
 
 // ---------- Zustand ----------
-const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
-const KEY='spielkiste.wasser.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
+const $=id=>document.getElementById(id),cv=$('cv'),g2=cv.getContext('2d');
+const KEY='spielkiste.wasser2.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
 let save={level:1,max:1,stars:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,stars:{...(s.stars||{})}}}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'wasser',save,score:save.max-1},'*')};
 
-let level=1,C=null,mask=0,moves=0,hints=0,won=false,F=null,clock=0,started=false,fx=[],hintV=-1,hintT=0;
-let W=0,H=0,dpr=1,ox=0,oy=0,bw=0,bh=0,cw=12,unit=60,staticL=null,bgImg=null;
-const shown={}; // angezeigte Füllung je Knoten (läuft weich nach)
-function setMask(m){mask=m;apply(m);F=flow(m,0,false)}
+let level=1,C=null,tries=0,won=false,clock=0,fx=[],mode='plan',wet=null,ghost=null,order=null,runT=0,runEnd=0,result=null;
+let W=0,H=0,dpr=1,ox=0,oy=0,cs=40,staticL=null;
+const bloom={};
+const STEP=.05,FLOWERS=['#ff6b8a','#ffcf3a','#b98cff','#ff8a3a','#ff4d5a','#6ec6ff','#ffffff'];
 
 // ---------- Anordnung ----------
 function layout(){
  const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2.5,devicePixelRatio||1);
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  if(!C)return;
- bh=H-20;bw=Math.min(W-20,bh*1.5,C.cols*190);ox=(W-bw)/2;oy=10;
- unit=Math.min(bw/C.cols,bh/(C.rows+.3));
- cw=Math.max(9,Math.min(18,unit*.13));
- const top=oy+unit*.62,bot=oy+bh-unit*.55;
- for(const n of N){n.px=ox+(n.x+.5)*bw/C.cols;n.py=C.rows>1?top+n.y*(bot-top)/(C.rows-1):top}
- for(const e of E)geom(e);
+ cs=Math.floor(Math.min((W-12)/Wd,(H-10)/Ht));ox=Math.round((W-cs*Wd)/2);oy=Math.round((H-cs*Ht)/2);
  drawStatic();
 }
-function geom(e){
- const A=e.a,B=e.b,ax=A.px,ay=A.py+nodeH(A)*.35,bx=B.px,by=B.py-nodeH(B)*.42;
- const pts=[],N2=24;let len=0,px=ax,py=ay;const dy=by-ay;
- for(let i=0;i<=N2;i++){const t=i/N2,u=1-t,c1y=ay+dy*.55,c2y=by-dy*.55;const x=u*u*u*ax+3*u*u*t*ax+3*u*t*t*bx+t*t*t*bx,y=u*u*u*ay+3*u*u*t*c1y+3*u*t*t*c2y+t*t*t*by;if(i)len+=Math.hypot(x-px,y-py);pts.push([x,y,len]);px=x;py=y}
- e.pts=pts;e.len=len;const m=pts[Math.round(N2*.5)];e.mx=m[0];e.my=m[1];
- const a=pts[Math.round(N2*.42)],b=pts[Math.round(N2*.58)];e.ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-}
-function nodeH(n){if(n.pass)return 0;return n.type==='bed'||n.type==='ter'?unit*.5:n.type==='pond'?unit*.44:n.type==='spring'?unit*.5:unit*.26}
-function nodeW(n){return n.type==='bed'||n.type==='ter'?Math.min(unit*.86,bw/C.cols*.9):n.type==='pond'?unit*.8:unit*.3}
+const cx=i=>ox+(i%Wd)*cs,cy=i=>oy+Math.floor(i/Wd)*cs;
 
 // ---------- Zeichnen ----------
-function shade(hex,p){let n=parseInt(hex.slice(1),16),r=n>>16,g2=n>>8&255,b=n&255;const f=p/100;const m=v=>Math.max(0,Math.min(255,Math.round(f>0?v+(255-v)*f:v*(1+f))));return'#'+((1<<24)|(m(r)<<16)|(m(g2)<<8)|m(b)).toString(16).slice(1)}
-function trace(c,e,t0,t1){c.beginPath();const p=e.pts,a=Math.floor((t0||0)*(p.length-1)),b=Math.ceil((t1??1)*(p.length-1));for(let i=a;i<=b;i++)i===a?c.moveTo(p[i][0],p[i][1]):c.lineTo(p[i][0],p[i][1])}
+function shade(hex,p){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=p/100;const m=v=>Math.max(0,Math.min(255,Math.round(f>0?v+(255-v)*f:v*(1+f))));return'#'+((1<<24)|(m(r)<<16)|(m(g)<<8)|m(b)).toString(16).slice(1)}
 function drawStatic(){
  staticL=document.createElement('canvas');staticL.width=cv.width;staticL.height=cv.height;const c=staticL.getContext('2d');c.scale(dpr,dpr);
- const hue=WORLDS[C.w].hue;
- if(bgImg&&bgImg.complete&&bgImg.naturalWidth){const s=Math.max(W/bgImg.naturalWidth,H/bgImg.naturalHeight);c.drawImage(bgImg,(W-bgImg.naturalWidth*s)/2,(H-bgImg.naturalHeight*s)/2,bgImg.naturalWidth*s,bgImg.naturalHeight*s);c.fillStyle='rgba(10,20,5,.18)';c.fillRect(0,0,W,H)}
- else{
-  // Hang mit Terrassen: Streifen je Reihe mit Trockenmauer
-  const top=N.length?Math.min(...N.map(n=>n.py)):0,bot=N.length?Math.max(...N.map(n=>n.py)):H,step=C.rows>1?(bot-top)/(C.rows-1):H;
-  const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,shade(hue,22));gr.addColorStop(1,shade(hue,-30));c.fillStyle=gr;c.fillRect(0,0,W,H);
-  const rr=rng(7);
-  for(let y=0;y<C.rows;y++){
-   const wy=top+(y+.5)*step;if(wy>H)break;
-   c.fillStyle=shade(hue,8-y*6);c.fillRect(0,wy-step,W,step);
-   // Mauer
-   c.fillStyle='rgba(0,0,0,.25)';c.fillRect(0,wy+2,W,6);
-   for(let x=-10;x<W;){const w=18+rr()*26;c.fillStyle=`hsl(35,${12+rr()*10}%,${52+rr()*14}%)`;c.beginPath();c.roundRect(x,wy-9,w-3,11,4);c.fill();x+=w}
-   // Grasbüschel
-   c.strokeStyle='rgba(30,60,15,.35)';c.lineWidth=1.5;for(let i=0;i<W/14;i++){const gx=rr()*W,gy=wy-step+10+rr()*(step-24);c.beginPath();c.moveTo(gx,gy);c.lineTo(gx-2,gy-6);c.moveTo(gx,gy);c.lineTo(gx+2,gy-6);c.stroke()}
-  }
-  const v=c.createRadialGradient(W/2,H*.4,Math.min(W,H)*.25,W/2,H*.45,Math.max(W,H)*.8);v.addColorStop(0,'rgba(255,250,200,.08)');v.addColorStop(1,'rgba(0,0,0,.32)');c.fillStyle=v;c.fillRect(0,0,W,H);
+ const Wo=WORLDS[C.w];
+ const sky=c.createLinearGradient(0,0,0,H);sky.addColorStop(0,Wo.sky[0]);sky.addColorStop(1,Wo.sky[1]);c.fillStyle=sky;c.fillRect(0,0,W,H);
+ c.fillStyle='rgba(90,140,70,.22)';c.beginPath();c.moveTo(0,H*.55);for(let x=0;x<=W;x+=20)c.lineTo(x,H*.5+Math.sin(x/90)*18+Math.sin(x/37)*6);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+ c.fillStyle='rgba(255,255,255,.16)';c.beginPath();c.roundRect(ox-4,oy-4,cs*Wd+8,cs*Ht+8,12);c.fill();
+ // feines Raster, damit man die Felder sieht
+ c.strokeStyle='rgba(60,90,60,.10)';c.lineWidth=1;for(let x=0;x<=Wd;x++){c.beginPath();c.moveTo(ox+x*cs,oy);c.lineTo(ox+x*cs,oy+Ht*cs);c.stroke()}for(let y=0;y<=Ht;y++){c.beginPath();c.moveTo(ox,oy+y*cs);c.lineTo(ox+Wd*cs,oy+y*cs);c.stroke()}
+ const rr=rng(C.n);
+ for(let i=0;i<G.length;i++){const v=G[i];if(v!==ROCK&&v!==DIRT)continue;const x=cx(i),y=cy(i),Y=Math.floor(i/Wd);
+  const up=Y>0&&(G[i-Wd]===ROCK||G[i-Wd]===DIRT);
+  if(v===ROCK){c.fillStyle=Wo.earth;c.fillRect(x,y,cs+.5,cs+.5);
+   c.fillStyle='rgba(0,0,0,.12)';for(let k=0;k<3;k++){c.beginPath();c.ellipse(x+rr()*cs,y+cs*.3+rr()*cs*.6,cs*.12,cs*.07,0,0,7);c.fill()}
+   c.fillStyle='rgba(255,230,190,.12)';c.beginPath();c.ellipse(x+rr()*cs,y+cs*.5+rr()*cs*.4,cs*.08,cs*.05,0,0,7);c.fill()}
+  else{c.fillStyle=shade(Wo.earth,30);c.fillRect(x,y,cs+.5,cs+.5);c.fillStyle='rgba(60,35,15,.35)';for(let k=0;k<8;k++){c.beginPath();c.arc(x+rr()*cs,y+rr()*cs,cs*.04+rr()*cs*.03,0,7);c.fill()}
+   c.strokeStyle='rgba(255,240,210,.7)';c.setLineDash([5,4]);c.lineWidth=2;c.strokeRect(x+3,y+3,cs-6,cs-6);c.setLineDash([])}
+  if(!up){c.fillStyle='#5fa83a';c.beginPath();c.roundRect(x-1,y-2,cs+2,cs*.22,cs*.08);c.fill();c.fillStyle='#7cc44a';c.fillRect(x,y-2,cs,cs*.08);
+   c.strokeStyle='#4f9a2e';c.lineWidth=1.4;for(let k=0;k<4;k++){const gx=x+cs*(k+.5)/4;c.beginPath();c.moveTo(gx,y);c.lineTo(gx-2,y-cs*.1);c.moveTo(gx,y);c.lineTo(gx+2,y-cs*.1);c.stroke()}}
  }
- // Rinnen (Stein, trocken)
- c.lineCap='round';c.lineJoin='round';
- c.save();c.translate(2,3);c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=cw+8;for(const e of E){trace(c,e);c.stroke()}c.restore();
- for(const e of E){trace(c,e);c.strokeStyle='#8e8a80';c.lineWidth=cw+7;c.stroke()}
- for(const e of E){trace(c,e);c.strokeStyle='#cfc8b8';c.lineWidth=cw+3;c.stroke()}
- for(const e of E){trace(c,e);c.strokeStyle='#6b5a44';c.lineWidth=cw;c.stroke()}
- // Verzweigungen: Steinbecken
- for(const n of N)if(n.type==='j'&&!n.rotor&&!n.pass){const R=nodeW(n)/2;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.arc(n.px+2,n.py+3,R+4,0,7);c.fill();c.fillStyle='#b9b2a2';c.beginPath();c.arc(n.px,n.py,R+4,0,7);c.fill();c.fillStyle='#6b5a44';c.beginPath();c.arc(n.px,n.py,R,0,7);c.fill()}
+ for(let x=0;x<Wd;x++)if(G[x]===SPRING){const px=ox+x*cs+cs/2,py=oy+cs*.5;
+  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(px+2,py+3,cs*.48,cs*.36,0,0,7);c.fill();
+  const gr=c.createLinearGradient(px-cs/2,py-cs/2,px+cs/2,py+cs/2);gr.addColorStop(0,'#e0dacb');gr.addColorStop(1,'#8a8476');c.fillStyle=gr;c.beginPath();c.ellipse(px,py,cs*.48,cs*.36,0,0,7);c.fill();
+  c.fillStyle='#2a6fb8';c.beginPath();c.ellipse(px,py+cs*.08,cs*.2,cs*.12,0,0,7);c.fill()}
 }
-function drop(c,x,y,s,fill,col,outline){
- c.save();c.translate(x,y);c.beginPath();c.moveTo(0,-s);c.bezierCurveTo(s*.5,-s*.35,s*.75,0,s*.75,s*.28);c.arc(0,s*.28,s*.75,0,Math.PI);c.bezierCurveTo(-s*.75,0,-s*.5,-s*.35,0,-s);c.closePath();
- c.fillStyle='rgba(255,255,255,.75)';c.fill();
- if(fill>0){c.save();c.clip();c.fillStyle=col||'#3a9ae8';c.fillRect(-s,s*1.05-fill*s*2.1,s*2,fill*s*2.1);c.restore()}
- c.strokeStyle=outline||'rgba(20,60,110,.8)';c.lineWidth=1.6;c.stroke();
- if(fill>0){c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.ellipse(-s*.25,s*.05,s*.14,s*.24,0,0,7);c.fill()}
+function flower(c,x,y,s,b,col){
+ c.save();c.translate(x,y);
+ const up=.35+.65*b,sway=Math.sin(clock*1.7+x)*.06*b;c.rotate(sway);
+ c.strokeStyle=b>.5?'#3f8a2e':'#8a8a3a';c.lineWidth=Math.max(2,s*.07);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(s*.15*(1-b),-s*.35,s*.25*(1-up),-s*.7*up);c.stroke();
+ c.fillStyle=b>.5?'#4fa83a':'#9a9a48';c.beginPath();c.ellipse(-s*.14,-s*.22,s*.15,s*.06,-.6,0,7);c.ellipse(s*.14,-s*.3,s*.15,s*.06,.6,0,7);c.fill();
+ const tx=s*.25*(1-up),ty=-s*.7*up;
+ if(b>.05){for(let k=0;k<6;k++){const a=k/6*Math.PI*2;c.fillStyle=col;c.beginPath();c.ellipse(tx+Math.cos(a)*s*.13*b,ty+Math.sin(a)*s*.13*b,s*.11*b,s*.07*b,a,0,7);c.fill()}c.fillStyle='#ffd23a';c.beginPath();c.arc(tx,ty,s*.07*b+1,0,7);c.fill()}
+ if(b<.95){c.globalAlpha=1-b;c.fillStyle='#b8a05a';c.beginPath();c.ellipse(tx,ty,s*.07,s*.1,.3,0,7);c.fill();c.globalAlpha=1}
  c.restore();
 }
-function waterGrad(c,x0,y0,x1,y1){const gr=c.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#7cc6ff');gr.addColorStop(1,'#2a7fd0');return gr}
+function hive(c,x,y,s,wetv){
+ c.save();c.translate(x,y);
+ c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(2,0,s*.42,s*.1,0,0,7);c.fill();
+ const gr=c.createLinearGradient(-s*.4,0,s*.4,0);gr.addColorStop(0,'#d99a2a');gr.addColorStop(.5,'#ffd56a');gr.addColorStop(1,'#b8781a');c.fillStyle=gr;
+ c.beginPath();c.moveTo(-s*.38,0);c.quadraticCurveTo(-s*.42,-s*.55,0,-s*.68);c.quadraticCurveTo(s*.42,-s*.55,s*.38,0);c.closePath();c.fill();
+ c.strokeStyle='#8a5a10';c.lineWidth=1.5;for(let k=1;k<4;k++){const yy=-s*.17*k;const ww=s*(.4-.05*k);c.beginPath();c.moveTo(-ww,yy);c.lineTo(ww,yy);c.stroke()}
+ c.fillStyle='#4a2a06';c.beginPath();c.arc(0,-s*.12,s*.07,Math.PI,0);c.fill();
+ if(!wetv){const a=clock*3,bx=Math.cos(a)*s*.4,by=-s*.6+Math.sin(a*2)*s*.1;c.fillStyle='#ffd23a';c.beginPath();c.ellipse(bx,by,s*.07,s*.05,0,0,7);c.fill();c.fillStyle='#222';c.fillRect(bx-1,by-s*.05,2,s*.1);c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.ellipse(bx,by-s*.06,s*.05,s*.03,0,0,7);c.fill()}
+ c.restore();
+}
+function hog(c,x,y,s,wetv){
+ c.save();c.translate(x,y);
+ c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(2,0,s*.42,s*.09,0,0,7);c.fill();
+ c.fillStyle='#6a4628';for(let k=0;k<9;k++){const a=Math.PI+k/8*Math.PI;c.beginPath();c.moveTo(Math.cos(a)*s*.25,-s*.12+Math.sin(a)*s*.2);c.lineTo(Math.cos(a)*s*.42,-s*.12+Math.sin(a)*s*.36);c.lineTo(Math.cos(a+.2)*s*.25,-s*.12+Math.sin(a+.2)*s*.2);c.fill()}
+ c.fillStyle='#8a5e38';c.beginPath();c.ellipse(0,-s*.14,s*.32,s*.17,0,0,7);c.fill();
+ c.fillStyle='#e6c49a';c.beginPath();c.ellipse(s*.3,-s*.08,s*.14,s*.09,.2,0,7);c.fill();
+ c.fillStyle='#222';c.beginPath();c.arc(s*.43,-s*.08,s*.035,0,7);c.fill();c.beginPath();c.arc(s*.3,-s*.12,s*.025,0,7);c.fill();
+ if(!wetv){c.fillStyle='rgba(255,255,255,.9)';c.font=`800 ${Math.round(s*.22)}px "Baloo 2",system-ui`;c.textAlign='center';c.fillText('z',s*.1+Math.sin(clock*2)*2,-s*.42-((clock*8)%10))}
+ c.restore();
+}
+function stone(c,x,y,s,a){
+ c.save();c.globalAlpha=a??1;c.translate(x+s/2,y+s/2);
+ c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(2,s*.36,s*.44,s*.12,0,0,7);c.fill();
+ const gr=c.createRadialGradient(-s*.15,-s*.2,s*.05,0,0,s*.5);gr.addColorStop(0,'#e8e4da');gr.addColorStop(.6,'#a8a294');gr.addColorStop(1,'#6e685c');c.fillStyle=gr;
+ c.beginPath();c.moveTo(-s*.44,s*.36);c.quadraticCurveTo(-s*.52,-s*.2,-s*.15,-s*.42);c.quadraticCurveTo(s*.25,-s*.52,s*.44,-s*.12);c.quadraticCurveTo(s*.54,s*.28,s*.32,s*.42);c.closePath();c.fill();
+ c.strokeStyle='#5a554a';c.lineWidth=1.5;c.stroke();
+ c.restore();
+}
+function shovel(c,x,y,s,a){c.save();c.globalAlpha=a;c.translate(x+s/2,y+s/2);c.rotate(-.6);c.fillStyle='#8a5528';c.fillRect(-s*.06,-s*.5,s*.12,s*.6);c.fillStyle='#9aa4ae';c.beginPath();c.moveTo(-s*.2,s*.08);c.lineTo(s*.2,s*.08);c.lineTo(s*.16,s*.38);c.quadraticCurveTo(0,s*.52,-s*.16,s*.38);c.closePath();c.fill();c.strokeStyle='#5a646e';c.lineWidth=1.2;c.stroke();c.restore()}
+function dropI(c,x,y,s){c.fillStyle='#3a9ae8';c.beginPath();c.moveTo(x,y-s);c.bezierCurveTo(x+s*.6,y-s*.2,x+s*.7,y+s*.4,x,y+s*.7);c.bezierCurveTo(x-s*.7,y+s*.4,x-s*.6,y-s*.2,x,y-s);c.fill()}
+function shown(i){return wet&&wet[i]&&order[i]>=0&&order[i]*STEP<=runT}
 function draw(){
- g.setTransform(dpr,0,0,dpr,0,0);
- if(!staticL){g.fillStyle='#2f4a26';g.fillRect(0,0,W,H);return}
- g.drawImage(staticL,0,0,W,H);if(!C||!F)return;
- g.lineCap='round';g.lineJoin='round';
- // Wasser in den Rinnen
- for(const e of E)if(e.gate&&!isOpen(e)&&(e.a.type==='spring'||F.in[e.a.id]>1e-9)&&!(e.a.type==='ter'&&F.in[e.a.id]<=e.a.cap+1e-9)){trace(g,e,0,.5);g.strokeStyle='#2f86d8';g.lineWidth=cw*.8;g.stroke()}
- for(const e of E){const q=shown['e'+e.id]||0;if(q<.01)continue;const w=Math.max(3,cw*Math.min(1,.35+.65*Math.sqrt(q/amount)));
-  trace(g,e);g.strokeStyle='#2f86d8';g.lineWidth=w;g.stroke();
-  g.save();g.setLineDash([cw*.6,cw*1.4]);g.lineDashOffset=-clock*cw*3;trace(g,e);g.strokeStyle='rgba(210,240,255,.75)';g.lineWidth=Math.max(1.5,w*.35);g.stroke();g.restore()}
- // Knoten
- for(const n of N){
-  if(n.type==='spring')drawSpring(n);
-  else if(n.type==='bed'||n.type==='ter')drawBed(n);
-  else if(n.type==='pond')drawPond(n);
-  else if(n.rotor)drawRotor(n);
-  else if(!n.pass){const q=F.in[n.id];if(q>1e-9){g.fillStyle='#3a90e0';g.beginPath();g.arc(n.px,n.py,nodeW(n)/2-1,0,7);g.fill();g.fillStyle='rgba(220,245,255,.6)';g.beginPath();g.arc(n.px-2,n.py-2,nodeW(n)/5,0,7);g.fill()}}
-  if(F.flood[n.id]>1e-9){const a=.5+.4*Math.sin(clock*6);g.save();g.globalAlpha=a;g.fillStyle='#4aa8ff';g.beginPath();g.ellipse(n.px,n.py+4,nodeW(n)*.9+10,nodeH(n)*.5+6,0,0,7);g.fill();g.restore();
-   g.font='800 14px "Baloo 2",system-ui';g.textAlign='center';g.fillStyle='#fff';g.strokeStyle='rgba(0,40,90,.8)';g.lineWidth=4;g.strokeText('Staut sich!',n.px,n.py-nodeH(n)*.6-6);g.fillText('Staut sich!',n.px,n.py-nodeH(n)*.6-6)}
+ const c=g2;c.setTransform(dpr,0,0,dpr,0,0);
+ if(!staticL){c.fillStyle='#2f4a26';c.fillRect(0,0,W,H);return}
+ c.drawImage(staticL,0,0,W,H);if(!C)return;
+ // gegrabene Felder
+ for(const i of digs){const x=cx(i),y=cy(i);c.fillStyle=WORLDS[C.w].sky[1];c.fillRect(x,y,cs+.5,cs+.5);c.fillStyle='rgba(90,60,30,.25)';c.fillRect(x,y,cs+.5,cs+.5);c.strokeStyle='rgba(90,60,30,.5)';c.setLineDash([4,4]);c.strokeRect(x+2,y+2,cs-4,cs-4);c.setLineDash([])}
+ // Spur des letzten Versuchs, damit man sieht, was der letzte Stein bewirkt hat
+ if(!wet&&ghost){c.fillStyle='rgba(47,134,216,.16)';c.strokeStyle='rgba(47,134,216,.35)';c.setLineDash([3,4]);c.lineWidth=1.5;for(let i=0;i<G.length;i++){if(!ghost[i]||G[i]===ROCK||(G[i]===DIRT&&!digs.has(i))||stones.has(i))continue;const x=cx(i),y=cy(i);c.fillRect(x+3,y+3,cs-6,cs-6);c.strokeRect(x+3,y+3,cs-6,cs-6)}c.setLineDash([])}
+ // Wasser
+ if(wet){
+  for(let i=0;i<G.length;i++){const v=wet[i];if(!v||!shown(i))continue;const x=cx(i),y=cy(i),X=i%Wd,Y=Math.floor(i/Wd);
+   const k=Math.min(1,(runT-order[i]*STEP)/STEP);
+   if(v===2){c.fillStyle=`rgba(47,134,216,${.82*k})`;c.fillRect(x,y,cs+.5,cs+.5);c.fillStyle=`rgba(200,235,255,${.45*k})`;c.fillRect(x,y,cs+.5,2);continue}
+   const belowSolid=Y+1<Ht&&solid(G,X,Y+1,stones,digs),belowStill=Y+1<Ht&&wet[i+Wd]===2;
+   c.fillStyle=`rgba(47,134,216,${.92*k})`;
+   if(!belowSolid&&!belowStill){const ww=cs*.32;c.fillRect(x+cs/2-ww/2,y,ww,cs+.5);c.fillStyle='rgba(215,242,255,.7)';const off=(clock*cs*3)%(cs/2);c.fillRect(x+cs/2-ww*.15,y+off,ww*.3,cs*.18)}
+   else{const hh=cs*.28;c.fillRect(x,y+cs-hh,cs+.5,hh);c.fillStyle='rgba(215,242,255,.6)';c.fillRect(x,y+cs-hh,cs+.5,2);
+    if(Y>0&&wet[i-Wd]===1&&!solid(G,X,Y-1,stones,digs)){const up=i-Wd,uY=Y-1,ub=uY+1<Ht;const ww=cs*.32;if(ub){c.fillStyle='rgba(47,134,216,.92)';c.fillRect(x+cs/2-ww/2,y,ww,cs-hh)}}}
+  }
  }
- // Schleusen
- for(let i=0;i<V.length;i++)if(V[i].kind==='gate')drawGate(V[i].e,i===hintV);
- // Effekte
- for(const f of fx){const a=1-f.t/f.life;g.globalAlpha=Math.max(0,a);
-  if(f.kind==='petal'){g.save();g.translate(f.x,f.y);g.rotate(f.rot);g.fillStyle=f.col;g.beginPath();g.ellipse(0,0,f.r,f.r*.55,0,0,7);g.fill();g.restore()}
-  else{g.fillStyle=f.col;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}}
- g.globalAlpha=1;
+ for(let x=0;x<Wd;x++)if(G[x]===SPRING){const px=ox+x*cs+cs/2,py=oy+cs*.58;for(let k=0;k<3;k++){const t=(clock*1.2+k/3)%1;c.strokeStyle=`rgba(230,248,255,${(1-t)*.9})`;c.lineWidth=1.5;c.beginPath();c.ellipse(px,py,cs*.08+t*cs*.14,(cs*.08+t*cs*.14)*.5,0,0,7);c.stroke()}}
+ // Figuren
+ for(let i=0;i<G.length;i++){const v=G[i];if(v!==FLOWER&&v!==HIVE&&v!==HOG)continue;const x=cx(i)+cs/2,y=cy(i)+cs;
+  const isWet=shown(i);
+  if(v===FLOWER){const b=bloom[i]||0;flower(c,x,y,cs*.95,b,FLOWERS[i%FLOWERS.length]);if(!isWet){c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(x+cs*.3,y-cs*.8,cs*.13,0,7);c.fill();dropI(c,x+cs*.3,y-cs*.82,cs*.09)}}
+  else{(v===HIVE?hive:hog)(c,x,y,cs*.95,isWet);if(isWet){c.strokeStyle='#e8463c';c.lineWidth=4;c.beginPath();c.arc(x,y-cs*.4,cs*.44,0,7);c.stroke();c.beginPath();c.moveTo(x-cs*.31,y-cs*.71);c.lineTo(x+cs*.31,y-cs*.09);c.stroke()}}
+ }
+ for(const i of stones)stone(c,cx(i),cy(i),cs);
+ drawSupply(c);
+ for(const f of fx){const a=1-f.t/f.life;c.globalAlpha=Math.max(0,a);c.save();c.translate(f.x,f.y);c.rotate(f.rot);c.fillStyle=f.col;c.beginPath();c.ellipse(0,0,f.r,f.r*.55,0,0,7);c.fill();c.restore()}
+ c.globalAlpha=1;
 }
-function drawSpring(n){
- const R=nodeH(n)*.62,x=n.px,y=n.py;
- g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x+3,y+R*.6,R*1.3,R*.5,0,0,7);g.fill();
- // Felsen
- const gr=g.createLinearGradient(x-R,y-R,x+R,y+R);gr.addColorStop(0,'#d8d2c4');gr.addColorStop(1,'#7c766a');g.fillStyle=gr;
- g.beginPath();g.moveTo(x-R*1.25,y+R*.5);g.quadraticCurveTo(x-R*1.3,y-R*.6,x-R*.4,y-R*.9);g.quadraticCurveTo(x+R*.2,y-R*1.25,x+R*.8,y-R*.8);g.quadraticCurveTo(x+R*1.4,y-R*.2,x+R*1.25,y+R*.5);g.closePath();g.fill();
- g.strokeStyle='#5d574c';g.lineWidth=1.5;g.stroke();
- // Wasserbecken mit Sprudel
- g.fillStyle='#2f86d8';g.beginPath();g.ellipse(x,y+R*.2,R*.8,R*.36,0,0,7);g.fill();
- for(let i=0;i<3;i++){const t=(clock*1.4+i/3)%1;g.strokeStyle=`rgba(230,248,255,${1-t})`;g.lineWidth=1.5;g.beginPath();g.ellipse(x,y+R*.2,R*.2+t*R*.55,(R*.2+t*R*.55)*.42,0,0,7);g.stroke()}
- // Menge
- const fs=Math.round(Math.max(17,Math.min(26,unit*.15))),ph=fs+8,by=y-R*1.25;g.font=`800 ${fs}px "Baloo 2",system-ui`;const bw2=g.measureText(String(n.amt)).width+fs*1.9;
- g.fillStyle='rgba(20,50,90,.88)';g.beginPath();g.roundRect(x-bw2/2,by-ph/2,bw2,ph,ph/2);g.fill();g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1.5;g.stroke();
- drop(g,x-bw2/2+fs*.75,by,fs*.42,1);g.textAlign='left';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(String(n.amt),x-bw2/2+fs*1.35,by+1);g.textBaseline='alphabetic';
-}
-function bedState(n){const q=F.in[n.id];if(n.type==='ter')return q<n.cap-1e-6?'dry':'ok';if(Math.abs(q-n.need)<1e-6)return'ok';return q>n.need?'wet':'dry'}
-function drawBed(n){
- const w=nodeW(n),h=nodeH(n),x=n.px-w/2,y=n.py-h/2,st=bedState(n),q=shown['n'+n.id]||0,need=n.type==='ter'?n.cap:n.need;
- const grow=shown['g'+n.id]||0;
- g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.roundRect(x+2,y+4,w,h,8);g.fill();
- // Holzrahmen (Terrasse: Steinrahmen)
- const fr=g.createLinearGradient(0,y,0,y+h);
- if(n.type==='ter'){fr.addColorStop(0,'#d8d0bc');fr.addColorStop(1,'#8f8674')}else{fr.addColorStop(0,'#c98d52');fr.addColorStop(1,'#7a4b22')}
- g.fillStyle=fr;g.beginPath();g.roundRect(x,y,w,h,8);g.fill();
- // Erde, feucht dunkler
- const wet=Math.min(1,q/Math.max(1,need));
- g.fillStyle=st==='wet'?'#3a5f7a':`rgb(${Math.round(150-60*wet)},${Math.round(105-45*wet)},${Math.round(65-30*wet)})`;g.beginPath();g.roundRect(x+5,y+5,w-10,h-10,5);g.fill();
- if(st==='wet'){g.fillStyle='rgba(120,190,255,.55)';g.beginPath();g.ellipse(n.px,n.py+2,w*.36,h*.22,0,0,7);g.fill()}
- // Pflanzen
- const cnt=Math.max(2,Math.min(4,Math.round(w/26)));
- for(let i=0;i<cnt;i++){const px=x+w*(i+.5)/cnt,py=y+h*.62,s=Math.min(w/cnt,h)*.42;
-  const up=st==='ok'?1:st==='wet'?.35:.15+.55*wet;const sway=Math.sin(clock*1.6+i+n.id)*.08;
-  g.save();g.translate(px,py);g.rotate(sway*(st==='ok'?1:.3));
-  g.strokeStyle=st==='dry'&&wet<.5?'#8a8a3a':'#3f8a2e';g.lineWidth=2.2;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(st==='ok'?0:s*.5*(1-up),-s*.6,(1-up)*s*.7,-s*(.5+.6*up));g.stroke();
-  const tx=(1-up)*s*.7,ty=-s*(.5+.6*up);
-  g.fillStyle=st==='dry'&&wet<.5?'#9a9a48':'#4fa83a';g.beginPath();g.ellipse(-s*.22,-s*.35,s*.22,s*.1,-.6,0,7);g.ellipse(s*.22,-s*.45,s*.22,s*.1,.6,0,7);g.fill();
-  if(st==='ok'){const b=Math.min(1,grow);for(let k=0;k<5;k++){const a=k/5*Math.PI*2;g.fillStyle=n.flower;g.beginPath();g.arc(tx+Math.cos(a)*s*.2*b,ty+Math.sin(a)*s*.2*b,s*.16*b,0,7);g.fill()}g.fillStyle='#ffd23a';g.beginPath();g.arc(tx,ty,s*.1*b+1,0,7);g.fill()}
-  else{g.fillStyle=st==='wet'?'#7a7a5a':'#b8a05a';g.beginPath();g.arc(tx,ty,s*.12,0,7);g.fill()}
-  g.restore()}
- // Schild: bekommt / braucht
- const fmt=v=>{const r=Math.round(v*2)/2,i=Math.floor(r);return r===i?String(i):(i?i:'')+'½'};
- const txt=st==='ok'?String(need):fmt(q)+' / '+need,fs=Math.round(Math.max(15,Math.min(22,unit*.12))),ph=fs+7;g.font=`800 ${fs}px "Baloo 2",system-ui`;const tw2=g.measureText(txt).width+fs*1.9;
- const sx=n.px-tw2/2,sy=y-ph/2;
- g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.roundRect(sx+1,sy+2,tw2,ph,ph/2);g.fill();
- g.fillStyle=st==='ok'?'#2f9a4a':st==='wet'?'#c8402f':'#1f5d9a';g.beginPath();g.roundRect(sx,sy,tw2,ph,ph/2);g.fill();
- g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.5;g.stroke();
- drop(g,sx+fs*.75,sy+ph/2,fs*.43,1,'#7cc6ff','rgba(255,255,255,.9)');
- g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.fillText(txt,sx+fs*1.4,sy+ph/2+1);g.textBaseline='alphabetic';
- if(n.type==='ter'){g.font='700 11px "Baloo 2",system-ui';g.textAlign='center';g.fillStyle='rgba(255,255,255,.85)';g.fillText('Rest fließt weiter',n.px,y+h+12)}
- g.restore();
-}
-function drawPond(n){
- const w=nodeW(n),h=nodeH(n);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(n.px+2,n.py+4,w/2+4,h/2+3,0,0,7);g.fill();
- g.fillStyle='#a49c8a';g.beginPath();g.ellipse(n.px,n.py,w/2+4,h/2+3,0,0,7);g.fill();
- const q=shown['n'+n.id]||0;g.fillStyle='#3f86c0';g.beginPath();g.ellipse(n.px,n.py,w/2,h/2,0,0,7);g.fill();
- // Seerosen
- g.fillStyle='#4f9a3a';g.beginPath();g.ellipse(n.px-w*.18,n.py+h*.05,w*.12,h*.14,0,.4,6);g.fill();g.beginPath();g.ellipse(n.px+w*.2,n.py-h*.1,w*.1,h*.12,0,.4,6);g.fill();
- g.fillStyle='#ffb3c8';g.beginPath();g.arc(n.px+w*.2,n.py-h*.12,3.5,0,7);g.fill();
- if(q>.01){g.strokeStyle='rgba(220,245,255,.6)';g.lineWidth=1.2;const t=(clock*.8)%1;g.beginPath();g.ellipse(n.px,n.py,w*.15+t*w*.3,h*.15+t*h*.3,0,0,7);g.stroke()}
-}
-function drawGate(e,hl){
- const o=isOpen(e),x=e.mx,y=e.my,L=cw*1.05+5,T=cw*.7,up=shown['gt'+e.id]??(o?1:0);
- g.save();g.translate(x,y+T*.4);
- if(hl){g.globalAlpha=.5+.5*Math.sin(clock*8);g.strokeStyle='#fff36a';g.lineWidth=5;g.beginPath();g.arc(0,-T,L*1.35,0,7);g.stroke();g.globalAlpha=1}
- // Rahmen: zwei Pfosten und ein Balken oben
- const top=-T*3.1;
- g.fillStyle='rgba(0,0,0,.28)';g.fillRect(-L-3+2,top+3,6,T*3.6);g.fillRect(L-3+2,top+3,6,T*3.6);
- g.fillStyle='#6b4420';g.fillRect(-L-3,top,6,T*3.6);g.fillRect(L-3,top,6,T*3.6);
- g.fillStyle='#8a5a2c';g.beginPath();g.roundRect(-L-6,top-5,L*2+12,7,3);g.fill();
- // Brett: unten = zu (sperrt die Rinne), oben = offen
- const py=-T*.55-up*T*2.2;
- g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.roundRect(-L+3,py+3,L*2-4,T*1.1,3);g.fill();
- const gr=g.createLinearGradient(0,py,0,py+T*1.1);gr.addColorStop(0,'#e0a868');gr.addColorStop(1,'#8a5528');g.fillStyle=gr;g.beginPath();g.roundRect(-L+2,py,L*2-4,T*1.1,3);g.fill();
- g.strokeStyle='#4a2a0e';g.lineWidth=1.4;g.stroke();g.fillStyle='#5a5a5a';g.fillRect(-L*.55,py,3,T*1.1);g.fillRect(L*.55-3,py,3,T*1.1);
- // Seile
- g.strokeStyle='rgba(60,40,20,.8)';g.lineWidth=1.2;g.beginPath();g.moveTo(-L*.3,top);g.lineTo(-L*.3,py);g.moveTo(L*.3,top);g.lineTo(L*.3,py);g.stroke();
- g.restore();
-}
-function drawRotor(n){
- const R=Math.max(16,cw*1.5),x=n.px,y=n.py;
- g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(x+2,y+3,R+3,0,7);g.fill();
- g.fillStyle='#b9b2a2';g.beginPath();g.arc(x,y,R+3,0,7);g.fill();
- const q=F.in[n.id];g.fillStyle=q>1e-9?'#3a90e0':'#6b5a44';g.beginPath();g.arc(x,y,R-1,0,7);g.fill();
- const e=n.out[n.rot],p=e.pts[Math.min(e.pts.length-1,5)];const a=Math.atan2(p[1]-y,p[0]-x);n.ang=n.ang==null?a:n.ang+(a-n.ang)*.25;
- g.save();g.translate(x,y);g.rotate(n.ang);
- const gr=g.createLinearGradient(0,-R*.4,0,R*.4);gr.addColorStop(0,'#f0c890');gr.addColorStop(1,'#9a6430');g.fillStyle=gr;
- g.beginPath();g.moveTo(-R*.55,-R*.28);g.lineTo(R*.25,-R*.28);g.lineTo(R*.25,-R*.55);g.lineTo(R*.95,0);g.lineTo(R*.25,R*.55);g.lineTo(R*.25,R*.28);g.lineTo(-R*.55,R*.28);g.closePath();g.fill();g.strokeStyle='#4a2a0e';g.lineWidth=1.4;g.stroke();
- g.restore();
+function drawSupply(c){
+ const left=C.stones-stones.size,dl=C.digs-digs.size,n=C.stones+C.digs;const s=Math.min(34,Math.max(24,cs*.62));
+ const wbox=n*(s+6)+10,x=ox+cs*Wd-wbox-4,y=oy+4;
+ // nicht über die Quelle legen: notfalls nach links
+ let bx=x;for(let k=0;k<Wd;k++)if(G[k]===SPRING&&ox+k*cs+cs>bx&&ox+k*cs<bx+wbox)bx=ox+4;
+ c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.roundRect(bx,y,wbox,s+8,12);c.fill();
+ for(let k=0;k<C.stones;k++)stone(c,bx+5+k*(s+6),y+4,s,k<left?1:.2);
+ for(let k=0;k<C.digs;k++)shovel(c,bx+5+(C.stones+k)*(s+6),y+4,s,k<dl?1:.2);
 }
 
 // ---------- Schleife ----------
@@ -385,73 +348,82 @@ let last=0;
 function frame(now){
  requestAnimationFrame(frame);
  const dt=Math.min(.05,last?(now-last)/1000:0);last=now;clock+=dt;
- if(F){
-  const k=Math.min(1,dt*4);
-  for(const e of E){const key='e'+e.id,t=F.ch[e.id];shown[key]=(shown[key]||0)+(t-(shown[key]||0))*k;if(e.gate){const gk='gt'+e.id,gt=isOpen(e)?1:0;shown[gk]=(shown[gk]??gt)+(gt-(shown[gk]??gt))*Math.min(1,dt*10)}}
-  for(const n of N){const key='n'+n.id,t=n.type==='ter'?Math.min(F.in[n.id],n.cap):F.in[n.id];shown[key]=(shown[key]||0)+(t-(shown[key]||0))*Math.min(1,dt*3);
-   const gk='g'+n.id,gt=(n.type==='bed'||n.type==='ter')&&bedState(n)==='ok'?1:0;shown[gk]=(shown[gk]||0)+(gt-(shown[gk]||0))*Math.min(1,dt*3)}
- }
- if(hintT>0){hintT-=dt;if(hintT<=0)hintV=-1}
- for(const f of fx){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=(f.kind==='petal'?60:500)*dt;f.rot+=f.vr*dt}
+ if(mode==='run'){runT+=dt;
+  for(let i=0;i<G.length;i++)if(G[i]===FLOWER&&shown(i)&&!(bloom[i]>0)){bloom[i]=.01;Sound.play('ding');petals(i,6)}
+  if(runT>=runEnd&&!result)finishRun()}
+ for(const k in bloom)if(bloom[k]>0)bloom[k]=Math.min(1,bloom[k]+dt*2.5);
+ for(const f of fx){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=60*dt;f.rot+=f.vr*dt}
  fx=fx.filter(f=>f.t<f.life);
  draw();
+}
+function petals(i,k){const x=cx(i)+cs/2,y=cy(i)+cs*.3;for(let n=0;n<k;n++){const a=Math.random()*Math.PI*2,v=40+Math.random()*70;fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,r:3+Math.random()*3,col:n%3?FLOWERS[i%FLOWERS.length]:'#fff6c0',rot:Math.random()*6,vr:(Math.random()-.5)*8,t:0,life:1+Math.random()*.6})}}
+// Reihenfolge, in der das Wasser die Felder erreicht (für die Animation)
+function flowOrder(w){
+ const o=new Int32Array(G.length).fill(-1),q=[];
+ for(let x=0;x<Wd;x++)if(G[x]===SPRING&&w[x]){o[x]=0;q.push(x)}
+ for(let h=0;h<q.length;h++){const i=q[h],X=i%Wd,Y=Math.floor(i/Wd);
+  for(const[dx,dy]of[[0,1],[1,0],[-1,0],[0,-1]]){const nx=X+dx,ny=Y+dy;if(nx<0||nx>=Wd||ny<0||ny>=Ht)continue;const j=ny*Wd+nx;if(!w[j]||o[j]>=0)continue;if(dy<0&&w[j]!==2)continue;o[j]=o[i]+1;q.push(j)}}
+ return o;
 }
 
 // ---------- Bedienung ----------
 cv.addEventListener('pointerdown',e=>{
  if(!C||won)return;
- const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- let best=-1,bd=1e9;
- V.forEach((v,i)=>{const px=v.kind==='gate'?v.e.mx:v.n.px,py=v.kind==='gate'?v.e.my:v.n.py;const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i}});
- if(best<0||bd>Math.max(44,cw*3.4))return;
- toggle(best);
+ if(mode!=='plan'){retract();return}
+ const r=cv.getBoundingClientRect(),x=e.clientX-r.left-ox,y=e.clientY-r.top-oy;
+ const X=Math.floor(x/cs),Y=Math.floor(y/cs);if(X<0||X>=Wd||Y<0||Y>=Ht)return;const i=Y*Wd+X;
+ if(stones.has(i)){stones.delete(i);Sound.play('tap');ui();return}
+ if(digs.has(i)){digs.delete(i);Sound.play('tap');ui();return}
+ const v=G[i];
+ if(v===DIRT){if(digs.size>=C.digs){toast(C.digs?'Keine Schaufel mehr übrig. Tippe eine gegrabene Stelle an, um sie zurückzunehmen.':'Diese Erde ist fest.',2400);Sound.play('bump');return}digs.add(i);Sound.play('whoosh');window.Coach&&Coach.did('place');ui();return}
+ if(v!==AIR||Y===0||(Y===1&&G[X]===SPRING)){Sound.play('bump');return}
+ if(stones.size>=C.stones){toast('Alle Steine liegen schon. Tippe einen Stein an, um ihn wegzunehmen.',2400);Sound.play('bump');return}
+ stones.add(i);Sound.play('cork');window.Coach&&Coach.did('place');ui();
 });
-function toggle(i){
- const before=F;setMask(mask^(1<<i));moves++;hintV=-1;
- const v=V[i];Sound.play(v.kind==='gate'?(isOpen(v.e)?'pour':'cork'):'whoosh');
- window.Coach&&Coach.did('gate');
- // Beete, die gerade fertig wurden, glitzern
- for(const n of N)if((n.type==='bed'||n.type==='ter')){const was=stateWith(before,n),now=bedState(n);if(now==='ok'&&was!=='ok'){setTimeout(()=>Sound.play('ding'),350);petals(n,8)}}
- if(N.some(n=>F.flood[n.id]>1e-9)&&!toggle.fl){toggle.fl=1;toast('Wo alle Schleusen zu sind, staut sich das Wasser. Mach eine auf!',3200)}
- ui();
- if(solved(mask))win();
+function run(){
+ if(mode!=='plan'||won)return;
+ tries++;wet=simulate(G,stones,digs);order=flowOrder(wet);let mx=0;for(let i=0;i<order.length;i++)if(order[i]>mx)mx=order[i];
+ runT=0;runEnd=mx*STEP+.7;mode='run';result=null;Sound.play('pour');window.Coach&&Coach.did('go');ui();
+ setTimeout(ui,runEnd*1000+50);
 }
-function stateWith(f,n){if(!f)return'dry';const q=f.in[n.id];if(n.type==='ter')return q<n.cap-1e-6?'dry':'ok';if(Math.abs(q-n.need)<1e-6)return'ok';return q>n.need?'wet':'dry'}
-function petals(n,k){for(let i=0;i<k;i++){const a=Math.random()*Math.PI*2,v=60+Math.random()*90;fx.push({kind:'petal',x:n.px,y:n.py-nodeH(n)*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,r:4+Math.random()*3,col:i%3?n.flower:'#fff6c0',rot:Math.random()*6,vr:(Math.random()-.5)*8,t:0,life:1.2+Math.random()*.6})}}
+function finishRun(){
+ result=judge(G,wet);mode='shown';
+ if(result.ok){win();return}
+ Sound.play('bump');
+ const msg=result.bad&&result.dry?'Da ist etwas nass geworden, und eine Blume ist noch durstig.':result.bad?'Oh nein, da ist etwas nass geworden, das trocken bleiben soll.':result.dry===1?'Eine Blume hat kein Wasser bekommen.':`${result.dry} Blumen haben kein Wasser bekommen.`;
+ toast(msg,3200);ui();
+}
+function retract(){if(mode==='run')return;mode='plan';ghost=wet;wet=null;order=null;result=null;for(const k in bloom)delete bloom[k];Sound.play('tap');ui()}
 
 // ---------- Ablauf ----------
 function load(n){
  level=n;save.level=n;save.max=Math.max(save.max,n);keep();
- C=cfg(n);generate(C);moves=0;hints=0;won=false;hintV=-1;fx=[];for(const k in shown)delete shown[k];toggle.fl=0;
+ C=cfg(n);generate(C);stones=new Set();digs=new Set();tries=0;won=false;mode='plan';wet=null;ghost=null;order=null;result=null;fx=[];for(const k in bloom)delete bloom[k];
  $('win').hidden=true;$('lvl').textContent='Level '+n;
- const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.src='../art/wasser/welt'+(w+1)+'.webp';
  layout();ui();
 }
-function ui(){$('info').textContent=`Züge: ${moves} · Ziel: ${minT}`;$('hint').disabled=won}
-function stars(){const s=moves<=minT?3:moves<=minT+3?2:1;return hints?Math.min(2,s):s}
+function ui(){
+ const parts=[];parts.push(`Steine: ${C.stones-stones.size}`);if(C.digs)parts.push(`Schaufel: ${C.digs-digs.size}`);
+ $('info').textContent=parts.join(' · ')+` · Versuch ${Math.max(1,tries+(mode==='plan'?1:0))}`;
+ const go=$('go');go.textContent=mode==='plan'?'Wasser marsch!':'Nochmal';go.classList.toggle('back',mode!=='plan');go.disabled=mode==='run'||won;
+ $('redo').disabled=mode!=='plan'||!(stones.size||digs.size);
+}
+function stars(){return tries<=1?3:tries<=3?2:1}
 function win(){
  if(won)return;won=true;const s=stars();
  save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1;store();
- setTimeout(()=>{Sound.play('win');for(const n of N)if(n.type==='bed'||n.type==='ter')petals(n,14)},500);
+ setTimeout(()=>{Sound.play('win');for(let i=0;i<G.length;i++)if(G[i]===FLOWER)petals(i,14)},300);
  setTimeout(()=>{
-  $('wint').textContent=['','Alles wächst!','Schön gegossen!','Perfekt gegossen!'][s];
-  $('wintext').textContent=moves<=minT?`In ${moves} Zügen – besser geht es nicht.`:`Geschafft in ${moves} Zügen. Ziel waren ${minT}.`;
-  $('wintip').textContent=s<3?(hints?'Ohne Tipp und mit wenigen Zügen gibt es drei Sterne.':`Mit ${minT} Zügen gibt es drei Sterne.`):'';
+  $('wint').textContent=['','Alles blüht!','Schön gegossen!','Perfekt!'][s];
+  $('wintext').textContent=tries<=1?'Gleich beim ersten Versuch!':`Geschafft im ${tries}. Versuch.`;
+  $('wintip').textContent=s<3?'Beim ersten Versuch gibt es drei Sterne.':'';
   const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
   $('win').hidden=false;
   st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
- },2000);
+ },1600);ui();
 }
-$('hint').onclick=()=>{
- if(won)return;Sound.play('tap');
- // nächste Lösung, eine Schleuse zeigen, die anders stehen muss
- let best=null,bd=99;for(const q of sol){const d=popc(q^mask);if(d<bd){bd=d;best=q}}
- if(best==null)return;const diff=best^mask;for(let i=0;i<V.length;i++)if(diff>>i&1){hintV=i;hintT=3.5;break}
- hints++;
- if(V[hintV]&&V[hintV].kind==='rot'){const n=V[hintV].n;fx.push({kind:'dot',x:n.px,y:n.py,vx:0,vy:0,r:0,col:'#fff',rot:0,vr:0,t:0,life:.01})}
- toast(V[hintV]&&V[hintV].kind==='rot'?'Tippe die leuchtende Drehschleuse an.':'Tippe die leuchtende Schleuse an.',2200);
-};
-$('redo').onclick=()=>{Sound.play('tap');const keepH=hints;load(level);hints=keepH};
+$('go').onclick=()=>{if(mode==='plan')run();else retract()};
+$('redo').onclick=()=>{if(mode!=='plan')return;stones.clear();digs.clear();Sound.play('whoosh');ui()};
 $('next').onclick=()=>{Sound.play('tap');load(level+1);intro()};
 $('again').onclick=()=>{Sound.play('tap');load(level);intro()};
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
@@ -466,25 +438,23 @@ $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
 function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||2500)}
 function intro(){
  if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[C.w].neu)setTimeout(()=>toast('Neuer Garten: '+WORLDS[C.w].name+'. '+WORLDS[C.w].neu,4500),300);
- if(window.Coach&&!Coach.seen('wasser'))setTimeout(coach,500);
+ if(window.Coach&&!Coach.seen('wasser2'))setTimeout(coach,500);
 }
 function coach(){
- const R=()=>cv.getBoundingClientRect();const v=V.find(v=>v.kind==='gate');const bed=N.find(n=>n.type==='bed');const sp=N.find(n=>n.type==='spring');
+ const R=()=>cv.getBoundingClientRect();const fl=G.findIndex(v=>v===FLOWER);
  const steps=[];
- if(sp)steps.push({id:'look',at:()=>({x:R().left+sp.px,y:R().top+sp.py-nodeH(sp)*.8}),tip:'bottom',text:'Die Quelle gibt so viele Tropfen. An jeder Verzweigung teilt sich das Wasser gleichmäßig auf alle offenen Rinnen.'});
- if(bed)steps.push({id:'look2',at:()=>({x:R().left+bed.px,y:R().top+bed.py-nodeH(bed)*.8}),tip:'top',text:'Jedes Beet braucht genau so viele Tropfen, wie darüber stehen. Zu wenig oder zu viel mögen die Blumen nicht.'});
- if(v)steps.push({id:'gate',at:()=>({x:R().left+v.e.mx,y:R().top+v.e.my}),tip:'top',text:'Tippe auf eine Schleuse, um sie zu schließen oder zu öffnen.'});
- Coach.run('wasser',steps);
+ if(fl>=0)steps.push({id:'look',at:()=>({x:R().left+cx(fl)+cs/2,y:R().top+cy(fl)+cs*.3}),tip:'top',text:'Diese Blume braucht Wasser. Oben sprudelt die Quelle, das Wasser fällt nach unten und läuft auf Kanten zur Seite.'});
+ steps.push({id:'place',at:()=>({x:R().left+ox+cs*Wd/2,y:R().top+oy+cs*Ht*.45}),tip:'top',text:'Tippe auf ein freies Feld, um einen Stein hinzulegen. Steine lenken das Wasser um. Nochmal tippen nimmt ihn weg.'});
+ steps.push({id:'go',at:()=>{const b=$('go').getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2}},tip:'top',text:'Dann „Wasser marsch!“ – und schauen, ob alle Blumen trinken.'});
+ Coach.run('wasser2',steps);
 }
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(layout)});
 
 // ---------- Gemalte Symbole für die Holzknöpfe ----------
 function icon(name){
  const Z=96,c=document.createElement('canvas');c.width=c.height=Z;const x=c.getContext('2d');x.scale(Z/48,Z/48);
- const draw=(col,fill2)=>{x.strokeStyle=x.fillStyle=col;x.lineCap='round';x.lineJoin='round';x.lineWidth=6.5;x.beginPath();
-  if(name==='hint'){x.arc(24,19,12.5,0,7);x.fill();x.fillRect(17,27,14,8);x.beginPath();x.roundRect(17,36,14,5,2.5);x.fill();x.beginPath();x.roundRect(19,42,10,4,2);x.fill();
-   if(fill2){x.fillStyle=fill2;x.beginPath();x.arc(20,15,4,0,7);x.fill()}}
-  else if(name==='redo'){x.lineWidth=5.5;x.beginPath();x.arc(24,25,13,-Math.PI*.15,Math.PI*1.35);x.stroke();x.beginPath();x.moveTo(30,5);x.lineTo(39,15);x.lineTo(27,18);x.closePath();x.fill()}
+ const draw=col=>{x.strokeStyle=x.fillStyle=col;x.lineCap='round';x.lineJoin='round';x.lineWidth=6.5;x.beginPath();
+  if(name==='redo'){x.lineWidth=5.5;x.beginPath();x.arc(24,25,13,-Math.PI*.15,Math.PI*1.35);x.stroke();x.beginPath();x.moveTo(30,5);x.lineTo(39,15);x.lineTo(27,18);x.closePath();x.fill()}
   else if(name==='music'||name==='sound'||name==='mute'){
    if(name==='music'){x.beginPath();x.ellipse(15,37,7,5.5,-.4,0,7);x.fill();x.beginPath();x.ellipse(35,32,7,5.5,-.4,0,7);x.fill();x.lineWidth=4;x.beginPath();x.moveTo(21,36);x.lineTo(21,10);x.lineTo(41,5);x.lineTo(41,31);x.stroke();x.lineWidth=6;x.beginPath();x.moveTo(21,12);x.lineTo(41,7);x.stroke()}
    else{x.beginPath();x.moveTo(6,18);x.lineTo(14,18);x.lineTo(25,9);x.lineTo(25,39);x.lineTo(14,30);x.lineTo(6,30);x.closePath();x.fill();
@@ -492,7 +462,7 @@ function icon(name){
     else{x.beginPath();x.moveTo(31,17);x.lineTo(43,31);x.moveTo(43,17);x.lineTo(31,31);x.stroke()}}}
  };
  x.save();x.translate(0,2.2);x.globalAlpha=.55;draw('#4a250a');x.restore();
- const gr=x.createLinearGradient(0,4,0,44);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#f3dcc0');draw(gr,'#a8703a');
+ const gr=x.createLinearGradient(0,4,0,44);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#f3dcc0');draw(gr);
  return c.toDataURL();
 }
 document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url(${icon(e.dataset.i)})`);
@@ -504,8 +474,9 @@ Sound.song({bpm:70,mel:[64,0,67,0,69,0,72,0,71,0,69,67,64,0,0,0,62,0,64,0,67,0,6
 
 load(Math.max(1,save.level||1));
 requestAnimationFrame(frame);
-if(location.hash==='#test')window.__wg={load,cfg,N:()=>N,E:()=>E,V:()=>V,sol:()=>sol,minT:()=>minT,toggle,mask:()=>mask,WHY,won:()=>won,solved,flow};
-Sound.splash('Wassergarten',()=>{started=true;intro()});
+if(location.hash==="#test")window.__wg={load,cfg,C:()=>C,hint:()=>HINT,G:()=>G,dims:()=>[Wd,Ht],stones:()=>stones,digs:()=>digs,sol:()=>solveInfo,run,simulate,judge,mode:()=>mode,won:()=>won,
+ place:(list,dl)=>{stones=new Set(list);digs=new Set(dl||[]);ui()},finish:()=>{runT=runEnd}};
+Sound.splash('Wassergarten',()=>{intro()});
 }
 </script>
 </body>
