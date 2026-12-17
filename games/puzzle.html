@@ -119,7 +119,7 @@ const GRID=[[4,4],[5,4],[5,5],[6,5],[6,6],[6,6],[7,6],[7,7],
 const FREE=[[4,4],[6,6],[8,8],[10,10],[12,12]];
 const MAIN=GRID.length;
 // Bilder, die schon gemalt sind (die übrigen kommen nach und nach; bis dahin springt ein fertiges ein)
-const READY=new Set('garten bauernhof obstgarten baeckerei fenster huehner bienen markt leuchtturm hafen alpen herbstwald wasserfall fjord'.split(' '));
+const READY=new Set('garten bauernhof obstgarten baeckerei fenster huehner bienen markt leuchtturm hafen alpen herbstwald wasserfall fjord nordlicht oase reisterrassen japangarten bergsee riff strand muehle schwaene segeln'.split(' '));
 const RL=MOTIFS.filter(m=>READY.has(m[0]));
 // Motiv eines Levels: reihum aus den Themen
 function levelMotif(n){const k=(n-1)%(MOTIFS.length),c=k%CATS.length,i=Math.floor(k/CATS.length)%8;let m=CATS[c].m[i];if(!READY.has(m[0]))m=RL[(n*5)%RL.length];return m}
