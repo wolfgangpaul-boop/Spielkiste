@@ -331,7 +331,9 @@ function load(n,intro=true){
    e.style.animationDelay=(180+Math.hypot(x-cx,y-cy)*55+Math.random()*60|0)+'ms';e.classList.add('pop');e.addEventListener('animationend',()=>e.classList.remove('pop'),{once:true})});
   [200,380,560].forEach(t=>setTimeout(()=>Sound.play('pop'),t));
  }
- if(started&&!save.zt&&L.w>=10)setTimeout(()=>{if(level===n&&zoomed()){save.zt=1;store();showTip('Mit einem Finger schieben, mit der Lupe oben rechts das ganze Brett sehen.',5000);$('tip').dataset.z=1}},intro?1200:200);
+ const hasLock=L.arrows.some(a=>a.lock!=null);
+ if(started&&hasLock&&!Coach.seen('pfeile-schloss'))setTimeout(()=>{if(level===n)lockCoach()},intro?1300:300);
+ else if(started&&!save.zt&&!$('zbtn').hidden)setTimeout(()=>{if(level===n&&!zoomed()){save.zt=1;store();showTip('Großes Brett! Zum Vergrößern die Lupe oben rechts antippen oder mit zwei Fingern ziehen.',5000);$('tip').dataset.z=1}},intro?1200:200);
  if(n===1&&!save.tut&&started)setTimeout(()=>{if(level===1&&alive===L.arrows.length)tutorial()},intro?1100:100);
 }
 const meter=()=>{const st=starsFor(mistakes);[...$('meter').children].forEach((s,k)=>s.classList.toggle('off',k>=st))};
@@ -387,6 +389,7 @@ function tap(i,ev){
   if(!save.tl){save.tl=1;store();showTip('Abgeschlossen! Erst muss der Pfeil mit dem Schlüssel hinaus.',3800)}return}
  const b=blockedBy(a,occ,L.w,L.h);tipOff();
  if(b<0){
+  Coach.did(a.key?'key':a.lock!=null?'lock':'x');
   if(a.key)L.arrows.forEach((q,k)=>{if(q.lock===i){const bd=gEl(k)?.querySelector('.bdg.lock');if(bd){setTimeout(()=>{bd.classList.add('open');Sound.play('ding')},260)}}});
   Sound.play('whoosh');a.out=true;a.cells.forEach(([x,y])=>occ[y*L.w+x]=-1);alive--;fly(i,g);prog();
   streak++;const p=PRAISE.find(q=>q[0]===streak);
@@ -434,6 +437,11 @@ function headPoint(i){const a=L.arrows[i],[x,y]=a.cells[a.cells.length-1],m=svg.
 function showTip(t,ms){tipOff();const d=document.createElement('div');d.id='tip';d.textContent=t;$('stage').appendChild(d);if(ms)d._t=setTimeout(()=>d.remove(),ms)}
 function tipOff(){$('tip')?.remove();$('finger')?.remove()}
 function finger(i){$('finger')?.remove();const p=headPoint(i),f=document.createElement('div');f.id='finger';f.textContent='👆';f.style.left=p.x+'px';f.style.top=(p.y+8)+'px';document.body.appendChild(f)}
+// Mini-Anleitung beim ersten Brett mit Schlössern
+function lockCoach(){const li=L.arrows.findIndex(a=>a.lock!=null&&!a.out);if(li<0)return;const ki=L.arrows[li].lock;
+ const at=(i,c)=>()=>{const b=gEl(i)?.querySelector('.bdg.'+c);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+ tipOff();Coach.run('pfeile-schloss',[{id:'key',at:at(ki,'key'),text:'Neu: Schlüssel! Dieser Pfeil trägt einen Schlüssel.'},
+  {id:'lock',at:at(li,'lock'),text:'Ein Pfeil mit Schloss bleibt stehen, bis sein Schlüssel-Pfeil hinausgefahren ist. Also zuerst den Schlüssel befreien!'}])}
 function tutorial(){const i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;showTip('Tippe einen Pfeil an. Ist der Weg frei, fährt er hinaus!');finger(i)}
 // Bedienung: Tippen löst Pfeile, zwei Finger zoomen, ein Finger schiebt (wenn vergrößert).
 const VB={x:0,y:0,w:1,h:1},BASE={x:0,y:0,w:1,h:1},ptr=new Map();let down=null,pinch=null;
@@ -469,7 +477,8 @@ function showArrow(i){if(!zoomed())return;const a=L.arrows[i],[x,y]=a.cells[a.ce
 // Große Bretter starten vergrößert, damit jedes Feld fingergroß ist (etwa 40 Bildpunkte).
 function cellPx(){const r=svg.getBoundingClientRect(),px=Math.min(r.width,r.height*BASE.w/BASE.h);return px/BASE.w*U}
 function zoomTo(px){const c=cellPx();if(!c)return;const nw=BASE.w*c/px,cx=VB.x+VB.w/2,cy=VB.y+VB.h/2;VB.w=nw;VB.h=nw*BASE.h/BASE.w;VB.x=cx-VB.w/2;VB.y=cy-VB.h/2;clampVB()}
-function autoZoom(){const big=cellPx()<34;$('zbtn').hidden=!big;if(big){Object.assign(VB,BASE);zoomTo(42)}zIcon()}
+// Start immer mit dem ganzen Brett; bei kleinen Feldern erscheint die Lupe zum Vergrößern
+function autoZoom(){const big=cellPx()<34;$('zbtn').hidden=!big;Object.assign(VB,BASE);setVB();zIcon()}
 const zIcon=()=>$('zbtn').classList.toggle('out',zoomed());
 $('zbtn').onclick=()=>{Sound.play('tap');if(zoomed()){Object.assign(VB,BASE);setVB()}else{Object.assign(VB,BASE);zoomTo(42)}zIcon()};
 function zoomTipOff(){if($('tip')&&$('tip').dataset.z)tipOff()}
