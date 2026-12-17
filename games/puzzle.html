@@ -228,7 +228,7 @@ function slot(i){
  const gw=tcols*cs,gh=trows*cs,ox=tr.x+(tr.w-gw)/2,oy=tr.y+(tr.h-gh)/2;
  return{x:ox+(cx+.5)*cs+(pg-page)*tr.w*1.1,y:oy+(cy+.5)*cs,pg};
 }
-function turn(d){const n=Math.max(0,Math.min(pages()-1,page+d));if(n!==page){page=n;sel=null;Sound.play('whoosh');pageClamp()}}
+function turn(d){const n=Math.max(0,Math.min(pages()-1,page+d));if(n!==page){page=n;sel=null;Sound.play('whoosh');pageClamp();window.Coach&&Coach.did('pages')}}
 $('prev').onclick=()=>turn(-1);$('next2').onclick=()=>turn(1);
 
 // ---- Zeichnen ----
@@ -313,11 +313,11 @@ function drop(e){
  swipe=null;if(!drag||e.pointerId!==drag.id)return;
  const p=drag.p,d=drag;drag=null;cv.classList.remove('drag');
  // Nur angetippt: Teil auswählen, dann aufs Brett tippen (für alle, denen Ziehen schwerfällt)
- if(!d.moved){if(e.type==='pointercancel')return;sel=sel===p?null:p;if(sel&&!tapHelp){tapHelp=1;toast('Jetzt auf die Stelle im Bild tippen, wo das Teil hingehört.',3000)}return}
+ if(!d.moved){if(e.type==='pointercancel')return;sel=sel===p?null:p;if(sel&&!tapHelp&&!(window.Coach&&Coach.active())){tapHelp=1;toast('Jetzt auf die Stelle im Bild tippen, wo das Teil hingehört.',3000)}return}
  sel=null;
  const tx=bx+p.c*pw,ty=by+p.r*ph,ddx=p.dx-tx,ddy=p.dy-ty;
  // großzügig: Mitte des Teils liegt in seinem eigenen Feld oder nahe dran
- if(e.type!=='pointercancel'&&Math.abs(ddx)<pw*.5+6&&Math.abs(ddy)<ph*.5+6){place(p);return}
+ if(e.type!=='pointercancel'&&Math.abs(ddx)<pw*.5+6&&Math.abs(ddy)<ph*.5+6){place(p);window.Coach&&Coach.did('drag');return}
  const onBoard=p.dx+pw/2>bx&&p.dx+pw/2<bx+bw&&p.dy+ph/2>by&&p.dy+ph/2<by+bh;
  if(onBoard)Sound.play('bump');
 }
@@ -326,7 +326,7 @@ let tapHelp=0;
 function tapBoard(x,y){
  const p=sel,c=Math.floor((x-bx)/pw),r=Math.floor((y-by)/ph);
  const near=Math.abs(x-(bx+(p.c+.5)*pw))<pw*.75&&Math.abs(y-(by+(p.r+.5)*ph))<ph*.75;
- if(c===p.c&&r===p.r||near){sel=null;const f={kind:'fly',i:p.i,t:0,d:.35,x0:p.dx,y0:p.dy,k0:p.dk};p.flying=true;fx.push(f);return}
+ if(c===p.c&&r===p.r||near){sel=null;window.Coach&&Coach.did('tap');const f={kind:'fly',i:p.i,t:0,d:.35,x0:p.dx,y0:p.dy,k0:p.dk};p.flying=true;fx.push(f);return}
  Sound.play('bump');p.shake=1;
 }
 function place(p){
@@ -393,10 +393,21 @@ function load(n){
  im.onerror=()=>{if(!/garten\.webp/.test(im.src))im.src='../art/puzzle/garten.webp'};
  im.src='../art/puzzle/'+info.id+'.webp';
 }
+// Einmalige Mini-Anleitung: Ziehen, Antippen, Blättern
+function coach(){
+ const pc=matchMedia('(hover:hover) and (pointer:fine)').matches,R=()=>cv.getBoundingClientRect();
+ const first=()=>{const v=view();if(!v.length)return null;const i=v[page*per]??v[0],s=slot(i),r=R();return s&&{x:r.left+s.x,y:r.top+s.y,i}};
+ const steps=[
+  {id:'drag',at:()=>first(),move:(()=>{const f=first();if(!f)return[0,-120];const p=P[f.i],r=R();return[Math.round(r.left+bx+(p.c+.5)*pw-f.x),Math.round(r.top+by+(p.r+.5)*ph-f.y)]})(),tip:'top',
+   text:pc?'Ein Teil mit der Maus aufs Bild ziehen. Am richtigen Platz rastet es ein, sonst hüpft es zurück.':'Ein Teil mit dem Finger aufs Bild ziehen. Am richtigen Platz rastet es ein, sonst hüpft es zurück.'},
+  {id:'tap',at:()=>first(),tip:'bottom',text:'Ziehen ist mühsam? Dann ein Teil antippen und danach die Stelle im Bild antippen.'}];
+ if(pages()>1)steps.push({id:'pages',at:()=>{const b=$('next2').getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2}},tip:'top',text:'Hier blätterst du zu weiteren Teilen. Wischen geht auch.'});
+ Coach.run('puzzle',steps);
+}
 function intro(){
  if(img&&!(save.cur&&save.cur.done&&save.cur.done.length)){introT=0;for(const p of P){p.dx=bx+p.c*pw;p.dy=by+p.r*ph;p.dk=1}}
- const w=info.world;if(level===1)setTimeout(()=>toast('Ziehe die Teile aufs Bild. Am richtigen Platz rasten sie ein.',4200),1800);
- else if(level<=MAIN&&(level-1)%8===0)setTimeout(()=>toast('Neue Welt: '+WORLDS[w-1].name,2600),1700);
+ const w=info.world;if(window.Coach&&!Coach.seen('puzzle'))setTimeout(coach,2000);
+ if(level>1&&level<=MAIN&&(level-1)%8===0)setTimeout(()=>toast('Neue Welt: '+WORLDS[w-1].name,2600),1700);
 }
 setInterval(()=>{if(introT>2)introT=-1},200);
 $('next').onclick=()=>{load(level+1);intro()};
