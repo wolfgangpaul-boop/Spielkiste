@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Spielkiste">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffc93a">
+<meta name="theme-color" content="#0d1a2e">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
@@ -122,12 +122,61 @@ body:not(.playing){background:radial-gradient(120% 60% at 80% -10%,rgba(160,112,
 .family{background:linear-gradient(rgba(255,240,210,.08),rgba(255,240,210,.04));box-shadow:inset 0 0 0 1px rgba(255,215,140,.22)}
 .tile .pic::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgba(255,220,150,.5),inset 0 2px 0 rgba(255,255,255,.22)}
 .tile span.go{color:#f0cf84}
+
+/* ---------- Weihnachtszeit (1.12.–6.1.): Nachtblau, Tannengrün, Gold, leiser Schnee ---------- */
+.homegrid{display:grid;gap:16px}
+@media(min-width:1000px){.homegrid{gap:22px}}
+@media(min-width:700px){.shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 28px}.shelf .tile{width:calc((100% - 4*28px)/5)}}
+html.xmas{background:#0d1a2e}
+html.xmas body:not(.playing){background:transparent}
+html.xmas body:not(.playing)::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+ radial-gradient(70% 45% at 8% 100%,rgba(255,170,70,.16),transparent 70%),
+ radial-gradient(80% 50% at 100% 85%,rgba(30,92,64,.42),transparent 70%),
+ radial-gradient(90% 60% at 50% -10%,rgba(40,70,120,.45),transparent 70%),
+ linear-gradient(#0e1b31,#0b1828 55%,#0b1f22)}
+html.xmas header.top,html.xmas main{position:relative;z-index:2}
+html.xmas #play{z-index:6}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none}
+html.xmas body:not(.playing) #snow{display:block}
+#xdeco{display:none}
+html.xmas body:not(.playing) #xdeco{display:block;position:absolute;left:0;right:0;top:0;height:clamp(170px,24vw,250px);z-index:1;pointer-events:none;background:url(art/weihnacht-kopf.webp) center top/cover no-repeat;-webkit-mask-image:linear-gradient(#000 35%,rgba(0,0,0,.55) 68%,transparent);mask-image:linear-gradient(#000 35%,rgba(0,0,0,.55) 68%,transparent)}
+html.xmas .hello{margin-top:clamp(58px,11vw,150px)}
+.xkick{display:none}
+html.xmas .xkick{display:inline-flex;align-items:center;gap:10px;margin:0 0 6px;font:700 14px var(--disp);letter-spacing:2.2px;text-transform:uppercase;color:#e9c77a}
+html.xmas .xkick::before,html.xmas .xkick::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,#e9c77a)}
+html.xmas .xkick::after{background:linear-gradient(90deg,#e9c77a,transparent)}
+html.xmas .hello h1{text-shadow:0 2px 16px rgba(0,0,0,.55),0 0 30px rgba(255,190,90,.15)}
+html.xmas .hello p{color:rgba(236,228,210,.74)}
+html.xmas .hero::after{background:linear-gradient(100deg,rgba(7,16,30,.86) 0%,rgba(7,16,30,.5) 55%,rgba(7,16,30,.1) 100%)}
+html.xmas .hero{box-shadow:0 20px 44px rgba(0,0,0,.45),inset 0 0 0 1px rgba(233,199,122,.55),inset 0 0 0 5px rgba(7,16,30,.25)}
+html.xmas .family{background:linear-gradient(160deg,rgba(30,74,58,.5),rgba(14,30,48,.55));box-shadow:inset 0 0 0 1px rgba(233,199,122,.35),0 12px 28px rgba(0,0,0,.3)}
+html.xmas .family .avs .av{border-color:#122a33}
+html.xmas .family .ft small{color:rgba(236,228,210,.62)}
+html.xmas .family .arrow{color:#e9c77a}
+html.xmas .sect{justify-content:flex-start;gap:14px;align-items:center;margin-top:34px}
+html.xmas .sect h3{display:flex;align-items:center;gap:10px;font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-weight:700;font-size:24px;letter-spacing:.01em}
+html.xmas .sect h3::before{content:"";width:14px;height:14px;flex:none;background:#e9c77a;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 6px rgba(255,200,110,.7))}
+html.xmas .sect::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(233,199,122,.55),transparent)}
+html.xmas .tile .pic{box-shadow:0 12px 24px rgba(0,0,0,.45),0 0 0 1px rgba(233,199,122,.18)}
+html.xmas .tile:hover .pic{box-shadow:0 16px 30px rgba(0,0,0,.5),0 0 22px rgba(255,200,110,.22)}
+html.xmas .tile span{color:rgba(236,228,210,.6)}
+html.xmas #who{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(233,199,122,.3)}
+/* Profilwahl passend zur hellen Goldkarte */
+.pbtn{background:linear-gradient(#fffaf0,#f1e6cf);color:#3e2a16;box-shadow:0 2px 0 rgba(120,80,30,.22),inset 0 0 0 1px rgba(150,110,50,.3)}
+.pbtn.me{outline:3px solid #d9a441;outline-offset:1px}
+.pbtn .av{box-shadow:0 2px 4px rgba(0,0,0,.18)}
+#pname{background:#fffdf8;color:#3e2a16;border-color:#e2d3b2}
+.swatches button.on{outline-color:#3e2a16}
+.pask{background:#fbeee6;color:#3e2a16}
+.linkbtn{color:#8a6c4e}
 </style>
+<script>{const d=new Date(),m=d.getMonth(),t=d.getDate();if(/[?&#]xmas/.test(location.href)||m===11||(m===0&&t<=6))document.documentElement.classList.add('xmas')}</script>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas><div id="xdeco" aria-hidden="true"></div>
 <header class="top"><div>
 <div class="toprow"><div class="brand"><img src="art-kiste.webp" alt=""><span>Spielkiste</span></div><button id="who"><span class="av" id="whoav">?</span><span id="whoname">Wer spielt?</span></button><button class="btn" id="best" aria-label="Bestenliste"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A5 5 0 0 1 7 9V7zm11 0v2c0 .3 0 .6-.2.8A2 2 0 0 0 18 8V7z"/></svg></button></div>
-<div class="hello"><h1 id="hello">Hallo!</h1><p>Was spielen wir heute?</p></div>
+<div class="hello"><div class="xkick">Frohe Weihnachten</div><h1 id="hello">Hallo!</h1><p>Was spielen wir heute?</p></div>
 </div></header>
 <main id="list"></main>
 
@@ -355,6 +404,23 @@ if(SB&&SB.url&&SB.key){
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 render();route();
 if(!profiles[me])openPick();
+}
+</script>
+<script>
+// Leiser Schneefall auf der Startseite (nur in der Weihnachtszeit, ruht während eines Spiels).
+{
+const cv=document.getElementById('snow');
+if(document.documentElement.classList.contains('xmas')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const g=cv.getContext('2d');let W=0,H=0,fl=[],last=0;
+ const mk=(y)=>{const z=Math.random();return{x:Math.random()*W,y:y??Math.random()*H,r:.8+z*2.2,v:10+z*26,a:.25+z*.5,ph:Math.random()*6.3,sw:6+Math.random()*14}};
+ const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);const n=Math.round(Math.min(90,Math.max(28,W*H/16000)));while(fl.length<n)fl.push(mk());fl.length=n};
+ size();addEventListener('resize',size);
+ const step=t=>{requestAnimationFrame(step);if(document.hidden||document.body.classList.contains('playing')){last=0;return}
+  const dt=last?Math.min(.05,(t-last)/1000):0;last=t;g.clearRect(0,0,W,H);
+  for(const f of fl){f.y+=f.v*dt;f.ph+=dt*.8;if(f.y>H+6){Object.assign(f,mk(-6))}
+   const x=f.x+Math.sin(f.ph)*f.sw;g.globalAlpha=f.a;g.beginPath();g.arc(x,f.y,f.r,0,6.283);g.fillStyle='#fff';g.fill()}
+ };requestAnimationFrame(step);
+}
 }
 </script>
 </body>

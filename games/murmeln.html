@@ -355,7 +355,7 @@ function frame(now){
 let newsTip=false; // Mini-Anleitung zur neuen Welt: Spiel wartet, bis „Verstanden“ getippt ist
 function step(dt){if(newsTip){if(Coach.active())return;newsTip=false}
  clock+=dt;
- for(const s of sws){const t=s.state?1:0;s.ang+=(t-s.ang)*Math.min(1,dt*16)}
+ for(const s of sws){const t=s.state?1:0;s.ang+=(t-s.ang)*Math.min(1,dt*11)}
  for(const u of cups){u.shake=Math.max(0,u.shake-dt*2.2);u.glow=Math.max(0,u.glow-dt*1.6)}
  if(state==='play'){
   const prog=spawned/C.count;speedPx=C.speed*bh*(1+.22*prog);
@@ -442,6 +442,8 @@ function draw(){
  if(state==='ready'){const t=readyT;g.save();g.globalAlpha=Math.min(1,t*3,(2.2-t)*3);g.font='800 46px "Baloo 2",system-ui';g.textAlign='center';g.fillStyle='#ffe28a';g.strokeStyle='rgba(50,20,5,.8)';g.lineWidth=7;const s=t<1.2?'Level '+level:'Los!';g.strokeText(s,W/2,H*.45);g.fillText(s,W/2,H*.45);g.restore()}
 }
 let readyT=0,drops=[];
+const LEV=new Image();LEV.src='../art/murmeln/hebel.webp';let levT=null;
+function tintLev(){if(levT)return levT;const c=document.createElement('canvas');c.width=LEV.naturalWidth;c.height=LEV.naturalHeight;const x=c.getContext('2d');x.filter='grayscale(1)';x.drawImage(LEV,0,0);x.filter='none';x.globalCompositeOperation='multiply';x.fillStyle='#8fd0ff';x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(LEV,0,0);return levT=c}
 function drawSwitch(s){
  const x=s.px,y=s.py,R=sr;const P=ok('weiche');
  g.save();g.translate(x,y);
@@ -458,9 +460,18 @@ function drawSwitch(s){
  const eL=s.out[0],eR=s.out[1];const pL=at(eL,Math.min(eL.len*.3,R*3)),pR=at(eR,Math.min(eR.len*.3,R*3));
  const aL=Math.atan2(pL[1]-y,pL[0]-x),aR=Math.atan2(pR[1]-y,pR[0]-x),a=aL+(aR-aL)*s.ang;
  g.restore();
- {const shut=s.state?eL:eR,q=at(shut,Math.min(shut.len*.45,R*2.1)),pa=q[2]+Math.PI/2;g.save();g.translate(q[0],q[1]);g.rotate(pa);
-  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.roundRect(-tw*.95+1,-tw*.22+2,tw*1.9,tw*.44,tw*.2);g.fill();
-  g.fillStyle='#7a2a1a';g.beginPath();g.roundRect(-tw*.95,-tw*.22,tw*1.9,tw*.44,tw*.2);g.fill();g.fillStyle='rgba(255,200,170,.5)';g.fillRect(-tw*.8,-tw*.17,tw*1.6,tw*.1);g.restore()}
+ // Richtung auf einen Blick: gesperrte Bahn abgedunkelt, offene Bahn mit leuchtenden Pfeilen
+ for(const [e,on] of [[eL,1-s.ang],[eR,s.ang]]){const L=Math.min(e.len*.7,R*4.2);
+  if(on<.98){g.save();g.lineCap='round';const n=14;for(let i=0;i<n;i++){const p0=at(e,L*i/n),p1=at(e,L*(i+1)/n);g.strokeStyle=`rgba(25,12,4,${.52*(1-on)*(1-i/n*.6)})`;g.lineWidth=tw+8;g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0],p1[1]);g.stroke()}g.restore()}
+  if(on>.02)for(let k=0;k<2;k++){const q=at(e,Math.min(e.len*.6,R*(2.1+k*1.1)+((clock*1.6)%1)*R*.5)),ca=q[2],ch=tw*.8;g.save();g.translate(q[0],q[1]);g.rotate(ca);g.globalAlpha=on*(.95-k*.25);
+   g.strokeStyle='rgba(70,35,0,.8)';g.lineWidth=ch*.62;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-ch*.5+1,-ch*.75+1.5);g.lineTo(ch*.35+1,1.5);g.lineTo(-ch*.5+1,ch*.75+1.5);g.stroke();
+   g.strokeStyle='#ffd24a';g.shadowColor='rgba(255,200,80,.95)';g.shadowBlur=10;g.lineWidth=ch*.4;g.beginPath();g.moveTo(-ch*.5,-ch*.75);g.lineTo(ch*.35,0);g.lineTo(-ch*.5,ch*.75);g.stroke();g.restore()}}
+ if(LEV.complete&&LEV.naturalWidth){const im=s.flip?tintLev():LEV,D=R*4.6;g.save();g.translate(x,y);
+  // Messing-Hebel wie auf der App-Kachel: Drehpunkt auf der Gabelung, Arm zeigt in die offene Bahn
+  g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=5;g.shadowOffsetX=2;g.shadowOffsetY=3;g.rotate(a+Math.PI/2);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
+  if(s.pulse){g.globalAlpha=s.pulse;g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(0,0,R*(1.6-s.pulse*.5),0,7);g.stroke();g.globalAlpha=1}
+  if(s.flip){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.arc(0,0,R*.75,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,R*.75,Math.PI*.15,Math.PI*.7);g.stroke()}
+  g.restore();return}
  if(P){const im=s.flip?tinted('weiche','~#7cc6ff',0,1):ART.weiche,D=R*2.45;g.save();g.translate(x,y);
   g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=6;g.shadowOffsetX=2;g.shadowOffsetY=4;g.rotate(a-Math.PI/2);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
   if(s.pulse){g.globalAlpha=s.pulse;g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(0,0,R*(1.6-s.pulse*.5),0,7);g.stroke();g.globalAlpha=1}
