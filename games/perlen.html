@@ -133,7 +133,13 @@ const allBalls=()=>chains.flatMap(c=>c.balls);
 const present=()=>{const set=[...new Set(allBalls().map(b=>b.c))];return set.length?set:[...Array(ncol).keys()]};
 const pick=()=>{const p=present();return p[Math.random()*p.length|0]};
 const shPos=()=>map.rail?[railX,RAILY]:map.sh;
-function start(n,keep){
+// Einmalige Mini-Anleitung am Werfer. Die Kette wartet, solange sie zu sehen ist.
+function coach(){if(map.rail)return;const sc=(x,y)=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+x*k,y:r.top+y*k}},sh=()=>{const[x,y]=shPos();return sc(x,y)};
+ Coach.run('perlen',[
+  {id:'shot',at:()=>{const[x,y]=shPos();return sc(x+50,y-55)},move:[-30,-45],tip:'top',text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Mit der Maus zielen. Die Punkte zeigen, wohin die Perle fliegt. Klicken schießt.':'Finger aufs Feld legen und zielen. Die Punkte zeigen, wohin die Perle fliegt. Loslassen schießt.'},
+  {id:'swap',at:sh,text:'Den Werfer antippen: Er tauscht die Perle gegen die nächste.'},
+  {id:'abort',at:()=>{const[x,y]=shPos();return sc(x,y-90)},move:[0,80],tip:'top',text:'Doch nicht schießen? Beim Zielen den Finger zurück auf den Werfer ziehen, dann loslassen.'}])}
+function start(n,keep){setTimeout(()=>{if(map)coach()},2600);
  level=n;cfg=levelCfg(n);map=cfg.map;ncol=cfg.ncol;speed=cfg.speed;
  chains=map.tr.map(T=>({T,balls:[],toSpawn:cfg.count,rush:true,rev:0,lastHead:0,run:0,rc:0}));
  shot=null;coins=[];parts=[];rings=[];texts=[];pops=[];combo=1;shake=0;slow=0;intro=140;bonus=null;stars=3;winT=0;railX=200;aim=-Math.PI/2;if(!keep)score=0;
@@ -183,6 +189,7 @@ function stepChain(ch){
  for(let i=0;i<B.length;i++){const b=B[i];if(b.chk>0&&--b.chk===0){combo=1;if(check(ch,i))break}}
 }
 function step(){
+ if(Coach.active()&&state==='play'&&!shot&&intro<=0){frame++;return}
  frame++;for(const ch of chains)for(const b of ch.balls){b.ps=b.s;if(b.vo){b.vo*=.72;if(Math.abs(b.vo)<.3)b.vo=0}}
  if(shot){shot.px=shot.x;shot.py=shot.y}if(intro>0)intro--;if(swapAnim>0)swapAnim--;if(recoil>0)recoil--;if(flash>0)flash--;
  shake*=.86;if(shake<.3)shake=0;
@@ -223,8 +230,8 @@ function insert(ch,i){
  if(ahead){idx=i;nb.s=b.s+D;B.splice(i,0,nb)}else{idx=i+1;nb.s=b.s;B.splice(i+1,0,nb);b.s+=D;b.vo=(b.vo||0)-D}
  pushFront(B,idx-1);shot=null;Sound.play('bounce');combo=1;shake=Math.max(shake,1.5);
 }
-function shoot(){if(state!=='play'||shot||intro>120)return;const[sx,sy]=shPos();shot={x:sx+Math.cos(aim)*34,y:sy+Math.sin(aim)*34,vx:Math.cos(aim)*17,vy:Math.sin(aim)*17,c:cur};cur=nxt;nxt=pick();recoil=8;Sound.play('flip')}
-function swap(){if(state!=='play')return;[cur,nxt]=[nxt,cur];swapAnim=10;Sound.play('tap')}
+function shoot(){if(state!=='play'||shot||intro>120)return;const[sx,sy]=shPos();shot={x:sx+Math.cos(aim)*34,y:sy+Math.sin(aim)*34,vx:Math.cos(aim)*17,vy:Math.sin(aim)*17,c:cur};cur=nxt;nxt=pick();recoil=8;Sound.play('flip');Coach.did('shot')}
+function swap(){if(state!=='play')return;[cur,nxt]=[nxt,cur];swapAnim=10;Sound.play('tap');Coach.did('swap')}
 function end(won){
  let rec=false;
  if(won){const b=300+level*40+(stars-1)*250;score+=b;save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1)}
@@ -233,7 +240,7 @@ function end(won){
  $('ostars').hidden=!won;$('ostars').innerHTML=[1,2,3].map(i=>i<=stars?'<span>★</span>':'<span><i>★</i></span>').join('');
  $('overh').textContent=won?(newArea?'Gebiet geschafft!':stars===3?'Perfekt!':'Geschafft!'):'Schade!';
  $('overtext').textContent=won?`Level ${level} gelöst · ${score.toLocaleString('de-DE')} Punkte${rec?' · Neuer Rekord!':''}`:`Die Perlen sind ins Loch gerollt. ${score.toLocaleString('de-DE')} Punkte.`;
- $('overtip').textContent=won?(newArea?`Weiter geht die Reise: ${AREAS[(level/10)%5].name}.`:stars<3?'Tipp: Je weiter die Perlen vom Loch wegbleiben, desto mehr Sterne.':''):(map.rail?'Tipp: Der Werfer fährt mit deinem Finger. Tippe auf ihn, um die Perle zu tauschen.':'Tipp: Tippe auf den Werfer, um die Perle zu tauschen.');
+ $('overtip').textContent=won?(newArea?`Weiter geht die Reise: ${AREAS[(level/10)%5].name}.`:stars<3?'Tipp: Je weiter die Perlen vom Loch wegbleiben, desto mehr Sterne.':''):(map.rail?'Tipp: Der Werfer fährt mit deinem Finger. Tippe auf ihn, um die Perle zu tauschen.':'Tipp: Finger halten und zielen, beim Loslassen fliegt die Perle. Doch nicht? Finger zurück auf den Werfer ziehen. Werfer antippen tauscht die Perle.');
  $('again').textContent=won?(newArea?'Zur Karte':'Weiter'):'Nochmal';$('again').dataset.won=won?1:'';
  setTimeout(()=>{$('over').hidden=false;if(won)$('ostars').querySelectorAll('span').forEach((s,i)=>setTimeout(()=>{s.classList.add('on');if(i<stars)Sound.play('ding')},250+i*280))},won?200:500);
 }
@@ -360,7 +367,8 @@ function draw(){
   if(Math.abs(sp)>.4){c.fillStyle='#9a6a08';c.font='800 15px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('★',q.x,q.y+bob+1);c.textBaseline='alphabetic'}c.globalAlpha=1}
  pops=pops.filter(p=>{p.t--;if(p.t>8)pearl(c,p.x,p.y,p.c);else if(p.t>0){const k=p.t/8;c.globalAlpha=k;pearl(c,p.x,p.y,p.c,0,1+(1-k)*.6);c.globalAlpha=1}return p.t>0});
  const[sx,sy]=shPos();
- if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
+ if(state==='play'&&!shot&&abort){c.beginPath();c.arc(sx,sy,46,0,TAU);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.setLineDash([6,5]);c.stroke();c.setLineDash([])}
+ else if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
   for(let d=46+(frame*.8)%14;d<len-8;d+=14){c.beginPath();c.arc(sx+dx*d,sy+dy*d,2.6,0,TAU);c.fill()}
   if(t.hit){c.beginPath();c.arc(t.x,t.y,BR+9,0,TAU);c.fillStyle='rgba(255,255,255,.22)';c.fill();c.beginPath();c.arc(t.x,t.y,BR,0,TAU);c.lineWidth=3;c.strokeStyle=COLS[cur].m;c.setLineDash([5,4]);c.lineDashOffset=-frame*.5;c.stroke();c.setLineDash([]);c.globalAlpha=.35;pearl(c,t.x,t.y,cur);c.globalAlpha=1}}
  // Werfer
@@ -405,18 +413,19 @@ function loop(now){if(paused){last=now;acc=0}else{acc+=Math.min(100,now-last)/16
 const toP=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 // Steuerung. Normal: Finger setzen und ziehen, Schuss beim Loslassen, Werfer antippen = tauschen.
 // Fahrender Werfer: folgt dem Finger waagrecht (der Finger liegt unter dem Geschehen), Schuss beim Loslassen.
-let aiming=false,pid=null,downOn=false,moved=false,sx0=0;
+let aiming=false,pid=null,downOn=false,moved=false,sx0=0,abort=false;
 const setRail=x=>{railX=Math.max(40,Math.min(360,x))};
 stage.addEventListener('pointerdown',e=>{if(paused){resume();return}if(pid!==null||!map)return;e.preventDefault();const[x,y]=toP(e),[sx,sy]=shPos();
  downOn=Math.hypot(x-sx,y-sy)<40;moved=false;sx0=x;
  if(!map.rail&&downOn){swap();return}
- pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(_){}aiming=true;
+ pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(_){}aiming=true;abort=false;
  if(map.rail){aim=-Math.PI/2;if(!downOn)setRail(x)}else aim=Math.atan2(y-sy,x-sx)});
 addEventListener('pointermove',e=>{if(!map)return;const[x,y]=toP(e),[sx,sy]=shPos();
  if(map.rail){if(aiming&&e.pointerId===pid){if(Math.abs(x-sx0)>8)moved=true;if(moved||!downOn)setRail(x)}return}
+ if(aiming&&e.pointerId===pid)abort=Math.hypot(x-sx,y-sy)<46||y>H-4;
  if((aiming&&e.pointerId===pid)||(!aiming&&e.pointerType==='mouse')){if(Math.hypot(x-sx,y-sy)>20)aim=Math.atan2(y-sy,x-sx)}});
-addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;if(!aiming)return;aiming=false;if(map.rail&&downOn&&!moved)swap();else shoot()});
-addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;aiming=false}});
+addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;if(!aiming)return;aiming=false;if(map.rail&&downOn&&!moved)swap();else if(abort){abort=false;Sound.play?.('tap');Coach.did('abort')}else shoot()});
+addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;aiming=false;abort=false}});
 $('again').onclick=()=>{if($('again').dataset.won){if(level%10===0){$('over').hidden=true;openMap({level,stars:save.stars[level]||1})}else start(level+1,true)}else start(level)};
 $('restart').onclick=()=>{keep();start(level)};
 $('back').onclick=()=>{keep();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
@@ -434,7 +443,7 @@ Sound.song({bpm:104,mel:[69,72,76,0,74,72,69,0,67,69,72,0,69,0,0,0,69,72,76,79,7
 level=save.level||1;cfg=levelCfg(level);map=cfg.map;chains=[];cur=0;nxt=1;theme();fit();hud();requestAnimationFrame(loop);
 Sound.splash('Perlenpfad',()=>start(level));
 // zum Testen: window.__perlen
-window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,
+window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,shPos,
  win(){chains.forEach(c=>{c.balls=[];c.toSpawn=0})},
  dbg:()=>({b:chains.flatMap(ch=>ch.balls.filter(b=>!hidden(ch.T,b.s)).map(b=>[...at(ch.T,b.s),b.c])),cur,state,rail:map.rail}),
  shootAt(x,y){if(map.rail){setRail(x);aim=-Math.PI/2}else{const[sx,sy]=shPos();aim=Math.atan2(y-sy,x-sx)}shoot()},

@@ -128,3 +128,6 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
  html.pcwide body>main{margin:22px 0}
  html.pcwide #stage>svg{max-width:none}
 }
+
+/* Android: unten liegt die Wischleiste des Systems. Abstand halten, damit niemand aus Versehen die App verlässt. */
+html.android footer.bar{padding-bottom:max(26px,calc(12px + env(safe-area-inset-bottom)))}

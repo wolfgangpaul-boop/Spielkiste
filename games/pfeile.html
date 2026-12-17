@@ -422,8 +422,10 @@ svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e
   const nw=Math.max(minW(),Math.min(BASE.w,pinch.w*pinch.d/d)),a2=pinch.a*pinch.w/nw;VB.w=nw;VB.x=pinch.X-(mx-pinch.ox)/a2;VB.y=pinch.Y-(my-pinch.oy)/a2;clampVB();zoomTipOff();zIcon()}
  else if(down&&ptr.size===1){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(!down.moved&&Math.hypot(dx,dy)>10&&zoomed())down.moved=true;
   if(down.moved&&zoomed()){VB.x=down.vx-dx/down.a;VB.y=down.vy-dy/down.a;clampVB();zoomTipOff()}}});
+// Treffer großzügig: erst genau unter dem Finger, dann im Umkreis (ungenaues Tippen, große Bretter am kleinen Handy).
+const arrowNear=(x,y)=>{for(const[r,n]of[[0,1],[7,8],[13,8]])for(let k=0;k<n;k++){const t=k/n*Math.PI*2,el=document.elementFromPoint(x+Math.cos(t)*r,y+Math.sin(t)*r),g=el&&el.closest&&el.closest('.arrow');if(g&&svg.contains(g)&&!L.arrows[+g.dataset.i].out)return g}return null};
 const endPtr=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
- if(ptr.size===0){if(down&&!down.moved&&e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY),g=el&&el.closest&&el.closest('.arrow');if(g&&svg.contains(g))tap(+g.dataset.i,e)}down=null;pinch=null}
+ if(ptr.size===0){if(down&&!down.moved&&e.type==='pointerup'){const g=arrowNear(down.x,down.y)||arrowNear(e.clientX,e.clientY);if(g)tap(+g.dataset.i,e)}down=null;pinch=null}
  else if(ptr.size===1){pinch=null;const[q]=[...ptr.values()];down={x:q.x,y:q.y,vx:VB.x,vy:VB.y,a:svg.getScreenCTM().a,moved:true}}};
 svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',endPtr);
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.15:1/1.15)},{passive:false});

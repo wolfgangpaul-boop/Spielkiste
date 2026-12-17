@@ -15,6 +15,7 @@ function dec(n){const a=raw[n];if(!a||buf[n])return;delete raw[n];try{ctx.decode
 const GAME=(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
 // Am PC (breiter Bildschirm) legen die Spiele ihre Leisten links und rechts neben das Spielfeld; der Flipper regelt das selbst.
 if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
+if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');
 // Jedes Spiel hat eigene Geräusche in sfx/<spiel>/; fehlt eins, gilt das gemeinsame aus sfx/.
 const OWN={pfeile:['tap','whoosh','bump','pop','ding','win'],farben:['tap','whoosh','pour','cork','pop','ding','bump','win'],
  flipper:['flip','bumper','bounce','ding','launch','whoosh','brick','cork','tap','win','lose'],steine:['bounce','brick','bump','launch','ding','tap','cork','pop','lose','win'],
@@ -118,4 +119,41 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-board]')&&paren
 // Tempo der Musik (z. B. schneller je Welt); 1 = normal
 function rate(x){mrate=Math.max(.5,Math.min(2,+x||1));if(msrc&&ctx)try{msrc.playbackRate.setTargetAtTime(mrate,ctx.currentTime,.3)}catch(e){msrc.playbackRate.value=mrate}}
 window.Sound={play,start,stop,button,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
+})();
+// ---------- Mini-Anleitung beim ersten Spielen (einmalig je Spiel) ----------
+// Coach.run(game, steps): steps = [{id, at:()=>({x,y}) im Fenster, move:[dx,dy] für Wischen (sonst Tippen), text}]
+// Das Spiel meldet ausgeführte Handgriffe mit Coach.did(id). Ein Schritt endet, wenn er gemacht wurde
+// oder man auf „Verstanden“ tippt. Der Finger-Kreis blockiert nichts: man spielt direkt darunter.
+(()=>{const KEY='spielkiste.coach';let seen={};try{seen=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+ let run=null;
+ const css=`.co-dot{position:fixed;z-index:40;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0 38%,rgba(255,255,255,.35) 40% 62%,transparent 64%);box-shadow:0 0 22px rgba(255,255,255,.7)}
+ .co-dot::after{content:'';position:absolute;inset:-10px;border-radius:50%;border:3px solid rgba(255,255,255,.85);animation:coR 1.2s ease-out infinite}
+ @keyframes coR{from{transform:scale(.5);opacity:1}to{transform:scale(1.4);opacity:0}}
+ .co-dot.tap{animation:coT 1.2s ease-in-out infinite}@keyframes coT{0%,100%{transform:scale(1)}45%{transform:scale(.78)}}
+ .co-dot.sw{animation:coS 1.8s ease-in-out infinite}@keyframes coS{0%{transform:translate(0,0);opacity:0}12%{opacity:1}70%{transform:translate(var(--dx),var(--dy));opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+ .co-tip{position:fixed;z-index:41;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 28px));box-sizing:border-box;background:#fffaf0;color:#4a2a10;
+  border-radius:20px;padding:12px 14px 10px;font:700 18px/1.3 "Baloo 2",system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:coIn .25s ease-out}
+ .co-tip small{display:block;font-size:13px;color:#a07a50;margin-bottom:2px}
+ .co-tip button{margin-top:8px;border:0;border-radius:14px;padding:8px 18px;min-height:44px;font:800 16px "Baloo 2",system-ui,sans-serif;color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522}
+ @keyframes coIn{from{opacity:0;transform:translate(-50%,8px)}}`;
+ function el(t,c){const e=document.createElement(t);if(c)e.className=c;return e}
+ function clear(){if(!run)return;run.dot.remove();run.tip.remove();cancelAnimationFrame(run.raf)}
+ function show(){const st=run.steps[run.i];if(!st){finish();return}
+  const dot=run.dot,tip=run.tip;dot.className='co-dot '+(st.move?'sw':'tap');
+  if(st.move){dot.style.setProperty('--dx',st.move[0]+'px');dot.style.setProperty('--dy',st.move[1]+'px')}
+  tip.innerHTML=`${run.steps.length>1?`<small>${run.i+1} von ${run.steps.length}</small>`:''}${st.text}<br><button type="button">Verstanden</button>`;
+  tip.querySelector('button').onclick=e=>{e.stopPropagation();next()};
+  const place=()=>{const p=st.at&&st.at();if(p){dot.style.left=p.x+'px';dot.style.top=p.y+'px';dot.style.display=''}else dot.style.display='none';
+   const y=p?p.y:innerHeight/2;if(st.tip==='top'){tip.style.bottom='';tip.style.top='calc(10px + env(safe-area-inset-top))'}else if(st.tip==='bottom'){tip.style.top='';tip.style.bottom='calc(96px + env(safe-area-inset-bottom))'}else if(y>innerHeight*.55){tip.style.top='';tip.style.bottom=(innerHeight-y+52)+'px'}else{tip.style.bottom='';tip.style.top=(y+52)+'px'}
+   run.raf=requestAnimationFrame(place)};
+  cancelAnimationFrame(run.raf);place()}
+ function next(){if(!run)return;run.i++;if(run.i>=run.steps.length)finish();else show()}
+ function finish(){if(!run)return;seen[run.game]=1;try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}clear();run=null}
+ window.Coach={
+  run(game,steps,force){if((seen[game]&&!force)||!steps.length)return;if(run)clear();
+   if(!document.getElementById('co-css')){const s=el('style');s.id='co-css';s.textContent=css;document.head.appendChild(s)}
+   run={game,steps,i:0,dot:el('div'),tip:el('div','co-tip')};document.body.append(run.dot,run.tip);show()},
+  did(id){if(run&&!run.wait&&run.steps[run.i]&&run.steps[run.i].id===id){run.wait=1;setTimeout(()=>{if(run){run.wait=0;next()}},350)}},
+  active:()=>!!run,stop(){if(run){clear();run=null}},seen:g=>!!seen[g]};
 })();
