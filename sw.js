@@ -1,5 +1,5 @@
 // Offline-Speicher: alle Dateien der Spielkiste werden beim ersten Besuch gemerkt.
-const V='spielkiste-v11';
+const V='spielkiste-v12';
 const FILES=['./','index.html','common.css','sound.js','levelmap.js','config.js','manifest.json','icon-180.png','icon-192.png','icon-512.png','art-kiste.webp',
  ...['pfeile','farben','flipper','steine','bloecke','perlen'].flatMap(g=>['games/'+g+'.html','art/'+g+'.webp','music/'+g+'.m4a']),
  ...['tap','pop','whoosh','bump','pour','cork','win','lose','bounce','brick','flip','bumper','ding','launch'].map(n=>'sfx/'+n+'.mp3'),
@@ -7,6 +7,8 @@ const FILES=['./','index.html','common.css','sound.js','levelmap.js','config.js'
  // Flipper-Technik und Tische (fehlende Dateien werden beim Installieren einfach übersprungen)
  ...['core','rules','dmd','draw','main','t-kirsch','t-meer','t-wueste','t-vulkan','t-rummel'].map(n=>'games/rummel/'+n+'.js'),
  ...['kirsch','meer','wueste','vulkan','rummel'].flatMap(t=>['assets/flipper/'+t+'-boden.webp','assets/flipper/'+t+'-vorschau.webp','assets/flipper/'+t+'.webp','music/'+t+'-main.m4a','music/'+t+'-mode.m4a','music/'+t+'-multi.m4a']),
+ // Gemalte Einzelbilder je Tisch
+ ...Object.entries({kirsch:'baum bluete kirsche topf haus beet',meer:'krake qualle muschel koralle truhe strudel',wueste:'lok waggon fels turm bahnhof oase',vulkan:'drache glut brocken see krater',rummel:'karussell bumper gondel zelt tuch rad'}).flatMap(([t,l])=>l.split(' ').map(n=>'assets/flipper/'+t+'-'+n+'.webp')),
  'art/farben/labor.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))));self.clients.claim()});
