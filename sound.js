@@ -35,6 +35,12 @@ const own=new Set(OWN[GAME]||[]);
 const getA=u=>fetch(u).then(r=>r.ok?r.arrayBuffer():null);
 NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+GAME+'/'+n+'.mp3').catch(()=>null).then(a=>a||getA(BASE+'sfx/'+n+'.mp3')):getA(BASE+'sfx/'+n+'.mp3')).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
 let mpause=0,mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
+// Zweites Stück im Wechsel (music/<spiel>-2.m4a), nur wo es eines gibt
+const TWO=['pfeile','farben','puzzle'];let alt=null,araw=null;
+if(TWO.includes(GAME))fetch(BASE+'music/'+GAME+'-2.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{});
+const edges=b=>{const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;return[i/b.sampleRate,(j+1)/b.sampleRate]};
+function adec(){if(!araw)return;const a=araw;araw=null;try{ctx.decodeAudioData(a,b=>{const[l,e]=edges(b);alt={b,l,e}},()=>{})}catch(e){}}
+function swap(){if(!alt)return;const o={b:mbuf,l:mLS,e:mLE};mbuf=alt.b;mLS=alt.l;mLE=alt.e;alt=o}
 if(GAME)fetch(BASE+'music/'+GAME+'.m4a').then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){mraw=a;if(ctx)mdec()}else mpending=false}).catch(()=>{mpending=false});
 function mdec(){if(!mraw||mbuf)return;const a=mraw;mraw=null;try{ctx.decodeAudioData(a,b=>{mbuf=b;mpending=false;
  const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;mLS=i/b.sampleRate;mLE=(j+1)/b.sampleRate;
@@ -51,7 +57,7 @@ function unlockIOS(){
 function ac(){
  if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
   ctx=new C();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);
-  mus=ctx.createGain();mus.gain.value=.14;mus.connect(master);mgain=ctx.createGain();mgain.gain.value=MV;mgain.connect(master);Object.keys(raw).forEach(dec);mdec()}
+  mus=ctx.createGain();mus.gain.value=.14;mus.connect(master);mgain=ctx.createGain();mgain.gain.value=MV;mgain.connect(master);Object.keys(raw).forEach(dec);mdec();adec()}
  if(ctx.state==='suspended')ctx.resume();
  return ctx;
 }
@@ -93,8 +99,8 @@ function sched(){
 }
 function start(){want=true;if(st.mode!==0||!ac())return;
  if(mbuf){if(msrc)return;const s=ctx.createBufferSource();s.buffer=mbuf;s.loop=true;s.loopStart=mLS;s.loopEnd=mLE;s.playbackRate.value=mrate;const t=ctx.currentTime;mgain.gain.cancelScheduledValues(t);mgain.gain.setValueAtTime(0,t);mgain.gain.linearRampToValueAtTime(MV,t+1.2);s.connect(mgain);s.start(t,mLS);msrc=s;
-  if(GAME!=='flipper'){clearTimeout(mpause);const len=(mLE-mLS)*2/mrate;mpause=setTimeout(()=>{if(msrc!==s)return;const t2=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t2);mgain.gain.linearRampToValueAtTime(0,t2+4);try{s.stop(t2+4.1)}catch(e){}msrc=null;
-   mpause=setTimeout(()=>{if(want)start()},(20+Math.random()*15)*1000)},len*1000)}
+  if(GAME!=='flipper'){clearTimeout(mpause);s.loop=false;try{s.stop(t+(mLE-mLS)/mrate+.2)}catch(e){}
+   s.onended=()=>{if(msrc!==s)return;msrc=null;swap();mpause=setTimeout(()=>{if(want)start()},(15+Math.random()*15)*1000)}}
   return}
  if(mpending||!song||timer)return;nextT=ctx.currentTime+.08;timer=setInterval(sched,70)}
 function stopSynth(){clearInterval(timer);timer=null}
