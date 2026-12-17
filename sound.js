@@ -54,7 +54,8 @@ let mpause=0,mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
 // Zweites Stück im Wechsel (music/<spiel>-2.m4a), nur wo es eines gibt
 const MVER=2; // hochzählen, wenn Musikdateien neu sind: umgeht alte Zwischenspeicher
 const TWO=['pfeile','farben','puzzle'];let alt=null,araw=null;
-if(TWO.includes(GAME))fetch(BASE+'music/'+GAME+'-2.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{});
+// erst nach dem Start holen, damit es das Laden des Spiels nicht bremst
+if(TWO.includes(GAME))setTimeout(()=>fetch(BASE+'music/'+GAME+'-2.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{}),20000);
 const edges=b=>{const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;return[i/b.sampleRate,(j+1)/b.sampleRate]};
 function adec(){if(!araw)return;const a=araw;araw=null;try{ctx.decodeAudioData(a,b=>{const[l,e]=edges(b);alt={b,l,e}},()=>{})}catch(e){}}
 function swap(){if(!alt)return;const o={b:mbuf,l:mLS,e:mLE};mbuf=alt.b;mLS=alt.l;mLE=alt.e;alt=o}

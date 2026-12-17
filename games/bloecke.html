@@ -41,9 +41,11 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 .box .rec{color:#e0a400;font-weight:800;font-size:22px;margin:-4px 0 10px}
 #pause .box h2{margin-bottom:4px}
 .box .col{display:grid;gap:10px}
-.modescreen{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;background:linear-gradient(#3d1d61,#1d0e31);color:#fff;animation:mup .3s cubic-bezier(.2,.8,.3,1)}
-@keyframes mup{from{transform:translateY(100%)}to{transform:none}}
-.modescreen .ttl b{font-size:24px;white-space:nowrap}
+.modescreen{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;background:linear-gradient(#3d1d61,#1d0e31);color:#fff;animation:mup .25s ease-out}
+@keyframes mup{from{opacity:0}to{opacity:1}}
+.modescreen .ttl b{font-size:24px;white-space:nowrap;font-family:var(--disp);font-weight:800}
+/* PC: Spielarten als Kacheln nebeneinander statt einer schmalen Liste */
+@media (min-width:900px) and (min-aspect-ratio:5/4){.modescreen header.bar{padding-left:max(24px,calc(50% - 560px));padding-right:max(24px,calc(50% - 560px))}#modelist.modes{max-width:1120px;grid-template-columns:1fr 1fr;gap:18px;padding-top:18px}.mode{padding:14px}.mode img{width:150px;height:126px}.mode b{font-size:26px}.mode small{font-size:17px}}
 .pill{flex:none;background:rgba(255,255,255,.14);color:#ffd16a;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;white-space:nowrap}
 .modes{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;gap:14px;align-content:start;padding:6px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));width:100%;max-width:560px;margin:0 auto}
 .mode{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:24px;padding:10px;text-align:left;background:#fff6e4;color:#2b1a3d;box-shadow:0 5px 0 #c9a873}
@@ -240,7 +242,7 @@ function finish(why){if(state==='over')return;state='over';overT=0;cur=null;Soun
   $('stats').innerHTML=mode==='tasks'?(taskWon?extra:`<div>Aufgabe<b>${task}</b></div><div>${tdef.kind==='clear'?'Noch grau':'Reihen'}<b>${tdef.kind==='clear'?grayLeft():lines+' von '+tdef.N}</b></div>`):(mode==='sprint'&&why==='goal'?extra:`<div>Punkte<b>${fmt(score)}</b></div><div>Reihen<b>${lines}</b></div>`)+(mode==='daily'?extra+`<div>Level<b>${level}</b></div>`:mode==='sprint'?(why==='goal'?`<div>Reihen<b>${lines}</b></div><div>Punkte<b>${fmt(score)}</b></div>`:''):`<div>Level<b>${level}</b></div><div>Beste Kombo<b>${Math.max(0,maxCombo)+1}</b></div>`);
   $('over').hidden=false},why==='topout'?1400:700)}
 // Einmalige Mini-Anleitung: zeigt am Wischfeld, was der Finger tut.
-function coach(){if(matchMedia('(hover:hover) and (pointer:fine)').matches){Coach.run('bloecke-pc',[{id:'key',text:'Mit der Tastatur: ← und → schieben den Stein, ↑ dreht ihn, die Leertaste lässt ihn fallen, Umschalt hält ihn fest. Mit der Maus kann man auch im lila Wischfeld ziehen und klicken.'}]);return}
+function coach(){if(matchMedia('(hover:hover) and (pointer:fine)').matches){Coach.run('bloecke-pc2',[{id:'key',text:'Mit der Maus: Der Stein folgt dem Zeiger. Klick dreht, Rechtsklick lässt ihn fallen, Mausrad schiebt ihn schneller runter. Mit der Tastatur: ← → schieben, ↑ dreht, Leertaste lässt fallen, Umschalt hält fest.'}]);return}
  const pc=()=>{const r=$('pad').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
  Coach.run('bloecke',[
   {id:'move',at:()=>{const p=pc();return{x:p.x-40,y:p.y}},move:[80,0],text:'Hier mit dem Finger nach links oder rechts wischen. Der Stein wandert mit.'},
@@ -261,7 +263,7 @@ function resume(){if(state!=='pause')return;state=pausedFrom;$('pause').hidden=t
 let W=0,H=0,dpr=1,cs=20,bx=0,by=0,fr=10,side={},sprites={};
 function fit(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(devicePixelRatio||1,3);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
  const pad=10,gap=10;cs=Math.floor(Math.min((W-pad*2-gap-26)/(CW+3.3),(H-pad*2-26)/CH));cs=Math.max(cs,10);fr=Math.max(8,Math.round(cs*.42));
- const sw=Math.round(cs*3.3),total=CW*cs+fr*2+gap+sw;bx=Math.round((W-total)/2)+fr;by=Math.round((H-CH*cs)/2);
+ const wide=W>(CW+3.3)*cs*1.9,sw=Math.round(cs*(wide?4.4:3.3)),total=CW*cs+fr*2+gap+sw;/* PC: Seitenfächer breiter */bx=Math.round((W-total)/2)+fr;by=Math.round((H-CH*cs)/2);
  side={x:bx+CW*cs+fr+gap,w:sw,y:by-fr};sprites={};drawBg=null}
 function ftext(c,t,x,y,px,wt,max){c.font=`${wt} ${Math.round(px)}px "Baloo 2",sans-serif`;const w=c.measureText(t).width;if(w>max){c.font=`${wt} ${Math.floor(px*max/w)}px "Baloo 2",sans-serif`}c.fillText(t,x,y)}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -425,7 +427,15 @@ const inBox=(b,x,y)=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
 let gx=0,gy0=0,gsx=0,gsy=0,gt=0,gmoved=false,gid=null,gDown=0,hist=[];
 stage.addEventListener('pointerdown',e=>{if(state==='idle')return;const r=stage.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
  if(inBox(side.hold,X,Y)){doHold();return}
+ if(e.pointerType==='mouse'){mouseOn=true;if(e.button===2)hardDrop();else if(e.button===1)doHold();else{followMouse(e.clientX);rotate(1)}return}
  gid=e.pointerId;gx=gsx=e.clientX;gy0=gsy=e.clientY;gt=performance.now();gmoved=false;gDown=0;hist=[[gt,e.clientY]];stage.setPointerCapture?.(e.pointerId)});
+// Maus: der Stein folgt dem Zeiger in seine Spalte. Klick dreht, Rechtsklick lässt fallen, Mausrad nach unten schiebt ihn schneller runter, Mittelklick hält.
+let mouseOn=false;
+function followMouse(cx){if(state!=='play'||!cur)return;const r=stage.getBoundingClientRect(),col=Math.floor((cx-r.left-bx)/cs);
+ const xs=ROT[cur.t][cur.r].map(v=>v[0]),mid=cur.x+(Math.min(...xs)+Math.max(...xs))/2;let want=Math.round(col-mid+.0001);
+ for(let i=0;i<CW&&want;i++){const d=Math.sign(want);if(!move(d))break;want-=d}}
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&gid===null){mouseOn=true;followMouse(e.clientX)}},{passive:true});
+stage.addEventListener('wheel',e=>{if(state!=='play'||!cur)return;e.preventDefault();if(e.deltaY>0&&!grounded()){cur.y++;score+=1;if(cur.y>lowest){lowest=cur.y;lockMoves=0}gravT=0}},{passive:false});
 stage.addEventListener('pointermove',e=>{if(e.pointerId!==gid)return;const now=performance.now();hist.push([now,e.clientY]);while(hist.length>6)hist.shift();
  const step=cs*.85;let dx=e.clientX-gx;
  if(Math.abs(e.clientX-gsx)>cs*.5||gmoved){while(dx>=step){move(1);gx+=step;dx-=step;gmoved=true}while(dx<=-step){move(-1);gx-=step;dx+=step;gmoved=true}}

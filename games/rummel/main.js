@@ -27,9 +27,10 @@ body.wide{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gr
 body.wide:before{content:"";position:fixed;inset:0;background:inherit;filter:blur(18px) brightness(.38) saturate(1.1);transform:scale(1.1);z-index:-1}
 body.wide #rphead{grid-column:1;grid-row:1;background:none;box-shadow:none;padding:22px 22px 8px}
 body.wide #rpdmd{max-width:560px}
-body.wide #stage{grid-column:2;grid-row:1/3;width:min(66.6vh,46vw);box-shadow:0 0 0 3px #1c0f06,0 0 0 9px #5b3212,0 0 0 12px #1c0f06,0 20px 60px rgba(0,0,0,.7)}
+body.wide #stage{grid-column:2;grid-row:1/3;width:min(77vh,52vw);box-shadow:0 0 0 3px #1c0f06,0 0 0 9px #5b3212,0 0 0 12px #1c0f06,0 20px 60px rgba(0,0,0,.7)}
 body.wide .rpside{display:block;overflow:auto;padding:14px 26px 22px;font:600 17px/1.4 var(--body,system-ui);color:#fff1d0}
-body.wide #rpl{grid-column:1;grid-row:2}body.wide #rpr{grid-column:3;grid-row:1/3;padding-top:26px}
+body.wide #rpl{grid-column:1;grid-row:2}body.wide #rpr{grid-column:3;grid-row:1/3;align-self:center}
+.rpside .keys{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:16px}.rpside .keys .rpkey{justify-self:start}
 .rpside h3{font:800 22px/1.1 var(--disp);color:#ffd23f;margin:14px 0 8px;letter-spacing:.5px}
 .rpside .card{background:rgba(20,10,4,.62);border:2px solid rgba(255,210,120,.28);border-radius:16px;padding:12px 16px;margin:0 auto 14px;max-width:520px}
 .rpside ul{margin:0;padding-left:20px}.rpside li{margin:5px 0}
@@ -41,7 +42,7 @@ document.head.appendChild(css);if(TH.C&&TH.C.clear)document.body.style.backgroun
 document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Spielkiste">‹</button><canvas id="rpdmd" aria-label="Punktanzeige"></canvas><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
 <aside class="rpside" id="rpl"><div class="card"><h3 style="margin-top:0" id="rptitle"></h3><div id="rpsub" style="opacity:.8;margin-bottom:6px"></div><div id="rpjobs"></div><div id="rpstat" style="margin-top:8px"></div></div></aside>
 <main id="stage"><canvas id="cv"></canvas><div id="banner"></div></main>
-<aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><span class="rpkey">⇧ links</span> linker Flipper<br><span class="rpkey">⇧ rechts</span> rechter Flipper<br><span class="rpkey">Leertaste</span> Abschuss: halten und loslassen<br><span class="rpkey">↑</span> oder <span class="rpkey">X</span> rütteln &nbsp; <span class="rpkey">Esc</span> Pause<br><small>Auch möglich: Strg links/rechts, Pfeiltasten, A und L.</small></div><div class="card"><h3 style="margin-top:0">So geht's</h3><ul>${(TH.help||HELP).slice(3).map(t=>"<li>"+t+"</li>").join("")}</ul></div></aside>
+<aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><div class="keys"><span class="rpkey">⇧ links</span><span>linker Flipper</span><span class="rpkey">⇧ rechts</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">↑</span><span>rütteln</span><span class="rpkey">Esc</span><span>Pause, Regeln</span></div></div></aside>
 <div class="overlay" id="menu" hidden><div class="box"><h2>Pause</h2><p id="menurec"></p><div class="rpcol"><button class="btn big" id="mgo">Weiter</button><button class="btn" id="mrules">So geht's</button><div class="row"><button class="btn" id="msnd"></button><button class="btn" id="mtab">Anderer Tisch</button><button class="btn" id="mnew">Neu</button></div></div></div></div>
 <div class="overlay" id="rules" hidden><div class="box"><h2>So geht's</h2><ul class="rprules">${(TH.help||HELP).map(t=>"<li>"+t+"</li>").join("")}</ul><button class="btn big" id="rok">Alles klar</button></div></div>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="oother">Anderer Tisch</button><button class="btn big" id="oagain">Nochmal</button></div></div></div>`;

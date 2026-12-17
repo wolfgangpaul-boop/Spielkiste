@@ -152,7 +152,7 @@ const onBoard=([x,y])=>x>14&&x<386&&y>14&&y<626;
 function prep(m){if(m.ready)return m;m.ready=1;
  m.tr.forEach(t=>{t.s=sample(t.raw||smooth(t.pts));t.len=(t.s.length-1)*2;t.tun=[];t.br=[];(t.ground||[]).forEach(([a,b])=>t.tun.push({a:a*t.len,b:b*t.len,g:1}));
   // Höhle: dort, wo die Bahn sichtbar ins Feld kommt, kommt die Kette aus einem Erdhügel (nicht aus dem Nichts am Rand)
-  {let i=t.s.findIndex(([x,y])=>x>24&&x<W-24&&y>24&&y<H-24);t.cave=Math.max(0,i)*2}})
+  {let i=t.s.findIndex(([x,y])=>x>30&&x<W-30&&y>74&&y<H-30);if(i<0)i=t.s.findIndex(([x,y])=>x>24&&x<W-24&&y>24&&y<H-24);t.cave=Math.max(0,i)*2}})
  m.tr.forEach((t,k)=>{const n=t.s.length,mark=new Int32Array(n).fill(-1),own=new Int32Array(n);
   for(let i=0;i<n;i++){const p=t.s[i];if(!onBoard(p))continue;
    for(let q=0;q<=k;q++){const u=m.tr[q].s,lim=q===k?i-45:u.length;let best=-1,bd=27*27;for(let j=0;j<lim;j++){const dx=u[j][0]-p[0],dy=u[j][1]-p[1],d=dx*dx+dy*dy;if(d<bd){bd=d;best=j}}
@@ -249,7 +249,7 @@ function stepChain(ch){
 function step(){
  news();
  if(Coach.active()&&state==='play'&&!shot&&intro<=0){frame++;return}
- frame++;for(const ch of chains)for(const b of ch.balls){b.ps=b.s;if(b.vo){b.vo*=.72;if(Math.abs(b.vo)<.3)b.vo=0}}
+ frame++;for(const ch of chains)for(const b of ch.balls){b.ps=b.s;if(b.ft>0)b.ft--;if(b.vo){b.vo*=.72;if(Math.abs(b.vo)<.3)b.vo=0}}for(const q of pops)q.t--;
  if(shot){shot.px=shot.x;shot.py=shot.y}if(intro>0)intro--;if(swapAnim>0)swapAnim--;if(recoil>0)recoil--;if(flash>0)flash--;
  shake*=.86;if(shake<.3)shake=0;
  if(state==='lost'){let any=false;for(const ch of chains){const n0=ch.balls.length;ch.balls.forEach(b=>b.s+=9);ch.balls=ch.balls.filter(b=>b.s<ch.T.len);if(ch.balls.length<n0){const[hx,hy]=ch.T.s[ch.T.s.length-1];burst(hx,hy,'#3a1f0a',3,2);shake=4}if(ch.balls.length)any=true}
@@ -305,7 +305,7 @@ function end(won){
 }
 
 // ---------- Zeichnen ----------
-let scale=1,dpr=1,bg=null,SPR=null;
+let scale=1,dpr=1,bg=null,fg=null,SPR=null;
 function rr(b,x,y,w,h,r){b.beginPath();b.roundRect?b.roundRect(x,y,w,h,r):b.rect(x,y,w,h)}
 function makeSprites(){
  const k=scale*dpr,sz=Math.ceil((BR*2+4)*k),mk=f=>{const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.setTransform(k,0,0,k,sz/2,sz/2);f(g);return c};
@@ -391,14 +391,32 @@ function fit(){
  const mound=(T,s)=>{const[x,y]=at(T,s);b.save();b.translate(x,y);const gr=b.createRadialGradient(-6,-8,3,0,0,28);gr.addColorStop(0,'#b07a46');gr.addColorStop(1,'#6b4120');b.fillStyle='rgba(0,0,0,.3)';b.beginPath();b.ellipse(2,6,28,20,0,0,TAU);b.fill();b.fillStyle=gr;b.beginPath();b.ellipse(0,0,27,21,0,0,TAU);b.fill();
   b.fillStyle='#1a0b02';b.beginPath();b.ellipse(0,2,14,11,0,0,TAU);b.fill();b.restore()};
  map.tr.forEach(T=>T.tun.forEach(u=>{if(u.g){mound(T,u.a);mound(T,u.b)}else{mouth(T,u.a+14,true);mouth(T,u.b-14,false)}}));
- map.tr.forEach(T=>mound(T,T.cave||0));
+ // Höhleneingang: Erdhügel mit Steinbogen liegt ÜBER den Perlen (eigene Ebene fg), die Kette rollt darunter hervor.
+ // Hier im Hintergrund nur der Schatten, den der Bogen auf die Rinne wirft.
+ fg=document.createElement('canvas');fg.width=cv.width;fg.height=cv.height;const f=fg.getContext('2d');f.setTransform(scale*dpr,0,0,scale*dpr,0,0);
+ map.tr.forEach(T=>{const s0=T.cave||0,[x,y]=at(T,s0),[x2,y2]=at(T,s0+10),a=Math.atan2(y2-y,x2-x);
+  b.save();b.translate(x,y);b.rotate(a);const sh=b.createLinearGradient(8,0,30,0);sh.addColorStop(0,'rgba(10,4,0,.6)');sh.addColorStop(1,'rgba(10,4,0,0)');b.fillStyle=sh;b.beginPath();b.ellipse(10,0,20,15,0,0,TAU);b.fill();b.restore();
+  f.save();f.translate(x,y);f.rotate(a);
+  f.fillStyle='rgba(20,8,0,.35)';f.beginPath();f.ellipse(-12,6,27,28,0,0,TAU);f.fill();
+  const hill=f.createRadialGradient(-22,-12,3,-14,0,32);hill.addColorStop(0,'#9a7a52');hill.addColorStop(.55,'#6a4b2e');hill.addColorStop(1,'#3d2915');
+  f.fillStyle=hill;f.beginPath();f.ellipse(-14,0,25,27,0,0,TAU);f.fill();
+  for(let i=0;i<4;i++){f.fillStyle='rgba(255,240,200,.1)';f.beginPath();f.ellipse(-24+i*4,-14+i*7,3,1.6,.6,0,TAU);f.fill()}
+  for(let i=0;i<9;i++){const t=-1.18+i*(2.36/8),sx=-14+25*Math.cos(t),sy=27*Math.sin(t),st=5.6-Math.abs(i-4)*.22;
+   const g=f.createRadialGradient(sx-1.6,sy-2,.5,sx,sy,st+1);g.addColorStop(0,'#e6dfcf');g.addColorStop(.65,'#a59b8a');g.addColorStop(1,'#625a4b');
+   f.fillStyle='rgba(0,0,0,.4)';f.beginPath();f.ellipse(sx+1,sy+1.6,st,st*.82,t,0,TAU);f.fill();f.fillStyle=g;f.beginPath();f.ellipse(sx,sy,st,st*.82,t,0,TAU);f.fill()}
+  f.restore()});
  // Brücken
  map.tr.forEach(T=>T.br.forEach(r=>{const p=seg(T,r.a,r.b);line(p,46,'rgba(30,10,0,.5)',0,7,12,'butt');line(p,46,MT.tr[0],0,0,0,'butt');groove(p,'butt');
   for(let i=r.a+4;i<r.b-2;i+=6){const[x,y]=T.s[i],[x2,y2]=T.s[Math.min(T.s.length-1,i+1)],a=Math.atan2(y2-y,x2-x);b.save();b.translate(x,y);b.rotate(a);b.fillStyle='rgba(90,50,15,.35)';b.fillRect(-.8,-17,1.6,34);b.restore()}}));
- // Löcher
- map.tr.forEach(T=>{const[hx,hy]=T.s[T.s.length-1];b.beginPath();b.arc(hx,hy+3,27,0,TAU);b.fillStyle='rgba(40,15,0,.45)';b.fill();
-  b.beginPath();b.arc(hx,hy,26,0,TAU);b.fillStyle=MT.hole[0];b.fill();b.lineWidth=2;b.strokeStyle=MT.hole[1];b.stroke();
-  const hg=b.createRadialGradient(hx,hy+4,2,hx,hy,19);hg.addColorStop(0,'#000');hg.addColorStop(.7,'#1d0d03');hg.addColorStop(1,'#5a2d0c');b.beginPath();b.arc(hx,hy,19,0,TAU);b.fillStyle=hg;b.fill()});
+ // Ziel-Loch: eingelassener Ring mit Kante, Lichtkante oben und tiefem Schacht
+ map.tr.forEach(T=>{const[hx,hy]=T.s[T.s.length-1];
+  b.beginPath();b.arc(hx+1,hy+4,29,0,TAU);b.fillStyle='rgba(30,10,0,.35)';b.fill();
+  let g=b.createLinearGradient(hx,hy-27,hx,hy+27);g.addColorStop(0,MT.hole[0]);g.addColorStop(1,MT.hole[1]);b.beginPath();b.arc(hx,hy,27,0,TAU);b.fillStyle=g;b.fill();
+  g=b.createLinearGradient(hx,hy-24,hx,hy+24);g.addColorStop(0,MT.hole[1]);g.addColorStop(1,MT.hole[0]);b.beginPath();b.arc(hx,hy,23.5,0,TAU);b.fillStyle=g;b.fill();
+  const hg=b.createRadialGradient(hx,hy+5,1,hx,hy+1,20.5);hg.addColorStop(0,'#000');hg.addColorStop(.55,'#0d0500');hg.addColorStop(.85,'#2a1405');hg.addColorStop(1,'#4a2810');
+  b.beginPath();b.arc(hx,hy,20.5,0,TAU);b.fillStyle=hg;b.fill();
+  b.save();b.beginPath();b.arc(hx,hy,20.5,0,TAU);b.clip();b.fillStyle='rgba(0,0,0,.55)';b.beginPath();b.arc(hx,hy-9,22,0,TAU);b.arc(hx,hy-30,40,0,TAU,true);b.fill('evenodd');b.restore();
+  b.lineWidth=1.5;b.strokeStyle='rgba(255,255,255,.35)';b.beginPath();b.arc(hx,hy,26,Math.PI*1.1,Math.PI*1.9);b.stroke()});
 }
 function star(c,x,y,r,fill,line){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();c.fillStyle=fill;c.fill();if(line){c.lineWidth=2;c.strokeStyle=line;c.stroke()}}
 function pearl(c,x,y,col,rot=0,sc=1){if(!SPR)return;const s=SPR.sz*sc,h=s/2;
@@ -417,13 +435,14 @@ function draw(){
  for(const ch of chains){const T=ch.T,[hx,hy]=T.s[T.s.length-1],h=headF(ch);
   [[.6,2],[.85,1]].forEach(([f,s])=>{if(hidden(T,T.len*f))return;const[x,y]=at(T,T.len*f),on=stars>s;star(c,x,y,on?9+Math.sin(frame*.08)*.8:8,on?'#ffd23f':'rgba(90,50,20,.45)',on?'#b86f00':null)});
   if(h>.75&&state==='play'){const k=(h-.75)/.25;c.globalAlpha=(.35+.35*Math.sin(frame*.25))*Math.min(1,k*1.5);c.beginPath();c.arc(hx,hy,30,0,TAU);c.strokeStyle='#ff2a2a';c.lineWidth=7;c.stroke();c.globalAlpha=1}
-  for(const b of ch.balls){const vs=L(b)+(b.vo||0);if(vs<-D/2||!(b.ft>0)&&hidden(T,vs))continue;let[x,y]=at(T,vs);if(b.ft>0){const k=b.ft/7;x+=(b.fx-x)*k;y+=(b.fy-y)*k;b.ft--}
+  for(const b of ch.balls){const vs=L(b)+(b.vo||0);if(vs<-D/2||!(b.ft>0)&&(vs<(T.cave||0)-14||vs>=(T.cave||0)&&hidden(T,vs)))continue;let[x,y]=at(T,vs);if(b.ft>0){const k=b.ft/7;x+=(b.fx-x)*k;y+=(b.fy-y)*k}
    let sc=1;if(vs>T.len-30)sc=Math.max(.3,1-(vs-(T.len-30))/40);
    pearl(c,x,y,b.c,vs/BR,sc);if(b.pw){const s=SPR.sz*sc;c.drawImage(SPR.pw[b.pw],x-s/2,y-s/2,s,s)}}}
+ if(fg){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(fg,0,0);c.restore()}
  for(const q of coins){const a=Math.min(1,q.t/30),sp=Math.cos(frame*.12),bob=Math.sin(frame*.08)*2;c.globalAlpha=a;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(q.x+2,q.y+16,13,4,0,0,TAU);c.fill();
   const cg=c.createLinearGradient(q.x-14,0,q.x+14,0);cg.addColorStop(0,'#b8860b');cg.addColorStop(.5,'#fff1a0');cg.addColorStop(1,'#c99412');c.fillStyle=cg;c.beginPath();c.ellipse(q.x,q.y+bob,Math.max(2,15*Math.abs(sp)),15,0,0,TAU);c.fill();c.strokeStyle='#8a6008';c.lineWidth=2;c.stroke();
   if(Math.abs(sp)>.4){c.fillStyle='#9a6a08';c.font='800 15px "Baloo 2",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('★',q.x,q.y+bob+1);c.textBaseline='alphabetic'}c.globalAlpha=1}
- pops=pops.filter(p=>{p.t--;if(p.t>8)pearl(c,p.x,p.y,p.c);else if(p.t>0){const k=p.t/8;c.globalAlpha=k;pearl(c,p.x,p.y,p.c,0,1+(1-k)*.6);c.globalAlpha=1}return p.t>0});
+ pops=pops.filter(p=>{if(p.t>8)pearl(c,p.x,p.y,p.c);else if(p.t>0){const k=p.t/8;c.globalAlpha=k;pearl(c,p.x,p.y,p.c,0,1+(1-k)*.6);c.globalAlpha=1}return p.t>0});
  const[sx,sy]=shPos();
  if(state==='play'&&!shot&&abort){c.beginPath();c.arc(sx,sy,46,0,TAU);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.setLineDash([6,5]);c.stroke();c.setLineDash([])}
  else if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
@@ -442,12 +461,12 @@ function draw(){
  pearl(c,sx+Math.cos(aim)*(38-recoil/8*6)*(1-sw),sy+Math.sin(aim)*(38-recoil/8*6)*(1-sw),cur);
  c.beginPath();c.arc(sx,sy,11,0,TAU);c.fillStyle='#0a4f4b';c.fill();pearl(c,sx,sy,nxt,0,.62);
  if(shot){c.globalAlpha=.3;pearl(c,shot.x-shot.vx*1.1,shot.y-shot.vy*1.1,shot.c,0,.85);c.globalAlpha=1;const qx=shot.px==null?shot.x:shot.px+(shot.x-shot.px)*A,qy=shot.py==null?shot.y:shot.py+(shot.y-shot.py)*A;pearl(c,qx,qy,shot.c,frame*.4)}
- rings=rings.filter(r=>{r.t--;const k=r.t/r.T;r.r+=3+(1-k)*2;c.globalAlpha=k;c.beginPath();c.arc(r.x,r.y,r.r,0,TAU);c.strokeStyle=r.c;c.lineWidth=r.w*k+1;c.stroke();c.globalAlpha=1;return r.t>0});
- parts=parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.96;p.vy*=.96;p.t--;c.globalAlpha=Math.max(0,p.t/p.T);
+ rings=rings.filter(r=>{r.t-=FN;const k=Math.max(0,r.t/r.T);r.r+=(3+(1-k)*2)*FN;c.globalAlpha=k;c.beginPath();c.arc(r.x,r.y,r.r,0,TAU);c.strokeStyle=r.c;c.lineWidth=r.w*k+1;c.stroke();c.globalAlpha=1;return r.t>0});
+ parts=parts.filter(p=>{for(let i=0;i<FN;i++){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.96;p.vy*=.96;p.t--}c.globalAlpha=Math.max(0,p.t/p.T);
   if(p.star)star(c,p.x,p.y,p.r+1.5,p.c);else{c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r*(.5+p.t/p.T*.5),0,TAU);c.fill()}c.globalAlpha=1;return p.t>0});
  if(flash){c.fillStyle=`rgba(255,250,220,${flash/40})`;c.fillRect(0,0,W,H)}
  c.textAlign='center';c.lineJoin='round';
- texts=texts.filter(t=>{t.t--;const age=t.T-t.t;c.globalAlpha=Math.min(1,t.t/18);
+ texts=texts.filter(t=>{t.t-=FN;const age=t.T-t.t;c.globalAlpha=Math.min(1,t.t/18);
   if(t.big){const sc=age<10?.4+age/10*.75-(age>7?(age-7)*.05:0):1;c.save();c.translate(t.x,t.y-age*.25);c.scale(sc,sc);c.font='800 40px "Baloo 2",sans-serif';c.lineWidth=8;c.strokeStyle='rgba(60,20,0,.75)';c.strokeText(t.s,0,0);c.fillStyle='#fff3a0';c.fillText(t.s,0,0);c.restore()}
   else{const y=t.y-22-age*.7;c.font='800 21px "Baloo 2",sans-serif';c.lineWidth=5;c.strokeStyle='rgba(60,20,0,.7)';c.strokeText(t.s,t.x,y);c.fillStyle='#fff';c.fillText(t.s,t.x,y)}
   c.globalAlpha=1;return t.t>0});
@@ -467,7 +486,8 @@ function keep(){if(score>save.best){save.best=score;store()}}
 function resume(){paused=false;last=performance.now();acc=0;Sound.play('tap')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keep();if(state==='play'&&allBalls().length)paused=true;aiming=false;pid=null}});
 addEventListener('pagehide',keep);
-function loop(now){if(paused){last=now;acc=0}else{acc+=Math.min(100,now-last)/16.667;last=now;while(acc>=1){step();acc--}}A=acc;draw();requestAnimationFrame(loop)}
+let FN=1;/* Schritte seit dem letzten Bild: Effekte laufen auf 60-Hz- und 144-Hz-Bildschirmen gleich schnell */
+function loop(now){FN=0;if(paused){last=now;acc=0}else{acc+=Math.min(100,now-last)/16.667;last=now;while(acc>=1){step();acc--;FN++}}A=acc;draw();requestAnimationFrame(loop)}
 const toP=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 // Steuerung. Normal: Finger setzen und ziehen, Schuss beim Loslassen, Werfer antippen = tauschen.
 // Fahrender Werfer: folgt dem Finger waagrecht (der Finger liegt unter dem Geschehen), Schuss beim Loslassen.

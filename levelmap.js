@@ -46,10 +46,12 @@ function open(o){
   const finite=w.to<1e8&&o.worlds.find(x=>x.from===w.from).to===w.to;
   sec.innerHTML=`<div class="lm-banner"><b></b><small>★ ${w.stars}${finite?' / '+w.count*3:''}</small>${finite?`<i><u style="width:${Math.round(100*w.stars/(w.count*3))}%"></u></i>`:''}</div>`;
   sec.querySelector('.lm-banner b').textContent=w.name;
+  // Weg und Knöpfe in einer mittigen Spur: am Handy die ganze Breite, am PC eine ruhige Bahn in der Mitte, das Bild läuft bis an den Rand
+  const lane=document.createElement('div');lane.className='lm-lane';sec.appendChild(lane);
   // Weg
   let d='';const pts=[];for(let k=0;k<cnt;k++)pts.push([xOf(gi+k),TOP+k*STEP]);
   pts.forEach(([x,y],k)=>{if(!k){d+=`M${x} ${y}`;return}const[px,py]=pts[k-1];d+=` C${px} ${py+STEP*.5} ${x} ${y-STEP*.5} ${x} ${y}`});
-  if(cnt>1){const svg=`<svg class="lm-road" viewBox="0 0 100 ${h}" preserveAspectRatio="none"><path class="lm-r0" d="${d}"/><path class="lm-r1" d="${d}"/><path class="lm-r2" d="${d}"/></svg>`;sec.insertAdjacentHTML('beforeend',svg)}
+  if(cnt>1){const svg=`<svg class="lm-road" viewBox="0 0 100 ${h}" preserveAspectRatio="none"><path class="lm-r0" d="${d}"/><path class="lm-r1" d="${d}"/><path class="lm-r2" d="${d}"/></svg>`;lane.insertAdjacentHTML('beforeend',svg)}
   for(let k=0;k<cnt;k++){
    const n=n0+k,[x,y]=pts[k],st=Math.max(0,Math.min(3,starsOf(n)||0)),open=unlocked(n)&&n!==fresh,sp=spec(n);
    const b=document.createElement('button');
@@ -58,9 +60,9 @@ function open(o){
    b.innerHTML=`<span class="lm-disc"><span class="lm-num">${n}</span>${open?'':'<span class="lm-lock"></span>'}${sp&&sp.kind!=='pic'?`<span class="lm-badge">${sp.img?`<img src="${esc(sp.img)}" alt="">`:esc(sp.badge||({boss:'♛',key:'⚷',end:'★'})[sp.kind||'boss']||'♛')}</span>`:''}</span>`+
     `<span class="lm-stars${st?'':' none'}">${[0,1,2].map(i=>`<i class="${i<st?'on':''}">★</i>`).join('')}</span>`+(sp&&sp.label?`<span class="lm-label"></span>`:'');
    if(sp&&sp.label)b.querySelector('.lm-label').textContent=sp.label;
-   sec.appendChild(b);nodeEls[n]=b;
+   lane.appendChild(b);nodeEls[n]=b;
    // Entdecktes Bild neben dem Level (z. B. Pfeilwege-Motive)
-   if(sp&&sp.pic){const f=document.createElement('div');f.className='lm-pic'+(x<50?' r':' l');f.style.left=x+'%';f.style.top=y+'px';f.innerHTML=`<img src="${esc(sp.pic)}" alt=""><span></span>`;f.querySelector('span').textContent=sp.picName||'';sec.appendChild(f)}
+   if(sp&&sp.pic){const f=document.createElement('div');f.className='lm-pic'+(x<50?' r':' l');f.style.left=x+'%';f.style.top=y+'px';f.innerHTML=`<img src="${esc(sp.pic)}" alt=""><span></span>`;f.querySelector('span').textContent=sp.picName||'';lane.appendChild(f)}
   }
   gi+=cnt;ws.appendChild(sec);
  }

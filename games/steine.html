@@ -274,8 +274,11 @@ function shards(b){const cx0=b.x+b.w/2,cy0=b.y+b.h/2;for(let i=0;i<9;i++){const 
 function txt(x,y,s,c='#fff',big){texts.push({x,y,s,c,t:big?1.4:.9,m:big?1.4:.9,big})}
 function addShake(v){shake=Math.min(14,shake+v)}
 
+let wideN=0,mouseMode=false; // wideN: wie oft „Breiter Schläger“ gerade gestapelt ist (bis 3)
 function power(k){
- const p=POW[k];Sound.play('ding');txt(Math.max(90,Math.min(W-90,pad.x)),PY-34,p.t,p.c);burst(pad.x,PY,p.c,18,240,'spark');rings.push({x:pad.x,y:PY+6,t:.5,c:p.c});
+ const p=POW[k];Sound.play('ding');
+ if(k==='W'){wideN=T.W>0?Math.min(3,wideN+1):1}
+ txt(Math.max(90,Math.min(W-90,pad.x)),PY-34,k==='W'&&wideN>1?(wideN>2?'Riesenschläger!':'Noch breiter!'):p.t,p.c);burst(pad.x,PY,p.c,18,240,'spark');rings.push({x:pad.x,y:PY+6,t:.5,c:p.c});
  if(p.d)T[k]=p.d;
  if(k==='H'){lives=Math.min(lives+1,6);heartBump=1}
  if(k==='N'){net=true;netAnim=0}
@@ -373,9 +376,9 @@ function step(rdt){
  for(const r of rings)r.t-=rdt;rings=rings.filter(r=>r.t>0);
  for(const b of bricks)if(b.f>0)b.f-=rdt;
  if(intro>0){intro-=rdt;if(intro<=0&&state==='play'){intro=0;$('tip').hidden=!stuck}}
- const k=stun>0?0:Math.min(1,rdt*28);const ox=pad.x;pad.x+=(pad.tx-pad.x)*k;if(stun>0)stun-=rdt;
+ const k=stun>0?0:mouseMode?1:Math.min(1,rdt*28);/* Maus: Schläger sitzt genau unter dem Zeiger */const ox=pad.x;pad.x+=(pad.tx-pad.x)*k;if(stun>0)stun-=rdt;
  stepAmb(rdt);
- pad.w+=((T.W>0?padW()+48:padW())-pad.w)*Math.min(1,rdt*8);pad.x=Math.max(pad.w/2+FR,Math.min(W-pad.w/2-FR,pad.x));pad.vx=pad.vx*.7+((pad.x-ox)/rdt)*.3;pad.sq=Math.max(0,pad.sq-rdt*5);
+ pad.w+=((T.W>0?Math.min(W*.45,padW()+[0,48,84,112][wideN||1]):padW())-pad.w)*Math.min(1,rdt*8);pad.x=Math.max(pad.w/2+FR,Math.min(W-pad.w/2-FR,pad.x));pad.vx=pad.vx*.7+((pad.x-ox)/rdt)*.3;pad.sq=Math.max(0,pad.sq-rdt*5);
  if(state!=='play'||paused)return;
  if(freeze>0){freeze-=rdt;return}
  lvTime+=dt;since+=dt;quiet+=dt;for(const key in T)if(T[key]>0)T[key]=Math.max(0,T[key]-dt);
@@ -620,11 +623,12 @@ const busy=()=>!$('over').hidden||LevelMap.isOpen||document.querySelector('.spla
 document.addEventListener('pointerdown',e=>{
  if(e.target.closest('header,.overlay,.splash')||busy())return;
  if(paused){paused=false;e.preventDefault();return}
- if(e.pointerType==='mouse'){pad.tx=clampTx(toX(e));launch();return}
+ if(e.pointerType==='mouse'){mouseMode=true;pad.tx=clampTx(toX(e));launch();return}
+ mouseMode=false;
  if(!e.target.closest('button'))e.preventDefault();touchId=e.pointerId;lastX=e.clientX;moved=0;try{stage.setPointerCapture(e.pointerId)}catch(err){}
 },{passive:false});
 const mv=e=>{
- if(e.pointerType==='mouse'){if(!busy())pad.tx=clampTx(toX(e));return}
+ if(e.pointerType==='mouse'){if(!busy()){mouseMode=true;pad.tx=clampTx(toX(e))}return}
  if(e.pointerId!==touchId)return;e.preventDefault();
  const r=cv.getBoundingClientRect(),dx=(e.clientX-lastX)/r.width*W*GAIN;lastX=e.clientX;moved+=Math.abs(e.movementX||dx);pad.tx=clampTx(pad.tx+dx);
 };
@@ -634,7 +638,7 @@ const up=e=>{if(e.pointerId!==touchId)return;touchId=null;launch()};
 document.addEventListener('pointerup',up);
 // Wer beim Steuern über die Knöpfe unten wischt, löst sie nicht aus.
 document.addEventListener('click',e=>{if(moved>12&&e.target.closest('footer')){e.stopPropagation();e.preventDefault()}moved=0},true);document.addEventListener('pointercancel',e=>{if(e.pointerId===touchId)touchId=null});
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft')pad.tx=pad.x-40;if(e.key==='ArrowRight')pad.tx=pad.x+40;if(e.key===' '){e.preventDefault();launch()}});
+addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))mouseMode=false;if(e.key==='ArrowLeft')pad.tx=pad.x-40;if(e.key==='ArrowRight')pad.tx=pad.x+40;if(e.key===' '){e.preventDefault();launch()}});
 $('again').onclick=()=>{if(state==='won')start(level+1,true);else start(level)};
 const restartLevel=()=>start(level);
 const keepBest=()=>{if(score>save.best){save.best=score;store()}};
