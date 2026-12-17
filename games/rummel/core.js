@@ -69,7 +69,7 @@ const guideL=[[41,862],[41,949.4],[106,978.5]],slingL=[[80,838],[123,938],[120,9
 wall(guideL,{style:'rail'});wall(guideL.map(p=>[MX(p[0]),p[1]]),{style:'rail'});
 wall(slingL.slice(1),{style:'sling',e:.3});wall(slingL.slice(1).map(p=>[MX(p[0]),p[1]]),{style:'sling',e:.3});
 T.slings=[seg(82,842,123,937,{r:3,e:.3,kick:780,tag:'sling',i:0}),seg(MX(123),937,MX(82),842,{r:3,e:.3,kick:780,tag:'sling',i:1})];
-T.posts=[[13,800,7],[363,800,7]];T.posts.forEach(q=>seg(q[0],q[1],q[0],q[1],{r:q[2],e:.65}));
+T.posts=[[13,800,7],[363,800,7]];{const q=T.posts[1];q[0]=354;q[1]=806;q[2]=9}T.posts.forEach(q=>seg(q[0],q[1],q[0],q[1],{r:q[2],e:.65}));
 T.slingPoly=[slingL,slingL.map(p=>[MX(p[0]),p[1]])];
 T.flips=[
  {px:114,py:988,len:62,rest:.42,up:-.62,r0:8.5,r1:5.5,side:0},
