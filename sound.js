@@ -23,12 +23,18 @@ if(['laternen','bloecke','murmeln','steine','perlen','honig'].includes(GAME))doc
 // Bühne: das gemalte Bild des Spiels liegt randlos hinter allem (auch hinter Kopf- und Fußleiste).
 // Scene.set(url) wechselt das Bild, Scene.cover(el) sagt, wo das Bild relativ zu einem Element liegt
 // ({x,y,w,h} in CSS-Pixeln), damit ein Spiel Dinge im Bild (z. B. die Uferlinie) treffen kann.
-window.Scene=(()=>{let img=null,cur='';const de=document.documentElement;
- return{set(url,onload){if(!url||url===cur){if(onload&&img&&img.naturalWidth)onload();return}cur=url;const im=new Image();
-  im.onload=()=>{if(cur!==url)return;img=im;de.style.setProperty('--scene','url("'+url+'")');de.classList.add('scene');onload&&onload()};im.src=url},
+window.Scene=(()=>{let img=null,cur='',crop=null;const de=document.documentElement;
+ // crop=[x0,y0,x1,y1] (Anteile): nur dieser saubere Ausschnitt des Bildes soll die Seite füllen (z. B. ohne Brettkante)
+ function geo(){const W=innerWidth,H=innerHeight,nw=img.naturalWidth,nh=img.naturalHeight,c=crop||[0,0,1,1],
+   rw=(c[2]-c[0])*nw,rh=(c[3]-c[1])*nh,k=Math.max(W/rw,H/rh),bot=!crop&&/bottom/.test(getComputedStyle(de).getPropertyValue('--scene-pos'));
+  const x=W/2-(c[0]+c[2])/2*nw*k,y=bot?H-nh*k:H/2-(c[1]+c[3])/2*nh*k;return{x,y,w:nw*k,h:nh*k}}
+ function apply(){if(!img||!crop){de.style.removeProperty('--scene-size');de.style.removeProperty('--scene-xy');return}const g=geo();
+  de.style.setProperty('--scene-size',g.w+'px '+g.h+'px');de.style.setProperty('--scene-xy',g.x+'px '+g.y+'px')}
+ addEventListener('resize',apply);
+ return{set(url,onload,cr){crop=cr||null;if(!url||url===cur){apply();if(onload&&img&&img.naturalWidth)onload();return}cur=url;const im=new Image();
+  im.onload=()=>{if(cur!==url)return;img=im;de.style.setProperty('--scene','url("'+url+'")');apply();de.classList.add('scene');onload&&onload()};im.src=url},
   get ready(){return!!(img&&img.naturalWidth)},get url(){return img&&img.naturalWidth?img.src:''},
-  cover(el){if(!img||!img.naturalWidth)return null;const W=innerWidth,H=innerHeight,k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;
-   const bot=/bottom/.test(getComputedStyle(de).getPropertyValue('--scene-pos')),r=el?el.getBoundingClientRect():{left:0,top:0};return{x:(W-w)/2-r.left,y:(bot?H-h:(H-h)/2)-r.top,w,h}}}})();
+  cover(el){if(!img||!img.naturalWidth)return null;const g=geo(),r=el?el.getBoundingClientRect():{left:0,top:0};return{x:g.x-r.left,y:g.y-r.top,w:g.w,h:g.h}}}})();
 // „Neu“ in der unteren Leiste braucht einen zweiten Tipp, damit niemand aus Versehen sein Level verliert.
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('footer .btn,footer .tb');if(!b)return;
  if(b.dataset.armed){clearTimeout(+b.dataset.armed);delete b.dataset.armed;b.classList.remove('armed');const t=b.__lbl;if(t)t[0].nodeValue=t[1];return}

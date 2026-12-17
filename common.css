@@ -139,8 +139,9 @@ html.android footer.bar{padding-bottom:max(26px,calc(12px + env(safe-area-inset-
 /* ---------- Knopf-Häute: gleiches Gerüst, eigenes Material je Spiel (data-skin setzt sound.js) ---------- */
 html[data-skin] .bar .btn:not(#bh):not(#bd){background:var(--k-face);color:var(--k-ink);text-shadow:var(--k-ts);border:var(--k-border,0);border-radius:18px;box-shadow:var(--k-sh)}
 html[data-skin] .bar .btn:not(#bh):not(#bd):active{transform:translateY(3px);box-shadow:var(--k-sh-down,var(--k-sh))}
-html[data-skin=laternen]{--k-face:linear-gradient(rgba(78,58,134,.92),rgba(30,20,70,.95));--k-ink:#ffe2a8;--k-ts:0 0 8px rgba(255,190,100,.6);--k-border:1.5px solid rgba(255,205,130,.8);
- --k-sh:0 0 16px rgba(255,170,80,.35),0 3px 0 rgba(10,5,30,.85),inset 0 1px 0 rgba(255,255,255,.22);--k-sh-down:0 0 22px rgba(255,170,80,.55),0 1px 0 rgba(10,5,30,.85)}
+/* Laternenfest: dunkle, ruhige Knöpfe ohne hellen Rand; das warme Licht nur ganz leise in der Schrift */
+html[data-skin=laternen]{--k-face:linear-gradient(rgba(52,40,96,.82),rgba(24,17,56,.88));--k-ink:#f6dcae;--k-ts:0 0 6px rgba(255,190,100,.35);--k-border:1px solid rgba(255,220,170,.16);
+ --k-sh:0 3px 0 rgba(8,4,24,.7),0 6px 14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.12);--k-sh-down:0 1px 0 rgba(8,4,24,.7),inset 0 1px 0 rgba(255,255,255,.08)}
 html[data-skin=bloecke]{--k-face:linear-gradient(#cdb3ff,#9a70ec 55%,#8457dd);--k-ink:#fff;--k-ts:0 1px 0 rgba(40,10,90,.6);
  --k-sh:0 4px 0 #55369f,0 6px 10px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.5);--k-sh-down:0 1px 0 #55369f,inset 0 2px 0 rgba(255,255,255,.4)}
 html[data-skin=murmeln]{--k-face:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);--k-ink:#fff8ec;--k-ts:0 1px 0 rgba(60,25,5,.6);
@@ -207,7 +208,7 @@ html[data-skin] .bar .btn:not(#bh):not(#bd){font-weight:800;letter-spacing:.01em
 /* ---------- Bühne: ein Bild randlos von oben bis unten, die Bedienung schwebt darüber ----------
    Kein Leistenkasten, kein Rahmen ums Spielfeld. Nur ein weicher Schatten vom Bildschirmrand her,
    damit Schrift und Knöpfe lesbar bleiben (wie bei Farbröhrchen und Pfeilwege). Das Spiel ruft Scene.set(url). */
-html.scene{background:linear-gradient(var(--scene-tint,transparent),var(--scene-tint,transparent)),var(--scene) var(--scene-pos,center)/cover no-repeat,#111}
+html.scene{background:linear-gradient(var(--scene-tint,transparent),var(--scene-tint,transparent)),var(--scene) var(--scene-xy,var(--scene-pos,center))/var(--scene-size,cover) no-repeat,#111}
 html.scene body{background:transparent!important}
 html.scene header.bar{background:linear-gradient(rgba(0,0,0,var(--scrim,.38)),rgba(0,0,0,0))!important;box-shadow:none!important}
 html.scene footer.bar{background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,var(--scrim,.38)))!important;box-shadow:none!important}

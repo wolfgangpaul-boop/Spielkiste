@@ -412,7 +412,7 @@ function traceAim(){const[sx,sy]=shPos(),dx=Math.cos(aim),dy=Math.sin(aim),R=(D-
   for(let i=0;i<m;i+=2){const ex=x-PX[i],ey=y-PX[i+1];if(ex*ex+ey*ey<R)return{x,y,hit:true}}}return{x,y,hit:false}}
 let A=1;const L=b=>b.ps==null||Math.abs(b.s-b.ps)>30?b.s:b.ps+(b.s-b.ps)*A;
 function draw(){
- if(!bg)return;const c=cx;c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);
+ if(!bg)return;const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(bg,0,0);
  const sk=shake?[(Math.random()-.5)*shake,(Math.random()-.5)*shake]:[0,0];c.setTransform(scale*dpr,0,0,scale*dpr,sk[0]*scale*dpr,sk[1]*scale*dpr);
  for(const ch of chains){const T=ch.T,[hx,hy]=T.s[T.s.length-1],h=headF(ch);
   [[.6,2],[.85,1]].forEach(([f,s])=>{if(hidden(T,T.len*f))return;const[x,y]=at(T,T.len*f),on=stars>s;star(c,x,y,on?9+Math.sin(frame*.08)*.8:8,on?'#ffd23f':'rgba(90,50,20,.45)',on?'#b86f00':null)});

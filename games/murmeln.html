@@ -540,7 +540,7 @@ function load(n){
  C=cfg(n);buildLevel(C);marbles=[];fx=[];drops=[];errors=0;done=0;spawned=0;paused=false;
  ['win','fail','pause'].forEach(id=>$(id).hidden=true);
  $('lvl').textContent='Level '+n;
- const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.onerror=()=>{if(!bgImg.dataset.f){bgImg.dataset.f=1;bgImg.src='../art/murmeln/brett.webp'}};bgImg.src='../art/murmeln/welt'+(w+1)+'.webp';{const t=WORLDS[w].tint,n=parseInt(t.slice(1),16);document.documentElement.style.setProperty('--scene-tint',`rgba(${n>>16},${n>>8&255},${n&255},.28)`);Scene.set('../art/murmeln/welt'+(w+1)+'.webp',()=>{if(C&&C.w===w)drawStatic()})}
+ const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.onerror=()=>{if(!bgImg.dataset.f){bgImg.dataset.f=1;bgImg.src='../art/murmeln/brett.webp'}};bgImg.src='../art/murmeln/welt'+(w+1)+'.webp';{const t=WORLDS[w].tint,n=parseInt(t.slice(1),16);document.documentElement.style.setProperty('--scene-tint',`rgba(${n>>16},${n>>8&255},${n&255},.28)`);Scene.set('../art/murmeln/welt'+(w+1)+'.webp',()=>{if(C&&C.w===w)drawStatic()},[.1,.2,.8,.85])} // nur die saubere Brettmitte, ohne Kante und Werkzeug am Rand
  layout();ui();
  state='ready';readyT=0;
 }
