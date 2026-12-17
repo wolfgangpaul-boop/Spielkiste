@@ -1,8 +1,14 @@
 // Kirschgarten – der leichte Tisch: Der Sturm hat die Kirschen verstreut, Knopf hilft dem Igel bei der Ernte fürs Kirschfest
 (()=>{const RP=globalThis.RP=globalThis.RP||{},TAU=Math.PI*2;
 RP.CFG={mir:true,g:.9,
- bump:{mode:'pts',br:15,pts:[[88,248],[140,272],[100,314]]},
- ring:{mode:'pts',gr:10,pts:[[177,305,3,0,1.4,0],[184,254,3,1,1.4,1],[230,230,3,0,1.4,2],[276,254,3,1,1.4,3],[283,305,3,0,1.4,4]]}};
+ // Blumentöpfe statt Schienen, zwei Gartenzäune als Terrassen: Die Kugel kullert im Zickzack durch den Garten zum Baum
+ // Gartenschlauch liegt in zwei Windungen
+ pathA:[[107,514],[104,486],[112,462],[104,442],[84,440],[72,456],[84,470],[102,460],[108,436],[98,414],[78,410],[66,424],[76,438],[94,430],[102,408],[98,384],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]],crestA:[98,384],
+ top:{rails:[],pins:[[168,120,8],[208,120,8]],lanes:[[148,124],[188,124],[228,124]]},
+ walls:[{pts:[[48,206],[176,238]],style:'fence',r:3.5,e:.3},{pts:[[328,262],[276,278]],style:'fence',r:3.5,e:.3}],
+ bump:{mode:'pts',br:15,pts:[[86,160],[140,178],[100,296]]},
+ hub:{x:230,y:304},
+ ring:{mode:'pts',x:230,y:304,gr:9.5,pts:[[272,170,0,4,1.4,0],[288,216,0,4,1.4,1],[232,184,0,4,1.4,2],[196,268,0,4,1.4,3],[160,300,0,4,1.4,4]]}};
 const leaf=(g,x,y,a,s,c)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(s*.5,-s*.45,s,0);g.quadraticCurveTo(s*.5,s*.45,0,0);g.fill();g.restore()};
 RP.TH={id:'kirsch',idx:0,title:'Kirschgarten',sub:'Hilf dem Igel bei der Kirschernte',
  rule:{saver:30,kickAlways:true,noTimer:true},
@@ -17,11 +23,19 @@ RP.TH={id:'kirsch',idx:0,title:'Kirschgarten',sub:'Hilf dem Igel bei der Kirsche
   'Das <b>Vogelhaus</b> rechts in der Wand vergibt die Aufträge. Du triffst es mit dem kleinen Flipper links oder über den <b>Gartenschlauch</b>, wenn der Pfeil blinkt.','Vier Aufträge füllen vier Körbe. Sind alle voll, beginnt im Vogelhaus das <b>Kirschfest</b> mit drei Kugeln.',
   '<b>E-R-N-T-E</b> umwerfen öffnet den Schuppen mit dem Topfspiel.','Der <b>Bach</b> bringt die Kugel zum kleinen Flipper. Die vier Ziele neben dem Vogelhaus öffnen das Astloch im <b>Kirschbaum</b>: Multiball.'],
  C:{night1:'#3f9bd1',night2:'#58b98c',cream:'#fffbe8',gold:'#ffd34d',red:'#e0243f',redD:'#8e1230',pink:'#ff9ec4',insOff:'#1d5a34',clear:'#0f2e1c',lane:'#1f5a36',frame:'#1c4a2c',ink:'rgba(12,50,24,.85)',hole:'#0c2414'},
- pal:{pat:'meadow',stars:false,dark:.15,floorShade:'rgba(8,60,40,.3)',darkC:'10,40,30',bg:['#3f9bd1','#58b98c','#3f9a55','#2f7d46'],pools:[[106,288,110,'rgba(255,170,205,.3)'],[230,286,125,'rgba(255,255,255,.2)'],[188,690,210,'rgba(255,240,150,.2)'],[30,610,70,'rgba(255,214,90,.2)']],
+ pal:{walls:{fence:['#6b4a2a','#f4ead6','#ffffff']},noBulbs:true,pat:'meadow',stars:false,dark:.15,floorShade:'rgba(8,60,40,.3)',darkC:'10,40,30',bg:['#3f9bd1','#58b98c','#3f9a55','#2f7d46'],pools:[[106,288,110,'rgba(255,170,205,.3)'],[230,286,125,'rgba(255,255,255,.2)'],[188,690,210,'rgba(255,240,150,.2)'],[30,610,70,'rgba(255,214,90,.2)']],
   orn:['rgba(255,255,255,.25)','rgba(255,255,255,.45)'],crown:['rgba(255,255,255,.35)','rgba(255,214,90,.45)'],magLbl:'#fff6c9',mag:['#c9a06a','#8a5a2e','#4a2c12','#ffffff','#ffd98a','#c9772e','gold'],side:['#3d9a4a','#58b862'],
   yard:['#7a5433','#553720'],pond:['#5ec8f0','#2f8fd0'],booth:['#b5651d','#e8c48a','#6b3a14'],sling:['#fff3b0','#ffc94d','rgba(224,36,63,.9)'],flip:['#ff8a9c','#e0243f','#8e1230'],ballTint:'255,190,210',
   rampA:{k:'pipe'},rampB:{k:'flume'},lblA:'#e6ffd8',lblB:'#d8f6ff',lblRing:'#ffffff',bglow:'pink',rideCols:['#ff9ec4','#3fae6a','#e0243f','#ffb347'],rideGlow:['pink','green','red','gold'],bulbs:['white','pink','gold'],bulbOff:'#dfeccd',cannon:false},
  art:{
+  // Blumentöpfe als Pfosten
+  pin(g,q){g.save();g.translate(q.x,q.y);g.fillStyle='rgba(5,20,10,.35)';g.beginPath();g.arc(2,4,q.r+2,0,TAU);g.fill();g.fillStyle='#c9673a';g.strokeStyle='#7a3414';g.lineWidth=1.5;g.beginPath();g.arc(0,0,q.r+1,0,TAU);g.fill();g.stroke();g.fillStyle='#5b3212';g.beginPath();g.arc(0,0,q.r-2,0,TAU);g.fill();
+   for(let k=0;k<5;k++){g.fillStyle='#fff3a0';g.beginPath();g.arc(3.2*Math.cos(k*1.257),3.2*Math.sin(k*1.257),2.6,0,TAU);g.fill()}g.fillStyle='#ff8fb0';g.beginPath();g.arc(0,0,1.8,0,TAU);g.fill();g.restore()},
+  // Mitte: der Igel im runden Beet, drumherum Trittsteine
+  center(g){g.save();g.translate(188,662);for(let k=0;k<14;k++){const a=k*TAU/14+.2;g.save();g.translate(124*Math.cos(a),124*Math.sin(a));g.rotate(a+1.57);g.fillStyle='rgba(20,60,25,.35)';g.beginPath();g.ellipse(1.5,3,15,9,0,0,TAU);g.fill();g.fillStyle=k&1?'#cfd3c4':'#b9bfae';g.beginPath();g.ellipse(0,0,15,9,0,0,TAU);g.fill();g.restore()}
+   g.fillStyle='rgba(60,34,14,.55)';g.beginPath();g.arc(0,0,74,0,TAU);g.fill();g.strokeStyle='rgba(244,234,214,.6)';g.lineWidth=3;g.setLineDash([7,6]);g.stroke();g.setLineDash([]);
+   for(let k=0;k<10;k++){const a=k*TAU/10,x=58*Math.cos(a),y=58*Math.sin(a);leaf(g,x,y,a+2.4,11,'#4caf50');leaf(g,x,y,a-2.4,11,'#6fcf6a');g.fillStyle=['#ff8fb0','#fff3a0','#ffffff'][k%3];for(let j=0;j<5;j++){g.beginPath();g.arc(x+4*Math.cos(j*1.257),y+4*Math.sin(j*1.257),3,0,TAU);g.fill()}g.fillStyle='#f5a800';g.beginPath();g.arc(x,y,2.2,0,TAU);g.fill()}
+   g.fillStyle='#6b4321';g.beginPath();for(let k=0;k<=18;k++){const a=Math.PI*1.02+k*(Math.PI*.96)/18,r=k&1?42:25;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.fill();g.fillStyle='#e8c48a';g.beginPath();g.ellipse(-27,7,9,6,0,0,TAU);g.ellipse(27,7,9,6,0,0,TAU);g.fill();g.restore()},
   // Beet: Reihen mit kleinen Pflanzen
   yard(g){for(let y=366;y<480;y+=19){g.strokeStyle='rgba(40,22,8,.5)';g.lineWidth=5;g.beginPath();g.moveTo(52,y);g.lineTo(126,y+10);g.stroke();for(let x=60;x<124;x+=13){leaf(g,x,y+(x-52)*.135-2,-2.2,7,'#6fcf6a');leaf(g,x,y+(x-52)*.135-2,-.9,7,'#4caf50')}}},
   // Vogelhaus um den Eingang in der Wand

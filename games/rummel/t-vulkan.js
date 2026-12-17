@@ -1,9 +1,16 @@
 // Vulkan – der Tisch für Profis: Der kleine Drache hat sein Feuer verloren. Knopf bringt ihm vier Glutsteine, dann bricht der Vulkan als Feuerwerk aus
 (()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
+const arcP=(cx,cy,r,a0,a1,n)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
 RP.CFG={mir:true,g:1.12,
- bump:{mode:'pts',br:18,pts:[[110,284,22,0,1.3,0,18,0,22]]},
- ring:{mode:'pts',gr:10,pts:[[174,271],[205.5,233.4],[254.5,233.4],[286,271]]},
- hub:{cycle:5,open:.55}};
+ // Drachenzähne als Einlauf, der Drache sitzt in einem Kraterring aus Fels: hinein geht es nur von unten oder durch den Spalt oben
+ // Tunnel im Zickzack, Lavastrom mit Knicken
+ pathA:[[107,514],[100,486],[112,462],[70,446],[112,424],[70,406],[104,384],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]],crestA:[104,384],
+ pathB:[[269,514],[280,470],[284,430],[300,392],[330,384],[352,402],[338,430],[356,454],[340,480],[330,508],[313,536]],crestB:[330,384],
+ top:{rails:[[[168,96],[150,150]],[[208,96],[226,150]]],lanes:[[134,126],[188,126],[242,126]]},
+ walls:[{pts:arcP(230,262,58,130,250,9),style:'rock',r:6.5,e:.5},{pts:arcP(230,262,58,-70,50,9),style:'rock',r:6.5,e:.5}],
+ bump:{mode:'pts',br:18,pts:[[112,256,0,30,1.1,0,18,26,0]]},
+ ring:{mode:'pts',x:230,y:262,gr:10,pts:[[92,186],[150,176],[290,182],[152,318]]},
+ hub:{x:230,y:262,cycle:5,open:.55}};
 RP.TH={id:'vulkan',idx:3,title:'Vulkan',sub:'Bring dem kleinen Drachen sein Feuer zurück',
  rule:{saver:0,kickStart:false},dmd:[[40,8,4],[120,24,6],[224,70,10],[255,176,64]],
  modes:[{name:'BROCKEN',intro:'LAVABROCKEN JAGEN',hint:'TRIFF DEN BROCKEN',n:6,t:45,anim:'glut'},{name:'LAVASTROM',intro:'LAVASTROM REITEN',hint:'FAHR STROM UND TUNNEL',n:4,t:45,anim:'glut'},
@@ -17,12 +24,17 @@ RP.TH={id:'vulkan',idx:3,title:'Vulkan',sub:'Bring dem kleinen Drachen sein Feue
   'Der <b>Krater</b> rechts in der Wand vergibt die Aufträge. Du triffst ihn mit dem kleinen Flipper links oder über den <b>Lavastrom</b>, wenn der Pfeil blinkt. Jeder Auftrag bringt einen Glutstein.','Vier Glutsteine: Im Krater bricht der Vulkan als <b>Feuerwerk</b> aus, mit drei Kugeln.',
   '<b>F-U-N-K-E</b> umwerfen öffnet die Höhle mit dem Eierspiel.','Der <b>Tunnel</b> bringt die Kugel zum kleinen Flipper. Die vier Ziele neben dem Krater lassen den <b>Drachen</b> gähnen. Sein Maul geht auf und zu: Triff es, wenn es offen ist, dann gibt es Multiball.'],
  C:{night1:'#0d0610',night2:'#2a0a12',cream:'#ffe9c9',gold:'#ffb52e',red:'#ff4a1c',redD:'#8a1c04',redL:'#ffb199',pink:'#ff7a3c',wood1:'#8a8090',wood2:'#4a4352',woodD:'#16121c',steel1:'#d8d0e0',steel2:'#6a6478',insOff:'#1c0c10',clear:'#070308',frame:'#0d0610',lane:'#22101a',ink:'rgba(10,2,4,.9)',hole:'#050203'},
- pal:{pat:'cracks',floorPat:true,stars:true,star:[150,40],dark:.36,darkC:'6,1,2',bg:['#0d0610','#2a0a12','#3a0e0a','#1a0808'],pools:[[106,288,110,'rgba(255,90,20,.24)'],[230,286,130,'rgba(255,170,40,.2)'],[188,690,210,'rgba(255,80,20,.14)'],[30,610,80,'rgba(255,140,30,.22)']],
+ pal:{ringLbl:[230,192],walls:{rock:['#0d0610','#3a3038','#6a5a66']},noBulbs:true,pat:'cracks',floorPat:true,stars:true,star:[150,40],dark:.36,darkC:'6,1,2',bg:['#0d0610','#2a0a12','#3a0e0a','#1a0808'],pools:[[106,288,110,'rgba(255,90,20,.24)'],[230,286,130,'rgba(255,170,40,.2)'],[188,690,210,'rgba(255,80,20,.14)'],[30,610,80,'rgba(255,140,30,.22)']],
   orn:['rgba(255,90,20,.25)','rgba(255,200,120,.35)'],crown:['rgba(255,90,20,.45)','rgba(255,200,60,.4)'],magLbl:'#ffc9a0',mag:['#ff9a4a','#b0300a','#2a0806','#ffffff','#ffe08a','#ff5a1c','red'],side:['#2a2028','#3a2c34'],
   yard:['#3a0e0a','#1a0606'],pond:['#2a1030','#120818'],booth:['#3a2c34','#6a5868','#0d0610'],sling:['#ffc46b','#ff6a1c','rgba(255,240,160,.9)'],flip:['#ffb199','#ff4a1c','#8a1c04'],ballTint:'255,150,80',
   rampA:{k:'flume',c:['#5a1004','#c9300a','#ff8a1c','rgba(255,240,160,.5)'],e:['#1a0a08','#5a5560','#a8a0b0','#2a2228'],rip:'255,230,120'},rampB:{k:'pipe',c:['#1e0a3a','#7a3fd6','#e0c8ff','#3f1c80']},lblA:'#ffc9a0',lblB:'#e0c8ff',lblRing:'#ffc9a0',
   bglow:'red',rideCols:['#ff7a3c','#ff4a1c','#ffb52e','#ffe08a'],rideGlow:['red','red','gold','gold'],bulbs:['red','gold','gold'],bulbOff:'#5a2a1a',cannon:false},
  art:{
+  // Mitte: der Lavasee mit Schollen
+  center(g){g.save();g.translate(188,662);const sh=(k,m)=>{g.beginPath();for(let i=0;i<18;i++){const a=i*TAU/18,r=k*(1+.16*Math.sin(i*2.3+m)+.1*Math.sin(i*5.1))*(i&1?1:.93);g.lineTo(r*1.25*Math.cos(a),r*Math.sin(a))}g.closePath()};
+   sh(78,0);g.fillStyle='#120c14';g.fill();sh(70,0);const l=g.createRadialGradient(0,0,8,0,0,84);l.addColorStop(0,'#fff0a0');l.addColorStop(.35,'#ff9a2e');l.addColorStop(.8,'#e0380c');l.addColorStop(1,'#7a1404');g.fillStyle=l;g.fill();
+   for(const[x,y,k,m]of[[-52,-22,15,1],[48,-30,12,2],[58,20,16,3],[-40,34,13,4],[6,-44,9,5],[-8,46,10,6]]){g.save();g.translate(x,y);sh(k,m);g.fillStyle='#2a2028';g.fill();g.strokeStyle='rgba(255,200,80,.7)';g.lineWidth=1.3;g.stroke();g.restore()}
+   g.lineCap='round';for(let k=0;k<7;k++){const a=k*TAU/7+.3;let x=92*Math.cos(a)*1.2,y=92*Math.sin(a);g.beginPath();g.moveTo(x,y);for(let j=0;j<3;j++){x+=22*Math.cos(a+(j&1?.6:-.5));y+=22*Math.sin(a+(j&1?.6:-.5));g.lineTo(x,y)}g.strokeStyle='rgba(255,90,20,.35)';g.lineWidth=5;g.stroke();g.strokeStyle='rgba(255,200,90,.6)';g.lineWidth=1.4;g.stroke()}g.restore()},
   yard(g){for(const q of[[78,390,20,12],[108,430,24,14],[80,462,16,9]]){const gr=g.createRadialGradient(q[0],q[1],1,q[0],q[1],q[2]);gr.addColorStop(0,'#ffe08a');gr.addColorStop(.5,'#ff6a1c');gr.addColorStop(1,'rgba(160,20,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(q[0],q[1],q[2],q[3],.2,0,TAU);g.fill()}},
   pond(g){g.strokeStyle='rgba(180,120,255,.3)';g.lineWidth=2;for(let r=10;r<90;r+=13){g.beginPath();g.arc(296,410,r,0,TAU);g.stroke()}},
   // Kraterrand um den Eingang

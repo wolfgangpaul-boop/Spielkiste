@@ -1,8 +1,16 @@
 // Meeresgrund – der ruhige Tisch: Knopf taucht in der Nussschalen-Glocke. Die Krake hütet die Truhe mit den verlorenen Perlen; wer sie zum Lachen bringt, bekommt sie zurück
 (()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
 RP.CFG={g:.86,
- bump:{mode:'pts',br:15,pts:[[84,256,0,9,1.6,0],[138,270,0,9,1.6,2.1],[102,308,0,7,1.6,4.2]]},
- ring:{mode:'pts',gr:11,pts:[[186,262,6,6,1.8,0],[274,262,-6,6,1.8,1.5],[192,322,6,-5,1.8,3],[268,322,-6,-5,1.8,4.5]]}};
+ // Seegras-Bahnen lehnen im Strom, links ein Korallenriff aus Stiften, die Krake sitzt hoch oben und streckt die Arme weit aus
+ // Welle als weiter Schwung ohne Schleife, Strömung dreht eine volle Runde
+ pathA:[[107,514],[110,480],[104,446],[90,420],[84,394],[94,372],[84,362],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]],crestA:[94,372],
+ pathB:[[269,514],[276,476],[284,440],[300,410],[326,402],[346,420],[346,446],[326,460],[304,450],[298,428],[312,408],[336,410],[350,436],[348,470],[334,504],[313,536]],crestB:[326,402],
+ top:{rails:[[[128,78],[146,150]],[[166,96],[184,150]],[[206,96],[224,150]],[[248,78],[266,150]]],lanes:[[158,124],[197,124],[238,124]]},
+ lift:[[170,414],[166,380],[150,300],[146,200],[150,130],[150,102]],
+ pins:[[84,196,6.5],[124,180,6.5],[104,234,6.5],[146,222,6.5]],
+ bump:{mode:'pts',br:15,pts:[[84,286,6,0,1.2,0],[136,304,6,0,1.2,2],[282,318,0,5,1.5,1,14]]},
+ hub:{x:230,y:206},
+ ring:{mode:'pts',x:230,y:206,gr:10,pts:[[176,200,0,10,1.6,0],[284,200,0,10,1.6,1.5],[192,264,10,0,1.3,.7],[268,264,-10,0,1.3,.7]]}};
 RP.TH={id:'meer',idx:1,title:'Meeresgrund',sub:'Bring die Krake zum Lachen',
  rule:{saver:14},dmd:[[4,22,30],[0,70,92],[0,150,182],[130,242,255]],
  modes:[{name:'QUALLEN',intro:'QUALLENTANZ',hint:'TRIFF DIE QUALLEN',n:9,t:70,anim:'qualle'},{name:'WELLEN',intro:'WELLENREITEN',hint:'FAHR WELLE UND ROHR',n:3,t:60,anim:'wasser'},
@@ -16,12 +24,17 @@ RP.TH={id:'meer',idx:1,title:'Meeresgrund',sub:'Bring die Krake zum Lachen',
   'Die <b>Truhe</b> links in der Wand vergibt die Aufträge. Du triffst sie mit dem kleinen Flipper rechts oder über die <b>Welle</b>, wenn der Pfeil blinkt. Jeder geschaffte Auftrag bringt eine Perle zurück.','Vier Perlen: An der Truhe lacht die <b>Krake</b>, es gibt drei Kugeln.',
   '<b>P-E-R-L-E</b> umwerfen öffnet die Muscheln mit dem Muschelspiel.','Die <b>Strömung</b> bringt die Kugel zum kleinen Flipper. Die vier Ziele neben der Truhe lassen die Krake gähnen: Kugel ins Maul, Multiball.'],
  C:{night1:'#06283d',night2:'#0b4a5e',cream:'#e8fbff',gold:'#ffd76a',red:'#ff6b6b',redD:'#a8323a',redL:'#ffc2c2',pink:'#ff8fd0',wood1:'#f3e2b8',wood2:'#c9a86a',woodD:'#5e4a25',insOff:'#0a2c3c',clear:'#031722',frame:'#052030',lane:'#0b3a4e',ink:'rgba(2,24,36,.85)',hole:'#02121a'},
- pal:{pat:'waves',floorPat:true,stars:false,dark:.3,darkC:'2,16,28',bg:['#052235','#0a4560','#0d5a66','#0a3b4a'],pools:[[106,288,110,'rgba(255,143,208,.2)'],[230,286,125,'rgba(160,110,255,.22)'],[188,690,210,'rgba(80,230,220,.14)'],[30,610,70,'rgba(255,215,106,.18)']],
+ pal:{noBulbs:true,pat:'waves',floorPat:true,stars:false,dark:.3,darkC:'2,16,28',bg:['#052235','#0a4560','#0d5a66','#0a3b4a'],pools:[[106,288,110,'rgba(255,143,208,.2)'],[230,286,125,'rgba(160,110,255,.22)'],[188,690,210,'rgba(80,230,220,.14)'],[30,610,70,'rgba(255,215,106,.18)']],
   orn:['rgba(120,240,230,.22)','rgba(220,250,255,.35)'],crown:['rgba(80,230,220,.35)','rgba(255,255,255,.25)'],magLbl:'#bff6ff',mag:['#7fd6e6','#2a7f9a','#0a2c3c','#ffffff','#9ff3ff','#2aa7c9','cyan'],side:['#0e6a7a','#0a4f62'],
   yard:['#0b5563','#083846'],pond:['#134a6b','#0b2f4a'],booth:['#ff8fa8','#ffe3ea','#a8324f'],sling:['#fff0b8','#ffc46b','rgba(255,107,107,.9)'],flip:['#ffa3a3','#ff6b6b','#a8323a'],ballTint:'150,240,255',
   rampA:{k:'flume',c:['#0a6a78','#14a3a8','#5fe0d6','rgba(230,255,250,.4)'],e:['#0b3c46','#9fe8e0','#ffffff','#3f9a94']},rampB:{k:'pipe',c:['#0b3350','#3b8fc4','#d8f4ff','#1c5a88']},lblA:'#b8fff4',lblB:'#cfeaff',lblRing:'#e3d1ff',
   bglow:'pink',rideCols:['#ff8fd0','#4de3e3','#b197fc','#ffd76a'],rideGlow:['pink','cyan','violet','gold'],bulbs:['cyan','white','blue'],bulbOff:'#3a7f90',cannon:false},
  art:{
+  // Korallen als Stifte
+  pin(g,q){g.save();g.translate(q.x,q.y);g.fillStyle='rgba(2,12,20,.35)';g.beginPath();g.arc(2,4,q.r+3,0,TAU);g.fill();for(let k=0;k<6;k++){const a=k*TAU/6+q.x;g.fillStyle=k&1?'#ff8fa8':'#ff6f8f';g.beginPath();g.arc((q.r+1)*Math.cos(a),(q.r+1)*Math.sin(a),4.2,0,TAU);g.fill()}g.fillStyle='#ffc0cf';g.beginPath();g.arc(0,0,q.r-.5,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(-1.5,-2,2,0,TAU);g.fill();g.restore()},
+  // Mitte: der Strudel dreht sich als Spirale
+  center(g){g.save();g.translate(188,662);g.lineCap='round';for(let arm=0;arm<3;arm++){for(const[w,c]of[[9,'rgba(4,40,60,.35)'],[4,'rgba(170,240,255,.4)'],[1.4,'rgba(255,255,255,.55)']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let t=0;t<=60;t++){const a=arm*TAU/3+t*.085,r=26+t*1.75;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.stroke()}}
+   let s=3;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<26;i++){const a=r()*TAU,d=40+r()*95,q=1.5+r()*4;g.strokeStyle='rgba(220,250,255,.5)';g.lineWidth=1.2;g.beginPath();g.arc(d*Math.cos(a),d*Math.sin(a),q,0,TAU);g.stroke()}g.restore()},
   // Seegras im Hof
   yard(g){g.lineCap='round';for(let x=58;x<126;x+=9){const h=40+(x*7%30);g.strokeStyle=x%2?'#2fbf8a':'#1f9a72';g.lineWidth=4;g.beginPath();g.moveTo(x,478);g.bezierCurveTo(x-8,478-h*.4,x+8,478-h*.7,x-3,478-h);g.stroke()}},
   // Schatztruhe um den Eingang

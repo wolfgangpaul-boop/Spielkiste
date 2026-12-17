@@ -77,6 +77,7 @@ RP.onEvent((n,b,a,c)=>{
  case'wall':if(a>400)sfx('bounce');break;
  case'flipHit':break;
  case'sling':add(10);sfx('bump');fx('sling',a);break;
+ case'kicker':add(50);sfx('bump');break;
  case'roof':add(50);sfx('bounce');fx('roof');break;
  case'bumper':{const k=G.mode&&MODES[G.mode.i].id==='karussell';add(k?500:100);G.bumpN++;S.bumpers[a].flash=1;sfx('bumper');fx('spark',b.x,b.y);if(k)modeHit('karussell',b.x,b.y);break}
  case'gondola':{const g=S.gondolas[a];g.flash=1;sfx('ding');if(!g.lit){g.lit=true;G.gondN++;add(500);if(G.mode)modeHit('riesenrad',g.x,g.y);

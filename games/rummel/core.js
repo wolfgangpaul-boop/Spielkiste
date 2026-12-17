@@ -45,9 +45,14 @@ T.plungeGate=seg(367,205,393,158,{r:2,e:.25,pass:[-.3,-.95],tag:'pgate'});
 wall([[87,518],[66,475],[52,430],[48,400],[48,205],...arc(188,205,140,PI,PI+1.13,10).slice(1)],{style:'rail'});
 wall([[289,518],[310,475],[324,430],[328,400],[328,205],...arc(188,205,140,TAU,TAU-1.13,10).slice(1)],{style:'rail'});
 // Bahnen oben
-wall([[128,78],[128,150]],{style:'rail',r:4});wall([[168,96],[168,150]],{style:'rail',r:4});wall([[208,96],[208,150]],{style:'rail',r:4});wall([[248,78],[248,150]],{style:'rail',r:4});
+// Einlauf oben: je Tisch eigene Schienen, Pfosten und Lichter (CFG.top); ohne Angabe drei gerade Bahnen
+const TOP=CFG.top||{rails:[[[128,78],[128,150]],[[168,96],[168,150]],[[208,96],[208,150]],[[248,78],[248,150]]],lanes:[[148,124],[188,124],[228,124]]};
+T.topPosts=[];(TOP.rails||[]).forEach(p=>{const q=PS(p);wall(q,{style:TOP.style||'rail',r:4});T.topPosts.push(q[0],q[q.length-1])});
+// freie Pfosten und zusätzliche Wände im oberen Feld (CFG.pins, CFG.walls)
+T.pins=[...(TOP.pins||[]),...(CFG.pins||[])].map(p=>({x:X(p[0]),y:p[1],r:p[2]||6}));T.pins.forEach(p=>seg(p.x,p.y,p.x,p.y,{r:p.r,e:.55}));
+T.extra=(CFG.walls||[]).map(w=>{const q=PS(w.pts);wall(q,{style:w.style||'wood',r:w.r??3,e:w.e??.38,kick:w.kick||0,tag:w.tag||null});return{pts:q,style:w.style||'wood',kick:w.kick||0}});
 T.loopGate=seg(190,14,190,70,{r:2,e:.12,pass:[1,0],tag:'lgate'});
-T.lanes=[148,188,228].map((x,i)=>({x,y:124,r:13,i}));
+T.lanes=TOP.lanes.map((p,i)=>({x:X(p[0]),y:p[1],r:p[2]||13,i})).sort((a,b)=>a.x-b.x).map((l,i)=>({...l,i}));
 // Oberes Feld: Bumper und das Sonderteil (Ring aus Zielen). Der Boden führt zur Gasse in der Mitte.
 // Bumper: mode 'orbit' (kreisen um x,y) oder Liste pts [x,y,ax,ay,sp,ph] (schwingen um ihren Platz)
 T.bumpC=Object.assign({x:106,y:288,r:34,w:.45,a:0,br:15,mode:'orbit'},CFG.bump||{});T.bumpC.x=X(T.bumpC.x);
@@ -86,8 +91,8 @@ T.ramps={
   path:mkPath(PS(CFG.pathB||[[269,514],[278,476],[288,442],[300,418],[320,404],[342,410],[354,436],[350,466],[338,496],[322,522],[313,536]]))}};
 {const a=CFG.crestA||[94,368],d=CFG.divA||[76,362],c=CFG.crestB||[342,410];
  T.ramps.A.crest=sNear(T.ramps.A.path,X(a[0]),a[1]);T.ramps.A.divAt=sNear(T.ramps.A.path,X(d[0]),d[1]);T.ramps.B.crest=sNear(T.ramps.B.path,X(c[0]),c[1])}
-T.toTop=mkPath(PS([[42,610],[28,560],[30,440],[30,330],[30,240],[60,150],[120,70],[176,60],[188,82]]),8);
-T.lift=mkPath(PS([[170,414],[166,380],[150,300],[146,200],[148,130],[148,100]]),8);
+T.toTop=mkPath(PS([[42,610],[28,560],[30,440],[30,330],[30,240],[60,150],[120,70],[176,60],CFG.topEnd||[188,82]]),8);
+T.lift=mkPath(PS(CFG.lift||[[170,414],[166,380],[150,300],[146,200],[148,130],[148,100]]),8);
 T.sensors=[{id:'spin',x:29,y:330,r:16},{id:'orbL',x:29,y:250,r:17},{id:'orbR',x:347,y:250,r:17},
  {id:'inL',x:60,y:906,r:13},{id:'inR',x:316,y:906,r:13},{id:'outL',x:26,y:930,r:12},{id:'outR',x:351,y:930,r:12},{id:'gap',x:X(230),y:430,r:16},
  ...T.lanes.map(l=>({id:'lane',i:l.i,x:l.x,y:l.y,r:l.r}))];
