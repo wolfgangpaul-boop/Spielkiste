@@ -267,6 +267,37 @@ function flipper(g,f,a){const len=f.len,r0=f.r0,r1=f.r1;g.save();g.translate(f.p
  g.save();g.scale(1,1);body();g.lineWidth=3;g.strokeStyle='#fff7e6';g.stroke();const gr=g.createLinearGradient(0,-r0,0,r0);gr.addColorStop(0,P.flip[0]);gr.addColorStop(.45,P.flip[1]);gr.addColorStop(1,P.flip[2]);g.fillStyle=gr;g.fill();g.restore();
  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.6;g.lineCap='round';g.beginPath();g.moveTo(5,-r0*.45);g.lineTo(len-3,-r1*.4);g.stroke();
  const pg=g.createRadialGradient(-1,-1.5,.5,0,0,5);pg.addColorStop(0,'#fff');pg.addColorStop(1,'#8b93a8');g.fillStyle=pg;g.beginPath();g.arc(0,0,4.4,0,TAU);g.fill();g.restore()}
+
+// ---------- Stimmung, Licht und Glas ----------
+// Jeder Tisch hat ein eigenes Lichtspiel (pal.mood): Wasser, Glut, Staub, Blüten oder Nacht.
+const MOOD=P.mood||(TH.id?'':'night');let caust=null,motes=null;
+function mkCaustic(){const s=256,c=mk(s,s),g=c.getContext('2d');let seed=11;const r=()=>(seed=seed*16807%2147483647)/2147483647;g.lineCap='round';g.filter='blur(2.5px)';
+ for(let i=0;i<26;i++){const x=r()*s,y=r()*s,rad=18+r()*30;for(const[ox,oy]of[[0,0],[s,0],[-s,0],[0,s],[0,-s]]){g.strokeStyle='rgba(200,250,255,.55)';g.lineWidth=2+r()*2;g.beginPath();g.ellipse(x+ox,y+oy,rad,rad*(.6+r()*.5),r()*3,0,TAU);g.stroke()}}return c}
+function mkMotes(){const n={water:26,ember:34,dust:30,petal:18,night:22}[MOOD]||0;let seed=5;const r=()=>(seed=seed*16807%2147483647)/2147483647;return Array.from({length:n},()=>({x:r()*W,y:r()*HT,p:r()*TAU,s:.6+r()*.8,v:.5+r()}))}
+function moodUnder(g,y0,y1,dt){if(!MOOD)return;
+ if(MOOD==='water'){caust=caust||mkCaustic();g.save();g.globalCompositeOperation='lighter';for(const[k,a,sx,sy,z]of[[0,.13,9,5,1.5],[1,.09,-6,8,2.1]]){const ox=(clock*sx+k*90)%(256*z),oy=(clock*sy+k*40)%(256*z);g.globalAlpha=a;
+   for(let y=Math.floor((y0-oy)/(256*z))*256*z+oy;y<y1;y+=256*z)for(let x=-256*z+ox;x<W;x+=256*z)g.drawImage(caust,x,y,256*z,256*z)}g.restore()}
+ else if(MOOD==='ember'){g.save();g.globalCompositeOperation='lighter';const a=.05+.035*Math.sin(clock*1.3);g.fillStyle=`rgba(255,90,20,${a})`;g.fillRect(0,y0,W,y1-y0);g.restore()}
+ else if(MOOD==='petal'||MOOD==='dust'){g.save();g.globalCompositeOperation='lighter';const col=MOOD==='petal'?'255,250,190':'255,225,170';for(let k=0;k<6;k++){const x=((k*97+clock*(6+k))%(W+160))-80,y=120+k*170+30*Math.sin(clock*.3+k);if(y<y0-120||y>y1+120)continue;
+   const gr=g.createRadialGradient(x,y,0,x,y,110);gr.addColorStop(0,`rgba(${col},.1)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-110,y-110,220,220)}g.restore()}
+ else if(MOOD==='night'){g.save();g.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const a=Math.sin(clock*.25+k*2.1)*.5,x=[70,200,330][k],col=['255,111,181','92,200,255','255,201,58'][k];g.save();g.translate(x,y0-40);g.rotate(a);const gr=g.createLinearGradient(0,0,0,760);gr.addColorStop(0,`rgba(${col},.1)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.moveTo(-6,0);g.lineTo(6,0);g.lineTo(120,760);g.lineTo(-120,760);g.fill();g.restore()}g.restore()}}
+function moodOver(g,cy,vh,dt){
+ if(MOOD){motes=motes||mkMotes();g.save();for(const m of motes){m.p+=dt*m.v;
+   if(MOOD==='water'){m.y-=dt*(14+10*m.v);m.x+=Math.sin(m.p)*dt*8;if(m.y<60){m.y=HT;m.x=(m.x*7+31)%W}}
+   else if(MOOD==='ember'){m.y-=dt*(22+16*m.v);m.x+=Math.sin(m.p*1.7)*dt*14;if(m.y<60){m.y=HT;m.x=(m.x*7+31)%W}}
+   else if(MOOD==='petal'){m.y+=dt*(16+10*m.v);m.x+=(Math.sin(m.p)*18+6)*dt;if(m.y>HT){m.y=60;m.x=(m.x*7+31)%W}if(m.x>W)m.x-=W}
+   else{m.x+=dt*(5+6*m.v);m.y+=Math.sin(m.p)*dt*5;if(m.x>W)m.x=0}
+   if(m.y<cy-10||m.y>cy+vh+10)continue;
+   if(MOOD==='water'){g.strokeStyle='rgba(225,250,255,.5)';g.lineWidth=1;g.beginPath();g.arc(m.x,m.y,2.2*m.s,0,TAU);g.stroke();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(m.x-.8*m.s,m.y-.8*m.s,.6*m.s,0,TAU);g.fill()}
+   else if(MOOD==='ember'){g.globalCompositeOperation='lighter';const a=.45+.4*Math.sin(m.p*3);g.fillStyle=`rgba(255,${140+60*m.s|0},40,${a})`;g.beginPath();g.arc(m.x,m.y,1.3*m.s,0,TAU);g.fill()}
+   else if(MOOD==='petal'){g.save();g.translate(m.x,m.y);g.rotate(m.p);g.fillStyle='rgba(255,205,225,.85)';g.beginPath();g.ellipse(0,0,3.6*m.s,2*m.s*Math.abs(Math.cos(m.p*1.3))+.5,0,0,TAU);g.fill();g.restore()}
+   else if(MOOD==='dust'){g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,230,180,${.18+.12*Math.sin(m.p)})`;g.beginPath();g.arc(m.x,m.y,1.4*m.s,0,TAU);g.fill()}
+   else{g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,245,210,${.25+.25*Math.sin(m.p*2)})`;g.beginPath();g.arc(m.x,m.y,1.1*m.s,0,TAU);g.fill()}}g.restore()}
+ // Randabdunklung und Glasschimmer liegen fest auf dem Bildschirm, nicht auf dem Tisch
+ g.save();const vg=g.createLinearGradient(0,0,W,0);vg.addColorStop(0,'rgba(0,0,0,.28)');vg.addColorStop(.14,'rgba(0,0,0,0)');vg.addColorStop(.86,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=vg;g.fillRect(-40,cy,W+80,vh);
+ const vt=g.createLinearGradient(0,cy,0,cy+vh);vt.addColorStop(0,'rgba(0,0,0,.3)');vt.addColorStop(.16,'rgba(0,0,0,0)');vt.addColorStop(.88,'rgba(0,0,0,0)');vt.addColorStop(1,'rgba(0,0,0,.22)');g.fillStyle=vt;g.fillRect(-40,cy,W+80,vh);
+ g.globalCompositeOperation='lighter';g.translate(0,cy);g.rotate(-.42);for(const[y,h,a]of[[vh*.36,46,.05],[vh*.36+70,14,.035],[vh*.95,90,.035]]){const gl=g.createLinearGradient(0,y,0,y+h);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,`rgba(255,255,255,${a})`);gl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gl;g.fillRect(-300,y,W+700,h)}
+ g.restore()}
 RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  const sc=view.scale*view.dpr,cy=cam.y+cam.sy,vh=view.vh;
  g.setTransform(1,0,0,1,0,0);g.fillStyle=C.clear;g.fillRect(0,0,g.canvas.width,g.canvas.height);
@@ -276,6 +307,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  const vis=(y,m=60)=>y>cy-m&&y<cy+vh+m;
  // Dunkelheit: mit jedem geschafften Auftrag wird der Platz heller
  const dn=G.done?G.done.filter(Boolean).length:0,dark=G.mb==='finale'?0:P.dark*(1-.22*dn);if(dark>0){g.fillStyle=`rgba(${P.darkC},${dark})`;g.fillRect(0,y0,W,y1-y0)}
+ moodUnder(g,y0,y1,dt);
  g.globalCompositeOperation='lighter';
  // Fahrgeschäfte leuchten, wenn ihr Auftrag geschafft ist
  const RG=[[T.bumpC.x,T.bumpC.y,120],[X(88),420,110],[T.wheel.x,T.wheel.y,130],[X(34),608,110]].map((q,i)=>[...q,P.rideGlow[i]]);
@@ -353,6 +385,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>=p.d){parts.splice(i,1);continue}p.vy+=(p.g||300)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.tr){p.vx*=1-1.8*dt;p.vy*=1-1.8*dt}const a=1-p.t/p.d;g.globalAlpha=a;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r*(.5+a),0,TAU);g.fill()}
  g.globalAlpha=1;g.globalCompositeOperation='source-over';
  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=dt;if(p.t>.9){pops.splice(i,1);continue}if(p.s)label(g,p.s,p.x,p.y-20-p.t*40,{size:15,col:C.gold})}
+ moodOver(g,cy,vh,dt);
  // Hinweis beim ersten Abschuss
  if(G.state==='plunge'&&G.ball===1&&!G.pull&&blink(1.2)){label(g,'HALTEN',350,990,{size:11,col:'#fff'});label(g,'↓',350,1006,{size:13,col:C.gold,sp:0})}
 };
