@@ -273,16 +273,16 @@ function frame(now){
  if(introT>=0){introT+=dt;const a=introT<1.3?1:Math.max(0,1-(introT-1.3)/.25);if(a>0&&img){g.globalAlpha=a;g.drawImage(img,bx,by,bw,bh);g.globalAlpha=1}}
  // Leuchten beim Einrasten
  glows=glows.filter(q=>(q.t+=dt)<.6);
- for(const q of glows){const p=P[q.i],a=1-q.t/.6;g.save();shape(g,p,bx+p.c*pw,by+p.r*ph);g.fillStyle=`rgba(255,250,200,${.55*a})`;g.fill();g.lineWidth=3+6*(1-a);g.strokeStyle=`rgba(255,215,90,${a})`;g.stroke();g.restore()}
+ for(const q of glows){const p=P[q.i],a=1-q.t/.6;if(q.lo&&p.st!=='loose')continue;g.save();shape(g,p,q.lo?p.dx:bx+p.c*pw,q.lo?p.dy:by+p.r*ph);g.fillStyle=`rgba(255,250,200,${.55*a})`;g.fill();g.lineWidth=3+6*(1-a);g.strokeStyle=`rgba(255,215,90,${a})`;g.stroke();g.restore()}
  // lose Teile auf dem Tisch
  const fullW=pw+2*pad,fullH=ph+2*pad;
- if(img&&(introT<0||introT>1.3))for(const i of loose){const p=P[i];if(drag&&drag.p===p||p.flying)continue;
+ if(img&&(introT<0||introT>1.3))for(const i of loose){const p=P[i];if(drag&&drag.grp.includes(p)||p.flying)continue;
   if(p===sel){g.save();g.shadowColor='rgba(255,215,60,1)';g.shadowBlur=22;g.drawImage(p.cv,p.dx-pad,p.dy-pad,fullW,fullH);g.restore()}else g.drawImage(p.cv,p.dx-pad,p.dy-pad,fullW,fullH)}
  // Ablage
  const ease=1-Math.exp(-dt*(slow?40:11));
  const v=view();
  if(img&&(introT<0||introT>1.3))for(const i of tray){
-  const p=P[i];if(drag&&drag.p===p||p.flying)continue;
+  const p=P[i];if(drag&&drag.grp.includes(p)||p.flying)continue;
   const s=slot(i);
   if(!s){p.dk+=(0-p.dk)*ease;if(p.dk<.02)continue}
   else{const tx=s.x-pw*tk/2,ty=s.y-ph*tk/2;p.dx+=(tx-p.dx)*ease;p.dy+=(ty-p.dy)*ease;p.dk+=(tk-p.dk)*ease}
@@ -303,7 +303,9 @@ function frame(now){
   const x=f.x0+(bx+p.c*pw-f.x0)*e,y=f.y0+(by+p.r*ph-f.y0)*e-Math.sin(u*Math.PI)*40,k=f.k0+(1-f.k0)*e;
   g.drawImage(p.cv,x-pad*k,y-pad*k,fullW*k,fullH*k);if(u>=1){f.dead=1;place(p)}}
  // gezogenes Teil
- if(drag&&img){const p=drag.p;p.dk+=(1.06-p.dk)*Math.min(1,dt*18);const k=p.dk;
+ if(drag&&img&&drag.grp.length>1){g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=16;g.shadowOffsetY=8;
+  for(const q of drag.grp)g.drawImage(q.cv,q.dx-pad,q.dy-pad,fullW,fullH);g.restore()}
+ else if(drag&&img){const p=drag.p;p.dk+=(1.06-p.dk)*Math.min(1,dt*18);const k=p.dk;
   g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=16;g.shadowOffsetY=8;
   g.drawImage(p.cv,p.dx+pw/2-(pw/2+pad)*k,p.dy+ph/2-(ph/2+pad)*k,fullW*k,fullH*k);g.restore()}
  // Konfetti und Sterne
@@ -336,10 +338,11 @@ cv.addEventListener('pointerdown',e=>{
  if(!p){if(x>=tr.x&&x<=tr.x+tr.w&&y>=tr.y&&y<=tr.y+tr.h)swipe={x,id:e.pointerId};return}
  e.preventDefault();cv.setPointerCapture(e.pointerId);
  const lift=e.pointerType==='touch'?Math.min(ph*.55+18,70):0;
- drag={p,id:e.pointerId,lift:lp?0:lift,sx:x,sy:y,moved:false,loose:!!lp,ox:lp?x-p.dx:pw/2,oy:lp?y-p.dy:ph/2};if(lp){loose=loose.filter(i=>i!==p.i);loose.push(p.i)}
+ const grp=lp&&p.grp?p.grp.slice():[p];
+ drag={p,grp,id:e.pointerId,lift:lp?0:lift,sx:x,sy:y,moved:false,loose:!!lp,ox:lp?x-p.dx:pw/2,oy:lp?y-p.dy:ph/2,rel:grp.map(q=>[q,q.dx-p.dx,q.dy-p.dy])};if(lp){const ids=grp.map(q=>q.i);loose=loose.filter(i=>!ids.includes(i)).concat(ids)}
  Sound.play('tap');cv.classList.add('drag');
 });
-function moveTo(x,y){const p=drag.p;p.dx=x-drag.ox;p.dy=y-drag.oy-drag.lift}
+function moveTo(x,y){const p=drag.p;p.dx=x-drag.ox;p.dy=y-drag.oy-drag.lift;for(const[q,ox,oy]of drag.rel)if(q!==p){q.dx=p.dx+ox;q.dy=p.dy+oy}}
 // Lose Teile auf dem Tisch (oben liegende zuerst)
 function hitLoose(x,y){for(let k=loose.length-1;k>=0;k--){const p=P[loose[k]];if(x>p.dx-pad*.4&&x<p.dx+pw+pad*.4&&y>p.dy-pad*.4&&y<p.dy+ph+pad*.4)return p}return null}
 cv.addEventListener('pointermove',e=>{
@@ -358,10 +361,35 @@ function drop(e){
  // Über der Ablage losgelassen: zurück in die Ablage. Sonst bleibt das Teil lose dort liegen, wo man es hingelegt hat.
  const[px,py]=pos(e),cx=p.dx+pw/2,cy=p.dy+ph/2;
  const overTray=px>=tr.x&&px<=tr.x+tr.w&&py>=tr.y&&py<=tr.y+tr.h;
+ const grp=d.grp;
+ if(grp.length>1&&e.type==='pointercancel'){for(const q of grp){q.dx=bx+q.lx*bw;q.dy=by+q.ly*bh}return}
+ if(grp.length>1){ // Gruppe bleibt auf dem Tisch, ganz sichtbar
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of grp){x0=Math.min(x0,q.dx);y0=Math.min(y0,q.dy);x1=Math.max(x1,q.dx+pw);y1=Math.max(y1,q.dy+ph)}
+  const lim=side?H:tr.y;let sx=0,sy=0;if(x1>W)sx=W-x1;if(x0+sx<0)sx=-x0;if(y1>lim)sy=lim-y1;if(y0+sy<0)sy=-y0;
+  for(const q of grp){q.dx+=sx;q.dy+=sy;q.lx=(q.dx-bx)/bw;q.ly=(q.dy-by)/bh}
+  join(grp);Sound.play('tap');saveState();ui();return}
  if(overTray||e.type==='pointercancel'){if(p.st==='loose'){p.st='tray';loose=loose.filter(i=>i!==p.i);tray.splice(Math.min(tray.length,page*per),0,p.i);pageClamp()}saveState();return}
  p.dx=Math.max(-pw*.3,Math.min(W-pw*.7,p.dx));p.dy=Math.max(-ph*.3,Math.min((side?H:tr.y)-ph*.7,p.dy));
  if(p.st!=='loose'){p.st='loose';tray=tray.filter(i=>i!==p.i);loose.push(p.i);pageClamp()}
- p.lx=(p.dx-bx)/bw;p.ly=(p.dy-by)/bh;p.dk=1;Sound.play('tap');saveState();ui();
+ p.lx=(p.dx-bx)/bw;p.ly=(p.dy-by)/bh;p.dk=1;join([p]);Sound.play('tap');saveState();ui();
+}
+// Zwei zusammengehörige Teile, die lose nebeneinander liegen, schnappen zusammen und bleiben eine Gruppe
+const nbrs=q=>[[0,1],[0,-1],[1,0],[-1,0]].map(([dc,dr])=>P.find(o=>o.c===q.c+dc&&o.r===q.r+dr)).filter(Boolean);
+function join(grp){
+ let hit=false;
+ for(let guard=0;guard<8;guard++){let m=null;
+  for(const q of grp){for(const o of nbrs(q)){if(o.st!=='loose'||grp.includes(o))continue;
+   const ex=o.dx-(o.c-q.c)*pw,ey=o.dy-(o.r-q.r)*ph;if(Math.abs(q.dx-ex)<pw*.28&&Math.abs(q.dy-ey)<ph*.28){m={o,sx:ex-q.dx,sy:ey-q.dy};break}}if(m)break}
+  if(!m)break;hit=true;
+  for(const q of grp){q.dx+=m.sx;q.dy+=m.sy}
+  const other=m.o.grp||[m.o];grp=grp.concat(other.filter(o=>!grp.includes(o)));
+  for(const q of grp){q.grp=grp;q.lx=(q.dx-bx)/bw;q.ly=(q.dy-by)/bh}
+ }
+ if(hit){const ids=grp.map(q=>q.i);loose=loose.filter(i=>!ids.includes(i)).concat(ids);
+  for(const q of grp)glows.push({i:q.i,t:0,lo:1});Sound.play('pop');
+  const c=grp.reduce((a,q)=>[a[0]+q.dx+pw/2,a[1]+q.dy+ph/2],[0,0]);burst(c[0]/grp.length,c[1]/grp.length,['#fff6c8','#ffd75e','#ffffff'],5,70,'star');
+  if(!save.jn){save.jn=1;keep();toast('Die passen zusammen! Jetzt bleiben sie beisammen.',2600)}}
+ return hit;
 }
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 let tapHelp=0;
@@ -374,6 +402,7 @@ function tapBoard(x,y){
 function place(p){
  if(p.st==='placed')return;
  p.st='placed';p.flying=false;tray=tray.filter(i=>i!==p.i);loose=loose.filter(i=>i!==p.i);placed++;
+ const mates=p.grp?p.grp.filter(q=>q!==p&&q.st!=='placed'):[];p.grp=null;for(const q of mates)q.grp=null;
  drawPlaced(doneL.getContext('2d'),p);glows.push({i:p.i,t:0});
  Sound.play('pop');setTimeout(()=>Sound.play('ding'),90);
  burst(bx+(p.c+.5)*pw,by+(p.r+.5)*ph,['#fff6c8','#ffd75e','#ffffff'],7,90,'star');
@@ -381,10 +410,11 @@ function place(p){
  pageClamp();
  saveState();
  ui();
- if(!tray.length&&!loose.length)setTimeout(win,350);
+ for(const q of mates)if(!q.flying)place(q);
+ if(!tray.length&&!loose.length&&!won&&!place.w){place.w=1;setTimeout(()=>{place.w=0;win()},350)}
 }
 function saveState(){const st={n:level,id:info.id,k:info.k,g:info.cols+'x'+info.rows,done:P.filter(q=>q.st==='placed').map(q=>q.i),
-  loose:loose.map(i=>[i,+P[i].lx.toFixed(4),+P[i].ly.toFixed(4)]),hints};if(mode==='free')save.free=st;else save.cur=st;keep()}
+  loose:loose.map(i=>[i,+P[i].lx.toFixed(4),+P[i].ly.toFixed(4)]),grp:[...new Set(loose.map(i=>P[i].grp).filter(Boolean))].map(a=>a.map(q=>q.i)),hints};if(mode==='free')save.free=st;else save.cur=st;keep()}
 function win(){
  if(won)return;won=true;winT=0;renderDone();
  const s=hints===0?3:hints<=2?2:1,free=mode==='free';
@@ -428,7 +458,8 @@ function begin(inf,cur){
  $('win').hidden=true;$('lvl').textContent=mode==='free'?'Freies Puzzle':'Level '+level;$('lvbtn').style.visibility=mode==='free'?'hidden':'';
  build();ghost=!!save.ghost;
  loose=[];
- if(cur){for(const i of cur.done||[])if(P[i])P[i].st='placed';for(const[i,lx,ly]of cur.loose||[])if(P[i]&&P[i].st==='tray'){P[i].st='loose';P[i].lx=lx;P[i].ly=ly;loose.push(i)}tray=tray.filter(i=>P[i].st==='tray');hints=cur.hints||0}
+ if(cur){for(const i of cur.done||[])if(P[i])P[i].st='placed';for(const[i,lx,ly]of cur.loose||[])if(P[i]&&P[i].st==='tray'){P[i].st='loose';P[i].lx=lx;P[i].ly=ly;loose.push(i)}for(const a of cur.grp||[]){const m=a.map(i=>P[i]).filter(q=>q&&q.st==='loose');if(m.length>1)for(const q of m)q.grp=m}
+  tray=tray.filter(i=>P[i].st==='tray');hints=cur.hints||0}
  else{const st={n:level,id:inf.id,k:inf.k,g:inf.cols+'x'+inf.rows,done:[],hints:0};if(mode==='free')save.free=st;else save.cur=st}
  placed=P.length-tray.length-loose.length;keep();
  img=null;ui();const tok=inf;
