@@ -11,7 +11,7 @@ const FILES=['./','index.html','common.css','sound.js','levelmap.js','config.js'
  ...Object.entries({kirsch:'baum bluete kirsche topf haus beet',meer:'krake qualle muschel koralle truhe strudel',wueste:'lok waggon fels turm bahnhof oase',vulkan:'drache glut brocken see krater',rummel:'karussell bumper gondel zelt tuch rad'}).flatMap(([t,l])=>l.split(' ').map(n=>'assets/flipper/'+t+'-'+n+'.webp')),
  ...['flipper','schleuder','knopf','ziel','pfosten','einfahrt'].map(n=>'assets/flipper/teil-'+n+'.webp'),
  ...['rot','gleis','wasser','wasser-tuerkis','sand','lava','rohr','rohr-lila'].map(n=>'assets/flipper/bahn-'+n+'.webp'),
- 'art/farben/labor.webp',...[1,2,3,4,5].map(k=>'art/puzzle/welt'+k+'.webp')];
+ 'art/farben/labor.webp',...[1,2,3,4,5,6].map(k=>'art/puzzle/welt'+k+'.webp')];
 // Zusätzlich alle Bilder aus assets/flipper/ über die GitHub-Liste des öffentlichen Repos, damit neue Bilder nicht einzeln eingetragen werden müssen.
 const listFlipper=()=>fetch('https://api.github.com/repos/wolfgangpaul-boop/Spielkiste/contents/assets/flipper').then(r=>r.ok?r.json():[]).then(a=>a.filter(f=>/\.webp$/.test(f.name)).map(f=>'assets/flipper/'+f.name)).catch(()=>[]);
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(V),listFlipper()]).then(([c,extra])=>Promise.all([...new Set([...FILES,...extra])].map(f=>c.add(f).catch(()=>{})))));self.skipWaiting()});
