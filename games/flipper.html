@@ -15,12 +15,31 @@ header.bar{gap:8px}
 #cv{display:block;touch-action:none}
 #dmd{display:block;margin:0 auto;width:min(240px,100%);height:46px;border-radius:8px;background:#120a06;box-shadow:inset 0 0 0 2px #2b1a10,0 2px 0 rgba(0,0,0,.3)}
 #balls{min-width:58px;text-align:right;font-size:20px;letter-spacing:2px;color:#ffc93a}
-.tlist{display:grid;gap:10px;margin:14px 0}
-.tcard{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;align-items:center;border:0;border-radius:18px;padding:8px;text-align:left;background:light-dark(#f4efe2,#3a3460)}
-.tcard canvas{width:70px;height:126px;border-radius:10px}
-.tcard b{display:block;font-size:21px;line-height:1.1}
-.tcard span{font-size:15px;color:var(--muted)}
-.tcard.cur{outline:3px solid var(--acc)}
+#pick{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom));background:radial-gradient(120% 70% at 50% 0,#27306e 0,#111537 46%,#070818 100%);color:#fff;overflow:hidden}
+#pick[hidden]{display:none}
+#pick .phead{width:100%;display:flex;align-items:center;gap:10px;padding:0 14px;box-sizing:border-box}
+#pick .phead h2{flex:1;margin:0;text-align:center;font:800 clamp(26px,7vw,40px)/1 var(--disp,"Baloo 2",sans-serif);letter-spacing:.5px;background:linear-gradient(#fff3b0,#ffc93a 55%,#c9801a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+#pick .phead .sp{width:102px}
+#pick .psub{margin:2px 0 8px;font-size:15px;color:#b9c2ee;letter-spacing:.3px}
+.plamps{display:flex;gap:9px;margin:2px 0 10px}.plamps i{width:9px;height:9px;border-radius:50%;background:#ffd34d;box-shadow:0 0 8px 2px rgba(255,211,77,.7);animation:plamp 1.6s infinite}.plamps i:nth-child(2n){animation-delay:.8s;background:#ff6fb5;box-shadow:0 0 8px 2px rgba(255,111,181,.7)}
+@keyframes plamp{0%,49%{opacity:1}50%,100%{opacity:.25}}
+.tlist{flex:1;min-height:0;width:100%;display:flex;gap:16px;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:6px max(16px,calc(50vw - var(--cw)/2)) 10px;box-sizing:border-box;scrollbar-width:none;--cw:min(78vw,calc((100dvh - 180px)*.6),340px)}
+.tlist::-webkit-scrollbar{display:none}
+.tcard{position:relative;flex:0 0 var(--cw);aspect-ratio:2/3.25;scroll-snap-align:center;border:0;padding:3px;border-radius:26px;text-align:left;color:#fff;cursor:pointer;background:linear-gradient(160deg,#fff6c9,#d79a2b 30%,#7a4a10 55%,#f5d97a 80%,#9a6418);box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.5);transition:transform .2s}
+.tcard:active{transform:scale(.98)}
+.tcard .tin{position:relative;display:block;width:100%;height:100%;border-radius:23px;overflow:hidden;background:#0b0d28}
+.tcard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.tcard .tglass{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.22) 0,rgba(255,255,255,.05) 22%,rgba(255,255,255,0) 40%),linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(5,6,24,.82) 76%,rgba(5,6,24,.96) 100%)}
+.tcard .tinfo{position:absolute;left:0;right:0;bottom:0;padding:0 16px 14px;display:block}
+.tcard .tlvl{display:inline-block;font-size:12px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.tcard b{display:block;margin-top:6px;font:800 clamp(24px,7vw,30px)/1.05 var(--disp,"Baloo 2",sans-serif);text-shadow:0 2px 0 rgba(0,0,0,.5)}
+.tcard .tsub{display:block;margin-top:3px;font-size:15px;line-height:1.25;color:#d5dcff}
+.tcard .trow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.tcard .trec{font-size:14px;color:#ffe08a}
+.tcard .tgo{font:800 17px/1 var(--disp,"Baloo 2",sans-serif);color:#3a1a00;padding:10px 18px;border-radius:99px;background:linear-gradient(#ffe98a,#ffb820);box-shadow:0 3px 0 #a86a08,inset 0 1px 0 rgba(255,255,255,.7)}
+.tcard.cur{box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 3px #fff,0 0 26px 6px rgba(255,211,77,.55)}
+#pclose{display:none}
+@media (min-width:900px) and (orientation:landscape){.tlist{justify-content:center;gap:20px;padding:10px 24px;overflow:visible;--cw:min(calc((100vw - 140px)/5),calc((100dvh - 200px)*.6),300px)}.tcard:hover{transform:translateY(-6px)}}
 </style>
 </head>
 <body>
@@ -28,7 +47,7 @@ header.bar{gap:8px}
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar"><button class="btn" id="snd"></button><button class="btn" id="tables">Tische</button><button class="btn" id="restart">Neu</button></footer>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="other">Anderer Tisch</button><button class="btn big" id="again">Nochmal</button></div></div></div>
-<div class="overlay" id="pick" hidden><div class="box"><h2>Tisch wählen</h2><div class="tlist" id="tlist"></div><button class="btn" id="pclose">Schließen</button></div></div>
+<div id="pick" hidden><div class="phead"><button class="btn" id="pback">‹ Zurück</button><h2>Kugelwirbel</h2><span class="sp"></span></div><div class="psub">Wähle deinen Tisch</div><div class="plamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tlist" id="tlist"></div><button class="btn" id="pclose">Schließen</button></div>
 
 <script>
 // Der Rummelplatz hat eine eigene, neue Flipper-Technik (games/rummel/*.js). Die vier älteren Tische laufen mit der bisherigen.
@@ -59,7 +78,7 @@ const RAMP_RALLY={path:[[264,434],[284,350],[294,272],[282,216],[244,196]],ex:[-
 const RAMP_CRATER={path:[[264,434],[286,350],[294,270],[280,214],[248,184],[232,176]],saucer:0,name:'KRATERRAMPE'};
 const BLOCK_TARGETS=[[352,262],[322,296],[322,412],[352,446]],BLOCK_SMALL=[[352,262],[324,300],[352,334]];
 const TABLES=[
- {icon:'blossom',name:'Kirschgarten',sub:'Leicht · Hilf dem Igel bei der Kirschernte',g:1000,saver:15,outlanes:false,post:true,
+ {icon:'blossom',name:'Kirschgarten',sub:'Gemütlich · Hilf dem Igel bei der Kirschernte',g:1000,saver:15,outlanes:false,post:true,
   artTint:'#d4587c',th:{bg:'#2a0a16',f1:'#e0507a',f2:'#7a1438',wall:'#ffe3ec',rail:'#ffd0de',rub:'#ff3d6e',acc:'#ffd23f',lamp:'#ffe066',bump:['#fff6cf','#ffc93a','#d97a00'],plast:'rgba(76,201,240,.55)',ramp:'rgba(255,220,235,.28)'},
   goals:[['bumper',15,'BUMPER'],['standSet',1,'KIRSCHEN'],['saucer',2,'KIRSCHKORB'],['laneSet',2,'BAHNEN']],fest:'KIRSCHFEST',
   bumpers:[{x:140,y:206},{x:236,y:206},{x:188,y:280}],saucers:[{x:62,y:252,ex:420,ey:-180,pts:750,lbl:'KIRSCHKORB'}],
@@ -709,15 +728,17 @@ addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key===' ')nudge();if(e.ke
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=false;if(e.key==='ArrowRight'||e.key==='l')keys.r=false;upd()});
 // ---------- Tischauswahl ----------
 function openPick(){
- $('tlist').innerHTML=TABLES.map((t,i)=>`<button class="tcard ${i===save.table?'cur':''}" data-i="${i}"><canvas width="140" height="252"></canvas><div><b>${t.name}</b><span>${t.sub}<br>Rekord: ${fmt(KW_READY.includes(KW_IDS[i])?(save.rec||{})[KW_IDS[i]]||(i===4&&save.tables[4])||0:save.tables[i]||0)}</span></div></button>`).join('');
- [...$('tlist').querySelectorAll('canvas')].forEach((c,i)=>{const g=c.getContext('2d'),keep=T,kt=TOP,t=TABLES[i];T=t;TOP=topOf(t);const ps=Math.min(140/W,252/(H-TOP)),ox=(140-W*ps)/2;g.fillStyle='#2a1a10';g.fillRect(0,0,140,252);if(KW_READY.includes(KW_IDS[i])){const im=new Image();im.onload=()=>g.drawImage(im,0,0,140,252);im.src='../assets/flipper/'+KW_IDS[i]+'-vorschau.webp'}else{paintStatic(g,t,ps,true,ox);paintRamps(g,t,ps,ox)}T=keep;TOP=kt});
+ $('tlist').innerHTML=TABLES.map((t,i)=>{const id=KW_IDS[i],sp=t.sub.split(' · '),rec=KW_READY.includes(id)?(save.rec||{})[id]||(i===4&&save.tables[4])||0:save.tables[i]||0;
+  return `<button class="tcard ${i===save.table?'cur':''}" data-i="${i}"><span class="tin"><img src="../assets/flipper/${id}-karte.webp" alt="" draggable="false"><span class="tglass"></span><span class="tinfo"><span class="tlvl">${sp[0]}</span><b>${t.name}</b><span class="tsub">${sp[1]||''}</span><span class="trow"><span class="trec">${rec?'Rekord '+fmt(rec):'Noch kein Rekord'}</span><span class="tgo">Spielen</span></span></span></span></button>`}).join('');
  $('pick').hidden=false;
+ const cur=$('tlist').querySelector('.tcard.cur');if(cur)cur.scrollIntoView({inline:'center',block:'nearest'});
 }
 function play(i){if(KW_READY.includes(KW_IDS[i])){save.table=i;store();try{sessionStorage.setItem('kw.go',KW_IDS[i])}catch(e){}location.reload();return}$('pick').hidden=true;started=false;setup(i);reset();store();Sound.splash(TABLES[i].name,()=>{started=true;serve();if(TABLES[i].modes)say('KNOPF: WILLKOMMEN AUF DEM RUMMELPLATZ!',240)},TABLES[i].sub)}
 $('tlist').onclick=e=>{const b=e.target.closest('.tcard');if(b)play(+b.dataset.i)};
 $('pclose').onclick=()=>{$('pick').hidden=true;if(!started)play(save.table)};
 $('tables').onclick=openPick;$('other').onclick=()=>{$('over').hidden=true;openPick()};
 $('restart').onclick=()=>play(save.table);$('again').onclick=()=>play(save.table);
+$('pback').onclick=()=>$('back').onclick();
 $('back').onclick=()=>{saveProgress();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 new ResizeObserver(fit).observe(stage);
 if(document.fonts)document.fonts.ready.then(fit);
