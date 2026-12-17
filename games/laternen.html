@@ -23,6 +23,7 @@ footer.bar{background:linear-gradient(rgba(5,8,25,0),rgba(5,8,25,.7));gap:10px}
 #hud{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:30px;background:rgba(10,14,40,.55);box-shadow:inset 0 0 0 1.5px rgba(255,220,150,.25);font:800 22px/1 var(--disp,'Baloo 2'),sans-serif;pointer-events:none;white-space:nowrap}
 #hud canvas{width:34px;height:34px}
 #hud .goal{font-size:15px;font-weight:700;opacity:.8}
+#puff{display:flex;gap:4px;margin-left:4px;padding-left:10px;border-left:1.5px solid rgba(255,220,150,.25)}#puff i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0,#e8f0ff 35%,rgba(200,215,255,.35) 70%,transparent 72%);transition:opacity .3s,transform .3s}#puff i.off{opacity:.18;transform:scale(.7)}
 #bar{position:absolute;left:12%;right:12%;bottom:14px;height:12px;border-radius:8px;background:rgba(255,255,255,.12);z-index:3;overflow:visible;pointer-events:none}
 #bar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#ffb347,#ffe08a);box-shadow:0 0 12px rgba(255,200,90,.7);transition:width .25s}
 #bar b{position:absolute;top:-6px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff}
@@ -41,7 +42,7 @@ footer.bar{background:linear-gradient(rgba(5,8,25,0),rgba(5,8,25,.7));gap:10px}
 </head>
 <body>
 <header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="snd"></button></header>
-<main id="stage"><canvas id="cv"></canvas><div id="hud"><canvas id="hudic" width="68" height="68"></canvas><span id="cnt">0</span><span class="goal" id="goal"></span></div><div id="bar"><i id="fill"></i><b id="mark"></b><s id="markt"></s></div></main>
+<main id="stage"><canvas id="cv"></canvas><div id="hud"><canvas id="hudic" width="68" height="68"></canvas><span id="cnt">0</span><span class="goal" id="goal"></span><span id="puff"><i></i><i></i><i></i></span></div><div id="bar"><i id="fill"></i><b id="mark"></b><s id="markt"></s></div></main>
 <footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Karte</button></footer>
 <div id="toast"></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Wunderschön!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
@@ -200,7 +201,7 @@ let fails=0,hintOn=false,hint=null,hintT=0;
 function load(n){
  level=Math.max(1,n);const prevW=L?L.w:-1;L=cfg(level);save.level=level;save.max=Math.max(save.max,level);keep();
  sizeFor();makeSprites();sceneOf(L.w);if(L.w!==prevW)makeBg();
- const r=rng(level*977+4242);lan=[];rings=[];parts=[];texts=[];flashes=[];skyGlow=0;popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;
+ const r=rng(level*977+4242);lan=[];rings=[];parts=[];texts=[];flashes=[];puffs=[];skyGlow=0;popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;puffsLeft=PUFFS;blow=null;
  hintOn=false;
  const top=H*.1,bot=H*.8;const sp=(16+L.w*2)*L.fast*Math.sqrt(W*H)/600;
  // Ebene 1: Laternen bilden zwei, drei kleine Gruppen, damit der erste Tipp gelingt
@@ -221,8 +222,14 @@ function load(n){
 let wind=0,windT=0,flashes=[],skyGlow=0,skyCol='255,220,160';
 // weicher Lichtpunkt (für Funken und Glut), einmal gerendert
 const DOT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,255,255,.85)');g.addColorStop(.45,'rgba(255,255,255,.25)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
+// gemalte Effekte (Gemini, auf Schwarz, werden aufhellend überlagert)
+const FX={};['ring','blitz','glut','rauch'].forEach(n=>{const i=new Image();i.src='../art/laternen/fx/'+n+'.webp';FX[n]=i});let puffs=[];
+const fxOk=n=>FX[n]&&FX[n].complete&&FX[n].naturalWidth>0,fxT={};
+function fxTint(n,g){const key=n+g;if(fxT[key])return fxT[key];const I=FX[n],c=document.createElement('canvas');c.width=I.naturalWidth;c.height=I.naturalHeight;const x=c.getContext('2d');x.drawImage(I,0,0);
+ // Farbe einmischen: halb Originalgold, halb Laternenfarbe
+ x.globalCompositeOperation='multiply';const [r,gg,b]=g.split(',').map(Number);x.fillStyle=`rgb(${Math.round((r+255)/2)},${Math.round((gg+235)/2)},${Math.round((b+200)/2)})`;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(I,0,0);return fxT[key]=c}
 const tinted={};function tintDot(col){if(tinted[col])return tinted[col];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(DOT,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,64,64);x.globalCompositeOperation='lighter';x.globalAlpha=.55;x.drawImage(DOT,16,16,32,32);return tinted[col]=c}
-function hud(){$('cnt').textContent=popped;$('goal').textContent='/ '+L.goal;$('fill').style.width=(popped/L.lan*100)+'%';
+function hud(){[...$('puff').children].forEach((e,i)=>e.classList.toggle('off',i>=puffsLeft));$('cnt').textContent=popped;$('goal').textContent='/ '+L.goal;$('fill').style.width=(popped/L.lan*100)+'%';
  $('info').textContent=level>MAIN?'Endlose Nacht':WORLDS[L.w].name}
 let toastT=0;function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
 // bester Platz für den Funken (für die Zielhilfe): die Laterne mit den meisten Nachbarn in Reichweite
@@ -243,7 +250,7 @@ function pop(o,src){
  for(const q of lan){if(!q.alive||q===o)continue;const dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy)||1,R=RING*2.2*sc;if(d<R){const f=(1-d/R);q.kx=(q.kx||0)+dx/d*f*22;q.ky=(q.ky||0)+dy/d*f*16;q.swv=(q.swv||0)+(dx>0?1:-1)*f*5.5}}
  {const P={5:'Schön!',10:'Toll!',15:'Wunderbar!',20:'Fantastisch!',25:'Unglaublich!',30:'Meisterhaft!'}[chain];if(P){texts=texts.filter(t=>!t.pr);texts.push({x:W/2,y:H*.5,t:0,s:P,c:'#fff1c4',big:1,pr:1});chime(16,.22);setTimeout(()=>chime(19,.18),90);shake=Math.min(9,shake+3);for(let i=0;i<3;i++)setTimeout(()=>{const x=W*(.2+Math.random()*.6),y=H*(.15+Math.random()*.3);const rr={x,y,rk:o.col,t:1,life:1,c:'#fff'};burstSky(rr)},i*120)}}
  if(chain<=12||chain%3===0){crackle(.16,.6+Math.random()*.4);whoosh(.05,.45);tinkle(.06,3+Math.floor(Math.random()*3))}glitter(o.x,o.y,o.col,o.big?16:10);chime(Math.min(15,chain),.2);burst(o.x,o.y,o.col,o.big?22:14,o.big?170:120);embers(o.x,o.y,o.col,o.big?16:10);rocket(o.x,o.y,o.col);shreds(o.x,o.y,o.col,o.big?14:9);
- flashes.push({x:o.x,y:o.y,t:0,g:COLS[o.col]?COLS[o.col].g:'255,240,200',r:R0*(o.big?9:6.5)});skyGlow=Math.min(.1,skyGlow+.03);skyCol=COLS[o.col]?COLS[o.col].g:'255,240,200';
+ flashes.push({x:o.x,y:o.y,t:0,g:COLS[o.col]?COLS[o.col].g:'255,240,200',r:R0*(o.big?9:6.5)});if(puffs.length<40){const g=COLS[o.col]?COLS[o.col].g:'255,240,200';puffs.push({k:'glut',x:o.x,y:o.y,t:0,life:.9,s:R0*(o.big?9:6.5),r:Math.random()*7,vr:(Math.random()-.5)*1.2,g});puffs.push({k:'rauch',x:o.x+(Math.random()-.5)*R0,y:o.y-R0*.5,t:0,life:2.2,s:R0*5,r:(Math.random()-.5)*.6,vr:(Math.random()-.5)*.4})}skyGlow=Math.min(.1,skyGlow+.03);skyCol=COLS[o.col]?COLS[o.col].g:'255,240,200';
  if(o.mate&&o.mate.alive){const m=o.mate;setTimeout(()=>{if(m.alive&&state==='chain'){m.hp=1;pop(m,{col:m.col,scale:sc})}},140)}
  if(popped===L.goal){texts.push({x:W/2,y:H*.3,t:0,s:'Ziel erreicht!',c:'#ffe08a',big:1});chime(12,.25);setTimeout(()=>chime(16,.22),110)}
  shake=Math.min(6,shake+1.2);hud();
@@ -256,17 +263,28 @@ function rocket(x,y,col){if(parts.length>700)return;parts.push({x,y,vx:(Math.ran
 
 // ---------- Eingabe ----------
 // Zielen: drücken zeigt den Funkenkreis und welche Laternen er trifft, loslassen zündet
-let aim=null;
+let aim=null,blow=null,puffsLeft=3;const PUFFS=3;
 const posOf=e=>{const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
 cv.addEventListener('pointerdown',e=>{
  if(!started||!$('win').hidden)return;
  if(state==='retry'){if(clock-endT>.4)load(level);return}
- if(state==='aim'&&sparks>0){aim=posOf(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+ if(state==='aim'&&sparks>0){const p=posOf(e);aim=p;blow={x0:p.x,y0:p.y,lx:p.x,ly:p.y,len:0,on:false,dt:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
 });
-cv.addEventListener('pointermove',e=>{if(aim)aim=posOf(e)});
-cv.addEventListener('pointercancel',()=>{aim=null});
+// Wischen = pusten: der Atem schiebt Laternen in Wischrichtung, ein Wisch kostet einen Puster
+const BLOWLEN=()=>Math.min(W,H)*.75;
+cv.addEventListener('pointermove',e=>{if(!blow)return;const p=posOf(e);
+ if(!blow.on){if(puffsLeft>0&&Math.hypot(p.x-blow.x0,p.y-blow.y0)>16&&state==='aim'){blow.on=true;puffsLeft--;aim=null;whoosh(.1,.7);hud();if(window.Coach)Coach.did('blow')}else{aim=p;return}}
+ const dx=p.x-blow.lx,dy=p.y-blow.ly,d=Math.hypot(dx,dy);if(d<1)return;blow.lx=p.x;blow.ly=p.y;
+ if(blow.len>=BLOWLEN())return;const k=Math.min(d,BLOWLEN()-blow.len)/d;blow.len+=d*k;
+ const BR=RING*.85;
+ for(const o of lan){if(!o.alive)continue;const q=Math.hypot(o.x-p.x,o.y-p.y);if(q>BR)continue;const f=Math.pow(1-q/BR,.7)*k*(o.big?.6:1)*5.5;
+  o.kx=Math.max(-700,Math.min(700,(o.kx||0)+dx*f));o.ky=Math.max(-700,Math.min(700,(o.ky||0)+dy*f));o.swv=(o.swv||0)+dx*.004*f}
+ blow.dt+=d;if(blow.dt>22&&puffs.length<60){blow.dt=0;puffs.push({k:'atem',x:p.x,y:p.y,t:0,life:.9,s:RING*.9,r:Math.random()*7,vr:(Math.random()-.5)*2,vx:dx/d*40,vy:dy/d*40})}
+});
+cv.addEventListener('pointercancel',()=>{aim=null;blow=null});
 cv.addEventListener('pointerup',e=>{
- if(!aim)return;const{x,y}=posOf(e);aim=null;
+ const wasBlow=blow&&blow.on;blow=null;
+ if(!aim||wasBlow){aim=null;return}const{x,y}=posOf(e);aim=null;
  if(state==='aim'&&sparks>0){
   sparks--;state='chain';hint=null;
   addRing(x,y,-2,1.05,0);whoosh();Sound.play('pop');chime(0,.16);burst(x,y,-1,10,110);hud();
@@ -290,6 +308,7 @@ function update(dt){if(newsTip){if(Coach.active())return;newsTip=false}clock+=dt
   o.hit=Math.max(0,o.hit-dt*3);
   if(o.kx||o.ky){o.x+=o.kx*dt;o.y+=o.ky*dt;o.kx*=Math.pow(.04,dt);o.ky*=Math.pow(.04,dt);if(Math.abs(o.kx)+Math.abs(o.ky)<1)o.kx=o.ky=0}
   o.swv=(o.swv||0)-(o.sw||0)*40*dt;o.swv*=Math.pow(.18,dt);o.sw=(o.sw||0)+o.swv*dt}
+ {const A=lan.filter(o=>o.alive);for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){const a=A[i],b=A[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=R0*((a.big?1.45:1)+(b.big?1.45:1))*.85;if(d<m){const f=(m-d)/d*Math.min(1,dt*8)*.5;a.x-=dx*f;a.y-=dy*f;b.x+=dx*f;b.y+=dy*f}}}
  // Paare halten Abstand (Schnur)
  for(const o of lan){const m=o.mate;if(!m||!o.alive||!m.alive||o>m)continue;const dx=m.x-o.x,dy=m.y-o.y,d=Math.hypot(dx,dy)||1,want=RING*.9,f=(d-want)/d*.5;if(Math.abs(dx)<W/2){o.x+=dx*f*dt*4;o.y+=dy*f*dt*4;m.x-=dx*f*dt*4;m.y-=dy*f*dt*4}}
  for(const k of rings){k.t+=dt;const gr=GROW;
@@ -299,7 +318,7 @@ function update(dt){if(newsTip){if(Coach.active())return;newsTip=false}clock+=dt
  for(const p of parts){p.px=p.x;p.py=p.y;p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.rk!==undefined){p.vy+=200*dt;if(p.t>=p.life){p.dead=true;burstSky(p)}}else if(p.gl){p.vy+=25*dt;p.vx*=.96;p.vy*=.96}else if(p.em){p.vy-=12*dt;p.vx+=Math.sin(p.t*5+p.ph)*30*dt;p.vx*=.98}else if(p.sh){p.vy+=90*dt;p.vx*=.97;p.vy*=.985;p.rot+=p.vr*dt;p.vx+=Math.sin(p.t*6+p.rot)*14*dt}else{p.vy+=60*dt;p.vx*=.98}}
  parts=parts.filter(p=>!p.dead&&p.t<p.life);
  for(const x of texts)x.t+=dt;texts=texts.filter(x=>x.t<(x.life||(x.big?1.8:1.1)));
- for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);skyGlow=Math.max(0,skyGlow-dt*.45);
+ for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);for(const z of puffs){z.t+=dt;if(z.vx){z.x+=z.vx*dt;z.y+=z.vy*dt}}puffs=puffs.filter(z=>z.t<z.life);skyGlow=Math.max(0,skyGlow-dt*.45);
  shake=Math.max(0,shake-dt*10);
  if(state==='aim'&&hintOn){hintT-=dt;if(hintT<=0){hint=bestSpot();hintT=.25}}
  if(state==='chain'&&!rings.length){
@@ -341,22 +360,25 @@ function draw(){
  // Ringe
  c.globalCompositeOperation='lighter';
  for(const k of rings){const C=k.col>=0?COLS[k.col]:{g:'255,240,200',l:'#fff'};const f=k.t<GROW+k.hold?1:Math.max(0,1-(k.t-GROW-k.hold)/.35);if(k.r<2)continue;const grow=Math.max(0,1-k.t/GROW);
-  // weicher Lichtschleier mit leuchtendem, unscharfem Rand (keine harte Linie)
-  const gr=c.createRadialGradient(k.x,k.y,0,k.x,k.y,k.r*1.12);gr.addColorStop(0,`rgba(${C.g},${.04*f})`);gr.addColorStop(.7,`rgba(${C.g},${.03*f})`);gr.addColorStop(.85,`rgba(${C.g},${.13*f})`);gr.addColorStop(.89,`rgba(255,250,235,${.26*f})`);gr.addColorStop(.93,`rgba(${C.g},${.09*f})`);gr.addColorStop(1,`rgba(${C.g},0)`);
-  c.fillStyle=gr;c.beginPath();c.arc(k.x,k.y,k.r*1.12,0,7);c.fill();
-  // Schwung: helle Bogenstriche wirbeln mit der wachsenden Welle nach außen
-  if(grow>0){c.save();c.lineCap='round';for(let i=0;i<6;i++){const a0=i/6*Math.PI*2+k.step*1.7+k.t*2.6,len=.55+.25*Math.sin(i*1.9);
-   for(let j=0;j<4;j++){const rr=k.r*(1-j*.05);c.strokeStyle=j?`rgba(${C.g},${.16*grow*(1-j/4)})`:`rgba(255,248,230,${.42*grow})`;c.lineWidth=(j?5:2.2)*(1-j*.15);c.beginPath();c.arc(k.x,k.y,rr,a0-j*.06,a0+len-j*.06);c.stroke()}}c.restore()}
-  // funkelnde Lichtpunkte am Rand
-  const sp=tintDot(`rgb(${C.g})`);for(let i=0;i<8;i++){const a=i/8*Math.PI*2+k.t*.9+k.step,tw=.5+.5*Math.sin(clock*8+i*2.3),rr=k.r*(.98+.02*Math.sin(i)),sz=(3+tw*5)*f;c.globalAlpha=f*(.3+.5*tw);c.drawImage(sp,k.x+Math.cos(a)*rr-sz,k.y+Math.sin(a)*rr-sz,sz*2,sz*2)}c.globalAlpha=1}
+  // gemalter Lichtring (Bild), in der Laternenfarbe getönt, dreht sich leicht und atmet
+  if(fxOk('ring')){const im=fxTint('ring',C.g),S=k.r/.8*2;c.save();c.translate(k.x,k.y);c.rotate(k.step*1.3+k.t*.5);c.globalAlpha=f*(.75+.25*grow);c.drawImage(im,-S/2,-S/2,S,S);
+   c.globalAlpha=f*.35*grow;c.rotate(-k.t*1.1);c.drawImage(FX.ring,-S*.48,-S*.48,S*.96,S*.96);c.restore();c.globalAlpha=1}
+  else{const gr=c.createRadialGradient(k.x,k.y,0,k.x,k.y,k.r*1.12);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.86,`rgba(${C.g},${.2*f})`);gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.beginPath();c.arc(k.x,k.y,k.r*1.12,0,7);c.fill()}}
  // Aufleuchten beim Platzen
- for(const fl of flashes){const q=fl.t/.45,a=Math.pow(1-q,2),rr=fl.r*(.55+.6*q);const gr=c.createRadialGradient(fl.x,fl.y,0,fl.x,fl.y,rr);gr.addColorStop(0,`rgba(255,252,240,${.6*a})`);gr.addColorStop(.25,`rgba(${fl.g},${.3*a})`);gr.addColorStop(1,`rgba(${fl.g},0)`);c.fillStyle=gr;c.beginPath();c.arc(fl.x,fl.y,rr,0,7);c.fill()}
+ for(const fl of flashes){const q=fl.t/.45,a=Math.pow(1-q,1.6),rr=fl.r*(.6+.7*q);
+  if(fxOk('blitz')){c.globalAlpha=a*.9;c.save();c.translate(fl.x,fl.y);c.rotate(fl.x*.01);c.drawImage(fxTint('blitz',fl.g),-rr,-rr,rr*2,rr*2);c.restore();c.globalAlpha=1}
+  else{const gr=c.createRadialGradient(fl.x,fl.y,0,fl.x,fl.y,rr);gr.addColorStop(0,`rgba(255,252,240,${.6*a})`);gr.addColorStop(1,`rgba(${fl.g},0)`);c.fillStyle=gr;c.beginPath();c.arc(fl.x,fl.y,rr,0,7);c.fill()}}
+ // gemalte Glut und Rauch nach dem Platzen
+ for(const z of puffs){const q=z.t/z.life,a=z.k==='glut'?Math.pow(1-q,1.3):Math.sin(q*Math.PI)*.5;if(!fxOk(z.k==='atem'?'rauch':z.k))continue;if(z.k==='atem'){const S=z.s*(.5+1.1*q);c.save();c.globalCompositeOperation='screen';c.globalAlpha=Math.sin(q*Math.PI)*.32;c.translate(z.x,z.y);c.rotate(z.r+q*z.vr);c.drawImage(FX.rauch,-S/2,-S/2,S,S);c.restore();continue}const S=z.s*(z.k==='glut'?(.7+.8*q):(.8+1.2*q));
+  c.save();if(z.k==='rauch')c.globalCompositeOperation='screen';c.globalAlpha=a;c.translate(z.x,z.y-(z.k==='rauch'?q*z.s*.9:q*z.s*.15));c.rotate(z.r+q*z.vr);c.drawImage(z.k==='glut'?fxTint('glut',z.g):FX.rauch,-S/2,-S/2,S,S);c.restore()}
+ c.globalAlpha=1;
  if(skyGlow>0.005){const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(${skyCol},${skyGlow*.5})`);gr.addColorStop(1,`rgba(${skyCol},${skyGlow})`);c.fillStyle=gr;c.fillRect(-10,-10,W+20,H+20)}
  c.globalCompositeOperation='source-over';
  if(aim&&state==='aim'){const R=RING*1.05,br=.85+.15*Math.sin(clock*3);
   // weicher Lichtschein statt Linie: zarter Hof, leuchtender unscharfer Rand, langsam kreisende Funkel
   const gr=g.createRadialGradient(aim.x,aim.y,0,aim.x,aim.y,R*1.14);gr.addColorStop(0,`rgba(255,236,190,${.05*br})`);gr.addColorStop(.72,`rgba(255,230,180,${.06*br})`);gr.addColorStop(.86,`rgba(255,226,170,${.2*br})`);gr.addColorStop(.9,`rgba(255,248,228,${.32*br})`);gr.addColorStop(.95,`rgba(255,220,160,${.1*br})`);gr.addColorStop(1,'rgba(255,220,160,0)');
-  c.fillStyle=gr;c.beginPath();c.arc(aim.x,aim.y,R*1.14,0,7);c.fill();
+  if(fxOk('ring')){const S=R/.8*2;c.save();c.globalCompositeOperation='lighter';c.translate(aim.x,aim.y);c.rotate(clock*.25);c.globalAlpha=.42*br;c.drawImage(fxTint('ring','255,236,190'),-S/2,-S/2,S,S);c.restore();c.globalAlpha=1}
+  else{c.fillStyle=gr;c.beginPath();c.arc(aim.x,aim.y,R*1.14,0,7);c.fill()}
   {const sp=tintDot('rgb(255,226,170)');for(let i=0;i<10;i++){const a=i/10*Math.PI*2+clock*.6,tw=.5+.5*Math.sin(clock*5+i*1.7),sz=2.5+tw*4.5;c.globalAlpha=.25+.55*tw;c.drawImage(sp,aim.x+Math.cos(a)*R*.9-sz,aim.y+Math.sin(a)*R*.9-sz,sz*2,sz*2)}c.globalAlpha=1}
   for(const o of lan){if(!o.alive)continue;const rr=R0*(o.big?1.45:1);if(Math.hypot(o.x-aim.x,o.y-aim.y)<R+rr*.8){const sp=tintDot(o.dark?'rgb(150,165,215)':'rgb(255,240,200)'),sz=rr*(2.6+.3*Math.sin(clock*6+o.x));c.globalAlpha=o.dark?.5:.75;c.drawImage(sp,o.x-sz,o.y-sz,sz*2,sz*2);c.globalAlpha=1}}}
  // Spiegelung im See
@@ -383,7 +405,7 @@ function draw(){
  c.globalAlpha=1;
  // Was jetzt zu tun ist: große, klare Zeile unten
  if(started&&$('win').hidden){let msg='',a=1;
-  if(state==='aim'){a=.65+.35*Math.sin(clock*4);msg=sparks>1?`Du hast ${sparks} Funken: tippe in den Himmel`:'Dein Funke ist bereit: tippe in den Himmel'}
+  if(state==='aim'){a=.65+.35*Math.sin(clock*4);msg=puffsLeft>0?(sparks>1?`Wische zum Pusten, tippe zum Zünden (${sparks} Funken)`:'Wische zum Pusten, tippe zum Zünden'):(sparks>1?`Du hast ${sparks} Funken: tippe in den Himmel`:'Jetzt tippen zum Zünden')}
   else if(state==='chain')msg=chain>1?`Kette: ${chain} Laternen`:'';
   else if(state==='retry'){a=.65+.35*Math.sin(clock*4);msg='Tippe für einen neuen Versuch'}
   if(msg){c.font=`800 ${Math.max(16,Math.min(22,W*.05))}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(10,8,30,.8)';c.globalAlpha=a;c.strokeText(msg,W/2,H-66);c.fillStyle='#ffe9b8';c.fillText(msg,W/2,H-66);c.globalAlpha=1}}
@@ -402,6 +424,7 @@ function intro(){
  if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[L.w].neu)setTimeout(()=>{const k='laternen-welt'+L.w,t='Neue Welt: '+WORLDS[L.w].name+'. '+WORLDS[L.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
  else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3000),300);
  if(window.Coach&&!Coach.seen('laternen'))setTimeout(coach,700);
+ else if(window.Coach&&!Coach.seen('laternen-pusten')&&level<=MAIN)setTimeout(()=>{const R=cv.getBoundingClientRect(),h=bestSpot();Coach.run('laternen-pusten',[{id:'blow',at:()=>h?{x:R.left+h.x,y:R.top+h.y}:null,tip:'bottom',text:'Neu: Wische über den Himmel. Dein Atem pustet die Laternen zusammen. Drei Puster hast du pro Versuch, dann tippst du zum Zünden.'}]);},700);
 }
 function openMap(){
  const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:['#3a3a8a','#6a3a7a','#2a4a8a','#2a6a7a','#8a2a5a','#7a2a6a'][k],bg:'../art/laternen/welt'+(k+1)+'.webp'}));
