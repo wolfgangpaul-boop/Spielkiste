@@ -10,6 +10,7 @@
 <script src="../levelmap.js"></script>
 <meta name="claude:search" content="Laternenfest: Ein Tipp setzt einen Funken in den Nachthimmel, jede berührte Laterne platzt und zündet weitere. 60 Level in sechs Welten.">
 <style>
+html{--scene-pos:center bottom}
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#0b1030}
 header.bar,footer.bar{position:relative;z-index:2}
 header.bar{background:linear-gradient(rgba(5,8,25,.7),rgba(5,8,25,0))}
@@ -172,6 +173,8 @@ function makeBg(){
  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const x=bg.getContext('2d');x.scale(dpr,dpr);
  const Wo=WORLDS[L?L.w:0],im=IMG[L?L.w:0];
  lakeY=H*.84;
+ // Gemalter Nachtsee liegt randlos hinter der ganzen Seite (Scene); die Uferlinie wird im Seitenbild gemessen.
+ if(Scene.ready){const q=Scene.cover(cv);lakeY=Math.min(H-20,q.y+q.h*(LAKE[L?L.w:0]||.9));return}
  if(im&&im.complete&&im.naturalWidth){const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),oy=(H-im.naturalHeight*sc)/2;x.drawImage(im,(W-im.naturalWidth*sc)/2,oy,im.naturalWidth*sc,im.naturalHeight*sc);lakeY=Math.min(H-20,oy+im.naturalHeight*sc*(LAKE[L?L.w:0]||.9));return}
  const s=x.createLinearGradient(0,0,0,H);s.addColorStop(0,Wo.sky[0]);s.addColorStop(.55,Wo.sky[1]);s.addColorStop(.8,Wo.sky[2]);s.addColorStop(1,'#140f30');x.fillStyle=s;x.fillRect(0,0,W,H);
  const r=rng(7);
@@ -191,11 +194,12 @@ function makeBg(){
 // gemalte Hintergründe je Welt (fehlt eins, wird gezeichnet)
 let lakeY=0;const LAKE=[.9,.9,.9,.88,.88,.88]; // Wasserkante in den gemalten Bildern (Anteil der Bildhöhe)
 const IMG=WORLDS.map((w,k)=>{const i=new Image();i.onload=()=>{if(L&&L.w===k)makeBg()};i.src='../art/laternen/welt'+(k+1)+'.webp';return i});
+function sceneOf(k){Scene.set('../art/laternen/welt'+(k+1)+'.webp',()=>{if(L&&L.w===k)makeBg()})}
 const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'laternen',save,score:save.max-1},'*')};
 let fails=0,hintOn=false,hint=null,hintT=0;
 function load(n){
  level=Math.max(1,n);const prevW=L?L.w:-1;L=cfg(level);save.level=level;save.max=Math.max(save.max,level);keep();
- sizeFor();makeSprites();if(L.w!==prevW)makeBg();
+ sizeFor();makeSprites();sceneOf(L.w);if(L.w!==prevW)makeBg();
  const r=rng(level*977+4242);lan=[];rings=[];parts=[];texts=[];flashes=[];skyGlow=0;popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;
  hintOn=false;
  const top=H*.1,bot=H*.8;const sp=(16+L.w*2)*L.fast*Math.sqrt(W*H)/600;
@@ -328,7 +332,7 @@ function finish(){
 function draw(){
  const c=g;c.setTransform(dpr,0,0,dpr,0,0);
  const sx=shake?(Math.random()-.5)*shake:0,sy=shake?(Math.random()-.5)*shake:0;
- if(bg)c.drawImage(bg,0,0,W,H);if(!L)return;
+ c.clearRect(0,0,W,H);if(bg)c.drawImage(bg,0,0,W,H);if(!L)return;
  c.save();c.translate(sx,sy);
  for(let i=0;i<14;i++){const y=((i*0.371)%1)*H*.6,a=.5+.5*Math.sin(clock*2+i);c.fillStyle=`rgba(255,255,240,${a*.8})`;c.beginPath();c.arc(((i*0.618)%1)*W,y,1.4,0,7);c.fill()}
  // Zielhilfe: pulsierender Kreis, so groß wie der Funke

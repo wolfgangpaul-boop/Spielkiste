@@ -20,6 +20,15 @@ if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');
 // Knopf-Haut je Spiel (Farben und Material in common.css, html[data-skin=…]).
 if(['laternen','bloecke','murmeln','steine','perlen','honig'].includes(GAME))document.documentElement.dataset.skin=GAME;
+// Bühne: das gemalte Bild des Spiels liegt randlos hinter allem (auch hinter Kopf- und Fußleiste).
+// Scene.set(url) wechselt das Bild, Scene.cover(el) sagt, wo das Bild relativ zu einem Element liegt
+// ({x,y,w,h} in CSS-Pixeln), damit ein Spiel Dinge im Bild (z. B. die Uferlinie) treffen kann.
+window.Scene=(()=>{let img=null,cur='';const de=document.documentElement;
+ return{set(url,onload){if(!url||url===cur){if(onload&&img&&img.naturalWidth)onload();return}cur=url;const im=new Image();
+  im.onload=()=>{if(cur!==url)return;img=im;de.style.setProperty('--scene','url("'+url+'")');de.classList.add('scene');onload&&onload()};im.src=url},
+  get ready(){return!!(img&&img.naturalWidth)},get url(){return img&&img.naturalWidth?img.src:''},
+  cover(el){if(!img||!img.naturalWidth)return null;const W=innerWidth,H=innerHeight,k=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;
+   const bot=/bottom/.test(getComputedStyle(de).getPropertyValue('--scene-pos')),r=el?el.getBoundingClientRect():{left:0,top:0};return{x:(W-w)/2-r.left,y:(bot?H-h:(H-h)/2)-r.top,w,h}}}})();
 // „Neu“ in der unteren Leiste braucht einen zweiten Tipp, damit niemand aus Versehen sein Level verliert.
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('footer .btn,footer .tb');if(!b)return;
  if(b.dataset.armed){clearTimeout(+b.dataset.armed);delete b.dataset.armed;b.classList.remove('armed');const t=b.__lbl;if(t)t[0].nodeValue=t[1];return}

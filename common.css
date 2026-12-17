@@ -222,3 +222,14 @@ html[data-skin] .bar .btn:not(#bh):not(#bd){font-weight:800;letter-spacing:.01em
  html:is([data-skin=steine],[data-skin=perlen]) footer.bar.zone{padding-top:4px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
  html:is([data-skin=steine],[data-skin=perlen]) footer.bar #fz{height:48px}
 }
+/* ---------- Bühne: ein Bild randlos von oben bis unten, die Bedienung schwebt darüber ----------
+   Kein Leistenkasten, kein Rahmen ums Spielfeld. Nur ein weicher Schatten vom Bildschirmrand her,
+   damit Schrift und Knöpfe lesbar bleiben (wie bei Farbröhrchen und Pfeilwege). Das Spiel ruft Scene.set(url). */
+html.scene{background:linear-gradient(var(--scene-tint,transparent),var(--scene-tint,transparent)),var(--scene) var(--scene-pos,center)/cover no-repeat,#111}
+html.scene body{background:transparent!important}
+html.scene header.bar{background:linear-gradient(rgba(0,0,0,var(--scrim,.38)),rgba(0,0,0,0))!important;box-shadow:none!important}
+html.scene footer.bar{background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,var(--scrim,.38)))!important;box-shadow:none!important}
+@media (max-width:899px),(max-aspect-ratio:5/4){html.scene #stage{margin:0!important}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+ html.scene.pcwide body>header.bar,html.scene.pcwide body>footer.bar{position:relative;z-index:3;background:rgba(0,0,0,.24)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+}

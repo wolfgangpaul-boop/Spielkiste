@@ -368,15 +368,11 @@ function fit(){
  cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cv.width=W*scale*dpr;cv.height=H*scale*dpr;makeSprites();
  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const b=bg.getContext('2d');b.setTransform(scale*dpr,0,0,scale*dpr,0,0);
  const A=cfg.area;
- b.fillStyle=A.bar[1];b.fillRect(0,0,W,H);
- const wg=b.createLinearGradient(0,0,0,H);wg.addColorStop(0,'#fbe9c6');wg.addColorStop(1,'#e9c48b');b.fillStyle=wg;rr(b,0,0,W,H,26);b.fill();
- b.fillStyle='rgba(150,90,30,.18)';for(let i=0;i<40;i++)b.fillRect(0,i*16+((i*7)%5),W,1.2);
  const IM=artOf(A);
- if(IM){b.save();rr(b,12,12,W-24,H-24,20);b.clip();const k=Math.max((W-24)/IM.naturalWidth,(H-24)/IM.naturalHeight),iw=IM.naturalWidth*k,ih=IM.naturalHeight*k;b.drawImage(IM,12+(W-24-iw)/2,12+(H-24-ih)/2,iw,ih);b.restore()}
- else{const g=b.createRadialGradient(200,300,40,200,320,470);g.addColorStop(0,A.felt[0]);g.addColorStop(.7,A.felt[1]);g.addColorStop(1,A.felt[2]);
- b.fillStyle=g;rr(b,12,12,W-24,H-24,20);b.fill()}
- b.save();rr(b,12,12,W-24,H-24,20);b.clip();if(!IM)deco(b,A.deco);b.strokeStyle='rgba(0,0,0,.3)';b.lineWidth=8;b.shadowColor='rgba(0,0,0,.5)';b.shadowBlur=14;rr(b,8,8,W-16,H-16,22);b.stroke();b.restore();
- for(let i=0;i<900;i++){const x=(i*73.13)%W,y=(i*151.7+i*i*.013)%H;b.fillStyle=i%2?'rgba(255,240,220,.06)':'rgba(0,0,0,.06)';b.fillRect(x,y,2,2)}
+ // Gemaltes Gebiet: liegt randlos hinter der ganzen Seite (Scene), das Feld selbst bleibt durchsichtig – kein Rand, kein Rahmen.
+ if(IM)Scene.set(IM.src);
+ else{b.fillStyle=A.bar[1];b.fillRect(0,0,W,H);const g=b.createRadialGradient(200,300,40,200,320,470);g.addColorStop(0,A.felt[0]);g.addColorStop(.7,A.felt[1]);g.addColorStop(1,A.felt[2]);
+  b.fillStyle=g;rr(b,12,12,W-24,H-24,20);b.fill();b.save();rr(b,12,12,W-24,H-24,20);b.clip();deco(b,A.deco);b.restore()}
  // Schiene für den fahrenden Werfer
  if(map.rail){b.fillStyle='rgba(0,0,0,.25)';rr(b,26,RAILY-4,348,14,7);b.fill();const rg=b.createLinearGradient(0,RAILY-8,0,RAILY+8);rg.addColorStop(0,'#fbe7c2');rg.addColorStop(1,'#c99a5c');b.fillStyle=rg;rr(b,26,RAILY-8,348,14,7);b.fill()}
  // Holzrinnen ohne unterirdische Stücke
