@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Farbröhrchen</title>
-<meta name="claude:search" content="Ein Farben-Sortierspiel mit Glasröhrchen: Man gießt farbige Schichten von einem Röhrchen ins andere, bis jedes nur noch eine Farbe enthält. 60 handverlesene Level mit Sternen, Levelkarte, verdeckten Farben, Tipps, Rückgängig und Zusatzglas, danach endlose Level.">
+<meta name="claude:search" content="Ein Farben-Sortierspiel mit Glasröhrchen: Man gießt farbige Schichten von einem Röhrchen ins andere, bis jedes nur noch eine Farbe enthält. 160 handverlesene Level mit Sternen, Levelkarte, verdeckten Farben, Tipps, Rückgängig und Zusatzglas, danach endlose Level.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
@@ -33,6 +33,7 @@ footer .tb,header .btn{position:relative;border:0;color:#fff8ec;font-weight:800;
 footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:84px;padding:5px 4px 4px;min-height:60px;border-radius:18px;font-size:13px;line-height:1.05}
 footer .tb .ic{display:block;width:30px;height:30px;background:center/contain no-repeat}
 @media(max-width:360px){footer .tb{font-size:11.5px;min-width:0;letter-spacing:-.2px}footer.bar{gap:5px}}
+#ucount{position:absolute;top:-7px;right:-5px;min-width:24px;height:24px;padding:0 5px;box-sizing:border-box;border-radius:12px;background:#ffd23f;color:#5a3a08;font-size:14px;line-height:24px;text-shadow:none;box-shadow:0 2px 0 #b98a10}#ucount:empty{display:none}
 footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
 footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 footer .tb.pulse{animation:pulse 1s ease-in-out 3}
@@ -58,7 +59,7 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 <main id="stage"></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
- <button class="tb" id="undo"><i class="ic" data-i="undo"></i>Rückgängig</button>
+ <button class="tb" id="undo"><i class="ic" data-i="undo"></i>Rückgängig<span id="ucount"></span></button>
  <button class="tb" id="hint"><i class="ic" data-i="hint"></i>Tipp</button>
  <button class="tb" id="add"><i class="ic" data-i="add"></i>+1 Glas</button>
  <button class="tb" id="restart"><i class="ic" data-i="new"></i>Neu</button>
@@ -123,8 +124,8 @@ function solve(t0,W=1,cap=200000,g0=0){
  }
  return null;
 }
-// 60 handverlesene Level: Röhrchen (unten→oben), Zielzüge (vom Löser bewiesen kürzester Weg), verdeckte Farben
-const LEVELS=[["eeef,fffe,",3,0],["afaf,fafa,",7,0],["ddbh,dbff,ffhh,hdbb,,",9,0],["ceee,fgfc,fgea,fcga,aagc,,",14,0],["cdeg,cccd,ddag,aegg,eeaa,,",10,0],["eggb,gchd,cece,ehdh,gcbb,hddb,,",17,0],["gccg,fdah,caac,hgfd,gdff,hhda,,",16,0],["jahg,gbah,chjc,bjbk,akgc,ckkh,gajb,,",22,0],["kigg,fidc,kfcl,ddfd,klki,lgif,clgc,,",21,0],["gdda,abag,fdgd,ffbg,babf,",15,0],["glkk,ddef,hllg,klhe,ckgd,fhdc,efgc,ehcf,,",23,0],["iabi,iafa,fhbd,fddh,bkkk,hkfa,dihb,,",20,0,{"f":{"1":4}}],["dflh,ffhj,jjli,idbf,didl,jhbb,lhib,,",20,0,{"f":{"2":5}}],["fdal,kfga,gdcl,fdck,gcgd,lkaa,lkcf,,",23,0,{"f":{"0":6}}],["cbcg,dgad,cbbg,dbgc,aaad,",14,0],["ldge,glea,lgej,cdfj,dljf,agaf,afcc,cedj,,",26,1],["fbaf,heab,ahfe,dkfd,biba,dkhk,iidi,hkee,,",25,1],["ajac,jflj,giig,gefc,gece,clji,lffi,alae,,",25,1],["ijdk,jbeh,jbhl,ddek,dhll,kiib,jeib,khle,,",25,1],["geeg,dccd,bbch,hgdb,egdc,ehbh,",17,0],["iiel,lckf,gekf,kifg,legk,cicl,fecg,,",22,0,{"c":{"7":5,"8":3}}],["bgld,bdii,dilk,lfgl,igff,bkbf,kdkg,,",22,0,{"c":{"7":5,"8":3}}],["ebhc,jjgi,jigc,bheh,biee,igcb,hcjg,,",22,0,{"c":{"7":5,"8":3}}],["cfda,ghhf,afcg,badf,gchc,badg,dbhb,,",23,0,{"c":{"7":5,"8":3}}],["chdl,hcfl,fdhc,ljad,fjbb,adbh,ablj,fcaj,,",27,0,{"l":{"3":"h"}}],["fehe,hgeh,gjdf,faeb,jdga,djba,dgab,fjhb,,",27,0,{"l":{"5":"f"}}],["eaii,cgee,faic,kakc,llga,fcfe,lgfi,klkg,,",24,0,{"l":{"3":"e"}}],["dlhh,efij,hifc,llfd,ldjc,fiee,ehji,dcjc,,",24,0,{"l":{"4":"e"}}],["gbef,fgfl,giac,cilg,bebc,iila,eaca,blef,,",26,0,{"l":{"7":"g"}}],["hgec,dcdg,adaa,ehah,gecd,cghe,",18,0],["jkec,ljli,blie,ijaj,aakc,cilk,bgee,gagg,bbck,,",26,0,{"f":{"1":4},"l":{"3":"b"}}],["gbhd,lkii,dhaj,akkk,ahhb,bjba,dldj,lggl,ijig,,",26,0,{"f":{"5":4},"l":{"8":"a"}}],["llec,lkgi,ddel,chhe,iedc,kidi,hgff,fkgf,cghk,,",27,0,{"f":{"6":6},"l":{"7":"l"}}],["bclc,hlek,hkci,ahil,iigh,back,lgak,agee,bgeb,,",29,0,{"f":{"1":5},"l":{"2":"g"}}],["kgid,kceb,edhg,eiig,ejdg,hjbk,hkjh,cdib,bjcc,,",30,0,{"f":{"1":4},"l":{"6":"c"}}],["jack,jefe,hfaf,gkcg,figh,haei,bacb,ckjj,iehg,bkbi,,",33,1,{"f":{"5":5}}],["lgki,bhcg,ekjh,jiec,bddk,glji,hljk,bcgl,ebed,cidh,,",32,1,{"f":{"8":6}}],["dgdk,clic,ekkl,addk,eeff,fggb,biaf,beag,iclc,abil,,",29,1,{"f":{"7":5}}],["fgah,fddj,bgbj,jbaf,fgek,jadl,beka,hlkg,hlek,dleh,,",34,1,{"f":{"7":4}}],["dcjc,feej,edhh,dhcf,hdjj,ceff,",16,0,{"l":{"2":"f"}}],["cjaj,hajk,gble,lckk,hhel,igic,jeba,kcha,iigl,gbeb,,",31,0,{"c":{"10":5,"11":3},"l":{"5":"a"}}],["dkcf,fjlf,kcia,ejck,diaa,bejc,iael,elbf,bjbd,ikdl,,",34,0,{"c":{"10":5,"11":3},"l":{"4":"l"}}],["hlde,kdij,bfli,ikjf,heab,daja,afdb,lhhl,jief,kbek,,",32,0,{"c":{"10":5,"11":3},"l":{"4":"i"}}],["ajcg,khhc,hjbl,lagb,kbik,ldai,kcij,ddac,blgi,jhgd,,",33,0,{"c":{"10":5,"11":3},"l":{"3":"k"}}],["kjlf,chki,afak,cahl,lfji,aibb,hjli,cbdh,dddf,kjbc,,",32,0,{"c":{"10":5,"11":3},"l":{"5":"j"}}],["gchi,lbji,febf,abla,hjgd,ebid,cade,icle,fhda,jjhc,fglg,,",35,1,{"f":{"3":5,"10":4}}],["gdii,fdhk,fchk,gblb,ahgb,jfjj,fcld,daic,clbk,ajha,lgki,,",35,1,{"f":{"1":6,"6":5}}],["igci,djfl,gkei,hfjk,hclg,bcbf,dleb,jdbg,flee,hckk,dhij,,",36,1,{"f":{"3":6,"9":6}}],["lgad,kdbe,jkfd,ihij,ijbf,affe,hkgj,lklb,dlae,ieag,hbgh,,",36,1,{"f":{"1":6,"2":3}}],["edka,faai,acfd,fckk,decd,eiik,icfe,",20,0],["acab,gedd,jlic,gaei,jleh,libh,bekh,bcci,ajkl,hggj,dkdk,,",36,0,{"f":{"8":5},"l":{"1":"k","6":"c"}}],["fegl,gceh,dcdb,hbhi,aelk,fili,dcid,hglb,aakg,fbkc,akfe,,",38,0,{"f":{"5":4},"l":{"1":"l","9":"i"}}],["hhge,gdbe,dfcb,dfda,fgfe,ckal,lkbg,hakj,kjch,jlbc,jeal,,",37,0,{"f":{"4":6},"l":{"5":"f","6":"e"}}],["hidk,hahc,gege,bgbk,lcld,ljha,jjka,jcbi,kdib,elie,dgca,,",37,0,{"f":{"4":3},"l":{"9":"d","10":"k"}}],["kjel,ljhd,gdcb,gekf,bgdh,kfcb,ghkf,jlaf,ejbe,aacl,dhca,,",37,0,{"f":{"2":3},"l":{"5":"e","8":"l"}}],["faak,dgkh,lehb,eice,cagd,dikc,lfff,kijb,bich,lleh,jdbg,jajg,,",37,1,{"c":{"12":5,"13":3}}],["behi,ical,gdia,ckia,dlkf,hclf,jjba,bdgf,dlke,fghb,kcee,jgjh,,",38,1,{"c":{"12":5,"13":3}}],["caca,eblj,hagd,fkif,eklb,ghfb,kleh,gdea,ifbi,ijdh,ccdj,jlkg,,",40,1,{"c":{"12":5,"13":3}}],["cadh,jcil,ifak,egjg,fail,hkci,dbac,behj,dhjl,lkde,fggk,fbeb,,",39,1,{"c":{"12":5,"13":3}}],["fbhg,igfi,cell,gkbk,ibgj,adkc,hcji,jdhe,elel,hbad,acdf,kfja,,",40,1,{"f":{"8":3},"l":{"0":"k"}}]];
+// 160 handverlesene Level (61–160 offline erzeugt, nach Rechenspieler-Schwierigkeit ausgesucht): Röhrchen (unten→oben), Zielzüge (vom Löser bewiesen kürzester Weg), verdeckte Farben
+const LEVELS=[["eeef,fffe,",3,0],["afaf,fafa,",7,0],["ddbh,dbff,ffhh,hdbb,,",9,0],["ceee,fgfc,fgea,fcga,aagc,,",14,0],["cdeg,cccd,ddag,aegg,eeaa,,",10,0],["eggb,gchd,cece,ehdh,gcbb,hddb,,",17,0],["gccg,fdah,caac,hgfd,gdff,hhda,,",16,0],["jahg,gbah,chjc,bjbk,akgc,ckkh,gajb,,",22,0],["kigg,fidc,kfcl,ddfd,klki,lgif,clgc,,",21,0],["gdda,abag,fdgd,ffbg,babf,",15,0],["glkk,ddef,hllg,klhe,ckgd,fhdc,efgc,ehcf,,",23,0],["iabi,iafa,fhbd,fddh,bkkk,hkfa,dihb,,",20,0,{"f":{"1":4}}],["dflh,ffhj,jjli,idbf,didl,jhbb,lhib,,",20,0,{"f":{"2":5}}],["fdal,kfga,gdcl,fdck,gcgd,lkaa,lkcf,,",23,0,{"f":{"0":6}}],["cbcg,dgad,cbbg,dbgc,aaad,",14,0],["ldge,glea,lgej,cdfj,dljf,agaf,afcc,cedj,,",26,1],["fbaf,heab,ahfe,dkfd,biba,dkhk,iidi,hkee,,",25,1],["ajac,jflj,giig,gefc,gece,clji,lffi,alae,,",25,1],["ijdk,jbeh,jbhl,ddek,dhll,kiib,jeib,khle,,",25,1],["geeg,dccd,bbch,hgdb,egdc,ehbh,",17,0],["iiel,lckf,gekf,kifg,legk,cicl,fecg,,",22,0,{"c":{"7":5,"8":3}}],["bgld,bdii,dilk,lfgl,igff,bkbf,kdkg,,",22,0,{"c":{"7":5,"8":3}}],["ebhc,jjgi,jigc,bheh,biee,igcb,hcjg,,",22,0,{"c":{"7":5,"8":3}}],["cfda,ghhf,afcg,badf,gchc,badg,dbhb,,",23,0,{"c":{"7":5,"8":3}}],["chdl,hcfl,fdhc,ljad,fjbb,adbh,ablj,fcaj,,",27,0,{"l":{"3":"h"}}],["fehe,hgeh,gjdf,faeb,jdga,djba,dgab,fjhb,,",27,0,{"l":{"5":"f"}}],["eaii,cgee,faic,kakc,llga,fcfe,lgfi,klkg,,",24,0,{"l":{"3":"e"}}],["dlhh,efij,hifc,llfd,ldjc,fiee,ehji,dcjc,,",24,0,{"l":{"4":"e"}}],["gbef,fgfl,giac,cilg,bebc,iila,eaca,blef,,",26,0,{"l":{"7":"g"}}],["hgec,dcdg,adaa,ehah,gecd,cghe,",18,0],["jkec,ljli,blie,ijaj,aakc,cilk,bgee,gagg,bbck,,",26,0,{"f":{"1":4},"l":{"3":"b"}}],["gbhd,lkii,dhaj,akkk,ahhb,bjba,dldj,lggl,ijig,,",26,0,{"f":{"5":4},"l":{"8":"a"}}],["llec,lkgi,ddel,chhe,iedc,kidi,hgff,fkgf,cghk,,",27,0,{"f":{"6":6},"l":{"7":"l"}}],["bclc,hlek,hkci,ahil,iigh,back,lgak,agee,bgeb,,",29,0,{"f":{"1":5},"l":{"2":"g"}}],["kgid,kceb,edhg,eiig,ejdg,hjbk,hkjh,cdib,bjcc,,",30,0,{"f":{"1":4},"l":{"6":"c"}}],["jack,jefe,hfaf,gkcg,figh,haei,bacb,ckjj,iehg,bkbi,,",33,1,{"f":{"5":5}}],["lgki,bhcg,ekjh,jiec,bddk,glji,hljk,bcgl,ebed,cidh,,",32,1,{"f":{"8":6}}],["dgdk,clic,ekkl,addk,eeff,fggb,biaf,beag,iclc,abil,,",29,1,{"f":{"7":5}}],["fgah,fddj,bgbj,jbaf,fgek,jadl,beka,hlkg,hlek,dleh,,",34,1,{"f":{"7":4}}],["dcjc,feej,edhh,dhcf,hdjj,ceff,",16,0,{"l":{"2":"f"}}],["cjaj,hajk,gble,lckk,hhel,igic,jeba,kcha,iigl,gbeb,,",31,0,{"c":{"10":5,"11":3},"l":{"5":"a"}}],["dkcf,fjlf,kcia,ejck,diaa,bejc,iael,elbf,bjbd,ikdl,,",34,0,{"c":{"10":5,"11":3},"l":{"4":"l"}}],["hlde,kdij,bfli,ikjf,heab,daja,afdb,lhhl,jief,kbek,,",32,0,{"c":{"10":5,"11":3},"l":{"4":"i"}}],["ajcg,khhc,hjbl,lagb,kbik,ldai,kcij,ddac,blgi,jhgd,,",33,0,{"c":{"10":5,"11":3},"l":{"3":"k"}}],["kjlf,chki,afak,cahl,lfji,aibb,hjli,cbdh,dddf,kjbc,,",32,0,{"c":{"10":5,"11":3},"l":{"5":"j"}}],["gchi,lbji,febf,abla,hjgd,ebid,cade,icle,fhda,jjhc,fglg,,",35,1,{"f":{"3":5,"10":4}}],["gdii,fdhk,fchk,gblb,ahgb,jfjj,fcld,daic,clbk,ajha,lgki,,",35,1,{"f":{"1":6,"6":5}}],["igci,djfl,gkei,hfjk,hclg,bcbf,dleb,jdbg,flee,hckk,dhij,,",36,1,{"f":{"3":6,"9":6}}],["lgad,kdbe,jkfd,ihij,ijbf,affe,hkgj,lklb,dlae,ieag,hbgh,,",36,1,{"f":{"1":6,"2":3}}],["edka,faai,acfd,fckk,decd,eiik,icfe,",20,0],["acab,gedd,jlic,gaei,jleh,libh,bekh,bcci,ajkl,hggj,dkdk,,",36,0,{"f":{"8":5},"l":{"1":"k","6":"c"}}],["fegl,gceh,dcdb,hbhi,aelk,fili,dcid,hglb,aakg,fbkc,akfe,,",38,0,{"f":{"5":4},"l":{"1":"l","9":"i"}}],["hhge,gdbe,dfcb,dfda,fgfe,ckal,lkbg,hakj,kjch,jlbc,jeal,,",37,0,{"f":{"4":6},"l":{"5":"f","6":"e"}}],["hidk,hahc,gege,bgbk,lcld,ljha,jjka,jcbi,kdib,elie,dgca,,",37,0,{"f":{"4":3},"l":{"9":"d","10":"k"}}],["kjel,ljhd,gdcb,gekf,bgdh,kfcb,ghkf,jlaf,ejbe,aacl,dhca,,",37,0,{"f":{"2":3},"l":{"5":"e","8":"l"}}],["faak,dgkh,lehb,eice,cagd,dikc,lfff,kijb,bich,lleh,jdbg,jajg,,",37,1,{"c":{"12":5,"13":3}}],["behi,ical,gdia,ckia,dlkf,hclf,jjba,bdgf,dlke,fghb,kcee,jgjh,,",38,1,{"c":{"12":5,"13":3}}],["caca,eblj,hagd,fkif,eklb,ghfb,kleh,gdea,ifbi,ijdh,ccdj,jlkg,,",40,1,{"c":{"12":5,"13":3}}],["cadh,jcil,ifak,egjg,fail,hkci,dbac,behj,dhjl,lkde,fggk,fbeb,,",39,1,{"c":{"12":5,"13":3}}],["fbhg,igfi,cell,gkbk,ibgj,adkc,hcji,jdhe,elel,hbad,acdf,kfja,,",40,1,{"f":{"8":3},"l":{"0":"k"}}],["llbc,ifgg,aafb,ecla,gbci,jahe,cijh,kkib,fhjk,fejk,lghe,,",32,0],["afek,cjej,cbkc,aggj,ecii,bbag,fjbk,igfi,fkae,,",28,0,{"f":{"8":4}}],["aegk,gedk,dbbf,bjlg,alja,feil,aiel,ifjj,fidd,kkgb,,",30,1],["ebjj,glaa,fkfd,hkhf,cbkd,alcj,eceb,ebhg,lflk,jgca,ddgh,,",35,0,{"c":{"11":5,"12":3}}],["acai,hibc,debc,hbdb,icdh,dhea,eaei,",24,0],["llic,kdch,ecfd,jihk,hjfj,kefj,hfei,dcdi,llek,,",29,0,{"l":{"6":"d"}}],["jlkb,icah,hfcd,ledi,leda,dbkf,kkhe,clfe,fhcb,jiab,ijja,,",35,0,{"f":{"8":4},"l":{"7":"a"}}],["dlga,fjgb,klde,eegh,jlga,ffkf,klbk,jbah,djhh,adbe,,",31,1],["cbkc,fble,fkfi,jdii,lcll,ecfk,gdjg,kdgj,bbdi,geej,,",30,0,{"l":{"6":"b"},"c":{"10":5,"11":3}}],["djij,bibd,elej,jebf,ldlf,biie,dlff,",22,0],["lbfl,ilke,ekhj,decd,bhbj,efdk,dfch,cilh,jbkf,jiic,,",32,1,{"f":{"8":6}}],["gfjd,dihk,iaag,hgff,dabc,khca,kdcb,cjbj,ikij,hfbg,,",32,0,{"f":{"4":4}}],["khfg,hjbb,aafb,haik,digi,cfdj,efkg,dicg,aeje,chek,bjdc,,",35,0,{"l":{"3":"b"}}],["bdgi,fadf,hall,hijj,hbda,jfal,fihg,gbdi,bjlg,,",30,0,{"c":{"9":5,"10":3}}],["hgel,ljge,lkle,dghd,hjdk,kjeg,hdkj,",24,0],["fccb,dkhl,lggh,gfba,klcc,jlba,adhj,ejek,jgkf,bdfh,eeda,,",32,1],["acik,fijd,dgck,fdgh,fehf,ckej,acgd,hgia,ejij,khea,,",35,0,{"f":{"5":3},"l":{"8":"d"}}],["cedh,feik,jccj,kidb,ehjb,fkfc,hjdb,eifh,bkid,,",30,0,{"l":{"6":"c"},"c":{"9":5,"10":3}}],["ailj,jlkf,ehhf,ihei,bhka,eged,bdgd,jbbi,ljgf,kkdl,faag,,",33,1,{"f":{"4":3}}],["fhlh,fbke,akce,acge,jljh,iafk,hgii,ajij,gkce,ldcd,dfbg,bbdl,,",38,1,{"f":{"6":3},"l":{"2":"g"}}],["fbfj,kkla,diba,ejhg,elga,ajli,egke,fbhh,ldfi,ddji,khbg,,",35,0],["kalg,ghla,kjca,hllk,cbhj,fkcb,hgjb,gfaj,fcbf,,",30,0,{"f":{"7":5}}],["jbjg,ghba,jgil,kdld,flkh,fhaj,blfk,difb,aidk,giha,,",33,1],["fbdk,jelc,iife,dblf,cbjg,ldae,iajf,ecag,dlkg,kkcb,jgia,,",35,0,{"c":{"11":5,"12":3}}],["jeji,hike,hlja,bbka,bieb,kila,khla,lejh,",26,0],["gleg,djab,ealb,fkfg,jfgk,kdek,aleb,dfjl,adbj,,",30,0,{"l":{"6":"j"}}],["kkjf,bhhc,hgdg,ibhk,egkd,gecf,ebji,jdbe,aaci,difa,fcja,,",33,0,{"f":{"8":4},"l":{"1":"k"}}],["jhlc,icgb,ifei,lehe,cfjl,ahfj,eabb,abfi,gclg,gjha,,",32,1],["ffcl,ijcb,blci,dgii,bjjb,hdaa,dgha,ggdh,fjah,lclf,,",29,0,{"l":{"4":"g"},"c":{"10":5,"11":3}}],["bgid,dchi,ecig,kcdk,ebbh,kbec,ehih,gdkg,",27,0],["cghj,ffia,jljc,flel,ekfi,lika,ageg,each,jhck,kihg,,",33,1,{"f":{"2":6}}],["lefi,dblf,ggdf,flie,cici,khhg,ecdk,khbk,dbcb,eghl,,",32,0,{"f":{"9":6}}],["bafd,ekgg,eeja,igke,blcb,kiic,dlfd,gcak,fajc,dllj,jfib,,",33,0,{"l":{"9":"e"}}],["icdj,flad,jklh,daaa,chkh,ifil,dkff,chlk,jcji,,",29,0,{"c":{"9":5,"10":3}}],["ghbd,llcl,fgee,bdhc,egfg,cdlf,hbdc,bfeh,",25,0],["hjcg,ahlk,bdjg,cjhe,lbbk,ljaa,dcic,hkle,eiag,dbgi,idek,,",35,1],["facl,jkhb,egae,klch,kjfj,aghf,helg,cgcf,lbak,bbej,,",32,0,{"f":{"8":6},"l":{"3":"a"}}],["khka,dagd,heic,haee,cjac,kckg,jjji,deih,ggid,,",27,0,{"l":{"2":"a"},"c":{"9":5,"10":3}}],["cjjf,ddie,eljk,aejl,ffal,hacg,cdik,ghil,gihf,dgka,heck,,",34,1,{"f":{"6":3}}],["jcge,ligk,aaeg,bkdc,jfhk,jlbi,fbhe,gafi,bddc,hiel,jfdc,khla,,",39,1,{"l":{"10":"i"},"c":{"12":5,"13":3}}],["lhgh,jfad,ibkc,hebf,dikj,efid,ajib,gced,lkfc,gcal,jabk,ghle,,",40,0],["didi,cacd,gjgk,jekf,abga,jfeb,ckgc,bfdf,kibe,jeai,,",33,0,{"f":{"8":5}}],["ghhc,jkga,hklc,fljc,dfli,faid,jlcb,bkaa,igkd,bijb,ghfd,,",36,1],["ffic,lcji,eegf,aiji,gbhg,llbg,dfhl,akbe,ckkh,bjad,jddh,ckea,,",35,0,{"c":{"12":5,"13":3}}],["fkde,icei,lbcd,ebfk,cfbd,licl,eikb,kldf,",26,0],["ahcg,bgbi,hdci,gecd,edjl,ejai,laji,bghd,jalb,cleh,,",33,0,{"l":{"6":"b"}}],["jgbb,ejkj,akbl,hchi,djgh,eafc,eaei,agci,dfbl,igcl,kfdh,dlfk,,",42,0,{"f":{"1":4},"l":{"9":"d"}}],["bjfc,faee,caic,keha,ijgk,djid,hdie,fhbd,ahcj,kggg,bbfk,,",32,1],["eflf,ebfb,blfc,jaad,gggh,bjdl,ilcj,haic,ghad,ceih,idje,,",35,0,{"l":{"7":"d"},"c":{"11":5,"12":3}}],["ceki,eife,ikdk,lbbk,dfie,bdfc,lcdl,cflb,",25,0],["edic,ghca,beig,jhcd,fibj,jldg,laah,ffjf,biha,eceb,lldg,,",35,1,{"f":{"9":6}}],["fafe,jjhh,gfgd,iige,khci,jdka,cklg,lkae,lcdl,cahj,feid,,",34,0,{"f":{"9":6}}],["jgck,ciih,cfbf,djgb,eleh,kgib,ffbh,kdlc,alad,jkia,adgh,jele,,",39,0,{"l":{"7":"g"}}],["gblb,daid,ifkl,gdbl,ehfa,hbeg,haga,leik,dhfk,ifek,,",35,0,{"c":{"10":5,"11":3}}],["lfab,gfij,eaej,jeij,aglb,lbga,ifbf,iegl,",27,0],["hfck,ebed,ekbh,iibl,chdi,jlkj,cbdk,gjlj,cgfa,iafd,ghae,lafg,,",41,1],["gdhg,gidd,ijeg,elji,chca,fefk,ijfa,clal,fckl,jhae,dkhk,,",36,0,{"f":{"10":5},"l":{"2":"l"}}],["aalc,fkha,jfkb,baff,blch,ilji,cijk,eklc,hhej,iebe,,",30,0,{"l":{"4":"k"},"c":{"10":5,"11":3}}],["liic,jfbd,lkka,gjhc,aeld,ghde,blbc,eifj,fhfd,agag,ikck,bjeh,,",38,1,{"f":{"7":3}}],["ifcl,ghdi,gdbf,daek,hiad,cakf,jekc,ejeh,kbhl,gbgl,jflj,acbi,,",40,1,{"f":{"1":4,"2":4},"l":{"11":"l"}}],["aglb,ggdl,ecji,djcf,hfhd,aied,eija,akjf,bbki,fhbk,lkge,lcch,,",38,0],["gcbi,eldk,egia,dakc,kflb,fbkd,lfif,gecg,leda,aicb,,",33,0,{"f":{"8":4}}],["djkg,acde,fekd,klce,bilj,ickl,jfab,iagf,glbc,gibf,daje,,",36,1],["hach,cgai,acgk,glfd,lebk,jjic,llhf,gfdh,biij,akdb,jfek,edeb,,",38,0,{"c":{"12":5,"13":3}}],["ciej,gdei,afdg,jcji,ffda,jefa,iecd,cgga,",26,0],["jlgj,ejfg,dbdb,cjid,klge,keig,clkd,feil,fbci,kbfc,,",35,0,{"l":{"0":"f"}}],["igcg,khif,ejib,kdbl,fjie,cafb,elcl,ajcd,kdhj,blah,fhga,kdeg,,",42,0,{"f":{"11":4},"l":{"6":"k"}}],["eiff,glcl,cghj,dkgi,bbdd,bfgk,hjdj,ekfh,ckij,hlic,eble,,",35,1],["kgbe,fcjg,ikbf,agic,bdll,gdeb,fkae,icil,ljcj,deaf,kajd,,",38,0,{"l":{"7":"g"},"c":{"11":5,"12":3}}],["ifgd,faid,jedg,glej,fgae,jifa,aldl,leji,",26,0],["jbjg,kefj,bbek,gedg,alka,hbgh,chll,ehdk,fdfc,jadf,lcac,,",34,1,{"f":{"7":4}}],["ahhl,daig,adeg,fdhl,fjkb,fkbg,ljkf,ieih,geaj,kjdl,beib,,",37,0,{"f":{"1":5}}],["gfhl,kdec,aika,bila,ikjb,gblj,cdhe,hcbf,efgd,lhkj,fjcd,iaeg,,",40,0,{"l":{"9":"a"}}],["acjb,lijl,fbkk,hfkh,ldfi,adhc,lhdb,fajc,bjik,adic,,",35,0,{"c":{"10":5,"11":3}}],["fhlh,gfdi,ghgl,dbai,abfh,iglf,dbad,bali,",27,0],["eifl,cghb,kahj,gakb,lidj,cjah,fafl,iigc,jdec,kbkd,debe,hfgl,,",39,1],["jblb,lgfc,ajcl,eeei,dkfj,adfg,bifk,agia,kdbe,dkgj,clic,,",35,0,{"f":{"8":5},"l":{"9":"c"}}],["fdli,gkdf,ihad,febh,glaf,ealb,gabl,kgeb,kdeh,iikh,,",35,0,{"l":{"1":"i"},"c":{"10":5,"11":3}}],["fjij,gdef,gejk,dkhi,lcah,kfha,cigf,jadb,lkib,lgbh,dcec,lbae,,",41,1,{"f":{"3":5}}],["flja,bkij,ciel,dfbk,fide,heci,cgge,jadh,kadb,clhj,gklg,ahbf,,",40,1,{"f":{"10":6},"l":{"6":"d","10":"d"}}],["geba,ckdj,lhid,kebg,jjlc,flbb,fkhi,gefg,aahd,hcfe,kdcj,laii,,",37,0],["hdhe,bdbd,feal,dfha,kbca,ecci,ikjl,kafi,jlbi,hjce,jlfk,,",36,0,{"f":{"0":6}}],["jdkh,lgfi,akkj,ecai,bceh,abih,gedf,ikfg,jcbe,llda,hjdg,cbfl,,",38,1],["fbfk,lbec,bcji,jcij,egdc,diaf,hldg,alae,bgkl,ejhh,kgka,ifhd,,",39,0,{"c":{"12":5,"13":3}}],["kdbb,ecjh,bdec,lgjg,behg,ckkh,ldjl,kljg,hdce,",28,0],["aijg,ibia,cfdj,dfij,eafe,bllc,gcle,aleh,cbhd,hdbg,fhgj,,",37,0,{"l":{"7":"i"}}],["khge,dlca,hbic,cbeb,gijc,aljj,hfdl,blgk,aifd,gfdi,eafh,kjke,,",40,0,{"f":{"5":3},"l":{"6":"e"}}],["kjhf,igjb,biad,cefe,cdeh,iegc,lhhb,akfl,ldgf,lgaa,kkcd,jbij,,",38,1],["eehk,gbla,idcf,feci,glbd,bahg,keaj,idfc,fkbl,dchl,jakh,jjgi,,",41,0,{"l":{"0":"a"},"c":{"12":5,"13":3}}],["ecae,dlij,deea,cdjc,ahjl,khjk,hkii,hlci,aldk,",29,0],["bbia,chjl,bghf,gikk,dlfl,biad,jaee,cfeg,dihj,lcha,gjkc,dekf,,",40,1,{"f":{"9":5}}],["fkbg,cefh,ghec,lbkk,ilci,dfae,ajfj,jlhc,jbil,gaed,bgkd,diha,,",39,0,{"f":{"11":4}}],["cafj,dhif,khak,gfdk,ejdi,ilbj,hecg,gcil,aclb,kefg,ajel,bhdb,,",41,0,{"l":{"10":"c"}}],["hllk,idgd,kdga,hlee,acbg,ghaf,aikc,flfc,ehbi,befk,cibd,,",36,0,{"c":{"11":5,"12":3}}],["cbid,ilil,lkcb,kidh,dhhe,gkgd,cceb,gkeb,hgel,",30,0],["diec,gkcd,jlkj,fbeg,diea,lacj,fhih,lelg,bdcf,jaib,hkha,gbkf,,",43,1],["acah,hldh,jblk,ejid,gceg,lklb,bijd,ackf,edig,gfkf,ibfc,ahej,,",40,0,{"f":{"6":6},"l":{"11":"g"}}],["bebf,chje,kfac,cjah,kbhi,edfl,lifi,jldi,ldka,bacj,ekhd,,",39,0,{"l":{"7":"a"},"c":{"11":5,"12":3}}],["kajh,dhbg,akja,kdjh,bief,klbf,djei,gfec,cgci,ehfl,idal,glbc,,",42,1,{"f":{"4":4}}],["dkdf,kfcb,dhga,ebih,kjch,efai,ljbg,iakj,cbef,hgec,dlgl,ijal,,",43,1,{"f":{"7":3},"l":{"10":"e"},"c":{"12":5,"13":3}}]];
 // ---- Spiel ----
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
 const KEY='spielkiste.farben.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
@@ -139,7 +140,7 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // Level ab 61: zufällig, aber geprüft lösbar.
 function genLevel(n){
- const k=9+n%4,mys=n%3===0,L='abcdefghijkl';
+ const k=10+n%3,mys=n%3===0,L='abcdefghijkl';
  for(let at=0;;at++){
   const r=rng(n*1009+at*7+1),b=[];
   for(let c=0;c<k;c++)for(let j=0;j<CAP;j++)b.push(L[c]);
@@ -164,10 +165,12 @@ const worldOf=n=>Math.ceil(n/10);
 const LOOK=[null,{c:'255,250,220',a:.12,sp:1},{c:'255,190,120',a:.16,sp:.8},{c:'210,255,140',a:.55,sp:1.6,glow:1}];
 const lookOf=n=>((Math.ceil(n/20)-1)%3)+1;
 const worldLook=n=>LOOK[lookOf(n||1)];
-const knobel=n=>n<=60&&LEVELS[n-1][0].split(',').filter(x=>!x).length===1;
+const knobel=n=>n<=LEVELS.length&&LEVELS[n-1][0].split(',').filter(x=>!x).length===1;
 
 // ---- Zustand ----
-let T,Hid,par,mys,level,hist,moves,added,hinted,sel=-1,won=false;
+let T,Hid,par,mys,level,hist,moves,added,hinted,sel=-1,won=false,undos=Infinity;
+// Rückgängig ist am Anfang frei, später begrenzt: ein bisschen Herausforderung. Neu starten geht immer.
+const undoMax=n=>n<=20?Infinity:n<=60?10:5;
 let vis=[],A=[];      // Darstellung je Röhrchen
 let pours=0;          // laufende Gieß-Animationen
 let hintMv=null,tut=null,revealed=[],started=false;
@@ -463,7 +466,7 @@ function drawSpecial(i,pl){
 function load(n){
  level=n;const d=levelData(n);T=d.t;par=d.par;mys=d.mys;setMeta(T.length,d.x);
  Hid=T.map(a=>a.map((_,j)=>mys&&j<a.length-1));
- hist=[];revealed=[];sel=-1;moves=0;added=false;hinted=false;won=false;hintMv=null;tweens.length=0;parts=[];
+ hist=[];undos=undoMax(n);revealed=[];sel=-1;moves=0;added=false;hinted=false;won=false;hintMv=null;tweens.length=0;parts=[];
  vis=[];A=T.map(()=>newAnim());T.forEach((_,i)=>rebuild(i));
  save.level=n;save.max=Math.max(save.max,n);store();
  $('win').hidden=true;$('lvl').textContent='Level '+n;document.body.dataset.w=lookOf(n);
@@ -478,19 +481,21 @@ const firstMys=LEVELS.findIndex(l=>l[2])+1;
 const firstOf=key=>LEVELS.findIndex(l=>l[3]&&l[3][key])+1;
 const firstF=firstOf('f'),firstL=firstOf('l'),firstC=firstOf('c');
 function intro(n){
- if(n>1&&(n-1)%20===0)setTimeout(()=>floatText(W/2,H*.42,['','Tag-Labor','Abend-Labor','Nacht-Labor'][lookOf(n)],'#fff3c0'),400);
+ if(n>1&&(n-1)%20===0)setTimeout(()=>floatText(W/2,H*.42,['Tag-Labor','Abend-Labor','Nacht-Labor','Meisterlabor','Zauberküche','Sternwarte','Regenbogenturm','Großmeister'][(n-1)/20|0]||'Endloses Labor','#fff3c0'),400);
  if(n===1){tut={step:0,f:0,t:2};toast('Tippe ein Röhrchen an, dann ein anderes zum Gießen.',5000)}
  else if(n===firstF)toast('Neu: Eingefrorene Röhrchen! Die Zahl zeigt, nach wie vielen Zügen sie auftauen.',5500);
  else if(n===firstC)toast('Neu: Röhrchen in anderen Größen! Das kleine fasst nur 3, das große 5 Schichten.',5500);
  else if(n===firstL)toast('Neu: Schlösser! Das Röhrchen öffnet sich, wenn die Farbe des Schlosses fertig ist.',5500);
  else if(n===firstMys)toast('Neu: Verdeckte Farben! Sie zeigen sich, sobald darüber frei wird.',5000);
  else if(empties(n)===1&&empties(n-1)!==1)toast('Knobel-Level: nur ein leeres Röhrchen!',3500);
- else if(n===61)toast('Du hast alle 60 Level geschafft! Ab jetzt gibt es endlos neue.',5000);
+ else if(n===21)toast('Ab jetzt hast du pro Level 10-mal Rückgängig. Neu starten geht immer.',5000);
+ else if(n===61)toast('Meisterlabor: Jetzt gibt es pro Level nur noch 5-mal Rückgängig. Gut überlegen!',5500);
+ else if(n===LEVELS.length+1)toast(`Du hast alle ${LEVELS.length} Level geschafft! Ab jetzt gibt es endlos neue.`,5000);
 }
 function info(){
  $('info').textContent=`${moves} ${moves===1?'Zug':'Züge'} · Ziel ${par}`;
 }
-function ui(){$('undo').disabled=!hist.length;$('add').disabled=added;info()}
+function ui(){$('undo').disabled=!hist.length||undos<=0;$('ucount').textContent=undos<1e9?undos:'';$('add').disabled=added;info()}
 function snapshot(){return JSON.stringify({T,Hid,added,moves})}
 function tap(i){
  if(won)return;
@@ -570,7 +575,7 @@ async function animPour(f,t,n,col,before){
 function afterMove(){
  if(pours)return;
  if(solved(T)&&!won){won=true;setTimeout(win,450);return}
- if(!moveList(T,moves).length&&!moveList(T).length&&!solved(T)){toast(added?'Keine Züge mehr. Tippe auf Zurück oder Neu.':'Keine Züge mehr. Tippe auf Zurück oder nimm ein Glas dazu.',3800);$('undo').classList.remove('pulse');void $('undo').offsetWidth;$('undo').classList.add('pulse')}
+ if(!moveList(T,moves).length&&!moveList(T).length&&!solved(T)){toast(undos<=0&&added?'Keine Züge mehr. Tippe auf Neu.':added?'Keine Züge mehr. Tippe auf Rückgängig oder Neu.':'Keine Züge mehr. Tippe auf Rückgängig oder nimm ein Glas dazu.',3800);$('undo').classList.remove('pulse');void $('undo').offsetWidth;$('undo').classList.add('pulse')}
 }
 function starsFor(){
  const slack=Math.max(1,Math.round(par*(mys?.25:.1)));
@@ -609,7 +614,7 @@ function pick(x,y){
  return best;
 }
 cv.addEventListener('pointerdown',e=>{if(!T)return;const i=pick(e.clientX,e.clientY);if(i>=0)tap(i);else if(sel>=0){sel=-1}});
-$('undo').onclick=()=>{if(!hist.length||pours)return;const s=JSON.parse(hist.pop());T=s.T;added=s.added;moves=s.moves;
+$('undo').onclick=()=>{if(!hist.length||pours||undos<=0)return;undos--;const s=JSON.parse(hist.pop());T=s.T;added=s.added;moves=s.moves;
  Hid=s.Hid;
  // einmal aufgedeckte Farben bleiben sichtbar
  for(const r of revealed)if(Hid[r[0]]&&Hid[r[0]][r[1]]!==undefined&&T[r[0]][r[1]]===r[2])Hid[r[0]][r[1]]=false;
@@ -624,16 +629,21 @@ $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','
 // Gemeinsame Levelkarte (levelmap.js). Welt-Bilder: das gemalte Labor in der Stimmung der Welt.
 const worldBg=look=>'../art/farben/'+['','labor','abend','nacht'][look]+'.webp';
 function openMap(celebrate){
- const top=Math.max(60,save.max);
+ const N=LEVELS.length;
  const worlds=[
   {name:'Tag-Labor',from:1,to:20,color:'#2e9e8f',bg:worldBg(1)},
   {name:'Abend-Labor',from:21,to:40,color:'#d4783a',bg:worldBg(2)},
   {name:'Nacht-Labor',from:41,to:60,color:'#4a4fb0',bg:worldBg(3)},
-  {name:'Endloses Labor',from:61,to:1e9,color:'#7b4fb0',bg:worldBg(lookOf(61))}];
+  {name:'Meisterlabor',from:61,to:80,color:'#2e8f7a',bg:worldBg(1)},
+  {name:'Zauberküche',from:81,to:100,color:'#c4622d',bg:worldBg(2)},
+  {name:'Sternwarte',from:101,to:120,color:'#3d46a8',bg:worldBg(3)},
+  {name:'Regenbogenturm',from:121,to:140,color:'#2f86c9',bg:worldBg(1)},
+  {name:'Großmeister',from:141,to:N,color:'#8a5a2b',bg:worldBg(2)},
+  {name:'Endloses Labor',from:N+1,to:1e9,color:'#7b4fb0',bg:worldBg(lookOf(N+1))}];
  LevelMap.open({
   title:'Levelkarte',worlds,
-  stars:n=>save.done[n]||0,max:save.max,current:level,totalStars:Math.max(60,save.max-1)*3,
-  special:n=>n<=60&&n%20===0?{kind:'end'}:knobel(n)?{kind:'boss',badge:'K',label:'Knobel'}:null,
+  stars:n=>save.done[n]||0,max:save.max,current:level,totalStars:Math.max(N,save.max-1)*3,
+  special:n=>n<=N&&n%20===0?{kind:'end'}:knobel(n)?{kind:'boss',badge:'K',label:'Knobel'}:null,
   celebrate,
   onPick:n=>{Sound.play('tap');load(n)}
  });
