@@ -108,6 +108,10 @@ const THEMES=[
  {n:'Abendrot',h:335,f:['#ffd9a6','#f2aa6c','#c9763e'],w:['#5c2150','#42163a'],rain:'blocks'},
  {n:'Sternenhimmel',h:238,f:['#eef1f8','#bec6da','#8d96ae'],w:['#1b1e4e','#111333'],rain:'stars'},
  {n:'Zuckerland',h:305,f:['#cdf7e7','#93e2c7','#5bbb99'],w:['#5c2b6c','#452152'],rain:'bubbles'}];
+// Gemalte Welt-Hintergründe (ChatGPT), Reihenfolge wie THEMES; fehlt eins, bleibt der Farbverlauf
+const ART=['holzkiste','ozean','wald','abendrot','sternenhimmel','zuckerland'],artImg={};
+function artOf(i){const k=ART[i];if(!k)return null;let im=artImg[k];if(!im){im=artImg[k]=new Image();im.src='../art/bloecke/'+k+'.webp'}return im.complete&&im.naturalWidth?im:null}
+ART.forEach((_,i)=>artOf(i));
 const themeOf=l=>Math.floor((l-1)/5)%THEMES.length;
 let bgHue=275,bgHueT=275;const hueOf=l=>THEMES[themeOf(l)].h;
 const MODES={
@@ -305,6 +309,7 @@ function draw(dt,now){
  bgHue+=(bgHueT-bgHue)*Math.min(1,dt*2);
  const g0=c.createLinearGradient(0,0,0,H);g0.addColorStop(0,`hsl(${bgHue},46%,25%)`);g0.addColorStop(1,`hsl(${bgHue-10},52%,12%)`);
  c.fillStyle=g0;c.fillRect(0,0,W,H);
+ const IM=artOf(theme);if(IM){const k=Math.max(W/IM.naturalWidth,H/IM.naturalHeight),iw=IM.naturalWidth*k,ih=IM.naturalHeight*k;c.drawImage(IM,(W-iw)/2,(H-ih)/2,iw,ih);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(0,0,W,H)}
  for(const d of rain){if(!reduce){d.y+=d.v*dt*(state==='play'?1:.4);d.r+=d.vr*dt}if(d.y>1.1){d.y=-.1;d.x=Math.random()}
   const s=cs*d.s,kind=THEMES[theme].rain,X=d.x*W,Y=(kind==='bubbles'?1-d.y:d.y)*H;c.save();
   if(kind==='bubbles'){c.globalAlpha=.22;c.strokeStyle='#cfefff';c.lineWidth=2;c.beginPath();c.arc(X+Math.sin(d.r*2)*8,Y,s*.35,0,7);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(X+Math.sin(d.r*2)*8-s*.12,Y-s*.12,s*.07,0,7);c.fill()}
