@@ -43,11 +43,24 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 #win .stars i:nth-child(2){font-size:70px;margin-top:-12px}
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 #win .tip{font-size:15px;margin:-8px 0 16px}
+#menu .box{width:min(620px,100%);max-height:calc(100% - 10px);padding:22px 16px 18px}
+#menu h2{font-size:32px}
+#menu h3{font:800 24px/1.1 var(--disp);margin:18px 0 4px}
+#menu .mh{font-size:15px;margin:6px 0 6px}
+#mlv{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:72px;line-height:1.1}
+#mlv small{font-size:15px;font-weight:700;opacity:.75}
+#menu .cnt{display:flex;gap:6px;justify-content:center}
+#menu .cnt button{flex:1;max-width:84px;min-width:0;min-height:52px;border:0;border-radius:16px;font:800 20px var(--disp);background:light-dark(#f1ecdf,#3a3460);color:inherit}
+#menu .cnt button.on{background:var(--sun);color:#1d1b2c;box-shadow:0 3px 0 #c48a12}
+#menu .mot{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-bottom:14px}
+#menu .mot button{border:0;padding:0;border-radius:16px;overflow:hidden;background:#3a2a1a;color:#fff;position:relative;aspect-ratio:1;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+#menu .mot img{width:100%;height:100%;object-fit:cover;display:block}
+#menu .mot span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;font:700 14px/1.1 var(--disp);background:linear-gradient(transparent,rgba(0,0,0,.7))}
 #win.low{place-items:end center;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Level</button></header>
+<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Auswahl</button></header>
 <main id="stage"><canvas id="cv"></canvas><button class="pg" id="prev" aria-label="Vorherige Teile">‹</button><button class="pg" id="next2" aria-label="Weitere Teile">›</button></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
@@ -57,6 +70,7 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 </footer>
 <div id="toast"></div>
 
+<div class="overlay" id="menu" hidden><div class="box menu"><h2>Was puzzeln wir?</h2><button class="btn big" id="mlv" type="button">Level spielen</button><h3>Freies Puzzle</h3><p class="mh">Teile</p><div class="cnt" id="mcnt"></div><p class="mh">Bild antippen zum Starten</p><div class="mot" id="mmot"></div><button class="btn" id="mclose" type="button">Schließen</button></div></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 
 <script>
@@ -70,12 +84,14 @@ const WORLDS=[
  {name:'Tierwelt',color:'#8a5a2b',m:[['fuechse','Füchse im Herbst'],['pinguine','Pinguine'],['vogelhaus','Vogelhaus im Winter'],['schmetterlinge','Schmetterlinge'],['pferde','Pferdekoppel'],['igel','Igel im Laub'],['eichhoernchen','Eichhörnchen'],['rehe','Waldlichtung']]},
  {name:'Gemütlich',color:'#b0466e',m:[['kueche','Weihnachtsbäckerei'],['stube','Gute Stube'],['blumenladen','Blumenladen'],['weihnachtsmarkt','Weihnachtsmarkt'],['winterwald','Winterwald'],['kuerbis','Herbsternte'],['kaffeetafel','Kaffeetafel'],['sternennacht','Sternennacht']]}];
 const MOTIFS=WORLDS.flatMap(w=>w.m);
-// Teile je Level (Spalten × Reihen): langsam steigend, jede Welt beginnt etwas leichter, als die vorige endet.
-const GRID=[[3,3],[3,3],[4,3],[4,3],[4,4],[4,4],[5,4],[5,4],
- [4,4],[5,4],[5,5],[5,5],[6,5],[6,5],[6,6],[6,6],
- [5,5],[6,5],[6,6],[6,6],[7,6],[7,6],[7,7],[7,7],
- [6,6],[7,6],[7,7],[7,7],[8,7],[8,7],[8,8],[8,8],
- [7,7],[8,7],[8,8],[8,8],[9,8],[9,8],[9,9],[9,9]];
+// Teile je Level (Spalten × Reihen): von 16 bis 144 Teilen, jede Welt beginnt etwas leichter, als die vorige endet.
+const GRID=[[4,4],[5,4],[5,5],[6,5],[6,6],[7,6],[7,7],[8,7],
+ [7,7],[8,7],[8,8],[9,8],[9,9],[10,9],[10,9],[10,10],
+ [9,9],[10,9],[10,10],[10,10],[11,10],[11,10],[11,11],[11,11],
+ [10,10],[11,10],[11,10],[11,11],[11,11],[12,11],[12,11],[12,12],
+ [11,11],[12,11],[12,11],[12,12],[12,12],[12,12],[12,12],[12,12]];
+// Freies Puzzle: wählbare Teilezahl
+const FREE=[[4,4],[6,6],[8,8],[10,10],[12,12]];
 const MAIN=GRID.length;
 // Bilder, die schon gemalt sind (die übrigen kommen nach und nach; bis dahin springt ein fertiges ein)
 const READY=new Set('garten bauernhof obstgarten baeckerei fenster huehner bienen markt leuchtturm hafen'.split(' '));
@@ -84,16 +100,16 @@ const RL=MOTIFS.filter(m=>READY.has(m[0]));
 function levelInfo(n){
  let m=MOTIFS[(n<=MAIN?n-1:(n-1)*7)%MOTIFS.length];
  if(!READY.has(m[0]))m=RL[(n-1)%RL.length];
- const g=n<=MAIN?GRID[n-1]:[[8,8],[9,8],[9,9]][n%3];
- return{id:m[0],name:m[1],cols:g[0],rows:g[1],world:Math.min(WORLDS.length,Math.ceil(n/8))};
+ const g=n<=MAIN?GRID[n-1]:[[11,11],[12,11],[12,12]][n%3];
+ return{mode:'level',n,seed:n,id:m[0],name:m[1],cols:g[0],rows:g[1],world:Math.min(WORLDS.length,Math.ceil(n/8))};
 }
-// Vorlage (blasses Bild auf dem Brett) ist in den ersten beiden Welten von selbst an.
-const ghostDefault=n=>n<=16;
+function freeInfo(id,k){const m=MOTIFS.find(x=>x[0]===id)||RL[0],g=FREE[k]||FREE[1];let h=0;for(const ch of m[0])h=h*31+ch.charCodeAt(0)|0;
+ return{mode:'free',n:0,seed:(h>>>0)%100000+k*7+500000,id:m[0],name:m[1],cols:g[0],rows:g[1],k,world:0}}
 
 // ---- Speicher ----
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
 const KEY='spielkiste.puzzle.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
-let save={level:1,max:1,stars:{},cur:null};
+let save={level:1,max:1,stars:{},cur:null,ghost:false,mode:'',fk:1,free:null};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,stars:{...(s.stars||{})}}}catch(e){}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'puzzle',save,score:save.max-1},'*')};
@@ -102,7 +118,7 @@ const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PRAISE=['Passt!','Super!','Prima!','Genau!','Toll!','Klasse!'];
 
 // ---- Zustand ----
-let level=1,info,img=null,P=[],tray=[],placed=0,hints=0,won=false,started=false,ghost=true,edgesOnly=false,page=0;
+let level=1,info,img=null,mode='level',P=[],tray=[],placed=0,hints=0,won=false,started=false,ghost=true,edgesOnly=false,page=0;
 let drag=null,sel=null,fx=[],glows=[],winT=-1,introT=-1;
 // Geometrie (CSS-Pixel im Canvas)
 let W=0,H=0,dpr=1,bx=0,by=0,bw=0,bh=0,pw=0,ph=0,S=0,pad=0;
@@ -126,8 +142,8 @@ function shape(c,p,x,y){
  edge(c,x,y,x+pw,y,p.e[0]);edge(c,x+pw,y,x+pw,y+ph,p.e[1]);edge(c,x+pw,y+ph,x,y+ph,p.e[2]);edge(c,x,y+ph,x,y,p.e[3]);
  c.closePath();
 }
-function build(n){
- const{cols,rows}=info,r=rng(n*7919+13),T=()=>({d:r()<.5?1:-1,o:(r()-.5)*.08,k:.92+r()*.16});
+function build(){
+ const{cols,rows}=info,r=rng(info.seed*7919+13),T=()=>({d:r()<.5?1:-1,o:(r()-.5)*.08,k:.92+r()*.16});
  const hE=[],vE=[];
  for(let y=0;y<rows;y++){hE[y]=[];vE[y]=[];for(let x=0;x<cols;x++){hE[y][x]=x<cols-1?T():null;vE[y][x]=y<rows-1?T():null}}
  const flip=e=>e&&{...e,d:-e.d};
@@ -149,19 +165,20 @@ function layout(){
  const{cols,rows}=info,m=W<500?8:16;
  side=W>H*1.05;
  let b;
- if(side){b=Math.min(H-2*m,(W-3*m)*.62);const tw2=Math.min(W-3*m-b,560);bx=(W-(b+m+tw2))/2;by=(H-b)/2}
- else{const minT=Math.max(130,H*.34);b=Math.min(W-2*m,H-minT-2*m,720);bx=(W-b)/2;by=m}
+ if(side){b=Math.min(H-2*m,W-3*m-Math.max(260,(W-3*m)*.3));const tw2=Math.min(W-3*m-b,560);bx=(W-(b+m+tw2))/2;by=(H-b)/2}
+ else{const minT=Math.max(128,H*(info.cols>8?.27:.33));b=Math.min(W-2*m,H-minT-2*m,720);bx=(W-b)/2;by=m}
  bw=bh=b;pw=bw/cols;ph=bh/rows;S=Math.min(pw,ph);pad=Math.ceil(S*.3)+3;
  if(side){const x=bx+b+m;tr={x,y:m,w:Math.min(W-x-m,560),h:H-2*m}}
  else tr={x:m,y:by+b+m*.8,w:W-2*m,h:H-(by+b+m*.8)-m*.5};
  // Felder der Ablage
- const arrows=50,full=(Math.max(pw,ph)+2*pad);
- cs=Math.max(64,Math.min(120,full*.72,Math.max(64,tr.h/2-4)));const cs0=cs;
+ const arrows=46,full=(Math.max(pw,ph)+2*pad);
+ const many=info.cols*info.rows>36;
+ cs=many?Math.max(42,Math.min(80,Math.max(pw,ph)*1.15+pad*.6,tr.h/3-1)):Math.max(64,Math.min(120,Math.max(full*.72,70),Math.max(64,tr.h/2-4)));const cs0=cs;
  const aw=tr.w-2*arrows;
  tcols=Math.max(1,Math.floor(aw/cs));trows=Math.max(1,Math.floor(tr.h/cs));
  if(trows*cs<tr.h&&tr.h/(trows+1)>=62){/* passt */}
  cs=Math.min(aw/tcols,tr.h/trows,cs0*1.12);per=tcols*trows;
- tk=Math.min(1,(cs-4)/(Math.max(pw,ph)+pad*1.1));
+ tk=many?Math.min(1.3,(cs-2)/(Math.max(pw,ph)+pad*.35)):Math.min(1,(cs-4)/(Math.max(pw,ph)+pad*1.1));
  // Bild in Gerätepixeln vorbereiten
  renderPieces();renderBoard();
  const pr=$('prev'),nx=$('next2');
@@ -261,7 +278,7 @@ function frame(now){
   if(off)g.restore();
  }
  // Seitenanzeige
- if(pages()>1&&!won){g.fillStyle='rgba(255,240,220,.85)';g.font="700 14px 'Baloo 2',sans-serif";g.textAlign='center';g.fillText(`Seite ${page+1} von ${pages()}`,tr.x+tr.w/2,tr.y+tr.h-2)}
+ if(pages()>1&&!won){g.fillStyle='rgba(255,240,220,.85)';g.font="700 14px 'Baloo 2',sans-serif";g.textAlign='center';g.fillText(`${page+1} / ${pages()}`,tr.x+tr.w-23,tr.y+tr.h/2+50)}
  if(!tray.length&&!won&&introT<0){}
  // fliegende Teile (Tipp)
  for(const f of fx.filter(f=>f.kind==='fly')){const p=P[f.i];f.t+=dt;const u=Math.min(1,f.t/f.d),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
@@ -335,26 +352,29 @@ function place(p){
  drawPlaced(doneL.getContext('2d'),p);glows.push({i:p.i,t:0});
  Sound.play('pop');setTimeout(()=>Sound.play('ding'),90);
  burst(bx+(p.c+.5)*pw,by+(p.r+.5)*ph,['#fff6c8','#ffd75e','#ffffff'],7,90,'star');
- if(edgesOnly&&!tray.some(i=>P[i].edge)){edgesOnly=false;$('edges').classList.remove('on');toast('Alle Randteile liegen. Jetzt die Mitte!',2400)}
+ if(edgesOnly&&!tray.some(i=>P[i].edge)){edgesOnly=false;$('edges').classList.remove('on');toast('Alle Randteile liegen',2000)}
  pageClamp();
- save.cur={n:level,done:P.filter(q=>q.st==='placed').map(q=>q.i),hints};keep();
+ const st={n:level,id:info.id,k:info.k,g:info.cols+'x'+info.rows,done:P.filter(q=>q.st==='placed').map(q=>q.i),hints};if(mode==='free')save.free=st;else save.cur=st;keep();
  ui();
  if(!tray.length)setTimeout(win,350);
 }
 function win(){
  if(won)return;won=true;winT=0;renderDone();
- const s=hints===0?3:hints<=2?2:1;
- save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1;save.cur=null;store();
+ const s=hints===0?3:hints<=2?2:1,free=mode==='free';
+ if(free)save.free=null;else{save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1;save.cur=null}
+ store();
  Sound.play('win');
  burst(bx+bw/2,by+bh*.45,['#ff5a5f','#ffc93a','#3ddc97','#4cc9f0','#b98cff','#fff'],70,380,'conf');
  setTimeout(()=>{
-  $('wint').textContent=['','Geschafft!','Sehr schön!','Wunderbar!'][s];
+  $('wint').textContent=free?'Fertig!':['','Geschafft!','Sehr schön!','Wunderbar!'][s];
   $('wintext').textContent=`„${info.name}“ ist fertig – ${P.length} Teile.`;
-  $('wintip').textContent=s<3?'Ohne Tipp gibt es drei Sterne.':'';
-  const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
+  $('wintip').textContent=!free&&s<3?'Ohne Tipp gibt es drei Sterne.':'';
+  $('next').textContent=free?'Anderes Bild':'Weiter';
+  const box=document.querySelector('#win .stars');box.hidden=free;
+  const st=[...box.querySelectorAll('i')];st.forEach(e=>e.className='');
   $('win').classList.toggle('low',!side);
   $('win').hidden=false;
-  st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
+  if(!free)st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
  },1500);
 }
 function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||2500)}
@@ -363,8 +383,8 @@ function ui(){
  $('ghost').classList.toggle('on',ghost);$('edges').classList.toggle('on',edgesOnly);
  $('hint').disabled=won||!tray.length;$('edges').disabled=won||!tray.some(i=>P[i].edge);
 }
-$('ghost').onclick=()=>{ghost=!ghost;Sound.play('tap');renderBoard();ui()};
-$('edges').onclick=()=>{edgesOnly=!edgesOnly;page=0;sel=null;Sound.play('whoosh');pageClamp();ui();if(edgesOnly)toast('Nur Randteile – die mit einer geraden Kante.',2200)};
+$('ghost').onclick=()=>{ghost=save.ghost=!ghost;keep();Sound.play('tap');renderBoard();ui();toast(ghost?'Vorlage an':'Vorlage aus',1200)};
+$('edges').onclick=()=>{edgesOnly=!edgesOnly;page=0;sel=null;Sound.play('whoosh');pageClamp();ui();toast(edgesOnly?'Randteile':'Alle Teile',1200)};
 $('hint').onclick=()=>{
  if(won||!tray.length||fx.some(f=>f.kind==='fly'))return;
  const v=view(),i=v[page*per]??v[0],p=P[i];if(i==null)return;
@@ -373,25 +393,25 @@ $('hint').onclick=()=>{
  p.flying=true;ui();
 };
 
-// ---- Level laden ----
-function load(n){
- level=n;info=levelInfo(n);won=false;sel=null;winT=-1;hints=0;drag=null;edgesOnly=false;page=0;fx=[];glows=[];
- $('win').hidden=true;$('lvl').textContent='Level '+n;
- save.level=n;save.max=Math.max(save.max,n);
- build(n);ghost=ghostDefault(n);
- const cur=save.cur&&save.cur.n===n?save.cur:null;
+// ---- Puzzle laden: Level oder freies Puzzle ----
+function load(n){mode='level';save.mode='level';save.level=n;save.max=Math.max(save.max,n);const inf=levelInfo(n),c=save.cur;begin(inf,c&&c.n===n&&c.id===inf.id&&c.g===inf.cols+'x'+inf.rows?c:null)}
+function loadFree(id,k){mode='free';save.mode='free';save.fk=k;const inf=freeInfo(id,k);const c=save.free;begin(inf,c&&c.id===inf.id&&c.g===inf.cols+'x'+inf.rows?c:null)}
+function begin(inf,cur){
+ info=inf;level=inf.mode==='level'?inf.n:0;won=false;sel=null;winT=-1;hints=0;drag=null;edgesOnly=false;page=0;fx=[];glows=[];
+ $('win').hidden=true;$('lvl').textContent=mode==='free'?'Freies Puzzle':'Level '+level;
+ build();ghost=!!save.ghost;
  if(cur){for(const i of cur.done||[])if(P[i])P[i].st='placed';tray=tray.filter(i=>P[i].st!=='placed');hints=cur.hints||0}
- else save.cur={n,done:[],hints:0};
+ else{const st={n:level,id:inf.id,k:inf.k,g:inf.cols+'x'+inf.rows,done:[],hints:0};if(mode==='free')save.free=st;else save.cur=st}
  placed=P.length-tray.length;keep();
- img=null;ui();
- const im=new Image();im.onload=()=>{if(level!==n)return;img=im;layout();
+ img=null;ui();const tok=inf;
+ const im=new Image();im.onload=()=>{if(info!==tok)return;img=im;layout();
   // Teile starten an ihrem Platz im Bild und fliegen dann in die Ablage
   for(const p of P){p.dx=bx+p.c*pw;p.dy=by+p.r*ph;p.dk=1}
   introT=cur&&cur.done.length?-1:(started?0:-1);
   if(introT<0)for(const p of P){const s=slot(p.i);if(s){p.dx=s.x-pw*tk/2;p.dy=s.y-ph*tk/2;p.dk=tk}}
   ui()};
  im.onerror=()=>{if(!/garten\.webp/.test(im.src))im.src='../art/puzzle/garten.webp'};
- im.src='../art/puzzle/'+info.id+'.webp';
+ im.src='../art/puzzle/'+inf.id+'.webp';
 }
 // Einmalige Mini-Anleitung: Ziehen, Antippen, Blättern
 function coach(){
@@ -405,13 +425,13 @@ function coach(){
  Coach.run('puzzle',steps);
 }
 function intro(){
- if(img&&!(save.cur&&save.cur.done&&save.cur.done.length)){introT=0;for(const p of P){p.dx=bx+p.c*pw;p.dy=by+p.r*ph;p.dk=1}}
+ if(img&&!placed){introT=0;for(const p of P){p.dx=bx+p.c*pw;p.dy=by+p.r*ph;p.dk=1}}
  const w=info.world;if(window.Coach&&!Coach.seen('puzzle'))setTimeout(coach,2000);
- if(level>1&&level<=MAIN&&(level-1)%8===0)setTimeout(()=>toast('Neue Welt: '+WORLDS[w-1].name,2600),1700);
+ if(mode==='level'&&level>1&&level<=MAIN&&(level-1)%8===0)setTimeout(()=>toast('Neue Welt: '+WORLDS[w-1].name,2600),1700);
 }
 setInterval(()=>{if(introT>2)introT=-1},200);
-$('next').onclick=()=>{load(level+1);intro()};
-$('again').onclick=()=>{save.cur=null;load(level);intro()};
+$('next').onclick=()=>{if(mode==='free'){$('win').hidden=true;openMenu()}else{load(level+1);intro()}};
+$('again').onclick=()=>{if(mode==='free'){save.free=null;loadFree(info.id,info.k)}else{save.cur=null;load(level)}intro()};
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
 function openMap(){
@@ -421,7 +441,20 @@ function openMap(){
   special:n=>n<=MAIN&&n%8===0?{kind:'end'}:null,
   onPick:n=>{Sound.play('tap');load(n);intro()}});
 }
-$('lvbtn').onclick=()=>openMap();
+$('lvbtn').onclick=()=>openMenu();
+// Auswahl: Level spielen oder freies Puzzle mit Motiv und Teilezahl
+function openMenu(){
+ const k=save.fk??1;
+ $('mlv').innerHTML=`Level spielen<small>weiter mit Level ${Math.max(1,save.level||1)}</small>`;
+ $('mcnt').innerHTML=FREE.map((g,i)=>`<button type="button" data-k="${i}" class="${i===k?'on':''}">${g[0]*g[1]}</button>`).join('');
+ $('mmot').innerHTML=RL.map(m=>`<button type="button" data-id="${m[0]}" aria-label="${m[1]}"><img src="../art/puzzle/klein/${m[0]}.webp" alt="" loading="lazy" onerror="this.src='../art/puzzle/${m[0]}.webp'"><span>${m[1]}</span></button>`).join('');
+ $('menu').hidden=false;
+}
+$('mlv').onclick=()=>{Sound.play('tap');$('menu').hidden=true;if(mode!=='level'){load(Math.max(1,save.level||1));intro()}openMap()};
+$('mcnt').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');save.fk=+b.dataset.k;keep();[...$('mcnt').children].forEach(x=>x.classList.toggle('on',x===b))};
+$('mmot').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');$('menu').hidden=true;loadFree(b.dataset.id,save.fk??1);intro()};
+$('mclose').onclick=()=>{Sound.play('tap');$('menu').hidden=true;if(!started2){started2=true;intro()}};
+let started2=true;
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(img){layout();for(const p of P)if(p.st!=='placed'){const s=slot(p.i);if(s){p.dx=s.x-pw*tk/2;p.dy=s.y-ph*tk/2;p.dk=tk}}}})});
 
 // ---- Gemalte Symbole für die Holzknöpfe ----
@@ -451,10 +484,11 @@ document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url
  show();$('snd').onclick=()=>{real.click();show()}}
 Sound.song({bpm:76,mel:[67,0,64,0,65,67,0,0,72,0,71,69,67,0,0,0,65,0,64,62,64,0,67,0,60,0,62,64,62,0,0,0],bass:[48,45,41,43,48,45,41,43]});
 
-load(Math.max(1,save.level||1));
+const firstTime=!save.mode;
+if(save.mode==='free'&&save.free)loadFree(save.free.id,save.free.k);else load(Math.max(1,save.level||1));
 requestAnimationFrame(frame);
 if(location.hash==='#test')window.__pz={P:()=>P,tray:()=>tray,place:i=>place(P[i]),load,won:()=>won,geo:()=>({bx,by,bw,bh,pw,ph,tr,cs,per,tk,side}),slot};
-Sound.splash('Bilderpuzzle',()=>{started=true;intro()});
+Sound.splash('Bilderpuzzle',()=>{started=true;if(firstTime){started2=false;openMenu()}else intro()});
 }
 </script>
 </body>
