@@ -11,7 +11,7 @@ RP.CFG={mir:true,g:1.12,
  bump:{mode:'pts',br:18,pts:[[112,256,0,30,1.1,0,18,26,0]]},
  ring:{mode:'pts',x:230,y:262,gr:10,pts:[[92,186],[150,176],[290,182],[152,318]]},
  hub:{x:230,y:262,cycle:5,open:.55}};
-RP.TH={id:'vulkan',sprites:{drache:'vulkan-drache.webp',glut:'vulkan-glut.webp',brocken:'vulkan-brocken.webp',see:'vulkan-see.webp',krater:'vulkan-krater.webp'},idx:3,title:'Vulkan',sub:'Bring dem kleinen Drachen sein Feuer zurück',
+RP.TH={id:'vulkan',sprites:{bahn_lava:'bahn-lava.webp',bahn_lila:'bahn-rohr-lila.webp',drache:'vulkan-drache.webp',glut:'vulkan-glut.webp',brocken:'vulkan-brocken.webp',see:'vulkan-see.webp',krater:'vulkan-krater.webp'},idx:3,title:'Vulkan',sub:'Bring dem kleinen Drachen sein Feuer zurück',
  rule:{saver:0,kickStart:false},dmd:[[40,8,4],[120,24,6],[224,70,10],[255,176,64]],
  modes:[{name:'BROCKEN',intro:'LAVABROCKEN JAGEN',hint:'TRIFF DEN BROCKEN',n:6,t:45,anim:'glut'},{name:'LAVASTROM',intro:'LAVASTROM REITEN',hint:'FAHR STROM UND TUNNEL',n:4,t:45,anim:'glut'},
   {name:'GLUTSTEINE',intro:'GLUTSTEINE SAMMELN',hint:'TRIFF DIE GLUTSTEINE',n:6,t:45,anim:'glut'},{name:'FUNKEN',intro:'FUNKENFLUG',hint:'TRIFF DAS BLINKLICHT',n:4,t:50,anim:'drache'}],
@@ -27,7 +27,7 @@ RP.TH={id:'vulkan',sprites:{drache:'vulkan-drache.webp',glut:'vulkan-glut.webp',
  pal:{mood:'ember',ringLbl:[230,192],walls:{rock:['#0d0610','#3a3038','#6a5a66']},noBulbs:true,pat:'cracks',floorPat:true,stars:true,star:[150,40],dark:.36,darkC:'6,1,2',bg:['#0d0610','#2a0a12','#3a0e0a','#1a0808'],pools:[[106,288,110,'rgba(255,90,20,.24)'],[230,286,130,'rgba(255,170,40,.2)'],[188,690,210,'rgba(255,80,20,.14)'],[30,610,80,'rgba(255,140,30,.22)']],
   orn:['rgba(255,90,20,.25)','rgba(255,200,120,.35)'],crown:['rgba(255,90,20,.45)','rgba(255,200,60,.4)'],magLbl:'#ffc9a0',mag:['#ff9a4a','#b0300a','#2a0806','#ffffff','#ffe08a','#ff5a1c','red'],side:['#2a2028','#3a2c34'],
   yard:['#3a0e0a','#1a0606'],pond:['#2a1030','#120818'],booth:['#3a2c34','#6a5868','#0d0610'],sling:['#ffc46b','#ff6a1c','rgba(255,240,160,.9)'],flip:['#ffb199','#ff4a1c','#8a1c04'],ballTint:'255,150,80',
-  rampA:{k:'flume',c:['#5a1004','#c9300a','#ff8a1c','rgba(255,240,160,.5)'],e:['#1a0a08','#5a5560','#a8a0b0','#2a2228'],rip:'255,230,120'},rampB:{k:'pipe',c:['#1e0a3a','#7a3fd6','#e0c8ff','#3f1c80']},lblA:'#ffc9a0',lblB:'#e0c8ff',lblRing:'#ffc9a0',
+  rampA:{tex:'bahn_lava',k:'flume',c:['#5a1004','#c9300a','#ff8a1c','rgba(255,240,160,.5)'],e:['#1a0a08','#5a5560','#a8a0b0','#2a2228'],rip:'255,230,120'},rampB:{tex:'bahn_lila',k:'pipe',c:['#1e0a3a','#7a3fd6','#e0c8ff','#3f1c80']},lblA:'#ffc9a0',lblB:'#e0c8ff',lblRing:'#ffc9a0',
   bglow:'red',rideCols:['#ff7a3c','#ff4a1c','#ffb52e','#ffe08a'],rideGlow:['red','red','gold','gold'],bulbs:['red','gold','gold'],bulbOff:'#5a2a1a',cannon:false},
  art:{
   // Mitte: der Lavasee mit Schollen

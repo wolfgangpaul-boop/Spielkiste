@@ -11,7 +11,7 @@ RP.CFG={g:.86,
  bump:{mode:'pts',br:15,pts:[[94,276,5,0,1.2,0],[282,276,-5,0,1.2,0],[188,322,0,4,1.5,1]]},
  hub:{x:188,y:216},
  ring:{mode:'pts',x:188,y:216,gr:10,pts:[[130,212,0,9,1.6,0],[246,212,0,9,1.6,0],[152,270,8,0,1.3,.7],[224,270,-8,0,1.3,.7]]}};
-RP.TH={id:'meer',sprites:{krake:'meer-krake.webp',qualle:'meer-qualle.webp',muschel:'meer-muschel.webp',koralle:'meer-koralle.webp',truhe:'meer-truhe.webp',strudel:'meer-strudel.webp'},idx:1,title:'Meeresgrund',sub:'Bring die Krake zum Lachen',
+RP.TH={id:'meer',sprites:{bahn_wt:'bahn-wasser-tuerkis.webp',krake:'meer-krake.webp',qualle:'meer-qualle.webp',muschel:'meer-muschel.webp',koralle:'meer-koralle.webp',truhe:'meer-truhe.webp',strudel:'meer-strudel.webp'},idx:1,title:'Meeresgrund',sub:'Bring die Krake zum Lachen',
  rule:{saver:14},dmd:[[4,22,30],[0,70,92],[0,150,182],[130,242,255]],
  modes:[{name:'QUALLEN',intro:'QUALLENTANZ',hint:'TRIFF DIE QUALLEN',n:9,t:70,anim:'qualle'},{name:'WELLEN',intro:'WELLENREITEN',hint:'FAHR WELLE UND ROHR',n:3,t:60,anim:'wasser'},
   {name:'KRAKE',intro:'KRAKE KITZELN',hint:'TRIFF IHRE ARME',n:5,t:65,anim:'krake'},{name:'FISCHE',intro:'FISCHSCHWARM',hint:'TRIFF DAS BLINKLICHT',n:3,t:70,anim:'fisch'}],
@@ -27,7 +27,7 @@ RP.TH={id:'meer',sprites:{krake:'meer-krake.webp',qualle:'meer-qualle.webp',musc
  pal:{ringLbl:[188,170],mood:'water',noBulbs:true,pat:'waves',floorPat:true,stars:false,dark:.3,darkC:'2,16,28',bg:['#052235','#0a4560','#0d5a66','#0a3b4a'],pools:[[106,288,110,'rgba(255,143,208,.2)'],[230,286,125,'rgba(160,110,255,.22)'],[188,690,210,'rgba(80,230,220,.14)'],[30,610,70,'rgba(255,215,106,.18)']],
   orn:['rgba(120,240,230,.22)','rgba(220,250,255,.35)'],crown:['rgba(80,230,220,.35)','rgba(255,255,255,.25)'],magLbl:'#bff6ff',mag:['#7fd6e6','#2a7f9a','#0a2c3c','#ffffff','#9ff3ff','#2aa7c9','cyan'],side:['#0e6a7a','#0a4f62'],
   yard:['#0b5563','#083846'],pond:['#134a6b','#0b2f4a'],booth:['#ff8fa8','#ffe3ea','#a8324f'],sling:['#fff0b8','#ffc46b','rgba(255,107,107,.9)'],flip:['#ffa3a3','#ff6b6b','#a8323a'],ballTint:'150,240,255',
-  rampA:{k:'flume',c:['#0a6a78','#14a3a8','#5fe0d6','rgba(230,255,250,.4)'],e:['#0b3c46','#9fe8e0','#ffffff','#3f9a94']},rampB:{k:'pipe',c:['#0b3350','#3b8fc4','#d8f4ff','#1c5a88']},lblA:'#b8fff4',lblB:'#cfeaff',lblRing:'#e3d1ff',
+  rampA:{tex:'bahn_wt',k:'flume',c:['#0a6a78','#14a3a8','#5fe0d6','rgba(230,255,250,.4)'],e:['#0b3c46','#9fe8e0','#ffffff','#3f9a94']},rampB:{tex:'bahn_wasser',k:'pipe',c:['#0b3350','#3b8fc4','#d8f4ff','#1c5a88']},lblA:'#b8fff4',lblB:'#cfeaff',lblRing:'#e3d1ff',
   bglow:'pink',rideCols:['#ff8fd0','#4de3e3','#b197fc','#ffd76a'],rideGlow:['pink','cyan','violet','gold'],bulbs:['cyan','white','blue'],bulbOff:'#3a7f90',cannon:false},
  art:{
   // Korallen als Stifte
