@@ -387,7 +387,7 @@ function fit(){
  const line=(pts,w,col,dx=0,dy=0,blur=0,cap='round')=>{if(pts.length<2)return;b.save();if(blur){b.shadowColor=col;b.shadowBlur=blur}b.lineWidth=w;b.strokeStyle=col;b.lineCap=cap;b.lineJoin='round';b.beginPath();pts.forEach(([x,y],i)=>i?b.lineTo(x+dx,y+dy):b.moveTo(x+dx,y+dy));b.stroke();b.restore()};
  const MT=MATS[A.mat],groove=(pts,cap)=>{line(pts,38,MT.rim[0],0,0,0,cap);line(pts,36,MT.rim[1],0,-1.5,0,cap);line(pts,34,MT.rim[2],0,0,0,cap);line(pts,27,MT.tr[0],0,0,0,cap);line(pts,25,MT.tr[1],0,1.5,0,cap);line(pts,20,MT.tr[2],0,2.5,0,cap);line(pts,3,MT.glow||'rgba(255,255,255,.18)',0,MT.glow?0:7,MT.glow?6:0,cap)};
  // Gemalte Rinne: das nahtlose Bildstück folgt der Kurve in schmalen Scheiben
- const RAIL=partOf(A.mat,'rinne'),RW=40,paint=pts=>{if(pts.length<2)return;const sc=RAIL.naturalHeight/RW,TW=RAIL.naturalWidth,RH=RAIL.naturalHeight;let d=0;
+ const KNOT=partOf(A.mat,'knoten'),RAIL=partOf(A.mat,'rinne'),RW=40,paint=pts=>{if(pts.length<2)return;const sc=RAIL.naturalHeight/RW,TW=RAIL.naturalWidth,RH=RAIL.naturalHeight;let d=0;
   /* Rinne auf eigener Ebene: Bildscheiben, dann exakt auf die Bahnform (runde Ecken) zugeschnitten, darunter Farbbänder aus dem Bild, die Lücken in scharfen Ecken füllen */
   const o=document.createElement('canvas');o.width=b.canvas.width;o.height=b.canvas.height;const g=o.getContext('2d');g.setTransform(b.getTransform());
   const path=()=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))};
@@ -400,7 +400,9 @@ function fit(){
   if(!RAIL._rows){const t=document.createElement('canvas');t.width=64;t.height=RH;const tg=t.getContext('2d');tg.drawImage(RAIL,0,0,64,RH);const D=tg.getImageData(0,0,64,RH).data;RAIL._rows=[];for(let r=0;r<RH;r++){let R=0,G=0,B=0;for(let c=0;c<64;c++){const k=(r*64+c)*4;R+=D[k];G+=D[k+1];B+=D[k+2]}RAIL._rows.push([R/64,G/64,B/64])}}
   const rows=RAIL._rows;g.globalCompositeOperation='destination-over';
   for(let k=RW/2-1;k>=0;k--){const r1=rows[Math.floor(k/RW*RH)],r2=rows[RH-1-Math.floor(k/RW*RH)];g.strokeStyle=`rgb(${(r1[0]+r2[0])/2|0},${(r1[1]+r2[1])/2|0},${(r1[2]+r2[2])/2|0})`;g.lineWidth=RW-2*k;path();g.stroke()}
-  b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(o,0,0);b.restore()};
+  b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(o,0,0);b.restore();
+  /* gemaltes rundes Verbindungsstück auf jeder scharfen Spitze */
+  if(KNOT&&KNOT.naturalWidth)for(let i=0;i<n;i++)if(sharp[i]&&(i==0||!sharp[i-1])){let j=i;while(j<n-1&&sharp[j+1])j++;const m=pts[(i+j)>>1],kw=RW*1.62;if(map.tr.some(T=>{const E=T.s[T.s.length-1],C=T.s[(T.cave||0)>>1]||T.s[0];return Math.hypot(m[0]-E[0],m[1]-E[1])<62||Math.hypot(m[0]-C[0],m[1]-C[1])<62}))continue;b.drawImage(KNOT,m[0]-kw/2,m[1]-kw/2,kw,kw)}};
  if(!IM)scenery(b,A.deco,map);
  map.tr.forEach(T=>pieces(T).forEach(p=>line(p,44,'rgba(25,12,0,.26)',0,7,16)));
  map.tr.forEach(T=>pieces(T).forEach(p=>RAIL?paint(p):groove(p)));
