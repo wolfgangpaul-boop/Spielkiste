@@ -19,11 +19,11 @@ const SHOTS=['orbL','A','bank','wheel','B','orbR'];
 RP.MODES=MODES;RP.SHOTS=SHOTS;
 const G=RP.G={};let timers=[];
 const after=(t,f)=>timers.push({t,f});
-function add(n){if(G.tilt)return;G.score+=Math.round(n*(G.round||1)/10)*10}
+function add(n){if(G.tilt)return;G.score+=Math.round(n*(G.round||1)*(S.time<(G.hot||0)?2:1)/10)*10}
 RP.newGame=()=>{timers=[];S.balls.length=0;Object.assign(G,{score:0,ball:1,extra:0,round:1,state:'plunge',done:[0,0,0,0],mode:null,zelt:true,loopings:0,loops:0,gondN:0,
   jack:15000,mb:null,over:false,lastMode:-1,cupRound:0,bells:0,prog:[0,0,0,0]});newBallState();serve();
  say(TX.start,{dur:3.2,anim:TX.startAnim})};
-function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[RU.kickStart,RU.kickStart],saver:0,bumpN:0,drops:0,lose:false,shoot:T.shoot.map(()=>0),lock:false,magnet:false,combo:0,comboT:0,
+function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[RU.kickStart,RU.kickStart],saver:0,bumpN:0,drops:0,lose:false,shoot:T.shoot.map(()=>0),lock:false,magnet:false,combo:0,comboT:0,hot:0,chain:0,chainT:0,
   spinA:0,spinV:0,lukH:0,lukV:0,tilt:false,warn:0,nudges:[],first:true,cup:null,bonus:null,inT:[0,0],mode:null,target:null,pull:0});
  T.drops.forEach(d=>{d.up=true;d.s.on=true});S.gondolas.forEach(g=>g.lit=false);T.magnet.pull=false;T.flips.forEach(f=>f.down=false)}
 function serve(auto){const b=RP.newBall();if(auto)after(.7,()=>{if(b.st==='plunger')RP.launch(b,.7)});else G.state='plunge';return b}
@@ -43,7 +43,7 @@ function modeHit(id,x,y){const m=G.mode;if(!m||MODES[m.i].id!==id)return false;m
 function shot(id,x,y){ // ein Hauptschuss wurde getroffen
  if(G.mode&&MODES[G.mode.i].id==='schiessbude'&&G.target===id)modeHit('schiessbude',x,y);
  if(G.mb&&(id==='A'||id==='B')){jackpot(x,y)}
- const now=S.time;if(now<G.comboT&&G.lastShot!==id){G.combo++;add(1000*G.combo);if(G.combo>=2)say(G.combo+'ER KOMBO',{dur:1.2})}else G.combo=0;G.comboT=now+4.5;G.lastShot=id}
+ const now=S.time;if(now<G.comboT&&G.lastShot!==id){G.combo++;add((RU.own==='express'?2500:1000)*G.combo);if(G.combo>=2)say(G.combo+'ER KOMBO',{dur:1.2})}else G.combo=0;G.comboT=now+(RU.own==='express'?8:4.5);G.lastShot=id}
 function jackpot(x,y){add(G.jack);say('JACKPOT '+fmt(G.jack),{dur:2,big:true,anim:'feuer'});G.jack+=2500;sfx('win');fx('firework',x,y);fx('shake',6)}
 const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');RP.fmt=fmt;
 function startMB(kind,b){G.mb=kind;G.saver=S.time+18;G.jack=kind==='finale'?20000:8000;const n=kind==='finale'?2:1;
@@ -79,7 +79,7 @@ RP.onEvent((n,b,a,c)=>{
  case'sling':add(10);sfx('bump');fx('sling',a);break;
  case'kicker':add(50);sfx('bump');break;
  case'roof':add(50);sfx('bounce');fx('roof');break;
- case'bumper':{const k=G.mode&&MODES[G.mode.i].id==='karussell';add(k?500:100);G.bumpN++;S.bumpers[a].flash=1;sfx('bumper');fx('spark',b.x,b.y);if(k)modeHit('karussell',b.x,b.y);break}
+ case'bumper':{const k=G.mode&&MODES[G.mode.i].id==='karussell';add(k?500:100);G.bumpN++;if(RU.own==='chain'){G.chain=S.time<(G.chainT||0)?G.chain+1:1;G.chainT=S.time+2.5;add(50*G.chain);if(G.chain===8){add(5000);say(TX.own,{dur:1.8,big:true});sfx('win');G.chain=0}}S.bumpers[a].flash=1;sfx('bumper');fx('spark',b.x,b.y);if(k)modeHit('karussell',b.x,b.y);break}
  case'gondola':{const g=S.gondolas[a];g.flash=1;sfx('ding');if(!g.lit){g.lit=true;G.gondN++;add(500);if(G.mode)modeHit('riesenrad',g.x,g.y);
    if(S.gondolas.every(q=>q.lit)){add(20000);say(TX.ringJack,{dur:2.4,big:true,anim:TX.ringAnim});sfx('win');after(1.2,()=>S.gondolas.forEach(q=>q.lit=false))}}else add(100);
    if(G.mode&&MODES[G.mode.i].id==='schiessbude'&&G.target==='wheel')modeHit('schiessbude',g.x,g.y);break}
@@ -106,7 +106,7 @@ function scoop(b,id,viaRamp){
   after(G.mb?1:2.2,()=>{sfx('cork');if(up){sfx('whoosh');RP.ride(b,T.toTop,{v:1000,hidden:true,done:q=>{q.vx=0;q.vy=80}})}else{RP.release(b,TENT_OUT[0],TENT_OUT[1]);b.cool=.6}})}
  else if(id==='lose'){sfx('cork');add(2000);if(G.lose&&!G.mb)cupStart(b);else after(.6,()=>lift(b))}
  else if(id==='hub'){sfx('cork');if(G.lock&&!G.mb){G.lock=false;G.shoot=T.shoot.map(()=>0);startMB('gondel',b);after(2.4,()=>RP.release(b,0,260))}
-  else{add(1500);say(TX.hub,{dur:1});after(.7,()=>RP.release(b,40,240))}}}
+  else{add(1500);if(RU.own==='heat'){G.hot=S.time+12;say(TX.own,{dur:1.8,big:true});sfx('win')}else say(TX.hub,{dur:1});after(.7,()=>RP.release(b,40,240))}}}
 const FORT=[['10.000 PUNKTE',()=>add(10000)],[TX.kicks,()=>G.kick=[true,true]],['BONUS MAL ZWEI',()=>G.mult=Math.min(6,G.mult+1)],['KUGELRETTER',()=>G.saver=S.time+20],[TX.boothOpen,()=>{T.drops.forEach(d=>{d.up=false;d.s.on=false});G.drops=5;G.lose=true}]];
 function fortune(b){const f=FORT[Math.floor(Math.random()*FORT.length)];say(TX.fort,{dur:1.5,anim:TX.fortAnim});sfx('pour');
  after(1.5,()=>{f[1]();say(f[0],{dur:2,big:true});sfx('ding')});after(2.3,()=>{const l=Math.random()<.5;RP.release(b,l?-95:95,-250);b.cool=.8})}
@@ -119,7 +119,7 @@ function sensor(b,s){
  case'orbR':if(b.vy>0&&b.orb&&S.time-b.orb<3.5){b.orb=0;G.loops++;add(2500);say('RUNDE '+G.loops,{dur:1.3,anim:'lights'});sfx('ding')}
    else if(b.vy<0){b.orbR=S.time;add(750);shot('orbR',b.x,b.y);if(G.mode&&MODES[G.mode.i].id==='karussell'){modeHit('karussell',b.x,b.y)}}break;
  case'inL':case'inR':{add(100);G.inT[s.id==='inL'?0:1]=S.time+4;sfx('tap');break}
- case'outL':case'outR':{const k=s.id==='outL'?0:1;if(b.vy>0&&G.kick[k]&&!G.tilt){if(!RU.kickAlways)G.kick[k]=false;b.vx=0;b.vy=-1750*RP.GS;say(TX.kick,{dur:1.4,big:true});sfx('launch');fx('shake',7);fx('spark',b.x,b.y)}else if(b.vy>0)sfx('lose');break}
+ case'outL':case'outR':{const k=s.id==='outL'?0:1;if(b.vy>0&&G.kick[k]&&!G.tilt){if(!RU.kickAlways){G.kick[k]=false;if(RU.regrow)after(RU.regrow,()=>{if(!G.kick[k]&&G.state==='play'){G.kick[k]=true;sfx('ding')}})}b.vx=0;b.vy=-1750*RP.GS;say(TX.kick,{dur:1.4,big:true});sfx('launch');fx('shake',7);fx('spark',b.x,b.y)}else if(b.vy>0)sfx('lose');break}
  case'gap':if(b.vy<0)shot('wheel',b.x,b.y);break}}
 function drain(b){const n=inPlay();
  if(n>=1){if(G.mb&&n===1)endMB();return}

@@ -13,7 +13,7 @@ RP.CFG={g:1.06,
 const cactus=(g,x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);g.lineCap='round';g.strokeStyle='#1f6b3a';g.lineWidth=9;g.beginPath();g.moveTo(0,10);g.lineTo(0,-12);g.moveTo(-9,-2);g.lineTo(-9,4);g.lineTo(0,4);g.moveTo(9,-8);g.lineTo(9,-1);g.lineTo(0,-1);g.stroke();
  g.strokeStyle='#3fa35c';g.lineWidth=5;g.stroke();g.fillStyle='#ff8fb0';g.beginPath();g.arc(0,-15,2.5,0,TAU);g.fill();g.restore()};
 RP.TH={id:'wueste',sprites:{bahn_gleis:'bahn-gleis.webp',bahn_sand:'bahn-sand.webp',lok:'wueste-lok.webp',waggon:'wueste-waggon.webp',fels:'wueste-fels.webp',turm:'wueste-turm.webp',bahnhof:'wueste-bahnhof.webp',oase:'wueste-oase.webp'},idx:2,title:'Wüstenrallye',sub:'Mit der Blechlok zur Oase',
- rule:{saver:6},
+ rule:{saver:6,own:'express'},
  modes:[{name:'FELSEN',intro:'FELSENSLALOM',hint:'TRIFF DIE FELSEN',n:10,t:50,anim:'kaktus'},{name:'RALLYE',intro:'WÜSTENRALLYE',hint:'FAHR DÜNE UND PISTE',n:4,t:50,anim:'lok'},
   {name:'WAGGONS',intro:'WAGGONS ANHÄNGEN',hint:'TRIFF DEN ZUG',n:6,t:50,anim:'lok'},{name:'WASSER',intro:'WASSER HOLEN',hint:'TRIFF DAS BLINKLICHT',n:4,t:55,anim:'wasser'}],
  tx:{start:'AUF ZUR OASE! HÄNG DIE WAGGONS AN!',startAnim:'lok',done:' GESCHAFFT!',allDone:'ZUG KOMPLETT! AB ZUM BAHNHOF!',next:'NÄCHSTER AUFTRAG AM BAHNHOF',finale:'SANDSTURM-RENNEN!',mb:'DAMPF-MULTIBALL',
@@ -21,7 +21,7 @@ RP.TH={id:'wueste',sprites:{bahn_gleis:'bahn-gleis.webp',bahn_sand:'bahn-sand.we
   hole:'BAHNHOF 1.000',hub:'WASSERTURM 1.500',fort:'DIE OASE FLIMMERT ...',boothOpen:'SALOON OFFEN',lanes:'OASE IN SICHT',bell:'KESSEL HEISS! DAMPF BEREIT',bellAnim:'lok',timeUp:'ZEIT UM – AM BAHNHOF GEHT ES WEITER',
   ringJack:'ZUG-JACKPOT',ringAnim:'lok',bonus:['FELSEN','DÜNEN','WAGGONS','ETAPPEN'],word:'WAGEN',sBooth:'SALOON: HÜTCHENSPIEL',sLock:'WASSERTURM OFFEN',sFinale:'BAHNHOF: SANDSTURM',sHole:'BAHNHOF: ',cup:'HÜTCHENSPIEL'},
  lbl:{A:'DÜNE',B:'PISTE',mag:'OASE',hole:'BAHNHOF',booth:'SALOON',ring:'BLECHLOK',kick:'DAMPF'},
- help:['<b>Links und rechts tippen</b> bewegt die Flipper. Halten fängt die Kugel.','<b>Abschuss:</b> Finger halten und loslassen.','<b>Rütteln:</b> schnell nach oben wischen. Nicht zu oft!','Der schnelle Tisch: Die Kugel rollt flotter, der Retter hilft nur kurz und die Aufträge haben wenig Zeit.',
+ help:['<b>Links und rechts tippen</b> bewegt die Flipper. Halten fängt die Kugel.','<b>Abschuss:</b> Finger halten und loslassen.','<b>Rütteln:</b> schnell nach oben wischen. Nicht zu oft!','<b>Fahrplan:</b> Verschiedene Schüsse nacheinander bilden eine Kombo. Hier hast du dafür acht Sekunden Zeit, und jede Kombo zählt mehr als doppelt.','Der schnelle Tisch: Die Kugel rollt flotter, der Retter hilft nur kurz und die Aufträge haben wenig Zeit.',
   'Der <b>Bahnhof</b> links in der Wand vergibt die Aufträge. Du triffst ihn mit dem kleinen Flipper rechts oder über die <b>Düne</b>, wenn der Pfeil blinkt.','Vier Etappen geschafft: Am Bahnhof startet das <b>Sandsturm-Rennen</b> mit drei Kugeln.',
   '<b>W-A-G-E-N</b> umwerfen öffnet den Saloon mit dem Hütchenspiel.','Die <b>Piste</b> bringt die Kugel zum kleinen Flipper. Die vier Ziele neben dem Bahnhof öffnen den Wasserturm: Multiball.'],
  C:{night1:'#3a1f5c',night2:'#b5493a',cream:'#fff1d0',gold:'#ffd23f',red:'#d9482b',redD:'#7a1f10',redL:'#ffb199',pink:'#ffb347',insOff:'#5a2a14',clear:'#1e0e08',frame:'#2a1408',lane:'#4a2412',ink:'rgba(60,24,8,.85)',hole:'#1a0a04'},
