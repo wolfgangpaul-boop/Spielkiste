@@ -22,7 +22,8 @@ function open(o){
  const cur=o.current||1,max=Math.max(o.max||cur,cur),starsOf=o.stars||(()=>0),spec=o.special||(()=>null);
  const unlocked=o.unlocked||(n=>n<=max);
  // Welten auf eine sichtbare Länge bringen (offene Welten: bis 10 Level hinter dem Fortschritt)
- const worlds=o.worlds.map(w=>({...w,to:Math.min(w.to,Math.max(w.from+19,max+10))})).filter((w,i)=>i===0||w.from<=Math.max(max+10,o.worlds[0].to));
+ // Feste Welten immer ganz zeigen (gesperrt), damit man sieht, was noch kommt; nur die endlose Welt wird abgeschnitten.
+ const worlds=o.worlds.map(w=>w.to<1e8?{...w}:{...w,to:Math.max(w.from+19,max+10)}).filter((w,i)=>i===0||w.to<1e8||w.from<=max+10);
  let total=0,got=0;
  for(const w of worlds){w.stars=0;w.count=w.to-w.from+1;for(let n=w.from;n<=w.to;n++)w.stars+=starsOf(n)||0;got+=w.stars;if(w.to<1e8)total+=w.count*3}
  const p=PROFILE(),pc=(p&&p.color)||'#ff5a5f',pi=((p&&p.name)||'Du').trim().charAt(0).toUpperCase()||'D';
@@ -53,10 +54,12 @@ function open(o){
    const b=document.createElement('button');
    b.className='lm-node'+(!open?' lock':n===cur?' cur':st||n<max?' done':' open')+(sp?' sp-'+(sp.kind||'boss'):'');
    b.style.left=x+'%';b.style.top=y+'px';b.dataset.n=n;b.setAttribute('aria-label','Level '+n+(open?'':' gesperrt'));
-   b.innerHTML=`<span class="lm-disc"><span class="lm-num">${n}</span>${open?'':'<span class="lm-lock"></span>'}${sp?`<span class="lm-badge">${sp.img?`<img src="${esc(sp.img)}" alt="">`:esc(sp.badge||({boss:'♛',key:'⚷',end:'★'})[sp.kind||'boss']||'♛')}</span>`:''}</span>`+
+   b.innerHTML=`<span class="lm-disc"><span class="lm-num">${n}</span>${open?'':'<span class="lm-lock"></span>'}${sp&&sp.kind!=='pic'?`<span class="lm-badge">${sp.img?`<img src="${esc(sp.img)}" alt="">`:esc(sp.badge||({boss:'♛',key:'⚷',end:'★'})[sp.kind||'boss']||'♛')}</span>`:''}</span>`+
     `<span class="lm-stars">${[0,1,2].map(i=>`<i class="${i<st?'on':''}">★</i>`).join('')}</span>`+(sp&&sp.label?`<span class="lm-label"></span>`:'');
    if(sp&&sp.label)b.querySelector('.lm-label').textContent=sp.label;
    sec.appendChild(b);nodeEls[n]=b;
+   // Entdecktes Bild neben dem Level (z. B. Pfeilwege-Motive)
+   if(sp&&sp.pic){const f=document.createElement('div');f.className='lm-pic'+(x<50?' r':' l');f.style.left=x+'%';f.style.top=y+'px';f.innerHTML=`<img src="${esc(sp.pic)}" alt=""><span></span>`;f.querySelector('span').textContent=sp.picName||'';sec.appendChild(f)}
   }
   gi+=cnt;ws.appendChild(sec);
  }
