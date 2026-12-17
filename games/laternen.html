@@ -242,7 +242,6 @@ function pop(o,src){
  flashes.push({x:o.x,y:o.y,t:0,g:COLS[o.col]?COLS[o.col].g:'255,240,200',r:R0*(o.big?9:6.5)});skyGlow=Math.min(.1,skyGlow+.03);skyCol=COLS[o.col]?COLS[o.col].g:'255,240,200';
  if(o.mate&&o.mate.alive){const m=o.mate;setTimeout(()=>{if(m.alive&&state==='chain'){m.hp=1;pop(m,{col:m.col,scale:sc})}},140)}
  if(popped===L.goal){texts.push({x:W/2,y:H*.3,t:0,s:'Ziel erreicht!',c:'#ffe08a',big:1});chime(12,.25);setTimeout(()=>chime(16,.22),110)}
- if(popped===L.lan){texts.push({x:W/2,y:H*.4,t:0,s:'Alle Laternen!',c:'#fff',big:1})}
  shake=Math.min(6,shake+1.2);hud();
 }
 function burst(x,y,col,n,sp){const C=col>=0?COLS[col]:{c:'#fff3c4',l:'#fff'};for(let i=0;i<n;i++){const a=Math.random()*7,v=sp*(.3+Math.random()*.8);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:0,life:.6+Math.random()*.6,c:Math.random()<.5?C.c:C.l,s:1.5+Math.random()*2.2})}}
@@ -295,7 +294,7 @@ function update(dt){if(newsTip){if(Coach.active())return;newsTip=false}clock+=dt
  rings=rings.filter(k=>k.t<GROW+k.hold+.35);
  for(const p of parts){p.px=p.x;p.py=p.y;p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.rk!==undefined){p.vy+=200*dt;if(p.t>=p.life){p.dead=true;burstSky(p)}}else if(p.gl){p.vy+=25*dt;p.vx*=.96;p.vy*=.96}else if(p.em){p.vy-=12*dt;p.vx+=Math.sin(p.t*5+p.ph)*30*dt;p.vx*=.98}else if(p.sh){p.vy+=90*dt;p.vx*=.97;p.vy*=.985;p.rot+=p.vr*dt;p.vx+=Math.sin(p.t*6+p.rot)*14*dt}else{p.vy+=60*dt;p.vx*=.98}}
  parts=parts.filter(p=>!p.dead&&p.t<p.life);
- for(const x of texts)x.t+=dt;texts=texts.filter(x=>x.t<(x.big?1.8:1.1));
+ for(const x of texts)x.t+=dt;texts=texts.filter(x=>x.t<(x.life||(x.big?1.8:1.1)));
  for(const f of flashes)f.t+=dt;flashes=flashes.filter(f=>f.t<.45);skyGlow=Math.max(0,skyGlow-dt*.45);
  shake=Math.max(0,shake-dt*10);
  if(state==='aim'&&hintOn){hintT-=dt;if(hintT<=0){hint=bestSpot();hintT=.25}}
@@ -315,7 +314,7 @@ function finish(){
  if(ok){
   fails=0;const two=L.goal+Math.ceil((L.lan-L.goal)/2),st=popped>=L.lan?3:popped>=two?2:1;
   save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);store();
-  Sound.play('win');if(st===3){finale();texts.push({x:W/2,y:H*.3,t:0,s:'Großes Feuerwerk!',c:'#fff1c4',big:1})}
+  Sound.play('win');if(st===3){finale();texts.push({x:W/2,y:H*.32,t:0,s:'Der ganze Himmel leuchtet!',c:'#f3d48a',big:1,life:3.4})}
   setTimeout(()=>{$('wint').textContent=st===3?'Alle Laternen!':st===2?'Wunderschön!':'Geschafft!';$('wintext').textContent=`${popped} von ${L.lan} Laternen, längste Kette ${best}.`;
    $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chime(8+k*3,.18)},250+k*260))},st===3?4600:900);
  }else{
@@ -376,7 +375,7 @@ function draw(){
   if(p.px!==undefined&&(p.rk!==undefined||p.em)){c.globalAlpha=a*.5;c.strokeStyle=p.c;c.lineWidth=p.s*.7;c.beginPath();c.moveTo(p.px+(p.px-p.x)*3,p.py+(p.py-p.y)*3);c.lineTo(p.x,p.y);c.stroke()}
   const fl=p.gl?Math.max(0,Math.sin(clock*22+p.ph*3))*.9+.1:p.em?.6+.4*Math.sin(clock*18+p.ph):1,sz=p.s*(p.rk!==undefined?3.2:p.em?3:2.6)*(p.em?1:a*.6+.4);c.globalAlpha=a*fl;c.drawImage(d,p.x-sz,p.y-sz,sz*2,sz*2)}
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
- for(const x of texts){const life=x.big?1.8:1.1,a=Math.min(1,(life-x.t)*3),pop=x.big?1+Math.max(0,.5-x.t*3)*.8+(x.t<.12?-.4+x.t*3.3:0):1,s=(x.big?Math.min(W*.09,44):x.sm?14:18)*pop;c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tw=c.measureText(x.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
+ for(const x of texts){const life=x.life||(x.big?1.8:1.1),a=Math.min(1,(life-x.t)*3),pop=x.big?1+Math.max(0,.5-x.t*3)*.8+(x.t<.12?-.4+x.t*3.3:0):1,s=(x.big?Math.min(W*.09,44):x.sm?14:18)*pop;c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;{const mw=c.measureText(x.s).width;if(mw>W*.9)c.font=`800 ${s*W*.9/mw}px "Baloo 2",sans-serif`}c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tw=c.measureText(x.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
  c.globalAlpha=1;
  // Was jetzt zu tun ist: große, klare Zeile unten
  if(started&&$('win').hidden){let msg='',a=1;
