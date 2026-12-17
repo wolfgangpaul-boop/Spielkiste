@@ -135,3 +135,22 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 
 /* Android: unten liegt die Wischleiste des Systems. Abstand halten, damit niemand aus Versehen die App verlässt. */
 html.android footer.bar{padding-bottom:max(26px,calc(12px + env(safe-area-inset-bottom)))}
+
+/* ---------- Knopf-Häute: gleiches Gerüst, eigenes Material je Spiel (data-skin setzt sound.js) ---------- */
+html[data-skin] .bar .btn:not(#bh):not(#bd){background:var(--k-face);color:var(--k-ink);text-shadow:var(--k-ts);border:var(--k-border,0);border-radius:18px;box-shadow:var(--k-sh)}
+html[data-skin] .bar .btn:not(#bh):not(#bd):active{transform:translateY(3px);box-shadow:var(--k-sh-down,var(--k-sh))}
+html[data-skin=laternen]{--k-face:linear-gradient(rgba(78,58,134,.92),rgba(30,20,70,.95));--k-ink:#ffe2a8;--k-ts:0 0 8px rgba(255,190,100,.6);--k-border:1.5px solid rgba(255,205,130,.8);
+ --k-sh:0 0 16px rgba(255,170,80,.35),0 3px 0 rgba(10,5,30,.85),inset 0 1px 0 rgba(255,255,255,.22);--k-sh-down:0 0 22px rgba(255,170,80,.55),0 1px 0 rgba(10,5,30,.85)}
+html[data-skin=bloecke]{--k-face:linear-gradient(#cdb3ff,#9a70ec 55%,#8457dd);--k-ink:#fff;--k-ts:0 1px 0 rgba(40,10,90,.6);
+ --k-sh:0 4px 0 #55369f,0 6px 10px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.5);--k-sh-down:0 1px 0 #55369f,inset 0 2px 0 rgba(255,255,255,.4)}
+html[data-skin=murmeln]{--k-face:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);--k-ink:#fff8ec;--k-ts:0 1px 0 rgba(60,25,5,.6);
+ --k-sh:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.3);--k-sh-down:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+html[data-skin=steine]{--k-face:linear-gradient(#dcf9b4,#8fd65c 50%,#64b83a);--k-ink:#1e4510;--k-ts:0 1px 0 rgba(255,255,255,.55);
+ --k-sh:0 4px 0 #3d7d22,0 6px 10px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(30,80,10,.25);--k-sh-down:0 1px 0 #3d7d22,inset 0 2px 0 rgba(255,255,255,.5)}
+html[data-skin=perlen]{--k-face:linear-gradient(#95ece5,#33b8b0 55%,#219a93);--k-ink:#fff;--k-ts:0 1px 0 rgba(0,70,70,.55);
+ --k-sh:0 4px 0 #12706b,0 6px 10px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,60,60,.2);--k-sh-down:0 1px 0 #12706b,inset 0 2px 0 rgba(255,255,255,.45)}
+html[data-skin=honig]{--k-face:linear-gradient(#ffe7a6,#f7b839 55%,#e8981b);--k-ink:#5a2e00;--k-ts:0 1px 0 rgba(255,255,255,.55);
+ --k-sh:0 4px 0 #a8620a,0 6px 10px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(140,70,0,.2);--k-sh-down:0 1px 0 #a8620a,inset 0 2px 0 rgba(255,255,255,.5)}
+/* „Neu“ wartet auf den zweiten Tipp */
+.bar .btn.armed,.bar .tb.armed{outline:3px solid #ff6b5b;outline-offset:2px;animation:armed .5s ease-in-out infinite alternate}
+@keyframes armed{to{outline-color:rgba(255,107,91,.35)}}
