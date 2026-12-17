@@ -21,10 +21,27 @@ body{display:flex;flex-direction:column;background:#0b0620;color:#fff;overflow:h
 @keyframes rpban{0%{opacity:0;transform:scale(.4) rotate(-4deg)}14%{opacity:1;transform:scale(1.08) rotate(1deg)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1) translateY(-14px)}}
 .rprules{text-align:left;font-size:16px;line-height:1.35;margin:0 0 14px;padding-left:20px;color:var(--ink)}.rprules li{margin:5px 0}
 .rpcol{display:grid;gap:10px}
+/* Am PC: Tisch groß in der Mitte, links Punktanzeige und Aufträge, rechts Regeln und Tasten */
+.rpside{display:none}
+body.wide{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background-size:cover;background-position:center}
+body.wide:before{content:"";position:fixed;inset:0;background:inherit;filter:blur(18px) brightness(.38) saturate(1.1);transform:scale(1.1);z-index:-1}
+body.wide #rphead{grid-column:1;grid-row:1;background:none;box-shadow:none;padding:22px 22px 8px}
+body.wide #rpdmd{max-width:560px}
+body.wide #stage{grid-column:2;grid-row:1/3;width:min(66.6vh,46vw);box-shadow:0 0 0 3px #1c0f06,0 0 0 9px #5b3212,0 0 0 12px #1c0f06,0 20px 60px rgba(0,0,0,.7)}
+body.wide .rpside{display:block;overflow:auto;padding:14px 26px 22px;font:600 17px/1.4 var(--body,system-ui);color:#fff1d0}
+body.wide #rpl{grid-column:1;grid-row:2}body.wide #rpr{grid-column:3;grid-row:1/3;padding-top:26px}
+.rpside h3{font:800 22px/1.1 var(--disp);color:#ffd23f;margin:14px 0 8px;letter-spacing:.5px}
+.rpside .card{background:rgba(20,10,4,.62);border:2px solid rgba(255,210,120,.28);border-radius:16px;padding:12px 16px;margin:0 auto 14px;max-width:520px}
+.rpside ul{margin:0;padding-left:20px}.rpside li{margin:5px 0}
+.rpjob{display:flex;align-items:center;gap:10px;margin:6px 0;opacity:.6}.rpjob.on{opacity:1}.rpjob.now{opacity:1;color:#ffd23f}
+.rpjob i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,241,208,.6);display:grid;place-items:center;font:800 14px/1 system-ui;font-style:normal}.rpjob.on i{background:#7ee081;border-color:#7ee081;color:#12301a}
+.rpkey{display:inline-block;min-width:26px;padding:2px 7px;margin:0 2px;border-radius:7px;background:#f6d29a;color:#5a2e0c;font:800 14px/1.4 system-ui;text-align:center;box-shadow:0 2px 0 #8e5522}
 #pausehint{position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:rgba(8,4,26,.55);font:800 26px var(--disp);color:#ffd23f}`;
 document.head.appendChild(css);if(TH.C&&TH.C.clear)document.body.style.background=TH.C.clear;
 document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Spielkiste">‹</button><canvas id="rpdmd" aria-label="Punktanzeige"></canvas><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
+<aside class="rpside" id="rpl"><div class="card"><h3 style="margin-top:0" id="rptitle"></h3><div id="rpsub" style="opacity:.8;margin-bottom:6px"></div><div id="rpjobs"></div><div id="rpstat" style="margin-top:8px"></div></div></aside>
 <main id="stage"><canvas id="cv"></canvas><div id="banner"></div></main>
+<aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><span class="rpkey">←</span> <span class="rpkey">A</span> linker Flipper &nbsp; <span class="rpkey">→</span> <span class="rpkey">L</span> rechter Flipper<br><span class="rpkey">↑</span> rütteln &nbsp; <span class="rpkey">Esc</span> Pause<br>Abschuss: Maus oder Flippertaste halten und loslassen.</div><div class="card"><h3 style="margin-top:0">So geht's</h3><ul>${(TH.help||HELP).slice(3).map(t=>"<li>"+t+"</li>").join("")}</ul></div></aside>
 <div class="overlay" id="menu" hidden><div class="box"><h2>Pause</h2><p id="menurec"></p><div class="rpcol"><button class="btn big" id="mgo">Weiter</button><button class="btn" id="mrules">So geht's</button><div class="row"><button class="btn" id="msnd"></button><button class="btn" id="mtab">Anderer Tisch</button><button class="btn" id="mnew">Neu</button></div></div></div></div>
 <div class="overlay" id="rules" hidden><div class="box"><h2>So geht's</h2><ul class="rprules">${(TH.help||HELP).map(t=>"<li>"+t+"</li>").join("")}</ul><button class="btn big" id="rok">Alles klar</button></div></div>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="oother">Anderer Tisch</button><button class="btn big" id="oagain">Nochmal</button></div></div></div>`;
@@ -59,7 +76,14 @@ function dmdDraw(dt){const b=RP.dmdFrame(dt),d=img.data;for(let i=0;i<b.length;i
  dg.imageSmoothingEnabled=true;dg.globalCompositeOperation='lighter';dg.globalAlpha=.32;dg.drawImage(small,0,0,dm.width,dm.height);dg.globalAlpha=1;dg.globalCompositeOperation='source-over'}
 
 // ----- Größe -----
-function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,3);cv.width=Math.round(w*d);cv.height=Math.round(h*d);RP.prerender(w,h,d);dmdFit()}
+// PC-Ansicht: breites Fenster. Seitenleisten zeigen Aufträge, Stand, Tasten und Regeln.
+function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!==RP.wide){RP.wide=w;document.body.classList.toggle('wide',w);if(w)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
+let sideKey='';function sideUpd(){if(!RP.wide)return;const M=RP.MODES||[],k=G.done.join('')+(G.mode?G.mode.i:'-')+G.ball+G.mult+(save.rec[ID]||0);if(k===sideKey)return;sideKey=k;
+ $('rptitle').textContent=TH.title||'Rummelplatz';$('rpsub').textContent=TH.sub||'Mach die Lichter an';
+ $('rpjobs').innerHTML=M.slice(0,4).map((m,i)=>'<div class="rpjob'+(G.done[i]?' on':'')+(G.mode&&G.mode.i===i?' now':'')+'"><i>'+(G.done[i]?'✓':'')+'</i>'+(m.intro||m.name)+'</div>').join('');
+ $('rpstat').innerHTML='Kugel <b>'+Math.min(3,G.ball)+'</b> von 3 &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b><br>Rekord <b>'+(save.rec[ID]||0).toLocaleString('de-DE')+'</b>'}
+setInterval(sideUpd,400);
+function fit(){wideCheck();const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,3);cv.width=Math.round(w*d);cv.height=Math.round(h*d);RP.prerender(w,h,d);dmdFit()}
 new ResizeObserver(fit).observe(stage);if(document.fonts)document.fonts.ready.then(()=>{fit()});
 
 // ----- Schleife: feste 120 Schritte je Sekunde, Bild dazwischen geglättet -----
