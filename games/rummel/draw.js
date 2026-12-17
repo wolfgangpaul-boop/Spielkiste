@@ -405,7 +405,8 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=dt;if(p.t>.9){pops.splice(i,1);continue}if(p.s)label(g,p.s,p.x,p.y-20-p.t*40,{size:15,col:C.gold})}
  moodOver(g,cy,vh,dt);
  // Hinweis beim ersten Abschuss
- if(G.state==='plunge'&&G.ball===1&&!G.pull&&blink(1.2)){label(g,'HALTEN',350,990,{size:11,col:'#fff'});label(g,'↓',350,1006,{size:13,col:C.gold,sp:0})}
+ if(G.state==='plunge'&&!G.pull){const a=.65+.35*Math.sin(clock*5);g.globalAlpha=a;label(g,RP.kbd?'LEERTASTE HALTEN':'TIPPEN UND HALTEN',246,1020,{size:13,col:'#fff',lw:4});label(g,'DANN LOSLASSEN',246,1038,{size:11,col:C.gold,lw:4});g.globalAlpha=1}
+ else if(G.state==='play'&&G.ball===1&&S.time<9&&!RP.kbd){g.globalAlpha=.8;label(g,'LINKS TIPPEN',78,1030,{size:11,col:'#fff',lw:4});label(g,'RECHTS TIPPEN',298,1030,{size:11,col:'#fff',lw:4});g.globalAlpha=1}
 };
 RP.view=()=>view;
 // Vorschaubild für die Tischauswahl (unterer Tischteil)
