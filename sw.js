@@ -1,5 +1,5 @@
 // Offline-Speicher: alle Dateien der Spielkiste werden beim ersten Besuch gemerkt.
-const V='spielkiste-v54';
+const V='spielkiste-v55';
 const FILES=['./','index.html','common.css','sound.js','levelmap.js','config.js','manifest.json','icon-180.png','icon-192.png','icon-512.png','art-kiste.webp','art/weihnacht-kopf.webp',
  ...['pfeile','farben','flipper','steine','bloecke','perlen','puzzle','murmeln','laternen'].flatMap(g=>['games/'+g+'.html','art/'+g+'.webp','music/'+g+'.m4a']),'music/pfeile-2.m4a','music/farben-2.m4a','music/puzzle-2.m4a',
  ...['tap','pop','whoosh','bump','pour','cork','win','lose','bounce','brick','flip','bumper','ding','launch'].map(n=>'sfx/'+n+'.mp3'),
@@ -12,7 +12,7 @@ const FILES=['./','index.html','common.css','sound.js','levelmap.js','config.js'
  ...Object.entries({kirsch:'baum bluete kirsche topf haus beet',meer:'krake qualle muschel koralle truhe strudel',wueste:'lok waggon fels turm bahnhof oase',vulkan:'drache glut brocken see krater',rummel:'karussell bumper gondel zelt tuch rad'}).flatMap(([t,l])=>l.split(' ').map(n=>'assets/flipper/'+t+'-'+n+'.webp')),
  ...['flipper','schleuder','knopf','ziel','pfosten','einfahrt'].map(n=>'assets/flipper/teil-'+n+'.webp'),
  ...['rot','gleis','wasser','wasser-tuerkis','sand','lava','rohr','rohr-lila'].map(n=>'assets/flipper/bahn-'+n+'.webp'),
- 'art/farben/labor.webp','art/murmeln/brett.webp',...[0,1,2,3,4,5,6,7].map(k=>'art/murmeln/b'+k+'.webp'),...['bahn','trichter','becher','weiche','knoten','klammer','hebel'].map(n=>'art/murmeln/'+n+'.webp'),...[0,1,2,3,4,5,6,7].map(k=>'art/murmeln/m'+k+'.webp'),...[1,2,3,4,5,6].flatMap(k=>['art/puzzle/welt'+k+'.webp','art/murmeln/welt'+k+'.webp','art/laternen/welt'+k+'.webp']),...[0,1,2,3,4,5].map(k=>'art/laternen/lan'+k+'.webp')];
+ 'art/farben/labor.webp','art/murmeln/brett.webp',...[0,1,2,3,4,5,6,7].map(k=>'art/murmeln/b'+k+'.webp'),...['bahn','trichter','becher','weiche','knoten','klammer','hebel','scheibe'].map(n=>'art/murmeln/'+n+'.webp'),...[0,1,2,3,4,5,6,7].map(k=>'art/murmeln/m'+k+'.webp'),...[1,2,3,4,5,6].flatMap(k=>['art/puzzle/welt'+k+'.webp','art/murmeln/welt'+k+'.webp','art/laternen/welt'+k+'.webp']),...[0,1,2,3,4,5].map(k=>'art/laternen/lan'+k+'.webp')];
 // Zusätzlich alle Bilder aus assets/flipper/ über die GitHub-Liste des öffentlichen Repos, damit neue Bilder nicht einzeln eingetragen werden müssen.
 const listFlipper=()=>fetch('https://api.github.com/repos/wolfgangpaul-boop/Spielkiste/contents/assets/flipper').then(r=>r.ok?r.json():[]).then(a=>a.filter(f=>/\.webp$/.test(f.name)).map(f=>'assets/flipper/'+f.name)).catch(()=>[]);
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(V),listFlipper()]).then(([c,extra])=>Promise.all([...new Set([...FILES,...extra])].map(f=>c.add(f).catch(()=>{})))));self.skipWaiting()});
