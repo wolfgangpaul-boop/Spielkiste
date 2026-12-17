@@ -10,7 +10,7 @@ RP.CFG={mir:true,g:.9,
  hub:{x:230,y:304},
  ring:{mode:'pts',x:230,y:304,gr:9.5,pts:[[272,170,0,4,1.4,0],[288,216,0,4,1.4,1],[232,184,0,4,1.4,2],[196,268,0,4,1.4,3],[160,300,0,4,1.4,4]]}};
 const leaf=(g,x,y,a,s,c)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(s*.5,-s*.45,s,0);g.quadraticCurveTo(s*.5,s*.45,0,0);g.fill();g.restore()};
-RP.TH={id:'kirsch',idx:0,title:'Kirschgarten',sub:'Hilf dem Igel bei der Kirschernte',
+RP.TH={id:'kirsch',sprites:{baum:'kirsch-baum.webp',bluete:'kirsch-bluete.webp',kirsche:'kirsch-kirsche.webp',topf:'kirsch-topf.webp',haus:'kirsch-haus.webp',beet:'kirsch-beet.webp'},idx:0,title:'Kirschgarten',sub:'Hilf dem Igel bei der Kirschernte',
  rule:{saver:30,kickAlways:true,noTimer:true},
  modes:[{name:'BLÜTEN',intro:'BLÜTENTANZ',hint:'TRIFF DIE BLÜTEN',n:8,anim:'blume'},{name:'GIESSEN',intro:'ALLES GIESSEN',hint:'FAHR SCHLAUCH UND BACH',n:3,anim:'wasser'},
   {name:'KIRSCHBAUM',intro:'KIRSCHEN PFLÜCKEN',hint:'TRIFF DIE KIRSCHEN',n:5,anim:'kirsche'},{name:'KÖRBE',intro:'KÖRBE TRAGEN',hint:'TRIFF DAS BLINKLICHT',n:3,anim:'kirsche'}],
@@ -29,27 +29,27 @@ RP.TH={id:'kirsch',idx:0,title:'Kirschgarten',sub:'Hilf dem Igel bei der Kirsche
   rampA:{k:'pipe'},rampB:{k:'flume'},lblA:'#e6ffd8',lblB:'#d8f6ff',lblRing:'#ffffff',bglow:'pink',rideCols:['#ff9ec4','#3fae6a','#e0243f','#ffb347'],rideGlow:['pink','green','red','gold'],bulbs:['white','pink','gold'],bulbOff:'#dfeccd',cannon:false},
  art:{
   // Blumentöpfe als Pfosten
-  pin(g,q){g.save();g.translate(q.x,q.y);g.fillStyle='rgba(5,20,10,.35)';g.beginPath();g.arc(2,4,q.r+2,0,TAU);g.fill();g.fillStyle='#c9673a';g.strokeStyle='#7a3414';g.lineWidth=1.5;g.beginPath();g.arc(0,0,q.r+1,0,TAU);g.fill();g.stroke();g.fillStyle='#5b3212';g.beginPath();g.arc(0,0,q.r-2,0,TAU);g.fill();
+  pin(g,q,a){if(a.spr(g,'topf',q.x,q.y,q.r*3))return;g.save();g.translate(q.x,q.y);g.fillStyle='rgba(5,20,10,.35)';g.beginPath();g.arc(2,4,q.r+2,0,TAU);g.fill();g.fillStyle='#c9673a';g.strokeStyle='#7a3414';g.lineWidth=1.5;g.beginPath();g.arc(0,0,q.r+1,0,TAU);g.fill();g.stroke();g.fillStyle='#5b3212';g.beginPath();g.arc(0,0,q.r-2,0,TAU);g.fill();
    for(let k=0;k<5;k++){g.fillStyle='#fff3a0';g.beginPath();g.arc(3.2*Math.cos(k*1.257),3.2*Math.sin(k*1.257),2.6,0,TAU);g.fill()}g.fillStyle='#ff8fb0';g.beginPath();g.arc(0,0,1.8,0,TAU);g.fill();g.restore()},
   // Mitte: der Igel im runden Beet, drumherum Trittsteine
-  center(g){g.save();g.translate(188,662);for(let k=0;k<14;k++){const a=k*TAU/14+.2;g.save();g.translate(124*Math.cos(a),124*Math.sin(a));g.rotate(a+1.57);g.fillStyle='rgba(20,60,25,.35)';g.beginPath();g.ellipse(1.5,3,15,9,0,0,TAU);g.fill();g.fillStyle=k&1?'#cfd3c4':'#b9bfae';g.beginPath();g.ellipse(0,0,15,9,0,0,TAU);g.fill();g.restore()}
+  center(g,a){if(a.spr(g,'beet',188,662,156))return;g.save();g.translate(188,662);for(let k=0;k<14;k++){const a=k*TAU/14+.2;g.save();g.translate(124*Math.cos(a),124*Math.sin(a));g.rotate(a+1.57);g.fillStyle='rgba(20,60,25,.35)';g.beginPath();g.ellipse(1.5,3,15,9,0,0,TAU);g.fill();g.fillStyle=k&1?'#cfd3c4':'#b9bfae';g.beginPath();g.ellipse(0,0,15,9,0,0,TAU);g.fill();g.restore()}
    g.fillStyle='rgba(60,34,14,.55)';g.beginPath();g.arc(0,0,74,0,TAU);g.fill();g.strokeStyle='rgba(244,234,214,.6)';g.lineWidth=3;g.setLineDash([7,6]);g.stroke();g.setLineDash([]);
    for(let k=0;k<10;k++){const a=k*TAU/10,x=58*Math.cos(a),y=58*Math.sin(a);leaf(g,x,y,a+2.4,11,'#4caf50');leaf(g,x,y,a-2.4,11,'#6fcf6a');g.fillStyle=['#ff8fb0','#fff3a0','#ffffff'][k%3];for(let j=0;j<5;j++){g.beginPath();g.arc(x+4*Math.cos(j*1.257),y+4*Math.sin(j*1.257),3,0,TAU);g.fill()}g.fillStyle='#f5a800';g.beginPath();g.arc(x,y,2.2,0,TAU);g.fill()}
    g.fillStyle='#6b4321';g.beginPath();for(let k=0;k<=18;k++){const a=Math.PI*1.02+k*(Math.PI*.96)/18,r=k&1?42:25;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.fill();g.fillStyle='#e8c48a';g.beginPath();g.ellipse(-27,7,9,6,0,0,TAU);g.ellipse(27,7,9,6,0,0,TAU);g.fill();g.restore()},
   // Beet: Reihen mit kleinen Pflanzen
   yard(g){for(let y=366;y<480;y+=19){g.strokeStyle='rgba(40,22,8,.5)';g.lineWidth=5;g.beginPath();g.moveTo(52,y);g.lineTo(126,y+10);g.stroke();for(let x=60;x<124;x+=13){leaf(g,x,y+(x-52)*.135-2,-2.2,7,'#6fcf6a');leaf(g,x,y+(x-52)*.135-2,-.9,7,'#4caf50')}}},
   // Vogelhaus um den Eingang in der Wand
-  hole(g,a){g.save();g.translate(31,610);g.rotate(.24);g.fillStyle='rgba(5,20,10,.4)';g.beginPath();g.roundRect(-15,-17,32,46,6);g.fill();const w=g.createLinearGradient(-17,0,13,0);w.addColorStop(0,'#f1cf96');w.addColorStop(1,'#b9773a');g.fillStyle=w;g.strokeStyle='#6b3a14';g.lineWidth=1.5;g.beginPath();g.roundRect(-17,-20,30,44,5);g.fill();g.stroke();
+  hole(g,a){if(a.spr(g,'haus',22,606,46,{rot:.2}))return;g.save();g.translate(31,610);g.rotate(.24);g.fillStyle='rgba(5,20,10,.4)';g.beginPath();g.roundRect(-15,-17,32,46,6);g.fill();const w=g.createLinearGradient(-17,0,13,0);w.addColorStop(0,'#f1cf96');w.addColorStop(1,'#b9773a');g.fillStyle=w;g.strokeStyle='#6b3a14';g.lineWidth=1.5;g.beginPath();g.roundRect(-17,-20,30,44,5);g.fill();g.stroke();
    g.fillStyle=a.C.red;g.strokeStyle='#8e1230';g.beginPath();g.moveTo(-23,-17);g.lineTo(-2,-37);g.lineTo(19,-17);g.closePath();g.fill();g.stroke();g.fillStyle='#6b3a14';g.beginPath();g.arc(-2,19,2.4,0,TAU);g.fill();g.restore()},
   // Baum: Stamm und Krone unter den Kirschen
-  ringBase(g,a){const w=a.T.wheel;g.save();g.translate(w.x,w.y);g.fillStyle='rgba(5,20,10,.3)';g.beginPath();g.ellipse(5,10,74,62,0,0,TAU);g.fill();
+  ringBase(g,a){const w=a.T.wheel;if(a.spr(g,'baum',w.x,w.y,150))return;g.save();g.translate(w.x,w.y);g.fillStyle='rgba(5,20,10,.3)';g.beginPath();g.ellipse(5,10,74,62,0,0,TAU);g.fill();
    const tr=g.createLinearGradient(-9,0,9,0);tr.addColorStop(0,'#a0703f');tr.addColorStop(1,'#6b4321');g.fillStyle=tr;g.beginPath();g.moveTo(-9,20);g.lineTo(9,20);g.lineTo(14,84);g.lineTo(-14,84);g.closePath();g.fill();
    [[0,-6,58,'#2f8f46'],[-44,6,34,'#39a352'],[44,6,34,'#39a352'],[-24,-36,36,'#43b35c'],[26,-36,36,'#43b35c'],[0,-12,40,'#4fc267']].forEach(q=>{g.fillStyle=q[3];g.beginPath();g.arc(q[0],q[1],q[2],0,TAU);g.fill()});
    let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<46;i++){const an=r()*TAU,d=r()*62;leaf(g,d*Math.cos(an),-8+d*.8*Math.sin(an),r()*TAU,9,r()<.5?'#2c8a42':'#66d07c')}g.restore()},
-  gond(g,q,a){g.strokeStyle='#3b7a2a';g.lineWidth=1.6;g.beginPath();g.moveTo(q.x,q.y-q.r+2);g.quadraticCurveTo(q.x+3,q.y-q.r-6,q.x-2,q.y-q.r-9);g.stroke();leaf(g,q.x-2,q.y-q.r-9,-.5,8,'#5fd06f');
+  gond(g,q,a){if(a.spr(g,'kirsche',q.x+1,q.y-4,q.r*2.9)){if(q.lit||q.flash>0)a.lite(g,()=>a.glow(g,'white',q.x,q.y,22,Math.max(q.flash,q.lit?.55:0)));return}g.strokeStyle='#3b7a2a';g.lineWidth=1.6;g.beginPath();g.moveTo(q.x,q.y-q.r+2);g.quadraticCurveTo(q.x+3,q.y-q.r-6,q.x-2,q.y-q.r-9);g.stroke();leaf(g,q.x-2,q.y-q.r-9,-.5,8,'#5fd06f');
    g.fillStyle='rgba(5,20,10,.35)';g.beginPath();g.arc(q.x+2,q.y+3,q.r,0,TAU);g.fill();const gr=g.createRadialGradient(q.x-3,q.y-4,1,q.x,q.y,q.r);gr.addColorStop(0,q.lit?'#fff':'#ff9aa8');gr.addColorStop(.35,q.lit?'#ff5a6e':'#e0243f');gr.addColorStop(1,'#8e1230');g.fillStyle=gr;g.beginPath();g.arc(q.x,q.y,q.r,0,TAU);g.fill();
    if(q.lit||q.flash>0)a.lite(g,()=>a.glow(g,'white',q.x,q.y,20,Math.max(q.flash,q.lit?.5:0)))},
-  bump(g,hot){for(let k=0;k<5;k++){const an=k*TAU/5-Math.PI/2;g.fillStyle=hot?'#fff':'#ffd0e2';g.strokeStyle='#d96a9a';g.lineWidth=2;g.beginPath();g.ellipse(22*Math.cos(an),22*Math.sin(an),19,15,an,0,TAU);g.fill();g.stroke()}
+  bump(g,hot,a){if(a.spr(g,'bluete',0,0,88)){if(hot){g.globalCompositeOperation='lighter';g.globalAlpha=.45;a.spr(g,'bluete',0,0,88);g.globalAlpha=1;g.globalCompositeOperation='source-over'}return}for(let k=0;k<5;k++){const an=k*TAU/5-Math.PI/2;g.fillStyle=hot?'#fff':'#ffd0e2';g.strokeStyle='#d96a9a';g.lineWidth=2;g.beginPath();g.ellipse(22*Math.cos(an),22*Math.sin(an),19,15,an,0,TAU);g.fill();g.stroke()}
    const c=g.createRadialGradient(-4,-5,2,0,0,17);c.addColorStop(0,'#fff8c0');c.addColorStop(1,hot?'#ffe14d':'#f5a800');g.fillStyle=c;g.beginPath();g.arc(0,0,16,0,TAU);g.fill();g.strokeStyle='#a36a00';g.stroke()},
   icon(g,i,x,y,col){g.save();g.translate(x,y);g.fillStyle=col;g.strokeStyle=col;g.lineWidth=1.8;g.lineCap='round';
    if(i===0)for(let k=0;k<5;k++){g.beginPath();g.arc(5*Math.cos(k*TAU/5),5*Math.sin(k*TAU/5),3.4,0,TAU);g.fill()}
