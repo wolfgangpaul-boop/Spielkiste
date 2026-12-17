@@ -51,14 +51,14 @@ footer.bar{background:linear-gradient(rgba(5,8,25,0),rgba(5,8,25,.7));gap:10px}
 const WORLDS=[
  {name:'Sommerabend',sky:['#070a24','#1b1d52','#3a2a5e'],neu:''},
  {name:'Große Laternen',sky:['#0a0820','#2a1a50','#5a2c5e'],neu:'Große Laternen brauchen zwei Treffer und leuchten dann besonders weit.'},
- {name:'Sternennacht',sky:['#050a1e','#14265a','#2c3f78'],neu:'Die Sternlaterne schenkt dir einen zweiten Funken.'},
+ {name:'Sternennacht',sky:['#050a1e','#14265a','#2c3f78'],neu:'Die Sternlaterne schenkt dir einen zweiten Funken. Dunkle Laternen schlafen: Sie zünden nur durch andere Laternen, nicht durch deinen Funken.'},
  {name:'Wind über dem See',sky:['#06121e','#123a52','#2f5a6e'],neu:'Der Wind treibt die Laternen. Warte auf den richtigen Moment.'},
  {name:'Lampionketten',sky:['#140818','#3a1440','#6a2a4e'],neu:'Zwei Laternen an einer Schnur gehen gemeinsam auf.'},
  {name:'Das große Fest',sky:['#0a0618','#2a1046','#6a2050'],neu:'Alles auf einmal: das große Fest.'}];
 const MAIN=60;
 function cfg(n){
  const w=Math.min(5,Math.floor((n-1)/10)),k=(n-1)%10,over=Math.max(0,n-MAIN);
- const c={n,w,k,cols:Math.min(5,2+Math.floor((n+3)/8)),big:0,star:0,wind:0,pairs:0,fast:1};
+ const c={n,w,k,cols:Math.min(5,2+Math.floor((n+3)/8)),big:0,star:0,wind:0,pairs:0,dark:0,fast:1};
  if(n<=MAIN){
   c.lan=Math.min(36,10+w*3+Math.round(k*1.1));
   c.ratio=Math.min(.86,[.42,.52,.56,.6,.62,.66][w]+k*.018);
@@ -67,8 +67,9 @@ function cfg(n){
   if(w>=2)c.star=w===2?1:(k%3===0?2:1);
   if(w===3||(w===5&&k%2===1))c.wind=1;
   if(w>=4)c.pairs=w===4?2+Math.floor(k/3):3;
+  if(w>=2)c.dark=Math.min(6,1+Math.floor(k/3)+(w-2));
   c.fast=1+w*.06+k*.01;
- }else{c.lan=36;c.ratio=Math.min(.9,.82+over*.002);c.k=.68;c.big=4;c.star=2;c.wind=over%2;c.pairs=3;c.fast=1.4}
+ }else{c.lan=36;c.ratio=Math.min(.9,.82+over*.002);c.k=.68;c.big=4;c.star=2;c.wind=over%2;c.pairs=3;c.dark=5;c.fast=1.4}
  // sanfter Einstieg
  if(n===1){c.lan=8;c.ratio=.38;c.k=.95;c.fast=.45;c.cols=2}
  if(n===2){c.lan=11;c.ratio=.45;c.k=.86;c.fast=.6}
@@ -113,6 +114,7 @@ function layout(){
 function sizeFor(){const n=L?L.lan:14,k=L&&L.k||.55;const cell=Math.sqrt(W*H*.76/n);RING=cell*k;R0=Math.max(10,Math.min(26,cell*.16))}
 function makeSprites(){
  sprites={};for(let i=0;i<COLS.length;i++){sprites[i]=lanternSprite(COLS[i],1,false,i);sprites[i+'b']=lanternSprite(COLS[i],1.45,false,i)}
+ for(let i=0;i<COLS.length;i++){const b=sprites[i],c=document.createElement('canvas');c.width=b.c.width;c.height=b.c.height;const x=c.getContext('2d');x.drawImage(b.c,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(18,16,42,.62)';x.fillRect(0,0,c.width,c.height);sprites[i+'d']={c,S:b.S,g:null}}
  sprites.star=lanternSprite({c:'#fff3c4',l:'#ffffff',g:'255,240,190'},1.1,true,5);if(typeof drawHudIc==='function')drawHudIc();
 }
 function mix(h,k){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;if(k<0){r*=1+k;g*=1+k;b*=1+k}else{r+=(255-r)*k;g+=(255-g)*k;b+=(255-b)*k}return`rgb(${r|0},${g|0},${b|0})`}
@@ -183,7 +185,7 @@ let fails=0,hintOn=false,hint=null,hintT=0;
 function load(n){
  level=Math.max(1,n);const prevW=L?L.w:-1;L=cfg(level);save.level=level;save.max=Math.max(save.max,level);keep();
  sizeFor();makeSprites();if(L.w!==prevW)makeBg();
- seed++;const r=rng(level*977+seed*31);lan=[];rings=[];parts=[];texts=[];flashes=[];skyGlow=0;popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;
+ const r=rng(level*977+4242);lan=[];rings=[];parts=[];texts=[];flashes=[];skyGlow=0;popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;
  hintOn=level<=3||fails>=1;
  const top=H*.1,bot=H*.8;const sp=(16+L.w*2)*L.fast*Math.sqrt(W*H)/600;
  // Ebene 1: Laternen bilden zwei, drei kleine Gruppen, damit der erste Tipp gelingt
@@ -193,6 +195,7 @@ function load(n){
   const a=r()*Math.PI*2,v=sp*(.6+r()*.7);lan.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.6,col:Math.floor(r()*L.cols),hp:1,big:false,star:false,ph:r()*7,alive:true,hit:0,mate:null})}
  for(let i=0;i<L.big;i++){const o=lan[i];o.big=true;o.hp=2}
  for(let i=0;i<L.star;i++){const o=lan[L.lan-1-i];o.star=true;o.col=-1}
+ for(let i=0;i<L.dark;i++){const o=lan[Math.floor(L.lan/2)+i];if(o&&!o.star&&!o.big)o.dark=true}
  // Lampionketten: Paare, die sich gemeinsam bewegen
  for(let i=0;i<L.pairs;i++){const a=lan[L.big+i*2],b=lan[L.big+i*2+1];if(!a||!b||a.star||b.star)continue;a.mate=b;b.mate=a;b.col=a.col;b.x=Math.min(W-R0*2,a.x+RING*.9);b.y=a.y;b.vx=a.vx;b.vy=a.vy}
  wind=0;windT=r()*10;
@@ -221,6 +224,8 @@ function pop(o,src){
  if(o.big)sc*=1.35;
  if(o.star){sparks++;texts.push({x:o.x,y:o.y-R0,t:0,s:'+1 Funke',c:'#fff3c4'});chime(15,.18)}
  addRing(o.x,o.y,o.col,sc,chain);
+ for(const q of lan){if(!q.alive||q===o)continue;const dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy)||1,R=RING*2.2*sc;if(d<R){const f=(1-d/R);q.kx=(q.kx||0)+dx/d*f*22;q.ky=(q.ky||0)+dy/d*f*16;q.swv=(q.swv||0)+(dx>0?1:-1)*f*5.5}}
+ {const P={5:'Schön!',10:'Toll!',15:'Wunderbar!',20:'Fantastisch!',25:'Unglaublich!',30:'Meisterhaft!'}[chain];if(P){texts=texts.filter(t=>!t.pr);texts.push({x:W/2,y:H*.5,t:0,s:P,c:'#fff1c4',big:1,pr:1});chime(16,.22);setTimeout(()=>chime(19,.18),90);shake=Math.min(9,shake+3);for(let i=0;i<3;i++)setTimeout(()=>{const x=W*(.2+Math.random()*.6),y=H*(.15+Math.random()*.3);const rr={x,y,rk:o.col,t:1,life:1,c:'#fff'};burstSky(rr)},i*120)}}
  chime(Math.min(15,chain),.2);burst(o.x,o.y,o.col,o.big?22:14,o.big?170:120);embers(o.x,o.y,o.col,o.big?16:10);rocket(o.x,o.y,o.col);shreds(o.x,o.y,o.col,o.big?14:9);
  flashes.push({x:o.x,y:o.y,t:0,g:COLS[o.col]?COLS[o.col].g:'255,240,200',r:R0*(o.big?9:6.5)});skyGlow=Math.min(.1,skyGlow+.03);skyCol=COLS[o.col]?COLS[o.col].g:'255,240,200';
  if(o.mate&&o.mate.alive){const m=o.mate;setTimeout(()=>{if(m.alive&&state==='chain'){m.hp=1;pop(m,{col:m.col,scale:sc})}},140)}
@@ -234,10 +239,18 @@ function embers(x,y,col,n){if(parts.length>700)return;const C=col>=0?COLS[col]:{
 function rocket(x,y,col){if(parts.length>700)return;parts.push({x,y,vx:(Math.random()-.5)*30,vy:-260-Math.random()*120,t:0,life:.75,c:col>=0?COLS[col].l:'#fff',s:2.4,rk:col})}
 
 // ---------- Eingabe ----------
+// Zielen: drücken zeigt den Funkenkreis und welche Laternen er trifft, loslassen zündet
+let aim=null;
+const posOf=e=>{const b=cv.getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top}};
 cv.addEventListener('pointerdown',e=>{
  if(!started||!$('win').hidden)return;
  if(state==='retry'){if(clock-endT>.4)load(level);return}
- const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+ if(state==='aim'&&sparks>0){aim=posOf(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+});
+cv.addEventListener('pointermove',e=>{if(aim)aim=posOf(e)});
+cv.addEventListener('pointercancel',()=>{aim=null});
+cv.addEventListener('pointerup',e=>{
+ if(!aim)return;const{x,y}=posOf(e);aim=null;
  if(state==='aim'&&sparks>0){
   sparks--;state='chain';hint=null;
   addRing(x,y,-2,1.05,0);whoosh();Sound.play('pop');chime(0,.16);burst(x,y,-1,10,110);hud();
@@ -257,12 +270,14 @@ function update(dt){clock+=dt;
   const rr=R0*(o.big?1.45:1);
   if(L.wind){if(o.x<-rr)o.x=W+rr;if(o.x>W+rr)o.x=-rr}else{if(o.x<rr){o.x=rr;o.vx=Math.abs(o.vx)}if(o.x>W-rr){o.x=W-rr;o.vx=-Math.abs(o.vx)}}
   if(o.y<top){o.y=top;o.vy=Math.abs(o.vy)}if(o.y>bot){o.y=bot;o.vy=-Math.abs(o.vy)}
-  o.hit=Math.max(0,o.hit-dt*3)}
+  o.hit=Math.max(0,o.hit-dt*3);
+  if(o.kx||o.ky){o.x+=o.kx*dt;o.y+=o.ky*dt;o.kx*=Math.pow(.04,dt);o.ky*=Math.pow(.04,dt);if(Math.abs(o.kx)+Math.abs(o.ky)<1)o.kx=o.ky=0}
+  o.swv=(o.swv||0)-(o.sw||0)*40*dt;o.swv*=Math.pow(.18,dt);o.sw=(o.sw||0)+o.swv*dt}
  // Paare halten Abstand (Schnur)
  for(const o of lan){const m=o.mate;if(!m||!o.alive||!m.alive||o>m)continue;const dx=m.x-o.x,dy=m.y-o.y,d=Math.hypot(dx,dy)||1,want=RING*.9,f=(d-want)/d*.5;if(Math.abs(dx)<W/2){o.x+=dx*f*dt*4;o.y+=dy*f*dt*4;m.x-=dx*f*dt*4;m.y-=dy*f*dt*4}}
  for(const k of rings){k.t+=dt;const gr=.32;
   if(k.t<gr)k.r=k.max*(1-Math.pow(1-k.t/gr,3));else if(k.t<gr+k.hold)k.r=k.max;else k.r=k.max*Math.max(0,1-(k.t-gr-k.hold)/.35);
-  if(k.t<gr+k.hold+.15)for(const o of lan){if(!o.alive||o.lastRing===k)continue;const rr=R0*(o.big?1.45:1);if(Math.hypot(o.x-k.x,o.y-k.y)<k.r+rr*.8){o.lastRing=k;pop(o,k)}}}
+  if(k.t<gr+k.hold+.15)for(const o of lan){if(!o.alive||o.lastRing===k||(o.dark&&k.col===-2))continue;const rr=R0*(o.big?1.45:1);if(Math.hypot(o.x-k.x,o.y-k.y)<k.r+rr*.8){o.lastRing=k;pop(o,k)}}}
  rings=rings.filter(k=>k.t<.32+k.hold+.35);
  for(const p of parts){p.px=p.x;p.py=p.y;p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.rk!==undefined){p.vy+=200*dt;if(p.t>=p.life){p.dead=true;burstSky(p)}}else if(p.em){p.vy-=12*dt;p.vx+=Math.sin(p.t*5+p.ph)*30*dt;p.vx*=.98}else if(p.sh){p.vy+=90*dt;p.vx*=.97;p.vy*=.985;p.rot+=p.vr*dt;p.vx+=Math.sin(p.t*6+p.rot)*14*dt}else{p.vy+=60*dt;p.vx*=.98}}
  parts=parts.filter(p=>!p.dead&&p.t<p.life);
@@ -313,6 +328,9 @@ function draw(){
  for(const fl of flashes){const q=fl.t/.45,a=Math.pow(1-q,2),rr=fl.r*(.55+.6*q);const gr=c.createRadialGradient(fl.x,fl.y,0,fl.x,fl.y,rr);gr.addColorStop(0,`rgba(255,252,240,${.6*a})`);gr.addColorStop(.25,`rgba(${fl.g},${.3*a})`);gr.addColorStop(1,`rgba(${fl.g},0)`);c.fillStyle=gr;c.beginPath();c.arc(fl.x,fl.y,rr,0,7);c.fill()}
  if(skyGlow>0.005){const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,`rgba(${skyCol},${skyGlow*.5})`);gr.addColorStop(1,`rgba(${skyCol},${skyGlow})`);c.fillStyle=gr;c.fillRect(-10,-10,W+20,H+20)}
  c.globalCompositeOperation='source-over';
+ if(aim&&state==='aim'){const R=RING*1.05;const gr=g.createRadialGradient(aim.x,aim.y,R*.2,aim.x,aim.y,R);gr.addColorStop(0,'rgba(255,240,200,.05)');gr.addColorStop(.9,'rgba(255,240,200,.14)');gr.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=gr;c.beginPath();c.arc(aim.x,aim.y,R,0,7);c.fill();
+  c.strokeStyle='rgba(255,244,215,.8)';c.lineWidth=2;c.setLineDash([6,7]);c.lineDashOffset=-clock*25;c.beginPath();c.arc(aim.x,aim.y,R,0,7);c.stroke();c.setLineDash([]);
+  for(const o of lan){if(!o.alive)continue;const rr=R0*(o.big?1.45:1);if(Math.hypot(o.x-aim.x,o.y-aim.y)<R+rr*.8){c.strokeStyle=o.dark?'rgba(150,160,200,.7)':'rgba(255,250,225,.95)';c.lineWidth=2.5;c.beginPath();c.arc(o.x,o.y,rr*1.6,0,7);c.stroke()}}}
  // Spiegelung im See
  const hy=lakeY;c.save();c.beginPath();c.rect(0,hy,W,H-hy);c.clip();c.globalAlpha=.22;
  for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':'')];const ry=hy+(hy-o.y)*.35;c.drawImage(sp.c,o.x-sp.S/2,ry-sp.S/2+Math.sin(clock*3+o.x)*2,sp.S,sp.S*.6)}
@@ -322,8 +340,8 @@ function draw(){
  for(const o of lan){const m=o.mate;if(!m||!o.alive||!m.alive||o>m||Math.abs(m.x-o.x)>W/2)continue;c.beginPath();c.moveTo(o.x,o.y-R0*1.1);c.quadraticCurveTo((o.x+m.x)/2,(o.y+m.y)/2-R0*.2+RING*.12,m.x,m.y-R0*1.1);c.stroke();
   for(let i=1;i<4;i++){const t=i/4,X=o.x+(m.x-o.x)*t,Y=o.y-R0*1.1+(m.y-o.y)*t+Math.sin(t*Math.PI)*RING*.06;c.fillStyle=`rgba(${COLS[o.col]?COLS[o.col].g:'255,240,200'},.9)`;c.beginPath();c.arc(X,Y,2.2,0,7);c.fill()}}
  // Laternen
- for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':'')];const bob=Math.sin(o.ph*1.7)*1.5,sc=1+o.hit*.25;
-  const fl=.78+.14*Math.sin(clock*9+o.ph*5)+.08*Math.sin(clock*23+o.x);c.save();c.translate(o.x,o.y+bob);c.rotate(Math.sin(o.ph*1.1)*.06+wind*.002);c.scale(sc,sc);c.globalCompositeOperation='lighter';c.globalAlpha=fl;c.drawImage(sp.g,-sp.S/2,-sp.S/2,sp.S,sp.S);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.drawImage(sp.c,-sp.S/2,-sp.S/2,sp.S,sp.S);c.restore();
+ for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':o.dark?'d':'')];const bob=Math.sin(o.ph*1.7)*1.5,sc=1+o.hit*.25;
+  const fl=.78+.14*Math.sin(clock*9+o.ph*5)+.08*Math.sin(clock*23+o.x);c.save();c.translate(o.x,o.y+bob);c.rotate(Math.sin(o.ph*1.1)*.06+wind*.002+(o.sw||0));c.scale(sc,sc);if(sp.g){c.globalCompositeOperation='lighter';c.globalAlpha=fl;c.drawImage(sp.g,-sp.S/2,-sp.S/2,sp.S,sp.S);c.globalCompositeOperation='source-over'}c.globalAlpha=1;c.drawImage(sp.c,-sp.S/2,-sp.S/2,sp.S,sp.S);c.restore();
   if(o.big&&o.hp===1){c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.arc(o.x,o.y+bob,R0*1.9,0,7);c.stroke();c.setLineDash([])}}
  for(const p of parts){if(!p.sh)continue;const q=p.t/p.life,a=Math.min(1,2.2*(1-q));c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.scale(1,Math.abs(Math.cos(p.rot*1.3))+.15);
   const sh=()=>{c.beginPath();c.moveTo(-p.s,-p.s*.3);c.lineTo(p.s*.2,-p.s*.6);c.lineTo(p.s,p.s*.1);c.lineTo(-p.s*.3,p.s*.6);c.closePath()};c.globalAlpha=a;c.fillStyle=p.c;sh();c.fill();c.globalAlpha=a*Math.min(.85,q*1.4);c.fillStyle='#2a1208';sh();c.fill();
@@ -333,7 +351,7 @@ function draw(){
   if(p.px!==undefined&&(p.rk!==undefined||p.em)){c.globalAlpha=a*.5;c.strokeStyle=p.c;c.lineWidth=p.s*.7;c.beginPath();c.moveTo(p.px+(p.px-p.x)*3,p.py+(p.py-p.y)*3);c.lineTo(p.x,p.y);c.stroke()}
   const fl=p.em?.6+.4*Math.sin(clock*18+p.ph):1,sz=p.s*(p.rk!==undefined?3.2:p.em?3:2.6)*(p.em?1:a*.6+.4);c.globalAlpha=a*fl;c.drawImage(d,p.x-sz,p.y-sz,sz*2,sz*2)}
  c.globalAlpha=1;c.globalCompositeOperation='source-over';
- for(const x of texts){const life=x.big?1.8:1.1,a=Math.min(1,(life-x.t)*3),s=x.big?Math.min(W*.09,44):18;c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tw=c.measureText(x.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
+ for(const x of texts){const life=x.big?1.8:1.1,a=Math.min(1,(life-x.t)*3),pop=x.big?1+Math.max(0,.5-x.t*3)*.8+(x.t<.12?-.4+x.t*3.3:0):1,s=(x.big?Math.min(W*.09,44):18)*pop;c.globalAlpha=a;c.font=`800 ${s}px "Baloo 2",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(20,10,40,.7)';const y=x.y-x.t*(x.big?20:36),tw=c.measureText(x.s).width/2+6,tx=Math.max(tw,Math.min(W-tw,x.x));c.strokeText(x.s,tx,y);c.fillStyle=x.c;c.fillText(x.s,tx,y)}
  c.globalAlpha=1;
  // Was jetzt zu tun ist: große, klare Zeile unten
  if(started&&$('win').hidden){let msg='',a=1;
@@ -349,7 +367,7 @@ function drawHudIc(){const x=$('hudic').getContext('2d');if(!sprites[0])return s
 function coach(){
  const R=()=>cv.getBoundingClientRect();
  Coach.run('laternen',[
-  {id:'tap',at:()=>{const h=hint||bestSpot();return h?{x:R().left+h.x,y:R().top+h.y}:null},tip:'bottom',text:'Tippe hierhin. Dein Funke entzündet jede Laterne, die er berührt, und jede platzende Laterne zündet weiter.'},
+  {id:'tap',at:()=>{const h=hint||bestSpot();return h?{x:R().left+h.x,y:R().top+h.y}:null},tip:'bottom',text:'Tippe hierhin. Hältst du den Finger, siehst du, welche Laternen dein Funke trifft. Jede platzende Laterne zündet weiter.'},
   {id:'goal',at:()=>{const e=$('mark').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+4}},tip:'top',text:'Bring den Balken bis zur Ziel-Marke. Pro Versuch hast du nur einen Funken.'}]);
 }
 function intro(){
