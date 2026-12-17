@@ -53,6 +53,8 @@ main{max-width:1136px;margin:0 auto;padding:12px max(18px,env(safe-area-inset-ri
 .tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .tile .pic{position:relative;width:100%;aspect-ratio:1;border-radius:26%;overflow:hidden;box-shadow:0 10px 22px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .15s}
 .tile .pic>svg,.tile .pic img{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Nur die gemalten Kacheln: ruhige Fläche, bis das Bild da ist, dann sanft einblenden (keine alten Ersatzbilder mehr) */
+.tile .pic{background:linear-gradient(#3a2a1c,#2a1d12)}.tile .pic img{opacity:0;transition:opacity .25s}.tile .pic img.in{opacity:1}
 .tile:hover .pic{transform:translateY(-4px) rotate(-2deg)}
 .tile:active .pic{transform:scale(.94)}
 .tile b{font:800 18px/1.1 var(--disp);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -268,7 +270,7 @@ function render(){
  const last=GAMES.find(g=>g.id===LS.get('spielkiste.last',''))||GAMES[0],ps=Object.values(profiles);
  list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
  `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} ${ps.length===1?'Spieler':'Spieler'} in der Familie</small></span><span class="arrow">›</span></button></div>`+
- `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GAMES.map(g=>{const pr=progress(g);return`<button class="game tile" data-id="${g.id}"><span class="pic">${g.art}<img src="art/${g.id}.webp" alt="" onerror="this.remove()"></span><b>${g.name}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':esc(pr.replace('Rekord: ','★ '))}</span></button>`}).join('')+`</div>`;
+ `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GAMES.map(g=>{const pr=progress(g);return`<button class="game tile" data-id="${g.id}"><span class="pic"><img src="art/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()"></span><b>${g.name}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':esc(pr.replace('Rekord: ','★ '))}</span></button>`}).join('')+`</div>`;
 }
 // Profilwahl
 let pickColor=COLORS[0];
