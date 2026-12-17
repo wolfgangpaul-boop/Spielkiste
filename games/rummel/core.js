@@ -114,7 +114,7 @@ function place(){const c=T.bumpC,w=T.wheel,t=S.time;
 place();
 let emit=()=>{};RP.onEvent=f=>emit=f;
 RP.newBall=(o={})=>{const b={x:T.plunger.x,y:T.plunger.y,vx:0,vy:0,px:0,py:0,st:'plunger',z:0,in:{},age:0,still:0,...o};b.px=b.x;b.py=b.y;S.balls.push(b);return b};
-RP.launch=(b,p)=>{if(b.st!=='plunger')return;b.st='free';b.vy=-(1930+240*clamp(p,0,1))*GS;b.vx=0;b.age=0;emit('launch',b,p)};
+RP.launch=(b,p)=>{if(b.st!=='plunger')return;b.st='free';b.vy=-(1450+720*clamp(p,0,1))*GS;b.vx=0;b.age=0;emit('launch',b,p)};
 RP.hold=(b,x,y)=>{b.st='held';b.x=x;b.y=y;b.vx=b.vy=0};
 RP.release=(b,vx,vy)=>{b.st='free';b.vx=vx*GS;b.vy=vy*GS;b.z=0;b.cool=.25};
 RP.ride=(b,path,o={})=>{b.st='ride';b.path=path;b.s=0;b.rv=o.v||600;b.ramp=o.ramp||null;b.hidden=!!o.hidden;b.done=o.done||null;b.alt=false};

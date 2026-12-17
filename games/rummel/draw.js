@@ -417,6 +417,11 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  if(vis(40)){const q=T.loopGate;g.strokeStyle='#c9ced9';g.lineWidth=2;g.beginPath();g.moveTo(q.ax,q.ay);g.lineTo(q.bx,q.by);g.stroke()}
  if(vis(180)){const q=T.plungeGate;g.strokeStyle='#c9ced9';g.lineWidth=2;g.beginPath();g.moveTo(q.ax,q.ay);g.lineTo(q.bx,q.by);g.stroke()}
  // Abschuss-Feder
+ if(vis(1000)&&G.state==='plunge'){const p=T.plunger,pull=G.pull||0,y0=1016,h=112,x=p.x-4.5,w=9; // Abschuss-Anzeige: Füllung = Stärke, goldenes Feld = Skillshot
+  g.fillStyle='rgba(4,6,18,.82)';g.beginPath();g.roundRect(x-2,y0-h-2,w+4,h+4,4);g.fill();g.strokeStyle='rgba(241,205,107,.7)';g.lineWidth=1;g.stroke();
+  if(G.aim){const ay=y0-h*G.aim,ah=h*RP.AIMW;g.fillStyle='rgba(241,205,107,'+(.55+.3*Math.sin(clock*6))+')';g.fillRect(x-1,ay-ah,w+2,ah*2);g.fillStyle='#fff6d0';g.fillRect(x-4,ay-.8,w+8,1.6)}
+  if(pull>0){const gr=g.createLinearGradient(0,y0,0,y0-h);gr.addColorStop(0,'#5fd27a');gr.addColorStop(.55,'#f4d24a');gr.addColorStop(1,'#ef5a3c');g.fillStyle=gr;g.globalAlpha=.9;g.beginPath();g.roundRect(x+1.5,y0-h*pull,w-3,h*pull,2);g.fill();g.globalAlpha=1}
+  g.fillStyle='rgba(255,255,255,.35)';for(let k=1;k<4;k++)g.fillRect(x,y0-h*k/4-.5,w,1)}
  if(vis(1060)){const p=T.plunger,pull=G.pull||0,top=p.y+R+2+pull*26;g.strokeStyle='#8b93a8';g.lineWidth=2;g.beginPath();for(let k=0;k<=8;k++){g.lineTo(p.x+(k&1?6:-6),top+6+(1100-top-6)*k/8)}g.stroke();g.fillStyle=C.red;g.beginPath();g.roundRect(p.x-9,top,18,8,3);g.fill()}
  // Flipper
  for(const f of T.flips)if(vis(f.py,90))flipper(g,f,f.pa+(f.a-f.pa)*alpha);
@@ -447,7 +452,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  moodOver(g,cy,vh,dt);
  // Hinweis beim ersten Abschuss
  if(RP.tour){const y=cy+vh*.9;g.globalAlpha=.9;label(g,TH.title?TH.title.toUpperCase():'RUMMELPLATZ',188,y-18,{size:15,col:C.gold,lw:5});label(g,RP.kbd?'TASTE DRÜCKEN ZUM SPIELEN':'TIPPEN ZUM SPIELEN',188,y,{size:10,col:'#fff',lw:4});g.globalAlpha=1}
- else if(G.state==='plunge'&&!G.pull){const a=.65+.35*Math.sin(clock*5);g.globalAlpha=a;label(g,RP.kbd?'LEERTASTE HALTEN':'TIPPEN UND HALTEN',246,1020,{size:13,col:'#fff',lw:4});label(g,'DANN LOSLASSEN',246,1038,{size:11,col:C.gold,lw:4});g.globalAlpha=1}
+ else if(G.state==='plunge'&&!G.pull){const a=.65+.35*Math.sin(clock*5);g.globalAlpha=a;label(g,RP.kbd?'LEERTASTE HALTEN':'TIPPEN UND HALTEN',246,1020,{size:13,col:'#fff',lw:4});label(g,'KURZ = SANFT · LANG = STARK',246,1038,{size:10,col:C.gold,lw:4});g.globalAlpha=1}
  else if(G.state==='play'&&G.ball===1&&S.time<9&&!RP.kbd){g.globalAlpha=.8;label(g,'LINKS TIPPEN',78,1030,{size:11,col:'#fff',lw:4});label(g,'RECHTS TIPPEN',298,1030,{size:11,col:'#fff',lw:4});g.globalAlpha=1}
 };
 RP.view=()=>view;
