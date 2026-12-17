@@ -32,7 +32,7 @@ window.Scene=(()=>{let img=null,cur='',crop=null;const de=document.documentEleme
   de.style.setProperty('--scene-size',g.w+'px '+g.h+'px');de.style.setProperty('--scene-xy',g.x+'px '+g.y+'px')}
  addEventListener('resize',apply);
  return{set(url,onload,cr){crop=cr||null;if(url)url=new URL(url,location.href).href; // absolut, sonst löst CSS den Pfad relativ zu common.css auf
-  if(!url||url===cur){apply();if(onload&&img&&img.naturalWidth)onload();return}cur=url;const im=new Image();
+  if(!url||url===cur){apply();if(onload&&img&&img.naturalWidth)setTimeout(onload,0);return} /* nie mitten im Levelaufbau zurückrufen */cur=url;const im=new Image();
   im.onload=()=>{if(cur!==url)return;img=im;de.style.setProperty('--scene','url("'+url+'")');apply();de.classList.add('scene');onload&&onload()};im.src=url},
   get ready(){return!!(img&&img.naturalWidth)},get url(){return img&&img.naturalWidth?img.src:''},
   cover(el){if(!img||!img.naturalWidth)return null;const g=geo(),r=el?el.getBoundingClientRect():{left:0,top:0};return{x:g.x-r.left,y:g.y-r.top,w:g.w,h:g.h}}}})();
