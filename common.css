@@ -90,10 +90,10 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 .lm-node.nope .lm-disc{animation:lmnope .35s ease}
 @keyframes lmnope{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 .lm-node:active:not(.lock) .lm-disc{transform:translateY(3px) scale(.97)}
-.lm-stars{display:flex;gap:1px;margin-top:2px;height:22px;align-items:flex-start}
-.lm-stars i{font-style:normal;font-size:19px;line-height:1;color:rgba(80,45,10,.35);text-shadow:0 1px 0 rgba(255,255,255,.5)}
-.lm-stars i:nth-child(2){transform:translateY(4px)}
-.lm-stars i.on{color:#ffcc1a;text-shadow:0 2px 0 #b06a00,0 0 1px #6a3a00}
+.lm-stars{position:relative;z-index:1;display:flex;gap:1px;margin-top:-12px;padding:2px 6px 2px;border-radius:12px;align-items:center;background:rgba(48,26,8,.82);box-shadow:0 2px 0 rgba(0,0,0,.22),0 0 0 1.5px rgba(255,240,210,.55)}
+.lm-stars.none{visibility:hidden}
+.lm-stars i{font-style:normal;font-size:14px;line-height:1;color:rgba(255,240,210,.32)}
+.lm-stars i.on{color:#ffcc1a;text-shadow:0 1px 0 #8a4a00}
 .lm-stars i.pop{animation:lmstar .5s cubic-bezier(.3,1.8,.5,1) backwards}
 .lm-stars i.pop:nth-child(2){animation-name:lmstar2}
 @keyframes lmstar{from{transform:scale(3);opacity:0}}@keyframes lmstar2{from{transform:translateY(4px) scale(3);opacity:0}}

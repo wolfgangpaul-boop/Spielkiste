@@ -55,7 +55,7 @@ function open(o){
    b.className='lm-node'+(!open?' lock':n===cur?' cur':st||n<max?' done':' open')+(sp?' sp-'+(sp.kind||'boss'):'');
    b.style.left=x+'%';b.style.top=y+'px';b.dataset.n=n;b.setAttribute('aria-label','Level '+n+(open?'':' gesperrt'));
    b.innerHTML=`<span class="lm-disc"><span class="lm-num">${n}</span>${open?'':'<span class="lm-lock"></span>'}${sp&&sp.kind!=='pic'?`<span class="lm-badge">${sp.img?`<img src="${esc(sp.img)}" alt="">`:esc(sp.badge||({boss:'♛',key:'⚷',end:'★'})[sp.kind||'boss']||'♛')}</span>`:''}</span>`+
-    `<span class="lm-stars">${[0,1,2].map(i=>`<i class="${i<st?'on':''}">★</i>`).join('')}</span>`+(sp&&sp.label?`<span class="lm-label"></span>`:'');
+    `<span class="lm-stars${st?'':' none'}">${[0,1,2].map(i=>`<i class="${i<st?'on':''}">★</i>`).join('')}</span>`+(sp&&sp.label?`<span class="lm-label"></span>`:'');
    if(sp&&sp.label)b.querySelector('.lm-label').textContent=sp.label;
    sec.appendChild(b);nodeEls[n]=b;
    // Entdecktes Bild neben dem Level (z. B. Pfeilwege-Motive)
@@ -87,7 +87,7 @@ function open(o){
  // Nach einem Sieg: Sterne fliegen in den Knoten, Weg zum nächsten Level, Schloss springt auf, Figur hüpft weiter.
  function celebrate({level,stars}){
   const a=nodeEls[level],b=nodeEls[level+1];if(!a)return;
-  const sEl=a.querySelectorAll('.lm-stars i');sEl.forEach(i=>i.classList.remove('on'));
+  a.querySelector('.lm-stars')?.classList.remove('none');const sEl=a.querySelectorAll('.lm-stars i');sEl.forEach(i=>i.classList.remove('on'));
   for(let i=0;i<Math.min(3,stars||0);i++)setTimeout(()=>{sEl[i].classList.add('on','pop');snd('ding')},350+i*260);
   a.classList.remove('cur','open');a.classList.add('done');
   if(!b)return;const wasLock=b.classList.contains('lock');
