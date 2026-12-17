@@ -1,5 +1,5 @@
 // Offline-Speicher: alle Dateien der Spielkiste werden beim ersten Besuch gemerkt.
-const V='spielkiste-v49';
+const V='spielkiste-v50';
 const FILES=['./','index.html','common.css','sound.js','levelmap.js','config.js','manifest.json','icon-180.png','icon-192.png','icon-512.png','art-kiste.webp','art/weihnacht-kopf.webp',
  ...['pfeile','farben','flipper','steine','bloecke','perlen','puzzle','murmeln','laternen'].flatMap(g=>['games/'+g+'.html','art/'+g+'.webp','music/'+g+'.m4a']),'music/pfeile-2.m4a','music/farben-2.m4a','music/puzzle-2.m4a',
  ...['tap','pop','whoosh','bump','pour','cork','win','lose','bounce','brick','flip','bumper','ding','launch'].map(n=>'sfx/'+n+'.mp3'),
