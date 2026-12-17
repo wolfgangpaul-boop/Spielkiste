@@ -22,12 +22,22 @@ canvas{display:block;touch-action:none}
 .bar .btn{background:linear-gradient(#fbe7bd,#e6bd7a 55%,#d4a35c);color:#5a3510;border-radius:18px;box-shadow:0 5px 0 #9a6a2c,0 8px 12px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.7);text-shadow:0 1px 0 rgba(255,255,255,.5);transform:translateY(-3px);transition:transform .06s,box-shadow .06s}
 .bar .btn:active{transform:translateY(1px);box-shadow:0 1px 0 #9a6a2c,0 2px 4px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.6)}
 .ttl b{text-shadow:0 2px 0 rgba(0,0,0,.3)}
+
+/* Fingerzone unten: keine Knöpfe, an die man aus Versehen kommt. Hier liegt der Finger beim Steuern. */
+footer.bar.zone{padding-top:6px}
+.fz{flex:1;max-width:420px;height:58px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:none;
+ background:rgba(0,0,0,.22);box-shadow:inset 0 3px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.12);color:rgba(255,255,255,.55);font:800 15px "Baloo 2",system-ui,sans-serif;letter-spacing:.02em;user-select:none;-webkit-user-select:none}
+.fz i{font-style:normal;font-size:20px;opacity:.8}
+header #snd{flex:none;padding:0}
+@media (hover:hover) and (pointer:fine){footer.bar.zone{display:none}}
+header .ttl span{white-space:nowrap}
+@media(max-width:390px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}header #snd{min-width:46px}header .ttl b{font-size:22px}header .ttl span{font-size:14px}}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Level</button></header>
+<header class="bar"><button class="btn" id="back">‹ Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Level</button></header>
 <main id="stage"><canvas id="cv"></canvas><div id="tip" class="blink" hidden>Tippe zum Starten</div></main>
-<footer class="bar"><button class="btn" id="snd"></button><button class="btn" id="restart">Neu</button></footer>
+<footer class="bar zone"><div class="fz" id="fz"><i>‹</i><span id="fzt">hier wischen</span><i>›</i></div></footer>
 <div class="overlay" id="over" hidden><div class="box"><div class="stars" id="ostars" hidden></div><h2 id="overh">Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="tomap">Karte</button><button class="btn big" id="again">Nochmal</button></div></div></div>
 
 <script>
@@ -220,7 +230,7 @@ function serve(){stuck=true;catchT=0;balls=[{x:pad.x,y:PY-BR-1,vx:0,vy:0,off:0,s
 // Einmalige Mini-Anleitung am Schläger.
 function coach(){const at=()=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+pad.x*k,y:r.top+(PY+30)*k}};
  Coach.run('steine',[
-  {id:'launch',at:()=>{const p=at();return{x:p.x-40,y:p.y}},move:[80,0],text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Die Maus nach links und rechts bewegen: Der Schläger folgt. Klicken oder die Leertaste schickt die Kugel los.':'Finger unten hinlegen und nach links oder rechts ziehen: Der Schläger folgt. Loslassen schickt die Kugel los.'}])}
+  {id:'launch',at:()=>{const r=$('fz').getBoundingClientRect();if(!r.width)return null;return{x:r.left+r.width/2-40,y:r.top+r.height/2}},move:[80,0],text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Die Maus nach links und rechts bewegen: Der Schläger folgt. Klicken oder die Leertaste schickt die Kugel los.':'Finger hier unten in die Fingerzone legen und nach links oder rechts ziehen: Der Schläger folgt. Loslassen schickt die Kugel los.'}])}
 function start(n,keepScore){setTimeout(coach,1200);
  level=n;if(!keepScore){score=0;lives=3}lost=0;build(n);pad={x:W/2,w:padW(),tx:W/2,vx:0,sq:0};
  caps=[];parts=[];texts=[];shots=[];booms=[];rings=[];T={W:0,S:0,F:0,K:0,L:0};net=false;combo=0;best=0;lvTime=0;since=0;quiet=0;slowmo=0;freeze=0;
@@ -608,7 +618,7 @@ document.addEventListener('pointerup',up);
 document.addEventListener('click',e=>{if(moved>12&&e.target.closest('footer')){e.stopPropagation();e.preventDefault()}moved=0},true);document.addEventListener('pointercancel',e=>{if(e.pointerId===touchId)touchId=null});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')pad.tx=pad.x-40;if(e.key==='ArrowRight')pad.tx=pad.x+40;if(e.key===' '){e.preventDefault();launch()}});
 $('again').onclick=()=>{if(state==='won')start(level+1,true);else start(level)};
-$('restart').onclick=()=>start(level);
+const restartLevel=()=>start(level);
 const keepBest=()=>{if(score>save.best){save.best=score;store()}};
 addEventListener('pagehide',keepBest);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepBest()});
 $('back').onclick=()=>{keepBest();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
