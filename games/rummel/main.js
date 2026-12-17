@@ -90,7 +90,7 @@ new ResizeObserver(fit).observe(stage);if(document.fonts)document.fonts.ready.th
 let started=false,paused=false,last=0,acc=0;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!cv.width)return;
  if(started&&!paused){acc+=dt;let n=0;while(acc>=RP.TICK&&n<8){RP.tick();RP.update(RP.TICK);acc-=RP.TICK;n++}if(n===8)acc=0;
-  if(pulling&&G.state==='plunge')G.pull=Math.min(1,(G.pull||0)+dt/1.5)}
+  if(pulling&&G.state==='plunge'){if(keys.up){G.pull=Math.max(0,(G.pull||0)-dt/.9);less=true}else if(!(drag&&drag.on))G.pull=Math.min(1,(G.pull||0)+dt/1.5)}}
  RP.draw(g,started&&!paused?acc/RP.TICK:1,paused?0:dt);dmdDraw(paused?0:dt)}
 function pause(on){if(!started||G.state==='over')return;paused=on;touches.clear();RP.flip(0,false);RP.flip(1,false);pulling=false;if(on)saveProgress()}
 function saveProgress(){if(started&&G.score>(save.rec[ID]||0)){save.rec[ID]=G.score;save.best=Math.max(save.best,G.score);store()}}
@@ -100,26 +100,29 @@ RP.onOver=score=>{save.games++;const rec=score>(save.rec[ID]||0);if(rec){save.re
  setTimeout(()=>{$('overtext').textContent=RP.fmt(score)+' Punkte'+(rec?' – neuer Rekord!':' · Rekord: '+RP.fmt(save.rec[ID]||0));$('over').hidden=false;RP.sfx(rec?'win':'lose')},1400)};
 
 // ----- Eingaben -----
-const touches=new Map(),swipe=new Map();let pulling=false;const keys={l:false,r:false,p:false};
+const touches=new Map(),swipe=new Map();let pulling=false,drag=null,less=false,block=false;const keys={l:false,r:false,p:false,up:false};
+// Abschuss wie ein Kolben: halten lädt, Finger nach unten = mehr, nach oben = weniger; ganz zurückgenommen loslassen bricht ab (PC: Pfeil hoch nimmt Kraft weg, Esc bricht ab)
+function cancelPull(){pulling=false;drag=null;less=false;G.pull=0;block=true}
 function upd(){const v=[...touches.values()],l=v.includes(0)||keys.l,r=v.includes(1)||keys.r;if(l!==upd.l){upd.l=l;RP.flip(0,l)}if(r!==upd.r){upd.r=r;RP.flip(1,r)}
- const any=l||r||keys.p;if(G.state==='plunge'){if(any&&!pulling){pulling=true;G.pull=0}else if(!any&&pulling){pulling=false;RP.plunge(Math.max(.04,G.pull));G.pull=0}}else pulling=false}
+ const any=l||r||keys.p;if(!any)block=false;if(G.state==='plunge'){if(any&&!pulling&&!block){pulling=true;less=false;G.pull=0}else if(!any&&pulling){const back=(less||drag&&drag.on)&&G.pull<.05;pulling=false;drag=null;less=false;if(!back)RP.plunge(Math.max(.04,G.pull));G.pull=0}}else{pulling=false;drag=null}}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('.rpbtn'))return;e.preventDefault();if(!started||paused)return;if(RP.tour){RP.tour=null;return}try{stage.setPointerCapture(e.pointerId)}catch(_){}
- const r=stage.getBoundingClientRect();touches.set(e.pointerId,e.clientX-r.left<r.width/2?0:1);swipe.set(e.pointerId,{y:e.clientY,t:performance.now(),done:false});upd()});
-stage.addEventListener('pointermove',e=>{const q=swipe.get(e.pointerId);if(q&&!q.done&&q.y-e.clientY>56&&performance.now()-q.t<350){q.done=true;RP.nudge()}});
-const up=e=>{touches.delete(e.pointerId);swipe.delete(e.pointerId);upd()};['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,up));
+ const r=stage.getBoundingClientRect();touches.set(e.pointerId,e.clientX-r.left<r.width/2?0:1);swipe.set(e.pointerId,{y:e.clientY,t:performance.now(),done:false});upd();if(pulling&&!drag)drag={id:e.pointerId,y:e.clientY,on:false,p0:0}});
+stage.addEventListener('pointermove',e=>{if(pulling&&drag&&drag.id===e.pointerId){let dy=e.clientY-drag.y;if(!drag.on&&Math.abs(dy)>12){drag.on=true;drag.p0=G.pull||0;drag.y=e.clientY;dy=0}if(drag.on)G.pull=Math.max(0,Math.min(1,drag.p0+dy/Math.max(90,stage.clientHeight*.2)));return}
+ const q=swipe.get(e.pointerId);if(q&&!q.done&&q.y-e.clientY>56&&performance.now()-q.t<350){q.done=true;RP.nudge()}});
+const up=e=>{touches.delete(e.pointerId);swipe.delete(e.pointerId);upd();if(drag&&drag.id===e.pointerId)drag=null};['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,up));
 // Tasten wie am alten PC-Flipper: Umschalt (oder Strg, Pfeile, A/L) = Flipper, Leertaste = Abschuss, Pfeil hoch oder X = rütteln
 const KL=e=>e.code==='ShiftLeft'||e.code==='ControlLeft'||e.code==='ArrowLeft'||e.code==='KeyA',KR=e=>e.code==='ShiftRight'||e.code==='ControlRight'||e.code==='ArrowRight'||e.code==='KeyL',KP=e=>e.code==='Space'||e.code==='ArrowDown'||e.code==='Enter'||e.code==='NumpadEnter';
 RP.kbd=typeof matchMedia!=='undefined'&&matchMedia('(hover:hover) and (pointer:fine)').matches;
 addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const sp=document.querySelector('.splash');
  if(sp){if(KP(e)){e.preventDefault();sp.click()}return}
- if(e.code==='Escape'){if(!e.repeat)openMenu();return}
+ if(e.code==='Escape'){if(e.repeat)return;if(pulling&&started&&!paused)cancelPull();else openMenu();return}
  if(!started||paused||document.querySelector('.overlay:not([hidden])'))return;
  if(KL(e)||KR(e)||KP(e)||e.code==='ArrowUp'||e.code==='KeyX')e.preventDefault();if(e.repeat)return;RP.kbd=true;if(RP.tour){RP.tour=null;return}
- if(e.code==='ArrowUp'||e.code==='KeyX')RP.nudge();if(KL(e))keys.l=true;if(KR(e))keys.r=true;if(KP(e))keys.p=true;upd()});
-addEventListener('keyup',e=>{if(KL(e))keys.l=false;if(KR(e))keys.r=false;if(KP(e))keys.p=false;
+ if(e.code==='ArrowUp'||e.code==='KeyX'){if(pulling&&G.state==='plunge')keys.up=true;else RP.nudge()}if(KL(e))keys.l=true;if(KR(e))keys.r=true;if(KP(e))keys.p=true;upd()});
+addEventListener('keyup',e=>{if(e.code==='ArrowUp'||e.code==='KeyX')keys.up=false;if(KL(e))keys.l=false;if(KR(e))keys.r=false;if(KP(e))keys.p=false;
  if(e.key==='Shift'&&!e.getModifierState('Shift')&&!e.getModifierState('Control')){keys.l=false;keys.r=false} // Windows meldet das Loslassen der zweiten Umschalttaste nicht immer
  upd()});
-addEventListener('blur',()=>{keys.l=keys.r=keys.p=false;touches.clear();upd()});
+addEventListener('blur',()=>{keys.l=keys.r=keys.p=keys.up=false;if(pulling)cancelPull();touches.clear();upd()});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ----- Menü -----
