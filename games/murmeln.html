@@ -158,8 +158,9 @@ function layout(){
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  if(!C)return;
  // Brett: höchstens 1,6-mal so breit wie hoch (am PC), am Handy die volle Fläche
- const padX=Math.max(10,W*.03);bh=H-16;bw=Math.min(W-padX*2,bh*1.6,Math.max(360,cups.length*170));
- ox=(W-bw)/2;oy=8;
+ // auf großen Bildschirmen kompakt bleiben, damit die Wege mit der Maus kurz sind
+ const padX=Math.max(10,W*.03);bh=Math.min(H-16,720);bw=Math.min(W-padX*2,bh*1.6,Math.max(360,cups.length*170));
+ ox=(W-bw)/2;oy=Math.max(8,(H-bh)/2);
  const spacing=bw/cups.length;
  tw=Math.max(11,Math.min(20,Math.min(spacing*.2,bh*.03)));mr=tw*.66;sr=tw*1.35;
  cw=Math.min(spacing*.82,tw*5.2);chh=Math.min(cw*.82,bh*.13);
@@ -492,7 +493,7 @@ function drawSwitch(s){
   if(SCH0.complete&&SCH0.naturalWidth&&ok('bahn')){const t=s.state?1:0,near=Math.min(...sws.filter(o=>o!==s).map(o=>Math.hypot(o.px-x,o.py-y)),1e9),D=Math.max(R*2.4,Math.min(R*3.3,near*.94));
    const dir=e=>{const q=at(e,Math.min(e.len*.5,R*2.4));return Math.atan2(q[1]-y,q[0]-x)};const aT=dir(t?eR:eL),aO=dir(t?eL:eR);
    let dd=aO-aT;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;const p=1-Math.abs(t-s.ang),rot=(1-p)*dd;
-   const im=discImg(s,t,D);g.save();g.translate(x,y);g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=7;g.shadowOffsetX=2;g.shadowOffsetY=4;g.rotate(rot);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
+   const im=discImg(s,t,D);g.save();g.translate(x,y);if(s.hover){const hg=g.createRadialGradient(0,0,D*.4,0,0,D*.72);hg.addColorStop(0,'rgba(255,240,190,.55)');hg.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=hg;g.beginPath();g.arc(0,0,D*.72,0,7);g.fill()}g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=7;g.shadowOffsetX=2;g.shadowOffsetY=4;g.rotate(rot);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
    if(s.pulse){g.globalAlpha=s.pulse;g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(0,0,D*.5*(1.25-s.pulse*.2),0,7);g.stroke();g.globalAlpha=1}
    if(s.flip){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.beginPath();g.arc(0,0,D*.58,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,D*.58,Math.PI*.15,Math.PI*.7);g.stroke()}
    g.restore();return}
@@ -523,8 +524,14 @@ cv.addEventListener('pointerdown',e=>{
  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  let best=null,bd=1e9;for(const s of sws){const d=Math.hypot(s.px-x,s.py-y);if(d<bd){bd=d;best=s}}
  const reach=Math.max(48,sr*2.8);
- if(best&&bd<reach){best.state^=1;Sound.play('flip');best.pulse=.6;if(window.Coach)Coach.did('tap')}
+ if(best&&bd<reach){best.hover=0;best.state^=1;Sound.play('flip');best.pulse=.6;if(window.Coach)Coach.did('tap')}
 });
+
+// Maus: Zeiger und sanfter Schein über der Weiche, die ein Klick umstellt
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!C)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ let best=null,bd=1e9;for(const s of sws){s.hover=0;const d=Math.hypot(s.px-x,s.py-y);if(d<bd){bd=d;best=s}}
+ const on=best&&bd<Math.max(48,sr*2.8);if(on)best.hover=1;cv.style.cursor=on?'pointer':''});
+cv.addEventListener('pointerleave',()=>{for(const s of sws)s.hover=0;cv.style.cursor=''});
 
 // ---------- Ablauf ----------
 function load(n){
