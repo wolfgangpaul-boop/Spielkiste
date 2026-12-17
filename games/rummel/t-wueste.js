@@ -12,7 +12,7 @@ RP.CFG={g:1.06,
  ring:{mode:'pts',x:232,y:256,gr:9.5,pts:[0,1,2,3,4].map(k=>[188,254,0,54,.8,k*.3,9.5,114,0])}};
 const cactus=(g,x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);g.lineCap='round';g.strokeStyle='#1f6b3a';g.lineWidth=9;g.beginPath();g.moveTo(0,10);g.lineTo(0,-12);g.moveTo(-9,-2);g.lineTo(-9,4);g.lineTo(0,4);g.moveTo(9,-8);g.lineTo(9,-1);g.lineTo(0,-1);g.stroke();
  g.strokeStyle='#3fa35c';g.lineWidth=5;g.stroke();g.fillStyle='#ff8fb0';g.beginPath();g.arc(0,-15,2.5,0,TAU);g.fill();g.restore()};
-RP.TH={id:'wueste',sprites:{lok:'wueste-lok.webp',waggon:'wueste-waggon.webp',fels:'wueste-fels.webp',turm:'wueste-turm.webp',bahnhof:'wueste-bahnhof.webp',oase:'wueste-oase.webp'},idx:2,title:'Wüstenrallye',sub:'Mit der Blechlok zur Oase',
+RP.TH={id:'wueste',sprites:{bahn_gleis:'bahn-gleis.webp',bahn_sand:'bahn-sand.webp',lok:'wueste-lok.webp',waggon:'wueste-waggon.webp',fels:'wueste-fels.webp',turm:'wueste-turm.webp',bahnhof:'wueste-bahnhof.webp',oase:'wueste-oase.webp'},idx:2,title:'Wüstenrallye',sub:'Mit der Blechlok zur Oase',
  rule:{saver:6},
  modes:[{name:'FELSEN',intro:'FELSENSLALOM',hint:'TRIFF DIE FELSEN',n:10,t:50,anim:'kaktus'},{name:'RALLYE',intro:'WÜSTENRALLYE',hint:'FAHR DÜNE UND PISTE',n:4,t:50,anim:'lok'},
   {name:'WAGGONS',intro:'WAGGONS ANHÄNGEN',hint:'TRIFF DEN ZUG',n:6,t:50,anim:'lok'},{name:'WASSER',intro:'WASSER HOLEN',hint:'TRIFF DAS BLINKLICHT',n:4,t:55,anim:'wasser'}],
@@ -28,7 +28,7 @@ RP.TH={id:'wueste',sprites:{lok:'wueste-lok.webp',waggon:'wueste-waggon.webp',fe
  pal:{mood:'dust',noBulbs:true,pat:'dunes',floorShade:'rgba(90,30,10,.22)',stars:false,dark:.26,darkC:'40,14,4',bg:['#3a1f5c','#b5493a','#e08a3c','#c9742e'],pools:[[106,288,110,'rgba(255,200,120,.22)'],[230,270,125,'rgba(255,240,200,.2)'],[188,690,210,'rgba(255,220,120,.16)'],[30,610,70,'rgba(255,214,90,.2)']],
   orn:['rgba(120,60,20,.3)','rgba(255,240,200,.4)'],crown:['rgba(60,170,120,.5)','rgba(90,200,230,.45)'],magLbl:'#d8fff0',mag:['#7fd0c0','#2a8f7a','#0f3a30','#ffffff','#a8fff0','#2ab8a0','cyan'],side:['#c9742e','#e8a85a'],
   yard:['#b5652a','#8a4518'],pond:['#d9964a','#b06a28'],booth:['#8a4a1c','#e8c48a','#4a2408'],sling:['#ffe9a8','#ffb347','rgba(217,72,43,.9)'],flip:['#ff9a7a','#d9482b','#7a1f10'],ballTint:'255,210,150',
-  rampA:{k:'coaster',c:['#1c2233','#a9b2c6','#ffffff','#5d6680']},rampB:{k:'flume',c:['#8a4f1d','#c98a3e','#e8b96a','rgba(255,240,200,.4)'],e:['#4a2c12','#d9a066','#fff1d0','#8a5a2e'],rip:'120,70,30'},lblA:'#fff1d0',lblB:'#fff1d0',lblRing:'#fff1d0',
+  rampA:{tex:'bahn_gleis',k:'coaster',c:['#1c2233','#a9b2c6','#ffffff','#5d6680']},rampB:{tex:'bahn_sand',k:'flume',c:['#8a4f1d','#c98a3e','#e8b96a','rgba(255,240,200,.4)'],e:['#4a2c12','#d9a066','#fff1d0','#8a5a2e'],rip:'120,70,30'},lblA:'#fff1d0',lblB:'#fff1d0',lblRing:'#fff1d0',
   bglow:'gold',rideCols:['#c98a5a','#ffb347','#d9482b','#5cc8ff'],rideGlow:['gold','gold','red','blue'],bulbs:['gold','white','gold'],bulbOff:'#8a5a2e',cannon:false},
  art:{
   // Felsnadel in der Schlucht
