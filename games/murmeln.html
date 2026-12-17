@@ -60,7 +60,9 @@ const PAL=[
  {n:'Gelb',c:'#f6c428',l:'#fff0a0',d:'#9c6d00'},
  {n:'Grün',c:'#36ad55',l:'#a6eab3',d:'#165f2a'},
  {n:'Lila',c:'#9a5bd8',l:'#d9b8ff',d:'#4d2387'},
- {n:'Orange',c:'#f2852b',l:'#ffc99a',d:'#94450a'}];
+ {n:'Orange',c:'#f2852b',l:'#ffc99a',d:'#94450a'},
+ {n:'Türkis',c:'#1fb3a8',l:'#9ef0e6',d:'#0b5f59'},
+ {n:'Rosa',c:'#f06aa8',l:'#ffc2de',d:'#8e2459'}];
 const GREY={n:'Grau',c:'#cfcac0',l:'#ffffff',d:'#7d776b'};
 const colOf=i=>i<0?GREY:PAL[i];
 
@@ -70,7 +72,7 @@ const WORLDS=[
  {name:'Werkstatt',color:'#3d7fc4',tint:'#5a4a3a',neu:'Jetzt sind oft zwei Murmeln gleichzeitig unterwegs.'},
  {name:'Kippweichen',color:'#2a9d8f',tint:'#3f5a4c',neu:'Neu: Blaue Kippweichen klappen nach jeder Murmel von selbst um.'},
  {name:'Farbtöpfe',color:'#c9493d',tint:'#6a3a30',neu:'Neu: Graue Murmeln müssen durch einen Farbtopf. Dort bekommen sie ihre Farbe.'},
- {name:'Zwei Trichter',color:'#7a5bc4',tint:'#4a3f62',neu:'Neu: Murmeln kommen jetzt aus zwei Trichtern.'},
+ {name:'Zusammenfluss',color:'#7a5bc4',tint:'#4a3f62',neu:'Neu: Zwei Trichter laufen in eine Bahn zusammen. Jetzt kommen Murmeln oft kurz hintereinander.'},
  {name:'Meisterbahn',color:'#b8862a',tint:'#5e4a22',neu:'Die Meisterbahn: alles zusammen und schneller.'}];
 const MAIN=60;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -80,19 +82,18 @@ function cfg(n){
  const w=Math.min(5,Math.floor((n-1)/10)),k=(n-1)%10,over=Math.max(0,n-MAIN);
  const c={n,w,seed:n*7919+17};
  if(n<=MAIN){
-  c.cups=[[2,2,2,3,3,3,3,3,3,4],[3,3,3,4,3,4,4,4,4,5],[3,3,4,3,4,4,4,4,5,5],[3,4,4,4,4,4,5,4,5,5],[3,4,4,4,5,4,5,5,5,5],[4,5,5,5,5,6,5,6,6,6]][w][k];
-  c.count=[6,7,8,8,9,9,10,10,11,12][k]+w*2;
-  c.speed=.085+w*.011+k*.0022;
-  c.gap=Math.max(1.45,[4.6,3.6,3.3,3.2,3.0,2.5][w]-k*.08);
-  c.flip=w===2?(k<3?1:k<7?1+(k%2):2):w>=3&&w!==4?(k%3===0?0:1):w===4?(k%2):0;
-  if(w===5)c.flip=1+(k>5?1:0);
-  c.paint=w===3?(k<4?1:k<8?1+(k%2):2):w===5?(k%2?1:0):w===4&&k>6?1:0;
-  c.entries=w===4?2:w===5&&k%3!==1?2:1;
+  c.cups=[[3,3,3,3,4,4,4,4,4,5],[4,4,4,5,4,5,5,5,5,5],[4,4,5,5,5,5,5,5,6,6],[5,5,5,5,5,6,6,6,6,6],[5,5,5,5,6,6,6,6,6,6],[6,6,6,6,7,7,7,7,7,7]][w][k];
+  c.count=Math.min(40,14+Math.round(k*1.2)+w*4);
+  c.speed=.11+w*.012+k*.0025;
+  c.gap=Math.max(1.05,[2.6,2.0,1.9,1.8,1.9,1.6][w]-k*.05);
+  c.flip=w===2?(k<3?1:k<7?2:3):w===3?(k%3===0?1:2):w===4?(k%2?1:0):w===5?2+(k>5?1:0):0;
+  c.paint=w===3?(k<4?1:2):w===5?(k%2?1:2):w===4&&k>5?1:0;
+  c.entries=w===4?2:w===5&&k%3!==1?2:1;c.join=w===4||(w===5&&k%3===0);
  }else{
   const r=rng(n*31+5);
-  c.cups=4+Math.floor(r()*3);c.count=Math.min(30,20+Math.floor(over/3));
-  c.speed=Math.min(.19,.15+over*.0015);c.gap=Math.max(1.15,1.5-over*.01);
-  c.flip=Math.floor(r()*3);c.paint=Math.floor(r()*2);c.entries=r()<.6?2:1;
+  c.cups=6+Math.floor(r()*2);c.count=40;
+  c.speed=Math.min(.26,.2+over*.002);c.gap=Math.max(.95,1.4-over*.01);
+  c.flip=2+Math.floor(r()*2);c.paint=1+Math.floor(r()*2);c.entries=r()<.7?2:1;c.join=c.entries===2&&r()<.5;
  }
  return c;
 }
@@ -103,19 +104,20 @@ let nodes=[],edges=[],cups=[],srcs=[],sws=[];
 function buildLevel(c){
  const r=rng(c.seed);nodes=[];edges=[];cups=[];srcs=[];sws=[];
  // Becherfarben: zufällige Auswahl aus der Palette
- const order=[0,1,2,3,4,5].sort(()=>r()-.5);
+ const order=[0,1,2,3,4,5,6,7].slice(0,PAL.length).sort(()=>r()-.5);
  for(let i=0;i<c.cups;i++)cups.push(node({type:'cup',i,col:order[i],x:(i+.5)/c.cups,got:[],shake:0,glow:0}));
  // Bereiche der Trichter
- const ranges=c.entries===1?[[0,c.cups-1]]:(()=>{const ov=c.cups>=5?2:1,mid=Math.floor((c.cups-ov)/2);return[[0,mid+ov-1],[mid,c.cups-1]]})();
+ const ranges=c.entries===1||c.join?[[0,c.cups-1]]:(()=>{const ov=c.cups>=5?2:1,mid=Math.floor((c.cups-ov)/2);return[[0,mid+ov-1],[mid,c.cups-1]]})();
  let maxD=0;
  const build=(a,b,d,ti)=>{
   if(a===b)return cups[a];
   let m=Math.floor((a+b-1)/2);if(b-a>=2&&r()<.5)m=Math.min(b-1,Math.max(a,m+(r()<.5?-1:1)));
   const s=node({type:'sw',d,ti,state:r()<.5?0:1,flip:false,ang:0,x:(cups[a].x+cups[b].x)/2});maxD=Math.max(maxD,d);sws.push(s);
   const L=build(a,m,d+1,ti),R=build(m+1,b,d+1,ti);link(s,L,0);link(s,R,1);return s};
- ranges.forEach(([a,b],ti)=>{const root=build(a,b,0,ti);const s=node({type:'src',ti,x:root.x,q:[],t:0});srcs.push(s);link(s,root,0)});
+ if(c.join){const root=build(0,c.cups-1,0,0);const j=node({type:'join',x:root.x});link(j,root,0);for(const ti of[0,1]){const s=node({type:'src',ti,x:Math.max(.12,Math.min(.88,root.x+(ti?.22:-.22))),q:[],t:0});srcs.push(s);link(s,j,0)}}
+ else ranges.forEach(([a,b],ti)=>{const root=build(a,b,0,ti);const s=node({type:'src',ti,x:root.x,q:[],t:0});srcs.push(s);link(s,root,0)});
  const rows=maxD+1;
- for(const s of sws){s.row=(s.d+(s.ti?.5:0))/(rows+(srcs.length>1?.5:0));s.ang=s.state?1:0}
+ for(const s of sws){s.row=(s.d+(s.ti?.5:0))/(rows+(srcs.length>1&&!c.join?.5:0));s.ang=s.state?1:0}
  // Kippweichen: zufällige Weichen (nicht die erste eines Trichters, solange es nur eine Weiche gibt)
  const cand=sws.slice().sort(()=>r()-.5);
  for(let i=0,f=0;i<cand.length&&f<c.flip;i++){if(cand[i].d===0&&sws.length>2&&f===0&&c.flip<2&&r()<.6)continue;cand[i].flip=true;f++}
@@ -131,7 +133,7 @@ function buildLevel(c){
    if(R2.pot&&r()<.3)col=-1;
    else{let tries=0;do{col=cols[Math.floor(r()*cols.length)]}while(tries++<4&&col===last&&col===last2);}
    last2=last;last=col;s.q.push(col)}
-  s.t=-1.2-si*c.gap*.5});
+  s.t=-1.2-si*c.gap*(c.join?.35:.5);s.next=c.gap});
 }
 function node(o){o.out=[];o.id=nodes.length;nodes.push(o);return o}
 function link(a,b,side){const e={a,b,side,paint:-1,pts:null,len:1,id:edges.length};edges.push(e);a.out[side]=e;return e}
@@ -161,16 +163,16 @@ function layout(){
  tw=Math.max(11,Math.min(20,Math.min(spacing*.2,bh*.03)));mr=tw*.66;sr=tw*1.35;
  cw=Math.min(spacing*.82,tw*5.2);chh=Math.min(cw*.82,bh*.13);
  cupY=oy+bh-chh-10;
- const topY=oy+tw*3.6,swTop=topY+tw*3.2,swBot=cupY-Math.max(tw*7,bh*.16);
+ const topY=oy+tw*3.6,swTop=topY+tw*(nodes.some(n=>n.type==='join')?7.4:3.2),swBot=cupY-Math.max(tw*7,bh*.16);
  for(const n of nodes){
   n.px=ox+n.x*bw;
-  if(n.type==='src')n.py=topY;else if(n.type==='cup')n.py=cupY;
+  if(n.type==='src')n.py=topY;else if(n.type==='cup')n.py=cupY;else if(n.type==='join')n.py=topY+tw*4.2;
  }
  // Weichen gleichmäßig zwischen oben und unten
  const rowsMax=Math.max(0,...sws.map(s=>s.row));
  for(const s of sws)s.py=swTop+(rowsMax>0?s.row/rowsMax:0)*(swBot-swTop);
  // Zwei Trichter: auseinanderziehen, falls sie sich zu nahe kommen
- if(srcs.length===2&&Math.abs(srcs[0].px-srcs[1].px)<tw*6){srcs[0].px-=tw*2;srcs[1].px+=tw*2}
+ if(srcs.length===2&&!nodes.some(n=>n.type==='join')&&Math.abs(srcs[0].px-srcs[1].px)<tw*6){srcs[0].px-=tw*2;srcs[1].px+=tw*2}
  for(const e of edges)geom(e);
  speedPx=C.speed*bh;
  drawStatic();
@@ -193,7 +195,7 @@ function at(e,s){ // Position bei Strecke s (px) auf Kante e
 function woodBg(c){
  const t=WORLDS[C.w].tint;
  const gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,shade(t,18));gr.addColorStop(1,shade(t,-28));c.fillStyle=gr;c.fillRect(0,0,W,H);
- if(bgImg&&bgImg.complete&&bgImg.naturalWidth){const s=Math.max(W/bgImg.naturalWidth,H/bgImg.naturalHeight);c.globalAlpha=.9;c.drawImage(bgImg,(W-bgImg.naturalWidth*s)/2,(H-bgImg.naturalHeight*s)/2,bgImg.naturalWidth*s,bgImg.naturalHeight*s);c.globalAlpha=1;c.fillStyle='rgba(20,10,4,.25)';c.fillRect(0,0,W,H);return}
+ if(bgImg&&bgImg.complete&&bgImg.naturalWidth){const s=Math.max(W/bgImg.naturalWidth,H/bgImg.naturalHeight);c.drawImage(bgImg,(W-bgImg.naturalWidth*s)/2,(H-bgImg.naturalHeight*s)/2,bgImg.naturalWidth*s,bgImg.naturalHeight*s);c.globalAlpha=.28;c.fillStyle=t;c.fillRect(0,0,W,H);c.globalAlpha=1;const v2=c.createRadialGradient(W/2,H*.4,Math.min(W,H)*.25,W/2,H*.45,Math.max(W,H)*.8);v2.addColorStop(0,'rgba(0,0,0,0)');v2.addColorStop(1,'rgba(0,0,0,.4)');c.fillStyle=v2;c.fillRect(0,0,W,H);return}
  // Brett mit Maserung
  const r=rng(99);c.save();c.globalAlpha=.08;
  for(let i=0;i<70;i++){const y=r()*H,a=6+r()*30;c.strokeStyle=r()<.5?'#000':'#fff';c.lineWidth=.6+r()*1.8;c.beginPath();c.moveTo(0,y);for(let x=0;x<=W;x+=W/12)c.lineTo(x,y+Math.sin(x/(60+a*3)+i)*a*.4);c.stroke()}
@@ -216,6 +218,7 @@ function drawStatic(){
  for(const e of edges)if(e.paint>=0){const[x,y]=at(e,e.len*.55);pot(c,x,y,colOf(e.paint))}
  // Trichter
  for(const s of srcs)funnel(c,s.px,s.py);
+ for(const n of nodes)if(n.type==='join'){c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(n.px+2,n.py+4,tw*1.1,0,7);c.fill();c.fillStyle='#4f2c12';c.beginPath();c.arc(n.px,n.py,tw*1.1,0,7);c.fill();c.fillStyle='#dcae6e';c.beginPath();c.arc(n.px,n.py,tw*.85,0,7);c.fill();c.fillStyle='#a87436';c.beginPath();c.arc(n.px,n.py,tw*.4,0,7);c.fill()}
  // Becher (hinterer Teil)
  for(const u of cups)cupBack(c,u);
 }
@@ -288,13 +291,14 @@ function step(dt){
  for(const s of sws){const t=s.state?1:0;s.ang+=(t-s.ang)*Math.min(1,dt*16)}
  for(const u of cups){u.shake=Math.max(0,u.shake-dt*2.2);u.glow=Math.max(0,u.glow-dt*1.6)}
  if(state==='play'){
-  for(const s of srcs){if(!s.q.length)continue;s.t+=dt;if(s.t>=C.gap){s.t-=C.gap;const col=s.q.shift();marbles.push({col,e:s.out[0],s:0,rot:0,born:clock});spawned++;Sound.play('tap');ui()}}
+  const prog=spawned/C.count;speedPx=C.speed*bh*(1+.4*prog);
+  for(const s of srcs){if(!s.q.length)continue;s.t+=dt;if(s.t>=s.next){s.t-=s.next;s.next=C.gap*(1-.3*prog)*(srcs.length>1?1.6:1)*(.7+Math.random()*.6);const col=s.q.shift();marbles.push({col,e:s.out[0],s:0,rot:0,born:clock});spawned++;Sound.play('tap');ui()}}
   for(const m of marbles.slice()){
    m.s+=speedPx*dt;m.rot+=speedPx*dt/mr;
    while(m.s>=m.e.len){
     const ex=m.s-m.e.len,n=m.e.b;
     if(n.type==='cup'){arrive(m,n);break}
-    const e=n.out[n.state];if(n.flip){n.state^=1;n.pulse=1;Sound.play('flip')}else Sound.play('bounce');
+    const e=n.type==='sw'?n.out[n.state]:n.out[0];if(n.flip){n.state^=1;n.pulse=1;Sound.play('flip')}else Sound.play('bounce');
     m.e=e;m.s=ex;m.painted=false;(m.trail=m.trail||[]).push(n.id+':'+(e.side)+(n.flip?'f':''));
    }
    if(m.e&&m.e.paint>=0&&!m.painted&&m.s>=m.e.len*.55){m.painted=true;if(m.col!==m.e.paint){m.col=m.e.paint;const[x,y]=at(m.e,m.s);burst(x,y,[colOf(m.col).c,colOf(m.col).l],14,120);Sound.play('pour')}}
@@ -404,7 +408,7 @@ function load(n){
  C=cfg(n);buildLevel(C);marbles=[];fx=[];errors=0;done=0;spawned=0;paused=false;
  ['win','fail','pause'].forEach(id=>$(id).hidden=true);
  $('lvl').textContent='Level '+n;
- const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.src='../art/murmeln/welt'+(w+1)+'.webp';
+ const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.src='../art/murmeln/brett.webp';
  layout();ui();
  state='ready';readyT=0;
 }
