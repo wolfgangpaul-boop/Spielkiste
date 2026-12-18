@@ -1,0 +1,20 @@
+# Hält die Familien-Bestenliste wach.
+# Das kostenlose Supabase-Projekt schläft nach 7 Tagen ohne Zugriff ein. Diese Aufgabe fragt
+# alle zwei Tage einmal kurz die Liste ab (nur lesen), damit das nicht passiert.
+# Adresse und Schlüssel sind dieselben öffentlichen Werte wie in config.js.
+name: Bestenliste wach halten
+on:
+  schedule:
+    - cron: '17 5 */2 * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bestenliste einmal abfragen
+        run: |
+          URL="https://yuqitnxunikdyrfqyjxd.supabase.co/rest/v1/profiles?select=id&limit=1"
+          KEY="$(curl -fsS https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/config.js | grep -o "sb_publishable_[A-Za-z0-9_-]*" | head -1)"
+          test -n "$KEY"
+          curl -fsS -o /dev/null -w "HTTP %{http_code}\n" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "$URL"
