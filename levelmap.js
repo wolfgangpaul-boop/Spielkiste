@@ -3,6 +3,9 @@
 (()=>{
 const PROFILE=()=>{try{const id=JSON.parse(localStorage.getItem('spielkiste.profile'));const ps=JSON.parse(localStorage.getItem('spielkiste.profiles'))||{};return ps[id]||null}catch(e){return null}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Sonderzeichen als gezeichnete Symbole (überall gleich, DESIGN.md: keine Schriftzeichen als Symbole)
+const ICONS={'♛':'crown','⚷':'key','★':'star','⤢':'grow'};
+const badgeHtml=b=>ICONS[b]?`<i class="ic ic-${ICONS[b]}" aria-hidden="true"></i>`:esc(b);
 const snd=n=>{try{window.Sound&&Sound.play(n)}catch(e){}};
 let root=null,opts=null,io=null;
 
@@ -29,7 +32,7 @@ function open(o){
  const p=PROFILE(),pc=(p&&p.color)||'#ff5a5f',pi=((p&&p.name)||'Du').trim().charAt(0).toUpperCase()||'D';
 
  root=document.createElement('div');root.className='lm';root.setAttribute('role','dialog');root.setAttribute('aria-label',o.title||'Levelkarte');
- root.innerHTML=`<header class="bar lm-head"><button class="btn lm-back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i>Zurück</button><b class="lm-title"></b><span class="lm-total">★ ${got}${o.totalStars?' / '+o.totalStars:''}</span></header>
+ root.innerHTML=`<header class="bar lm-head"><button class="btn lm-back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i>Zurück</button><b class="lm-title"></b><span class="lm-total"><i class="ic ic-star" aria-hidden="true"></i>${got}${o.totalStars?' / '+o.totalStars:''}</span></header>
  <div class="lm-scroll"><div class="lm-daily-slot"></div><div class="lm-worlds"></div><div class="lm-end"></div></div><button class="lm-me" hidden>Zu mir</button>`;
  root.querySelector('.lm-title').textContent=o.title||'Levelkarte';
  const ws=root.querySelector('.lm-worlds');
@@ -44,7 +47,7 @@ function open(o){
   if(w.bg)sec.dataset.bg=w.bg;
   const n0=w.from,cnt=w.to-w.from+1,h=TOP+cnt*STEP+40;sec.style.height=h+'px';
   const finite=w.to<1e8&&o.worlds.find(x=>x.from===w.from).to===w.to;
-  sec.innerHTML=`<div class="lm-banner"><b></b><small>★ ${w.stars}${finite?' / '+w.count*3:''}</small>${finite?`<i><u style="width:${Math.round(100*w.stars/(w.count*3))}%"></u></i>`:''}</div>`;
+  sec.innerHTML=`<div class="lm-banner"><b></b><small><i class="ic ic-star" aria-hidden="true"></i>${w.stars}${finite?' / '+w.count*3:''}</small>${finite?`<i><u style="width:${Math.round(100*w.stars/(w.count*3))}%"></u></i>`:''}</div>`;
   sec.querySelector('.lm-banner b').textContent=w.name;
   // Weg und Knöpfe in einer mittigen Spur: am Handy die ganze Breite, am PC eine ruhige Bahn in der Mitte, das Bild läuft bis an den Rand
   const lane=document.createElement('div');lane.className='lm-lane';sec.appendChild(lane);
@@ -57,8 +60,8 @@ function open(o){
    const b=document.createElement('button');
    b.className='lm-node'+(!open?' lock':n===cur?' cur':st||n<max?' done':' open')+(sp?' sp-'+(sp.kind||'boss'):'');
    b.style.left=x+'%';b.style.top=y+'px';b.dataset.n=n;b.setAttribute('aria-label','Level '+n+(open?'':' gesperrt'));
-   b.innerHTML=`<span class="lm-disc"><span class="lm-num">${n}</span>${open?'':'<span class="lm-lock"></span>'}${sp&&sp.kind!=='pic'?`<span class="lm-badge">${sp.img?`<img src="${esc(sp.img)}" alt="">`:esc(sp.badge||({boss:'♛',key:'⚷',end:'★'})[sp.kind||'boss']||'♛')}</span>`:''}</span>`+
-    `<span class="lm-stars${st?'':' none'}">${[0,1,2].map(i=>`<i class="${i<st?'on':''}">★</i>`).join('')}</span>`+(sp&&sp.label?`<span class="lm-label"></span>`:'');
+   b.innerHTML=`<span class="lm-disc"><span class="lm-num">${n}</span>${open?'':'<span class="lm-lock"></span>'}${sp&&sp.kind!=='pic'?`<span class="lm-badge">${sp.img?`<img src="${esc(sp.img)}" alt="">`:badgeHtml(sp.badge||({boss:'♛',key:'⚷',end:'★'})[sp.kind||'boss']||'♛')}</span>`:''}</span>`+
+    `<span class="lm-stars${st?'':' none'}">${[0,1,2].map(i=>`<i class="${i<st?'on':''}"></i>`).join('')}</span>`+(sp&&sp.label?`<span class="lm-label"></span>`:'');
    if(sp&&sp.label)b.querySelector('.lm-label').textContent=sp.label;
    lane.appendChild(b);nodeEls[n]=b;
    // Entdecktes Bild neben dem Level (z. B. Pfeilwege-Motive)
