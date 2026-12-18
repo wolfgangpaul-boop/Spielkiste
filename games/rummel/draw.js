@@ -16,7 +16,7 @@ const path=(g,pts,close)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]
 const MX=x=>376-x;
 let K=1,ground,rampL,sprites={},view={w:400,h:700,scale:1,dpr:1,ox:0};
 const cam=RP.cam={y:HT-700,vy:0,shake:0,sx:0,sy:0};
-const parts=[],pops=[];let slingT=[0,0],clock=0,rideGlow=[0,0,0,0];
+const parts=[],pops=[],spills=[];let slingT=[0,0],clock=0,rideGlow=[0,0,0,0],heat=0,chaseP=0; // spills: Lichtschein auf dem Boden nach Treffern; heat: wie wild gerade gespielt wird (Lichterkette läuft schneller)
 
 // ---------- Lichter auf dem Spielfeld ----------
 const SHOTC={orbL:'#ffd23f',A:'#ff5a5f',bank:'#7ee081',wheel:'#6cc5ff',B:'#4de3e3',orbR:'#ffd23f'};
@@ -295,11 +295,11 @@ api.spr=(g,k,x,y,w,o={})=>{const s=SPR[k];if(!s)return false;const f=w/s.w;g.sav
 // ---------- Effekte ----------
 RP.fx=(n,a,b,c)=>{
  if(n==='spark')for(let i=0;i<9;i++){const an=Math.random()*TAU,v=60+Math.random()*220;parts.push({x:a,y:b,vx:v*Math.cos(an),vy:v*Math.sin(an),t:0,d:.35+Math.random()*.3,c:['#fff','#ffd23f','#ff6fb5'][i%3],r:1.6})}
- else if(n==='firework'){const col=['#ffd23f','#ff6fb5','#6cc5ff','#7ee081','#fff'][Math.random()*5|0];for(let i=0;i<34;i++){const an=i*TAU/34,v=140+Math.random()*130;parts.push({x:a,y:b,vx:v*Math.cos(an),vy:v*Math.sin(an),t:0,d:.9+Math.random()*.5,c:col,r:2.2,g:160,tr:1})}}
+ else if(n==='firework'){const col=['#ffd23f','#ff6fb5','#6cc5ff','#7ee081','#fff'][Math.random()*5|0];spills.push({x:a,y:b,r:150,c:GLOWOF[col]||(col==='#ff6fb5'?'pink':'white'),t:0,d:.7,a:.32});for(let i=0;i<34;i++){const an=i*TAU/34,v=140+Math.random()*130;parts.push({x:a,y:b,vx:v*Math.cos(an),vy:v*Math.sin(an),t:0,d:.9+Math.random()*.5,c:col,r:2.2,g:160,tr:1})}}
  else if(n==='splash')for(let i=0;i<16;i++){const an=-PI/2+(Math.random()-.5)*2,v=80+Math.random()*200;parts.push({x:a,y:b,vx:v*Math.cos(an),vy:v*Math.sin(an),t:0,d:.5+Math.random()*.3,c:'#bdf0ff',r:2,g:500})}
  else if(n==='pop')pops.push({x:a,y:b,s:c,t:0});
  else if(n==='shake')cam.shake=Math.max(cam.shake,a);
- else if(n==='sling')slingT[a]=1;
+ else if(n==='sling'){slingT[a]=1;const q=T.slings[a];if(q){spills.push({x:(q.ax+q.bx)/2,y:(q.ay+q.by)/2,r:95,c:'white',t:0,d:.35,a:.4});heat=Math.min(1,heat+.18)}}
  else if(n==='rideOn'){rideGlow[a]=1;const q=[[T.bumpC.x,T.bumpC.y],[X(88),420],[T.wheel.x,T.wheel.y],[X(40),600]][a];for(let i=0;i<5;i++)setTimeout(()=>RP.fx('firework',q[0]+(Math.random()-.5)*120,q[1]+(Math.random()-.5)*120),i*180)}
  else if(n==='ridesOff')rideGlow=[0,0,0,0];
  if(RP.fxHook)RP.fxHook(n,a,b,c)};
@@ -372,7 +372,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  const RG=[[T.bumpC.x,T.bumpC.y,120],[X(88),420,110],[T.wheel.x,T.wheel.y,130],[X(34),608,110]].map((q,i)=>[...q,P.rideGlow[i]]);
  RG.forEach(([x,y,r,c],i)=>{const on=G.done[i]||G.mb==='finale'||(G.mode&&G.mode.i===i&&blink(2));if(on&&vis(y,r))glow(g,c,x,y,r,.42+.1*Math.sin(clock*3+i))});
  // Lichterketten
- const chase=G.mb?clock*14:clock*5,all=dn>=4||G.mb;
+ const chase=G.mb?clock*14:(chaseP+=(RP._cdt||0)*(5+heat*14)),all=dn>=4||G.mb;
  BULBS.forEach((b,i)=>{if(!vis(b[1],10))return;const on=all?(i+Math.floor(chase))%2===0:(i+Math.floor(chase))%6<1+dn;if(on){glow(g,P.bulbs[i%3],b[0],b[1],9,.9)}});
  g.globalCompositeOperation='source-over';
  // Einsätze an
@@ -390,7 +390,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
   if(on){g.globalCompositeOperation='lighter';glow(g,P.mag[6],m.x,m.y,56,.6+.25*Math.sin(clock*5));g.globalCompositeOperation='source-over'}}
  // Karussell
  if(vis(T.bumpC.y,230)){const c=T.bumpC,a=c.a,cr=c.r+c.br+7;if(c.mode==='orbit'){g.save();g.translate(c.x,c.y);g.rotate(a);g.drawImage(sprites.car,-cr,-cr,cr*2,cr*2);g.restore()}
-  for(const b of S.bumpers){const s=b.r*2.5*(1+b.flash*.12);g.drawImage(b.flash>.3?sprites.bumpHot:sprites.bump,b.x-s/2,b.y-s/2,s,s);if(b.flash>0){g.globalCompositeOperation='lighter';glow(g,P.bglow,b.x,b.y,44,b.flash);g.globalCompositeOperation='source-over'}}}
+  for(const b of S.bumpers){const s=b.r*2.5*(1+b.flash*.12);g.drawImage(b.flash>.3?sprites.bumpHot:sprites.bump,b.x-s/2,b.y-s/2,s,s);if(b.flash>0){g.globalCompositeOperation='lighter';glow(g,P.bglow,b.x,b.y,125,b.flash*.24);glow(g,P.bglow,b.x,b.y,44,b.flash);g.globalCompositeOperation='source-over'}}}
  // Schießbude: Ziele
  if(vis(608,120))T.shoot.forEach((t0,i)=>{const t={x:t0.x+3*sg,y:t0.y-2},on=G.shoot[i];if(A.target){A.target(g,t,on,api);return}if(api.spr(g,'ziel',t.x,t.y+2,21,{rot:(mir?1:-1)*1.33})){if(on){g.globalCompositeOperation='lighter';glow(g,'green',t.x,t.y+3,22,.9);g.globalCompositeOperation='source-over'}return}g.fillStyle='rgba(5,2,20,.4)';g.beginPath();g.arc(t.x+1.5,t.y+6,8.5,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(t.x,t.y+3,8.5,0,TAU);g.fill();g.fillStyle=on?'#7ee081':C.red;g.beginPath();g.arc(t.x,t.y+3,6.2,0,TAU);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(t.x,t.y+3,3.4,0,TAU);g.fill();g.fillStyle=on?'#7ee081':C.red;g.beginPath();g.arc(t.x,t.y+3,1.5,0,TAU);g.fill();
    if(on){g.globalCompositeOperation='lighter';glow(g,'green',t.x,t.y+3,16,.6);g.globalCompositeOperation='source-over'}});
@@ -446,6 +446,8 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  for(const b of S.balls)if(b.st==='ride'&&b.hidden&&vis(b.y)){g.globalCompositeOperation='lighter';glow(g,'green',b.x,b.y,22,.9);g.globalCompositeOperation='source-over'}
  // Funken
  g.globalCompositeOperation='lighter';
+ let hs=0;for(const q of S.bumpers)hs+=q.flash>.85?1:0;heat=Math.max(0,Math.min(1,heat+hs*dt*3)-dt*.35);RP._cdt=dt;
+ for(let i=spills.length-1;i>=0;i--){const q=spills[i];q.t+=dt;if(q.t>=q.d){spills.splice(i,1);continue}if(vis(q.y,q.r))glow(g,q.c,q.x,q.y,q.r,q.a*(1-q.t/q.d))}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t>=p.d){parts.splice(i,1);continue}p.vy+=(p.g||300)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.tr){p.vx*=1-1.8*dt;p.vy*=1-1.8*dt}const a=1-p.t/p.d;g.globalAlpha=a;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r*(.5+a),0,TAU);g.fill()}
  g.globalAlpha=1;g.globalCompositeOperation='source-over';
  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=dt;if(p.t>.9){pops.splice(i,1);continue}if(p.s)label(g,p.s,p.x,p.y-20-p.t*40,{size:15,col:C.gold})}
