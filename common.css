@@ -155,7 +155,6 @@ html[data-skin=steine]{--k-face:linear-gradient(#dcf9b4,#8fd65c 50%,#64b83a);--k
  --k-sh:0 4px 0 #3d7d22,0 6px 10px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(30,80,10,.25);--k-sh-down:0 1px 0 #3d7d22,inset 0 2px 0 rgba(255,255,255,.5)}
 html[data-skin=perlen]{--k-face:linear-gradient(#95ece5,#33b8b0 55%,#219a93);--k-ink:#fff;--k-ts:0 1px 0 rgba(0,70,70,.55);
  --k-sh:0 4px 0 #12706b,0 6px 10px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,60,60,.2);--k-sh-down:0 1px 0 #12706b,inset 0 2px 0 rgba(255,255,255,.45)}
-html[data-skin=honig]{--k-face:linear-gradient(#ffe7a6,#f7b839 55%,#e8981b);--k-ink:#5a2e00;--k-ts:0 1px 0 rgba(255,255,255,.55);
  --k-sh:0 4px 0 #a8620a,0 6px 10px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(140,70,0,.2);--k-sh-down:0 1px 0 #a8620a,inset 0 2px 0 rgba(255,255,255,.5)}
 /* „Neu“ wartet auf den zweiten Tipp */
 .bar .btn.armed,.bar .tb.armed{outline:3px solid #ff6b5b;outline-offset:2px;animation:armed .5s ease-in-out infinite alternate}
@@ -198,12 +197,11 @@ header .ttl span{letter-spacing:.02em}
 @keyframes ovin{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.overlay:not([hidden]){animation:none}}
 /* ---------- Edle Knöpfe, Runde 3: tiefe, ruhige Farben mit feiner Goldkante statt Bonbon-Glanz ---------- */
-html:is([data-skin=steine],[data-skin=perlen],[data-skin=bloecke],[data-skin=honig],[data-skin=murmeln]){
+html:is([data-skin=steine],[data-skin=perlen],[data-skin=bloecke],[data-skin=murmeln]){
  --k-ink:#fff4de;--k-ts:0 1px 1px rgba(0,0,0,.35);--k-border:1px solid rgba(255,221,160,.55)}
 html[data-skin=steine]{--k-face:linear-gradient(#5f8a3e,#3f6526);--k-sh:0 2px 0 #2a4718,0 5px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);--k-sh-down:0 0 0 #2a4718,inset 0 1px 0 rgba(255,255,255,.18)}
 html[data-skin=perlen]{--k-face:linear-gradient(#2f8079,#1d5c57);--k-sh:0 2px 0 #123f3b,0 5px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.22);--k-sh-down:0 0 0 #123f3b,inset 0 1px 0 rgba(255,255,255,.18)}
 html[data-skin=bloecke]{--k-face:linear-gradient(#6c55a8,#4a3683);--k-sh:0 2px 0 #2f2158,0 5px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.22);--k-sh-down:0 0 0 #2f2158,inset 0 1px 0 rgba(255,255,255,.18)}
-html[data-skin=honig]{--k-face:linear-gradient(#b9802a,#8d5c17);--k-sh:0 2px 0 #5c3a0b,0 5px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25);--k-sh-down:0 0 0 #5c3a0b,inset 0 1px 0 rgba(255,255,255,.18)}
 html[data-skin=murmeln]{--k-face:linear-gradient(#8f6038,#65401f);--k-sh:0 2px 0 #3e260f,0 5px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,235,200,.25);--k-sh-down:0 0 0 #3e260f,inset 0 1px 0 rgba(255,235,200,.18)}
 html[data-skin] .bar .btn:not(#bh):not(#bd){font-weight:800;letter-spacing:.01em}
 @media (max-width:899px),(max-aspect-ratio:5/4){

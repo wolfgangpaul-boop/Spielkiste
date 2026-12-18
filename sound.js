@@ -21,7 +21,7 @@ const GAME=(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
 if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');
 // Knopf-Haut je Spiel (Farben und Material in common.css, html[data-skin=…]).
-if(['laternen','bloecke','murmeln','steine','perlen','honig'].includes(GAME))document.documentElement.dataset.skin=GAME;
+if(['laternen','bloecke','murmeln','steine','perlen'].includes(GAME))document.documentElement.dataset.skin=GAME;
 // Bühne: das gemalte Bild des Spiels liegt randlos hinter allem (auch hinter Kopf- und Fußleiste).
 // Scene.set(url) wechselt das Bild, Scene.cover(el) sagt, wo das Bild relativ zu einem Element liegt
 // ({x,y,w,h} in CSS-Pixeln), damit ein Spiel Dinge im Bild (z. B. die Uferlinie) treffen kann.
