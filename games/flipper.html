@@ -366,7 +366,7 @@ function nextBall(){
  if(lives>0){ballNo++;serve();say('KUGEL '+ballNo,80)}
  else{state='over';save.games++;const old=save.tables[save.table]||0,rec=score>old;if(rec)save.tables[save.table]=score;save.best=Math.max(save.best,score);store();
   Sound.play(rec?'win':'lose');say(rec?'NEUER REKORD':'SPIEL VORBEI',600);if(rec)confetti(190,300,60);
-  $('overtext').textContent=`${fmt(score)} Punkte`+(rec?' – neuer Rekord für diesen Tisch!':` · Rekord: ${fmt(old)}`);setTimeout(()=>{if(state==='over')$('over').hidden=false},900)}
+  $('overtext').textContent=`${fmt(score)} Punkte`+(rec?' – neuer Rekord für diesen Tisch!':` · Rekord: ${fmt(old)}`);$('over').dataset.win=rec?'1':'';setTimeout(()=>{if(state==='over')$('over').hidden=false},900)}
 }
 
 // ---------- Zeichnen ----------

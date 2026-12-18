@@ -183,8 +183,8 @@ html[data-skin=honig]{--k-face:linear-gradient(#ffe7a6,#f7b839 55%,#e8981b);--k-
 header .ttl b{font-family:var(--num);font-weight:700;font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em}
 header .ttl span{letter-spacing:.02em}
 /* Sterne im Fenster: goldene Prägung, nicht verdiente Sterne sind ins Papier gedrückt. */
-.box .stars i:not(.on){color:#e8dcc4;text-shadow:0 1px 0 #fff,0 -1px 0 rgba(140,105,50,.35)}
-.box .stars i.on{background:linear-gradient(170deg,#fff6cf 8%,#f4cc62 38%,#d9a23a 62%,#a8711c 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
+.box .stars i:not(.on){color:#d6c4a0;text-shadow:0 1px 0 #fff,0 -1px 0 rgba(140,105,50,.35)}
+.box .stars>b,.box #ostars>span:not(:has(i)),.box .stars i.on{font-weight:inherit;background:linear-gradient(170deg,#fff6cf 8%,#f4cc62 38%,#d9a23a 62%,#a8711c 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
  text-shadow:none;filter:drop-shadow(0 2px 0 rgba(120,75,10,.55)) drop-shadow(0 0 12px rgba(255,205,100,.45))}
 /* Sanfter Lichtschimmer: ein Glanz zieht einmal über das Fenster, wenn es aufgeht. */
 .box{position:relative}

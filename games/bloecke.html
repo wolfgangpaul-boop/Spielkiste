@@ -38,6 +38,7 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 .box .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
 .box .stats div{background:light-dark(#f6f0e2,#3a3460);border-radius:16px;padding:8px 6px;font-size:15px;color:var(--muted);font-weight:700}
 .box .stats b{display:block;font-size:24px;color:var(--ink);line-height:1.1}
+.box .stats b.tst{letter-spacing:2px}.box .stats b.tst i{font-style:normal;background:linear-gradient(#ffe9a6,#f0b73c 55%,#c98a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(120,70,10,.35))}.box .stats b.tst i:not(.on){background:none;color:#d6c4a0;filter:none}
 .box .rec{color:#e0a400;font-weight:800;font-size:22px;margin:-4px 0 10px}
 #pause .box h2{margin-bottom:4px}
 .box .col{display:grid;gap:10px}
@@ -234,11 +235,11 @@ function finish(why){if(state==='over')return;state='over';overT=0;cur=null;Soun
  if(mode==='marathon'){rec=score>save.best;if(rec)save.best=score}
  else if(mode==='zen'){rec=score>(save.zen||0);if(rec)save.zen=score;head='Schön gespielt!'}
  else if(mode==='sprint'){if(why==='goal'){rec=!save.sprint||clock<save.sprint;if(rec)save.sprint=+clock.toFixed(1);head='Geschafft!';extra=`<div>Zeit<b>${tfmt(clock)}</b></div><div>Bestzeit<b>${tfmt(save.sprint)}</b></div>`}else head='Leider zu hoch'}
- else if(mode==='tasks'){taskWon=why==='task';if(taskWon){const left=tdef.lim-used,st=left>=tdef.lim*.35?3:left>=tdef.lim*.15?2:1;save.tst=save.tst||{};save.tst[task]=Math.max(save.tst[task]||0,st);if(!dailyRun)save.task=Math.max(save.task||1,task+1);head='Aufgabe geschafft!';extra=`<div>Sterne<b>${'★'.repeat(st)}${'☆'.repeat(3-st)}</b></div><div>Steine übrig<b>${left}</b></div>`}else head=why==='pieces'?'Keine Steine mehr':'Leider zu hoch'}
+ else if(mode==='tasks'){taskWon=why==='task';if(taskWon){const left=tdef.lim-used,st=left>=tdef.lim*.35?3:left>=tdef.lim*.15?2:1;save.tst=save.tst||{};save.tst[task]=Math.max(save.tst[task]||0,st);if(!dailyRun)save.task=Math.max(save.task||1,task+1);head='Aufgabe geschafft!';extra=`<div>Sterne<b class="tst">${'<i class="on">★</i>'.repeat(st)}${'<i>★</i>'.repeat(3-st)}</b></div><div>Steine übrig<b>${left}</b></div>`}else head=why==='pieces'?'Keine Steine mehr':'Leider zu hoch'}
  else if(mode==='daily'){const d=today();if(!save.daily||save.daily.d!==d)save.daily={d,best:0};rec=score>save.daily.best;if(rec)save.daily.best=score;head=why==='time'?'Zeit um!':'Spiel vorbei';extra=`<div>Heute bestes<b>${fmt(save.daily.best)}</b></div>`}
  store();
  setTimeout(()=>{if(rec){Sound.play('win');confetti(80)}
-  $('overh').textContent=rec?'Super gespielt!':head;$('overrec').hidden=!rec;$('overrec').textContent=mode==='sprint'?'Neue Bestzeit!':'Neuer Rekord!';
+  $('overh').textContent=rec?'Super gespielt!':head;$('over').dataset.win=rec||(mode==='tasks'&&taskWon)||(mode==='sprint'&&why==='goal')?'1':'';$('overrec').hidden=!rec;$('overrec').textContent=mode==='sprint'?'Neue Bestzeit!':'Neuer Rekord!';
   $('oboard').hidden=mode!=='marathon';$('again').textContent=mode==='tasks'&&taskWon&&task<TASKN&&!dailyRun?'Weiter':'Nochmal';
   $('stats').innerHTML=mode==='tasks'?(taskWon?extra:`<div>Aufgabe<b>${task}</b></div><div>${tdef.kind==='clear'?'Noch grau':'Reihen'}<b>${tdef.kind==='clear'?grayLeft():lines+' von '+tdef.N}</b></div>`):(mode==='sprint'&&why==='goal'?extra:`<div>Punkte<b>${fmt(score)}</b></div><div>Reihen<b>${lines}</b></div>`)+(mode==='daily'?extra+`<div>Level<b>${level}</b></div>`:mode==='sprint'?(why==='goal'?`<div>Reihen<b>${lines}</b></div><div>Punkte<b>${fmt(score)}</b></div>`:''):`<div>Level<b>${level}</b></div><div>Beste Kombo<b>${Math.max(0,maxCombo)+1}</b></div>`);
   $('over').hidden=false},why==='topout'?1400:700)}
