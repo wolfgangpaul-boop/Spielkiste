@@ -54,7 +54,7 @@ const W=400,H=640,BR=12,D=24,TAU=Math.PI*2,RAILY=590;
 const COLS=[
  {m:'#ff3b4e',d:'#a3122a',l:'#ff9aa4'},{m:'#ffc21a',d:'#b86f00',l:'#fff0a0'},{m:'#2cc46b',d:'#0d6e38',l:'#a6f0c4'},
  {m:'#2f86ff',d:'#123d9c',l:'#a9d0ff'},{m:'#a45cff',d:'#4f1d9a',l:'#dcc0ff'},{m:'#f5f5f5',d:'#8d8d99',l:'#ffffff'},{m:'#1fd0d8',d:'#0a6f78',l:'#a8f4f6'}];
-const PW={bomb:'💣',back:'⏪',slow:'🐢'};
+const PW={bomb:1,back:1,slow:1}; // Sonderperlen: Zeichen werden in makeSprites gezeichnet
 
 // ---------- Pfade (handgebaut) ----------
 const smooth=(p,n=10)=>{const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];
@@ -235,8 +235,8 @@ function check(ch,k){
  if(combo>1){ch.rev=Math.max(ch.rev,12+combo*8);say(PRAISE[Math.min(combo+1,6)]+'  ×'+combo,W/2,H*.4,true);shake=Math.min(12,4+combo*2);flash=8;sparkle(mid[0],mid[1],14);Sound.play('ding')}else shake=Math.max(shake,3);
  if(removed.length>=5&&combo===1)say(removed.length>=7?'Riesig!':'Prima!',W/2,H*.4,true);
  B.splice(a,removed.length);Sound.play('pop');if(navigator.vibrate)try{navigator.vibrate(combo>1?[20,40,30]:20)}catch(e){}
- if(fx.has('back')){ch.rev=110;say('⏪ Zurück!',W/2,H*.52,true);Sound.play('bumper')}
- if(fx.has('slow')){slow=420;say('🐢 Langsam!',W/2,H*.52,true);Sound.play('bumper')}
+ if(fx.has('back')){ch.rev=110;say('Zurück!',W/2,H*.52,true);Sound.play('bumper')}
+ if(fx.has('slow')){slow=420;say('Langsam!',W/2,H*.52,true);Sound.play('bumper')}
  if(fx.has('bomb'))Sound.play('bumper');
  return true;
 }
@@ -323,7 +323,12 @@ function makeSprites(){
   gloss:mk(g=>{g.beginPath();g.arc(0,0,BR-.5,0,TAU);g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1.2;g.stroke();
    const gr=g.createRadialGradient(-4,-5,0,-4,-5,6);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(-4,-5,6,4.5,-.6,0,TAU);g.fill();
    g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(4,6,3.5,1.6,-.6,0,TAU);g.fill()}),
-  pw:Object.fromEntries(Object.keys(PW).map(k=>[k,mk(g=>{g.font='600 13px Spielschrift,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(PW[k],0,1)})])),
+  pw:Object.fromEntries(Object.keys(PW).map(k=>[k,mk(g=>{
+   // gezeichnete Zeichen auf hellem Knopf statt Emoji (sehen auf jedem Gerät gleich aus)
+   g.fillStyle='rgba(255,252,240,.95)';g.strokeStyle='rgba(60,30,10,.55)';g.lineWidth=1;g.beginPath();g.arc(0,0,7.2,0,TAU);g.fill();g.stroke();g.fillStyle='#3a2414';g.strokeStyle='#3a2414';g.lineCap='round';g.lineJoin='round';
+   if(k==='bomb'){g.beginPath();g.arc(-.6,1,3.6,0,TAU);g.fill();g.lineWidth=1.3;g.beginPath();g.moveTo(1.6,-1.6);g.quadraticCurveTo(3.4,-4.4,4.6,-3.4);g.stroke();g.fillStyle='#ff9a1f';g.beginPath();g.arc(4.8,-3.6,1.3,0,TAU);g.fill()}
+   else if(k==='back'){for(const dx of[-3.2,1.2]){g.beginPath();g.moveTo(dx,0);g.lineTo(dx+3.6,-3.4);g.lineTo(dx+3.6,3.4);g.closePath();g.fill()}}
+   else{g.lineWidth=1.3;g.beginPath();g.moveTo(-3,-4.2);g.lineTo(3,-4.2);g.lineTo(-3,4.2);g.lineTo(3,4.2);g.closePath();g.stroke();g.beginPath();g.moveTo(-1.6,3.4);g.lineTo(1.6,3.4);g.lineTo(0,1.2);g.closePath();g.fill()}})])),
   shadow:mk(g=>{const gr=g.createRadialGradient(0,0,2,0,0,BR+1);gr.addColorStop(0,'rgba(70,30,0,.45)');gr.addColorStop(1,'rgba(70,30,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,BR+1,0,TAU);g.fill()}),sz:sz/k};
 }
 // kleine Verzierungen auf dem Filz, je Gebiet
@@ -474,6 +479,8 @@ function draw(){
   const cg=c.createLinearGradient(q.x-14,0,q.x+14,0);cg.addColorStop(0,'#b8860b');cg.addColorStop(.5,'#fff1a0');cg.addColorStop(1,'#c99412');c.fillStyle=cg;c.beginPath();c.ellipse(q.x,q.y+bob,Math.max(2,15*Math.abs(sp)),15,0,0,TAU);c.fill();c.strokeStyle='#8a6008';c.lineWidth=2;c.stroke();
   if(Math.abs(sp)>.4){c.fillStyle='#9a6a08';c.font='800 15px Spielschrift,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('★',q.x,q.y+bob+1);c.textBaseline='alphabetic'}c.globalAlpha=1}
  pops=pops.filter(p=>{if(p.t>8)pearl(c,p.x,p.y,p.c);else if(p.t>0){const k=p.t/8;c.globalAlpha=k;pearl(c,p.x,p.y,p.c,0,1+(1-k)*.6);c.globalAlpha=1}return p.t>0});
+ // Lichtschein beim Platzen: jede Perle leuchtet kurz in ihrer Farbe auf die Bahn
+ {c.save();c.globalCompositeOperation='lighter';for(const p of pops){if(p.t>9||p.t<=0)continue;const k=p.t/9,R=26+(1-k)*22,m=/^#([0-9a-f]{6})$/i.exec(COLS[p.c]&&COLS[p.c].m||'');const rgb=m?[parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4),16)].join(','):'255,240,200';const gr=c.createRadialGradient(p.x,p.y,0,p.x,p.y,R);gr.addColorStop(0,`rgba(255,255,255,${.55*k})`);gr.addColorStop(.3,`rgba(${rgb},${.4*k})`);gr.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=gr;c.beginPath();c.arc(p.x,p.y,R,0,7);c.fill()}c.restore()}
  const[sx,sy]=shPos();
  if(state==='play'&&!shot&&abort){c.beginPath();c.arc(sx,sy,46,0,TAU);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.setLineDash([6,5]);c.stroke();c.setLineDash([])}
  else if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
@@ -504,7 +511,7 @@ function draw(){
  const tot=cfg.count*Math.max(1,chains.length),left=chains.reduce((a,ch)=>a+ch.toSpawn+ch.balls.length,0),pr=state==='play'||state==='lost'?1-left/tot:1;
  c.fillStyle='rgba(0,0,0,.28)';rr(c,140,22,120,9,5);c.fill();c.fillStyle='#ffe27a';rr(c,140,22,Math.max(9,120*pr),9,5);c.fill();
  c.font='700 14px Spielschrift,sans-serif';c.fillStyle='rgba(255,250,235,.95)';c.textAlign='left';c.fillText(map.name,24,32);c.textAlign='right';c.fillText(left?'noch '+left:'',W-24,32);
- const rv=chains.some(ch=>ch.rev>0);c.textAlign='center';if(slow>0||rv){c.font='800 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText((slow>0?'🐢 ':'')+(rv?'⏪':''),W/2,map.rail?H-70:H-24)}
+ const rv=chains.some(ch=>ch.rev>0);c.textAlign='center';if(slow>0||rv){c.font='800 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText([slow>0?'Langsam':'',rv?'Zurück':''].filter(Boolean).join(' · '),W/2,map.rail?H-70:H-24)}
  if(intro>0&&state==='play'){const age=140-intro,a=Math.min(1,age/12,intro/20),sc=age<14?.6+age/14*.4:1;c.globalAlpha=a;c.save();c.translate(W/2,H*.36);c.scale(sc,sc);
   c.fillStyle='rgba(40,15,0,.6)';rr(c,-150,-62,300,124,26);c.fill();
   c.font='700 18px Spielschrift,sans-serif';c.fillStyle='#ffe27a';c.fillText(cfg.area.name+(cfg.round?' · Runde '+(cfg.round+1):''),0,-30);

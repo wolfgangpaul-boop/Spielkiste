@@ -102,7 +102,7 @@ const KI={'01':[[0,0],[-2,0],[1,0],[-2,-1],[1,2]],'10':[[0,0],[2,0],[-1,0],[2,1]
 let mode='marathon',clock=0,rnd=Math.random,tspinChain=0,lastRot=false,lastKick=0,theme=0;
 let grid,cur,queue=[],bag=[],hold=null,holdUsed=false,score=0,shown=0,lines=0,level=1,startLevel=1,combo=-1,b2b=false,maxCombo=0,tetrises=0;
 let state='idle',gravT=0,lockT=0,lockMoves=0,lowest=0,softDown=false,clearT=0,clearRows=[],overT=0,pausedFrom=null;
-let parts=[],texts=[],flashes=[],trails=[],rowOff=new Array(CH).fill(0),shake=0,glow=0,banner=null;
+let parts=[],texts=[],flashes=[],beams=[],trails=[],rowOff=new Array(CH).fill(0),shake=0,glow=0,banner=null;
 // Welten: alle 5 Level wechseln Hintergrund, Rahmen und was im Hintergrund schwebt; die Musik wird etwas schneller.
 const THEMES=[
  {n:'Holzkiste',h:275,f:['#f6d29a','#e6b06a','#c98a45'],w:['#432068','#331752'],rain:'blocks'},
@@ -203,6 +203,7 @@ function lock(hard){
 }
 function finishClear(){
  const rows=clearRows;
+ if(!reduce)rows.forEach(y=>beams.push({y,t:0,big:rows.length>=4}));
  rows.forEach(y=>grid[y].forEach((t,x)=>{const c=COLORS[t];for(let k=0;k<(reduce?1:4);k++)parts.push({x:x+.5,y:y+.5,vx:(Math.random()-.5)*9+(x-4.5)*.5,vy:-Math.random()*9-2,t:0,life:.7+Math.random()*.5,c,s:.18+Math.random()*.2,rot:Math.random()*6,vr:(Math.random()-.5)*14,kind:'chip'});
   if(Math.random()<.5)parts.push({x:x+.5,y:y+.5,vx:(Math.random()-.5)*4,vy:-Math.random()*4,t:0,life:.6,c:'#fff',s:.35,kind:'star'})}));
  const keep=[],shift=[];let s=0;
@@ -254,7 +255,7 @@ let taskTip=false;
 function taskNews(){if(mode!=='tasks'||state!=='play'||Coach.active())return;const k=tdef.kind==='clear'?'schutt':'reihen';if(Coach.seen('bloecke-'+k))return;
  Coach.run('bloecke-'+k,[{id:'t',text:k==='schutt'?'Neu: Aufgaben! Unten liegt grauer Schutt mit Lücken. Füll die Lücken, dann verschwindet die Reihe. Ziel: allen Schutt wegräumen, bevor die Steine ausgehen.':'Neu: Hier zählen Reihen. Schaff '+tdef.N+' volle Reihen, bevor die Steine ausgehen.'}]);taskTip=true}
 function start(l,m=mode){setTimeout(coach,1600);setTimeout(taskNews,1900);mode=m;save.mode=m;if(m==='tasks'){task=Math.max(1,Math.min(TASKN,l||1));tdef=taskDef(task);used=0;taskWon=false;l=tdef.lv}else if(m!=='marathon')l=1;else{startLevel=l;save.start=l}store();rnd=m==='daily'?seeded('blockregen-'+today()):Math.random;clock=0;tspinChain=0;rings=[];theme=themeOf(l);drawBg=null;music();grid=empty();score=0;shown=0;lines=0;level=l;combo=-1;b2b=false;maxCombo=0;tetrises=0;hold=null;holdUsed=false;
- queue=[];bag=[];parts=[];texts=[];flashes=[];trails=[];rowOff.fill(0);banner={s:m==='marathon'?'Los geht’s!':m==='tasks'?(tdef.kind==='clear'?'Räum den grauen Schutt weg!':tdef.N+' Reihen schaffen!'):MODES[m].n,t:0};if(m==='tasks')tdef.rows.forEach((row,i)=>grid[CH-tdef.rows.length+i]=row.slice());bgHueT=hueOf(l);
+ queue=[];bag=[];parts=[];texts=[];flashes=[];beams=[];trails=[];rowOff.fill(0);banner={s:m==='marathon'?'Los geht’s!':m==='tasks'?(tdef.kind==='clear'?'Räum den grauen Schutt weg!':tdef.N+' Reihen schaffen!'):MODES[m].n,t:0};if(m==='tasks')tdef.rows.forEach((row,i)=>grid[CH-tdef.rows.length+i]=row.slice());bgHueT=hueOf(l);
  $('bh').classList.remove('used');$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=true;state='play';spawn();hud();$('score').textContent=mode==='sprint'?tfmt(0):'0';Sound.start()}
 function pause(){if(state!=='play'&&state!=='clear')return;pausedFrom=state;state='pause';softDown=false;$('pmode').textContent=MODES[mode].n;$('plv').hidden=mode!=='marathon'&&mode!=='tasks';$('plv').textContent=mode==='tasks'?'Aufgabe wählen':'Startlevel wählen';$('pend').hidden=mode!=='zen';$('pause').hidden=false}
 function resume(){if(state!=='pause')return;state=pausedFrom;$('pause').hidden=true;last=performance.now()}
@@ -341,6 +342,12 @@ function draw(dt,now){
     c.drawImage(sprite(col,cs),bx+x*cs,oy,cs,cs);c.fillStyle=`rgba(255,255,240,${w*.9})`;rr(c,bx+x*cs+1,oy+1,cs-2,cs-2,cs*.2);c.fill();continue}
    c.drawImage(sprite(col,cs),bx+x*cs,oy,cs,cs)}}
  if(state==='clear'){const k=clearT/.26;for(const y of clearRows){const g=c.createLinearGradient(bx,0,bx+CW*cs,0);g.addColorStop(0,'rgba(255,240,180,0)');g.addColorStop(.5,`rgba(255,250,220,${.7*Math.min(1,k*2)})`);g.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=g;c.fillRect(bx,by+y*cs-cs*.15*k,CW*cs,cs*(1+.3*k))}}
+ // Gelöschte Reihe glüht als Lichtband nach und strahlt über den Rahmen hinaus
+ if(state==='clear'||beams.length){c.save();c.globalCompositeOperation='lighter';const cx=bx+CW*cs/2,half=CW*cs*.95;
+  const band=(y,a,hh)=>{c.save();c.translate(cx,by+(y+.5)*cs);c.scale(1,hh/half);const g=c.createRadialGradient(0,0,0,0,0,half);g.addColorStop(0,`rgba(255,246,210,${a})`);g.addColorStop(.35,`rgba(255,214,120,${a*.45})`);g.addColorStop(1,'rgba(255,190,80,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,half,0,7);c.fill();c.restore()};
+  if(state==='clear'){const k=Math.min(1,clearT/.26);for(const y of clearRows)band(y,.28*k,cs*(1.2+k))}
+  beams=beams.filter(b=>{b.t+=dt;const q=b.t/(b.big?.7:.5);if(q>=1)return false;band(b.y,(b.big?.5:.35)*(1-q)*(1-q),cs*(2.2+q*2));return true});
+  c.restore()}
  // Aufblitzen beim Landen
  flashes=flashes.filter(f=>{f.t+=dt;const a=1-f.t/.25;if(a<=0)return false;c.fillStyle=`rgba(255,255,255,${a*.6})`;rr(c,bx+f.x*cs+1,by+f.y*cs+1,cs-2,cs-2,cs*.2);c.fill();return true});
  // Fallspur beim Fallenlassen
