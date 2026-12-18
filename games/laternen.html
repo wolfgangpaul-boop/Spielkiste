@@ -408,7 +408,7 @@ function draw(){
   if(state==='aim'){a=.65+.35*Math.sin(clock*4);msg=puffsLeft>0?(sparks>1?`Wische zum Pusten, tippe zum Zünden (${sparks} Funken)`:'Wische zum Pusten, tippe zum Zünden'):(sparks>1?`Du hast ${sparks} Funken: tippe in den Himmel`:'Jetzt tippen zum Zünden')}
   else if(state==='chain')msg=chain>1?`Kette: ${chain} Laternen`:'';
   else if(state==='retry'){a=.65+.35*Math.sin(clock*4);msg='Tippe für einen neuen Versuch'}
-  if(msg){c.font=`800 ${Math.max(16,Math.min(22,W*.05))}px Spielschrift,sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(10,8,30,.8)';c.globalAlpha=a;c.strokeText(msg,W/2,H-66);c.fillStyle='#ffe9b8';c.fillText(msg,W/2,H-66);c.globalAlpha=1}}
+  if(msg){let fs=Math.max(16,Math.min(22,W*.05));c.font=`800 ${fs}px Spielschrift,sans-serif`;{const mw=c.measureText(msg).width;if(mw>W*.92){fs*=W*.92/mw;c.font=`800 ${fs}px Spielschrift,sans-serif`}}c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(10,8,30,.8)';c.globalAlpha=a;c.strokeText(msg,W/2,H-66);c.fillStyle='#ffe9b8';c.fillText(msg,W/2,H-66);c.globalAlpha=1}}
  c.restore();
 }
 function drawHudIc(){const x=$('hudic').getContext('2d');if(!sprites[0])return setTimeout(drawHudIc,50);const s=sprites[0];x.clearRect(0,0,68,68);x.drawImage(s.g,0,0,68,68);x.drawImage(s.c,0,0,68,68)}drawHudIc();

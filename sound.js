@@ -156,6 +156,9 @@ function splash(title,cb,sub){
  d.querySelector('h2').textContent=title;if(sub)d.querySelector('small').textContent=sub;
  d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();d.remove();ac();unlockIOS();start();play('tap');cb&&cb()},{once:true});
  document.body.appendChild(d);
+ // Lange Titel nie mitten im Wort umbrechen („Farbröhrche/n“), sondern kleiner setzen
+ const h=d.querySelector('h2'),fit=()=>{if(!h.isConnected)return;h.style.fontSize='';h.style.overflowWrap='normal';let f=parseFloat(getComputedStyle(h).fontSize),n=0;while(h.scrollWidth>h.clientWidth+1&&f>22&&n++<40){f-=2;h.style.fontSize=f+'px'}};
+ fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('resize',fit);
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-board]')&&parent!==window)parent.postMessage('spielkiste:board','*')});
 // Tempo der Musik (z. B. schneller je Welt); 1 = normal
@@ -193,7 +196,7 @@ window.Sound={play,roll,start,stop,button,splash,rate,song(s){song=s;step=0},sta
   if(st.move){dot.style.setProperty('--dx',st.move[0]+'px');dot.style.setProperty('--dy',st.move[1]+'px')}
   tip.innerHTML=`${run.steps.length>1?`<small>${run.i+1} von ${run.steps.length}</small>`:''}${st.text}<br><button type="button">Verstanden</button>`;
   tip.querySelector('button').onclick=e=>{e.stopPropagation();next()};
-  const place=()=>{const p=st.at&&st.at();if(p){dot.style.left=p.x+'px';dot.style.top=p.y+'px';dot.style.display=''}else dot.style.display='none';
+  const place=()=>{const cov=document.querySelector('.lm,.splash');tip.style.visibility=cov?'hidden':'';if(cov){dot.style.display='none';run.raf=requestAnimationFrame(place);return}const p=st.at&&st.at();if(p){dot.style.left=p.x+'px';dot.style.top=p.y+'px';dot.style.display=''}else dot.style.display='none';
    const y=p?p.y:innerHeight/2;if(st.tip==='top'){tip.style.bottom='';tip.style.top='calc(10px + env(safe-area-inset-top))'}else if(st.tip==='bottom'){tip.style.top='';tip.style.bottom='calc(96px + env(safe-area-inset-bottom))'}else if(y>innerHeight*.55){tip.style.top='';tip.style.bottom=(innerHeight-y+52)+'px'}else{tip.style.bottom='';tip.style.top=(y+52)+'px'}
    run.raf=requestAnimationFrame(place)};
   cancelAnimationFrame(run.raf);place()}

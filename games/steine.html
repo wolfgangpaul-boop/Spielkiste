@@ -235,8 +235,10 @@ function speed(){return baseSpeed()*(T.S>0?.62:1)}
 function serve(){stuck=true;catchT=0;balls=[{x:pad.x,y:PY-BR-1,vx:0,vy:0,off:0,sq:0}];$('tip').hidden=state!=='play'||intro>0}
 // Einmalige Mini-Anleitung am Schläger.
 function coach(){const at=()=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+pad.x*k,y:r.top+(PY+30)*k}};
+ // Während der Finger-Anleitung wischt der Kreis über die Zone: Beschriftung so lange ausblenden, damit nichts übereinanderliegt
+ {const t=$('fzt');if(t&&!Coach.seen('steine')){t.style.transition='opacity .3s';t.style.opacity='0';const w=setInterval(()=>{if(!Coach.active()){t.style.opacity='';clearInterval(w)}},300)}}
  Coach.run('steine',[
-  {id:'launch',at:()=>{const r=$('fz').getBoundingClientRect();if(!r.width)return null;return{x:r.left+r.width/2-40,y:r.top+r.height/2}},move:[80,0],text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Die Maus nach links und rechts bewegen: Der Schläger folgt. Klicken oder die Leertaste schickt die Kugel los.':'Finger hier unten in die Fingerzone legen und nach links oder rechts ziehen: Der Schläger folgt. Loslassen schickt die Kugel los.'}])}
+  {id:'launch',at:()=>{const r=$('fz').getBoundingClientRect();if(!r.width)return null;return{x:r.left+26,y:r.top+r.height/2}},move:[Math.max(80,($('fz').getBoundingClientRect().width||132)-52),0],text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Die Maus nach links und rechts bewegen: Der Schläger folgt. Klicken oder die Leertaste schickt die Kugel los.':'Finger hier unten in die Fingerzone legen und nach links oder rechts ziehen: Der Schläger folgt. Loslassen schickt die Kugel los.'}])}
 // Mini-Anleitung, wenn etwas Neues zum ersten Mal im Level liegt. Die Kugel bleibt am Schläger, bis man „Verstanden“ tippt.
 let newsOn=false;
 function news(){if(Coach.active()||!Coach.seen('steine')||state!=='play')return;
