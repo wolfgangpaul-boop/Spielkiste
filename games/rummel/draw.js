@@ -98,8 +98,15 @@ function plate(g,t,x,y,o={}){ // Namensschild wie am Automaten: dunkel lackiert,
  const gg=g.createLinearGradient(0,-h/2,0,h/2);gg.addColorStop(0,'#fff0b0');gg.addColorStop(.5,'#d9a02c');gg.addColorStop(1,'#8a5a10');g.strokeStyle=gg;g.lineWidth=1.1;g.stroke();
  g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.roundRect(-w/2+1.5,-h/2+1.2,w-3,h*.38,r*.6);g.fill();
  g.textAlign='center';g.textBaseline='middle';g.fillStyle='rgba(0,0,0,.6)';g.fillText(t,.7,1.2);g.fillStyle=o.col||'#ffe9a8';g.fillText(t,.7,.4);g.restore()}
+// Gemalte Lampeneinsätze (assets/flipper/lampe-{pfeil,rund}-{aus,an}.webp, neutral weiß), je Farbe einmal eingefärbt
+const LAMP={},LAMPT={};if(typeof Image!=='undefined')for(const k of['pfeil-aus','pfeil-an','rund-aus','rund-an']){const im=new Image();im.onload=()=>{LAMP[k]=im;if(Object.keys(LAMP).length===4&&lastFit)RP.prerender(...lastFit)};im.src='../assets/flipper/lampe-'+k+'.webp'}
+function lampTint(f,on,col){const k=f+(on?'-an':'-aus'),im=LAMP[k];if(!im||Object.keys(LAMP).length<4)return null;const key=k+col;if(LAMPT[key])return LAMPT[key];
+ const c=mk(im.width,im.height),q=c.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='multiply';q.fillStyle=col;q.fillRect(0,0,c.width,c.height);
+ if(!on){q.fillStyle='rgb(150,148,160)';q.fillRect(0,0,c.width,c.height)}else{q.globalCompositeOperation='screen';q.globalAlpha=.35;q.drawImage(im,0,0);q.globalAlpha=1}
+ q.globalCompositeOperation='destination-in';q.drawImage(im,0,0);return LAMPT[key]=c}
 function arrowPath(g,x,y,rot,s=1){g.save();g.translate(x,y);g.rotate(rot);g.beginPath();g.moveTo(0,-15*s);g.lineTo(11*s,3*s);g.lineTo(4*s,3*s);g.lineTo(4*s,13*s);g.lineTo(-4*s,13*s);g.lineTo(-4*s,3*s);g.lineTo(-11*s,3*s);g.closePath();g.restore()}
 function insert(g,shape,x,y,col,on,o={}){ // Lampeneinsatz aus durchscheinendem Kunststoff, aus oder an
+ {const L=lampTint(shape==='arrow'?'pfeil':'rund',on,col);if(L){g.save();g.translate(x,y);if(shape==='arrow'){const s=o.s||1;g.rotate(o.rot||0);const w=28.7*s,h=w*1.32;g.drawImage(L,-w/2,-h/2-s,w,h)}else{const R=o.r||8,w=2.62*R;g.drawImage(L,-w/2,-w/2,w,w)}g.restore();return}}
  g.save();const R=o.r||(shape==='arrow'?14*(o.s||1):8),body=()=>{if(shape==='arrow')arrowPath(g,x,y,o.rot||0,o.s||1);else{g.beginPath();g.arc(x,y,R,0,TAU)}};
  g.lineJoin='round';body();g.lineWidth=3.2;g.strokeStyle='rgba(0,0,0,.55)';g.stroke(); // eingelassene Kante
  body();g.fillStyle='#0b0b12';g.fill();g.save();body();g.clip();
@@ -173,7 +180,9 @@ function paintGround(g){
  // Schussfeld vor der Bude
  g.fillStyle='rgba(10,4,34,.45)';g.fillRect(130,450,82,64);
 
- g.fillStyle='#0c0624';path(g,[[131,362],[209,394],[209,444],[131,444]],true);g.fill();
+ {const q=[[131,362],[209,394],[209,444],[131,444]];g.fillStyle='#0c0624';path(g,q,true);g.fill();
+  // gemalter Blick in die Bude (assets/flipper/<tisch>-bude.webp), Ränder dunkel, damit Loch und Ziele lesbar bleiben
+  if(BUDE.ok){g.save();path(g,q,true);g.clip();g.drawImage(BUDE,129,352,82,94);const v=g.createRadialGradient(170,412,14,170,412,58);v.addColorStop(0,'rgba(8,4,20,.18)');v.addColorStop(.55,'rgba(8,4,20,.05)');v.addColorStop(1,'rgba(8,4,20,.55)');g.fillStyle=v;g.fillRect(129,352,82,94);g.restore()}}
  if(A.ground)A.ground(g,api)});
  // Abschussbahn
  const lane=g.createLinearGradient(369,0,396,0);lane.addColorStop(0,C.clear);lane.addColorStop(.5,C.lane||'#1d1140');lane.addColorStop(1,C.clear);g.fillStyle=lane;g.fillRect(369,200,27,HT);
@@ -278,6 +287,7 @@ const SPRF=Object.assign({flip:'auto-flipper.webp',sling:'auto-schleuder.webp',k
 if(typeof Image!=='undefined')for(const k in SPRF){const im=new Image();im.onload=()=>{const pad=Math.round(im.width*.08),c=mk(im.width+2*pad,im.height+2*pad),g=c.getContext('2d');
   g.shadowColor='rgba(4,2,18,.5)';g.shadowBlur=pad*.5;g.shadowOffsetX=pad*.3;g.shadowOffsetY=pad*.5;{const h=P.tint&&P.tint[k];if(h){const t=mk(im.width,im.height),q=t.getContext('2d');q.drawImage(im,0,0);const d=q.getImageData(0,0,im.width,im.height),p=d.data,a=h*PI/180,co=Math.cos(a),si=Math.sin(a),m=[.213+co*.787-si*.213,.715-co*.715-si*.715,.072-co*.072+si*.928,.213-co*.213+si*.143,.715+co*.285+si*.14,.072-co*.072-si*.283,.213-co*.213-si*.787,.715-co*.715+si*.715,.072+co*.928+si*.072];for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];p[i]=m[0]*r+m[1]*gg+m[2]*b;p[i+1]=m[3]*r+m[4]*gg+m[5]*b;p[i+2]=m[6]*r+m[7]*gg+m[8]*b}q.putImageData(d,0,0);g.drawImage(t,pad,pad)}else g.drawImage(im,pad,pad)}SPR[k]={c,w:im.width,h:im.height,pad};
   clearTimeout(sprT);sprT=setTimeout(()=>{sprites.ball=null;if(lastFit)RP.prerender(...lastFit)},80)};im.src='../assets/flipper/'+SPRF[k]}
+const BUDE=typeof Image!=='undefined'?new Image():{};if(BUDE.src!==undefined){BUDE.onload=()=>{BUDE.ok=1;if(lastFit)RP.prerender(...lastFit)};BUDE.src='../assets/flipper/'+(TH.id||'rummel')+'-bude.webp'}
 RP.prerender=(cssW,cssH,dpr)=>{lastFit=[cssW,cssH,dpr];const scale=Math.min(cssW/W,cssH/(RP.wide?520:cssW>520?680:600));view={w:cssW,h:cssH,scale,dpr,ox:(cssW-W*scale)/2,vh:cssH/scale};K=Math.min(3,scale*dpr);
  ground=mk(W*K,HT*K);let g=ground.getContext('2d');g.scale(K,K);paintGround(g);
  rampL=mk(W*K,HT*K);g=rampL.getContext('2d');g.scale(K,K);paintRamps(g);
