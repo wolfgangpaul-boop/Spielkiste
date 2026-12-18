@@ -341,6 +341,9 @@ function drawTube(i){
  g.save();g.translate(pl.x,pl.y);g.rotate(ang);g.scale(1,-1);
  // Leuchten
  if(i===sel||full||a.glow>0){g.save();g.shadowColor=i===sel?'rgba(255,240,170,.9)':'rgba(255,201,58,.8)';g.shadowBlur=i===sel?22:14+a.glow*20;path(poly);g.fillStyle='rgba(255,255,255,.01)';g.fill();g.restore()}
+ // Farbiges Licht, das durchs Glas auf das Brett fällt (nur wenn das Röhrchen steht)
+ if(Math.abs(ang)<.25&&vis[i].length){const u0=vis[i][0],col=u0.hid?HIDDEN:PAL[u0.c],m=/^#?([0-9a-f]{6})$/i.exec(col);if(m){const n=parseInt(m[1],16),rgb=`${n>>16&255},${n>>8&255},${n&255}`;
+  g.save();g.globalCompositeOperation='lighter';g.translate(0,-tw*.08);g.scale(1,.26);const lg=g.createRadialGradient(0,0,0,0,0,tw*1.05);lg.addColorStop(0,`rgba(${rgb},.42)`);lg.addColorStop(.55,`rgba(${rgb},.14)`);lg.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=lg;g.beginPath();g.arc(0,0,tw*1.05,0,7);g.fill();g.restore()}}
  // Glas hinten
  path(poly);g.fillStyle='rgba(220,245,255,.10)';g.fill();
  // Flüssigkeit
@@ -354,6 +357,8 @@ function drawTube(i){
    let pg=clip(poly,s,lc,ls);if(sPrev>-1e8)pg=clip(pg,sPrev,lc,ls,true);
    const col=u[j].hid?HIDDEN:PAL[u[j].c];
    path(pg);g.fillStyle=col;g.fill();
+   // Tiefe: jede Schicht oben etwas heller, unten etwas satter
+   {const s0=acc-v>0.001?levelFor(acc-v,la):s-segH*v,lg=g.createLinearGradient(-ls*s,lc*s,-ls*s0,lc*s0);lg.addColorStop(0,'rgba(255,255,255,.2)');lg.addColorStop(.3,'rgba(255,255,255,0)');lg.addColorStop(1,'rgba(0,0,0,.14)');path(pg);g.fillStyle=lg;g.fill()}
    if(u[j].hid&&Math.abs(ang)<.2){for(let q=0;q<Math.round(v);q++){g.save();g.scale(1,-1);g.fillStyle='rgba(255,255,255,.55)';g.font=`800 ${Math.round(segH*.62)}px Spielschrift,sans-serif`;g.textAlign='center';g.textBaseline='middle';const yy=(levelFor(acc-v+q+.5,0));g.fillText('?',0,-yy+segH*.04);g.restore()}}
    // Trennlinie leicht heller
    topS=s;sPrev=s;
@@ -372,8 +377,9 @@ function drawTube(i){
  const gl=g.createLinearGradient(-tw/2,0,tw/2,0);gl.addColorStop(0,'rgba(255,255,255,.18)');gl.addColorStop(.18,'rgba(255,255,255,.04)');gl.addColorStop(.8,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(255,255,255,.14)');
  path(poly);g.fillStyle=gl;g.fill();
  g.lineWidth=Math.max(2,tw*.065);g.strokeStyle='rgba(235,250,255,.85)';path(poly);g.stroke();
- g.fillStyle='rgba(255,255,255,.55)';rr(g,-tw*.32,rad*.9,tw*.1,L-rad*1.6,tw*.05);g.fill();
- g.fillStyle='rgba(255,255,255,.3)';rr(g,tw*.2,L*.55,tw*.06,L*.3,tw*.03);g.fill();
+ // Glanzstreifen: weich auslaufend statt harter Balken, wie Licht auf rundem Glas
+ {const hl=g.createLinearGradient(-tw*.38,0,-tw*.18,0);hl.addColorStop(0,'rgba(255,255,255,0)');hl.addColorStop(.45,'rgba(255,255,255,.7)');hl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hl;rr(g,-tw*.38,rad*.9,tw*.2,L-rad*1.6,tw*.08);g.fill();
+  const h2=g.createLinearGradient(tw*.16,0,tw*.3,0);h2.addColorStop(0,'rgba(255,255,255,0)');h2.addColorStop(.5,'rgba(255,255,255,.34)');h2.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=h2;rr(g,tw*.16,L*.5,tw*.14,L*.36,tw*.05);g.fill()}
  // Rand
  g.fillStyle='rgba(240,252,255,.95)';rr(g,-tw/2-tw*.1,L-tw*.06,tw*1.2,tw*.14,tw*.07);g.fill();
  // Korken
