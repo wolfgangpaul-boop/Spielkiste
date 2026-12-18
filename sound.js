@@ -209,3 +209,37 @@ window.Sound={play,roll,start,stop,button,splash,rate,song(s){song=s;step=0},sta
   did(id){if(run&&!run.wait&&run.steps[run.i]&&run.steps[run.i].id===id){run.wait=1;setTimeout(()=>{if(run){run.wait=0;next()}},350)}},
   active:()=>!!run,stop(){if(run){clear();run=null}},seen:g=>!!seen[g]};
 })();
+// ---------- Siegmoment (gleich in allen Spielen) ----------
+// Sobald ein Sieger-Fenster aufgeht (Fenster mit Sternen), strahlt hinter ihm warmes Licht mit langsam kreisenden
+// Strahlen, und goldene Funken springen aus dem Fenster. Die Spiele müssen dafür nichts tun.
+(()=>{if(typeof MutationObserver==='undefined')return;
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const won=o=>{if(o.hidden)return false;if(o.dataset.win==='1')return true;const s=[...o.querySelectorAll('.stars,.wst,#ostars,.rec')].find(e=>!e.hidden&&e.offsetParent!==null);return !!s};
+ let cur=null;
+ function start(o){stop();const box=o.querySelector('.box');if(!box)return;
+  const cv=document.createElement('canvas');cv.className='cele';cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';
+  o.insertBefore(cv,o.firstChild);if(getComputedStyle(box).zIndex==='auto')box.style.zIndex='1';
+  const g=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),P=[];let t0=performance.now(),last=t0,raf=0;
+  const fit=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr};fit();
+  const burst=(n,sp)=>{const r=box.getBoundingClientRect(),q=cv.getBoundingClientRect(),cx=r.left-q.left+r.width/2,cy=r.top-q.top+r.height*.3;
+   for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=sp*(.35+Math.random()*.65);P.push({x:cx+Math.cos(a)*r.width*.3,y:cy+Math.sin(a)*r.height*.15,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.35,t:0,d:1.1+Math.random()*.9,s:1.5+Math.random()*2.8,c:Math.random()<.35?'255,255,255':Math.random()<.5?'255,214,110':'255,180,70',tw:Math.random()*6})}};
+  if(!calm){burst(46,420);setTimeout(()=>cur&&cur.cv===cv&&burst(30,320),520);setTimeout(()=>cur&&cur.cv===cv&&burst(24,260),1080)}
+  const draw=now=>{const dt=Math.min(.05,(now-last)/1000),T=(now-t0)/1000;last=now;if(cv.width!==cv.clientWidth*dpr)fit();
+   const W=cv.width/dpr,H=cv.height/dpr,r=box.getBoundingClientRect(),q=cv.getBoundingClientRect(),cx=r.left-q.left+r.width/2,cy=r.top-q.top+r.height*.32;
+   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+   const k=Math.min(1,T/.5),R=Math.hypot(W,H)*.75;
+   // Strahlen
+   g.save();g.translate(cx,cy);g.rotate(calm?0:T*.12);const N=14;for(let i=0;i<N;i++){g.rotate(Math.PI*2/N);const gr=g.createLinearGradient(0,0,R,0);gr.addColorStop(0,`rgba(255,220,140,${.16*k})`);gr.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=gr;g.beginPath();g.moveTo(0,0);g.lineTo(R,-R*.09);g.lineTo(R,R*.09);g.closePath();g.fill()}g.restore();
+   // warmer Hof
+   const pulse=calm?1:.9+.1*Math.sin(T*2.2),hr=Math.max(r.width,r.height)*.95*pulse,gr=g.createRadialGradient(cx,cy,0,cx,cy,hr);gr.addColorStop(0,`rgba(255,226,150,${.34*k})`);gr.addColorStop(.5,`rgba(255,190,90,${.14*k})`);gr.addColorStop(1,'rgba(255,170,60,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,hr,0,Math.PI*2);g.fill();
+   // Funken
+   for(let i=P.length-1;i>=0;i--){const p=P[i];p.t+=dt;if(p.t>=p.d){P.splice(i,1);continue}p.vy+=420*dt;p.vx*=1-1.2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=(1-p.t/p.d)*(.6+.4*Math.sin(T*18+p.tw));
+    g.fillStyle=`rgba(${p.c},${a*.35})`;g.beginPath();g.arc(p.x,p.y,p.s*2.6,0,Math.PI*2);g.fill();g.fillStyle=`rgba(${p.c},${a})`;g.beginPath();g.arc(p.x,p.y,p.s,0,Math.PI*2);g.fill()}
+   g.globalCompositeOperation='source-over';
+   if(cur&&cur.cv===cv&&(T<30||P.length))raf=requestAnimationFrame(draw)};
+  raf=requestAnimationFrame(draw);cur={o,cv,stop:()=>{cancelAnimationFrame(raf);cv.remove()}}}
+ function stop(){if(cur){cur.stop();cur=null}}
+ const check=()=>{const o=[...document.querySelectorAll('.overlay')].find(won);if(o&&(!cur||cur.o!==o))start(o);else if(!o&&cur)stop()};
+ const go=()=>{new MutationObserver(()=>requestAnimationFrame(check)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});check()};
+ if(document.body)go();else addEventListener('DOMContentLoaded',go);
+})();

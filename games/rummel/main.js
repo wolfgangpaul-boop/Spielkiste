@@ -98,7 +98,7 @@ function saveProgress(){if(started&&G.score>(save.rec[ID]||0)){save.rec[ID]=G.sc
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused&&G.state!=='over')openMenu()});
 addEventListener('pagehide',saveProgress);
 RP.onOver=score=>{save.games++;const rec=score>(save.rec[ID]||0);if(rec){save.rec[ID]=score;save.best=Math.max(save.best,score)}store();
- setTimeout(()=>{$('overtext').textContent=RP.fmt(score)+' Punkte'+(rec?' – neuer Rekord!':' · Rekord: '+RP.fmt(save.rec[ID]||0));$('over').hidden=false;RP.sfx(rec?'win':'lose')},1400)};
+ setTimeout(()=>{$('overtext').textContent=RP.fmt(score)+' Punkte'+(rec?' – neuer Rekord!':' · Rekord: '+RP.fmt(save.rec[ID]||0));$('over').dataset.win=rec?'1':'';$('over').hidden=false;RP.sfx(rec?'win':'lose')},1400)};
 
 // ----- Eingaben -----
 const touches=new Map(),swipe=new Map();let pulling=false,drag=null,less=false,block=false;const keys={l:false,r:false,p:false,up:false};
