@@ -363,7 +363,7 @@ function route(){
   if(sp&&rank(sp)>rank(LS.get(key,null)))LS.set(key,sp);
   if(!play||play.dataset.id!==g.id)mount(g.id);
   document.body.classList.add('playing');
- }else{document.body.classList.remove('playing');if(play){unmount();render()}}
+ }else{document.body.classList.remove('playing');if(play){unmount();render()}if(window.Upd)setTimeout(()=>Upd.apply(),300)}
 }
 // Jedes Spiel bekommt einen frischen Rahmen; beim Verlassen wird er ganz entfernt.
 // So legt der Rahmen keine Einträge im Verlauf an (iPhone-Wischgeste „zurück“) und Ton, Zeitgeber und Animationen enden sicher.
@@ -424,6 +424,21 @@ if(SB&&SB.url&&SB.key){
   }).catch(()=>{});
  };
  connect(0);
+}
+// Neuer Stand: Eine aufs iPhone gelegte App schläft oft tagelang im Hintergrund und lädt beim Öffnen nichts neu.
+// Darum prüft die Startseite beim Zurückkommen, ob sich ihre Dateien geändert haben, und lädt sich dann still neu.
+// Mitten im Spiel wird nicht neu geladen: Das passiert erst, wenn man zur Startseite zurückkehrt.
+var Upd={files:['index.html','sound.js','common.css','levelmap.js'],base:null,due:false,hid:0,busy:false,
+ sig(){return Promise.all(this.files.map(f=>fetch(f,{cache:'no-store'}).then(r=>r.ok?r.text():'')))
+  .then(t=>{const s=t.join('\u0001');let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return t.some(x=>!x)?null:h+':'+s.length})},
+ check(){if(this.busy||!navigator.onLine)return;this.busy=true;
+  this.sig().then(v=>{if(!v)return;if(this.base===null)this.base=v;else if(v!==this.base){this.due=true;this.apply()}}).catch(()=>{}).finally(()=>{this.busy=false})},
+ apply(){if(this.due&&!document.body.classList.contains('playing')&&!document.hidden){this.due=false;location.reload()}}};
+if(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
+ setTimeout(()=>Upd.check(),4000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)Upd.hid=Date.now();else{Upd.apply();if(Date.now()-Upd.hid>20000)Upd.check()}});
+ addEventListener('pageshow',e=>{if(e.persisted)Upd.check()});
+ setInterval(()=>{if(!document.hidden)Upd.check()},30*60000);
 }
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 render();route();
