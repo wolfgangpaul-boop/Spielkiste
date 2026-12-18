@@ -109,6 +109,7 @@ body.playing{overflow:hidden}
 .gpick button:not(.on) img{filter:saturate(.8) brightness(.96)}
 .gpick button.on{transform:scale(1.06)}
 .gpick button.on::after{content:'';position:absolute;inset:-5px;border-radius:20px;box-shadow:0 0 0 3px #a8701a,0 4px 12px rgba(160,100,20,.35);pointer-events:none}
+.bmodes{display:flex;flex-wrap:nowrap;gap:5px;margin:-4px -4px 10px;padding:2px 4px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.bmodes::-webkit-scrollbar{display:none}.bmodes>:first-child{margin-left:auto}.bmodes>:last-child{margin-right:auto}.bmodes[hidden]{display:none}.bmodes button{flex:none;min-height:38px;padding:0 12px;white-space:nowrap;border:0;border-radius:999px;background:#f4e9d2;color:#5a3a18;font:700 15px var(--font);box-shadow:inset 0 0 0 1px rgba(150,110,50,.3)}.bmodes button.on{background:linear-gradient(#fbe39a,#e4ad48);color:#3e2408;box-shadow:inset 0 0 0 1px rgba(150,95,20,.5),0 2px 0 #a86f1c}
 .gname{font-weight:800;font-size:22px;color:#4a2c12;margin:6px 0 12px;line-height:1.2}
 ol.rank{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px;text-align:left}
 ol.rank li{display:grid;grid-template-columns:34px 40px minmax(0,1fr);align-items:center;gap:10px;background:#fffaf0;color:#3e2a16;border-radius:16px;padding:9px 14px 9px 8px;box-shadow:inset 0 0 0 1px rgba(150,110,50,.25)}
@@ -205,7 +206,7 @@ html.xmas #who{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(
 <div class="row"><button class="btn" id="addp">+ Neues Profil</button><button class="btn" id="pclose">Schließen</button></div><button class="linkbtn" id="pedit" type="button">Profil löschen …</button></div></div>
 
 <div class="overlay" id="board" hidden><div class="box"><h2>Bestenliste</h2>
-<div class="gpick" id="tabs" role="tablist" aria-label="Spiel wählen"></div><div class="gname" id="gname"></div><ol class="rank" id="rank"></ol><p class="note" id="bnote"></p>
+<div class="gpick" id="tabs" role="tablist" aria-label="Spiel wählen"></div><div class="gname" id="gname"></div><div class="bmodes" id="bmodes" hidden></div><ol class="rank" id="rank"></ol><p class="note" id="bnote"></p>
 <button class="btn" id="bclose">Schließen</button></div></div>
 
 <script>
@@ -342,17 +343,25 @@ $('newform').onsubmit=e=>{
 $('pclose').onclick=()=>{editMode=false;asking=null;if(me)$('pick').hidden=true;else openPick()};
 $('who').onclick=openPick;
 // Bestenliste
-let tab=GAMES[0].id;
+let tab=GAMES[0].id,bmode='klassisch';
+// Blockregen hat mehrere Spielarten: Jede bekommt ihre eigene Liste (Werte kommen aus dem gespeicherten Spielstand jedes Profils)
+const BMODES=[{id:'klassisch',name:'Klassisch'},{id:'zen',name:'Zen',v:p=>(pr(p).zen||0)},{id:'sprint',name:'Sprint',v:p=>pr(p).sprint||0,low:1,f:x=>{const m=Math.floor(x/60),r=x-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1).replace('.',',')+' Min.'}},
+ {id:'aufgaben',name:'Aufgaben',v:p=>Object.values(pr(p).tst||{}).reduce((a,b)=>a+b,0),f:x=>x+(x===1?' Stern':' Sterne')},{id:'heute',name:'Heute',v:p=>{const d=pr(p).daily,t=new Date(),k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');return d&&d.d===k?d.best||0:0}}];
+const pr=p=>(p.progress&&p.progress.bloecke)||{};
 function drawBoard(){
  const g=GAMES.find(x=>x.id===tab);
  $('tabs').innerHTML=GAMES.map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" role="tab" aria-selected="${x.id===tab}" aria-label="${x.name}" title="${x.name}"><img src="art/${x.id}.webp" alt=""></button>`).join('');
  $('gname').textContent=g.name;
- const rows=Object.entries(profiles).map(([id,p])=>({id,p,s:scoreOf(p,g.id)})).sort((a,b)=>b.s-a.s||String(a.p.name).localeCompare(b.p.name));
- $('rank').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===me?'me':''}"><span class="pl ${r.s&&i<3?'m'+i:''}">${i+1}</span>${av(r.p)}<span class="who"><span class="nm">${esc(r.p.name)}${r.id===me?' <small>(du)</small>':''}</span><span class="sc ${r.s?'':'none'}">${r.s?esc(g.unit(r.s)):'noch nicht gespielt'}</span></span></li>`).join(''):'<li class="empty">Noch keine Spieler.</li>';
+ const M=g.id==='bloecke'?BMODES.find(m=>m.id===bmode)||BMODES[0]:null;$('bmodes').hidden=!M;
+ if(M)$('bmodes').innerHTML=BMODES.map(m=>`<button data-m="${m.id}" class="${m===M?'on':''}">${m.name}</button>`).join('');if(M){const on=$('bmodes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
+ const val=(p)=>M&&M.v?M.v(p):scoreOf(p,g.id),fmt=x=>M&&M.f?M.f(x):g.unit(x);
+ const rows=Object.entries(profiles).map(([id,p])=>({id,p,s:val(p)})).sort((a,b)=>(M&&M.low?((a.s||1e9)-(b.s||1e9)):b.s-a.s)||String(a.p.name).localeCompare(b.p.name));
+ $('rank').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===me?'me':''}"><span class="pl ${r.s&&i<3?'m'+i:''}">${i+1}</span>${av(r.p)}<span class="who"><span class="nm">${esc(r.p.name)}${r.id===me?' <small>(du)</small>':''}</span><span class="sc ${r.s?'':'none'}">${r.s?esc(fmt(r.s)):'noch nicht gespielt'}</span></span></li>`).join(''):'<li class="empty">Noch keine Spieler.</li>';
  $('bnote').textContent=shared?'Gemeinsame Liste der ganzen Familie':'Nur auf diesem Gerät gespeichert';
 }
 $('best').onclick=()=>{drawBoard();$('board').hidden=false};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.id;drawBoard()}};
+$('bmodes').onclick=e=>{const b=e.target.closest('button');if(b){bmode=b.dataset.m;drawBoard()}};
 $('bclose').onclick=()=>$('board').hidden=true;
 // Spiele öffnen
 function route(){
