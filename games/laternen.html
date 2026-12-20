@@ -45,18 +45,18 @@ footer.bar{background:linear-gradient(rgba(5,8,25,0),rgba(5,8,25,.7));gap:10px}
 <main id="stage"><canvas id="cv"></canvas><div id="hud"><canvas id="hudic" width="68" height="68"></canvas><span id="cnt">0</span><span class="goal" id="goal"></span><span id="puff"><i></i><i></i><i></i></span></div><div id="bar"><i id="fill"></i><b id="mark"></b><s id="markt"></s></div></main>
 <footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Karte</button></footer>
 <div id="toast"></div>
-<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Wunderschön!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Wunderschön!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 <script>
 {
 // ---------- Welten und Level ----------
 // Jede Welt bringt etwas Neues; cfg(n) würfelt nichts, sondern rechnet die Werte aus (Positionen sind je Versuch neu).
 const WORLDS=[
  {name:'Sommerabend',sky:['#070a24','#1b1d52','#3a2a5e'],neu:''},
- {name:'Große Laternen',sky:['#0a0820','#2a1a50','#5a2c5e'],neu:'Große Laternen brauchen zwei Treffer und leuchten dann besonders weit.'},
- {name:'Sternennacht',sky:['#050a1e','#14265a','#2c3f78'],neu:'Die Sternlaterne schenkt dir einen zweiten Funken. Dunkle Laternen schlafen: Sie zünden nur durch andere Laternen, nicht durch deinen Funken.'},
+ {name:'Große Laternen',sky:['#0a0820','#2a1a50','#5a2c5e'],neu:'Große Laternen brauchen zwei Treffer. Dafür leuchten sie weiter.'},
+ {name:'Sternennacht',sky:['#050a1e','#14265a','#2c3f78'],neu:'Die Sternlaterne gibt dir einen zweiten Funken. Dunkle Laternen gehen nur an, wenn eine andere Laterne sie zündet.'},
  {name:'Wind über dem See',sky:['#06121e','#123a52','#2f5a6e'],neu:'Der Wind treibt die Laternen. Warte auf den richtigen Moment.'},
  {name:'Lampionketten',sky:['#140818','#3a1440','#6a2a4e'],neu:'Zwei Laternen an einer Schnur gehen gemeinsam auf.'},
- {name:'Das große Fest',sky:['#0a0618','#2a1046','#6a2050'],neu:'Alles auf einmal: das große Fest.'}];
+ {name:'Das große Fest',sky:['#0a0618','#2a1046','#6a2050'],neu:'Hier kommt alles zusammen.'}];
 const MAIN=60;
 // Freies Spiel: Laternen, Ziel, Tempo, Besonderheiten, Wind und Himmel selbst wählen (save.fp). Zählt nicht für die Level.
 const FREE=1e7,isFree=n=>n>=FREE;let fcfg={lan:1,goal:1,tempo:1,spec:0,wind:0,world:0};
@@ -347,11 +347,11 @@ function finish(){
   fails=0;const two=L.goal+Math.ceil((L.lan-L.goal)/2),three=Math.min(L.lan,Math.max(two+1,Math.ceil(L.lan*.9))),perfect=popped>=L.lan,st=popped>=three?3:popped>=two?2:1;
   if(!isFree(level)){save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1)}store();
   Sound.play('win');if(perfect||st===3){finale(perfect?12:5);texts.push({x:W/2,y:H*.32,t:0,s:perfect?'Perfekt!':'Sehr gut!',c:'#f3d48a',big:1,life:3.4})}
-  setTimeout(()=>{$('wint').textContent=perfect?'Alle Laternen!':st===3?'Sehr gut!':st===2?'Wunderschön!':'Geschafft!';$('wintext').textContent=`${popped} von ${L.lan} Laternen, längste Kette ${best}.`;
+  setTimeout(()=>{$('wint').textContent=perfect?'Alle Laternen!':st===3?'Sehr gut!':st===2?'Wunderschön!':'Geschafft!';
    $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chime(8+k*3,.18)},250+k*260))},perfect?4600:st===3?2900:900);
  }else{
   fails++;const miss=L.goal-popped;Sound.play('lose');
-  toast((miss===1?'Ganz knapp! Nur eine Laterne hat gefehlt.':`Knapp! Noch ${miss} Laternen.`)+' Tippe für einen neuen Versuch.',3200);
+  toast(miss===1?'Ganz knapp! Eine Laterne hat gefehlt.':`Noch ${miss} Laternen haben gefehlt.`,3200);
   state='retry';
  }
 }
@@ -420,7 +420,7 @@ function draw(){
  c.globalAlpha=1;
  // Was jetzt zu tun ist: große, klare Zeile unten
  if(started&&$('win').hidden){let msg='',a=1;
-  if(state==='aim'){a=.65+.35*Math.sin(clock*4);msg=puffsLeft>0?(sparks>1?`Wische zum Pusten, tippe zum Zünden (${sparks} Funken)`:'Wische zum Pusten, tippe zum Zünden'):(sparks>1?`Du hast ${sparks} Funken: tippe in den Himmel`:'Jetzt tippen zum Zünden')}
+  if(state==='aim'){a=.65+.35*Math.sin(clock*4);msg=puffsLeft>0?(sparks>1?`Wischen zum Pusten, tippen zum Zünden (${sparks} Funken)`:'Wischen zum Pusten, tippen zum Zünden'):(sparks>1?`Du hast ${sparks} Funken. Tippe in den Himmel.`:'Jetzt tippen zum Zünden')}
   else if(state==='chain')msg=chain>1?`Kette: ${chain} Laternen`:'';
   else if(state==='retry'){a=.65+.35*Math.sin(clock*4);msg='Tippe für einen neuen Versuch'}
   if(msg){let fs=Math.max(16,Math.min(22,W*.05));c.font=`800 ${fs}px Spielschrift,sans-serif`;{const mw=c.measureText(msg).width;if(mw>W*.92){fs*=W*.92/mw;c.font=`800 ${fs}px Spielschrift,sans-serif`}}c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(10,8,30,.8)';c.globalAlpha=a;c.strokeText(msg,W/2,H-66);c.fillStyle='#ffe9b8';c.fillText(msg,W/2,H-66);c.globalAlpha=1}}
@@ -432,14 +432,14 @@ function drawHudIc(){const x=$('hudic').getContext('2d');if(!sprites[0])return s
 function coach(){
  const R=()=>cv.getBoundingClientRect();
  Coach.run('laternen',[
-  {id:'tap',at:()=>{const h=hint||bestSpot();return h?{x:R().left+h.x,y:R().top+h.y}:null},tip:'bottom',text:'Tippe hierhin. Hältst du den Finger, siehst du, welche Laternen dein Funke trifft. Jede platzende Laterne zündet weiter.'},
-  {id:'goal',at:()=>{const e=$('mark').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+4}},tip:'top',text:'Bring den Balken bis zur Ziel-Marke. Pro Versuch hast du nur einen Funken.'}]);
+  {id:'tap',at:()=>{const h=hint||bestSpot();return h?{x:R().left+h.x,y:R().top+h.y}:null},tip:'bottom',text:'Tippe hierhin. Wenn du den Finger liegen lässt, siehst du, welche Laternen der Funke trifft.'},
+  {id:'goal',at:()=>{const e=$('mark').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+4}},tip:'top',text:'Der Balken muss bis zur Marke kommen. Du hast einen Funken pro Versuch.'}]);
 }
 function intro(){
  if(isFree(level)){}else if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[L.w].neu)setTimeout(()=>{const k='laternen-welt'+L.w,t='Neue Welt: '+WORLDS[L.w].name+'. '+WORLDS[L.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
  else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3000),300);
  if(window.Coach&&!Coach.seen('laternen'))setTimeout(coach,700);
- else if(window.Coach&&!Coach.seen('laternen-pusten')&&level<=MAIN)setTimeout(()=>{const R=cv.getBoundingClientRect(),h=bestSpot();Coach.run('laternen-pusten',[{id:'blow',at:()=>h?{x:R.left+h.x,y:R.top+h.y}:null,tip:'bottom',text:'Neu: Wische über den Himmel. Dein Atem pustet die Laternen zusammen. Drei Puster hast du pro Versuch, dann tippst du zum Zünden.'}]);},700);
+ else if(window.Coach&&!Coach.seen('laternen-pusten')&&level<=MAIN)setTimeout(()=>{const R=cv.getBoundingClientRect(),h=bestSpot();Coach.run('laternen-pusten',[{id:'blow',at:()=>h?{x:R.left+h.x,y:R.top+h.y}:null,tip:'bottom',text:'Wische über den Himmel, dann pustest du die Laternen zusammen. Dreimal geht das, danach tippst du zum Zünden.'}]);},700);
 }
 function openMap(){
  const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:['#3a3a8a','#6a3a7a','#2a4a8a','#2a6a7a','#8a2a5a','#7a2a6a'][k],bg:'../art/laternen/welt'+(k+1)+'.webp'}));
@@ -453,7 +453,7 @@ $('redo').onclick=()=>{Sound.play('tap');load(level)};
 $('again').onclick=()=>{Sound.play('tap');load(level)};
 $('next').onclick=()=>{Sound.play('tap');if(isFree(level)){$('win').hidden=true;openFree();return}load(level+1);intro()};
 function openFree(onClose){
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein eigenes Laternenfest zusammen. Freie Nächte zählen nicht für die Levelkarte.',value:save.fp,
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Laternenfest selbst zusammen.',value:save.fp,
   groups:[
    {id:'lan',label:'Laternen',choices:[{v:0,t:'Wenige'},{v:1,t:'Mittel'},{v:2,t:'Viele'}],def:1},
    {id:'goal',label:'Ziel',choices:[{v:0,t:'Leicht',sub:'knapp die Hälfte'},{v:1,t:'Mittel',sub:'zwei Drittel'},{v:2,t:'Schwer',sub:'vier Fünftel'}],def:1},

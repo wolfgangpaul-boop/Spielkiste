@@ -65,7 +65,7 @@ const POW={
  M:{c:'#4cc9f0',i:'×3',t:'Mehrfachball!',d:0,w:4},
  S:{c:'#9fdc3c',i:'🐢',t:'Zeitlupe',d:10,w:3},
  F:{c:'#ff6b1a',i:'🔥',t:'Feuerball!',d:8,w:3},
- K:{c:'#b98cff',i:'🧲',t:'Fänger: Ball bleibt kleben',d:15,w:3},
+ K:{c:'#b98cff',i:'🧲',t:'Ball bleibt kleben',d:15,w:3},
  L:{c:'#ff5a5f',i:'⚡',t:'Laser!',d:8,w:3},
  N:{c:'#3ddc97',i:'🛟',t:'Netz!',d:0,w:2},
  H:{c:'#ff4d6d',i:'❤',t:'Extraleben!',d:0,w:1}
@@ -252,21 +252,21 @@ function coach(){const at=()=>{const r=cv.getBoundingClientRect(),k=r.width/W;re
  // Während der Finger-Anleitung wischt der Kreis über die Zone: Beschriftung so lange ausblenden, damit nichts übereinanderliegt
  {const t=$('fzt');if(t&&!Coach.seen('steine')){t.style.transition='opacity .3s';t.style.opacity='0';const w=setInterval(()=>{if(!Coach.active()){t.style.opacity='';clearInterval(w)}},300)}}
  Coach.run('steine',[
-  {id:'launch',at:()=>{const r=$('fz').getBoundingClientRect();if(!r.width)return null;return{x:r.left+26,y:r.top+r.height/2}},move:[Math.max(80,($('fz').getBoundingClientRect().width||132)-52),0],text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Die Maus nach links und rechts bewegen: Der Schläger folgt. Klicken oder die Leertaste schickt die Kugel los.':'Finger hier unten in die Fingerzone legen und nach links oder rechts ziehen: Der Schläger folgt. Loslassen schickt die Kugel los.'}])}
+  {id:'launch',at:()=>{const r=$('fz').getBoundingClientRect();if(!r.width)return null;return{x:r.left+26,y:r.top+r.height/2}},move:[Math.max(80,($('fz').getBoundingClientRect().width||132)-52),0],text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Der Schläger folgt der Maus. Mit einem Klick oder der Leertaste fliegt die Kugel los.':'Leg den Finger hier unten hin und zieh ihn nach links oder rechts. Der Schläger geht mit. Beim Loslassen fliegt die Kugel los.'}])}
 // Mini-Anleitung, wenn etwas Neues zum ersten Mal im Level liegt. Die Kugel bleibt am Schläger, bis man „Verstanden“ tippt.
 let newsOn=false;
 function news(){if(Coach.active()||!Coach.seen('steine')||state!=='play')return;
  const sc=(x,y)=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+x*k,y:r.top+y*k}},bc=b=>()=>sc(b.x+b.w/2,b.y+b.h/2);
  const L=[],f=(id,b,text)=>{if(b&&!Coach.seen('steine-'+id))L.push({id,at:typeof b==='function'?b:bc(b),text,key:'steine-'+id})};
- if(boss)f('boss',()=>sc(boss.x,boss.y),'Ein Boss! Triff ihn immer wieder mit der Kugel. Weich dem aus, was er wirft.');
- f('zwei',bricks.find(b=>b.max===2),'Neu: Dunkle Steine brauchen zwei Treffer.');
- f('granit',bricks.find(b=>b.max===3),'Neu: Granit braucht drei Treffer.');
- f('stahl',bricks.find(b=>b.kind==='s'),'Neu: Stahl geht nie kaputt. Spiel an ihm vorbei.');
- f('bombe',bricks.find(b=>b.kind==='bomb'),'Neu: Eine Bombe! Triffst du sie, fliegen die Steine rundherum mit weg.');
- f('geschenk',bricks.find(b=>b.kind==='gift'),'Neu: Ein Geschenk! Es lässt ein Extra fallen. Fang es mit dem Schläger auf.');
- f('kugel',bricks.find(b=>b.kind==='ball'),'Neu: Triffst du diesen Stein, bekommst du eine Kugel dazu.');
- f('tor',portals[0]&&(()=>sc(portals[0].x,portals[0].y)),'Neu: Ein Tor! Die Kugel fliegt hinein und kommt beim gleichen Tor wieder heraus.');
- f('wandern',bricks.find(b=>b.mv),'Neu: Diese Reihe wandert hin und her.');
+ if(boss)f('boss',()=>sc(boss.x,boss.y),'Triff den großen Gegner immer wieder. Weich aus, wenn er etwas wirft.');
+ f('zwei',bricks.find(b=>b.max===2),'Dunkle Steine brauchen zwei Treffer.');
+ f('granit',bricks.find(b=>b.max===3),'Granit braucht drei Treffer.');
+ f('stahl',bricks.find(b=>b.kind==='s'),'Stahl geht nicht kaputt.');
+ f('bombe',bricks.find(b=>b.kind==='bomb'),'Triffst du die Bombe, fliegen die Steine rundherum mit weg.');
+ f('geschenk',bricks.find(b=>b.kind==='gift'),'Im Geschenk steckt ein Extra. Fang es mit dem Schläger auf.');
+ f('kugel',bricks.find(b=>b.kind==='ball'),'Triffst du diesen Stein, bekommst du eine Kugel dazu.');
+ f('tor',portals[0]&&(()=>sc(portals[0].x,portals[0].y)),'Die Kugel fliegt in das Tor hinein und kommt wieder heraus.');
+ f('wandern',bricks.find(b=>b.mv),'Diese Reihe wandert hin und her.');
  if(!L.length)return;newsOn=true;Coach.run('steine-neu',L,true)}
 function start(n,keepScore){setTimeout(coach,1200);setTimeout(news,1500);
  level=n;if(!keepScore){score=0;lives=isFree(n)?[3,5,9][fcfg.lives]:3;fround=1}else if(isFree(n))fround++;lost=0;build(n);pad={x:W/2,w:padW(),tx:W/2,vx:0,sq:0};
@@ -461,7 +461,7 @@ function levelWon(){
  for(let i=0;i<90;i++)parts.push({x:Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*60,vy:60+Math.random()*90,t:4,m:4,c:Object.values(CLR)[i%8],s:6+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*8,k:'conf'});
  $('ostars').innerHTML='<b>★</b>'.repeat(stars)+'<i>★</i>'.repeat(3-stars);$('ostars').hidden=false;
  $('overh').textContent=stars===3?'Perfekt!':isFree(level)?'Runde geschafft!':'Level geschafft!';
- $('overtext').textContent=`+${fmt(bonus)} Bonus · ${fmt(score)} Punkte`+(best>=5?` · beste Kombo ×${best}`:'');
+ $('overtext').textContent=`${fmt(score)} Punkte`;
  $('again').textContent='Weiter';setTimeout(()=>{if(state==='won')$('over').hidden=false},1300);
 }
 
@@ -715,7 +715,7 @@ function openMap(celebrate){
 const HASBG=true,HAVE=['wiese','eis','lava','nacht'];
 $('lvbtn').onclick=()=>openMap();
 function openFree(onClose){
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein eigenes Spiel zusammen. Freie Runden zählen nicht für Levelkarte und Rekord.',value:save.fp,
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Spiel selbst zusammen.',value:save.fp,
   groups:[
    {id:'tempo',label:'Tempo der Kugel',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Normal'},{v:2,t:'Schnell'},{v:3,t:'Rasant'}],def:1},
    {id:'lives',label:'Leben',choices:[{v:0,t:'3'},{v:1,t:'5'},{v:2,t:'9'}]},

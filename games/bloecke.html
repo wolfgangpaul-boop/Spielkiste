@@ -121,11 +121,11 @@ const themeOf=l=>Math.floor((l-1)/5)%THEMES.length;
 let bgHue=275,bgHueT=275;const hueOf=l=>THEMES[themeOf(l)].h;
 const MODES={
  marathon:{n:'Klassisch',d:'Immer schneller, so weit du kommst.',p:2},
- tasks:{n:'Aufgaben',d:'40 Level: Schutt wegräumen und Reihen schaffen, mit wenigen Steinen.',p:5},
- zen:{n:'Endlos',d:'Kein Spielende: Wird es oben voll, räumt sich die untere Hälfte von selbst weg.',p:3},
+ tasks:{n:'Aufgaben',d:'40 Level mit Schutt und Reihen.',p:5},
+ zen:{n:'Endlos',d:'Ohne Spielende. Wird es oben voll, räumt sich die Hälfte von selbst weg.',p:3},
  sprint:{n:'40 Reihen',d:'40 Reihen auf Zeit.',p:0},
  daily:{n:'Aufgabe des Tages',d:'Jeden Tag eine andere Aufgabe.',p:5},
- free:{n:'Freies Spiel',d:'Tempo, Schutt und Welt selbst wählen.',p:1}};
+ free:{n:'Freies Spiel',d:'Tempo, Schutt und Welt nach Wunsch.',p:1}};
 // Freies Spiel: Starttempo, ob es schneller wird, Schutt am Start und Welt (save.fp). Zählt nicht für Rekorde.
 let fcfg={tempo:0,rise:1,junk:0,world:0};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -239,26 +239,26 @@ function finish(why){if(state==='over')return;state='over';overT=0;cur=null;Soun
  if(mode==='marathon'){rec=score>save.best;if(rec)save.best=score}
  else if(mode==='zen'){rec=score>(save.zen||0);if(rec)save.zen=score;head='Schön gespielt!'}
  else if(mode==='sprint'){if(why==='goal'){rec=!save.sprint||clock<save.sprint;if(rec)save.sprint=+clock.toFixed(1);head='Geschafft!';extra=`<div>Zeit<b>${tfmt(clock)}</b></div><div>Bestzeit<b>${tfmt(save.sprint)}</b></div>`}else head='Leider zu hoch'}
- else if(mode==='tasks'){taskWon=why==='task';if(taskWon){const left=tdef.lim-used,st=left>=tdef.lim*.35?3:left>=tdef.lim*.15?2:1;save.tst=save.tst||{};save.tst[task]=Math.max(save.tst[task]||0,st);if(!dailyRun)save.task=Math.max(save.task||1,task+1);head='Aufgabe geschafft!';extra=`<div>Sterne<b class="tst">${'<i class="on">★</i>'.repeat(st)}${'<i>★</i>'.repeat(3-st)}</b></div><div>Steine übrig<b>${left}</b></div>`}else head=why==='pieces'?'Keine Steine mehr':'Leider zu hoch'}
+ else if(mode==='tasks'){taskWon=why==='task';if(taskWon){const left=tdef.lim-used,st=left>=tdef.lim*.35?3:left>=tdef.lim*.15?2:1;save.tst=save.tst||{};save.tst[task]=Math.max(save.tst[task]||0,st);if(!dailyRun)save.task=Math.max(save.task||1,task+1);head='Geschafft!';extra=`<div>Sterne<b class="tst">${'<i class="on">★</i>'.repeat(st)}${'<i>★</i>'.repeat(3-st)}</b></div>`}else head=why==='pieces'?'Keine Steine mehr':'Leider zu hoch'}
  else if(mode==='daily'){const d=today();if(!save.daily||save.daily.d!==d)save.daily={d,best:0};rec=score>save.daily.best;if(rec)save.daily.best=score;head=why==='time'?'Zeit um!':'Spiel vorbei';extra=`<div>Heute bestes<b>${fmt(save.daily.best)}</b></div>`}
  store();
  setTimeout(()=>{if(rec){Sound.play('win');confetti(80)}
   $('overh').textContent=rec?'Super gespielt!':head;$('over').dataset.win=rec||(mode==='tasks'&&taskWon)||(mode==='sprint'&&why==='goal')?'1':'';$('overrec').hidden=!rec;$('overrec').textContent=mode==='sprint'?'Neue Bestzeit!':'Neuer Rekord!';
   $('oboard').hidden=mode!=='marathon';$('again').textContent=mode==='tasks'&&taskWon&&task<TASKN&&!dailyRun?'Weiter':'Nochmal';
-  $('stats').innerHTML=mode==='tasks'?(taskWon?extra:`<div>Aufgabe<b>${task}</b></div><div>${tdef.kind==='clear'?'Noch grau':'Reihen'}<b>${tdef.kind==='clear'?grayLeft():lines+' von '+tdef.N}</b></div>`):(mode==='sprint'&&why==='goal'?extra:`<div>Punkte<b>${fmt(score)}</b></div><div>Reihen<b>${lines}</b></div>`)+(mode==='daily'?extra+`<div>Level<b>${level}</b></div>`:mode==='sprint'?(why==='goal'?`<div>Reihen<b>${lines}</b></div><div>Punkte<b>${fmt(score)}</b></div>`:''):`<div>Level<b>${level}</b></div><div>Beste Kombo<b>${Math.max(0,maxCombo)+1}</b></div>`);
+  $('stats').innerHTML=mode==='tasks'?(taskWon?extra:`<div>Aufgabe<b>${task}</b></div><div>${tdef.kind==='clear'?'Noch grau':'Reihen'}<b>${tdef.kind==='clear'?grayLeft():lines+' von '+tdef.N}</b></div>`):(mode==='sprint'&&why==='goal'?extra:`<div>Punkte<b>${fmt(score)}</b></div><div>Reihen<b>${lines}</b></div>`)+(mode==='daily'?extra:'');
   $('over').hidden=false},why==='topout'?1400:700)}
 // Einmalige Mini-Anleitung: zeigt am Wischfeld, was der Finger tut.
-function coach(){if(matchMedia('(hover:hover) and (pointer:fine)').matches){Coach.run('bloecke-pc2',[{id:'key',text:'Mit der Maus: Der Stein folgt dem Zeiger. Klick dreht, Rechtsklick lässt ihn fallen, Mausrad schiebt ihn schneller runter. Mit der Tastatur: ← → schieben, ↑ dreht, Leertaste lässt fallen, Umschalt hält fest.'}]);return}
+function coach(){if(matchMedia('(hover:hover) and (pointer:fine)').matches){Coach.run('bloecke-pc2',[{id:'key',text:'Der Stein folgt der Maus. Ein Klick dreht ihn, ein Rechtsklick lässt ihn fallen. Auf der Tastatur gehen die Pfeiltasten und die Leertaste.'}]);return}
  const pc=()=>{const r=$('pad').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
  Coach.run('bloecke',[
-  {id:'move',at:()=>{const p=pc();return{x:p.x-40,y:p.y}},move:[80,0],text:'Hier mit dem Finger nach links oder rechts wischen. Der Stein wandert mit.'},
-  {id:'rot',at:pc,text:'Kurz antippen: Der Stein dreht sich.'},
-  {id:'drop',at:()=>{const p=pc();return{x:p.x,y:p.y-14}},move:[0,30],text:'Nach unten wischen: Der Stein fällt sofort ganz hinunter.'},
-  {id:'hold',at:()=>{const r=$('bh').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'„Halten“ legt einen Stein zur Seite, für später.'}])}
+  {id:'move',at:()=>{const p=pc();return{x:p.x-40,y:p.y}},move:[80,0],text:'Wische hier nach links oder rechts. Der Stein geht mit.'},
+  {id:'rot',at:pc,text:'Kurz tippen, dann dreht sich der Stein.'},
+  {id:'drop',at:()=>{const p=pc();return{x:p.x,y:p.y-14}},move:[0,30],text:'Nach unten wischen, dann fällt er sofort hinunter.'},
+  {id:'hold',at:()=>{const r=$('bh').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'Mit „Halten“ legst du einen Stein für später zur Seite.'}])}
 // Mini-Anleitung bei der ersten Aufgabe jeder Art. Das Spiel wartet, solange sie zu sehen ist.
 let taskTip=false;
 function taskNews(){if(mode!=='tasks'||state!=='play'||Coach.active())return;const k=tdef.kind==='clear'?'schutt':'reihen';if(Coach.seen('bloecke-'+k))return;
- Coach.run('bloecke-'+k,[{id:'t',text:k==='schutt'?'Neu: Aufgaben! Unten liegt grauer Schutt mit Lücken. Füll die Lücken, dann verschwindet die Reihe. Ziel: allen Schutt wegräumen, bevor die Steine ausgehen.':'Neu: Hier zählen Reihen. Schaff '+tdef.N+' volle Reihen, bevor die Steine ausgehen.'}]);taskTip=true}
+ Coach.run('bloecke-'+k,[{id:'t',text:k==='schutt'?'Unten liegt grauer Schutt. Füll die Lücken, dann verschwindet er. Räum alles weg, bevor die Steine ausgehen.':'Mach '+tdef.N+' volle Reihen, bevor die Steine ausgehen.'}]);taskTip=true}
 function start(l,m=mode){setTimeout(coach,1600);setTimeout(taskNews,1900);mode=m;save.mode=m;if(m==='tasks'){task=Math.max(1,Math.min(TASKN,l||1));tdef=taskDef(task);used=0;taskWon=false;l=tdef.lv}else if(m==='free')l=[1,4,8,12][fcfg.tempo]||1;else if(m!=='marathon')l=1;else{startLevel=l;save.start=l}store();rnd=m==='daily'?seeded('blockregen-'+today()):Math.random;clock=0;tspinChain=0;rings=[];theme=m==='free'?fcfg.world%THEMES.length:themeOf(l);drawBg=null;music();grid=empty();score=0;shown=0;lines=0;level=l;combo=-1;b2b=false;maxCombo=0;tetrises=0;hold=null;holdUsed=false;
  queue=[];bag=[];parts=[];texts=[];flashes=[];beams=[];trails=[];rowOff.fill(0);banner={s:m==='marathon'||m==='free'?'Los geht’s!':m==='tasks'?(tdef.kind==='clear'?'Räum den grauen Schutt weg!':tdef.N+' Reihen schaffen!'):MODES[m].n,t:0};if(m==='tasks')tdef.rows.forEach((row,i)=>grid[CH-tdef.rows.length+i]=row.slice());if(m==='free')for(let i=0,n=[0,4,8][fcfg.junk]||0;i<n;i++){const row=Array(CW).fill(GRAY),h=Math.random()*CW|0;row[h]=null;if(Math.random()<.4)row[(h+2+(Math.random()*(CW-3)|0))%CW]=null;grid[CH-1-i]=row}bgHueT=m==='free'?THEMES[theme].h:hueOf(l);
  $('bh').classList.remove('used');$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=true;state='play';spawn();hud();$('score').textContent=mode==='sprint'?tfmt(0):'0';Sound.start()}
@@ -494,7 +494,7 @@ function showModes(){const L=$('modelist');L.innerHTML='';for(const k in MODES){
  $('mpill').textContent='Rekord '+fmt(save.best);$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=false;
  requestAnimationFrame(()=>{const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'center'})})}
 function openFree(){
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Spiel selbst zusammen. Freie Spiele zählen nicht für die Rekorde.',value:save.fp,
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Spiel selbst zusammen.',value:save.fp,
   groups:[
    {id:'tempo',label:'Starttempo',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Mittel'},{v:2,t:'Schnell'},{v:3,t:'Rasant'}]},
    {id:'rise',label:'Wird es schneller?',choices:[{v:1,t:'Ja',sub:'alle 10 Reihen'},{v:0,t:'Nein',sub:'Tempo bleibt'}]},
