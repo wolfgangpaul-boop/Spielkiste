@@ -490,8 +490,23 @@ function background(){
  const dz=g.createLinearGradient(0,H-40,0,H);dz.addColorStop(0,'rgba(0,0,0,0)');dz.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=dz;g.fillRect(0,H-40,W,40);
  return c;
 }
+// Gemalte Spielteile (ChatGPT-Bogen 20.12.2026, assets/steine/teile). Fehlt ein Bild, bleibt die gezeichnete Fassung.
+const ART={},TINT={};['ziegel','granit','stahl','bombe','geschenk','kugeln','schlaeger','kugel','herz'].forEach(n=>{const im=new Image();im.onload=()=>{im.ok=1;spr={};for(const k in TINT)delete TINT[k]};im.src='../assets/steine/teile/'+n+'.webp';ART[n]=im});
+const art=n=>ART[n]&&ART[n].ok?ART[n]:null;
+// Bild einfärben: Farbe multiplizieren, Licht und Glanz des Bildes wieder darüberlegen, Umriss behalten
+function tinted(im,col,keep){const k=(im.src||'')+col+keep;if(TINT[k])return TINT[k];const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');
+ g.drawImage(im,0,0);g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='soft-light';g.globalAlpha=keep;g.drawImage(im,0,0);g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(im,0,0);return TINT[k]=c}
+const BODY=.885; // Anteil des Steinkörpers an der Bildhöhe (darunter liegt der gemalte Schatten)
+function brickArt(b,hit){
+ const n=b.kind==='s'?'stahl':b.kind==='bomb'?'bombe':b.kind==='gift'?'geschenk':b.kind==='ball'?'kugeln':b.c==='#a0704f'?'granit':'ziegel',im=art(n);if(!im)return null;
+ const P=3,[c,g]=mk(BW+P*2,BH+P*2+4),x=P,y=P,w=BW,h=BH;
+ g.drawImage(n==='ziegel'?tinted(im,b.c,.4):im,x,y,w,h/BODY);
+ if(b.max>1&&n==='ziegel'){g.fillStyle='rgba(255,255,255,.8)';for(const u of(b.max>2?[7,w/2,w-7]:[7,w-7])){g.beginPath();g.arc(x+u,y+h*.62,2,0,7);g.fill()}}
+ if(hit){g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.85)';g.fillRect(0,0,w+P*2,h+P*2+4);g.globalCompositeOperation='source-over'}
+ return c}
 function brickSprite(b,hit){
  const key=b.kind+b.c+b.max+(hit?'f':'');if(spr[key])return spr[key];
+ {const pc=brickArt(b,hit);if(pc)return spr[key]=pc}
  const P=3,[c,g]=mk(BW+P*2,BH+P*2+4),x=P,y=P,w=BW,h=BH;
  // Schatten und Seitenkante
  rr(g,x+1,y+4,w,h,6);g.fillStyle='rgba(0,0,0,.3)';g.fill();
@@ -546,6 +561,11 @@ function drawBoss(c){
 }
 function drawPaddle(c){
  const w=pad.w*(1+pad.sq*.08),h=PH*(1-pad.sq*.25),x=pad.x-w/2,y=PY+(PH-h);
+ const im=art('schlaeger');
+ if(im){const iw=im.naturalWidth,ih=im.naturalHeight,bh=ih*.77,k=h/bh,src=stun>0?tinted(im,'#b4b4bc',.9):T.K>0?tinted(im,'#c9a8ff',.8):im,L=60,R=62,dh=ih*k;
+  c.drawImage(src,0,0,L,ih,x,y,L*k,dh);c.drawImage(src,L,0,iw-L-R,ih,x+L*k,y,w-(L+R)*k,dh);c.drawImage(src,iw-R,0,R,ih,x+w-R*k,y,R*k,dh);
+  if(T.L>0){c.fillStyle='#ffd23f';for(const s of[-1,1]){rr(c,pad.x+s*(w/2-8)-2.5,y-6,5,8,2);c.fill()}}
+  return}
  rr(c,x+2,y+5,w,h,h/2);c.fillStyle='rgba(0,0,0,.3)';c.fill();
  const col=stun>0?'#9a9aa5':T.K>0?'#b98cff':T.L>0?'#ff5a5f':'#ff4f5a';
  rr(c,x,y+2,w,h,h/2);c.fillStyle=mix(col,-.35);c.fill();
@@ -557,8 +577,10 @@ function drawPaddle(c){
 function drawBall(c,b){
  const s=b.sq||0,v=Math.hypot(b.vx,b.vy)||1,a=Math.atan2(b.vy,b.vx);
  c.save();c.translate(b.x,b.y);
- c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(3,5,BR,BR*.8,0,0,7);c.fill();
+ if(!art('kugel')){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(3,5,BR,BR*.8,0,0,7);c.fill()}
  if(T.F>0){const gr=c.createRadialGradient(0,0,1,0,0,BR*2.6);gr.addColorStop(0,'rgba(255,220,90,.9)');gr.addColorStop(1,'rgba(255,80,0,0)');c.fillStyle=gr;c.beginPath();c.arc(0,0,BR*2.6,0,7);c.fill()}
+ const im=art('kugel');
+ if(im){const d=BR*2.1/(.98*im.naturalWidth),sc=1+s*.12;c.scale(sc,2-sc);const src=T.F>0?tinted(im,'#ffb35a',.8):im;c.drawImage(src,-im.naturalWidth*d/2,-BR*1.05,im.naturalWidth*d,im.naturalHeight*d);c.restore();return}
  c.rotate(a);c.scale(1+s*.25,1-s*.2);
  const g=c.createRadialGradient(-2.5,-2.5,1,0,0,BR);g.addColorStop(0,'#fffdf5');g.addColorStop(.6,T.F>0?'#ffd27a':'#f3e3c0');g.addColorStop(1,T.F>0?'#e0661a':'#c7a670');
  c.fillStyle=g;c.beginPath();c.arc(0,0,BR,0,7);c.fill();c.restore();
@@ -627,7 +649,7 @@ function draw(){
  c.globalAlpha=1;
  // Leben und laufende Extras
  c.textAlign='left';const hb=1+heartBump*.35;c.save();c.translate(FR+16,44);c.scale(hb,hb);c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.35)';c.fillStyle='#ff4d6d';
- for(let i=0;i<Math.max(0,lives);i++){heart(c,i*20,1,20);c.stroke();c.fill()}c.restore();
+ const hi=art('herz');for(let i=0;i<Math.max(0,lives);i++){if(hi)c.drawImage(hi,i*25-6,-11,25,25*hi.naturalHeight/hi.naturalWidth);else{heart(c,i*20,1,20);c.stroke();c.fill()}}c.restore();
  let px=W-FR-18;for(const key of['W','S','F','K','L']){if(T[key]<=0)continue;const p=POW[key],q=T[key]/p.d;
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.arc(px,38,13,0,7);c.fill();
   c.strokeStyle=p.c;c.lineWidth=3.5;c.beginPath();c.arc(px,38,11,-Math.PI/2,-Math.PI/2+q*Math.PI*2);c.stroke();
