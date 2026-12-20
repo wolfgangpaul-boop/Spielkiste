@@ -715,7 +715,7 @@ function openMap(celebrate){
 const HASBG=true,HAVE=['wiese','eis','lava','nacht'];
 $('lvbtn').onclick=()=>openMap();
 function openFree(onClose){
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Spiel selbst zusammen.',value:save.fp,
+ FreePlay.open({map:()=>openMap(),title:'Freies Spiel',intro:'Stell dir dein Spiel selbst zusammen.',value:save.fp,
   groups:[
    {id:'tempo',label:'Tempo der Kugel',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Normal'},{v:2,t:'Schnell'},{v:3,t:'Rasant'}],def:1},
    {id:'lives',label:'Leben',choices:[{v:0,t:'3'},{v:1,t:'5'},{v:2,t:'9'}]},

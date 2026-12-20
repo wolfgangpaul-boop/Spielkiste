@@ -570,7 +570,7 @@ function openMap(celebrate){keep();
   celebrate,onPick:n=>start(n)})}
 $('lvbtn').onclick=()=>openMap();
 function openFree(onClose){
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir deine Perlenreise selbst zusammen.',value:save.fp,
+ FreePlay.open({map:()=>openMap(),title:'Freies Spiel',intro:'Stell dir deine Perlenreise selbst zusammen.',value:save.fp,
   groups:[
    {id:'ncol',label:'Farben',choices:[3,4,5,6,7].map((k,i)=>({v:i,t:String(k)})),def:2},
    {id:'tempo',label:'Tempo',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Normal'},{v:2,t:'Schnell'}],def:1},

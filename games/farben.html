@@ -187,7 +187,7 @@ const worldLook=n=>LOOK[lookOf(n||1)];
 const knobel=n=>n<=LEVELS.length&&LEVELS[n-1][0].split(',').filter(x=>!x).length===1;
 
 // ---- Zustand ----
-let T,Hid,par,mys,level,hist,moves,added,hinted,sel=-1,won=false,undos=Infinity;
+let tips=0,T,Hid,par,mys,level,hist,moves,added,hinted,sel=-1,won=false,undos=Infinity;
 // Rückgängig ist am Anfang frei, später begrenzt: ein bisschen Herausforderung. Neu starten geht immer.
 const undoMax=n=>isFree(n)?[Infinity,10,5][fcfg.undo]||Infinity:n<=20?Infinity:n<=60?10:5;
 let vis=[],A=[];      // Darstellung je Röhrchen
@@ -524,7 +524,7 @@ function drawSpecial(i,pl){
 function load(n){
  level=n;const d=levelData(n);T=d.t;par=d.par;mys=d.mys;setMeta(T.length,d.x);
  Hid=T.map(a=>a.map((_,j)=>mys&&j<a.length-1));
- hist=[];undos=undoMax(n);revealed=[];sel=-1;moves=0;added=false;hinted=false;won=false;hintMv=null;tweens.length=0;parts=[];
+ hist=[];undos=undoMax(n);revealed=[];sel=-1;moves=0;added=false;hinted=false;tips=0;Tipps.show($('hint'),Tipps.MAX);won=false;hintMv=null;tweens.length=0;parts=[];
  vis=[];A=T.map(()=>newAnim());T.forEach((_,i)=>rebuild(i));
  if(isFree(n)){save.mode='free';save.fseed=n}else{save.mode='';save.level=n;save.max=Math.max(save.max,n)}store();
  $('win').hidden=true;$('lvl').textContent=isFree(n)?'Freies Spiel':'Level '+n;document.body.dataset.w=lookOf(n);$('next').textContent=isFree(n)?'Neues Spiel':'Weiter';
@@ -660,9 +660,10 @@ function win(){
 function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||2500)}
 function hint(){
  if(won||pours)return;
+ if(tips>=Tipps.MAX){Sound.play('bump');toast(Tipps.text);return}
  let p=solve(T,2,30000,moves)||solve(T,4,60000,moves);
  if(!p||!p.length){toast(added?'Von hier geht es nicht weiter. Tippe auf Rückgängig.':'Von hier geht es nicht weiter. Tippe auf Rückgängig oder nimm ein Glas dazu.',3500);return}
- hinted=true;sel=-1;hintMv=p[0];Sound.play('whoosh');toast('Gieße von 1 nach 2.',2000);
+ hinted=true;tips++;Tipps.show($('hint'),Tipps.MAX-tips);sel=-1;hintMv=p[0];Sound.play('whoosh');toast('Gieße von 1 nach 2.',2000);
 }
 
 // ---- Bedienung ----
@@ -715,7 +716,7 @@ function openFree(onClose){
    {id:'spec',label:'Besonderheit',choices:[{v:0,t:'Keine'},{v:4,t:'Verdeckt'},{v:1,t:'Eis'},{v:2,t:'Schloss'},{v:3,t:'Groß und klein'}]},
    {id:'undo',label:'Rückgängig',choices:[{v:0,t:'Beliebig oft'},{v:1,t:'10-mal'},{v:2,t:'5-mal'}]},
    {id:'look',label:'Labor',pics:true,choices:[{v:1,t:'Tag',img:worldBg(1)},{v:2,t:'Abend',img:worldBg(2)},{v:3,t:'Nacht',img:worldBg(3)}]}],
-  onStart:v=>{save.fp=v;fcfg={...fcfg,...v};Sound.play('tap');load(FREE+1+(Math.random()*9e6|0))},onClose});
+  map:()=>openMap(),onStart:v=>{save.fp=v;fcfg={...fcfg,...v};Sound.play('tap');load(FREE+1+(Math.random()*9e6|0))},onClose});
 }
 $('lvbtn').onclick=()=>openMap();
 addEventListener('resize',()=>T&&layout());
