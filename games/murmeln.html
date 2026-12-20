@@ -628,7 +628,7 @@ function openMap(){
 $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
 function openFree(onClose){
  if(started&&(state==='play'||state==='ready'))setPause(true);
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir deine Murmelbahn selbst zusammen.',value:save.fp,
+ FreePlay.open({map:()=>openMap(),title:'Freies Spiel',intro:'Stell dir deine Murmelbahn selbst zusammen.',value:save.fp,
   groups:[
    {id:'cups',label:'Becher',choices:[3,4,5,6,7,8].map((k,i)=>({v:i,t:String(k)})),def:1},
    {id:'tempo',label:'Tempo',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Normal'},{v:2,t:'Schnell'}],def:1},

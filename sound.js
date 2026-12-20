@@ -290,3 +290,7 @@ window.Perf=(()=>{
   dispatchEvent(new Event('resize'))}
  return{dpr,get cap(){return cap},reset(){cap=Infinity;try{localStorage.removeItem(K)}catch(e){}}};
 })();
+// Tipps: höchstens drei je Level oder Rätsel. Die Zahl der übrigen Tipps steht als Plakette auf dem Knopf.
+window.Tipps={MAX:3,show(btn,left,free){if(!btn)return;left=Math.max(0,left);let b=btn.querySelector('.tipn');if(!b){b=document.createElement('b');b.className='tipn';b.setAttribute('aria-hidden','true');btn.appendChild(b);if(getComputedStyle(btn).position==='static')btn.style.position='relative'}
+ b.textContent=left;btn.classList.toggle('tip-out',left<=0&&!free);btn.setAttribute('aria-label','Tipp, noch '+left)},
+ text:'Alle drei Tipps sind verbraucht.'};

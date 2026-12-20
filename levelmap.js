@@ -7,10 +7,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ICONS={'♛':'crown','⚷':'key','★':'star','⤢':'grow'};
 const badgeHtml=b=>ICONS[b]?`<i class="ic ic-${ICONS[b]}" aria-hidden="true"></i>`:esc(b);
 const snd=n=>{try{window.Sound&&Sound.play(n)}catch(e){}};
-let root=null,opts=null,io=null;
+let root=null,opts=null,io=null,fpFrom=null,mapBack=null; // fpFrom: Levelkarte, aus der das Auswahlblatt geöffnet wurde (Zurück führt dorthin)
 
 function close(){
- if(!root)return;const r=root;root=null;if(io){io.disconnect();io=null}
+ if(!root)return;const r=root;root=null;if(io){io.disconnect();io=null}if(r._ro)r._ro.disconnect();
  r.classList.add('lm-out');setTimeout(()=>r.remove(),260);
  const cb=opts&&opts.onClose;opts=null;cb&&cb();
 }
@@ -19,9 +19,33 @@ function close(){
 const STEP=104,TOP=200; // TOP: Platz unter dem Weltbanner, damit die Spielfigur über Level 1 den Weltnamen nicht verdeckt
 const xOf=i=>50+30*Math.sin(i*Math.PI/3.2);
 
+// Gemalter Weg (art/weg.webp, nahtlos kachelbar, ChatGPT 20.12.2026): folgt der Kurve in schmalen Scheiben.
+// Gemalt wird nur, was in der Nähe des Bildausschnitts liegt; entfernte Welten geben ihre Leinwand wieder frei (Speicher).
+// Ohne Bild bleibt der gezeichnete Weg (SVG) sichtbar.
+const BASE=((document.currentScript&&document.currentScript.src)||'').replace(/levelmap\.js[^/]*$/,'');
+let WEG=null;const weg=()=>{if(!WEG){WEG=new Image();WEG.src=BASE+'art/weg.webp'}return WEG};
+const RW=46; // Wegbreite in px
+function roadPts(pts,W){const P=[];pts.forEach(([x,y],k)=>{x=x*W/100;if(!k){P.push([x,y]);return}const px=pts[k-1][0]*W/100,py=pts[k-1][1],c1=py+STEP*.5,c2=y-STEP*.5;
+ for(let i=1;i<=28;i++){const t=i/28,m=1-t;P.push([m*m*m*px+3*m*m*t*px+3*m*t*t*x+t*t*t*x,m*m*m*py+3*m*m*t*c1+3*m*t*t*c2+t*t*t*y])}});return P}
+function paintRoad(sec){const r=sec._road,im=weg();if(!r||!im.complete||!im.naturalWidth)return;const W=r.lane.clientWidth;if(!W)return;
+ const dpr=Math.min(devicePixelRatio||1,1.5);let cv=r.cv;if(!cv){cv=r.cv=document.createElement('canvas');cv.className='lm-road';cv.setAttribute('aria-hidden','true');r.lane.insertBefore(cv,r.lane.firstChild)}
+ cv.width=Math.round(W*dpr);cv.height=Math.round(r.h*dpr);cv.style.width=W+'px';cv.style.height=r.h+'px';
+ const g=cv.getContext('2d');g.scale(dpr,dpr);const P=roadPts(r.pts,W);
+ // weicher Schatten unter dem Weg
+ g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y+5):g.moveTo(x,y+5));g.lineCap=g.lineJoin='round';g.strokeStyle='rgba(40,20,5,.3)';g.lineWidth=RW+2;g.stroke();
+ // gemaltes Pflaster in 2-px-Scheiben entlang der Kurve (1 px Überlappung, damit außen in Kurven keine Fugen entstehen)
+ const tw=im.naturalWidth,th=im.naturalHeight,k=th/RW,D=2;let u=0,rest=0;
+ for(let i=1;i<P.length;i++){const[ax,ay]=P[i-1],[bx,by]=P[i],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);if(L<.01)continue;const ang=Math.atan2(dy,dx);
+  let s=rest;for(;s<L;s+=D){const x=ax+dx*s/L,y=ay+dy*s/L,sx=(u*k)%tw,need=(D+1)*k,sw=Math.min(need,tw-sx);g.save();g.translate(x,y);g.rotate(ang);g.drawImage(im,sx,0,sw,th,-.5,-RW/2,sw/k,RW);if(sw<need-.01)g.drawImage(im,0,0,need-sw,th,-.5+sw/k,-RW/2,(need-sw)/k,RW);g.restore();u+=D}
+  rest=s-L}
+ sec.classList.add('lm-painted')}
+function freeRoad(sec){const r=sec._road;if(r&&r.cv){r.cv.width=r.cv.height=0}sec.classList.remove('lm-painted')}
+
 function open(o){
  if(root)root.remove();
  opts=o;
+ // Zurück führt dahin, woher die Karte geöffnet wurde: zum Auswahlblatt (mapBack) oder zu o.onBack (z. B. Startseite des Spiels); sonst ins Spiel
+ const backTo=mapBack||o.onBack||null;mapBack=null;
  const cur=o.current||1,max=Math.max(o.max||cur,cur),starsOf=o.stars||(()=>0),spec=o.special||(()=>null);
  const unlocked=o.unlocked||(n=>n<=max);
  // Welten auf eine sichtbare Länge bringen (offene Welten: bis 10 Level hinter dem Fortschritt)
@@ -36,7 +60,7 @@ function open(o){
  <div class="lm-scroll"><div class="lm-daily-slot"></div><div class="lm-worlds"></div><div class="lm-end"></div></div><button class="lm-me" hidden>Zu mir</button>`;
  root.querySelector('.lm-title').textContent=o.title||'Levelkarte';
  const ws=root.querySelector('.lm-worlds');
- if(o.free){const d=document.createElement('button');d.className='lm-free';d.innerHTML='<b>Freies Spiel</b>';d.onclick=()=>{snd('tap');const f=o.free.onClick;close();f&&f()};root.appendChild(d)}
+ if(o.free){const d=document.createElement('button');d.className='lm-free';d.innerHTML='<b>Freies Spiel</b>';d.onclick=()=>{snd('tap');const f=o.free.onClick,from={...o,celebrate:null};close();fpFrom=from;f&&f();fpFrom=null};root.appendChild(d)}
  if(o.daily){const d=document.createElement('button');d.className='lm-daily'+(o.daily.done?' done':'');d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=o.daily.title||'Tagesaufgabe';d.querySelector('span').textContent=o.daily.text||'';d.onclick=()=>{snd('tap');const f=o.daily.onClick;close();f&&f()};root.querySelector('.lm-daily-slot').appendChild(d)}
 
  // Beim Feiern ist das neue Level zuerst noch zu und springt dann auf.
@@ -55,7 +79,7 @@ function open(o){
   // Weg
   let d='';const pts=[];for(let k=0;k<cnt;k++)pts.push([xOf(gi+k),TOP+k*STEP]);
   pts.forEach(([x,y],k)=>{if(!k){d+=`M${x} ${y}`;return}const[px,py]=pts[k-1];d+=` C${px} ${py+STEP*.5} ${x} ${y-STEP*.5} ${x} ${y}`});
-  if(cnt>1){const svg=`<svg class="lm-road" viewBox="0 0 100 ${h}" preserveAspectRatio="none"><path class="lm-r0" d="${d}"/><path class="lm-r1" d="${d}"/><path class="lm-r2" d="${d}"/></svg>`;lane.insertAdjacentHTML('beforeend',svg)}
+  if(cnt>1){const svg=`<svg class="lm-road" viewBox="0 0 100 ${h}" preserveAspectRatio="none"><path class="lm-r0" d="${d}"/><path class="lm-r1" d="${d}"/><path class="lm-r2" d="${d}"/></svg>`;lane.insertAdjacentHTML('beforeend',svg);sec._road={pts,h,lane}}
   for(let k=0;k<cnt;k++){
    const n=n0+k,[x,y]=pts[k],st=Math.max(0,Math.min(3,starsOf(n)||0)),open=unlocked(n)&&n!==fresh,sp=spec(n);
    const b=document.createElement('button');
@@ -82,7 +106,7 @@ function open(o){
   const b=e.target.closest('.lm-node');
   if(b){const n=+b.dataset.n;if(b.classList.contains('lock')){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');snd('bump');return}
    snd('tap');const f=o.onPick;close();f&&f(n);return}
-  if(e.target.closest('.lm-back')){snd('tap');close()}
+  if(e.target.closest('.lm-back')){snd('tap');close();backTo&&backTo()}
   if(e.target.closest('.lm-me'))scrollTo(cur,true);
  });
  document.body.appendChild(root);
@@ -92,6 +116,12 @@ function open(o){
  // Hintergrundbilder erst laden, wenn die Welt in die Nähe kommt
  if('IntersectionObserver'in window){io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting&&x.target.dataset.bg){x.target.style.backgroundImage=`url("${x.target.dataset.bg}")`;delete x.target.dataset.bg;io.unobserve(x.target)}}),{root:sc,rootMargin:'600px 0px'});root.querySelectorAll('.lm-world[data-bg]').forEach(s=>io.observe(s))}
  else root.querySelectorAll('.lm-world[data-bg]').forEach(s=>{s.style.backgroundImage=`url("${s.dataset.bg}")`});
+ // Gemalten Weg nur für Welten in der Nähe malen, weit entfernte wieder freigeben
+ const roads=[...root.querySelectorAll('.lm-world')].filter(s=>s._road),near=new Set();
+ if(roads.length){const im=weg(),go=()=>near.forEach(paintRoad);if(!im.complete)im.addEventListener('load',go,{once:true});
+  if('IntersectionObserver'in window){const ro=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){near.add(x.target);paintRoad(x.target)}else{near.delete(x.target);freeRoad(x.target)}}),{root:sc,rootMargin:'500px 0px'});roads.forEach(s=>ro.observe(s));
+   root._ro=ro}else roads.forEach(s=>{near.add(s);paintRoad(s)});
+  let rt=0;const onR=()=>{if(!root){removeEventListener('resize',onR);return}clearTimeout(rt);rt=setTimeout(go,150)};addEventListener('resize',onR)}
  requestAnimationFrame(()=>{scrollTo(startN,false);if(o.celebrate)celebrate(o.celebrate)});
 
  // Nach einem Sieg: Sterne fliegen in den Knoten, Weg zum nächsten Level, Schloss springt auf, Figur hüpft weiter.
@@ -112,6 +142,7 @@ let fp=null;
 function fpClose(started){if(!fp)return;const r=fp.root,o=fp.o;fp=null;r.classList.add('lm-out');setTimeout(()=>r.remove(),260);if(!started&&o.onClose)o.onClose()}
 function fpOpen(o){
  if(fp)fp.root.remove();
+ const from=fpFrom;fpFrom=null;
  const v={},chs=g=>typeof g.choices==='function'?g.choices(v):g.choices;
  // Auswahl gültig halten (choices darf eine Funktion der aktuellen Werte sein, z. B. Stufen je Größe)
  const fix=g=>{const c=chs(g),want=v[g.id]!==undefined?v[g.id]:o.value&&o.value[g.id];v[g.id]=c.some(x=>x.v===want)?want:(c.some(x=>x.v===g.def)?g.def:c[0].v)};
@@ -124,6 +155,11 @@ function fpOpen(o){
  r.querySelector('.fp-go').textContent=o.go||'Los geht’s';
  if(o.resume){const b=document.createElement('button');b.className='lm-daily done fp-resume';b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=o.resume.title||'Weiterspielen';b.querySelector('span').textContent=o.resume.text||'';
   b.onclick=()=>{snd('tap');const f=o.resume.onClick;fpClose(true);f&&f()};r.querySelector('.fp-res').appendChild(b)}
+ // Weg zur Levelkarte: Spiele geben map:()=>… mit; sonst zurück zur Karte, aus der das Blatt kam
+ const toMap=from?null:o.map;
+ if(toMap||from){const b=document.createElement('button');b.className='lm-daily fp-map';b.innerHTML='<b>Levelkarte</b><span>Zu den Leveln</span>';
+  b.onclick=()=>{snd('tap');if(from){fpClose(true);open(from);return}
+   fpClose(false);mapBack=()=>fpOpen({...o,onClose:null});toMap();mapBack=null};r.querySelector('.fp-res').appendChild(b)}
  const gs=r.querySelector('.fp-gs'),rows=[];
  const fill=(g,row)=>{row.innerHTML='';
   for(const c of chs(g)){const b=document.createElement('button');b.type='button';b.dataset.v=String(c.v);b.setAttribute('aria-pressed',String(v[g.id]===c.v));
@@ -134,7 +170,7 @@ function fpOpen(o){
  for(const g of o.groups){const sec=document.createElement('section');sec.className='fp-g';
   sec.innerHTML='<h3></h3><div class="'+(g.pics?'fp-pics':'fp-ch')+'"></div>';sec.querySelector('h3').textContent=g.label;
   rows.push([g,sec.lastChild]);fill(g,sec.lastChild);gs.appendChild(sec)}
- r.querySelector('.lm-back').onclick=()=>{snd('tap');fpClose(false)};
+ r.querySelector('.lm-back').onclick=()=>{snd('tap');if(from){fpClose(true);open(from)}else fpClose(false)};
  r.querySelector('.fp-go').onclick=()=>{snd('tap');const f=o.onStart;fpClose(true);f&&f({...v})};
  document.body.appendChild(r);fp={root:r,o};
  }

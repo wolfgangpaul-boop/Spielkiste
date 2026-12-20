@@ -338,7 +338,7 @@ function load(n,fresh,pz){
  setNote(false);build();layout();paint();
  const W=worldOf(n);document.body.dataset.w=W.w;Scene.set(ART[W.w]);
  lvlText=isDaily(n)?['Tagesrätsel']:isFree(n)?[`${N}×${N} · ${fc.st}`,`${N}×${N}`]:[`Level ${n} · ${W.name}`,`Level ${n}`];fitLvl();
- $('lvbtn').textContent=isFree(n)?'Auswahl':'Karte';
+ $('lvbtn').textContent=isFree(n)?'Auswahl':'Karte';tipUI();
  if(started)setTimeout(()=>coach(n),450);
 }
 function build(){
@@ -450,8 +450,10 @@ function undo(){const a=undoStack.pop();if(!a)return;Sound.play('tap');
  if(a.t==='n')notes[a.i]=a.m;else{val[a.i]=0;notes[a.i]=a.m;const b=1<<(a.d-1);a.removed.forEach(j=>notes[j]|=b)}
  sel=a.i;paint();persist()}
 // Tipp: das nächste Feld, das man mit Nachdenken sicher findet, und warum
+const tipUI=()=>Tipps.show($('hint'),Tipps.MAX-hints);
 function hint(){
  if(busy)return;Coach.did('hint');
+ if(hints>=Tipps.MAX){Sound.play('bump');toast(Tipps.text);return}
  let best=null;
  // 1) Feld, in dem nur noch eine Zahl möglich ist
  for(let i=0;i<n2&&!best;i++){const m=candOf(i,val);if(m&&pc(m)===1)best={i,d:Math.log2(m)+1,why:'Hier passt nur noch die %. Alle anderen Zahlen sind in der Reihe, Spalte oder im Kasten schon da.',u:cellUnits[i]}}
@@ -461,7 +463,7 @@ function hint(){
    if(ps.length===1)best={i:ps[0],d,why:`In ${u>=2*N?'diesem Kasten':u>=N?'dieser Spalte':'dieser Reihe'} passt die % nur an diese Stelle.`,u:[u]}}}}
  // 3) sonst verraten
  if(!best){const open=[...Array(n2).keys()].filter(i=>!val[i]).sort((a,b)=>pc(candOf(a,val))-pc(candOf(b,val)));if(!open.length)return;best={i:open[0],d:sol[open[0]],why:'Hier gehört die % hin.',u:[]}}
- hints++;sel=best.i;showCell(sel);Sound.play('ding');
+ hints++;tipUI();sel=best.i;showCell(sel);Sound.play('ding');
  best.u.forEach(u=>units[u].forEach(j=>{const e=cells[j];e.classList.add('hu');setTimeout(()=>e.classList.remove('hu'),2600)}));
  toast(best.why.replace('%',best.d),3800);
  setTimeout(()=>{if(level!==curLevel)return;place(best.i,best.d,false)},slow?0:650);const curLevel=level;
@@ -557,7 +559,7 @@ const go=(n,fresh=true,pz)=>{if(slow)return load(n,fresh,pz);const w=$('wrap');w
 $('restart').onclick=()=>{Sound.play('tap');go(level,true,isFree(level)?enc(givens):undefined)};
 // Nochmal: Level von vorn, beim freien Spiel ein neues Rätsel mit denselben Einstellungen
 $('again').onclick=()=>{$('win').hidden=true;go(level)};
-$('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return go(save.level||1);openMap({level,stars:save.stars[level]||0})};
+$('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return openMap();openMap({level,stars:save.stars[level]||0})};
 function openMap(celebrate){
  persist();const td=DAILY+today(),ds=(save.daily||{})[td]||0;
  LevelMap.open({
@@ -607,7 +609,7 @@ function openFree(onClose){
   groups:[
    {id:'size',label:'Größe',pics:true,choices:SIZES.map(([n,s,w])=>({v:n,t:`${n}×${n} · ${s}`,img:THUMB[n]||ART[w]})),def:9},
    {id:'st',label:'Schwierigkeit',choices:v=>POOLS[v.size].map(([t])=>({v:t,t,sub:SUBS[t]})),def:'Leicht'}],
-  go:'Rätsel starten',
+  go:'Rätsel starten',map:()=>openMap(),
   onStart:v=>{save.free=v;local();go(FREE)},onClose});
 }
 // Zeit nur zählen, solange gespielt wird

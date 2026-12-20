@@ -350,7 +350,7 @@ $('lmap').onclick=()=>{Sound.play('tap');$('lose').hidden=true;openMap()};
 $('next').onclick=()=>{Sound.play('tap');if(isFree(level)){$('win').hidden=true;openFree();return}load(level+1);intro()};
 function openFree(onClose){
  const NM=['Waldwiese','Herbstwald','Winterwald','Felsenburg','Pusteblumenwiese','Das große Finale'];
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Level selbst zusammen. Das Bauwerk ist jedes Mal anders.',value:save.fp,
+ FreePlay.open({map:()=>openMap(),title:'Freies Spiel',intro:'Stell dir dein Level selbst zusammen. Das Bauwerk ist jedes Mal anders.',value:save.fp,
   groups:[
    {id:'kind',label:'Igel',pics:true,choices:[{v:0,t:'Alle gemischt',bg:'linear-gradient(135deg,#ffd36b,#ef8a3c)'},...['Igel','Drillinge','Stachel-Igel','Kastanie','Pusteblume'].map((t,i)=>({v:i+1,t,img:ART+K.KINDS[i]+'.webp',bg:'#e9d3a8'}))]},
    {id:'hed',label:'Wie viele Igel?',choices:[{v:0,t:'Knapp'},{v:1,t:'Normal'},{v:2,t:'Reichlich'}],def:1},
