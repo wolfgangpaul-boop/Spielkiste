@@ -138,10 +138,12 @@ function layout(){
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const pc=matchMedia('(min-width:900px) and (min-aspect-ratio:5/4), (max-height:520px) and (orientation:landscape)').matches,top=pc?Math.max($('back').closest('.bar').getBoundingClientRect().bottom,document.querySelector('footer.bar').getBoundingClientRect().bottom)-r.top+8:54,HY=Math.max(5.6,(L?L.top:4)+1.4);
  let gp=Math.max(34,Math.min(70,H*.1));
- s=Math.min(W/(WX+1.4),(H-gp-top)/HY);camMax=0;
- if(!pc&&W<H){const s2=Math.min(W/10.5,(H-gp-top)/HY);if(s2>s*1.15){s=s2;camMax=Math.max(0,WX+1.4-W/s)}}
+ // breite Karten: am PC und quer höchstens 21 m im Bild, die Kamera fährt mit
+ const WW=(L?L.wx:WX)+1.4,VW=pc?Math.min(WW,21):WW;
+ s=Math.min(W/VW,(H-gp-top)/HY);camMax=Math.max(0,WW-W/s);
+ if(!pc&&W<H){const s2=Math.min(W/10.5,(H-gp-top)/HY);if(s2>s*1.15){s=s2;camMax=Math.max(0,WW-W/s)}}
  gp=Math.max(gp,(H-HY*s-top)*.3);
- baseOx=camMax?.7*s:(W-WX*s)/2+.5*s;cam=Math.min(cam,camMax);ox=baseOx-cam*s;oy=H-gp;cache={};bgDirty=true;camPx=null;
+ baseOx=camMax?.7*s:(W-(WW-1.4)*s)/2+.5*s;cam=Math.min(cam,camMax);if(!camMax)bgc.style.transform='';ox=baseOx-cam*s;oy=H-gp;cache={};bgDirty=true;camPx=null;
 }
 const GLS=[.79,.79,.79,.79,.79,.79]; // Bodenlinie je Weltbild
 function makeBg(){
@@ -164,9 +166,9 @@ function makeBg(){
 
 // ---------- Sprites: einmal je Größe vorbereiten ----------
 function sprite(key,w,h,draw){let c=cache[key];if(c)return c;c=document.createElement('canvas');c.width=Math.max(2,Math.ceil(w*dpr));c.height=Math.max(2,Math.ceil(h*dpr));const x=c.getContext('2d');x.scale(dpr,dpr);draw(x,w,h);cache[key]=c;return c}
-function blockSpr(m,bw,bh,st){ // bw,bh in px (unrotiert)
- const long=Math.max(bw,bh)/Math.min(bw,bh)>1.8,vert=bh>bw,key=`b${m}${Math.round(bw)}x${Math.round(bh)}${st}`;
- return sprite(key,bw,bh,(x,w,h)=>{const base=m==='tnt'?'knallkiste':m+'-'+(long?'lang':'kurz'),im=(st&&img(base+'-1'))||img(base);
+function blockSpr(m,bw,bh,st,round){ // bw,bh in px (unrotiert); round = Kugel (Stamm, Schneeball, Felsbrocken)
+ const long=!round&&Math.max(bw,bh)/Math.min(bw,bh)>1.8,vert=bh>bw,key=`b${m}${Math.round(bw)}x${Math.round(bh)}${st}${round?'o':''}`;
+ return sprite(key,bw,bh,(x,w,h)=>{if(round){x.beginPath();x.arc(w/2,h/2,w/2-.5,0,7);x.clip()}const base=m==='tnt'?'knallkiste':m+'-'+(long?'lang':'kurz'),im=(st&&img(base+'-1'))||img(base);
   if(im){x.save();let L=w,T=h;if(vert&&long){x.translate(w/2,h/2);x.rotate(-Math.PI/2);x.translate(-h/2,-w/2);L=h;T=w}
    if(long){ // drei Teile: Enden unverzerrt, Mitte gestreckt, damit Maserung und Kanten nicht breit gezogen wirken
     const iw=im.naturalWidth,ih=im.naturalHeight,cap=Math.min(iw*.22,ih*.9),dc=Math.min(L*.3,cap*T/ih);
@@ -193,24 +195,25 @@ function put(c,F,x,y,a){if(a){c.save();c.translate(x,y);c.rotate(a);c.drawImage(
 // ---------- Zeichnen ----------
 function lerp(a,b,t){return a+(b-a)*t}
 function drawU(c,u,al){const x=X(lerp(u.px,u.x,al)),y=Y(lerp(u.py,u.y,al)),a=-lerp(u.pa,u.a,al);
- if(u.kind==='block'||u.kind==='tnt'){const st=u.kind==='tnt'?0:u.hp<u.hp0*.34?2:u.hp<u.hp0*.67?1:0,bw=u.w*s,bh=u.h*s,sp=blockSpr(u.kind==='tnt'?'tnt':u.m,bw,bh,st);c.save();c.translate(x,y);c.rotate(a);c.drawImage(sp,-bw/2,-bh/2,bw,bh);c.restore()}
+ if(u.kind==='block'||u.kind==='tnt'){const st=u.kind==='tnt'?0:u.hp<u.hp0*.34?2:u.hp<u.hp0*.67?1:0,bw=u.w*s,bh=u.h*s,sp=blockSpr(u.kind==='tnt'?'tnt':u.m,bw,bh,st,u.round);c.save();c.translate(x,y);c.rotate(a);c.drawImage(sp,-bw/2,-bh/2,bw,bh);c.restore()}
  else if(u.kind==='rac'){const mood=state==='lost'?'lacht':(u.hit>.25?'au':''),F=racFig(u.s,u.hat,mood),sq=state==='lost'?1+.06*Math.sin(clock*14+u.x):1;c.save();c.translate(x,y);c.rotate(a*.25);c.scale(1/sq,sq);c.drawImage(F.c,-F.ox,-F.oy,F.w,F.h);c.restore();u.hit=Math.max(0,(u.hit||0)-.004)}
  else if(u.kind==='hedge'){const R=u.r*s,mode=u.pierce>0?'an':u.sp==='glide'?'schirm':'',F=hedgeFig(u.type,R,mode);c.save();c.translate(x,y);{const lt=clock-launchT;if(lt<.35){const q=Math.sin(Math.min(1,lt/.35)*Math.PI)*(1-lt/.35*.4),an=Math.atan2(-(u.y-u.py),(u.x-u.px)||1e-6);c.rotate(an);c.scale(1+.22*q,1-.15*q);c.rotate(-an)}}c.rotate(u.sp==='glide'?Math.sin(clock*3)*.08:a);
   if(u.pierce>0){c.globalCompositeOperation='lighter';c.globalAlpha=.75;const im=img('aura'),z=R*3.4;if(im)c.drawImage(im,-z/2,-z/2,z,z);else{c.fillStyle='rgba(255,240,200,.35)';c.beginPath();c.arc(0,0,R*1.5,0,7);c.fill()}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   c.drawImage(F.c,-F.ox,-F.oy,F.w,F.h);c.restore()}}
 // Erdhügel: gemalte, waagerecht kachelbare Bodenstücke je Welt (huegel-<art>), jede zweite Kachel gespiegelt, damit keine Naht sichtbar wird
 const HUEGEL=['wiese','herbst','winter','fels','wiese','herbst'];
-function drawHill(c,h){const x0=X(h.x0),x1=X(h.x1),y=Y(h.h),gy=oy,im=img('huegel-'+HUEGEL[L.w])||null;
- if(im){const T=Math.max(24,2.2*s),top=y-T*.2,w=x1-x0,hh0=gy-top+4,iw=im.naturalWidth,ih=im.naturalHeight,cut=ih*.42;
-  const sp=sprite('hill'+L.w+'_'+Math.round(w)+'x'+Math.round(hh0),w,hh0,c=>{
-   c.beginPath();c.roundRect(0,0,w,hh0,[Math.min(T*.25,w*.12),Math.min(T*.25,w*.12),0,0]);c.clip();
+// Feste Teile: Hügel und Rampen stehen auf dem Boden, Felsplatten schweben. Schräge Oberkanten: die Kacheln werden mitgeschert.
+function drawHill(c,h){const x0=X(h.x0),x1=X(h.x1),yl=Y(h.hl),yr=Y(h.hr),yt=Math.min(yl,yr),yb=Y(h.bot||0),fl=h.bot>0,w=x1-x0,k=(yr-yl)/w,im=img('huegel-'+HUEGEL[L.w])||null;
+ if(im){const T=Math.max(24,2.2*s),hh0=Math.round(yb-yt+T*.2+(fl?0:4)),iw=im.naturalWidth,ih=im.naturalHeight,cut=ih*.42,rr=Math.min(T*.25,w*.12),rb=fl?Math.min(rr,(yb-yt)*.45):0;
+  const sp=sprite('hill'+L.w+'_'+Math.round(w)+'x'+hh0+'_'+rb.toFixed(0),w,hh0,c=>{
+   c.beginPath();c.roundRect(0,0,w,hh0,[rr,rr,rb,rb]);c.clip();
    let i=0;for(let x=0;x<w;x+=T-1,i++){c.save();if(i%2){c.translate(x+T,0);c.scale(-1,1)}else c.translate(x,0);
     c.drawImage(im,0,0,T,T);let yy=T-1,j=0;const hh=T*(1-cut/ih);while(yy<hh0){c.save();if(j%2){c.translate(0,yy+hh);c.scale(1,-1);c.drawImage(im,0,cut,iw,ih-cut,0,0,T,hh)}else c.drawImage(im,0,cut,iw,ih-cut,0,yy,T,hh);c.restore();yy+=hh-1;j++}
     c.restore()}});
-  c.drawImage(sp,x0,top,w,hh0);return}
- c.save();c.beginPath();c.roundRect(x0,y,x1-x0,gy-y+4,[Math.min(18,(x1-x0)*.1),Math.min(18,(x1-x0)*.1),0,0]);c.clip();
- const gr=c.createLinearGradient(0,y,0,gy);gr.addColorStop(0,'#8a6038');gr.addColorStop(1,'#5a3a20');c.fillStyle=gr;c.fillRect(x0,y,x1-x0,gy-y+4);
- c.restore();c.fillStyle=L.w===2?'#f2f6fa':'#6a9e3e';c.beginPath();c.roundRect(x0-2,y-3,x1-x0+4,Math.max(6,s*.22),6);c.fill()}
+  c.save();if(k){c.beginPath();c.rect(x0-2,-9e3,w+4,yb+4+9e3);c.clip()}c.transform(1,k,0,1,x0,yl-T*.2);c.drawImage(sp,0,0,w,hh0);c.restore();return}
+ c.save();c.beginPath();c.moveTo(x0,yb+(fl?0:4));c.lineTo(x0,yl);c.lineTo(x1,yr);c.lineTo(x1,yb+(fl?0:4));c.closePath();
+ const gr=c.createLinearGradient(0,yt,0,yb);gr.addColorStop(0,'#8a6038');gr.addColorStop(1,'#5a3a20');c.fillStyle=gr;c.fill();
+ c.strokeStyle=L.w===2?'#f2f6fa':'#6a9e3e';c.lineWidth=Math.max(6,s*.22);c.beginPath();c.moveTo(x0,yl);c.lineTo(x1,yr);c.stroke();c.restore()}
 // Schleuder: gemaltes Bild 377×640. In Ruhe liegt der Igel zwischen den Armspitzen auf Höhe der Lederwicklungen (11 % von oben), die Bänder kommen innen aus den Wicklungen (21 % / 81 %)
 const SLH=(SY+.04)/(1-.11),SLW=SLH*377/640,SLX=.511,PW=.9;
 function slingTop(){const y=SLH*(1-.11)-.04;return{l:{x:SX+(.21-SLX)*SLW,y},r:{x:SX+(.81-SLX)*SLW,y}}}
@@ -293,10 +296,13 @@ function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/
  for(const p of parts){p.t+=dt;if(p.k==='chip'||p.k==='spark'){p.vy-=G*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=(p.vr||0)*dt;if(p.y<.05&&p.k==='chip'){p.y=.05;p.vy*=-.3;p.vx*=.6}}else{p.x+=p.vx*dt;p.y+=p.vy*dt}}
  {const hp=heldPos();springStep(dt,cur&&hp&&state!=='fly'?hp:null)}parts=parts.filter(p=>p.t<p.life);shake*=.88;if(camMax)camera(dt);flash=Math.max(0,flash-dt*2.5);
  draw(sim?Math.min(1,acc/DT):1)}
+function landX(a){const q=K.pullPos(a.p,a.a),v=a.p*VMAX;let x=q.x,y=q.y,vx=Math.cos(a.a)*v,vy=Math.sin(a.a)*v;for(let i=0;i<400&&y>0&&x<L.wx;i++){vy-=G*DT;x+=vx*DT;y+=vy*DT}return x}
 function camera(dt){
  if(tourT>0){if(started)tourT-=dt;camT=tourT>1.3?camMax:0}
- else if(state==='fly'){let mx=-9;for(const u of sim.us)if(!u.dead&&u.kind==='hedge'&&u.x<WX+1)mx=Math.max(mx,u.x);if(mx>-9)camT=Math.max(0,Math.min(camMax,mx-W/s*.42))}
+ else if(state==='fly'){let mx=-9;for(const u of sim.us)if(!u.dead&&u.kind==='hedge'&&u.x<L.wx+1)mx=Math.max(mx,u.x);if(mx>-9)camT=Math.max(0,Math.min(camMax,mx-W/s*.42))}
  else if(state==='won'||state==='lost')camT=camMax;
+ // beim Zielen schaut die Kamera dorthin, wo der Igel landen würde
+ else if(state==='ready'&&aim&&aim.p>.15)camT=Math.max(0,Math.min(camMax,landX(aim)-W/s*.78));
  else if(holdT>0)holdT-=dt;else camT=0;
  cam+=(camT-cam)*Math.min(1,dt*(state==='fly'?4:2.4));if(Math.abs(camT-cam)<.002)cam=camT;
  ox=baseOx-cam*s;const px=Math.round(cam*s*2)/2;if(px!==camPx){camPx=px;bgc.style.transform=`translate3d(${-px}px,0,0)`}}
