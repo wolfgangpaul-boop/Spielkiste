@@ -69,7 +69,7 @@ const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:sav
 const ART='../art/igel/',IMG={};
 function img(n){if(IMG[n]!==undefined)return IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth?IMG[n]:null;const i=new Image();IMG[n]=i;i.onload=()=>{cache={};bgDirty=true};i.onerror=()=>{IMG[n]=false};i.src=ART+n+'.webp';return null}
 const PRE=['igel','drei','stachel','stachel-an','kastanie','puste','puste-schirm','waschbaer','waschbaer-au','waschbaer-topf','waschbaer-lacht','schleuder',
- 'holz-lang','holz-lang-1','holz-kurz','holz-kurz-1','stein-lang','stein-lang-1','stein-kurz','stein-kurz-1','eis-lang','eis-lang-1','eis-kurz','eis-kurz-1','knallkiste','erde','staub',...[0,1,2,3,4,5].flatMap(k=>['sp-holz-'+k,'sp-stein-'+k,'sp-eis-'+k]),'welt1','welt2','welt3','welt4','welt5','welt6'];
+ 'holz-lang','holz-lang-1','holz-kurz','holz-kurz-1','stein-lang','stein-lang-1','stein-kurz','stein-kurz-1','eis-lang','eis-lang-1','eis-kurz','eis-kurz-1','knallkiste','huegel-wiese','huegel-herbst','huegel-winter','huegel-fels','staub',...[0,1,2,3,4,5].flatMap(k=>['sp-holz-'+k,'sp-stein-'+k,'sp-eis-'+k]),'welt1','welt2','welt3','welt4','welt5','welt6'];
 PRE.forEach(img);
 
 // ---------- Zustand ----------
@@ -99,7 +99,8 @@ function chord(base=523){const a=A();if(!a)return;const t=a.currentTime;[0,4,7,1
 function boom(){const a=A();if(!a)return;const t=a.currentTime,n=noise(1),f=a.createBiquadFilter(),gn=a.createGain();f.type='lowpass';f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(120,t+.8);env(gn,t,.5,.005,.9);n.connect(f).connect(gn).connect(a.destination);n.start(t);const o=a.createOscillator(),og=a.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(35,t+.5);env(og,t,.45,.005,.6);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.7)}
 
 // Aufgenommene Geräusche (sfx/igel/<name>.mp3), falls vorhanden; sonst die selbst erzeugten oben
-const SFXN=['holz','holz-bruch','stein','stein-bruch','eis','eis-bruch','waschbaer','abschuss','spannen','knall','teilen','stachel','plumps','schirm'],SB={};let sfxLoaded=false;
+// Mögliche Namen: holz, holz-bruch, stein, stein-bruch, eis, eis-bruch, waschbaer, abschuss, spannen, knall, teilen, stachel, plumps, schirm
+const SFXN=[],SB={};let sfxLoaded=false;
 function loadSfx(){if(sfxLoaded)return;const a=A();if(!a)return;sfxLoaded=true;for(const n of SFXN)fetch('../sfx/igel/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&a.decodeAudioData(b,d=>{SB[n]=d},()=>{})).catch(()=>{})}
 const lastS={};function snd(n,v=1,fb){const a=A();if(!a)return;const b=SB[n];if(!b){fb&&fb();return}const t=a.currentTime;if(lastS[n]&&t-lastS[n]<.045)return;lastS[n]=t;
  const src=a.createBufferSource(),gn=a.createGain();src.buffer=b;src.playbackRate.value=.92+Math.random()*.16;gn.gain.value=Math.min(1,v)*(.85+Math.random()*.15);src.connect(gn).connect(a.destination);src.start(t)}
@@ -194,9 +195,18 @@ function drawU(c,u,al){const x=X(lerp(u.px,u.x,al)),y=Y(lerp(u.py,u.y,al)),a=-le
  else if(u.kind==='hedge'){const R=u.r*s,mode=u.pierce>0?'an':u.sp==='glide'?'schirm':'',F=hedgeFig(u.type,R,mode);c.save();c.translate(x,y);c.rotate(u.sp==='glide'?Math.sin(clock*3)*.08:a);
   if(u.pierce>0){c.globalCompositeOperation='lighter';c.globalAlpha=.5;c.fillStyle='rgba(255,240,200,.35)';c.beginPath();c.arc(0,0,R*1.5,0,7);c.fill();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   c.drawImage(F.c,-F.ox,-F.oy,F.w,F.h);c.restore()}}
-function drawHill(c,h){const x0=X(h.x0),x1=X(h.x1),y=Y(h.h),gy=oy,im=img('erde');
- c.save();c.beginPath();c.roundRect(x0,y-(im?s*.6:0),x1-x0,gy-y+4+(im?s*.6:0),[Math.min(18,(x1-x0)*.1),Math.min(18,(x1-x0)*.1),0,0]);c.clip();
- if(im){const th=Math.max(gy-y+4,s*1.2),tw=th*im.naturalWidth/im.naturalHeight;for(let x=x0;x<x1;x+=tw-1)c.drawImage(im,x,y-th*.12,tw,th);c.restore();return}else{const gr=c.createLinearGradient(0,y,0,gy);gr.addColorStop(0,'#8a6038');gr.addColorStop(1,'#5a3a20');c.fillStyle=gr;c.fillRect(x0,y,x1-x0,gy-y+4)}
+// Erdhügel: gemalte, waagerecht kachelbare Bodenstücke je Welt (huegel-<art>), jede zweite Kachel gespiegelt, damit keine Naht sichtbar wird
+const HUEGEL=['wiese','herbst','winter','fels','wiese','herbst'];
+function drawHill(c,h){const x0=X(h.x0),x1=X(h.x1),y=Y(h.h),gy=oy,im=img('huegel-'+HUEGEL[L.w])||null;
+ if(im){const T=Math.max(24,2.2*s),top=y-T*.2,w=x1-x0,hh0=gy-top+4,iw=im.naturalWidth,ih=im.naturalHeight,cut=ih*.42;
+  const sp=sprite('hill'+L.w+'_'+Math.round(w)+'x'+Math.round(hh0),w,hh0,c=>{
+   c.beginPath();c.roundRect(0,0,w,hh0,[Math.min(T*.25,w*.12),Math.min(T*.25,w*.12),0,0]);c.clip();
+   let i=0;for(let x=0;x<w;x+=T-1,i++){c.save();if(i%2){c.translate(x+T,0);c.scale(-1,1)}else c.translate(x,0);
+    c.drawImage(im,0,0,T,T);let yy=T-1,j=0;const hh=T*(1-cut/ih);while(yy<hh0){c.save();if(j%2){c.translate(0,yy+hh);c.scale(1,-1);c.drawImage(im,0,cut,iw,ih-cut,0,0,T,hh)}else c.drawImage(im,0,cut,iw,ih-cut,0,yy,T,hh);c.restore();yy+=hh-1;j++}
+    c.restore()}});
+  c.drawImage(sp,x0,top,w,hh0);return}
+ c.save();c.beginPath();c.roundRect(x0,y,x1-x0,gy-y+4,[Math.min(18,(x1-x0)*.1),Math.min(18,(x1-x0)*.1),0,0]);c.clip();
+ const gr=c.createLinearGradient(0,y,0,gy);gr.addColorStop(0,'#8a6038');gr.addColorStop(1,'#5a3a20');c.fillStyle=gr;c.fillRect(x0,y,x1-x0,gy-y+4);
  c.restore();c.fillStyle=L.w===2?'#f2f6fa':'#6a9e3e';c.beginPath();c.roundRect(x0-2,y-3,x1-x0+4,Math.max(6,s*.22),6);c.fill()}
 // Schleuder: gemaltes Bild 232×300, Lederschlaufen bei 17 % / 83 % der Breite und 12 % der Höhe
 const SLH=(SY+.1)/.86,SLW=SLH*232/300;
