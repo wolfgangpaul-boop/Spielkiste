@@ -69,7 +69,7 @@ const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:sav
 // ---------- Bilder (gemalt; fehlt eins, wird einfach gezeichnet) ----------
 const ART='../art/igel/',IMG={};
 function img(n){if(IMG[n]!==undefined)return IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth?IMG[n]:null;const i=new Image();IMG[n]=i;i.onload=()=>{cache={};bgDirty=true};i.onerror=()=>{IMG[n]=false};i.src=ART+n+'.webp';return null}
-const PRE=['igel','drei','stachel','stachel-an','kastanie','puste','puste-schirm','waschbaer','waschbaer-au','waschbaer-topf','waschbaer-lacht','schleuder-b',
+const PRE=['igel','drillinge','igelkind','stachel','stachel-an','kastanie','puste','puste-schirm','waschbaer','waschbaer-au','waschbaer-topf','waschbaer-lacht','schleuder-b',
  'holz-lang','holz-lang-1','holz-kurz','holz-kurz-1','stein-lang','stein-lang-1','stein-kurz','stein-kurz-1','eis-lang','eis-lang-1','eis-kurz','eis-kurz-1','knallkiste','huegel-wiese','gummi-b','gummi-hinten-b','korb-hinten','korb-vorne','schleuder-vorne-b','stern','punkt','funkel','aura','pfeil','huegel-herbst','huegel-winter','huegel-fels','staub',...[0,1,2,3,4,5].flatMap(k=>['sp-holz-'+k,'sp-stein-'+k,'sp-eis-'+k]),'welt1','welt2','welt3','welt4','welt5','welt6'];
 PRE.forEach(img);
 
@@ -112,7 +112,7 @@ function onEv(e,u,x){
  else if(e==='gone'){if(u.kind==='rac'){snd('waschbaer',.9,squeak);poof(u.x,u.y,u.r);hudInfo()}else if(u.kind==='block'){snd(u.m+'-bruch',.9,()=>crunch(u.m));chips(u,u.m==='eis'?12:9,1);dust(u.x,u.y,Math.min(1,Math.max(u.w,u.h)*.4))}else if(u.kind==='hedge'){dust(u.x,u.y,.5,1)}}
  else if(e==='boom'){snd('knall',1,boom);shake=14;flash=1;for(let i=0;i<26;i++){const a=Math.random()*7,v=3+Math.random()*7;parts.push({k:'spark',x:u.x,y:u.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.5+Math.random()*.5})}dust(u.x,u.y,2.2,2)}
  else if(e==='launch'){snd('abschuss',.9,()=>{swoosh(.18,.5);boing()});launchT=clock;shake=Math.max(shake,5);dust(SX,.15,.9)}
- else if(e==='special'){if(x==='drei')snd('teilen',.9,()=>chord(660));else if(x==='stachel')snd('stachel',.9,()=>swoosh(.22,.35,1500,4500));else if(x==='plumps')snd('plumps',.9,()=>swoosh(.2,.5,2400,300));else if(x==='glide')snd('schirm',.8,()=>swoosh(.12,.8,400,900));else if(x==='drop')snd('plumps',.8,()=>swoosh(.18,.4,1800,400));
+ else if(e==='special'){if(x==='drei'){snd('teilen',.9,()=>chord(660));dust(u.x,u.y,.7)}else if(x==='stachel')snd('stachel',.9,()=>swoosh(.22,.35,1500,4500));else if(x==='plumps')snd('plumps',.9,()=>swoosh(.2,.5,2400,300));else if(x==='glide')snd('schirm',.8,()=>swoosh(.12,.8,400,900));else if(x==='drop')snd('plumps',.8,()=>swoosh(.18,.4,1800,400));
   if(window.Coach)Coach.did('special')}
 }
 const MATC={holz:['#c89458','#8a5a2c','#e8c08a'],stein:['#a8a49c','#6e6a64','#cfcac0'],eis:['#bfe4f6','#7ab4d6','#ffffff']};
@@ -179,14 +179,14 @@ function blockSpr(m,bw,bh,st,round){ // bw,bh in px (unrotiert); round = Kugel (
   const C=m==='tnt'?['#c0482e','#7a2414','#e87a50']:MATC[m],rr=Math.min(w,h)*.2;const gr=x.createLinearGradient(0,0,vert?w:0,vert?0:h);gr.addColorStop(0,C[2]);gr.addColorStop(.5,C[0]);gr.addColorStop(1,C[1]);
   x.fillStyle=gr;x.beginPath();x.roundRect(.5,.5,w-1,h-1,rr);x.fill()})}
 // Maße der gemalten Figuren: r = Flächenradius, (cx,cy) = Mitte des Körpers im Bild (aus meta.py)
-const META={drei:{w:300,h:273,r:127.5,cx:142,cy:139},igel:{w:300,h:272,r:127.4,cx:142,cy:138},kastanie:{w:297,h:300,r:127.8,cx:149,cy:155},'puste-schirm':{w:300,h:280,r:70,cx:145,cy:205},puste:{w:300,h:281,r:127.9,cx:147,cy:142},
+const META={drillinge:{w:288,h:300,r:136.3,cx:143,cy:153},igelkind:{w:300,h:285,r:128.6,cx:145,cy:144},igel:{w:300,h:272,r:127.4,cx:142,cy:138},kastanie:{w:297,h:300,r:127.8,cx:149,cy:155},'puste-schirm':{w:300,h:280,r:70,cx:145,cy:205},puste:{w:300,h:281,r:127.9,cx:147,cy:142},
  'stachel-an':{w:293,h:300,r:127.3,cx:147,cy:153},stachel:{w:300,h:285,r:125.7,cx:147,cy:146},'waschbaer-au':{w:300,h:249,r:125,cx:146,cy:135},'waschbaer-lacht':{w:300,h:299,r:137.8,cx:144,cy:167},waschbaer:{w:300,h:247,r:124.6,cx:151,cy:131},'waschbaer-topf':{w:300,h:275,r:131.8,cx:150,cy:146}};
 // Liefert ein vorbereitetes Bild in Zielgröße und den Versatz zur Körpermitte
 function figure(n,R,k,fallback){const im=img(n),M=META[n];
  if(im&&M){const f=R*k/M.r,w=M.w*f,h=M.h*f,key='f'+n+Math.round(R*8);return{c:sprite(key,w,h,x=>x.drawImage(im,0,0,w,h)),w,h,ox:M.cx*f,oy:M.cy*f}}
  const S=R*2.9;return{c:sprite('d'+n+Math.round(R*8),S,S,(x,w)=>{x.translate(w/2,w/2);fallback(x,R)}),w:S,h:S,ox:S/2,oy:S/2}}
 const HCOL={igel:['#6b4a32','#d8c0a0'],drei:['#a8743a','#f6dca8'],klein:['#a8743a','#f6dca8'],stachel:['#3e3440','#e8e8f0'],kastanie:['#5f8a34','#d6e6a0'],puste:['#d8d4cc','#ffffff']};
-function hedgeFig(type,R,mode){const n=mode==='an'&&type==='stachel'?'stachel-an':mode==='schirm'?'puste-schirm':type==='klein'?'drei':type;
+function hedgeFig(type,R,mode){const n=mode==='an'&&type==='stachel'?'stachel-an':mode==='schirm'?'puste-schirm':type==='klein'?'igelkind':type==='drei'?'drillinge':type;
  return figure(n,R,1.12,(x,R)=>{const col=HCOL[type];x.fillStyle=col[0];x.beginPath();x.arc(0,0,R,0,7);x.fill();x.fillStyle='#ecd2a6';x.beginPath();x.ellipse(R*.42,R*.12,R*.5,R*.4,0,0,7);x.fill()})}
 function racFig(si,hat,mood){const R=RAC[si].r*s,n=mood==='lacht'?'waschbaer-lacht':mood==='au'?'waschbaer-au':hat?'waschbaer-topf':'waschbaer';
  return figure(n,R,1.16,(x,R)=>{x.fillStyle='#8d8f96';x.beginPath();x.arc(0,0,R,0,7);x.fill();x.fillStyle='#2a2a30';x.beginPath();x.ellipse(0,-R*.08,R*.75,R*.22,0,0,7);x.fill()})}
@@ -335,7 +335,7 @@ const release=e=>{if(!aim||(e&&e.pointerId!==aim.id))return;const a=aim;aim=null
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{aim=null});
 
 // ---------- Anleitungen ----------
-const NEW={drei:'Das sind die Drillinge. Tippe, während sie fliegen, dann teilen sie sich in drei.',stachel:'Das ist der Stachel-Igel. Tippe, während er fliegt, dann schießt er durch Holz und Eis.',kastanie:'Das ist die Kastanie. Tippe, während sie fliegt, dann fällt sie gerade nach unten und knackt sogar Stein.',puste:'Das ist die Pusteblume. Tippe, während sie fliegt, dann schwebt sie. Noch einmal tippen, dann fällt sie.'};
+const NEW={drei:'Das sind die Drillinge. Tippe, während sie fliegen, dann rollen sie auseinander.',stachel:'Das ist der Stachel-Igel. Tippe, während er fliegt, dann schießt er durch Holz und Eis.',kastanie:'Das ist die Kastanie. Tippe, während sie fliegt, dann fällt sie gerade nach unten und knackt sogar Stein.',puste:'Das ist die Pusteblume. Tippe, während sie fliegt, dann schwebt sie. Noch einmal tippen, dann fällt sie.'};
 function introHedge(){if(!window.Coach||!started)return;const R=()=>cv.getBoundingClientRect();
  if(!Coach.seen('igel'))return Coach.run('igel',[{id:'pull',at:()=>({x:R().left+X(SX),y:R().top+Y(SY)}),move:[-70,40],text:'Zieh den Igel nach hinten und lass los. Die Punkte zeigen, wohin er fliegt.'}]);
  if(NEW[cur]&&!Coach.seen('igel-'+cur))Coach.run('igel-'+cur,[{id:'special',at:()=>({x:R().left+X(SX),y:R().top+Y(SY)}),text:NEW[cur]}])}
@@ -360,7 +360,7 @@ function openFree(onClose){
  const NM=['Waldwiese','Herbstwald','Winterwald','Felsenburg','Pusteblumenwiese','Das große Finale'];
  FreePlay.open({map:()=>openMap(),title:'Freies Spiel',intro:'Stell dir dein Level selbst zusammen. Das Bauwerk ist jedes Mal anders.',value:save.fp,
   groups:[
-   {id:'kind',label:'Igel',pics:true,choices:[{v:0,t:'Alle gemischt',bg:'linear-gradient(135deg,#ffd36b,#ef8a3c)'},...['Igel','Drillinge','Stachel-Igel','Kastanie','Pusteblume'].map((t,i)=>({v:i+1,t,img:ART+K.KINDS[i]+'.webp',bg:'#e9d3a8'}))]},
+   {id:'kind',label:'Igel',pics:true,choices:[{v:0,t:'Alle gemischt',bg:'linear-gradient(135deg,#ffd36b,#ef8a3c)'},...['Igel','Drillinge','Stachel-Igel','Kastanie','Pusteblume'].map((t,i)=>({v:i+1,t,img:ART+(K.KINDS[i]==='drei'?'drillinge':K.KINDS[i])+'.webp',bg:'#e9d3a8'}))]},
    {id:'hed',label:'Wie viele Igel?',choices:[{v:0,t:'Knapp'},{v:1,t:'Normal'},{v:2,t:'Reichlich'}],def:1},
    {id:'mat',label:'Baustoff',choices:[{v:0,t:'Gemischt'},{v:1,t:'Holz'},{v:2,t:'Eis'},{v:3,t:'Stein'}]},
    {id:'v',label:'Waschbären',choices:[{v:0,t:'Leicht',sub:'gut zu treffen'},{v:1,t:'Mittel'},{v:2,t:'Schwer',sub:'gut versteckt'}],def:1},
