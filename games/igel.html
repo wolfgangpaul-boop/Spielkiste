@@ -69,8 +69,8 @@ const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:sav
 // ---------- Bilder (gemalt; fehlt eins, wird einfach gezeichnet) ----------
 const ART='../art/igel/',IMG={};
 function img(n){if(IMG[n]!==undefined)return IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth?IMG[n]:null;const i=new Image();IMG[n]=i;i.onload=()=>{cache={};bgDirty=true};i.onerror=()=>{IMG[n]=false};i.src=ART+n+'.webp';return null}
-const PRE=['igel','drei','stachel','stachel-an','kastanie','puste','puste-schirm','waschbaer','waschbaer-au','waschbaer-topf','waschbaer-lacht','schleuder',
- 'holz-lang','holz-lang-1','holz-kurz','holz-kurz-1','stein-lang','stein-lang-1','stein-kurz','stein-kurz-1','eis-lang','eis-lang-1','eis-kurz','eis-kurz-1','knallkiste','huegel-wiese','gummi','gummi-hinten','schlaufe','schleuder-vorne','stern','punkt','funkel','aura','pfeil','huegel-herbst','huegel-winter','huegel-fels','staub',...[0,1,2,3,4,5].flatMap(k=>['sp-holz-'+k,'sp-stein-'+k,'sp-eis-'+k]),'welt1','welt2','welt3','welt4','welt5','welt6'];
+const PRE=['igel','drei','stachel','stachel-an','kastanie','puste','puste-schirm','waschbaer','waschbaer-au','waschbaer-topf','waschbaer-lacht','schleuder-b',
+ 'holz-lang','holz-lang-1','holz-kurz','holz-kurz-1','stein-lang','stein-lang-1','stein-kurz','stein-kurz-1','eis-lang','eis-lang-1','eis-kurz','eis-kurz-1','knallkiste','huegel-wiese','gummi-b','gummi-hinten-b','schlaufe-b','schleuder-vorne-b','stern','punkt','funkel','aura','pfeil','huegel-herbst','huegel-winter','huegel-fels','staub',...[0,1,2,3,4,5].flatMap(k=>['sp-holz-'+k,'sp-stein-'+k,'sp-eis-'+k]),'welt1','welt2','welt3','welt4','welt5','welt6'];
 PRE.forEach(img);
 
 // ---------- Zustand ----------
@@ -214,7 +214,7 @@ function drawHill(c,h){const x0=X(h.x0),x1=X(h.x1),y=Y(h.h),gy=oy,im=img('huegel
 // Schleuder: gemaltes Bild 377×640 (Set mit Schlaufe und Band). Igel-Mitte in Ruhe bei 51 % / 21,6 %, Bänder unter den Wicklungen bei 19 % / 83 % und 17 %
 const SLH=(SY+.04)/(1-.216),SLW=SLH*377/640,SLX=.511;
 function slingTop(){const y=SLH*(1-.17)-.04;return{l:{x:SX+(.19-SLX)*SLW,y},r:{x:SX+(.83-SLX)*SLW,y}}}
-function drawSling(c,front){const im=img(front?'schleuder-vorne':'schleuder');const h=SLH*s,w=SLW*s,x=X(SX),y=oy+s*.04;
+function drawSling(c,front){const im=img(front?'schleuder-vorne-b':'schleuder-b');const h=SLH*s,w=SLW*s,x=X(SX),y=oy+s*.04;
  if(im){c.drawImage(im,x-w*SLX,y-h,w,h);return}
  if(front)return;c.strokeStyle='#6a4424';c.lineCap='round';c.lineWidth=s*.24;c.beginPath();c.moveTo(x,y);c.lineTo(x,Y(SY-.5));c.lineTo(X(SX-.3),Y(SY+.18));c.moveTo(x,Y(SY-.5));c.lineTo(X(SX+.3),Y(SY+.18));c.stroke()}
 // Schlaufe, Bänder und Igel als eine Einheit: alles hängt an der Lage der Schlaufe (Bildschirmkoordinaten)
@@ -224,17 +224,17 @@ function springStep(dt,hp){if(hp){spr.x=hp.x;spr.y=hp.y;spr.vx=spr.vy=0;return}
  const k=260,d=7.5;spr.vx+=((SX-spr.x)*k-spr.vx*d)*dt;spr.vy+=((SY-spr.y)*k-spr.vy*d)*dt;spr.x+=spr.vx*dt;spr.y+=spr.vy*dt}
 function slingGeo(p,R){const t=slingTop(),mx=X((t.l.x+t.r.x)/2),my=Y(t.l.y),hx=X(p.x),hy=Y(p.y);let dx=hx-mx,dy=hy-my;const L0=Math.hypot(dx,dy);
  if(L0<.001){dx=0;dy=1}else{dx/=L0;dy/=L0}{const k=Math.min(1,L0/(s*.9)),k2=k*k*(3-2*k);dx*=k2;dy=dy*k2+(1-k2);if(dy<.35){dy=.35}const n=Math.hypot(dx,dy);dx/=n;dy/=n}
- const pull=Math.min(1,L0/(s*MAXPULL*1.1)),th=Math.atan2(-dx,dy),im=img('schlaufe'),w=R*(2.15+pull*.2),ph=im?w*im.naturalHeight/im.naturalWidth:w*.55,off=R*(.5-pull*.15);
+ const pull=Math.min(1,L0/(s*MAXPULL*1.1)),th=Math.atan2(-dx,dy),im=img('schlaufe-b'),w=R*(2.15+pull*.2),ph=im?w*im.naturalHeight/im.naturalWidth:w*.55,off=R*(.5-pull*.15);
  const cx=hx+dx*off,cy=hy+dy*off,ax=Math.cos(th),ay=Math.sin(th);
  const e1={x:cx-ax*w*.46+dx*ph*.12,y:cy-ay*w*.46+dy*ph*.12},e2={x:cx+ax*w*.46+dx*ph*.12,y:cy+ay*w*.46+dy*ph*.12};
  const tl={x:X(t.l.x),y:Y(t.l.y)},tr={x:X(t.r.x),y:Y(t.r.y)};
  // jedes Band geht zum näheren Ende, damit sie sich nicht kreuzen
  const sw=Math.hypot(e1.x-tl.x,e1.y-tl.y)+Math.hypot(e2.x-tr.x,e2.y-tr.y)>Math.hypot(e2.x-tl.x,e2.y-tl.y)+Math.hypot(e1.x-tr.x,e1.y-tr.y);
  return{dx,dy,th,w,ph,cx,cy,pull,tl,tr,el:sw?e2:e1,er:sw?e1:e2}}
-function band(c,a,b,back,pull){const len=Math.hypot(b.x-a.x,b.y-a.y),th=Math.max(3,s*.13*(1-pull*.4)),im=img(back?'gummi-hinten':'gummi');
+function band(c,a,b,back,pull){const len=Math.hypot(b.x-a.x,b.y-a.y),th=Math.max(3,s*.13*(1-pull*.4)),im=img(back?'gummi-hinten-b':'gummi-b');
  c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
  if(im)c.drawImage(im,-th*.3,-th/2,len+th*.6,th);else{c.strokeStyle=back?'#5a2a1a':'#7a3a22';c.lineWidth=th*.7;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(len,0);c.stroke()}c.restore()}
-function pouchDraw(c,G){const im=img('schlaufe');if(!im)return;c.save();c.translate(G.cx,G.cy);c.rotate(G.th);c.drawImage(im,-G.w/2,0,G.w,G.ph);c.restore()}
+function pouchDraw(c,G){const im=img('schlaufe-b');if(!im)return;c.save();c.translate(G.cx,G.cy);c.rotate(G.th);c.drawImage(im,-G.w/2,0,G.w,G.ph);c.restore()}
 // Igel in der Schlaufe: beim Spannen in Zugrichtung gestaucht, quer etwas breiter; bei voller Spannung zittert er
 function heldHedge(c,type,p,G){const R=HEDGE[type].r*s,F=hedgeFig(type,R,''),q=G.pull,ang=Math.atan2(G.dy,G.dx);let x=X(p.x),y=Y(p.y);
  if(aim&&aim.p>.93){x+=(Math.random()-.5)*1.6;y+=(Math.random()-.5)*1.6}
