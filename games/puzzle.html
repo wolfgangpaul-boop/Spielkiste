@@ -84,6 +84,32 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 #halb .alb button{flex:0 0 96px;height:96px;border:0;padding:0;border-radius:14px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.35);background:#3a2a1a}
 #halb .alb img{width:100%;height:100%;object-fit:cover;display:block}
 #win.low{place-items:end center;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+/* Eigene Fotos */
+#home #mown .addf{background:linear-gradient(#f6d29a,#d99a52);color:#5a2e0c;box-shadow:0 3px 0 #8e5522,0 3px 8px rgba(0,0,0,.35)}
+#home #mown .addf i{position:absolute;left:50%;top:40%;width:46px;height:46px;transform:translate(-50%,-50%)}
+#home #mown .addf i::before,#home #mown .addf i::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:9px;border-radius:5px;background:#7a3f12;transform:translate(-50%,-50%)}
+#home #mown .addf i::after{transform:translate(-50%,-50%) rotate(90deg)}
+#home #mown .addf span{background:none;color:#5a2e0c;text-align:center;font-weight:800;padding-bottom:12px}
+#home #mown .tile{position:relative;aspect-ratio:1}
+#home #mown .tile>button:first-child{width:100%;height:100%}
+#home #mown .del{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,10,4,.7);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#home #mown .del::before,#home #mown .del::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:4px;border-radius:2px;background:#fff;transform:translate(-50%,-50%) rotate(45deg)}
+#home #mown .del::after{transform:translate(-50%,-50%) rotate(-45deg)}
+#home #mown .ask{position:absolute;inset:0;border-radius:16px;background:rgba(20,10,4,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;font:800 17px/1.1 var(--disp);text-align:center}
+#home #mown .ask[hidden]{display:none}
+#home #mown .ask div{display:flex;gap:6px;width:100%}
+#home #mown .ask button{flex:1;min-width:0;min-height:44px;border:0;border-radius:12px;font:800 16px var(--disp);color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52)}
+#home #mown .ask button.yes{color:#fff;background:linear-gradient(#d0564a,#a8362c)}
+#crop{position:fixed;inset:0;z-index:40;background:rgba(12,6,2,.96);display:flex;flex-direction:column;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));color:#fff}
+#crop[hidden]{display:none}
+#crop h3{font:800 24px/1.1 var(--disp);margin:6px 0 4px;text-align:center}
+#crop p{margin:0 0 10px;opacity:.8;font-size:16px;text-align:center}
+#ccv{flex:1;min-height:0;width:100%;touch-action:none;cursor:move}
+#crop .row{display:flex;gap:10px;justify-content:center;width:100%;margin-top:12px}
+#crop #cno{background:linear-gradient(#f6d29a,#d99a52);color:#5a2e0c;box-shadow:0 4px 0 #8e5522}
+#crop .btn.big{background:linear-gradient(#ffe48f,#f3b73e);box-shadow:0 4px 0 #b77a14,0 6px 10px rgba(0,0,0,.28)}
+#crop .busy{position:absolute;inset:0;display:grid;place-items:center;font:800 22px var(--disp);background:rgba(12,6,2,.7)}
+#crop .busy[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -98,7 +124,8 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 <div id="toast"></div>
 
 <div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Bilderpuzzle</b></div><span class="hsp"></span></header>
-<div class="hw"><div id="hcont"></div><div id="halb"></div><h3>Freies Puzzle</h3><p class="mh">Wie viele Teile?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><div id="mmot"></div></div></div>
+<div class="hw"><div id="hcont"></div><div id="halb"></div><h3>Freies Puzzle</h3><p class="mh">Wie viele Teile?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><h4>Eigene Fotos</h4><p class="mh">Deine Fotos bleiben nur auf diesem Gerät.</p><div class="mot" id="mown"></div><input type="file" id="fpick" accept="image/*" hidden><div id="mmot"></div></div></div>
+<div id="crop" hidden><h3>Ausschnitt wählen</h3><p>Den hellen Rahmen verschieben, bis der Ausschnitt passt.</p><canvas id="ccv"></canvas><div class="row"><button class="btn" id="cno" type="button">Abbrechen</button><button class="btn big" id="cok" type="button">Puzzeln</button></div><div class="busy" id="cbusy" hidden>Einen Moment …</div></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div>
 <div id="viewer" hidden><div class="vrow"><button class="vnav" id="vprev" type="button" aria-label="Voriges Bild">‹</button><img id="vimg" alt="" draggable="false"><button class="vnav" id="vnext" type="button" aria-label="Nächstes Bild">›</button></div><p id="vcap"></p><p class="vh" id="vhint">Antippen zum Schließen</p></div>
 
@@ -137,8 +164,17 @@ function levelInfo(n){
  const m=levelMotif(n),g=n<=MAIN?GRID[n-1]:[[11,11],[12,11],[12,12]][n%3];
  return{mode:'level',n,seed:n,id:m[0],name:m[1],cols:g[0],rows:g[1],world:Math.min(WORLDS.length,Math.ceil(n/8))};
 }
-function freeInfo(id,k){const m=MOTIFS.find(x=>x[0]===id)||RL[0],g=FREE[k]||FREE[1];let h=0;for(const ch of m[0])h=h*31+ch.charCodeAt(0)|0;
+function freeInfo(id,k){const m=motif(id)||RL[0],g=FREE[k]||FREE[1];let h=0;for(const ch of m[0])h=h*31+ch.charCodeAt(0)|0;
  return{mode:'free',n:0,seed:(h>>>0)%100000+k*7+500000,id:m[0],name:m[1],cols:g[0],rows:g[1],k,world:0}}
+
+// ---- Eigene Fotos: bleiben nur auf diesem Gerät (IndexedDB), quadratisch 960 px ----
+let OWN=[];// {id,name,url,turl}
+const isOwn=id=>/^own/.test(id||'');
+function motif(id){const m=MOTIFS.find(x=>x[0]===id);if(m)return m;if(isOwn(id)){const o=OWN.find(x=>x.id===id);return[id,o?o.name:'Mein Foto']}return null}
+function fdb(){return fdb.p||(fdb.p=new Promise((ok,no)=>{const r=indexedDB.open('spielkiste-fotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('fotos',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+function ftx(mode,fn){return fdb().then(db=>new Promise((ok,no)=>{const t=db.transaction('fotos',mode),st=t.objectStore('fotos'),r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}))}
+const ownReady=ftx('readonly',st=>st.getAll()).then(a=>{OWN=(a||[]).sort((x,y)=>y.t-x.t).map(o=>({id:o.id,name:o.name,url:URL.createObjectURL(o.big),turl:URL.createObjectURL(o.small)}))}).catch(()=>{});
+const picSrc=id=>isOwn(id)?((OWN.find(x=>x.id===id)||{}).url||'../art/puzzle/garten.webp'):`../art/puzzle/${id}.webp`;
 
 // ---- Speicher ----
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
@@ -448,7 +484,7 @@ function saveState(){const st={n:level,id:info.id,k:info.k,g:info.cols+'x'+info.
 let winTo=0;
 function win(){
  if(won)return;won=true;winT=0;renderDone();
- save.album=save.album||{};save.album[info.id]=1;
+ save.album=save.album||{};if(!isOwn(info.id))save.album[info.id]=1;
  const s=hints===0?3:hints<=2?2:1,free=mode==='free';
  if(free)save.free=null;else{save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1;save.cur=null}
  store();
@@ -508,7 +544,7 @@ function begin(inf,cur){
   if(introT<0)for(const p of P){const s=slot(p.i);if(s){p.dx=s.x-pw*tk/2;p.dy=s.y-ph*tk/2;p.dk=tk}}
   ui()};
  im.onerror=()=>{if(!/garten\.webp/.test(im.src))im.src='../art/puzzle/garten.webp'};
- im.src='../art/puzzle/'+inf.id+'.webp';
+ if(isOwn(inf.id))ownReady.then(()=>{if(info===tok)im.src=picSrc(inf.id)});else im.src=picSrc(inf.id);
 }
 // Einmalige Mini-Anleitung: Ziehen, Antippen, Blättern
 function coach(){
@@ -540,25 +576,26 @@ function openMap(){
 }
 $('lvbtn').onclick=()=>openMap();
 // Puzzle-Startseite: Level weiterspielen oder freies Puzzle mit Bild und Teilezahl
-const thumb=id=>`../art/puzzle/klein/${id}.webp`;
+const thumb=id=>isOwn(id)?((OWN.find(x=>x.id===id)||{}).turl||''):`../art/puzzle/klein/${id}.webp`;
 function openHome(){
  if(drag)return;sel=null;store();
  const k=save.fk??1,n=Math.max(1,save.level||1),li=levelInfo(n),f=save.free;
  let h=`<button class="hbig" id="mlv" type="button"><img src="${thumb(li.id)}" alt=""><span>Level ${n} spielen<small>${li.cols*li.rows} Teile · ${li.name}</small></span></button>`;
- if(f&&(f.done.length||(f.loose||[]).length)){const m=MOTIFS.find(x=>x[0]===f.id)||RL[0];h+=`<button class="hbig alt" id="mfree" type="button"><img src="${thumb(m[0])}" alt=""><span>Weiterpuzzeln<small>${m[1]} · ${f.done.length} von ${FREE[f.k][0]*FREE[f.k][1]} Teilen</small></span></button>`}
+ if(f&&(f.done.length||(f.loose||[]).length)){const m=motif(f.id)||RL[0];h+=`<button class="hbig alt" id="mfree" type="button"><img src="${thumb(m[0])}" alt=""><span>Weiterpuzzeln<small>${m[1]} · ${f.done.length} von ${FREE[f.k][0]*FREE[f.k][1]} Teilen</small></span></button>`}
  h+=`<button id="mmap" type="button">Levelkarte ansehen</button>`;
  $('hcont').innerHTML=h;
  const al=MOTIFS.filter(m=>save.album&&save.album[m[0]]);
  $('halb').innerHTML=al.length?`<h3>Meine Bilder <small style="font-size:.6em;opacity:.8">${al.length} von ${RL.length}</small></h3><div class="alb">${al.map(m=>`<button type="button" data-v="${m[0]}" aria-label="${m[1]}"><img src="${thumb(m[0])}" alt="" loading="lazy"></button>`).join('')}</div>`:'';
  $('mcnt').innerHTML=FREE.map((g,i)=>`<button type="button" data-k="${i}" class="${i===k?'on':''}">${g[0]*g[1]}</button>`).join('');
  $('mmot').innerHTML=SHOW.map(c=>{const ms=c.m.filter(m=>READY.has(m[0]));return ms.length?`<h4>${c.name}</h4><div class="mot">${ms.map(m=>`<button type="button" data-id="${m[0]}" aria-label="${m[1]}"><img src="${thumb(m[0])}" alt="" loading="lazy"><span>${m[1]}</span></button>`).join('')}</div>`:''}).join('');
+ renderOwn();
  $('win').hidden=true;$('home').hidden=false;$('home').scrollTop=0;
 }
 const closeHome=()=>{$('home').hidden=true};
 // Großansicht: durch alle geschafften Bilder wischen (oder ‹ › / Pfeiltasten), Antippen schließt
 let vback=null,vlist=[],vi=0,vx=null;
 const albumIds=()=>MOTIFS.filter(m=>save.album&&save.album[m[0]]&&READY.has(m[0])).map(m=>m[0]);
-function vshow(d){const id=vlist[vi],m=MOTIFS.find(x=>x[0]===id),im=$('vimg');im.className='';void im.offsetWidth;if(d)im.className=d>0?'sl':'sr';im.src=`../art/puzzle/${id}.webp`;
+function vshow(d){const id=vlist[vi],m=motif(id),im=$('vimg');im.className='';void im.offsetWidth;if(d)im.className=d>0?'sl':'sr';im.src=picSrc(id);
  const n=vlist.length;$('vcap').textContent=(m?m[1]:'')+(n>1?`  ·  ${vi+1} / ${n}`:'');$('vprev').hidden=$('vnext').hidden=n<2;$('vhint').textContent=n>1?'Wischen für weitere Bilder · Antippen schließt':'Antippen zum Schließen'}
 function vstep(d){if(vlist.length<2)return;vi=(vi+d+vlist.length)%vlist.length;Sound.play('whoosh');vshow(d)}
 function viewPic(id,back){vlist=albumIds();if(!vlist.includes(id))vlist.push(id);vi=vlist.indexOf(id);vback=back;$('viewer').hidden=false;Sound.play('whoosh');vshow(0)}
@@ -576,6 +613,58 @@ $('hcont').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.pla
  else if(b.id==='mmap'){closeHome();if(mode!=='level')load(Math.max(1,save.level||1));openMap()}};
 $('mcnt').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');save.fk=+b.dataset.k;keep();[...$('mcnt').children].forEach(x=>x.classList.toggle('on',x===b))};
 $('mmot').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;Sound.play('tap');closeHome();loadFree(b.dataset.id,save.fk??1);intro()};
+
+// Eigene Fotos auf der Startseite: Foto wählen, Ausschnitt festlegen, sofort puzzeln; Kreuz löscht (mit Rückfrage)
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function renderOwn(){
+ $('mown').innerHTML=`<button type="button" class="addf" id="fadd"><i aria-hidden="true"></i><span>Foto wählen</span></button>`+
+  OWN.map(o=>`<div class="tile"><button type="button" data-id="${o.id}" aria-label="${esc(o.name)}"><img src="${o.turl}" alt=""></button><button type="button" class="del" data-del="${o.id}" aria-label="Foto löschen"></button><div class="ask" hidden>Foto löschen?<div><button type="button" class="no">Nein</button><button type="button" class="yes" data-yes="${o.id}">Ja</button></div></div></div>`).join('');
+}
+ownReady.then(()=>{if(!$('home').hidden)renderOwn()});
+$('mown').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='fadd'){Sound.play('tap');$('fpick').value='';$('fpick').click();return}
+ if(b.dataset.del){Sound.play('tap');b.parentNode.querySelector('.ask').hidden=false;return}
+ if(b.classList.contains('no')){Sound.play('tap');b.closest('.ask').hidden=true;return}
+ if(b.dataset.yes){const id=b.dataset.yes;Sound.play('whoosh');ftx('readwrite',st=>st.delete(id)).catch(()=>{});
+  const o=OWN.find(x=>x.id===id);if(o){URL.revokeObjectURL(o.url);URL.revokeObjectURL(o.turl)}OWN=OWN.filter(x=>x.id!==id);
+  if(save.free&&save.free.id===id){save.free=null;keep()}openHome();return}
+ if(b.dataset.id){Sound.play('tap');closeHome();loadFree(b.dataset.id,save.fk??1);intro()}};
+// Ausschnitt wählen: Foto eingepasst, heller quadratischer Rahmen lässt sich schieben (und mit zwei Fingern oder dem Mausrad größer/kleiner machen)
+let cs0=null;// {src,W,H,x,y,s} in Bildpixeln
+async function readPhoto(file){
+ let bm;try{bm=await createImageBitmap(file)}catch(e){bm=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u})}
+ const w=bm.width,h=bm.height,k=Math.min(1,2048/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+ c.getContext('2d').drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();return c}
+$('fpick').onchange=async()=>{const f=$('fpick').files[0];if(!f)return;
+ $('crop').hidden=false;$('cbusy').hidden=false;
+ try{const c=await readPhoto(f),s=Math.min(c.width,c.height);cs0={src:c,W:c.width,H:c.height,s,x:(c.width-s)/2,y:(c.height-s)/2};$('cbusy').hidden=true;cdraw()}
+ catch(e){$('crop').hidden=true;$('cbusy').hidden=true;toast('Dieses Bild lässt sich leider nicht öffnen.',3000)}};
+function cgeo(){const c=$('ccv'),r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}
+ const k=Math.min(r.width/cs0.W,r.height/cs0.H);return{c,d,k,ox:(r.width-cs0.W*k)/2,oy:(r.height-cs0.H*k)/2}}
+function cdraw(){if(!cs0||$('crop').hidden)return;const{c,d,k,ox,oy}=cgeo(),x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,c.width,c.height);
+ x.drawImage(cs0.src,ox,oy,cs0.W*k,cs0.H*k);const fx=ox+cs0.x*k,fy=oy+cs0.y*k,fs=cs0.s*k;
+ x.fillStyle='rgba(0,0,0,.6)';x.beginPath();x.rect(ox,oy,cs0.W*k,cs0.H*k);x.rect(fx+fs,fy,-fs,fs);x.fill('evenodd');
+ x.strokeStyle='#ffe48f';x.lineWidth=4;x.strokeRect(fx,fy,fs,fs);x.strokeStyle='rgba(255,228,143,.45)';x.lineWidth=1.5;x.beginPath();
+ for(let i=1;i<3;i++){x.moveTo(fx+fs*i/3,fy);x.lineTo(fx+fs*i/3,fy+fs);x.moveTo(fx,fy+fs*i/3);x.lineTo(fx+fs,fy+fs*i/3)}x.stroke()}
+function cclamp(){const m=Math.min(cs0.W,cs0.H);cs0.s=Math.max(m*.3,Math.min(m,cs0.s));cs0.x=Math.max(0,Math.min(cs0.W-cs0.s,cs0.x));cs0.y=Math.max(0,Math.min(cs0.H-cs0.s,cs0.y))}
+function czoom(f){const cx=cs0.x+cs0.s/2,cy=cs0.y+cs0.s/2;cs0.s*=f;cclamp();cs0.x=cx-cs0.s/2;cs0.y=cy-cs0.s/2;cclamp();cdraw()}
+{const pts=new Map();let pd=0;const cv2=$('ccv');
+ cv2.addEventListener('pointerdown',e=>{cv2.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+ cv2.addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o||!cs0)return;const n=[e.clientX,e.clientY];
+  if(pts.size===1){const k=cgeo().k;cs0.x+=(n[0]-o[0])/k;cs0.y+=(n[1]-o[1])/k;cclamp();cdraw()}
+  pts.set(e.pointerId,n);if(pts.size===2){const[a,b]=[...pts.values()],dd=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd>0)czoom(pd/dd);pd=dd}});
+ const up=e=>{pts.delete(e.pointerId);pd=0};cv2.addEventListener('pointerup',up);cv2.addEventListener('pointercancel',up);
+ cv2.addEventListener('wheel',e=>{e.preventDefault();if(cs0)czoom(e.deltaY>0?1.08:1/1.08)},{passive:false});
+ addEventListener('resize',()=>cdraw())}
+const cut=(n,q)=>new Promise(ok=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cs0.src,cs0.x,cs0.y,cs0.s,cs0.s,0,0,n,n);c.toBlob(ok,'image/jpeg',q)});
+$('cno').onclick=()=>{Sound.play('tap');$('crop').hidden=true;cs0=null};
+$('cok').onclick=async()=>{if(!cs0||!$('cbusy').hidden)return;Sound.play('tap');$('cbusy').hidden=false;
+ try{const big=await cut(960,.88),small=await cut(240,.82),id='own'+Date.now().toString(36),name='Mein Foto';
+  await ftx('readwrite',st=>st.put({id,name,t:Date.now(),big,small}));
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  OWN.unshift({id,name,url:URL.createObjectURL(big),turl:URL.createObjectURL(small)});
+  $('crop').hidden=true;$('cbusy').hidden=true;cs0=null;closeHome();loadFree(id,save.fk??1);intro()}
+ catch(e){$('cbusy').hidden=true;toast('Speichern hat nicht geklappt. Ist der Speicher voll?',3500)}};
 $('hback').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(img){layout();for(const i of loose){const p=P[i];p.dx=bx+p.lx*bw;p.dy=by+p.ly*bh}for(const p of P)if(p.st==='tray'){const s=slot(p.i);if(s){p.dx=s.x-pw*tk/2;p.dy=s.y-ph*tk/2;p.dk=tk}}}})});
 
