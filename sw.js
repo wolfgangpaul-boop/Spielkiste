@@ -30,7 +30,8 @@ self.addEventListener('fetch',e=>{
   return;
  }
  // Seiten und Code: immer den neuesten Stand holen (am Server nachfragen, statt alte Browserkopien zu nehmen), offline aus dem Speicher
- e.respondWith(fetch(r.mode==='navigate'?r:new Request(r,{cache:'no-cache'})).then(res=>{
+ // Seiten auch beim Navigieren (Spiel im iframe) am Server nachfragen: GitHub Pages erlaubt sonst 10 Minuten alte Browserkopien
+ e.respondWith((r.mode==='navigate'?fetch(r.url,{cache:'no-cache',credentials:'same-origin',redirect:'follow'}):fetch(new Request(r,{cache:'no-cache'}))).then(res=>{
   if(res.status===200&&own){const c=res.clone();caches.open(V).then(x=>x.put(r,c)).catch(()=>{})}
   return res;
  }).catch(()=>caches.match(r,{ignoreSearch:true})));
