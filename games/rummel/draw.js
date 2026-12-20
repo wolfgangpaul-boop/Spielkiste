@@ -14,7 +14,7 @@ let flipT=0;const inF=(g,f)=>{g.save();if(mir){g.translate(376,0);g.scale(-1,1);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
 const path=(g,pts,close)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(close)g.closePath()};
 const MX=x=>376-x;
-let K=1,ground,rampL,sprites={},view={w:400,h:700,scale:1,dpr:1,ox:0};
+let K=1,ground,rampL,rampRuns=null,groundD=null,groundDk='',sprites={},view={w:400,h:700,scale:1,dpr:1,ox:0};
 const cam=RP.cam={y:HT-700,vy:0,shake:0,sx:0,sy:0};
 const parts=[],pops=[],spills=[];let slingT=[0,0],clock=0,rideGlow=[0,0,0,0],heat=0,chaseP=0; // spills: Lichtschein auf dem Boden nach Treffern; heat: wie wild gerade gespielt wird (Lichterkette läuft schneller)
 
@@ -288,9 +288,19 @@ if(typeof Image!=='undefined')for(const k in SPRF){const im=new Image();im.onloa
   g.shadowColor='rgba(4,2,18,.5)';g.shadowBlur=pad*.5;g.shadowOffsetX=pad*.3;g.shadowOffsetY=pad*.5;{const h=P.tint&&P.tint[k];if(h){const t=mk(im.width,im.height),q=t.getContext('2d');q.drawImage(im,0,0);const d=q.getImageData(0,0,im.width,im.height),p=d.data,a=h*PI/180,co=Math.cos(a),si=Math.sin(a),m=[.213+co*.787-si*.213,.715-co*.715-si*.715,.072-co*.072+si*.928,.213-co*.213+si*.143,.715+co*.285+si*.14,.072-co*.072-si*.283,.213-co*.213-si*.787,.715-co*.715+si*.715,.072+co*.928+si*.072];for(let i=0;i<p.length;i+=4){const r=p[i],gg=p[i+1],b=p[i+2];p[i]=m[0]*r+m[1]*gg+m[2]*b;p[i+1]=m[3]*r+m[4]*gg+m[5]*b;p[i+2]=m[6]*r+m[7]*gg+m[8]*b}q.putImageData(d,0,0);g.drawImage(t,pad,pad)}else g.drawImage(im,pad,pad)}SPR[k]={c,w:im.width,h:im.height,pad};
   clearTimeout(sprT);sprT=setTimeout(()=>{sprites.ball=null;if(lastFit)RP.prerender(...lastFit)},80)};im.src='../assets/flipper/'+SPRF[k]}
 const BUDE=typeof Image!=='undefined'?new Image():{};if(BUDE.src!==undefined){BUDE.onload=()=>{BUDE.ok=1;if(lastFit)RP.prerender(...lastFit)};BUDE.src='../assets/flipper/'+(TH.id||'rummel')+'-bude.webp'}
+// Tempo: die Rampen-Ebene ist großteils durchsichtig. Sie wird nur in den Abschnitten kopiert, in denen etwas ist
+// (Abschnitte enden in leeren Zeilen, daher pixelgleich), statt jedes Bild die ganze Tischhöhe zu mischen.
+function findRuns(cv){const w=cv.width,h=cv.height,TS=32,d=cv.getContext('2d').getImageData(0,0,w,h).data,rows=[];
+ for(let y=0;y<h;y+=TS){let x0=1e9,x1=-1;const ye=Math.min(h,y+TS);for(let yy=y;yy<ye;yy++){let i=(yy*w)*4+3;for(let x=0;x<w;x++,i+=4)if(d[i]){if(x<x0)x0=x;if(x>x1)x1=x}}rows.push(x1>=0?[x0,x1]:null)}
+ const runs=[];let cur=null;rows.forEach((r,k)=>{if(r){if(!cur){cur={y0:k*TS,x0:r[0],x1:r[1]};runs.push(cur)}cur.y1=Math.min(h,(k+1)*TS);cur.x0=Math.min(cur.x0,r[0]);cur.x1=Math.max(cur.x1,r[1])}else cur=null});
+ for(const r of runs){r.x0=Math.max(0,r.x0-4);r.x1=Math.min(w,r.x1+5);r.y0=Math.max(0,r.y0-4);r.y1=Math.min(h,r.y1+4)}return runs}
+// Boden samt Grundfarbe und Abdunklung einmal vorbereitet (ändert sich nur, wenn ein Auftrag geschafft ist)
+function groundFor(dark){const k=dark>0?P.darkC+'|'+dark.toFixed(4):'0';if(groundD&&groundDk===k)return groundD;groundDk=k;
+ groundD=groundD||mk(ground.width,ground.height);const q=groundD.getContext('2d');q.setTransform(1,0,0,1,0,0);q.fillStyle=C.clear;q.fillRect(0,0,groundD.width,groundD.height);q.drawImage(ground,0,0);
+ if(dark>0){q.setTransform(K,0,0,K,0,0);q.fillStyle=`rgba(${P.darkC},${dark})`;q.fillRect(0,0,W,HT)}return groundD}
 RP.prerender=(cssW,cssH,dpr)=>{lastFit=[cssW,cssH,dpr];const scale=Math.min(cssW/W,cssH/(RP.wide?520:cssW>520?680:600));view={w:cssW,h:cssH,scale,dpr,ox:(cssW-W*scale)/2,vh:cssH/scale};K=Math.min(3,scale*dpr);
  ground=mk(W*K,HT*K);let g=ground.getContext('2d');g.scale(K,K);paintGround(g);
- rampL=mk(W*K,HT*K);g=rampL.getContext('2d');g.scale(K,K);paintRamps(g);
+ rampL=mk(W*K,HT*K);g=rampL.getContext('2d');g.scale(K,K);paintRamps(g);rampRuns=findRuns(rampL);groundD=null;
  if(!sprites.ball){sprites.ball=mkBall();sprites.bump=mkBumper(false);sprites.bumpHot=mkBumper(true);sprites.car=mkCarousel();
   for(const[n,c]of Object.entries({gold:'rgba(255,214,110,1)',red:'rgba(255,90,95,1)',blue:'rgba(110,200,255,1)',green:'rgba(126,224,129,1)',pink:'rgba(255,111,181,1)',white:'rgba(255,255,255,1)',violet:'rgba(190,140,255,1)',cyan:'rgba(77,227,227,1)'}))sprites['g_'+n]=glowSprite(c,32)}
  cam.y=Math.min(cam.y,HT-32-view.vh)};
@@ -363,19 +373,21 @@ function moodOver(g,cy,vh,dt){
    else if(MOOD==='dust'){g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,230,180,${.18+.12*Math.sin(m.p)})`;g.beginPath();g.arc(m.x,m.y,1.4*m.s,0,TAU);g.fill()}
    else{g.globalCompositeOperation='lighter';g.fillStyle=`rgba(255,245,210,${.25+.25*Math.sin(m.p*2)})`;g.beginPath();g.arc(m.x,m.y,1.1*m.s,0,TAU);g.fill()}}g.restore()}
  // Randabdunklung und Glasschimmer liegen fest auf dem Bildschirm, nicht auf dem Tisch
- g.save();const vg=g.createLinearGradient(0,0,W,0);vg.addColorStop(0,'rgba(0,0,0,.28)');vg.addColorStop(.14,'rgba(0,0,0,0)');vg.addColorStop(.86,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=vg;g.fillRect(-40,cy,W+80,vh);
- const vt=g.createLinearGradient(0,cy,0,cy+vh);vt.addColorStop(0,'rgba(0,0,0,.3)');vt.addColorStop(.16,'rgba(0,0,0,0)');vt.addColorStop(.88,'rgba(0,0,0,0)');vt.addColorStop(1,'rgba(0,0,0,.22)');g.fillStyle=vt;g.fillRect(-40,cy,W+80,vh);
+ g.save();const vg=g.createLinearGradient(0,0,W,0);vg.addColorStop(0,'rgba(0,0,0,.28)');vg.addColorStop(.14,'rgba(0,0,0,0)');vg.addColorStop(.86,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.28)');g.fillStyle=vg;g.fillRect(-40,cy,W*.14+40,vh);g.fillRect(W*.86,cy,W*.14+40,vh);
+ const vt=g.createLinearGradient(0,cy,0,cy+vh);vt.addColorStop(0,'rgba(0,0,0,.3)');vt.addColorStop(.16,'rgba(0,0,0,0)');vt.addColorStop(.88,'rgba(0,0,0,0)');vt.addColorStop(1,'rgba(0,0,0,.22)');g.fillStyle=vt;g.fillRect(-40,cy,W+80,vh*.16);g.fillRect(-40,cy+vh*.88,W+80,vh*.12);
  g.globalCompositeOperation='lighter';g.translate(0,cy);g.rotate(-.42);for(const[y,h,a]of[[vh*.36,46,.05],[vh*.36+70,14,.035],[vh*.95,90,.035]]){const gl=g.createLinearGradient(0,y,0,y+h);gl.addColorStop(0,'rgba(255,255,255,0)');gl.addColorStop(.5,`rgba(255,255,255,${a})`);gl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gl;g.fillRect(-300,y,W+700,h)}
  g.restore()}
 RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  const sc=view.scale*view.dpr,cy=cam.y+cam.sy,vh=view.vh;
- g.setTransform(1,0,0,1,0,0);g.fillStyle=C.clear;g.fillRect(0,0,g.canvas.width,g.canvas.height);
- g.setTransform(sc,0,0,sc,(view.ox+cam.sx*view.scale)*view.dpr,-cy*sc);
- const y0=Math.max(0,Math.floor(cy)-2),y1=Math.min(HT,Math.ceil(cy+vh)+2);
- g.drawImage(ground,0,y0*K,W*K,(y1-y0)*K,0,y0,W,y1-y0);
+ const tx=(view.ox+cam.sx*view.scale)*view.dpr,y0=Math.max(0,Math.floor(cy)-2),y1=Math.min(HT,Math.ceil(cy+vh)+2);
+ // Grundfarbe nur dort, wo der Tisch nicht hinreicht (Ränder); der Tisch selbst bringt sie schon mit
+ {const cw=g.canvas.width,ch=g.canvas.height,l=Math.ceil(tx)+2,r=Math.floor(tx+W*sc)-2,t=Math.ceil((y0-cy)*sc)+2,b=Math.floor((y1-cy)*sc)-2;g.setTransform(1,0,0,1,0,0);g.fillStyle=C.clear;
+  if(l>0)g.fillRect(0,0,l,ch);if(r<cw)g.fillRect(r,0,cw-r,ch);if(t>0)g.fillRect(0,0,cw,t);if(b<ch)g.fillRect(0,b,cw,ch-b)}
+ g.setTransform(sc,0,0,sc,tx,-cy*sc);
  const vis=(y,m=60)=>y>cy-m&&y<cy+vh+m;
- // Dunkelheit: mit jedem geschafften Auftrag wird der Platz heller
- const dn=G.done?G.done.filter(Boolean).length:0,dark=G.mb==='finale'?0:P.dark*(1-.22*dn);if(dark>0){g.fillStyle=`rgba(${P.darkC},${dark})`;g.fillRect(0,y0,W,y1-y0)}
+ // Dunkelheit: mit jedem geschafften Auftrag wird der Platz heller (steckt im vorbereiteten Boden)
+ const dn=G.done?G.done.filter(Boolean).length:0,dark=G.mb==='finale'?0:P.dark*(1-.22*dn);
+ g.drawImage(groundFor(dark),0,y0*K,W*K,(y1-y0)*K,0,y0,W,y1-y0);
  moodUnder(g,y0,y1,dt);
  g.globalCompositeOperation='lighter';
  // Fahrgeschäfte leuchten, wenn ihr Auftrag geschafft ist
@@ -445,7 +457,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  // gehaltene Kugeln schauen aus dem Loch
  for(const b of S.balls)if(b.st==='held'&&vis(b.y)){g.globalAlpha=.85;g.drawImage(sprites.ball,b.x-R*.8,b.y-R*.8,R*1.6,R*1.6);g.globalAlpha=1}
  // Rampen darüber
- g.drawImage(rampL,0,y0*K,W*K,(y1-y0)*K,0,y0,W,y1-y0);
+ {const Y0=y0*K,Y1=y1*K;for(const r of rampRuns||[{x0:0,x1:rampL.width,y0:0,y1:rampL.height}]){const a=Math.max(Y0,r.y0),b=Math.min(Y1,r.y1);if(b>a)g.drawImage(rampL,r.x0,a,r.x1-r.x0,b-a,r.x0/K,a/K,(r.x1-r.x0)/K,(b-a)/K)}}
  // Rinnen fließen: kleine Wellen quer zur Bahn
  for(const f of RP._fl||[]){const B=f.P,end=f.end;g.lineCap='round';for(let s=(clock*110)%20;s<end-6;s+=20){const p=RP.at(B,s);if(!vis(p[1],20))continue;const l=hyp(p[2],p[3])||1,tx=p[2]/l,ty=p[3]/l,nx=-ty,ny=tx,w=7,k=(s/20|0)%2?1:-1;
    g.strokeStyle=`rgba(${f.col},.55)`;g.lineWidth=1.5;g.beginPath();g.moveTo(p[0]-nx*w,p[1]-ny*w);g.quadraticCurveTo(p[0]+tx*5,p[1]+ty*5,p[0]+nx*w,p[1]+ny*w);g.stroke();

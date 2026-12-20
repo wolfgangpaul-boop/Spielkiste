@@ -154,7 +154,7 @@ const HEARTS=3;
 
 // ---------- Anordnung ----------
 function layout(){
- const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2.5,devicePixelRatio||1);
+ const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Perf.dpr(2.5);
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  if(!C)return;
  // Brett: höchstens 1,6-mal so breit wie hoch (am PC), am Handy die volle Fläche
@@ -353,11 +353,13 @@ function route(s){const path=[];let n=s,guard=0;while(n&&n.type!=='cup'&&guard++
 
 // ---------- Spielschleife ----------
 let last=0;
+// Levelkarte deckt alles zu: dann muss das Spielfeld nicht jedes Bild neu gemalt werden
+const mapOn=()=>!!(window.LevelMap&&LevelMap.isOpen);
 function frame(now){
  requestAnimationFrame(frame);
  const dt=Math.min(.05,last?(now-last)/1000:0);last=now;
  if(!paused&&started)step(dt);
- draw();
+ if(!mapOn())draw();
 }
 let newsTip=false; // Mini-Anleitung zur neuen Welt: Spiel wartet, bis „Verstanden“ getippt ist
 function step(dt){if(newsTip){if(Coach.active())return;newsTip=false}
@@ -403,18 +405,35 @@ function land(m,u){
 }
 function burst(x,y,cols,n,sp,kind){for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=sp*(.4+Math.random());fx.push({kind:kind||'dot',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.6,r:kind==='conf'?4+Math.random()*4:2+Math.random()*3,col:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*12,t:0,life:.7+Math.random()*.6})}}
 
+// Hintergrund + leuchtender Weg als eine Ebene (Schatten nur beim Umschalten rechnen, nicht in jedem Bild)
+let rteL=null,rteKey='',rteBase=null;
+function routeLayer(){const key=srcs.map(s=>route(s).path.map(e=>edges.indexOf(e)).join(',')).join('|');
+ if(rteL&&rteKey===key&&rteBase===staticL)return rteL;
+ rteKey=key;rteBase=staticL;rteL=rteL||document.createElement('canvas');rteL.width=staticL.width;rteL.height=staticL.height;
+ const c=rteL.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,rteL.width,rteL.height);c.drawImage(staticL,0,0);c.setTransform(dpr,0,0,dpr,0,0);
+ c.lineCap='round';c.lineJoin='round';
+ for(const s of srcs){const{path}=route(s);c.save();c.strokeStyle='rgba(255,232,170,.22)';c.lineWidth=tw*.42;c.shadowColor='rgba(255,210,120,.8)';c.shadowBlur=8;for(const e of path){trace(c,e);c.stroke()}c.restore()}
+ return rteL}
+// Leuchtpunkt einmal mit Schein vorgemalt (gleiches Aussehen wie Strich mit shadowBlur 6)
+let dotSp=null,dotKey='';
+function dotSprite(){const key=tw+'|'+dpr;if(dotSp&&dotKey===key)return dotSp;dotKey=key;
+ const r=tw*.13*dpr,pad=Math.ceil(r+14),c=document.createElement('canvas');c.width=c.height=pad*2;const x=c.getContext('2d');
+ x.fillStyle='rgba(255,236,190,.85)';x.shadowColor='rgba(255,220,140,.9)';x.shadowBlur=6;x.beginPath();x.arc(pad,pad,r,0,7);x.fill();return dotSp=c}
+// Schatten einer Drehscheibe (rund, daher unabhängig von der Drehung), einmal vorgemalt
+function discShadow(s,im){if(s.ds&&s.ds.src===im)return s.ds.c;const P=im.width,pad=20,c=document.createElement('canvas');c.width=c.height=P+pad*2;const x=c.getContext('2d');
+ x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=7;x.shadowOffsetX=2+P*4;x.shadowOffsetY=4;x.drawImage(im,pad-P*4,pad);s.ds={src:im,c};return c}
 function draw(){
  g.setTransform(dpr,0,0,dpr,0,0);
  if(!staticL){g.fillStyle='#3b2414';g.fillRect(0,0,W,H);return}
- g.clearRect(0,0,W,H);g.drawImage(staticL,0,0,W,H);
- if(!C)return;
- // Leuchtender Weg je Trichter
+ if(!C){g.clearRect(0,0,W,H);{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(staticL,0,0);g.restore()}return}
+ // Leuchtender Weg je Trichter: liegt mit dem Hintergrund in einer Ebene und wird nur neu gemalt, wenn eine Weiche umspringt
+ g.clearRect(0,0,W,H);{g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(routeLayer(),0,0);g.restore()}
  g.lineCap='round';g.lineJoin='round';
- for(const s of srcs){const{path,cup}=route(s);
-  g.save();g.strokeStyle='rgba(255,232,170,.22)';g.lineWidth=tw*.42;g.shadowColor='rgba(255,210,120,.8)';g.shadowBlur=8;for(const e of path){trace(g,e);g.stroke()}g.restore();
-  // wandernde Lichtpunkte zeigen die Richtung
-  g.save();g.setLineDash([1,tw*1.9]);g.lineDashOffset=-clock*tw*3.2;g.strokeStyle='rgba(255,236,190,.85)';g.lineWidth=tw*.26;g.shadowColor='rgba(255,220,140,.9)';g.shadowBlur=6;
-  g.beginPath();let first=true;for(const e of path)for(const p of e.pts){if(first){g.moveTo(p[0],p[1]);first=false}else g.lineTo(p[0],p[1])}g.stroke();g.restore()}
+ // wandernde Lichtpunkte zeigen die Richtung (vorgemalter Leuchtpunkt statt Schatten je Bild)
+ {const sp=dotSprite(),P=tw*1.9,off=((clock*tw*3.2)%P+P)%P,hs=sp.width/dpr/2;
+  for(const s of srcs){const{path}=route(s);let acc=0,next=off;
+   for(const e of path){const p=e.pts;for(let i=1;i<p.length;i++){const ax=p[i-1][0],ay=p[i-1][1],dx=p[i][0]-ax,dy=p[i][1]-ay,l=Math.hypot(dx,dy);
+    while(next<=acc+l){const t=l?(next-acc)/l:0;g.drawImage(sp,ax+dx*t-hs,ay+dy*t-hs,hs*2,hs*2);next+=P}acc+=l}}}}
  // Murmeln in den Bechern
  for(const u of cups){
   const n=u.got.length,per=Math.max(3,Math.floor((cw*.7)/(mr*1.5)));
@@ -499,7 +518,7 @@ function drawSwitch(s){
   if(SCH0.complete&&SCH0.naturalWidth&&ok('bahn')){const t=s.state?1:0,near=Math.min(...sws.filter(o=>o!==s).map(o=>Math.hypot(o.px-x,o.py-y)),1e9),D=Math.max(R*2.4,Math.min(R*3.3,near*.94));
    const dir=e=>{const q=at(e,Math.min(e.len*.5,R*2.4));return Math.atan2(q[1]-y,q[0]-x)};const aT=dir(t?eR:eL),aO=dir(t?eL:eR);
    let dd=aO-aT;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;const p=1-Math.abs(t-s.ang),rot=(1-p)*dd;
-   const im=discImg(s,t,D);g.save();g.translate(x,y);if(s.hover){const hg=g.createRadialGradient(0,0,D*.4,0,0,D*.72);hg.addColorStop(0,'rgba(255,240,190,.55)');hg.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=hg;g.beginPath();g.arc(0,0,D*.72,0,7);g.fill()}g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=7;g.shadowOffsetX=2;g.shadowOffsetY=4;g.rotate(rot);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
+   const im=discImg(s,t,D);g.save();g.translate(x,y);if(s.hover){const hg=g.createRadialGradient(0,0,D*.4,0,0,D*.72);hg.addColorStop(0,'rgba(255,240,190,.55)');hg.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=hg;g.beginPath();g.arc(0,0,D*.72,0,7);g.fill()}{const sc=discShadow(s,im),k=D/im.width,pd=20*k;g.drawImage(sc,-D/2-pd,-D/2-pd,sc.width*k,sc.height*k)}g.save();g.rotate(rot);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
    if(s.pulse){g.globalAlpha=s.pulse;g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.arc(0,0,D*.5*(1.25-s.pulse*.2),0,7);g.stroke();g.globalAlpha=1}
    if(s.flip){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.beginPath();g.arc(0,0,D*.58,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,D*.58,Math.PI*.15,Math.PI*.7);g.stroke()}
    g.restore();return}

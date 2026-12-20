@@ -120,7 +120,7 @@ function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t
 
 // ---------- Aufbau ----------
 function layout(){
- const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Perf.dpr(2.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  sizeFor();makeBg();makeSprites();
 }
 // Größe hängt von der Dichte ab: gleiche Schwierigkeit auf Handy und PC
@@ -133,7 +133,7 @@ function makeSprites(){
 function mix(h,k){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;if(k<0){r*=1+k;g*=1+k;b*=1+k}else{r+=(255-r)*k;g+=(255-g)*k;b+=(255-b)*k}return`rgb(${r|0},${g|0},${b|0})`}
 // gemalte Laternen (fehlt eine, wird sie gezeichnet)
 const LIMG=[0,1,2,3,4,5].map(k=>{const i=new Image();i.onload=()=>{if(W)makeSprites()};i.src='../art/laternen/lan'+k+'.webp';return i});
-const AMB={};function ambSprite(g){g=g||'255,190,120';if(AMB[g])return AMB[g];const n=128,cv=document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d'),h=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);
+const ambC=document.createElement('canvas');const AMB={};function ambSprite(g){g=g||'255,190,120';if(AMB[g])return AMB[g];const n=128,cv=document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d'),h=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);
  h.addColorStop(0,'rgba(255,215,160,.5)');h.addColorStop(.18,`rgba(${g},.3)`);h.addColorStop(.45,`rgba(${g},.11)`);h.addColorStop(.75,`rgba(${g},.035)`);h.addColorStop(1,`rgba(${g},0)`);x.fillStyle=h;x.fillRect(0,0,n,n);return AMB[g]=cv}
 function lanternSprite(C,sc,star,ix){
  const r=R0*sc,S=Math.ceil(r*5),cx=S/2,cy=S/2,bw=r*.95,bh=r*1.15;
@@ -296,8 +296,10 @@ cv.addEventListener('pointerup',e=>{
 
 // ---------- Ablauf ----------
 let last=0,paused=false;
+// Levelkarte deckt alles zu: dann muss das Spielfeld nicht jedes Bild neu gemalt werden
+const mapOn=()=>!!(window.LevelMap&&LevelMap.isOpen);
 function frame(t){
- const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)update(dt);draw();requestAnimationFrame(frame)}
+ const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)update(dt);if(!mapOn())draw();requestAnimationFrame(frame)}
 let newsTip=false; // Mini-Anleitung zur neuen Welt: Spiel wartet, bis „Verstanden“ getippt ist
 function update(dt){if(newsTip){if(Coach.active())return;newsTip=false}clock+=dt;
  const top=H*.06,bot=H*.82;
@@ -353,7 +355,7 @@ function finish(){
 function draw(){
  const c=g;c.setTransform(dpr,0,0,dpr,0,0);
  const sx=shake?(Math.random()-.5)*shake:0,sy=shake?(Math.random()-.5)*shake:0;
- c.clearRect(0,0,W,H);if(bg)c.drawImage(bg,0,0,W,H);if(!L)return;
+ c.clearRect(0,0,W,H);if(bg){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);c.restore()}if(!L)return;
  c.save();c.translate(sx,sy);
  for(let i=0;i<14;i++){const y=((i*0.371)%1)*H*.6,a=.5+.5*Math.sin(clock*2+i);c.fillStyle=`rgba(255,255,240,${a*.8})`;c.beginPath();c.arc(((i*0.618)%1)*W,y,1.4,0,7);c.fill()}
  // Zielhilfe: pulsierender Kreis, so groß wie der Funke
@@ -393,7 +395,11 @@ function draw(){
   for(let i=1;i<4;i++){const t=i/4,X=o.x+(m.x-o.x)*t,Y=o.y-R0*1.1+(m.y-o.y)*t+Math.sin(t*Math.PI)*RING*.06;c.fillStyle=`rgba(${COLS[o.col]?COLS[o.col].g:'255,240,200'},.9)`;c.beginPath();c.arc(X,Y,2.2,0,7);c.fill()}}
  // Laternen
  // Warmes Licht der Laternen auf den Nachthimmel: weiter, weicher Schein, der sich zwischen nahen Laternen zu einem Leuchten verbindet
- {c.save();c.globalCompositeOperation='lighter';for(const o of lan){if(!o.alive||o.dark)continue;const A=ambSprite(COLS[o.col]&&COLS[o.col].g);const fl=.8+.12*Math.sin(clock*7+o.ph*5)+.08*Math.sin(clock*19+o.x),S=R0*(o.big?20:15);c.globalAlpha=.6*fl;c.drawImage(A,o.x-S/2,o.y-S/2,S,S)}c.restore()}
+ // (weicher Schein in einer kleinen Zwischenebene gesammelt und einmal hochskaliert: sieht gleich aus, spart viel Füllarbeit)
+ {const k=.75,bw=Math.ceil(W*k),bh=Math.ceil(H*k);if(ambC.width!==bw||ambC.height!==bh){ambC.width=bw;ambC.height=bh}
+  const x=ambC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,bw,bh);x.setTransform(k,0,0,k,0,0);x.globalCompositeOperation='lighter';let any=false;
+  for(const o of lan){if(!o.alive||o.dark)continue;const A=ambSprite(COLS[o.col]&&COLS[o.col].g);const fl=.8+.12*Math.sin(clock*7+o.ph*5)+.08*Math.sin(clock*19+o.x),S=R0*(o.big?20:15);x.globalAlpha=.6*fl;x.drawImage(A,o.x-S/2,o.y-S/2,S,S);any=true}
+  if(any){c.save();c.globalCompositeOperation='lighter';c.drawImage(ambC,0,0,bw/k,bh/k);c.restore()}}
  for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':o.dark?'d':'')];const bob=Math.sin(o.ph*1.7)*1.5,sc=1+o.hit*.25;
   const fl=.78+.14*Math.sin(clock*9+o.ph*5)+.08*Math.sin(clock*23+o.x);c.save();c.translate(o.x,o.y+bob);c.rotate(Math.sin(o.ph*1.1)*.06+wind*.002+(o.sw||0));c.scale(sc,sc);if(sp.g){c.globalCompositeOperation='lighter';c.globalAlpha=fl;c.drawImage(sp.g,-sp.S/2,-sp.S/2,sp.S,sp.S);c.globalCompositeOperation='source-over'}c.globalAlpha=1;c.drawImage(sp.c,-sp.S/2,-sp.S/2,sp.S,sp.S);c.restore();
   if(o.big&&o.hp===1){c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=2;c.setLineDash([3,3]);c.beginPath();c.arc(o.x,o.y+bob,R0*1.9,0,7);c.stroke();c.setLineDash([])}}

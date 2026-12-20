@@ -127,7 +127,7 @@ function solve(t0,W=1,cap=200000,g0=0){
 // 160 handverlesene Level (61–160 offline erzeugt, nach Rechenspieler-Schwierigkeit ausgesucht): Röhrchen (unten→oben), Zielzüge (vom Löser bewiesen kürzester Weg), verdeckte Farben
 const LEVELS=[["eeef,fffe,",3,0],["afaf,fafa,",7,0],["ddbh,dbff,ffhh,hdbb,,",9,0],["ceee,fgfc,fgea,fcga,aagc,,",14,0],["cdeg,cccd,ddag,aegg,eeaa,,",10,0],["eggb,gchd,cece,ehdh,gcbb,hddb,,",17,0],["gccg,fdah,caac,hgfd,gdff,hhda,,",16,0],["jahg,gbah,chjc,bjbk,akgc,ckkh,gajb,,",22,0],["kigg,fidc,kfcl,ddfd,klki,lgif,clgc,,",21,0],["gdda,abag,fdgd,ffbg,babf,",15,0],["glkk,ddef,hllg,klhe,ckgd,fhdc,efgc,ehcf,,",23,0],["iabi,iafa,fhbd,fddh,bkkk,hkfa,dihb,,",20,0,{"f":{"1":4}}],["dflh,ffhj,jjli,idbf,didl,jhbb,lhib,,",20,0,{"f":{"2":5}}],["fdal,kfga,gdcl,fdck,gcgd,lkaa,lkcf,,",23,0,{"f":{"0":6}}],["cbcg,dgad,cbbg,dbgc,aaad,",14,0],["ldge,glea,lgej,cdfj,dljf,agaf,afcc,cedj,,",26,1],["fbaf,heab,ahfe,dkfd,biba,dkhk,iidi,hkee,,",25,1],["ajac,jflj,giig,gefc,gece,clji,lffi,alae,,",25,1],["ijdk,jbeh,jbhl,ddek,dhll,kiib,jeib,khle,,",25,1],["geeg,dccd,bbch,hgdb,egdc,ehbh,",17,0],["iiel,lckf,gekf,kifg,legk,cicl,fecg,,",22,0,{"c":{"7":5,"8":3}}],["bgld,bdii,dilk,lfgl,igff,bkbf,kdkg,,",22,0,{"c":{"7":5,"8":3}}],["ebhc,jjgi,jigc,bheh,biee,igcb,hcjg,,",22,0,{"c":{"7":5,"8":3}}],["cfda,ghhf,afcg,badf,gchc,badg,dbhb,,",23,0,{"c":{"7":5,"8":3}}],["chdl,hcfl,fdhc,ljad,fjbb,adbh,ablj,fcaj,,",27,0,{"l":{"3":"h"}}],["fehe,hgeh,gjdf,faeb,jdga,djba,dgab,fjhb,,",27,0,{"l":{"5":"f"}}],["eaii,cgee,faic,kakc,llga,fcfe,lgfi,klkg,,",24,0,{"l":{"3":"e"}}],["dlhh,efij,hifc,llfd,ldjc,fiee,ehji,dcjc,,",24,0,{"l":{"4":"e"}}],["gbef,fgfl,giac,cilg,bebc,iila,eaca,blef,,",26,0,{"l":{"7":"g"}}],["hgec,dcdg,adaa,ehah,gecd,cghe,",18,0],["jkec,ljli,blie,ijaj,aakc,cilk,bgee,gagg,bbck,,",26,0,{"f":{"1":4},"l":{"3":"b"}}],["gbhd,lkii,dhaj,akkk,ahhb,bjba,dldj,lggl,ijig,,",26,0,{"f":{"5":4},"l":{"8":"a"}}],["llec,lkgi,ddel,chhe,iedc,kidi,hgff,fkgf,cghk,,",27,0,{"f":{"6":6},"l":{"7":"l"}}],["bclc,hlek,hkci,ahil,iigh,back,lgak,agee,bgeb,,",29,0,{"f":{"1":5},"l":{"2":"g"}}],["kgid,kceb,edhg,eiig,ejdg,hjbk,hkjh,cdib,bjcc,,",30,0,{"f":{"1":4},"l":{"6":"c"}}],["jack,jefe,hfaf,gkcg,figh,haei,bacb,ckjj,iehg,bkbi,,",33,1,{"f":{"5":5}}],["lgki,bhcg,ekjh,jiec,bddk,glji,hljk,bcgl,ebed,cidh,,",32,1,{"f":{"8":6}}],["dgdk,clic,ekkl,addk,eeff,fggb,biaf,beag,iclc,abil,,",29,1,{"f":{"7":5}}],["fgah,fddj,bgbj,jbaf,fgek,jadl,beka,hlkg,hlek,dleh,,",34,1,{"f":{"7":4}}],["dcjc,feej,edhh,dhcf,hdjj,ceff,",16,0,{"l":{"2":"f"}}],["cjaj,hajk,gble,lckk,hhel,igic,jeba,kcha,iigl,gbeb,,",31,0,{"c":{"10":5,"11":3},"l":{"5":"a"}}],["dkcf,fjlf,kcia,ejck,diaa,bejc,iael,elbf,bjbd,ikdl,,",34,0,{"c":{"10":5,"11":3},"l":{"4":"l"}}],["hlde,kdij,bfli,ikjf,heab,daja,afdb,lhhl,jief,kbek,,",32,0,{"c":{"10":5,"11":3},"l":{"4":"i"}}],["ajcg,khhc,hjbl,lagb,kbik,ldai,kcij,ddac,blgi,jhgd,,",33,0,{"c":{"10":5,"11":3},"l":{"3":"k"}}],["kjlf,chki,afak,cahl,lfji,aibb,hjli,cbdh,dddf,kjbc,,",32,0,{"c":{"10":5,"11":3},"l":{"5":"j"}}],["gchi,lbji,febf,abla,hjgd,ebid,cade,icle,fhda,jjhc,fglg,,",35,1,{"f":{"3":5,"10":4}}],["gdii,fdhk,fchk,gblb,ahgb,jfjj,fcld,daic,clbk,ajha,lgki,,",35,1,{"f":{"1":6,"6":5}}],["igci,djfl,gkei,hfjk,hclg,bcbf,dleb,jdbg,flee,hckk,dhij,,",36,1,{"f":{"3":6,"9":6}}],["lgad,kdbe,jkfd,ihij,ijbf,affe,hkgj,lklb,dlae,ieag,hbgh,,",36,1,{"f":{"1":6,"2":3}}],["edka,faai,acfd,fckk,decd,eiik,icfe,",20,0],["acab,gedd,jlic,gaei,jleh,libh,bekh,bcci,ajkl,hggj,dkdk,,",36,0,{"f":{"8":5},"l":{"1":"k","6":"c"}}],["fegl,gceh,dcdb,hbhi,aelk,fili,dcid,hglb,aakg,fbkc,akfe,,",38,0,{"f":{"5":4},"l":{"1":"l","9":"i"}}],["hhge,gdbe,dfcb,dfda,fgfe,ckal,lkbg,hakj,kjch,jlbc,jeal,,",37,0,{"f":{"4":6},"l":{"5":"f","6":"e"}}],["hidk,hahc,gege,bgbk,lcld,ljha,jjka,jcbi,kdib,elie,dgca,,",37,0,{"f":{"4":3},"l":{"9":"d","10":"k"}}],["kjel,ljhd,gdcb,gekf,bgdh,kfcb,ghkf,jlaf,ejbe,aacl,dhca,,",37,0,{"f":{"2":3},"l":{"5":"e","8":"l"}}],["faak,dgkh,lehb,eice,cagd,dikc,lfff,kijb,bich,lleh,jdbg,jajg,,",37,1,{"c":{"12":5,"13":3}}],["behi,ical,gdia,ckia,dlkf,hclf,jjba,bdgf,dlke,fghb,kcee,jgjh,,",38,1,{"c":{"12":5,"13":3}}],["caca,eblj,hagd,fkif,eklb,ghfb,kleh,gdea,ifbi,ijdh,ccdj,jlkg,,",40,1,{"c":{"12":5,"13":3}}],["cadh,jcil,ifak,egjg,fail,hkci,dbac,behj,dhjl,lkde,fggk,fbeb,,",39,1,{"c":{"12":5,"13":3}}],["fbhg,igfi,cell,gkbk,ibgj,adkc,hcji,jdhe,elel,hbad,acdf,kfja,,",40,1,{"f":{"8":3},"l":{"0":"k"}}],["llbc,ifgg,aafb,ecla,gbci,jahe,cijh,kkib,fhjk,fejk,lghe,,",32,0],["afek,cjej,cbkc,aggj,ecii,bbag,fjbk,igfi,fkae,,",28,0,{"f":{"8":4}}],["aegk,gedk,dbbf,bjlg,alja,feil,aiel,ifjj,fidd,kkgb,,",30,1],["ebjj,glaa,fkfd,hkhf,cbkd,alcj,eceb,ebhg,lflk,jgca,ddgh,,",35,0,{"c":{"11":5,"12":3}}],["acai,hibc,debc,hbdb,icdh,dhea,eaei,",24,0],["llic,kdch,ecfd,jihk,hjfj,kefj,hfei,dcdi,llek,,",29,0,{"l":{"6":"d"}}],["jlkb,icah,hfcd,ledi,leda,dbkf,kkhe,clfe,fhcb,jiab,ijja,,",35,0,{"f":{"8":4},"l":{"7":"a"}}],["dlga,fjgb,klde,eegh,jlga,ffkf,klbk,jbah,djhh,adbe,,",31,1],["cbkc,fble,fkfi,jdii,lcll,ecfk,gdjg,kdgj,bbdi,geej,,",30,0,{"l":{"6":"b"},"c":{"10":5,"11":3}}],["djij,bibd,elej,jebf,ldlf,biie,dlff,",22,0],["lbfl,ilke,ekhj,decd,bhbj,efdk,dfch,cilh,jbkf,jiic,,",32,1,{"f":{"8":6}}],["gfjd,dihk,iaag,hgff,dabc,khca,kdcb,cjbj,ikij,hfbg,,",32,0,{"f":{"4":4}}],["khfg,hjbb,aafb,haik,digi,cfdj,efkg,dicg,aeje,chek,bjdc,,",35,0,{"l":{"3":"b"}}],["bdgi,fadf,hall,hijj,hbda,jfal,fihg,gbdi,bjlg,,",30,0,{"c":{"9":5,"10":3}}],["hgel,ljge,lkle,dghd,hjdk,kjeg,hdkj,",24,0],["fccb,dkhl,lggh,gfba,klcc,jlba,adhj,ejek,jgkf,bdfh,eeda,,",32,1],["acik,fijd,dgck,fdgh,fehf,ckej,acgd,hgia,ejij,khea,,",35,0,{"f":{"5":3},"l":{"8":"d"}}],["cedh,feik,jccj,kidb,ehjb,fkfc,hjdb,eifh,bkid,,",30,0,{"l":{"6":"c"},"c":{"9":5,"10":3}}],["ailj,jlkf,ehhf,ihei,bhka,eged,bdgd,jbbi,ljgf,kkdl,faag,,",33,1,{"f":{"4":3}}],["fhlh,fbke,akce,acge,jljh,iafk,hgii,ajij,gkce,ldcd,dfbg,bbdl,,",38,1,{"f":{"6":3},"l":{"2":"g"}}],["fbfj,kkla,diba,ejhg,elga,ajli,egke,fbhh,ldfi,ddji,khbg,,",35,0],["kalg,ghla,kjca,hllk,cbhj,fkcb,hgjb,gfaj,fcbf,,",30,0,{"f":{"7":5}}],["jbjg,ghba,jgil,kdld,flkh,fhaj,blfk,difb,aidk,giha,,",33,1],["fbdk,jelc,iife,dblf,cbjg,ldae,iajf,ecag,dlkg,kkcb,jgia,,",35,0,{"c":{"11":5,"12":3}}],["jeji,hike,hlja,bbka,bieb,kila,khla,lejh,",26,0],["gleg,djab,ealb,fkfg,jfgk,kdek,aleb,dfjl,adbj,,",30,0,{"l":{"6":"j"}}],["kkjf,bhhc,hgdg,ibhk,egkd,gecf,ebji,jdbe,aaci,difa,fcja,,",33,0,{"f":{"8":4},"l":{"1":"k"}}],["jhlc,icgb,ifei,lehe,cfjl,ahfj,eabb,abfi,gclg,gjha,,",32,1],["ffcl,ijcb,blci,dgii,bjjb,hdaa,dgha,ggdh,fjah,lclf,,",29,0,{"l":{"4":"g"},"c":{"10":5,"11":3}}],["bgid,dchi,ecig,kcdk,ebbh,kbec,ehih,gdkg,",27,0],["cghj,ffia,jljc,flel,ekfi,lika,ageg,each,jhck,kihg,,",33,1,{"f":{"2":6}}],["lefi,dblf,ggdf,flie,cici,khhg,ecdk,khbk,dbcb,eghl,,",32,0,{"f":{"9":6}}],["bafd,ekgg,eeja,igke,blcb,kiic,dlfd,gcak,fajc,dllj,jfib,,",33,0,{"l":{"9":"e"}}],["icdj,flad,jklh,daaa,chkh,ifil,dkff,chlk,jcji,,",29,0,{"c":{"9":5,"10":3}}],["ghbd,llcl,fgee,bdhc,egfg,cdlf,hbdc,bfeh,",25,0],["hjcg,ahlk,bdjg,cjhe,lbbk,ljaa,dcic,hkle,eiag,dbgi,idek,,",35,1],["facl,jkhb,egae,klch,kjfj,aghf,helg,cgcf,lbak,bbej,,",32,0,{"f":{"8":6},"l":{"3":"a"}}],["khka,dagd,heic,haee,cjac,kckg,jjji,deih,ggid,,",27,0,{"l":{"2":"a"},"c":{"9":5,"10":3}}],["cjjf,ddie,eljk,aejl,ffal,hacg,cdik,ghil,gihf,dgka,heck,,",34,1,{"f":{"6":3}}],["jcge,ligk,aaeg,bkdc,jfhk,jlbi,fbhe,gafi,bddc,hiel,jfdc,khla,,",39,1,{"l":{"10":"i"},"c":{"12":5,"13":3}}],["lhgh,jfad,ibkc,hebf,dikj,efid,ajib,gced,lkfc,gcal,jabk,ghle,,",40,0],["didi,cacd,gjgk,jekf,abga,jfeb,ckgc,bfdf,kibe,jeai,,",33,0,{"f":{"8":5}}],["ghhc,jkga,hklc,fljc,dfli,faid,jlcb,bkaa,igkd,bijb,ghfd,,",36,1],["ffic,lcji,eegf,aiji,gbhg,llbg,dfhl,akbe,ckkh,bjad,jddh,ckea,,",35,0,{"c":{"12":5,"13":3}}],["fkde,icei,lbcd,ebfk,cfbd,licl,eikb,kldf,",26,0],["ahcg,bgbi,hdci,gecd,edjl,ejai,laji,bghd,jalb,cleh,,",33,0,{"l":{"6":"b"}}],["jgbb,ejkj,akbl,hchi,djgh,eafc,eaei,agci,dfbl,igcl,kfdh,dlfk,,",42,0,{"f":{"1":4},"l":{"9":"d"}}],["bjfc,faee,caic,keha,ijgk,djid,hdie,fhbd,ahcj,kggg,bbfk,,",32,1],["eflf,ebfb,blfc,jaad,gggh,bjdl,ilcj,haic,ghad,ceih,idje,,",35,0,{"l":{"7":"d"},"c":{"11":5,"12":3}}],["ceki,eife,ikdk,lbbk,dfie,bdfc,lcdl,cflb,",25,0],["edic,ghca,beig,jhcd,fibj,jldg,laah,ffjf,biha,eceb,lldg,,",35,1,{"f":{"9":6}}],["fafe,jjhh,gfgd,iige,khci,jdka,cklg,lkae,lcdl,cahj,feid,,",34,0,{"f":{"9":6}}],["jgck,ciih,cfbf,djgb,eleh,kgib,ffbh,kdlc,alad,jkia,adgh,jele,,",39,0,{"l":{"7":"g"}}],["gblb,daid,ifkl,gdbl,ehfa,hbeg,haga,leik,dhfk,ifek,,",35,0,{"c":{"10":5,"11":3}}],["lfab,gfij,eaej,jeij,aglb,lbga,ifbf,iegl,",27,0],["hfck,ebed,ekbh,iibl,chdi,jlkj,cbdk,gjlj,cgfa,iafd,ghae,lafg,,",41,1],["gdhg,gidd,ijeg,elji,chca,fefk,ijfa,clal,fckl,jhae,dkhk,,",36,0,{"f":{"10":5},"l":{"2":"l"}}],["aalc,fkha,jfkb,baff,blch,ilji,cijk,eklc,hhej,iebe,,",30,0,{"l":{"4":"k"},"c":{"10":5,"11":3}}],["liic,jfbd,lkka,gjhc,aeld,ghde,blbc,eifj,fhfd,agag,ikck,bjeh,,",38,1,{"f":{"7":3}}],["ifcl,ghdi,gdbf,daek,hiad,cakf,jekc,ejeh,kbhl,gbgl,jflj,acbi,,",40,1,{"f":{"1":4,"2":4},"l":{"11":"l"}}],["aglb,ggdl,ecji,djcf,hfhd,aied,eija,akjf,bbki,fhbk,lkge,lcch,,",38,0],["gcbi,eldk,egia,dakc,kflb,fbkd,lfif,gecg,leda,aicb,,",33,0,{"f":{"8":4}}],["djkg,acde,fekd,klce,bilj,ickl,jfab,iagf,glbc,gibf,daje,,",36,1],["hach,cgai,acgk,glfd,lebk,jjic,llhf,gfdh,biij,akdb,jfek,edeb,,",38,0,{"c":{"12":5,"13":3}}],["ciej,gdei,afdg,jcji,ffda,jefa,iecd,cgga,",26,0],["jlgj,ejfg,dbdb,cjid,klge,keig,clkd,feil,fbci,kbfc,,",35,0,{"l":{"0":"f"}}],["igcg,khif,ejib,kdbl,fjie,cafb,elcl,ajcd,kdhj,blah,fhga,kdeg,,",42,0,{"f":{"11":4},"l":{"6":"k"}}],["eiff,glcl,cghj,dkgi,bbdd,bfgk,hjdj,ekfh,ckij,hlic,eble,,",35,1],["kgbe,fcjg,ikbf,agic,bdll,gdeb,fkae,icil,ljcj,deaf,kajd,,",38,0,{"l":{"7":"g"},"c":{"11":5,"12":3}}],["ifgd,faid,jedg,glej,fgae,jifa,aldl,leji,",26,0],["jbjg,kefj,bbek,gedg,alka,hbgh,chll,ehdk,fdfc,jadf,lcac,,",34,1,{"f":{"7":4}}],["ahhl,daig,adeg,fdhl,fjkb,fkbg,ljkf,ieih,geaj,kjdl,beib,,",37,0,{"f":{"1":5}}],["gfhl,kdec,aika,bila,ikjb,gblj,cdhe,hcbf,efgd,lhkj,fjcd,iaeg,,",40,0,{"l":{"9":"a"}}],["acjb,lijl,fbkk,hfkh,ldfi,adhc,lhdb,fajc,bjik,adic,,",35,0,{"c":{"10":5,"11":3}}],["fhlh,gfdi,ghgl,dbai,abfh,iglf,dbad,bali,",27,0],["eifl,cghb,kahj,gakb,lidj,cjah,fafl,iigc,jdec,kbkd,debe,hfgl,,",39,1],["jblb,lgfc,ajcl,eeei,dkfj,adfg,bifk,agia,kdbe,dkgj,clic,,",35,0,{"f":{"8":5},"l":{"9":"c"}}],["fdli,gkdf,ihad,febh,glaf,ealb,gabl,kgeb,kdeh,iikh,,",35,0,{"l":{"1":"i"},"c":{"10":5,"11":3}}],["fjij,gdef,gejk,dkhi,lcah,kfha,cigf,jadb,lkib,lgbh,dcec,lbae,,",41,1,{"f":{"3":5}}],["flja,bkij,ciel,dfbk,fide,heci,cgge,jadh,kadb,clhj,gklg,ahbf,,",40,1,{"f":{"10":6},"l":{"6":"d","10":"d"}}],["geba,ckdj,lhid,kebg,jjlc,flbb,fkhi,gefg,aahd,hcfe,kdcj,laii,,",37,0],["hdhe,bdbd,feal,dfha,kbca,ecci,ikjl,kafi,jlbi,hjce,jlfk,,",36,0,{"f":{"0":6}}],["jdkh,lgfi,akkj,ecai,bceh,abih,gedf,ikfg,jcbe,llda,hjdg,cbfl,,",38,1],["fbfk,lbec,bcji,jcij,egdc,diaf,hldg,alae,bgkl,ejhh,kgka,ifhd,,",39,0,{"c":{"12":5,"13":3}}],["kdbb,ecjh,bdec,lgjg,behg,ckkh,ldjl,kljg,hdce,",28,0],["aijg,ibia,cfdj,dfij,eafe,bllc,gcle,aleh,cbhd,hdbg,fhgj,,",37,0,{"l":{"7":"i"}}],["khge,dlca,hbic,cbeb,gijc,aljj,hfdl,blgk,aifd,gfdi,eafh,kjke,,",40,0,{"f":{"5":3},"l":{"6":"e"}}],["kjhf,igjb,biad,cefe,cdeh,iegc,lhhb,akfl,ldgf,lgaa,kkcd,jbij,,",38,1],["eehk,gbla,idcf,feci,glbd,bahg,keaj,idfc,fkbl,dchl,jakh,jjgi,,",41,0,{"l":{"0":"a"},"c":{"12":5,"13":3}}],["ecae,dlij,deea,cdjc,ahjl,khjk,hkii,hlci,aldk,",29,0],["bbia,chjl,bghf,gikk,dlfl,biad,jaee,cfeg,dihj,lcha,gjkc,dekf,,",40,1,{"f":{"9":5}}],["fkbg,cefh,ghec,lbkk,ilci,dfae,ajfj,jlhc,jbil,gaed,bgkd,diha,,",39,0,{"f":{"11":4}}],["cafj,dhif,khak,gfdk,ejdi,ilbj,hecg,gcil,aclb,kefg,ajel,bhdb,,",41,0,{"l":{"10":"c"}}],["hllk,idgd,kdga,hlee,acbg,ghaf,aikc,flfc,ehbi,befk,cibd,,",36,0,{"c":{"11":5,"12":3}}],["cbid,ilil,lkcb,kidh,dhhe,gkgd,cceb,gkeb,hgel,",30,0],["diec,gkcd,jlkj,fbeg,diea,lacj,fhih,lelg,bdcf,jaib,hkha,gbkf,,",43,1],["acah,hldh,jblk,ejid,gceg,lklb,bijd,ackf,edig,gfkf,ibfc,ahej,,",40,0,{"f":{"6":6},"l":{"11":"g"}}],["bebf,chje,kfac,cjah,kbhi,edfl,lifi,jldi,ldka,bacj,ekhd,,",39,0,{"l":{"7":"a"},"c":{"11":5,"12":3}}],["kajh,dhbg,akja,kdjh,bief,klbf,djei,gfec,cgci,ehfl,idal,glbc,,",42,1,{"f":{"4":4}}],["dkdf,kfcb,dhga,ebih,kjch,efai,ljbg,iakj,cbef,hgec,dlgl,ijal,,",43,1,{"f":{"7":3},"l":{"10":"e"},"c":{"12":5,"13":3}}]];
 // ---- Spiel ----
-const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+const $=id=>document.getElementById(id),cv=$('cv'),g0=cv.getContext('2d');let g=g0;
 const KEY='spielkiste.farben.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
 const PAL={a:'#e8413c',b:'#ff9a1f',c:'#ffd93b',d:'#3fbf4f',e:'#2f7fe8',f:'#9b4fd6',g:'#ff7eb6',h:'#37d0e0',i:'#8d5a3b',j:'#b6e04a',k:'#26348f',l:'#f4f1ea'};
 const WORLDS=[['Erste Tropfen','#2e9e8f'],['Bunte Mischung','#e2803a'],['Geheimfarben','#6a5acd'],['Farbenzauber','#d4497a'],['Regenbogenlabor','#2f86c9'],['Meisterklasse','#8a5a2b']];
@@ -180,7 +180,7 @@ let W=0,H=0,dpr=1,tw=40,L=160,segH=36,rad=15,pos=[],rows=[],poly=[],unit=1,GEO={
 // Geometrie eines Röhrchens (3, 4 oder 5 Plätze) als aktuelle setzen
 function geo(i){const G=GEO[capOf(i)]||GEO[4];poly=G.poly;L=G.L;return G}
 function layout(){
- dpr=Math.min(3,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+ dpr=Perf.dpr(3);W=innerWidth;H=innerHeight;
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const st=$('stage').getBoundingClientRect(),n=T.length;
  const pc=document.documentElement.classList.contains('pcwide')&&st.width<W-300,top=st.top,avH=st.height,avW=pc?Math.min(st.width-40,1100):Math.min(W,620)-(W<400?44:28);
@@ -205,7 +205,7 @@ function layout(){
   for(let k=0;k<=12;k++){const a=Math.PI*k/12;pg.push([-tw/2*Math.cos(a),rad-rad*Math.sin(a)])}
   pg.push([tw/2,Lc]);GEO[cp]={L:Lc,poly:pg}}
  geo(-1);unit=areaUpTo(segH*CAP)/CAP;
- drawBg();
+ drawBg();updPools(true);
 }
 function area(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return Math.abs(s)/2}
 // Schneidet das Vieleck an der waagerechten Linie (in Weltrichtung) h = y·cos − x·sin.
@@ -242,10 +242,11 @@ const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g2=n>>8&255,
 const HIDDEN='#3b4250';
 
 // ---- Hintergrund (einmal gezeichnet) ----
-const bgc=document.createElement('canvas'),bg=bgc.getContext('2d');
+// eigene Ebene hinter der Spiel-Leinwand: wird nur bei Größenänderung gemalt, nicht in jedem Bild kopiert
+const bgc=document.createElement('canvas'),bg=bgc.getContext('2d');bgc.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none';cv.before(bgc);
 const motes=[...Array(18)].map((_,i)=>({x:Math.random(),y:Math.random(),r:2+Math.random()*5,s:.2+Math.random()*.6,p:Math.random()*6}));
-function drawBg(){
- bgc.width=cv.width;bgc.height=cv.height;bg.setTransform(dpr,0,0,dpr,0,0);bg.clearRect(0,0,W,H);
+function drawBg(){poolForce=true;
+ const bg=bgB.getContext('2d');bgB.width=cv.width;bgB.height=cv.height;bg.setTransform(dpr,0,0,dpr,0,0);bg.clearRect(0,0,W,H);
  const R=rng(7);
  if(!document.body.classList.contains('bg'))for(let i=0;i<14;i++){const x=R()*W,y=R()*H*.8,r=30+R()*90,gr=bg.createRadialGradient(x,y,0,x,y,r);
   gr.addColorStop(0,`rgba(${[255,180,120][i%3]},${[220,255,200][i%3]},${[160,240,255][i%3]},.10)`);gr.addColorStop(1,'rgba(255,255,255,0)');bg.fillStyle=gr;bg.beginPath();bg.arc(x,y,r,0,7);bg.fill()}
@@ -262,6 +263,27 @@ function drawBg(){
   bg.fillStyle='rgba(0,0,0,.22)';bg.fillRect(x0+4,y-2+h-4,x1-x0-8,4);
  }
 }
+// Hintergrund ohne Licht (bgB) liegt im Speicher; sichtbar ist bgc = bgB + farbiges Licht unter jedem Röhrchen.
+// Ändert sich ein Licht (Farbe, Anheben), wird nur sein kleiner Streifen neu gemalt.
+const bgB=document.createElement('canvas');let poolsOn=[],poolForce=true;
+function poolList(){const out=[];for(let i=0;i<A.length;i++){if(!vis[i]||!vis[i].length||!pos[i])continue;const pl=place(i);if(Math.abs(pl.ang)>=.25)continue;
+  const u0=vis[i][0],col=u0.hid?HIDDEN:PAL[u0.c],m=/^#?([0-9a-f]{6})$/i.exec(col);if(!m)continue;const n=parseInt(m[1],16);
+  out.push({x:pl.x,y:pl.y,ang:pl.ang,rgb:`${n>>16&255},${n>>8&255},${n&255}`})}return out}
+function poolRect(p){const r=tw*1.2;return[p.x-r,p.y-tw*.75,r*2,tw*1.5]}
+function paintPools(list,rect){const[x,y,w,h]=rect,X=Math.floor(x*dpr),Y=Math.floor(y*dpr),X2=Math.ceil((x+w)*dpr),Y2=Math.ceil((y+h)*dpr);
+ bg.setTransform(1,0,0,1,0,0);bg.clearRect(X,Y,X2-X,Y2-Y);bg.drawImage(bgB,X,Y,X2-X,Y2-Y,X,Y,X2-X,Y2-Y);
+ bg.save();bg.beginPath();bg.rect(X,Y,X2-X,Y2-Y);bg.clip();bg.setTransform(dpr,0,0,dpr,0,0);bg.globalCompositeOperation='lighter';
+ for(const p of list){const q=poolRect(p);if(q[0]>x+w||q[0]+q[2]<x||q[1]>y+h||q[1]+q[3]<y)continue;
+  bg.save();bg.translate(p.x,p.y);bg.rotate(p.ang);bg.scale(1,-1);bg.translate(0,-tw*.08);bg.scale(1,.26);const lg=bg.createRadialGradient(0,0,0,0,0,tw*1.05);lg.addColorStop(0,`rgba(${p.rgb},.42)`);lg.addColorStop(.55,`rgba(${p.rgb},.14)`);lg.addColorStop(1,`rgba(${p.rgb},0)`);bg.fillStyle=lg;bg.beginPath();bg.arc(0,0,tw*1.05,0,7);bg.fill();bg.restore()}
+ bg.restore()}
+function updPools(force){if(!bgB.width)return;
+ if(force||poolForce||bgc.width!==bgB.width){poolForce=false;bgc.width=bgB.width;bgc.height=bgB.height;bg.setTransform(1,0,0,1,0,0);bg.drawImage(bgB,0,0);poolsOn=[];}
+ const list=poolList(),k=p=>p?`${p.x.toFixed(2)},${p.y.toFixed(2)},${p.ang.toFixed(3)},${p.rgb}`:'';
+ const n=Math.max(list.length,poolsOn.length),dirty=[];
+ if(list.length!==poolsOn.length){paintPools(list,[0,0,W,H]);poolsOn=list;return}
+ for(let j=0;j<n;j++)if(k(list[j])!==k(poolsOn[j])){if(poolsOn[j])dirty.push(poolRect(poolsOn[j]));dirty.push(poolRect(list[j]))}
+ for(const r of dirty)paintPools(list,[r[0]-tw*1.3,r[1],r[2]+tw*2.6,r[3]]);
+ poolsOn=list}
 function wood(c,x,y,w,h,l){
  const gr=c.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,shade('#c98d4f',.15*l));gr.addColorStop(.5,shade('#a8703a',0));gr.addColorStop(1,shade('#7a4e26',-.1));
  c.fillStyle=gr;rr(c,x,y,w,h,Math.min(h,w)*.35);c.fill();
@@ -282,9 +304,11 @@ function bubbles(i,n){geo(i);const p=pos[i];for(let k=0;k<n;k++)parts.push({x:p.
 
 // ---- Zeichnen ----
 let last=performance.now(),clock=0;
+// Levelkarte deckt alles zu: dann muss das Spielfeld nicht jedes Bild neu gemalt werden
+const mapOn=()=>!!(window.LevelMap&&LevelMap.isOpen);
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
- step(dt);render();requestAnimationFrame(frame);
+ step(dt);if(!mapOn())render();requestAnimationFrame(frame);
 }
 function step(dt){
  for(let i=0;i<A.length;i++){const a=A[i];
@@ -306,14 +330,14 @@ const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2,easeOut=t=>1-(1-t)**3;
 
 function render(){
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
- g.drawImage(bgc,0,0,W,H);
+ updPools();
  // schwebende Lichtpunkte
  const wl=worldLook(level);
  for(const m of motes){const y=((m.y-clock*m.s*.03*wl.sp)%1+1)%1*H,x=m.x*W+Math.sin(clock*m.s+m.p)*12*wl.sp,al=wl.a*(.5+.5*Math.sin(clock*1.3*wl.sp+m.p));
   if(wl.glow){const gr=g.createRadialGradient(x,y,0,x,y,m.r*3);gr.addColorStop(0,`rgba(${wl.c},${al})`);gr.addColorStop(1,`rgba(${wl.c},0)`);g.fillStyle=gr;g.beginPath();g.arc(x,y,m.r*3,0,7);g.fill()}
   else{g.fillStyle=`rgba(${wl.c},${al})`;g.beginPath();g.arc(x,y,m.r,0,7);g.fill()}}
  const order=[...A.keys()].sort((a,b)=>(A[a].pour?1:0)-(A[b].pour?1:0));
- for(const i of order)if(!A[i].pour)drawTube(i);
+ for(const i of order)if(!A[i].pour){if(!tubeCached(i))drawTube(i)}
  for(const i of order)if(A[i].pour)drawStream(A[i].pour);
  for(const i of order)if(A[i].pour)drawTube(i);
  if(hintMv)drawHint();
@@ -341,9 +365,7 @@ function drawTube(i){
  g.save();g.translate(pl.x,pl.y);g.rotate(ang);g.scale(1,-1);
  // Leuchten
  if(i===sel||full||a.glow>0){g.save();g.shadowColor=i===sel?'rgba(255,240,170,.9)':'rgba(255,201,58,.8)';g.shadowBlur=i===sel?22:14+a.glow*20;path(poly);g.fillStyle='rgba(255,255,255,.01)';g.fill();g.restore()}
- // Farbiges Licht, das durchs Glas auf das Brett fällt (nur wenn das Röhrchen steht)
- if(Math.abs(ang)<.25&&vis[i].length){const u0=vis[i][0],col=u0.hid?HIDDEN:PAL[u0.c],m=/^#?([0-9a-f]{6})$/i.exec(col);if(m){const n=parseInt(m[1],16),rgb=`${n>>16&255},${n>>8&255},${n&255}`;
-  g.save();g.globalCompositeOperation='lighter';g.translate(0,-tw*.08);g.scale(1,.26);const lg=g.createRadialGradient(0,0,0,0,0,tw*1.05);lg.addColorStop(0,`rgba(${rgb},.42)`);lg.addColorStop(.55,`rgba(${rgb},.14)`);lg.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=lg;g.beginPath();g.arc(0,0,tw*1.05,0,7);g.fill();g.restore()}}
+ // Farbiges Licht aufs Brett: liegt in der Hintergrund-Ebene (updPools), damit es sich wie bisher hell aufs Holz addiert
  // Glas hinten
  path(poly);g.fillStyle='rgba(220,245,255,.10)';g.fill();
  // Flüssigkeit
@@ -392,6 +414,17 @@ function drawTube(i){
  g.restore();
  if(!a.pour)drawSpecial(i,pl);
 }
+// Ruhende Röhrchen als fertiges Bild merken und nur noch hinkopieren (pixelgleich, spart das Neumalen von Glas, Flüssigkeit und Schein in jedem Bild)
+let noSpr=false;
+function tubeCached(i){const a=A[i],p=pos[i];
+ if(noSpr||a.pour||i===sel||a.lift>.002||Math.abs(a.sl)>.003||Math.abs(a.slv)>.03||a.shake||a.corkT<1||a.glow>0||(!lockedNow(i)&&a.unT<1)||!p)return false;
+ geo(i);const cap=capOf(i),mx=tw*.8+22,top=L+tw+Math.max(13,tw*.36)+24,bot=tw*.4+22;
+ const fx=Math.floor((p.x-mx)*dpr),fy=Math.floor((p.y-top)*dpr),key=[vis[i].map(u=>u.c+':'+u.hid+':'+u.v.toFixed(3)).join(','),complete(T[i])&&!a.noCork,cap,frozenLeft(i),lockedNow(i),tw,dpr,fx,fy,p.x,p.y].join('|');
+ let c=a.spr;if(!c||a.sprKey!==key){c=a.spr=a.spr||document.createElement('canvas');a.sprKey=key;
+  c.width=Math.ceil((p.x+mx)*dpr)-fx;c.height=Math.ceil((p.y+bot)*dpr)-fy;const x=c.getContext('2d');
+  x.setTransform(dpr,0,0,dpr,-fx,-fy);x.clearRect(fx/dpr,fy/dpr,c.width/dpr,c.height/dpr);
+  const keep=g;g=x;try{drawTube(i)}finally{g=keep}}
+ g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,fx,fy);g.restore();return true}
 function path(p){g.beginPath();p.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
 function drawStream(P){
  if(!P.stream)return;const s=P.stream;
@@ -691,7 +724,7 @@ Sound.song({bpm:88,mel:[64,0,67,69,67,0,64,62,60,0,62,64,0,0,0,0,65,0,64,62,64,0
 // gemaltes Hintergrundbild, falls vorhanden
 {const im=new Image();im.onload=()=>{document.body.classList.add('bg');if(T)drawBg()};im.src='../art/farben/labor.webp'}
 load(Math.max(1,save.level||1));
-if(location.hash==='#test')window.__fr={sol:()=>solve(T,1.5,150000,moves),won:()=>won,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap,intro,first:{f:firstF,l:firstL,c:firstC}};
+if(location.hash==='#test')window.__fr={nospr:v=>noSpr=v,sol:()=>solve(T,1.5,150000,moves),won:()=>won,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap,intro,first:{f:firstF,l:firstL,c:firstC}};
 requestAnimationFrame(frame);
 Sound.splash('Farbröhrchen',()=>{started=true;intro(level)});
 }
