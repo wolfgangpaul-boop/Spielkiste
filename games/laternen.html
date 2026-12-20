@@ -453,7 +453,7 @@ $('redo').onclick=()=>{Sound.play('tap');load(level)};
 $('again').onclick=()=>{Sound.play('tap');load(level)};
 $('next').onclick=()=>{Sound.play('tap');if(isFree(level)){$('win').hidden=true;openFree();return}load(level+1);intro()};
 function openFree(onClose){
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Laternenfest selbst zusammen.',value:save.fp,
+ FreePlay.open({map:()=>openMap(),title:'Freies Spiel',intro:'Stell dir dein Laternenfest selbst zusammen.',value:save.fp,
   groups:[
    {id:'lan',label:'Laternen',choices:[{v:0,t:'Wenige'},{v:1,t:'Mittel'},{v:2,t:'Viele'}],def:1},
    {id:'goal',label:'Ziel',choices:[{v:0,t:'Leicht',sub:'knapp die Hälfte'},{v:1,t:'Mittel',sub:'zwei Drittel'},{v:2,t:'Schwer',sub:'vier Fünftel'}],def:1},

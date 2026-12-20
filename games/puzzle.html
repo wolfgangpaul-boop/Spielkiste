@@ -124,7 +124,7 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 <div id="toast"></div>
 
 <div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Bilderpuzzle</b></div><span class="hsp"></span></header>
-<div class="hw"><div id="hcont"></div><div id="halb"></div><h3>Freies Puzzle</h3><p class="mh">Wie viele Teile?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><h4>Eigene Fotos</h4><p class="mh">Deine Fotos bleiben nur auf diesem Gerät.</p><div class="mot" id="mown"></div><input type="file" id="fpick" accept="image/*" hidden><div id="mmot"></div></div></div>
+<div class="hw"><div id="hcont"></div><div id="halb"></div><h3 id="hfree">Freies Puzzle</h3><p class="mh">Wie viele Teile?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><h4>Eigene Fotos</h4><p class="mh">Deine Fotos bleiben nur auf diesem Gerät.</p><div class="mot" id="mown"></div><input type="file" id="fpick" accept="image/*" hidden><div id="mmot"></div></div></div>
 <div id="crop" hidden><h3>Ausschnitt wählen</h3><p>Den hellen Rahmen verschieben, bis der Ausschnitt passt.</p><canvas id="ccv"></canvas><div class="row"><button class="btn" id="cno" type="button">Abbrechen</button><button class="btn big" id="cok" type="button">Puzzeln</button></div><div class="busy" id="cbusy" hidden>Einen Moment …</div></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div>
 <div id="viewer" hidden><div class="vrow"><button class="vnav" id="vprev" type="button" aria-label="Voriges Bild"><i class="ic ic-chev l"></i></button><img id="vimg" alt="" draggable="false"><button class="vnav" id="vnext" type="button" aria-label="Nächstes Bild"><i class="ic ic-chev"></i></button></div><p id="vcap"></p><p class="vh" id="vhint">Antippen zum Schließen</p></div>
@@ -513,12 +513,13 @@ function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on'
 function ui(){
  $('info').textContent=`${placed} von ${P.length} Teilen`;
  $('ghost').classList.toggle('on',ghost);$('edges').classList.toggle('on',edgesOnly);
- $('hint').disabled=won||!tray.length&&!loose.length;$('edges').disabled=won||!tray.some(i=>P[i].edge);
+ $('hint').disabled=won||!tray.length&&!loose.length;Tipps.show($('hint'),Tipps.MAX-hints);$('edges').disabled=won||!tray.some(i=>P[i].edge);
 }
 $('ghost').onclick=()=>{ghost=save.ghost=!ghost;keep();Sound.play('tap');renderBoard();ui();toast(ghost?'Vorlage an':'Vorlage aus',1200)};
 $('edges').onclick=()=>{edgesOnly=!edgesOnly;page=0;sel=null;Sound.play('whoosh');pageClamp();ui();toast(edgesOnly?'Randteile':'Alle Teile',1200)};
 $('hint').onclick=()=>{
  if(won||!tray.length&&!loose.length||fx.some(f=>f.kind==='fly'))return;
+ if(hints>=Tipps.MAX){Sound.play('bump');toast(Tipps.text);return}
  const v=view(),i=v[page*per]??v[0]??loose[0],p=P[i];if(i==null)return;
  hints++;sel=null;Sound.play('whoosh');
  fx.push({kind:'fly',i,t:0,d:.7,x0:p.dx,y0:p.dy,k0:p.dk||tk});
@@ -569,17 +570,18 @@ $('next').onclick=()=>{if(mode==='free'){openHome()}else{load(level+1);intro()}}
 $('again').onclick=()=>{if(mode==='free'){save.free=null;loadFree(info.id,info.k)}else{save.cur=null;load(level)}intro()};
 $('back').onclick=()=>{Sound.play('tap');openHome()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
-function openMap(){
+function openMap(back){
  const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*8+1,to:k*8+8,color:w.color,bg:'../art/puzzle/welt'+(k+1)+'.webp'}));
  worlds.push({name:'Endlos puzzeln',from:MAIN+1,to:1e9,color:'#6a4fb0',bg:'../art/puzzle/welt1.webp'});
  LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
   special:n=>n<=MAIN&&n%8===0?{kind:'end'}:null,
+  free:{onClick:()=>openHome(true)},onBack:back,
   onPick:n=>{Sound.play('tap');load(n);intro()}});
 }
 $('lvbtn').onclick=()=>openMap();
 // Puzzle-Startseite: Level weiterspielen oder freies Puzzle mit Bild und Teilezahl
 const thumb=id=>isOwn(id)?((OWN.find(x=>x.id===id)||{}).turl||''):`../art/puzzle/klein/${id}.webp`;
-function openHome(){
+function openHome(toFree){
  if(drag)return;sel=null;store();
  const k=save.fk??1,n=Math.max(1,save.level||1),li=levelInfo(n),f=save.free;
  let h=`<button class="hbig" id="mlv" type="button"><img src="${thumb(li.id)}" alt=""><span>Level ${n} spielen<small>${li.cols*li.rows} Teile · ${li.name}</small></span></button>`;
@@ -591,7 +593,7 @@ function openHome(){
  $('mcnt').innerHTML=FREE.map((g,i)=>`<button type="button" data-k="${i}" class="${i===k?'on':''}">${g[0]*g[1]}</button>`).join('');
  $('mmot').innerHTML=SHOW.map(c=>{const ms=c.m.filter(m=>READY.has(m[0]));return ms.length?`<h4>${c.name}</h4><div class="mot">${ms.map(m=>`<button type="button" data-id="${m[0]}" aria-label="${m[1]}"><img src="${thumb(m[0])}" alt="" loading="lazy"><span>${m[1]}</span></button>`).join('')}</div>`:''}).join('');
  renderOwn();
- $('win').hidden=true;$('home').hidden=false;$('home').scrollTop=0;
+ $('win').hidden=true;$('home').hidden=false;$('home').scrollTop=toFree?$('hfree').offsetTop-70:0;
 }
 const closeHome=()=>{$('home').hidden=true};
 // Großansicht: durch alle geschafften Bilder wischen (oder ‹ › / Pfeiltasten), Antippen schließt
@@ -612,7 +614,7 @@ $('halb').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)viewPic(b.
 $('hcont').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');
  if(b.id==='mlv'){closeHome();if(mode!=='level'||!info||info.mode!=='level'||level!==Math.max(1,save.level||1))load(Math.max(1,save.level||1));intro()}
  else if(b.id==='mfree'){closeHome();loadFree(save.free.id,save.free.k);intro()}
- else if(b.id==='mmap'){closeHome();if(mode!=='level')load(Math.max(1,save.level||1));openMap()}};
+ else if(b.id==='mmap'){closeHome();if(mode!=='level')load(Math.max(1,save.level||1));openMap(()=>openHome())}};
 $('mcnt').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');save.fk=+b.dataset.k;keep();[...$('mcnt').children].forEach(x=>x.classList.toggle('on',x===b))};
 $('mmot').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;Sound.play('tap');closeHome();loadFree(b.dataset.id,save.fk??1);intro()};
 

@@ -382,8 +382,9 @@ function traySVG(){
  for(let y=0;y<L.h;y++)for(let x=0;x<L.w;x++){const k=x+y,q=k/K;if(L.motif[y*L.w+x])s+=`<rect class="rv" data-k="${(q*16).toFixed(2)}" style="--c:rgb(255,${Math.round(206-62*q)},${Math.round(64-40*q)})" x="${x*U+7}" y="${y*U+7}" width="86" height="86" rx="20"/>`;else if(L.mask[y*L.w+x])d+=`<rect class="rd" x="${x*U+7}" y="${y*U+7}" width="86" height="86" rx="20"/>`}}
  return s+'</g><g id="rd">'+d+'</g>';
 }
+let tips=0; // Tipps in diesem Brett
 function load(n,intro=true){
- level=n;L=gen(n);occ=L.o.slice();alive=L.arrows.length;mistakes=0;streak=0;busy=false;
+ level=n;L=gen(n);occ=L.o.slice();alive=L.arrows.length;mistakes=0;streak=0;busy=false;tips=0;Tipps.show($('hint'),Tipps.MAX);
  Object.assign(BASE,{x:-P-10,y:-P-10,w:L.w*U+2*P+20,h:L.h*U+2*P+24});Object.assign(VB,BASE);setVB();requestAnimationFrame(autoZoom);
  svg.innerHTML=`<g id="world">${traySVG()}<g id="arrows">${L.arrows.map(arrowSVG).join('')}</g><g id="sparks"></g></g>`;
  $('lvl').textContent=isFree(n)?`Frei · ${L.name}`:isDaily(n)?`Tagesrätsel · ${L.name}`:`${n} · ${L.name}`;
@@ -580,15 +581,15 @@ const zIcon=()=>$('zbtn').classList.toggle('out',zoomed());
 $('zbtn').onclick=()=>{Sound.play('tap');if(zoomed()){Object.assign(VB,BASE);setVB()}else{Object.assign(VB,BASE);zoomTo(42)}zIcon()};
 function zoomTipOff(){if($('tip')&&$('tip').dataset.z)tipOff()}
 $('hint').onclick=()=>{
- if(busy)return;let i=-1;
+ if(busy)return;if(tips>=Tipps.MAX){Sound.play('bump');showTip(Tipps.text,2600);return}let i=-1;
  if(L.arrows.some(a=>a.slide&&!a.out)){const mv=slSolve(slState({w:L.w,h:L.h,arrows:L.arrows,o:occ}),0,new Set());if(mv&&mv.length)i=typeof mv[0]==='object'?mv[0].s:mv[0]}
  if(i<0)i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;
- showArrow(i);Sound.play('ding');const e=gEl(i).firstChild;e.classList.remove('hint');void e.getBBox();e.classList.add('hint');
+ tips++;Tipps.show($('hint'),Tipps.MAX-tips);showArrow(i);Sound.play('ding');const e=gEl(i).firstChild;e.classList.remove('hint');void e.getBBox();e.classList.add('hint');
  finger(i);setTimeout(()=>$('finger')?.remove(),2400);
 };
 const go=n=>{if(slow)return load(n);svg.style.transition='opacity .18s';svg.style.opacity=0;setTimeout(()=>{load(n);svg.style.opacity=1},190)};
 $('restart').onclick=()=>go(level);
-$('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return go(save.level||1);openMap({level,stars:save.stars[level]||0})};
+$('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return openMap();openMap({level,stars:save.stars[level]||0})};
 $('again').onclick=()=>{$('win').hidden=true;go(level)};
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Levelkarte: gemeinsame Karte der Spielkiste (levelmap.js); jedes offene Level zeigt sein Bild als kleines Abzeichen.
@@ -617,7 +618,7 @@ function openFree(onClose){
    {id:'hearts',label:'Fehler',choices:[{v:0,t:'Egal',sub:'ohne Herzen'},{v:1,t:'Drei Herzen',sub:'beim 3. Fehler neu'}]},
    {id:'extra',label:'Besondere Pfeile',choices:[{v:0,t:'Keine'},{v:1,t:'Schlösser'},{v:2,t:'Alle',sub:'auch Rutschpfeile'}]},
    {id:'motif',label:'Bild',pics:true,choices:[{v:-1,t:'Überraschung',bg:'linear-gradient(135deg,#ffd36b,#ef8a3c)'},...SHAPES.map(([nm,m],i)=>({v:i,t:nm,img:picColor(parse(m)),bg:'#fff4de'}))]}],
-  onStart:v=>{save.fp=v;fcfg={...fcfg,...v};go(FREE+1+(Math.random()*99990|0))},onClose});
+  map:()=>openMap(),onStart:v=>{save.fp=v;fcfg={...fcfg,...v};go(FREE+1+(Math.random()*99990|0))},onClose});
 }
 Sound.button($('snd'));
 Sound.song({bpm:100,mel:[72,0,76,0,79,0,76,74,72,0,74,76,74,0,69,0,67,0,72,0,76,0,74,72,74,0,72,0,67,0,0,0],bass:[48,55,57,53,48,55,53,55]});
