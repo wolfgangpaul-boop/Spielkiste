@@ -74,6 +74,7 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 @media(min-width:700px){.lm-banner,.lm-daily{max-width:540px;margin-left:auto;margin-right:auto}.lm-daily{width:calc(100% - 28px)}.lm-world::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) calc(50% - 330px),rgba(0,0,0,0) calc(50% + 330px),rgba(0,0,0,.28))}.lm-head{padding-left:max(14px,calc(50% - 400px));padding-right:max(14px,calc(50% - 400px))}}
 .lm-road{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
 .lm-road path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.lm-painted svg.lm-road{display:none}
 .lm-r0{stroke:rgba(60,30,5,.35);stroke-width:40px;transform:translate(0,5px)}
 .lm-r1{stroke:#c98d4e;stroke-width:36px}
 .lm-r2{stroke:#f3d7a0;stroke-width:26px}
