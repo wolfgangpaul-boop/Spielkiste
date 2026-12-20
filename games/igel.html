@@ -31,6 +31,8 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 #info{display:block;font-size:16px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 #toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:5;max-width:min(92vw,440px);width:max-content;padding:12px 18px;border-radius:18px;background:rgba(255,250,240,.97);color:#3e2a16;font-weight:700;font-size:18px;line-height:1.35;text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* Hinweise oben im Himmel, damit sie nie das Spielfeld verdecken */
+@media (orientation:portrait),(max-height:520px){#toast{bottom:auto;top:calc(72px + env(safe-area-inset-top))}}
 .overlay{background:rgba(16,12,6,.45)}
 .box{background:linear-gradient(#fffdf8,#f5ecda);color:#3e2a16;color-scheme:light}
 .box h2{color:#4a2c12}.box p{color:#6b5038}
@@ -53,6 +55,8 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i></i><i></i><i></i></div><h2 id="wint">Geschafft!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 <div class="overlay" id="lose" hidden><div class="box"><h2>Fast!</h2><p id="losetext"></p><div class="row"><button class="btn" id="lmap">Karte</button><button class="btn big" id="retry">Nochmal</button></div></div></div>
 <script>
+// Handy quer (auch breite Android-Handys über 900 px): keine PC-Seitenleisten, sonst bleibt fürs Spiel kaum Platz
+const LANDQ=matchMedia('(max-height:520px) and (orientation:landscape)'),pcCls=()=>document.documentElement.classList.toggle('pcwide',!LANDQ.matches);pcCls();
 {
 const K=IgelKern,{SX,SY,MAXPULL,VMAX,WX,DT,G,RAC,HEDGE,WORLDS,MAIN}=K;
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),bgc=$('bgc'),bg=bgc.getContext('2d');
@@ -64,12 +68,14 @@ const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:sav
 // ---------- Bilder (gemalt; fehlt eins, wird einfach gezeichnet) ----------
 const ART='../art/igel/',IMG={};
 function img(n){if(IMG[n]!==undefined)return IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth?IMG[n]:null;const i=new Image();IMG[n]=i;i.onload=()=>{cache={};bgDirty=true};i.onerror=()=>{IMG[n]=false};i.src=ART+n+'.webp';return null}
-const PRE=['igel','drei','stachel','stachel-an','kastanie','puste','puste-schirm','klein','waschbaer','waschbaer-au','waschbaer-topf','waschbaer-lacht','schleuder',
+const PRE=['igel','drei','stachel','stachel-an','kastanie','puste','puste-schirm','waschbaer','waschbaer-au','waschbaer-topf','waschbaer-lacht','schleuder',
  'holz-lang','holz-lang-1','holz-kurz','holz-kurz-1','stein-lang','stein-lang-1','stein-kurz','stein-kurz-1','eis-lang','eis-lang-1','eis-kurz','eis-kurz-1','knallkiste','erde','staub',...[0,1,2,3,4,5].flatMap(k=>['sp-holz-'+k,'sp-stein-'+k,'sp-eis-'+k]),'welt1','welt2','welt3','welt4','welt5','welt6'];
 PRE.forEach(img);
 
 // ---------- Zustand ----------
 let W=0,H=0,dpr=1,s=20,ox=0,oy=0,level=1,L=null,sim=null,state='idle',queue=[],cur=null,aim=null,trail=[],lastTrail=[],parts=[],texts=[],clock=0,shake=0,shots=0,started=false,paused=false,cache={},bgDirty=true,hop=null,endT=0,idleT=0,flash=0;
+// Kamera: nur am Handy hochkant näher heran; sie fährt dem Igel nach (cam in Metern, 0 = Schleuder links)
+let cam=0,camT=0,camMax=0,baseOx=0,tourT=0,holdT=0,camPx=null;
 const X=x=>ox+x*s,Y=y=>oy-y*s;
 
 // ---------- Geräusche (selbst erzeugt, mit Abwechslung) ----------
@@ -116,11 +122,11 @@ function poof(x,y,r){dust(x,y,r*1.6,1);for(let i=0;i<7;i++){const a=i/7*Math.PI*
 function load(n){
  level=n;save.level=n;keep();L=K.level(n);sim=new K.Sim(L,onEv);sim.settle(150);
  queue=L.hedges.slice();cur=null;aim=null;trail=[];lastTrail=[];parts=[];texts=[];shots=0;state='load';endT=0;idleT=0;
- $('lvl').textContent='Level '+n;$('win').hidden=true;$('lose').hidden=true;hudInfo();layout();nextHedge(true);
+ $('lvl').textContent='Level '+n;$('win').hidden=true;$('lose').hidden=true;hudInfo();layout();nextHedge(true);if(camMax){cam=camT=camMax;tourT=2.4;holdT=0;ox=baseOx-cam*s;camPx=null}
 }
 function hudInfo(){if(!sim)return;const n=sim.alive('rac');$('info').textContent=n===0?'Alle Waschbären weg!':n===1?'Noch 1 Waschbär':'Noch '+n+' Waschbären'}
 function nextHedge(first){if(!queue.length){cur=null;return false}cur=queue.shift();state='load';hop={t:first?.3:0,from:qPos(0)};return true}
-function qPos(i){const r=HEDGE.igel.r;return{x:SX-1.05-i*.82,y:r}}
+function qPos(i){const r=HEDGE.igel.r,d=Math.min(.82,(SX-.8)/Math.max(1,queue.length-1));return{x:SX-1.05-i*d,y:r}}
 
 // ---------- Bildschirm ----------
 function layout(){
@@ -128,13 +134,14 @@ function layout(){
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const pc=matchMedia('(min-width:900px) and (min-aspect-ratio:5/4), (max-height:520px) and (orientation:landscape)').matches,top=pc?Math.max($('back').closest('.bar').getBoundingClientRect().bottom,document.querySelector('footer.bar').getBoundingClientRect().bottom)-r.top+8:54,HY=Math.max(5.6,(L?L.top:4)+1.4);
  let gp=Math.max(34,Math.min(70,H*.1));
- s=Math.min(W/(WX+1.4),(H-gp-top)/HY);
+ s=Math.min(W/(WX+1.4),(H-gp-top)/HY);camMax=0;
+ if(!pc&&W<H){const s2=Math.min(W/10.5,(H-gp-top)/HY);if(s2>s*1.15){s=s2;camMax=Math.max(0,WX+1.4-W/s)}}
  gp=Math.max(gp,(H-HY*s-top)*.3);
- ox=(W-WX*s)/2+.5*s;oy=H-gp;cache={};bgDirty=true;
+ baseOx=camMax?.7*s:(W-WX*s)/2+.5*s;cam=Math.min(cam,camMax);ox=baseOx-cam*s;oy=H-gp;cache={};bgDirty=true;camPx=null;
 }
 const GLS=[.79,.79,.79,.79,.79,.79]; // Bodenlinie je Weltbild
 function makeBg(){
- bgDirty=false;const R=bgc.getBoundingClientRect(),BW=innerWidth,BH=innerHeight,c=bg;bgc.width=Math.round(BW*dpr);bgc.height=Math.round(BH*dpr);c.setTransform(dpr,0,0,dpr,0,0);
+ bgDirty=false;const R=bgc.getBoundingClientRect(),BW=Math.ceil(innerWidth+camMax*s);bgc.style.width=BW+'px';bgc.style.right='auto';const BH=innerHeight,c=bg;bgc.width=Math.round(BW*dpr);bgc.height=Math.round(BH*dpr);c.setTransform(dpr,0,0,dpr,0,0);
  const cr=cv.getBoundingClientRect(),gy=cr.top+oy;           // Bodenlinie in Seitenkoordinaten
  const w=L?L.w:0,im=img('welt'+(w+1));
  if(im){ // gemaltes Weltbild: seine Bodenlinie (GLS, Anteil der Bildhöhe) liegt genau auf unserer Bodenlinie
@@ -243,8 +250,15 @@ let acc=0,last=performance.now();
 function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(paused)return;clock+=dt;
  if(sim&&started){acc+=dt;let n=0;while(acc>=DT&&n<4){step();acc-=DT;n++}if(n===4)acc=0}
  for(const p of parts){p.t+=dt;if(p.k==='chip'||p.k==='spark'){p.vy-=G*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=(p.vr||0)*dt;if(p.y<.05&&p.k==='chip'){p.y=.05;p.vy*=-.3;p.vx*=.6}}else{p.x+=p.vx*dt;p.y+=p.vy*dt}}
- parts=parts.filter(p=>p.t<p.life);shake*=.88;flash=Math.max(0,flash-dt*2.5);
+ parts=parts.filter(p=>p.t<p.life);shake*=.88;if(camMax)camera(dt);flash=Math.max(0,flash-dt*2.5);
  draw(sim?Math.min(1,acc/DT):1)}
+function camera(dt){
+ if(tourT>0){if(started)tourT-=dt;camT=tourT>1.3?camMax:0}
+ else if(state==='fly'){let mx=-9;for(const u of sim.us)if(!u.dead&&u.kind==='hedge'&&u.x<WX+1)mx=Math.max(mx,u.x);if(mx>-9)camT=Math.max(0,Math.min(camMax,mx-W/s*.42))}
+ else if(state==='won'||state==='lost')camT=camMax;
+ else if(holdT>0)holdT-=dt;else camT=0;
+ cam+=(camT-cam)*Math.min(1,dt*(state==='fly'?4:2.4));if(Math.abs(camT-cam)<.002)cam=camT;
+ ox=baseOx-cam*s;const px=Math.round(cam*s*2)/2;if(px!==camPx){camPx=px;bgc.style.transform=`translate3d(${-px}px,0,0)`}}
 function step(){
  if(state==='load'&&hop){hop.t+=DT;if(hop.t>=.45){hop=null;state='ready';idleT=0;introHedge()}}
  if(state==='ready')idleT+=DT;
@@ -252,7 +266,7 @@ function step(){
  if(state==='fly'){const m=sim.shot&&sim.shot.main;if(m&&!m.dead&&sim.t%3===0)trail.push({x:m.x,y:m.y});
   const left=sim.alive('rac');
   if(left===0){endT+=DT;if(endT>1.6||sim.done())win()}
-  else if(sim.done()){sim.endShot();if(!nextHedge())lose()}}
+  else if(sim.done()){sim.endShot();holdT=.9;if(!nextHedge())lose()}}
 }
 function win(){if(state==='won')return;state='won';sim.endShot&&sim.endShot();
  const st=shots<=L.par?3:shots<=L.par+1?2:1;save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);store();Sound.play('win');
@@ -265,6 +279,7 @@ function shoot(p,a){if(state!=='ready'||!cur)return;lastTrail=trail.length?trail
 
 // ---------- Bedienung: irgendwo hinziehen, loslassen; im Flug tippen ----------
 cv.addEventListener('pointerdown',e=>{if(!started)return;A();loadSfx();
+ if(tourT>0)tourT=Math.min(tourT,1.3);
  if(state==='ready'){aim={x0:e.clientX,y0:e.clientY,p:0,a:.6,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
  else if(state==='fly'){sim.special()}});
 cv.addEventListener('pointermove',e=>{if(!aim||e.pointerId!==aim.id)return;const dx=e.clientX-aim.x0,dy=e.clientY-aim.y0,d=Math.hypot(dx,dy),P=Math.max(90,Math.min(170,Math.min(W,H)*.3));
@@ -298,12 +313,12 @@ $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
 Sound.button($('snd'));
 Sound.song({bpm:100,mel:[67,0,72,0,71,72,74,0,72,0,67,0,64,0,67,0,69,0,71,72,74,0,76,0,74,72,71,0,72,0,0,0],bass:[48,43,48,43,45,41,43,43]});
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(!paused)last=performance.now()});
-let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(layout)});
+let rz=0;addEventListener('resize',()=>{pcCls();cancelAnimationFrame(rz);rz=requestAnimationFrame(layout)});
 load(Math.max(1,Math.min(save.level||1,save.max||1)));requestAnimationFrame(frame);
-if(location.hash==='#test')window.__ig={setCur:t=>{cur=t},load,shoot,special:()=>sim.special(),sim:()=>sim,state:()=>state,L:()=>L,start:()=>{started=true},X,Y,step,cam:()=>({s,ox,oy,W,H})};
+if(location.hash==='#test')window.__ig={setCur:t=>{cur=t},load,shoot,special:()=>sim.special(),sim:()=>sim,state:()=>state,L:()=>L,start:()=>{started=true},X,Y,step,cam:()=>({s,ox,oy,W,H,cam,camMax,tourT})};
 // Hochkant ist alles klein: ein paarmal freundlich vorschlagen, das Handy zu drehen
 function turnTip(){if(innerHeight>innerWidth*1.2&&innerWidth<600){const k='spielkiste.igel.quer',n=+(localStorage.getItem(k)||0);if(n<3){localStorage.setItem(k,n+1);setTimeout(()=>toast('Tipp: Halte das Handy quer, dann wird alles größer.',4500),1500)}}}
-Sound.splash('Igelschleuder',()=>{started=true;intro();introHedge();turnTip()});
+Sound.splash('Igelschleuder',()=>{started=true;if(camMax)tourT=2.4;intro();introHedge();turnTip()});
 }
 </script>
 </body>
