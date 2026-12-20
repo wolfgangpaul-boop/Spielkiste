@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Malen nach Zahlen</title>
+<meta name="claude:search" content="Malen nach Zahlen mit gemalten Bildern: Farbe wählen, Flächen mit derselben Zahl antippen, dabei erscheint das echte Gemälde. 56 Level in sieben Stufen von 6 bis 20 Farben, Zoomen mit zwei Fingern oder Mausrad, Tipp sucht die nächste Fläche, Sterne und Levelkarte.">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<script src="../sound.js"></script>
+<script src="../levelmap.js"></script>
+<style>
+body{display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#3a2a1e radial-gradient(120% 90% at 50% 35%,#6b4c34 0%,#4a3324 55%,#2a1c12 100%)}
+header.bar,footer.bar{position:relative;z-index:2}
+header.bar{background:linear-gradient(rgba(30,18,8,.6),rgba(30,18,8,0))}
+#stage{flex:1;position:relative;z-index:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+footer#dock{flex-direction:column;align-items:stretch;gap:6px;padding-top:2px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(30,18,8,0),rgba(30,18,8,.62) 30%)}
+.ttl b{text-shadow:0 2px 6px rgba(0,0,0,.45);white-space:nowrap}
+#info{display:block;font-size:15px;font-weight:600;white-space:nowrap}
+header .btn,#tools .tb{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
+header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+@media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:14px}}
+/* Farbleiste: runde Farbkleckse mit Zahl; am Handy waagerecht zum Wischen, am PC als Raster rechts */
+#pal{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:12px 14px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
+#pal::-webkit-scrollbar{display:none}
+.sw{flex:0 0 auto;position:relative;width:58px;height:58px;border:0;padding:0;border-radius:50%;scroll-snap-align:center;background:none;transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.sw canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sw b{position:relative;font:800 22px/58px var(--font);display:block;text-align:center;font-variant-numeric:tabular-nums}
+.sw.dk b{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 6px rgba(0,0,0,.35)}
+.sw.lt b{color:#2e1d0c;text-shadow:0 1px 0 rgba(255,255,255,.75)}
+.sw.on{transform:translateY(-4px) scale(1.12)}
+.sw.on::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid #ffd76a;box-shadow:0 0 0 2px rgba(60,30,5,.55),0 0 14px rgba(255,215,106,.7)}
+.sw.done{opacity:0;transform:scale(.3);pointer-events:none}
+.sw.gone{display:none}
+.sw.ping{animation:ping .7s ease-out 2}
+@keyframes ping{40%{transform:translateY(-8px) scale(1.18)}}
+#tools{display:flex;gap:8px;justify-content:center}
+#tools .tb{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;max-width:170px;min-height:52px;border-radius:18px;font-size:17px;padding:0 12px}
+#tools .tb .ic2{display:block;width:30px;height:30px;flex:none;background:center/contain no-repeat}
+#tools .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.6}
+@media(max-width:360px){#tools .tb .lb{display:none}}
+#toast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:5;max-width:min(92vw,420px);width:max-content;padding:12px 18px;border-radius:18px;background:#fffaf0;color:#3e2a16;font-weight:700;font-size:17px;line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#win .box{position:relative;overflow:visible;padding-top:30px}
+#win .stars{display:flex;justify-content:center;gap:6px;margin:-4px 0 4px}
+#win .stars i{display:inline-block;font-size:58px;line-height:1;transform:scale(0)}
+#win .stars i.show{animation:star .5s cubic-bezier(.2,1.6,.4,1) forwards}
+#win .stars i:nth-child(2){font-size:70px;margin-top:-12px}
+@keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+#win .tip{font-size:15px;margin:-8px 0 16px}
+#win.low{place-items:end center;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#viewb{margin-top:12px;min-height:52px;font-size:18px}
+/* PC: Farben in der rechten Leiste als Raster (die Leisten selbst ordnet common.css an) */
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+ html.pcwide footer#dock{gap:14px}
+ html.pcwide #pal{flex-wrap:wrap;overflow:visible;justify-content:center;gap:12px 10px;padding:8px 0;touch-action:auto;max-width:220px;align-self:center}
+ html.pcwide .sw.done{display:none}
+ html.pcwide #tools{flex-direction:column;align-items:center;gap:12px}
+ html.pcwide #tools .tb{width:100%;max-width:200px;flex:none;min-height:56px;justify-content:flex-start;padding:0 16px}
+}
+</style>
+</head>
+<body>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Level</button></header>
+<main id="stage"><canvas id="cv"></canvas></main>
+<footer class="bar" id="dock">
+ <div id="pal" role="listbox" aria-label="Farben"></div>
+ <div id="tools">
+  <button class="tb" id="snd"></button>
+  <button class="tb" id="fit" aria-label="Ganzes Bild"><i class="ic2" data-i="fit"></i><span class="lb">Ganzes Bild</span></button>
+  <button class="tb" id="hint" aria-label="Tipp"><i class="ic2" data-i="hint"></i><span class="lb">Tipp</span></button>
+ </div>
+</footer>
+<div id="toast"></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div>
+
+<script>
+{
+// ---- Bilder und Level ----
+// Die Bilder sind die gemalten Motive des Bilderpuzzles (art/puzzle/<id>.webp). Für jedes Bild liegt in art/malen/<id>.json
+// eine Zahlenkarte: Farbnummer je Bildpunkt (800×800, lauflängen-kodiert), Farbpalette und Platz der Zahl je Fläche.
+// Erzeugt offline (Glätten, Farben bündeln, kleine Flächen auflösen). Reihenfolge: von wenigen großen Flächen zu vielen kleinen.
+const NAMES={garten:'Bauerngarten',bauernhof:'Bauernhof',obstgarten:'Obstgarten',baeckerei:'Dorfbäckerei',fenster:'Blumenfenster',huehner:'Hühnerhof',bienen:'Bienenwiese',markt:'Wochenmarkt',leuchtturm:'Leuchtturm',hafen:'Fischerhafen',bergsee:'Bergsee',riff:'Korallenriff',strand:'Am Strand',muehle:'Wassermühle',schwaene:'Schwanenteich',segeln:'Segelboote',alpen:'Bergpanorama',herbstwald:'Herbstwald',wasserfall:'Wasserfall',fjord:'Fjord',oase:'Wüstenoase',nordlicht:'Nordlicht',reisterrassen:'Reisterrassen',japangarten:'Japanischer Garten',venedig:'Venedig',alpendorf:'Alpendorf',tulpen:'Tulpenfeld',lavendel:'Lavendelfeld',toskana:'Toskana',dampflok:'Dampflok',ballone:'Heißluftballons',burg:'Burg am Fluss',fuechse:'Füchse im Herbst',pinguine:'Pinguine',vogelhaus:'Vogelhaus im Winter',schmetterlinge:'Schmetterlinge',pferde:'Pferdekoppel',igel:'Igel im Laub',eichhoernchen:'Eichhörnchen',rehe:'Waldlichtung',kueche:'Weihnachtsbäckerei',stube:'Gute Stube',blumenladen:'Blumenladen',weihnachtsmarkt:'Weihnachtsmarkt',winterwald:'Winterwald',kuerbis:'Herbsternte',kaffeetafel:'Kaffeetafel',sternennacht:'Sternennacht',seealpen:'Alpensee im Morgenlicht',kueste:'Steilküste',dolomiten:'Dolomiten',herbstsee:'Indian Summer',island:'Island',mohnfeld:'Mohnfeld',highlands:'Schottische Highlands',kirschsee:'Kirschblüte am See'};
+const ORDER='leuchtturm tulpen mohnfeld dolomiten seealpen reisterrassen kirschsee schmetterlinge pinguine sternennacht kueste herbstsee alpen strand nordlicht oase kaffeetafel schwaene lavendel dampflok hafen highlands riff winterwald bienen wasserfall fjord obstgarten alpendorf weihnachtsmarkt pferde kuerbis island garten stube blumenladen bauernhof bergsee rehe ballone muehle huehner herbstwald baeckerei toskana eichhoernchen fenster segeln vogelhaus japangarten venedig kueche igel fuechse markt burg'.split(' ');
+const MAIN=ORDER.length;
+const WORLDS=[{name:'Erste Bilder',color:'#4f9a3a'},{name:'Leichte Hand',color:'#2f86c9'},{name:'Farbenspiel',color:'#d4783a'},{name:'Feiner Pinsel',color:'#8a5a2b'},{name:'Viele Farben',color:'#b0466e'},{name:'Meisterwerke',color:'#5b4fb0'},{name:'Großes Atelier',color:'#2f7a6a'}];
+const levelId=n=>ORDER[(n-1)%MAIN];
+
+// ---- Speicher ----
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+const KEY='spielkiste.malen.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
+let save={level:1,max:1,stars:{},cur:null,album:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,stars:{...(s.stars||{})},album:{...(s.album||{})}}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'malen',save,score:save.max-1},'*')};
+const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- Zustand ----
+let level=1,id='',S=800,pal=[],R=[],comp=null,filled=null,left=0,sel=0,hints=0,won=false,started=false,ready=false;
+let src=null,ghost=null,edge=null,artC=null,artX=null,artD=null,photo=null;
+let W=0,H=0,dpr=1,fitS=1,vs=1,vx=0,vy=0,anims=[],fx=[],dirty=true,winT=-1,introT=-1,flyTo=null,pulse=null;
+
+// ---- Zahlenkarte laden ----
+function decode(d){
+ S=d.s;const bin=atob(d.map),n=S*S,m=new Uint8Array(n);let p=0;
+ for(let i=0;i<bin.length;i+=2){const v=bin.charCodeAt(i),l=bin.charCodeAt(i+1);m.fill(v,p,p+l);p+=l}
+ // Flächen = zusammenhängende Gebiete gleicher Farbnummer (4er-Nachbarschaft, wie bei der Erzeugung)
+ const c=new Int32Array(n).fill(-1),st=new Int32Array(n);R=[];
+ for(let i=0;i<n;i++){if(c[i]>=0)continue;const k=m[i],r=R.length;let sp=0,cnt=0,x0=S,y0=S,x1=0,y1=0;st[sp++]=i;c[i]=r;
+  while(sp){const j=st[--sp],x=j%S,y=(j-x)/S;cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   if(x>0&&c[j-1]<0&&m[j-1]===k){c[j-1]=r;st[sp++]=j-1}if(x<S-1&&c[j+1]<0&&m[j+1]===k){c[j+1]=r;st[sp++]=j+1}
+   if(y>0&&c[j-S]<0&&m[j-S]===k){c[j-S]=r;st[sp++]=j-S}if(y<S-1&&c[j+S]<0&&m[j+S]===k){c[j+S]=r;st[sp++]=j+S}}
+  R.push({k,n:cnt,x0,y0,x1,y1,lx:(x0+x1)/2,ly:(y0+y1)/2,lr:2})}
+ // Platz der Zahl (größter Innenkreis, vorberechnet)
+ for(const[x,y,r]of d.lab){const q=c[y*S+x];if(q>=0&&r>R[q].lr){R[q].lx=x+.5;R[q].ly=y+.5;R[q].lr=r}}
+ comp=c;pal=d.pal;
+ edge=new Uint8Array(n);for(let i=0;i<n;i++){const x=i%S,a=c[i];if(x<S-1&&c[i+1]!==a||i+S<n&&c[i+S]!==a||x>0&&c[i-1]!==a||i>=S&&c[i-S]!==a)edge[i]=1}
+}
+// Bildpunkte des Gemäldes und die blasse Bleistift-Vorlage
+function prepImage(img){
+ const t=document.createElement('canvas');t.width=t.height=S;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,S,S);
+ src=x.getImageData(0,0,S,S).data;ghost=new Uint8ClampedArray(S*S);
+ for(let i=0,j=0;i<S*S;i++,j+=4){const l=src[j]*.3+src[j+1]*.59+src[j+2]*.11;ghost[i]=250*.85+l*.15}
+ artC=document.createElement('canvas');artC.width=artC.height=S;artX=artC.getContext('2d');artD=artX.createImageData(S,S);
+}
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+// Ein Bildpunkt: gemalt = Gemälde, offen = Vorlage (gewählte Farbe schraffiert), Rand = feine Linie
+function px(i,mix,col){
+ const d=artD.data,j=i*4,r=comp[i];
+ if(filled[r]){if(mix>0){d[j]=src[j]+(col[0]-src[j])*mix;d[j+1]=src[j+1]+(col[1]-src[j+1])*mix;d[j+2]=src[j+2]+(col[2]-src[j+2])*mix}else{d[j]=src[j];d[j+1]=src[j+1];d[j+2]=src[j+2]}}
+ else{const x=i%S,y=(i-x)/S;let v=ghost[i];
+  if(R[r].k===sel){v=((x+y)>>2)&1?v-34:v-18;if(edge[i]){d[j]=120;d[j+1]=96;d[j+2]=60;d[j+3]=255;return}}
+  if(edge[i]){d[j]=d[j+1]=d[j+2]=v-110;d[j+3]=255;return}
+  d[j]=v;d[j+1]=v-2;d[j+2]=v-8}
+ d[j+3]=255;
+}
+function paintAll(){for(let i=0;i<S*S;i++)px(i,0);artX.putImageData(artD,0,0);dirty=true}
+function paintRegion(r,mix,col){const q=R[r];for(let y=q.y0;y<=q.y1;y++)for(let i=y*S+q.x0,e=y*S+q.x1;i<=e;i++)if(comp[i]===r)px(i,mix,col);
+ artX.putImageData(artD,0,0,q.x0,q.y0,q.x1-q.x0+1,q.y1-q.y0+1);dirty=true}
+function paintColor(k){for(let r=0;r<R.length;r++)if(R[r].k===k&&!filled[r])paintRegion(r,0)}
+
+// ---- Ansicht: Zoomen und Schieben ----
+function layout(){
+ const st=$('stage').getBoundingClientRect();dpr=Math.min(3,devicePixelRatio||1);W=st.width;H=st.height;
+ cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ const m=W<500?8:20;fitS=Math.min(W-2*m,H-2*m)/S;
+ if(!layout.done||vs<fitS*1.01){vs=fitS;vx=(W-S*vs)/2;vy=(H-S*vs)/2}clampView();layout.done=1;dirty=true;
+}
+const maxS=()=>Math.max(fitS*2,Math.min(fitS*9,6));
+function clampView(){vs=Math.max(fitS,Math.min(maxS(),vs));const bw=S*vs,bh=S*vs;
+ const mx=Math.min(24,W*.06),my=Math.min(24,H*.06);vx=bw<=W-2*mx?(W-bw)/2:Math.min(mx,Math.max(W-mx-bw,vx));vy=bh<=H-2*my?(H-bh)/2:Math.min(my,Math.max(H-my-bh,vy))}
+function zoomAt(f,x,y){const ns=Math.max(fitS,Math.min(maxS(),vs*f));const k=ns/vs;vx=x-(x-vx)*k;vy=y-(y-vy)*k;vs=ns;clampView();dirty=true;if(vs>fitS*1.5)window.Coach&&Coach.did('zoom')}
+// weich zu einem Ziel fahren (Tipp, Ganzes Bild, Sieg)
+function glide(s,cx,cy,d){const o=[vs,vx,vy];vs=s;vx=W/2-cx*s;vy=H/2-cy*s;clampView();s=vs;cx=(W/2-vx)/vs;cy=(H/2-vy)/vs;[vs,vx,vy]=o;flyTo={t:0,d:d||.6,s0:vs,x0:vx,y0:vy,s1:s,cx,cy};dirty=true}
+
+// ---- Zeichnen (nur wenn sich etwas ändert: schont Akku und langsame Handys) ----
+let last=0;
+function frame(now){
+ requestAnimationFrame(frame);
+ const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+ if(flyTo){const f=flyTo;f.t+=dt;const u=Math.min(1,f.t/f.d),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+  const s=f.s0+(f.s1-f.s0)*e,tx=W/2-f.cx*f.s1,ty=H/2-f.cy*f.s1;vs=s;
+  // Mittelpunkt gleitet mit
+  const c0x=(W/2-f.x0)/f.s0,c0y=(H/2-f.y0)/f.s0,cx=c0x+(f.cx-c0x)*e,cy=c0y+(f.cy-c0y)*e;vx=W/2-cx*s;vy=H/2-cy*s;
+  if(u>=1){flyTo=null;clampView()}dirty=true}
+ if(anims.length){for(const a of anims){a.t+=dt;const u=Math.min(1,a.t/.55);paintRegion(a.r,u<.25?1:1-(u-.25)/.75,a.col);if(u>=1)a.dead=1}anims=anims.filter(a=>!a.dead)}
+ if(fx.length||pulse||winT>=0&&winT<9||introT>=0)dirty=true;
+ if(!dirty||!artC)return;dirty=false;
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(dpr,0,0,dpr,0,0);
+ const bx=vx,by=vy,bw=S*vs;
+ // Leinwand mit Schatten und hellem Papierrand
+ g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=22;g.shadowOffsetY=8;g.fillStyle='#f7f1e4';const pr=Math.max(4,bw*.012);g.fillRect(bx-pr,by-pr,bw+2*pr,bw+2*pr);g.restore();
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.drawImage(artC,bx,by,bw,bw);
+ // Vorschau beim Start: erst das fertige Bild, dann wird es zur Vorlage
+ if(introT>=0&&photo){introT+=dt;const a=introT<1.4?1:Math.max(0,1-(introT-1.4)/.6);if(a>0){g.globalAlpha=a;g.drawImage(photo,bx,by,bw,bw);g.globalAlpha=1}else introT=-1}
+ if(won&&photo){g.drawImage(photo,bx,by,bw,bw)}
+ // Zahlen
+ if(!won&&introT<0){
+  g.textAlign='center';g.textBaseline='middle';
+  const x0=-vx/vs,y0=-vy/vs,x1=(W-vx)/vs,y1=(H-vy)/vs;
+  for(let r=0;r<R.length;r++){if(filled[r])continue;const q=R[r];if(q.lx<x0||q.lx>x1||q.ly<y0||q.ly>y1)continue;
+   const lab=String(q.k+1),fs=Math.min(30,q.lr*vs*(lab.length>1?1.05:1.3));if(fs<11)continue;
+   const on=q.k===sel;g.font=`${on?800:700} ${fs}px Spielschrift,serif`;g.fillStyle=on?'#2a1606':'#6a5642';g.fillText(lab,vx+q.lx*vs,vy+q.ly*vs+fs*.04)}
+ }
+ // Tipp-Ring
+ if(pulse){pulse.t+=dt;const q=R[pulse.r],a=Math.max(0,1-pulse.t/2.4),rr=Math.max(18,q.lr*vs*1.4)+10*Math.sin(pulse.t*7);
+  g.save();g.globalAlpha=a;g.lineWidth=4;g.strokeStyle='#ffcf4a';g.shadowColor='rgba(255,200,60,.9)';g.shadowBlur=14;g.beginPath();g.arc(vx+q.lx*vs,vy+q.ly*vs,rr,0,7);g.stroke();g.restore();if(a<=0||filled[pulse.r])pulse=null}
+ // Funken
+ for(const f of fx){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=(f.kind==='conf'?260:40)*dt;f.rot+=f.vr*dt;const a=Math.max(0,1-f.t/f.life);if(a<=0){f.dead=1;continue}
+  g.save();g.globalAlpha=a;g.translate(vx+f.x*vs,vy+f.y*vs);g.rotate(f.rot);g.fillStyle=f.col;
+  if(f.kind==='conf')g.fillRect(-f.r,-f.r*.45,f.r*2,f.r*.9);else{g.shadowColor=f.col;g.shadowBlur=10;g.beginPath();for(let k=0;k<8;k++){const rr=k%2?f.r*.3:f.r,an=k*Math.PI/4;g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}g.fill()}g.restore()}
+ fx=fx.filter(f=>!f.dead);
+ // Siegmoment: Glanz über das fertige Gemälde, Namensschild
+ if(winT>=0&&winT<9){winT+=dt;
+  if(winT>.6&&winT<4.6&&Math.random()<dt*24)fx.push({kind:'spark',x:Math.random()*S,y:Math.random()*S*.9,vx:0,vy:-30-Math.random()*30,r:4+Math.random()*7,col:Math.random()<.5?'#fff8d0':'#ffd75e',rot:0,vr:0,t:0,life:1.2+Math.random()*.8});
+  const u=(winT<2.6?winT-.6:winT-2.8)/1.4;if(u>0&&u<1){g.save();g.beginPath();g.rect(bx,by,bw,bw);g.clip();const x=bx-bw*.5+u*bw*2,gr=g.createLinearGradient(x-bw*.25,by,x+bw*.25,by+bw);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,235,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(bx,by,bw,bw);g.restore()}
+  const a=Math.max(0,Math.min(1,(winT-1)/.5));if(a>0){const nm=NAMES[id]||'';g.save();g.globalAlpha=a;const fs=Math.max(18,Math.min(30,bw*.065));g.font=`800 ${fs}px Spielschrift,serif`;const tw=g.measureText(nm).width+fs*1.6,th=fs*1.7,x0=bx+bw/2-tw/2,y0=Math.min(by+bw,H)-th-Math.min(22,bw*.05)+(1-a)*12;
+   g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=14;g.shadowOffsetY=4;g.fillStyle='rgba(60,32,12,.85)';g.beginPath();g.roundRect(x0,y0,tw,th,th/2);g.fill();g.shadowColor='transparent';g.strokeStyle='rgba(255,215,120,.9)';g.lineWidth=2;g.stroke();g.fillStyle='#fff6dc';g.textAlign='center';g.textBaseline='middle';g.fillText(nm,bx+bw/2,y0+th/2+1);g.restore()}
+ }
+}
+function burst(x,y,cols,n,sp,kind){for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=sp*(.4+Math.random())/vs;fx.push({kind,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.4/vs,r:kind==='conf'?5+Math.random()*4:5+Math.random()*5,col:cols[k%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*10,t:0,life:.8+Math.random()*.6})}}
+
+// ---- Farbleiste ----
+// Jeder Farbklecks ist auf eine Leinwand gemalt: Farbe mit Glanz, Schatten und Fortschrittsring.
+function swatchArt(c,k){
+ const col=pal[k],[r,gg,b]=hex(col),Z=c.width=c.height=Math.round(58*Math.min(3,devicePixelRatio||1)),x=c.getContext('2d'),u=Z/58;
+ const tot=R.reduce((a,q)=>a+(q.k===k?q.n:0),0),dn=R.reduce((a,q,i)=>a+(q.k===k&&filled[i]?q.n:0),0);
+ x.clearRect(0,0,Z,Z);
+ x.fillStyle='rgba(30,15,5,.45)';x.beginPath();x.arc(Z/2,Z/2+2*u,25*u,0,7);x.fill();
+ // Fortschritt als goldener Ring
+ x.lineWidth=4*u;x.strokeStyle='rgba(255,245,225,.28)';x.beginPath();x.arc(Z/2,Z/2,26*u,0,7);x.stroke();
+ if(dn){x.strokeStyle='#ffd76a';x.lineCap='round';x.beginPath();x.arc(Z/2,Z/2,26*u,-Math.PI/2,-Math.PI/2+Math.PI*2*dn/tot);x.stroke()}
+ const gr=x.createRadialGradient(Z*.38,Z*.32,2*u,Z/2,Z/2,24*u);
+ const lt=(v,f)=>Math.round(v+(255-v)*f),dk=(v,f)=>Math.round(v*(1-f));
+ gr.addColorStop(0,`rgb(${lt(r,.35)},${lt(gg,.35)},${lt(b,.35)})`);gr.addColorStop(.55,col);gr.addColorStop(1,`rgb(${dk(r,.28)},${dk(gg,.28)},${dk(b,.28)})`);
+ x.fillStyle=gr;x.beginPath();x.arc(Z/2,Z/2,22*u,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(Z*.4,Z*.3,8*u,4.5*u,-.5,0,7);x.fill();
+}
+const lum=h=>{const[r,g2,b]=hex(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g2+.0722*b};
+function buildPal(){
+ $('pal').innerHTML=pal.map((c,k)=>`<button class="sw ${lum(c)>.2?'lt':'dk'}" data-k="${k}" role="option" aria-label="Farbe ${k+1}"><canvas></canvas><b>${k+1}</b></button>`).join('');
+ [...$('pal').children].forEach(b=>{const k=+b.dataset.k;swatchArt(b.firstChild,k);if(colorDone(k))b.classList.add('done','gone')});
+}
+const colorDone=k=>{for(let r=0;r<R.length;r++)if(R[r].k===k&&!filled[r])return false;return true};
+const swEl=k=>$('pal').querySelector(`[data-k="${k}"]`);
+function select(k,quiet){
+ if(k===sel&&!quiet)return;const old=sel;sel=k;
+ [...$('pal').children].forEach(b=>{const on=+b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+ if(ready){paintColor(old);paintColor(k)}
+ const b=swEl(k);if(b&&!quiet){const p=$('pal');if(p.scrollWidth>p.clientWidth)p.scrollTo({left:b.offsetLeft-p.clientWidth/2+b.offsetWidth/2,behavior:slow?'auto':'smooth'})}
+ if(!quiet){Sound.play('tap');window.Coach&&Coach.did('farbe')}
+ dirty=true;
+}
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.sw');if(b&&!won)select(+b.dataset.k)});
+
+// ---- Malen ----
+const toMap=(x,y)=>[(x-vx)/vs,(y-vy)/vs];
+function tapAt(x,y){
+ if(won||!ready||introT>=0)return;
+ const[mx,my]=toMap(x,y);if(mx<0||my<0||mx>=S||my>=S)return;
+ const r=comp[(my|0)*S+(mx|0)];
+ if(!filled[r]&&R[r].k===sel){fill(r);return}
+ // Daneben getippt: die nächste offene Fläche der gewählten Farbe in Fingernähe nehmen (kleine Flächen sind schwer zu treffen)
+ const rad=Math.ceil(18/vs),cx=mx|0,cy=my|0;let best=-1,bd=1e9;
+ for(let yy=Math.max(0,cy-rad);yy<=Math.min(S-1,cy+rad);yy++)for(let xx=Math.max(0,cx-rad);xx<=Math.min(S-1,cx+rad);xx++){const q=comp[yy*S+xx];if(filled[q]||R[q].k!==sel)continue;const d=(xx-mx)**2+(yy-my)**2;if(d<bd){bd=d;best=q}}
+ if(best>=0&&bd<=rad*rad){fill(best);return}
+ if(filled[r])return;
+ // falsche Farbe: freundlich zeigen, welche Zahl hierher gehört
+ Sound.play('bump');const b=swEl(R[r].k);if(b){b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping')}
+ toast(`Hier gehört die ${R[r].k+1} hin.`,1800);
+}
+function fill(r){
+ filled[r]=1;left--;const q=R[r];
+ anims.push({r,t:0,col:hex(pal[q.k])});
+ Sound.play('pop',{rate:.9+Math.random()*.25});
+ burst(q.lx,q.ly,['#fff6c8','#ffd75e','#ffffff'],q.n>4000?8:5,90,'spark');
+ window.Coach&&Coach.did('malen');
+ const b=swEl(q.k);if(b)swatchArt(b.firstChild,q.k);
+ if(colorDone(q.k)){setTimeout(()=>Sound.play('ding'),120);if(b){b.classList.add('done');setTimeout(()=>b.classList.add('gone'),320)}
+  const nx=nextColor(q.k);if(nx>=0&&left>0)setTimeout(()=>select(nx),350)}
+ saveState();ui();
+ if(!left&&!won)setTimeout(win,500);
+}
+function nextColor(k){for(let i=1;i<=pal.length;i++){const c=(k+i)%pal.length;if(!colorDone(c))return c}return -1}
+// Tipp: fährt zur nächsten offenen Fläche der gewählten Farbe und zeigt sie mit einem Ring
+function hint(){
+ if(won||!ready||!left)return;
+ if(colorDone(sel)){const n=nextColor(sel);if(n<0)return;select(n)}
+ const cx=(W/2-vx)/vs,cy=(H/2-vy)/vs;let best=-1,bd=1e18;
+ for(let r=0;r<R.length;r++){const q=R[r];if(filled[r]||q.k!==sel)continue;const d=(q.lx-cx)**2+(q.ly-cy)**2-q.lr*q.lr*400;if(d<bd){bd=d;best=r}}
+ if(best<0)return;const q=R[best];
+ // so weit vergrößern, dass die Zahl gut lesbar ist
+ const need=Math.max(fitS,Math.min(maxS(),22/Math.max(1,q.lr)));
+ const s=Math.max(vs,need);glide(s,q.lx,q.ly,.7);pulse={r:best,t:-.5};
+ if(left>5)hints++;Sound.play('whoosh');saveState();ui();
+}
+$('hint').onclick=hint;
+$('fit').onclick=()=>{Sound.play('whoosh');glide(fitS,S/2,S/2,.5)};
+
+// ---- Bedienung: Tippen malt, ein Finger schiebt, zwei Finger zoomen, Mausrad zoomt ----
+const pts=new Map();let gest=null;
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{
+ if(won&&$('win').hidden){showWin();return}
+ if(!started)return;cv.setPointerCapture(e.pointerId);const p=pos(e);pts.set(e.pointerId,p);flyTo=null;
+ if(pts.size===1)gest={mode:'tap',sx:p[0],sy:p[1],lx:p[0],ly:p[1],t:performance.now()};
+ else if(pts.size===2){const[a,b]=[...pts.values()];gest={mode:'pinch',d:Math.hypot(a[0]-b[0],a[1]-b[1]),mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2}}
+});
+cv.addEventListener('pointermove',e=>{
+ if(!pts.has(e.pointerId)||!gest)return;const p=pos(e);pts.set(e.pointerId,p);
+ if(gest.mode==='pinch'&&pts.size>=2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+  vx+=mx-gest.mx;vy+=my-gest.my;zoomAt(d/Math.max(1,gest.d),mx,my);gest.d=d;gest.mx=mx;gest.my=my;return}
+ if(gest.mode==='tap'&&Math.hypot(p[0]-gest.sx,p[1]-gest.sy)>10)gest.mode='pan';
+ if(gest.mode==='pan'){vx+=p[0]-gest.lx;vy+=p[1]-gest.ly;clampView();dirty=true;if(vs>fitS*1.05)window.Coach&&Coach.did('schieben')}
+ gest.lx=p[0];gest.ly=p[1];
+});
+function up(e){
+ if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+ if(gest&&gest.mode==='tap'&&e.type==='pointerup'&&pts.size===0)tapAt(gest.sx,gest.sy);
+ if(pts.size===0)gest=null;else if(gest&&gest.mode==='pinch'){const p=[...pts.values()][0];gest={mode:'pan',lx:p[0],ly:p[1],sx:p[0],sy:p[1]}}
+}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();if(!ready||won)return;const[x,y]=pos(e);zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),x,y)},{passive:false});
+addEventListener('keydown',e=>{if(!ready||won)return;if(e.key==='+')zoomAt(1.25,W/2,H/2);else if(e.key==='-')zoomAt(.8,W/2,H/2);else if(/^[1-9]$/.test(e.key)){const k=+e.key-1;if(k<pal.length&&!colorDone(k))select(k)}});
+
+// ---- Spielstand ----
+function packFilled(){let s='';for(let i=0;i<R.length;i+=6){let v=0;for(let b=0;b<6;b++)if(filled[i+b])v|=1<<b;s+=String.fromCharCode(48+v)}return s}
+function unpack(s){for(let i=0;i<s.length;i++){const v=s.charCodeAt(i)-48;for(let b=0;b<6;b++)if(v&1<<b&&i*6+b<R.length)filled[i*6+b]=1}}
+function saveState(){save.cur={n:level,id,nr:R.length,f:packFilled(),h:hints};keep()}
+function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||2500)}
+function ui(){$('info').textContent=ready?(left===1?'noch 1 Fläche':`noch ${left} Flächen`):'';$('hint').disabled=won||!ready||!left;$('fit').disabled=!ready||won}
+
+// ---- Gewonnen ----
+const starsOf=()=>hints<=3?3:hints<=10?2:1;
+let winTo=0;
+function win(){
+ if(won)return;won=true;winT=0;pulse=null;glide(fitS,S/2,S/2,.6);
+ save.album[id]=1;const s=starsOf();save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,Math.min(MAIN,level+1));save.level=Math.min(MAIN,level+1);save.cur=null;
+ if(level>=MAIN)save.allDone=1;store();ui();
+ Sound.play('win');setTimeout(()=>burst(S/2,S*.45,['#ff5a5f','#ffc93a','#3ddc97','#4cc9f0','#b98cff','#fff'],70,380,'conf'),500);
+ winTo=setTimeout(showWin,5200);
+}
+function showWin(){
+ clearTimeout(winTo);if(!won||!$('win').hidden)return;winT=Math.max(winT,9);dirty=true;
+ const s=starsOf();
+ $('wint').textContent=['','Geschafft!','Sehr schön!','Wunderbar!'][s];
+ $('wintext').textContent=`„${NAMES[id]}“ ist fertig gemalt – ${R.length} Flächen in ${pal.length} Farben.`;
+ $('wintip').textContent=s<3?'Mit höchstens drei Tipps gibt es drei Sterne.':'';
+ $('next').textContent=level>=MAIN?'Levelkarte':'Weiter';
+ const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
+ $('win').classList.toggle('low',W<H);$('win').hidden=false;
+ st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
+}
+$('viewb').onclick=()=>{$('win').hidden=true;Sound.play('tap');toast('Antippen, dann kommt das Fenster wieder.',2200)};
+$('next').onclick=()=>{Sound.play('tap');if(level>=MAIN){$('win').hidden=true;openMap()}else{load(level+1);intro()}};
+$('again').onclick=()=>{Sound.play('tap');save.cur=null;load(level);intro()};
+
+// ---- Level laden ----
+let tok=0;
+function load(n){
+ n=Math.max(1,Math.min(MAIN,n));const t=++tok;clearTimeout(winTo);
+ level=n;id=levelId(n);save.level=n;save.max=Math.max(save.max,n);keep();
+ won=false;ready=false;winT=-1;hints=0;anims=[];fx=[];pulse=null;flyTo=null;introT=-1;$('win').hidden=true;
+ $('lvl').textContent='Level '+n;$('info').textContent='';ui();
+ const img=new Image();let d=null,im=null;const go=()=>{if(t!==tok||!d||!im)return;
+  decode(d);prepImage(im);photo=im;filled=new Uint8Array(R.length);hints=0;
+  const c=save.cur;if(c&&c.n===n&&c.id===id&&c.nr===R.length){unpack(c.f||'');hints=c.h||0}else save.cur=null;
+  left=R.reduce((a,_,i)=>a+(filled[i]?0:1),0);
+  sel=-1;buildPal();let k=0;while(k<pal.length&&colorDone(k))k++;sel=k;select(k,true);
+  layout.done=0;layout();ready=true;paintAll();ui();
+  if(started&&!c)introT=0;
+  if(!left){won=true}
+ };
+ fetch('../art/malen/'+id+'.json').then(r=>r.json()).then(j=>{d=j;go()}).catch(()=>toast('Bild konnte nicht geladen werden.',3000));
+ img.onload=()=>{im=img;go()};img.src='../art/puzzle/'+id+'.webp';
+}
+function intro(){
+ if(ready&&left===R.length)introT=0;dirty=true;
+ if(window.Coach&&!Coach.seen('malen'))setTimeout(coach,2600);
+ else if(window.Coach&&level>=7&&!Coach.seen('malen-zoom'))setTimeout(coachZoom,2600);
+ if(level>1&&(level-1)%8===0)setTimeout(()=>toast('Neue Stufe: '+WORLDS[Math.min(WORLDS.length,Math.ceil(level/8))-1].name,2600),2200);
+}
+// Mini-Anleitung: Farbe antippen, dann eine Fläche mit dieser Zahl
+function coach(){
+ const R0=()=>cv.getBoundingClientRect();
+ const big=()=>{let b=-1;for(let r=0;r<R.length;r++)if(!filled[r]&&R[r].k===sel&&(b<0||R[r].lr>R[b].lr))b=r;if(b<0)return null;const q=R[b],rc=R0();return{x:rc.left+vx+q.lx*vs,y:rc.top+vy+q.ly*vs}};
+ const swp=()=>{const k=nextColor(sel),b=swEl(k>=0?k:sel);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+ Coach.run('malen',[
+  {id:'malen',at:big,tip:'top',text:'Tippe eine Fläche mit dieser Zahl an. Dann erscheint dort das Bild.'},
+  {id:'farbe',at:swp,tip:'top',text:'Unten wählst du die nächste Farbe. Jede Zahl gehört zu einer Farbe.'}]);
+}
+function coachZoom(){
+ const pc=matchMedia('(hover:hover) and (pointer:fine)').matches,rc=cv.getBoundingClientRect();
+ Coach.run('malen-zoom',[{id:'zoom',at:()=>({x:rc.left+W/2,y:rc.top+H/2}),tip:'top',text:pc?'Kleine Flächen? Mit dem Mausrad vergrößern. „Ganzes Bild“ zeigt wieder alles.':'Kleine Flächen? Mit zwei Fingern auseinanderziehen, dann wird das Bild größer. „Ganzes Bild“ zeigt wieder alles.'},
+  {id:'schieben',at:()=>({x:rc.left+W/2,y:rc.top+H/2}),move:[-90,0],tip:'top',text:'Mit einem Finger schiebst du das Bild hin und her.'}]);
+}
+function openMap(){
+ const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*8+1,to:k*8+8,color:w.color,bg:'../art/malen/welt'+(k+1)+'.webp'}));
+ LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
+  special:n=>n%8===0?{kind:'end'}:null,onPick:n=>{Sound.play('tap');if(n!==level||won)load(n);intro()}});
+}
+$('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
+$('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
+let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ready){layout();[...$('pal').children].forEach(b=>swatchArt(b.firstChild,+b.dataset.k))}})});
+
+// ---- Gezeichnete Symbole für die Holzknöpfe ----
+function icon(name){
+ const Z=96,c=document.createElement('canvas');c.width=c.height=Z;const x=c.getContext('2d');x.scale(Z/48,Z/48);
+ const draw=(col,fill2)=>{x.strokeStyle=x.fillStyle=col;x.lineCap='round';x.lineJoin='round';x.lineWidth=6.5;x.beginPath();
+  if(name==='hint'){x.arc(24,19,12.5,0,7);x.fill();x.fillRect(17,27,14,8);x.beginPath();x.roundRect(17,36,14,5,2.5);x.fill();x.beginPath();x.roundRect(19,42,10,4,2);x.fill();if(fill2){x.fillStyle=fill2;x.beginPath();x.arc(20,15,4,0,7);x.fill()}}
+  else if(name==='fit'){x.lineWidth=5;for(const[a,b,dx,dy]of[[7,7,1,1],[41,7,-1,1],[7,41,1,-1],[41,41,-1,-1]]){x.beginPath();x.moveTo(a,b+dy*11);x.lineTo(a,b);x.lineTo(a+dx*11,b);x.stroke()}x.beginPath();x.roundRect(16,16,16,16,3);x.fill()}
+  else{if(name==='music'){x.beginPath();x.ellipse(15,37,7,5.5,-.4,0,7);x.fill();x.beginPath();x.ellipse(35,32,7,5.5,-.4,0,7);x.fill();x.lineWidth=4;x.beginPath();x.moveTo(21,36);x.lineTo(21,10);x.lineTo(41,5);x.lineTo(41,31);x.stroke();x.lineWidth=6;x.beginPath();x.moveTo(21,12);x.lineTo(41,7);x.stroke()}
+   else{x.beginPath();x.moveTo(6,18);x.lineTo(14,18);x.lineTo(25,9);x.lineTo(25,39);x.lineTo(14,30);x.lineTo(6,30);x.closePath();x.fill();x.lineWidth=4.5;
+    if(name==='sound'){x.beginPath();x.arc(26,24,8,-.8,.8);x.stroke();x.beginPath();x.arc(26,24,15,-.8,.8);x.stroke()}else{x.beginPath();x.moveTo(31,17);x.lineTo(43,31);x.moveTo(43,17);x.lineTo(31,31);x.stroke()}}}
+ };
+ x.save();x.translate(0,2.2);x.globalAlpha=.55;draw('#4a250a');x.restore();
+ const gr=x.createLinearGradient(0,4,0,44);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#f3dcc0');draw(gr,'#a8703a');
+ return c.toDataURL();
+}
+document.querySelectorAll('.ic2[data-i]').forEach(e=>e.style.backgroundImage=`url(${icon(e.dataset.i)})`);
+{const real=document.createElement('button');real.hidden=true;document.body.appendChild(real);Sound.button(real);
+ const IC=['music','sound','mute'].map(icon);
+ const show=()=>{const l=real.getAttribute('aria-label')||'';const m=/Ton aus/.test(l)?2:/Nur/.test(l)?1:0;$('snd').innerHTML=`<i class="ic2" style="background-image:url(${IC[m]})"></i><span class="lb">${['Musik','Töne','Stumm'][m]}</span>`;$('snd').setAttribute('aria-label',l)};
+ show();$('snd').onclick=()=>{real.click();show()}}
+Sound.song({bpm:72,mel:[64,0,67,0,72,0,71,69,67,0,64,0,65,0,0,0,62,0,65,0,69,0,67,65,64,0,60,0,62,0,0,0],bass:[48,43,45,41,48,43,41,43]});
+
+load(Math.max(1,Math.min(MAIN,save.level||1)));
+requestAnimationFrame(frame);
+if(location.hash==='#test')window.__mz={R:()=>R,fill:r=>fill(r),sel:()=>sel,select,all:()=>{for(let r=0;r<R.length;r++)if(!filled[r]){filled[r]=1;left--}paintAll();ui();win()},left:()=>left,load,view:()=>({vs,vx,vy,fitS,W,H}),tap:tapAt,center:r=>[vx+R[r].lx*vs,vy+R[r].ly*vs],won:()=>won};
+Sound.splash('Malen nach Zahlen',()=>{started=true;intro()});
+}
+</script>
+</body>
+</html>
