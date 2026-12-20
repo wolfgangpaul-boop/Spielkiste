@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sudoku</title>
-<meta name="claude:search" content="Sudoku auf hellem Papier: In jede Reihe, jede Spalte und jeden Kasten gehört jede Zahl genau einmal. Sanfter Einstieg mit 4×4 und 6×6, danach 9×9 von Leicht bis Meister. Alle Rätsel sind eindeutig und ohne Raten lösbar. Notizen, Tipp mit Erklärung, Levelkarte mit Sternen und Tagesrätsel.">
+<meta name="claude:search" content="Sudoku auf hellem Papier: In jede Reihe, jede Spalte und jeden Kasten gehört jede Zahl genau einmal. Levelkarte von Leicht über Mittel, Knifflig und Meister bis zum Riesen-Sudoku 16×16, dazu Tagesrätsel und freies Spiel mit frei wählbarer Größe (4×4 bis 16×16) und Schwierigkeit. Alle Rätsel eindeutig und ohne Raten lösbar, mit Notizen, Rückgängig und erklärenden Tipps.">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
@@ -34,6 +34,8 @@ footer .tb .ic{display:block;width:30px;height:30px;background:center/contain no
 footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
 footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.6}
 footer .tb#note.on{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #9a6a1c,0 0 0 3px #fff4de,0 6px 14px rgba(0,0,0,.35)}
+footer .tb[hidden]{display:none}
+#bs{position:relative;flex:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:calc(var(--F,18px)*1.15)}
 footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 @keyframes pulse{50%{filter:brightness(1.3);transform:scale(1.08)}}
 @media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#lvl{font-size:15px}footer.bar{gap:5px}footer .tb{min-width:0;font-size:13px}}
@@ -93,12 +95,13 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 <body>
 <div id="bg"></div>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Sudoku</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Karte</button></header>
-<main id="stage"><div id="wrap"><div id="board" role="grid" aria-label="Sudoku-Brett"></div><div id="pad" aria-label="Zahlen"></div></div></main>
+<main id="stage"><div id="wrap"><div id="bs"><div id="board" role="grid" aria-label="Sudoku-Brett"></div></div><div id="pad" aria-label="Zahlen"></div></div></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
  <button class="tb" id="undo"><i class="ic" data-i="undo"></i>Rück&shy;gängig</button>
  <button class="tb" id="note" aria-pressed="false"><i class="ic" data-i="pen"></i>Notiz</button>
  <button class="tb" id="hint"><i class="ic" data-i="hint"></i>Tipp</button>
+ <button class="tb" id="zbtn" hidden aria-label="Brett vergrößern oder ganz zeigen"><i class="ic" data-i="zoom"></i>Lupe</button>
  <button class="tb" id="restart"><i class="ic" data-i="new"></i>Neu</button>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -109,42 +112,25 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 {
 const $=id=>document.getElementById(id);
 const KEY='spielkiste.sudoku.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
-// 90 feste Rätsel (0 = leeres Feld), offline erzeugt und bewertet: alle eindeutig und ohne Raten lösbar.
-// 1–5: 4×4 · 6–12: 6×6 · 13–32: Leicht (nur einzelne Kandidaten) · 33–52: Mittel (Block-Reihe-Wechselwirkung, Paare)
-// 53–72: Knifflig (Drillinge, X-Wing, XY-Wing) · 73–90: Meister (mehrere schwere Schritte, Schwertfisch)
+// 88 feste Level (0 = leeres Feld; bei 16×16 stehen a–g für 10–16), offline erzeugt und bewertet: alle eindeutig und ohne Raten lösbar.
+// 1–15 Leicht (nur einzelne Kandidaten, aber wenige Vorgaben) · 16–35 Mittel (Block-Reihe-Wechselwirkung, Paare)
+// 36–55 Knifflig (Drillinge, X-Wing, XY-Wing) · 56–73 Meister (mehrere schwere Schritte, Schwertfisch) · 74–88 Riesen-Sudoku 16×16
 const LEVELS=[
-'0021120034122134',
-'1340020301343401',
-'4310000304211204',
-'4012214310000020',
-'0010102300303041',
-'234006156243643512000360002600065421',
-'306401420530600304043162165200230610',
-'003104004200146030325006560341031625',
-'036051054230640315003600320064001023',
-'651234423051004062002415005000000520',
-'253001046500002634000052425006361000',
-'642300000000000001053624561243234000',
-'129000046560000013437160820000096104000407000604510000072045631940000072310000498',
-'000020003208064905450009628090156280080000090072893050725900064809470102100080000',
-'051009208908010005004705609060100094089060750740008030305806400800090503406500980',
-'540107080013008700080936000062050091035000460890060370000695010006200930020301046',
-'017405003046000100903706040038100067060040020150007430090601802001000390600309710',
-'208004905100006020096502180060097000037105240000430070029703810050800007701600502',
-'080005604005900830040708020074503280001000300093206740010602070032004500406800010',
-'010260007700530810094000026050000004437602185200000060340000690025046008600013050',
-'400750000207000960830600470000310020320874096040069000013007042094000703000036009',
-'080240091000690380001805000620000009840506023100000046000104200054068000310072060',
-'820006004064057080790010003200980006040000010600045002100060037030120860900800041',
-'001000005850027049460590000002670850700000006095034700000082067230740098500000400',
-'570010080010087030004003100065290070020070010090068250009600300050830040030040069',
-'009085010070900508000013020043100200602000107005004980080350000104009030030420800',
-'006870900000200006010063804038000007007319400500000630402630070800005000009027500',
-'007521008480000090000084001003009860009070200012600700100460000030000026700892100',
-'005060000060071009109008300020000710936000452017000090001500604700180030000020900',
-'000009004000000089103648000008204003057010920300506700000462801720000000800300000',
-'300010009090304008060089530010000700000157000006000010028530090100608050400070001',
-'000000045000982000217045009005109030000070000030504600300890452000457000580000000',
+'005003009000470050007201430040530000038704690000086040054308200080025000200100900',
+'000002010601800042024600078000160009062000780900085000270006830430008201010400000',
+'068000020072600000150048000790800640006010500041006089000920056000001370030000190',
+'006300519400500002701090300105000400800030001003000208002070805300005006548006900',
+'006035709051600020070080400020450100000000000008012060004020090090001230203940600',
+'570108090300900050090002400020600035000503000930004060001200070050001002060705049',
+'408007000000010006031402007020700500010543020006009010500904160100020000000100305',
+'000000200029065300030012005057030008040050020900070650400520080006380940001000000',
+'002008609060000530000006087200040008030807020400060001170300000029000070806900100',
+'035600000700100500090800060050001030081206490040900010020009070009008002000007840',
+'100970000060004070072300059801009000000080000000700302610005420030600090000043007',
+'000860700000070604000504080006180905000020000308096100040701000107030000003049000',
+'001060004000507096005900700000470600700000002008052000009005300620108000100090400',
+'000802300065030900200000010040329000900000008000185020050000003004090270002408000',
+'125003000300200000700450000000680540008000100016037000000094005000005002000300497',
 '000300004060019005053060790027050080000000000040070320072090540500230070900007000',
 '750009000930560000000708050005100820060000090019006700080901000000052081000600042',
 '007810300093407000100093000000000240800040001076000000000350006000104850005078900',
@@ -202,42 +188,111 @@ const LEVELS=[
 '406002700008010005030409000100800006009000500200007004000108050300040600007900201',
 '000038001008009360000006074500000980000000000096000005480300000065400200900820000',
 '000006100080000320700000004060290005500070003900035080300000007027000060006500000',
-'304710000200008001000050000092000080000904000050000690000080000600500002000032504'
+'304710000200008001000050000092000080000904000050000690000080000600500002000032504',
+'10030f00d6b90040208000001g00b0000bda00000008019e690e10b5400000f0ac0076500000d00b34090100008g0200012780gac300900f0008f039000dc4100ab5c000g1062000c00g00f49805e3d00090g30000c06051e00600000ad200gc0d00000f8b0410a987a0d00000004f200001004b00000c05060038c10090700d',
+'1008a4000300070070db3090000005e40900080d0007b03100500167b0d00000039f1a0040000e00c00d42060b00g10f00468000070509008b0g0d730010060ca0e007005130c0b60010b0a000097g0090f500d070bge00a0060000f008ad31000000c0a89e00b004d096000a07000f0g7b000000c038d0e0080001000f24003',
+'90061ed003000b000a009506d000000gf10000000a00050d00307080020001c0000008e000f0060708750162000000g0dc0b09070e280051e0004f0b0705d82c4e59f030a07100028f00621040c0a07b060000003f501d8010200g000de00000051000f008070200b0c00040000000156000000a901f00b000400020053b600a',
+'b0e20fc0000a0008000600ba0e0275c001f053000g900b0a00930040000700000861g00f3045000700bd0c008006043030g000600cf00080f000000400g0ec00001508006000000b0d0004100500080f09a0c00300201600e000d907100f5a20000070000400d90010700ad0008b0e6002dg3080ca00b000400090000d708g01',
+'0a5c40003g09600d006400000ae00000f0000b00400605a01030dc000850700f00090a000003g10c0003e000600000f200000g790008a0305b0g301002004006a00d00200b01c06g0g01a000c37000003c0000080004d00060b8c00000201000900706d0001g08050480g00100b0000e000004800000fg00e00590f3000abd10',
+'0060000700000a59a80910e04gd0b00004bcdf00600000001005200b0a00400800080d00af000e9b0c000b20000000403g0e0001075000f0b0f0e0809410000cc0000e3d0b040902050002b07000d0a4090000000e2000607b8000f600a03000600g00908001e00a0000000300ba7d80000301da0c0760bg8ac0000020000500',
+'c010a30d94007000d0001000b060a0c80804g0b5000ce190005000c400a00600g0e0b0010000000070210eg8009040a00d0000000000005ef40870a000g030100e0g07000a06d04c4a00000000000070010b0c003870650a000000001004030900600b00a1000d00027df000e90bc060af090203000800070005008760cf0902',
+'a170000060024080080009064ab00d5000e02140000c0000g0000d0501070020000eg00000d0c1000b00f50a00040008000g020000850fb70a081ec70000d009d00f0000ec2b8070b680d70000403000e0004000f09300d000370c000006f0000f00a070b0e0000d0000c000047106000ed00429c0g000f0020ce00g00000891',
+'12070000d0c0600e4000100f8000070d00f000bc600380000000650d10e0fc000e700080000000a009b000a05300d00008064e0020g05000d54079g20060001001000b00f9a208d300020c0800579060000900160e0004f00f0000000c0001g000650304e0fd0000000db005a4000600b0200009300g000a90010g0a0000e054',
+'310a00040080e0g000000da0gf0e0000f0000000003d080206000c0314a009002df00e000a00c0100ae100800b400007800c67ga00000000b90010dc0070000g700003004d0100ce000000002ef96005c0000gb00300fd70050f009000c0028400g00a72f05000e0e070d500000000080000304607d000000c040f006000702b',
+'b06080100g50007070000900ab0e0000910f00a500d002000000d07042000a0f0f00600d050c0b0a2a00030000b01e9080009000ed003002g5000008030100c0020030g0700000f6500e00c900040008064b0800009000edd0801040f00b00a06020009a0107000000100c005900a0ge0000f0d1006000030d000g300e080c01',
+'2006f00000000e5013005000a7e00cg00a0000105000f90000c002960000b0a08732900e00010000f00e00200950300000000bg3e0cd008090g0000000a8070540e0230000000b090f00ge0ac4200000000105b00a00700d0000c0003009482a0403000015g00200001b000c0d00009009f00d750002003e06a00000000eg00f',
+'a0cdf00g032000000350000000b784000000c000dfg0962000020010a40000d00c07ed2000000010008b003070002e00e10g000400000d75d0008b0000026000000e5000004600034ad00000300010c20068000f0c0047000f000000017ab0e0080000560d00c00006b509e200040000001caf000000058000000180e00f7a0b',
+'00d50000e30000f0a10c050004f000700002400f67900500480067dg5b00030000ga000710000f0000000a00d50e000430000200000ad00c0f00e0009020600bf0030g0b000800d0b004f00000600002500020a600d0000000c000094000b80000100073c246009a00500b2d700fc00003000fg00010702d040000610000ge00',
+'0000000g40000c100f900000c30060g007010a0005000db00000b02097d003080g60c0a50e010002050cd0e02003000000d000746f00g000043a0900000g00000000g00000809e400005003dgc0002000000100f040250d03000a040eb05016050b003f10g0e000006g00090005040300e03005c000007200240000a70000000'
+];
+// Nur fürs freie Spiel: kleine Bretter zum Kennenlernen und sehr leichte 9×9 (das waren früher die Level 1–32)
+const SMALL4=['0021120034122134','1340020301343401','4310000304211204','4012214310000020','0010102300303041'];
+const SMALL6=['234006156243643512000360002600065421','306401420530600304043162165200230610','003104004200146030325006560341031625','036051054230640315003600320064001023','651234423051004062002415005000000520','253001046500002634000052425006361000','642300000000000001053624561243234000'];
+const SOFT9=[
+'129000046560000013437160820000096104000407000604510000072045631940000072310000498',
+'000020003208064905450009628090156280080000090072893050725900064809470102100080000',
+'051009208908010005004705609060100094089060750740008030305806400800090503406500980',
+'540107080013008700080936000062050091035000460890060370000695010006200930020301046',
+'017405003046000100903706040038100067060040020150007430090601802001000390600309710',
+'208004905100006020096502180060097000037105240000430070029703810050800007701600502',
+'080005604005900830040708020074503280001000300093206740010602070032004500406800010',
+'010260007700530810094000026050000004437602185200000060340000690025046008600013050',
+'400750000207000960830600470000310020320874096040069000013007042094000703000036009',
+'080240091000690380001805000620000009840506023100000046000104200054068000310072060',
+'820006004064057080790010003200980006040000010600045002100060037030120860900800041',
+'001000005850027049460590000002670850700000006095034700000082067230740098500000400',
+'570010080010087030004003100065290070020070010090068250009600300050830040030040069',
+'009085010070900508000013020043100200602000107005004980080350000104009030030420800',
+'006870900000200006010063804038000007007319400500000630402630070800005000009027500',
+'007521008480000090000084001003009860009070200012600700100460000030000026700892100',
+'005060000060071009109008300020000710936000452017000090001500604700180030000020900',
+'000009004000000089103648000008204003057010920300506700000462801720000000800300000',
+'300010009090304008060089530010000700000157000006000010028530090100608050400070001',
+'000000045000982000217045009005109030000070000030504600300890452000457000580000000'
 ];
 const WORLDS=[
- {name:'Erste Schritte',from:1,to:12,c:'#2f8f7a',w:1},
- {name:'Leicht',from:13,to:32,c:'#3a78b0',w:2},
- {name:'Mittel',from:33,to:52,c:'#8a5ab0',w:3},
- {name:'Knifflig',from:53,to:72,c:'#b0603a',w:4},
- {name:'Meister',from:73,to:90,c:'#4a4fb0',w:5},
- {name:'Bonus',from:91,to:1e9,c:'#4f8a3a',w:6}];
+ {name:'Leicht',from:1,to:15,c:'#2f8f7a',w:1},
+ {name:'Mittel',from:16,to:35,c:'#3a78b0',w:2},
+ {name:'Knifflig',from:36,to:55,c:'#8a5ab0',w:3},
+ {name:'Meister',from:56,to:73,c:'#b0603a',w:4},
+ {name:'Riesen-Sudoku',from:74,to:88,c:'#4a4fb0',w:5},
+ {name:'Bonus',from:89,to:1e9,c:'#4f8a3a',w:6}];
 const ART=['','welt1','welt2','welt3','welt4','welt5','welt1'].map(n=>n&&'../art/sudoku/'+n+'.webp');
-const DAILY=1e5;
-const worldOf=n=>n>=DAILY?{name:'Tagesrätsel',w:3}:WORLDS.find(W=>n>=W.from&&n<=W.to);
-let save={level:1,max:1,stars:{},daily:{},cur:null};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s}}catch(e){}
+const DAILY=1e5,FREE=3e5;
+const L=(a,b)=>LEVELS.slice(a-1,b);
+// Freies Spiel: Größe und Stufe frei wählen; jedes Rätsel ist ein Rätsel aus dem Vorrat, neu gemischt
+const POOLS={4:[['Leicht',SMALL4]],6:[['Leicht',SMALL6]],9:[['Sehr leicht',SOFT9],['Leicht',L(1,15)],['Mittel',L(16,35)],['Knifflig',L(36,55)],['Meister',L(56,73)]],16:[['Leicht',L(74,78)],['Mittel',L(79,83)],['Knifflig',L(84,88)]]};
+const worldOf=n=>n>=FREE?{name:'Freies Spiel',w:fw()}:n>=DAILY?{name:'Tagesrätsel',w:3}:WORLDS.find(W=>n>=W.from&&n<=W.to);
+let save={level:1,max:1,stars:{},daily:{},cur:null,fcur:null,free:{size:9,st:'Leicht'},v:2};
+let loaded=null;try{loaded=JSON.parse(localStorage.getItem(KEY));if(loaded)save={...save,...loaded}}catch(e){}
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 // Für die Familien-Bestenliste nur den Fortschritt melden, nicht das halb gelöste Brett
-const store=()=>{local();if(parent!==window){const {cur,...s}=save;parent.postMessage({t:'spielkiste:save',game:'sudoku',save:s,score:save.max-1},'*')}};
+const store=()=>{local();if(parent!==window){const {cur,fcur,...s}=save;parent.postMessage({t:'spielkiste:save',game:'sudoku',save:s,score:save.max-1},'*')}};
 const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const shuffle=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
-// Bonus und Tagesrätsel: ein festes Rätsel neu gemischt (Zahlen tauschen, Reihen/Spalten innerhalb der Bänder, Bänder, Spiegeln).
+const BOX={4:[2,2],6:[3,2],9:[3,3],16:[4,4]};
+// Ziffern als Zeichen: 0–9, a–g für 10–16
+const dec=s=>[...s].map(c=>parseInt(c,17)),enc=v=>v.map(d=>d.toString(17)).join('');
+const sizeOf=s=>Math.round(Math.sqrt(s.length));
+// Bonus, Tagesrätsel und freies Spiel: ein festes Rätsel neu gemischt (Zahlen tauschen, Reihen/Spalten innerhalb der Bänder, Bänder, Spiegeln).
 // Die Schwierigkeit bleibt dabei genau gleich.
-function mix(s,seed){const r=rng(seed),p=shuffle([1,2,3,4,5,6,7,8,9],r),idx=()=>{const out=[];shuffle([0,1,2],r).forEach(b=>shuffle([0,1,2],r).forEach(k=>out.push(b*3+k)));return out};
- const R=idx(),C=idx(),tr=r()<.5;let o='';for(let y=0;y<9;y++)for(let x=0;x<9;x++){const yy=tr?C[x]:R[y],xx=tr?R[y]:C[x],d=+s[yy*9+xx];o+=d?p[d-1]:0}return o}
+function mix(s,seed){const N=sizeOf(s),[bw,bh]=BOX[N],r=rng(seed),p=shuffle([...Array(N)].map((_,i)=>i+1),r);
+ const idx=(b)=>{const out=[];shuffle([...Array(N/b).keys()],r).forEach(k=>shuffle([...Array(b).keys()],r).forEach(j=>out.push(k*b+j)));return out};
+ const R=idx(bh),C=idx(bw),tr=bw===bh&&r()<.5,g=dec(s);let o=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const yy=tr?C[x]:R[y],xx=tr?R[y]:C[x],d=g[yy*N+xx];o.push(d?p[d-1]:0)}return enc(o)}
 function puzzleOf(n){
- if(n>=DAILY){const r=rng(n*7919);return mix(LEVELS[12+Math.floor(r()*40)],n)}
+ if(n>=FREE)return save.fcur&&save.fcur.p||freshFree();
+ if(n>=DAILY){const r=rng(n*7919);return mix(L(1,35)[Math.floor(r()*35)],n)}
  if(n<=LEVELS.length)return LEVELS[n-1];
- const r=rng(n*104729);return mix(LEVELS[52+Math.floor(r()*38)],n);
+ // Bonus: meist ein schweres 9×9, jedes dritte ein Riesen-Sudoku
+ const r=rng(n*104729);return mix(n%3===0?L(74,88)[Math.floor(r()*15)]:L(36,73)[Math.floor(r()*38)],n);
 }
-const isDaily=n=>n>=DAILY;
+const isDaily=n=>n>=DAILY&&n<FREE,isFree=n=>n>=FREE;
+function freeChoice(){const f=save.free||{},size=POOLS[f.size]?f.size:9,st=POOLS[size].some(x=>x[0]===f.st)?f.st:POOLS[size][0][0];return {size,st}}
+function freshFree(){const {size,st}=freeChoice(),pool=POOLS[size].find(x=>x[0]===st)[1],seed=Math.floor(Math.random()*2**31);return mix(pool[seed%pool.length],seed)}
+// Zimmer beim freien Spiel nach Schwierigkeit, Riesen-Sudoku im Turmzimmer
+function fw(){const c=save.fcur;if(!c)return 1;if(c.size===16)return 5;return {Mittel:2,Knifflig:3,Meister:4}[c.st]||1}
+// Spielstände aus der ersten Fassung (Level 1–12 waren 4×4/6×6, 13–32 sehr leicht, 33–90 sind jetzt 16–73)
+if(loaded&&!loaded.v){
+ const OLD=[...SMALL4,...SMALL6,...SOFT9,...L(16,73)];
+ const oldMix=(s,seed)=>mix(s,seed);// 9×9: gleiches Mischen wie früher
+ const oldPuzzle=n=>n>=DAILY?oldMix(OLD[12+Math.floor(rng(n*7919)()*40)],n):n<=90?OLD[n-1]:oldMix(OLD[52+Math.floor(rng(n*104729)()*38)],n);
+ const map=o=>o<=12?1:o<=32?1+Math.floor((o-13)*15/20):o<=90?o-17:74;
+ const st={};for(const [k,v] of Object.entries(save.stars||{})){const m=map(+k);if(+k>12)st[m]=Math.max(st[m]||0,v)}
+ const mx=map(save.max||1);for(let m=1;m<mx;m++)if(!st[m])st[m]=st[m-1]||1;
+ save.stars=st;save.max=Math.max(1,mx);save.level=Math.min(save.max,map(save.level||1));
+ const c=save.cur;if(c&&c.n){const p=oldPuzzle(c.n);
+  if(c.n>=DAILY)save.cur={...c,p};
+  else if(c.n>=33&&c.n<=90){save.cur={...c,n:c.n-17,p}}
+  else{save.fcur={...c,n:FREE,p,size:sizeOf(p),st:c.n<=12?'Leicht':'Sehr leicht'};save.cur=null}}
+ save.v=2;store();
+}
 
 // ---------- Brett-Geometrie ----------
 let N,BW,BH,n2,units,peers,cellUnits,givens,sol,val,notes,level,mistakes=0,hints=0,undoStack=[],sel=-1,noteMode=false,busy=false,elapsed=0,tStart=0;
 function geo(){
- [BW,BH]=N===4?[2,2]:N===6?[3,2]:[3,3];n2=N*N;units=[];peers=[];cellUnits=[];
+ [BW,BH]=BOX[N];n2=N*N;units=[];peers=[];cellUnits=[];
  for(let r=0;r<N;r++){const u=[];for(let c=0;c<N;c++)u.push(r*N+c);units.push(u)}
  for(let c=0;c<N;c++){const u=[];for(let r=0;r<N;r++)u.push(r*N+c);units.push(u)}
  for(let br=0;br<N/BH;br++)for(let bc=0;bc<N/BW;bc++){const u=[];for(let r=0;r<BH;r++)for(let c=0;c<BW;c++)u.push((br*BH+r)*N+bc*BW+c);units.push(u)}
@@ -246,60 +301,90 @@ function geo(){
 }
 const pc=x=>{let k=0;while(x){x&=x-1;k++}return k};
 function candOf(i,v){if(v[i])return 0;let m=(1<<N)-1;for(const j of peers[i])if(v[j])m&=~(1<<(v[j]-1));return m}
-function solve(g){const v=g.slice();
- const rec=()=>{let best=-1,bm=0,bc=99;for(let i=0;i<n2;i++)if(!v[i]){const m=candOf(i,v),c=pc(m);if(c<bc){bc=c;best=i;bm=m;if(c<2)break}}
-  if(best<0)return true;for(let d=1;d<=N;d++)if(bm>>(d-1)&1){v[best]=d;if(rec())return true}v[best]=0;return false};
- rec();return v}
+// Lösung suchen: erst sichere Schritte (einzige Zahl im Feld, einziger Platz in einer Einheit), dann probieren. Auch 16×16 in Millisekunden.
+function solve(g){
+ const rec=v=>{
+  propagate:for(;;){let ch=false;const cm=new Array(n2).fill(0);
+   for(let i=0;i<n2;i++)if(!v[i]){const m=candOf(i,v);if(!m)return null;if(!(m&(m-1))){v[i]=32-Math.clz32(m);ch=true}else cm[i]=m}
+   if(ch)continue;
+   for(const u of units)for(let d=1;d<=N;d++){const b=1<<(d-1);let k=0,pos=-1,has=false;for(const j of u){if(v[j]===d){has=true;break}if(cm[j]&b){k++;pos=j}}
+    if(has)continue;if(!k)return null;if(k===1){v[pos]=d;continue propagate}}
+   break}
+  let best=-1,bm=0,bc=99;for(let i=0;i<n2;i++)if(!v[i]){const m=candOf(i,v),c=pc(m);if(c<bc){bc=c;best=i;bm=m;if(c<2)break}}
+  if(best<0)return v;
+  for(let d=1;d<=N;d++)if(bm>>(d-1)&1){const w=v.slice();w[best]=d;const r=rec(w);if(r)return r}
+  return null};
+ return rec(g.slice())||g.slice()}
 
 // ---------- Aufbau ----------
 const board=$('board'),pad=$('pad');let cells=[],padBtns=[];
-function load(n,fresh){
- level=n;const s=puzzleOf(n);N=Math.round(Math.sqrt(s.length));geo();
- givens=[...s].map(Number);sol=solve(givens);val=givens.slice();notes=new Array(n2).fill(0);mistakes=0;hints=0;undoStack=[];sel=-1;elapsed=0;busy=false;
+function load(n,fresh,pz){
+ level=n;const slot=isFree(n)?'fcur':'cur',c=save[slot];
+ const resume=!fresh&&c&&c.n===n&&c.p;
+ const s=pz||(resume?c.p:isFree(n)?freshFree():puzzleOf(n));N=sizeOf(s);geo();
+ givens=dec(s);sol=solve(givens);val=givens.slice();notes=new Array(n2).fill(0);mistakes=0;hints=0;undoStack=[];sel=-1;elapsed=0;busy=false;zoom=false;
  // angefangenes Rätsel fortsetzen
- const c=save.cur;if(!fresh&&c&&c.n===n&&c.v&&c.v.length===n2){[...c.v].forEach((d,i)=>{d=+d;if(!givens[i]&&d===sol[i])val[i]=d});if(Array.isArray(c.nt)&&c.nt.length===n2)notes=c.nt.slice();mistakes=c.m||0;hints=c.h||0;elapsed=c.t||0}
- save.cur={n,v:val.join(''),nt:notes,m:mistakes,h:hints,t:elapsed};if(!isDaily(n))save.level=n;local();
+ if(resume&&c.v&&c.v.length===n2){dec(c.v).forEach((d,i)=>{if(!givens[i]&&d===sol[i])val[i]=d});if(Array.isArray(c.nt)&&c.nt.length===n2)notes=c.nt.slice();mistakes=c.m||0;hints=c.h||0;elapsed=c.t||0}
+ const fc=isFree(n)?(resume?{size:c.size,st:c.st}:freeChoice()):{};
+ save[slot]={n,p:s,v:enc(val),nt:notes,m:mistakes,h:hints,t:elapsed,...fc};if(!isDaily(n)&&!isFree(n))save.level=n;local();
  tStart=performance.now();
  setNote(false);build();layout();paint();
  const W=worldOf(n);document.body.dataset.w=W.w;Scene.set(ART[W.w]);
- lvlText=isDaily(n)?['Tagesrätsel']:[`Level ${n} · ${W.name}`,`Level ${n}`];fitLvl();
+ lvlText=isDaily(n)?['Tagesrätsel']:isFree(n)?[`${N}×${N} · ${fc.st}`,`${N}×${N}`]:[`Level ${n} · ${W.name}`,`Level ${n}`];fitLvl();
+ $('lvbtn').textContent=isFree(n)?'Auswahl':'Karte';
  if(started)setTimeout(()=>coach(n),450);
 }
 function build(){
  board.innerHTML='<div id="grid"></div>';cells=[];
  for(let i=0;i<n2;i++){const e=document.createElement('div');e.className='c';e.setAttribute('role','gridcell');e.innerHTML='<span class="v"></span><div class="nt"></div>';
-  const nt=e.lastChild;nt.style.gridTemplateColumns=`repeat(${N===4?2:3},1fr)`;nt.style.gridTemplateRows=`repeat(${N===4?2:N===6?2:3},1fr)`;for(let d=1;d<=N;d++){const k=document.createElement('i');k.textContent=d;nt.appendChild(k)}
-  e.addEventListener('pointerdown',ev=>{ev.preventDefault();tapCell(i)});board.appendChild(e);cells.push(e)}
+  const nt=e.lastChild;const nc=N===4?2:N===16?4:3;nt.style.gridTemplateColumns=`repeat(${nc},1fr)`;nt.style.gridTemplateRows=`repeat(${Math.ceil(N/nc)},1fr)`;
+  e.addEventListener('pointerdown',ev=>{if(!zoom){ev.preventDefault();tapCell(i)}else down={x:ev.clientX,y:ev.clientY,i}});e.addEventListener('pointerup',ev=>{if(zoom&&down&&down.i===i&&Math.hypot(ev.clientX-down.x,ev.clientY-down.y)<12)tapCell(i);down=null});board.appendChild(e);cells.push(e)}
  pad.innerHTML='';padBtns=[];
  for(let d=1;d<=N;d++){const b=document.createElement('button');b.innerHTML=`<span>${d}</span><small></small>`;b.setAttribute('aria-label','Zahl '+d);b.addEventListener('click',()=>tapNum(d));pad.appendChild(b);padBtns.push(b)}
 }
-// Größe: Brett so groß wie möglich, Zahlen darunter (Handy) oder daneben (PC/quer)
+// Größe: Brett so groß wie möglich, Zahlen darunter (Handy) oder daneben (PC/quer).
+// Riesen-Sudoku am Handy: zuerst das ganze Brett, die Lupe vergrößert es (dann lässt es sich verschieben).
+const ZOOM_CS=40;let zoom=false,down=null;
+function padRows(W,G){// Zahlen in Reihen verteilen, jeder Knopf mindestens 52 px
+ for(let k=1;k<=4;k++){const per=Math.ceil(N/k);if(per*52+(per-1)*G<=W||k===4){const rows=[];let left=N;for(let r=0;r<k;r++){const c=Math.ceil(left/(k-r));rows.push(c);left-=c}return rows}}}
 function layout(){
- if(!N)return;const st=$('stage').getBoundingClientRect(),W=st.width-16,H=st.height-12,G=8,thin=N===9?1.5:2,thick=N===9?3.5:4,F=Math.round(Math.max(14,Math.min(26,Math.min(W,H)*.042))),O=Math.round(F*.8);
+ if(!N)return;const st=$('stage').getBoundingClientRect(),W=st.width-16,H=st.height-12,G=N===16?6:8,thin=N>=9?1.5:2,thick=N===16?3:N===9?3.5:4,F=Math.round(Math.max(14,Math.min(26,Math.min(W,H)*.042))),O=Math.round(F*.8);
  const lines=(k,b)=>(k/b-1)*thick+(k-k/b)*thin+2*O;
  const fit=(w,h)=>Math.floor(Math.min((w-lines(N,BW))/N,(h-lines(N,BH))/N));
  // A: Zahlen unter dem Brett
- let perRow=N,rowsA=1;if(N===9&&W<9*54+8*G){perRow=5;rowsA=2}
- const bA=Math.max(50,Math.min(N<=6?96:76,(Math.min(W,rowsA>1?620:760)-(perRow-1)*G)/perRow)),hA=rowsA*bA*(rowsA>1?1:1.1)+(rowsA-1)*G,csA=fit(W,H-hA-16);
+ const rows=padRows(Math.min(W,N===16?900:760),G),perRow=rows[0],rowsA=rows.length;
+ const bA=Math.max(50,Math.min(N<=6?96:N===16?64:76,(Math.min(W,rowsA>1?620:760)-(perRow-1)*G)/perRow)),hA=rowsA*bA*(rowsA>1?1:1.1)+(rowsA-1)*G,csA=fit(W,H-hA-16);
  // B: Zahlen neben dem Brett
- const colsB=N===9?3:2,rowsB=Math.ceil(N/colsB),bB=Math.max(52,Math.min(92,(H-(rowsB-1)*G)/rowsB*.72)),wB=colsB*bB+(colsB-1)*G,csB=fit(W-wB-24,H);
- const side=csB>csA*1.04;const cs=Math.max(18,side?csB:csA);
+ const colsB=N===16?4:N===9?3:2,rowsB=Math.ceil(N/colsB),bB=Math.max(52,Math.min(92,(H-(rowsB-1)*G)/rowsB*.72)),wB=colsB*bB+(colsB-1)*G,csB=fit(W-wB-24,H);
+ const side=csB>csA*1.04;const fitCs=Math.max(N===16?12:18,side?csB:csA);pad.style.gap=G+'px';
+ const small=N===16&&fitCs<30;$('zbtn').hidden=!small;if(!small)zoom=false;zIcon();
+ const cs=zoom?ZOOM_CS:fitCs;
  const bwPx=N*cs+lines(N,BW),bhPx=N*cs+lines(N,BH);
  board.style.setProperty('--F',F+'px');board.style.borderWidth=F+'px';board.style.boxSizing='border-box';board.style.width=bwPx+'px';board.style.height=bhPx+'px';
  const gr=$('grid');Object.assign(gr.style,{left:(O-F-2)+'px',top:(O-F-2)+'px',width:(bwPx-2*O+4)+'px',height:(bhPx-2*O+4)+'px'});
  const pos=(k,b)=>O-F+k*cs+Math.floor(k/b)*thick+(k-Math.floor(k/b))*thin;
  cells.forEach((e,i)=>{const r=Math.floor(i/N),c=i%N;Object.assign(e.style,{left:pos(c,BW)+'px',top:pos(r,BH)+'px',width:cs+'px',height:cs+'px'});
   const rr=3;e.style.borderRadius=`${r===0&&c===0?rr:0}px ${r===0&&c===N-1?rr:0}px ${r===N-1&&c===N-1?rr:0}px ${r===N-1&&c===0?rr:0}px`});
- board.style.fontSize=Math.round(cs*.62)+'px';
+ board.style.fontSize=Math.round(cs*(N===16?.5:.62))+'px';
  // Merkzahlen sind am kleinen Handy zwangsläufig klein (Ausnahme von DESIGN.md 2: reine Merkhilfe, die Zahl selbst steht groß in der Zahlenleiste)
- board.querySelectorAll('.nt').forEach(nt=>nt.style.fontSize=Math.max(9,Math.round(cs*(N===4?.3:.28)))+'px');
- const wrap=$('wrap');wrap.style.flexDirection=side?'row':'column';wrap.style.gap=side?'24px':'16px';
- if(side){const b=Math.min(bB,(bhPx-(rowsB-1)*G)/rowsB);pad.style.gridTemplateColumns=`repeat(${colsB},${b}px)`;padBtns.forEach(p=>{p.style.width=p.style.height=b+'px';p.style.fontSize=Math.round(b*.5)+'px'})}
- else{const b=Math.min(bA,(Math.max(bwPx,Math.min(W,perRow*bA+(perRow-1)*G))-(perRow-1)*G)/perRow);pad.style.gridTemplateColumns=`repeat(${perRow},${b}px)`;const hh=rowsA>1?b:Math.round(b*1.1);padBtns.forEach(p=>{p.style.width=b+'px';p.style.height=hh+'px';p.style.fontSize=Math.round(Math.min(b,hh)*.52)+'px'});
-  // zweite Reihe (6–9) mittig unter der ersten
-  if(rowsA>1){padBtns.forEach((p,k)=>p.style.gridColumn='');pad.style.gridTemplateColumns=`repeat(10,${(b-G)/2}px)`;padBtns.forEach((p,k)=>{p.style.gridColumn=k<5?`${k*2+1} / span 2`:`${(k-5)*2+2} / span 2`})}
-  else padBtns.forEach(p=>p.style.gridColumn='')}
+ board.querySelectorAll('.nt').forEach(nt=>nt.style.fontSize=Math.max(8,Math.round(cs*(N===4?.3:N===16?.2:.28)))+'px');
+ const wrap=$('wrap'),bs=$('bs');wrap.style.flexDirection=side?'row':'column';wrap.style.gap=side?'24px':'16px';
+ // vergrößert: Brett in einem verschiebbaren Ausschnitt
+ if(zoom){const vw=side?W-wB-24:W,vh=side?H:H-hA-16;Object.assign(bs.style,{width:Math.min(vw,bwPx)+'px',height:Math.min(vh,bhPx)+'px',overflow:'auto'})}
+ else Object.assign(bs.style,{width:'',height:'',overflow:''});
+ if(side){const b=Math.min(bB,(Math.min(bhPx,H)-(rowsB-1)*G)/rowsB);pad.style.gridTemplateColumns=`repeat(${colsB},${b}px)`;padBtns.forEach(p=>{p.style.gridColumn='';p.style.width=p.style.height=b+'px';p.style.fontSize=Math.round(b*(N===16?.4:.5))+'px'})}
+ else{const b=Math.min(bA,(Math.max(bwPx,Math.min(W,perRow*bA+(perRow-1)*G))-(perRow-1)*G)/perRow),hh=rowsA>1?b:Math.round(b*1.1);
+  padBtns.forEach(p=>{p.style.width=b+'px';p.style.height=hh+'px';p.style.fontSize=Math.round(Math.min(b,hh)*(N===16?.4:.52))+'px'});
+  // kürzere Reihen mittig unter der ersten (halbe Spalten)
+  if(rowsA>1){pad.style.gridTemplateColumns=`repeat(${perRow*2},${(b-G)/2}px)`;let k=0;rows.forEach(c=>{for(let j=0;j<c;j++,k++)padBtns[k].style.gridColumn=`${perRow-c+1+j*2} / span 2`})}
+  else{pad.style.gridTemplateColumns=`repeat(${perRow},${b}px)`;padBtns.forEach(p=>p.style.gridColumn='')}}
 }
+let ZI=null;function zIcon(){ZI=ZI||['zoom','zoomout'].map(icon);const s=`url(${ZI[zoom?1:0]})`,e=$('zbtn').firstChild;if(e.style.backgroundImage!==s)e.style.backgroundImage=s}
+// Lupe: ganzes Brett oder vergrößert; vergrößert wird das gewählte Feld sichtbar gehalten
+function setZoom(on){zoom=on;layout();if(on)showCell(sel>=0?sel:val.indexOf(0))}
+function showCell(i){if(!zoom||i<0)return;const bs=$('bs'),e=cells[i],x=e.offsetLeft+board.clientLeft,y=e.offsetTop+board.clientTop;
+ if(x<bs.scrollLeft+10||x+e.offsetWidth>bs.scrollLeft+bs.clientWidth-10)bs.scrollLeft=x-bs.clientWidth/2+e.offsetWidth/2;
+ if(y<bs.scrollTop+10||y+e.offsetHeight>bs.scrollTop+bs.clientHeight-10)bs.scrollTop=y-bs.clientHeight/2+e.offsetHeight/2}
 // Kopfzeile: Weltname nur, wenn er ganz hineinpasst (DESIGN.md: Text bleibt im Feld)
 let lvlText=['Level 1'];function fitLvl(){const e=$('lvl');for(const t of lvlText){e.textContent=t;if(e.scrollWidth<=e.clientWidth+1)break}}
 addEventListener('resize',()=>{layout();fitLvl()});
@@ -308,14 +393,17 @@ function paint(){
  for(let i=0;i<n2;i++){const e=cells[i],d=val[i];
   e.classList.toggle('u',!givens[i]&&!!d);e.classList.toggle('sel',i===sel);e.classList.toggle('p',!!pe&&pe.has(i)&&!(hv&&d===hv));e.classList.toggle('same',!!hv&&d===hv&&i!==sel);
   const v=e.firstChild;if(v.textContent!==(d?String(d):''))v.textContent=d?d:'';
-  const nt=e.lastChild;nt.style.display=d?'none':'';if(!d){const m=notes[i];[...nt.children].forEach((k,j)=>{const on=m>>j&1;k.style.visibility=on?'':'hidden';k.classList.toggle('hl',!!on&&hv===j+1)})}
+  const nt=e.lastChild,m=d?0:notes[i];nt.style.display=m?'':'none';
+   // Merkzahlen erst anlegen, wenn das Feld welche bekommt (das Riesenbrett bleibt so leicht)
+   if(m&&!nt.firstChild)for(let k=1;k<=N;k++){const x=document.createElement('i');x.textContent=k;nt.appendChild(x)}
+   if(m){[...nt.children].forEach((k,j)=>{const on=m>>j&1;k.style.visibility=on?'':'hidden';k.classList.toggle('hl',!!on&&hv===j+1)})}
   e.setAttribute('aria-label',`Reihe ${Math.floor(i/N)+1}, Spalte ${i%N+1}: ${d||'leer'}`)}
  // Zahlen, die schon N-mal stehen, sind fertig
  const cnt=new Array(N+1).fill(0);val.forEach(d=>cnt[d]++);
  padBtns.forEach((b,k)=>{const left=N-cnt[k+1];b.classList.toggle('done',left<=0);b.querySelector('small').textContent=left>0&&left<N?left:''});
  $('undo').disabled=!undoStack.length;
 }
-function persist(){if(!save.cur||save.cur.n!==level)return;save.cur.v=val.join('');save.cur.nt=notes;save.cur.m=mistakes;save.cur.h=hints;save.cur.t=elapsed+(performance.now()-tStart)/1000;local()}
+function persist(){const c=save[isFree(level)?'fcur':'cur'];if(!c||c.n!==level)return;c.v=enc(val);c.nt=notes;c.m=mistakes;c.h=hints;c.t=elapsed+(performance.now()-tStart)/1000;local()}
 
 // ---------- Bedienung ----------
 function tapCell(i){if(busy)return;Sound.play('tap');sel=i;if(!val[i])Coach.did('cell');paint()}
@@ -366,7 +454,7 @@ function hint(){
    if(ps.length===1)best={i:ps[0],d,why:`In ${u>=2*N?'diesem Kasten':u>=N?'dieser Spalte':'dieser Reihe'} passt die % nur an diese Stelle.`,u:[u]}}}}
  // 3) sonst verraten
  if(!best){const open=[...Array(n2).keys()].filter(i=>!val[i]).sort((a,b)=>pc(candOf(a,val))-pc(candOf(b,val)));if(!open.length)return;best={i:open[0],d:sol[open[0]],why:'Jetzt wird es knifflig. Diese Zahl verrate ich dir: die %.',u:[]}}
- hints++;sel=best.i;Sound.play('ding');
+ hints++;sel=best.i;showCell(sel);Sound.play('ding');
  best.u.forEach(u=>units[u].forEach(j=>{const e=cells[j];e.classList.add('hu');setTimeout(()=>e.classList.remove('hu'),2600)}));
  toast(best.why.replace('%',best.d),3800);
  setTimeout(()=>{if(level!==curLevel)return;place(best.i,best.d,false)},slow?0:650);const curLevel=level;
@@ -376,7 +464,7 @@ function toast(t,ms=2600){const e=$('toast');e.textContent=t;e.classList.add('on
 addEventListener('keydown',e=>{if(!N||!$('win').hidden||LevelMap.isOpen||document.querySelector('.splash'))return;
  if(/^[1-9]$/.test(e.key)&&+e.key<=N){if(sel<0)sel=val.indexOf(0);tapNum(+e.key);e.preventDefault();return}
  const mv={ArrowUp:-N,ArrowDown:N,ArrowLeft:-1,ArrowRight:1}[e.key];
- if(mv){e.preventDefault();if(sel<0)sel=0;else{const r=Math.floor(sel/N),c=sel%N;if(mv===-1&&c>0||mv===1&&c<N-1||mv===-N&&r>0||mv===N&&r<N-1)sel+=mv}Sound.play('tap');paint();return}
+ if(mv){e.preventDefault();if(sel<0)sel=0;else{const r=Math.floor(sel/N),c=sel%N;if(mv===-1&&c>0||mv===1&&c<N-1||mv===-N&&r>0||mv===N&&r<N-1)sel+=mv}Sound.play('tap');showCell(sel);paint();return}
  if(e.key==='n'||e.key==='N'){setNote(!noteMode);return}
  if((e.key==='Backspace'||e.key==='Delete')&&sel>=0&&!val[sel]&&notes[sel]){undoStack.push({t:'n',i:sel,m:notes[sel]});notes[sel]=0;paint();persist();return}
  if(e.key==='z'&&(e.ctrlKey||e.metaKey)){undo();e.preventDefault()}});
@@ -394,6 +482,7 @@ function win(){
  const sh=()=>[...$('wst').children].forEach((s,k)=>{s.className=k<st?'on':'';s.style.animationDelay=(250+k*260)+'ms';s.classList.add('show');if(k<st)setTimeout(()=>Sound.play('ding'),250+k*260)});
  const txt=mistakes+hints===0?'Ohne Fehler und ohne Tipp!':[mistakes?(mistakes===1?'1 Fehler':mistakes+' Fehler'):'',hints?(hints===1?'1 Tipp':hints+' Tipps'):''].filter(Boolean).join(', ')+'.';
  $('wintext').textContent=txt;$('wintip').textContent=`Gelöst in ${min} ${min===1?'Minute':'Minuten'}.`+(st<3?' Ohne Fehler und Tipp gibt es drei Sterne.':'');
+ if(isFree(level)){save.fcur=null;save.freeWins=(save.freeWins||0)+1;store();$('wint').textContent='Gelöst!';$('wworld').innerHTML='';$('next').textContent='Weiter';sh();$('win').hidden=false;return}
  if(isDaily(level)){save.daily=save.daily||{};save.daily[level]=Math.max(save.daily[level]||0,st);store();$('wint').textContent='Tagesrätsel gelöst!';$('wworld').innerHTML='';$('next').textContent='Weiter';sh();$('win').hidden=false;return}
  const W=worldOf(level);save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=level+1;store();
  const done=level===W.to&&W.to<1e9;
@@ -414,15 +503,17 @@ function confetti(){
 const cellPt=i=>{const r=cells[i].getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 const elPt=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 function coach(n){
- if(n===1&&!Coach.seen('sudoku')){
+ if(!Coach.seen('sudoku')){
   const i=[...Array(n2).keys()].find(i=>!val[i]&&pc(candOf(i,val))===1);if(i==null)return;
   Coach.run('sudoku',[
    {id:'cell',at:()=>cellPt(i),text:'In jede Reihe, jede Spalte und jeden Kasten gehört jede Zahl genau einmal. Tippe auf dieses leere Feld.',tip:'bottom'},
    {id:'num',at:()=>elPt(padBtns[sol[i]-1]),text:`Hier fehlt nur noch die ${sol[i]}. Tippe sie unten an.`,tip:'top'},
    {id:'hint',at:()=>elPt($('hint')),text:'Kommst du nicht weiter? Tipp zeigt dir ein Feld und erklärt, warum.'}]);return}
- if(n>=6&&n<=12&&N===6&&!Coach.seen('sudoku-6')){Coach.run('sudoku-6',[{id:'x6',text:'Jetzt mit den Zahlen 1 bis 6. Die Kästen sind drei Felder breit und zwei hoch.'}]);return}
- if(n>=13&&N===9&&!Coach.seen('sudoku-9')){Coach.run('sudoku-9',[{id:'x9',text:'Jetzt das richtige Sudoku: 1 bis 9 in jeder Reihe, jeder Spalte und jedem Kasten.'}]);return}
- if(n>=33&&!isDaily(n)&&!Coach.seen('sudoku-notiz')){Coach.run('sudoku-notiz',[{id:'note',at:()=>elPt($('note')),text:'Ab jetzt wird es kniffliger. Mit Notiz schreibst du kleine Merkzahlen in ein Feld. Tippe Notiz an, dann Zahlen. Noch einmal Notiz schaltet zurück.'}]);return}
+ if(N===6&&!Coach.seen('sudoku-6')){Coach.run('sudoku-6',[{id:'x6',text:'Hier mit den Zahlen 1 bis 6. Die Kästen sind drei Felder breit und zwei hoch.'}]);return}
+ if(N===16&&!Coach.seen('sudoku-16')){Coach.run('sudoku-16',[{id:'x16',text:'Riesen-Sudoku: Zahlen 1 bis 16, die Kästen sind vier mal vier Felder groß.'},
+  ...(!$('zbtn').hidden?[{id:'zoom',at:()=>elPt($('zbtn')),text:'Mit der Lupe wird das Brett groß. Dann schiebst du es mit dem Finger hin und her.'}]:[])]);return}
+ const hard=isFree(n)?(save.fcur&&!['Sehr leicht','Leicht'].includes(save.fcur.st)):n>=16&&!isDaily(n);
+ if(hard&&!Coach.seen('sudoku-notiz')){Coach.run('sudoku-notiz',[{id:'note',at:()=>elPt($('note')),text:'Ab jetzt wird es kniffliger. Mit Notiz schreibst du kleine Merkzahlen in ein Feld. Tippe Notiz an, dann Zahlen. Noch einmal Notiz schaltet zurück.'}]);return}
 }
 
 // ---------- Knöpfe, Karte, Start ----------
@@ -433,6 +524,8 @@ function icon(name){
   else if(name==='new'){x.arc(24,26,13,Math.PI*1.65,Math.PI*1.25,false);x.stroke();x.beginPath();x.moveTo(36,7);x.lineTo(38,22);x.lineTo(24,17);x.closePath();x.fill()}
   else if(name==='hint'){x.arc(24,19,12.5,0,7);x.fill();x.fillRect(17,27,14,8);x.beginPath();x.roundRect(17,36,14,5,2.5);x.fill();x.beginPath();x.roundRect(19,42,10,4,2);x.fill();
    if(fill2){x.fillStyle=fill2;x.beginPath();x.arc(20,15,4,0,7);x.fill()}}
+  else if(name==='zoom'||name==='zoomout'){x.lineWidth=5.5;x.beginPath();x.arc(20,20,13,0,7);x.stroke();x.lineWidth=7;x.beginPath();x.moveTo(30,30);x.lineTo(42,42);x.stroke();
+   x.lineWidth=4.5;x.beginPath();x.moveTo(13.5,20);x.lineTo(26.5,20);if(name==='zoom'){x.moveTo(20,13.5);x.lineTo(20,26.5)}x.stroke()}
   else if(name==='pen'){x.save();x.translate(24,24);x.rotate(Math.PI/4);x.beginPath();x.roundRect(-5.5,-20,11,30,2);x.fill();x.beginPath();x.moveTo(-5.5,12);x.lineTo(5.5,12);x.lineTo(0,22);x.closePath();x.fill();
    if(fill2){x.fillStyle=fill2;x.fillRect(-5.5,-12,11,2.6)}x.restore()}
   else if(name==='music'||name==='sound'||name==='mute'){
@@ -453,24 +546,39 @@ document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url
 $('undo').onclick=undo;
 $('note').onclick=()=>{Sound.play('tap');setNote(!noteMode)};
 $('hint').onclick=hint;
-const go=n=>{if(slow)return load(n,true);const w=$('wrap');w.style.transition='opacity .18s';w.style.opacity=0;setTimeout(()=>{load(n,true);w.style.opacity=1},190)};
-$('restart').onclick=()=>{Sound.play('tap');go(level)};
+$('zbtn').onclick=()=>{Sound.play('tap');setZoom(!zoom);Coach.did('zoom')};
+const go=(n,fresh=true,pz)=>{if(slow)return load(n,fresh,pz);const w=$('wrap');w.style.transition='opacity .18s';w.style.opacity=0;setTimeout(()=>{load(n,fresh,pz);w.style.opacity=1},190)};
+// Neu: dasselbe Rätsel von vorn (beim freien Spiel dasselbe gemischte Rätsel)
+$('restart').onclick=()=>{Sound.play('tap');go(level,true,isFree(level)?enc(givens):undefined)};
+// Nochmal: Level von vorn, beim freien Spiel ein neues Rätsel mit denselben Einstellungen
 $('again').onclick=()=>{$('win').hidden=true;go(level)};
-$('next').onclick=()=>{$('win').hidden=true;if(isDaily(level))return go(save.level||1);openMap({level,stars:save.stars[level]||0})};
-$('back').onclick=()=>{persist();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+$('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return go(save.level||1);openMap({level,stars:save.stars[level]||0})};
 function openMap(celebrate){
  persist();const td=DAILY+today(),ds=(save.daily||{})[td]||0;
  LevelMap.open({
   title:'Levelkarte',
   worlds:WORLDS.map(W=>({name:W.name,from:W.from,to:W.to,color:W.c,bg:ART[W.w]})),
   stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)?save.level||1:level+(celebrate?1:0)),totalStars:LEVELS.length*3,
-  special:n=>n===6?{kind:'key',badge:'⤢',label:'Sechs Zahlen'}:n===13?{kind:'key',badge:'⤢',label:'Neun Zahlen'}:n===33?{kind:'key',label:'Notizen'}:n<=LEVELS.length&&WORLDS.some(W=>W.to===n)?{kind:'end'}:null,
+  special:n=>n===16?{kind:'key',label:'Notizen'}:n===74?{kind:'key',label:'Riesen-Sudoku'}:n<=LEVELS.length&&WORLDS.some(W=>W.to===n)?{kind:'end'}:null,
   daily:{title:'Tagesrätsel',text:ds?`${ds} von 3 Sternen geschafft`:'Heute noch offen',done:!!ds,onClick:()=>go(td)},
-  celebrate,
+  celebrate,free:{onClick:()=>openFree()},
   onPick:n=>go(n)
  });
 }
-$('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
+$('lvbtn').onclick=()=>{Sound.play('tap');isFree(level)?openFree():openMap()};
+// Freies Spiel: Größe und Stufe selbst wählen (gemeinsames Auswahlblatt der Spielkiste)
+const SIZES=[[4,'zum Kennenlernen'],[6,'klein'],[9,'klassisch'],[16,'Riesen']];
+function openFree(onClose){
+ persist();const c=save.fcur,left=c&&c.v?dec(c.v).filter(d=>!d).length:0;
+ FreePlay.open({title:'Freies Spiel',intro:'Such dir Größe und Schwierigkeit selbst aus. Freie Rätsel zählen nicht für die Levelkarte.',
+  value:freeChoice(),
+  resume:c&&c.p&&left?{title:'Weiterspielen',text:`${c.size}×${c.size} · ${c.st}`,onClick:()=>go(FREE,false)}:null,
+  groups:[
+   {id:'size',label:'Größe',choices:SIZES.map(([n,s])=>({v:n,t:`${n}×${n}`,sub:s})),def:9},
+   {id:'st',label:'Schwierigkeit',choices:v=>POOLS[v.size].map(([t])=>({v:t,t})),def:'Leicht'}],
+  go:'Rätsel starten',
+  onStart:v=>{save.free=v;local();go(FREE)},onClose});
+}
 // Zeit nur zählen, solange gespielt wird
 document.addEventListener('visibilitychange',()=>{if(document.hidden){elapsed+=(performance.now()-tStart)/1000;tStart=performance.now();persist()}else tStart=performance.now()});
 addEventListener('pagehide',persist);
@@ -479,8 +587,8 @@ let started=false;
 const startLv=save.cur&&save.cur.n?(isDaily(save.cur.n)&&save.cur.n!==DAILY+today()?save.level||1:save.cur.n):save.level||1;
 load(startLv);
 document.fonts&&document.fonts.ready.then(()=>{layout();fitLvl()});
-Sound.splash('Sudoku',()=>{started=true;layout();coach(level)});
-window.__sd={load,get sol(){return sol},get val(){return val},get N(){return N},tapCell,tapNum,hint,LEVELS,mix,puzzleOf,get level(){return level},finish,get mistakes(){return mistakes}};
+Sound.splash('Sudoku',()=>{started=true;layout();coach(level)},'',()=>{started=true;openFree(()=>{layout();coach(level)})});
+window.__sd={load,openFree,setZoom,POOLS,FREE,get save(){return save},get zoom(){return zoom},get sol(){return sol},get val(){return val},get N(){return N},tapCell,tapNum,hint,LEVELS,mix,puzzleOf,get level(){return level},finish,get mistakes(){return mistakes}};
 }
 </script>
 </body>
