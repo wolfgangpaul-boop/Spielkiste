@@ -280,7 +280,7 @@ function layout(){
  const fit=(w,h)=>Math.floor(Math.min((w-lines(N,BW))/N,(h-lines(N,BH))/N));
  // A: Zahlen unter dem Brett
  let perRow=N,rowsA=1;if(N===9&&W<9*54+8*G){perRow=5;rowsA=2}
- const bA=Math.max(50,Math.min(76,(Math.min(W,rowsA>1?620:760)-(perRow-1)*G)/perRow)),hA=rowsA*bA*(rowsA>1?1:1.1)+(rowsA-1)*G,csA=fit(W,H-hA-16);
+ const bA=Math.max(50,Math.min(N<=6?96:76,(Math.min(W,rowsA>1?620:760)-(perRow-1)*G)/perRow)),hA=rowsA*bA*(rowsA>1?1:1.1)+(rowsA-1)*G,csA=fit(W,H-hA-16);
  // B: Zahlen neben dem Brett
  const colsB=N===9?3:2,rowsB=Math.ceil(N/colsB),bB=Math.max(52,Math.min(92,(H-(rowsB-1)*G)/rowsB*.72)),wB=colsB*bB+(colsB-1)*G,csB=fit(W-wB-24,H);
  const side=csB>csA*1.04;const cs=Math.max(18,side?csB:csA);
