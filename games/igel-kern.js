@@ -39,11 +39,11 @@ function Builder(){
 // ---------- Welten ----------
 const WORLDS=[
  {name:'Waldwiese',neu:'',hedges:['igel']},
- {name:'Herbstwald',neu:'Neu: die Igel-Drillinge. Tippe im Flug, dann teilt sich der Igel in drei.',hedges:['igel','drei']},
- {name:'Winterwald',neu:'Neu: Eis bricht leicht, ist aber glatt. Der Stachel-Igel schießt nach einem Tipp durch Holz und Eis.',hedges:['igel','stachel','drei']},
- {name:'Felsenburg',neu:'Neu: Stein ist schwer und hart. Die Kastanie plumpst nach einem Tipp senkrecht herab und knackt Stein.',hedges:['kastanie','igel','stachel']},
- {name:'Pusteblumenwiese',neu:'Neu: Die Pusteblume öffnet nach einem Tipp ihren Schirm und schwebt. Tippe noch einmal, dann lässt sie sich fallen. Knallkisten krachen, wenn man sie trifft.',hedges:['puste','igel','kastanie']},
- {name:'Das große Finale',neu:'Alle Igel, alle Baustoffe: das große Finale.',hedges:['drei','stachel','kastanie','puste','igel']}];
+ {name:'Herbstwald',neu:'Neu sind die Drillinge. Tippe, während sie fliegen, dann teilen sie sich in drei.',hedges:['igel','drei']},
+ {name:'Winterwald',neu:'Eis bricht leicht. Der Stachel-Igel schießt durch Holz und Eis, wenn du im Flug tippst.',hedges:['igel','stachel','drei']},
+ {name:'Felsenburg',neu:'Stein ist schwer und hart. Die Kastanie knackt ihn, wenn du im Flug tippst.',hedges:['kastanie','igel','stachel']},
+ {name:'Pusteblumenwiese',neu:'Die Pusteblume schwebt, wenn du im Flug tippst. Noch einmal tippen, dann fällt sie. Knallkisten explodieren, wenn man sie trifft.',hedges:['puste','igel','kastanie']},
+ {name:'Das große Finale',neu:'Hier kommt alles zusammen.',hedges:['drei','stachel','kastanie','puste','igel']}];
 const MAIN=60;
 
 // Bauanleitungen. b = Baukasten, m = Baustoffe {a: Hauptstoff, b: zweiter, c: dritter}, v = Schwierigkeit 0..1

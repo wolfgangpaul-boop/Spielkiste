@@ -24,7 +24,6 @@ canvas{display:block;touch-action:none}
 #ostars span{display:inline-block;opacity:0;transform:scale(.2) rotate(-40deg)}
 #ostars span.on{animation:starpop .45s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes starpop{to{opacity:1;transform:none}}
-#overtip{font-size:16px;margin-top:-8px}
 
 /* Fingerzone unten: keine Knöpfe, an die man aus Versehen kommt. Hier liegt der Finger beim Steuern. */
 footer.bar.zone{padding-top:6px}
@@ -41,7 +40,7 @@ header .ttl span{white-space:nowrap}
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar zone"><div class="fz" id="fz"><i class="ic ic-chev l"></i><span id="fzt">Fingerablage</span><i class="ic ic-chev"></i></div></footer>
-<div class="overlay" id="over" hidden><div class="box"><div class="stars" id="ostars" hidden></div><h2 id="overh">Schade!</h2><p id="overtext"></p><p id="overtip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn big" id="again">Nochmal</button></div></div></div>
+<div class="overlay" id="over" hidden><div class="box"><div class="stars" id="ostars" hidden></div><h2 id="overh">Schade!</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn big" id="again">Nochmal</button></div></div></div>
 
 <script>
 {
@@ -204,10 +203,10 @@ const shPos=()=>map.rail?[railX,RAILY]:map.sh;
 // Einmalige Mini-Anleitung am Werfer. Die Kette wartet, solange sie zu sehen ist.
 function coach(){if(map.rail)return;const sc=(x,y)=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+x*k,y:r.top+y*k}},sh=()=>{const[x,y]=shPos();return sc(x,y)};
  Coach.run('perlen',[
-  {id:'shot',at:()=>{const[x,y]=shPos();return sc(x+50,y-55)},move:[-30,-45],tip:'top',text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Mit der Maus zielen. Die Punkte zeigen, wohin die Perle fliegt. Klicken schießt.':'Finger aufs Feld legen und zielen. Die Punkte zeigen, wohin die Perle fliegt. Loslassen schießt.'},
-  {id:'swap',at:sh,text:'Den Werfer antippen: Er tauscht die Perle gegen die nächste.'}])}
+  {id:'shot',at:()=>{const[x,y]=shPos();return sc(x+50,y-55)},move:[-30,-45],tip:'top',text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Ziel mit der Maus. Die Punkte zeigen, wohin die Perle fliegt. Ein Klick schießt.':'Leg den Finger aufs Feld und ziele. Die Punkte zeigen, wohin die Perle fliegt. Beim Loslassen fliegt sie.'},
+  {id:'swap',at:sh,text:'Tippst du auf den Werfer, kommt die nächste Perle dran.'}])}
 // Mini-Anleitung, sobald etwas Neues zum ersten Mal auftaucht. Die Kette wartet, solange sie zu sehen ist.
-const NEWS={bomb:'Neu: Bombenperle! Triffst du ihre Farbe, fliegen auch die Perlen daneben mit weg.',back:'Neu: Rückwärtsperle! Triffst du ihre Farbe, rollt die Kette ein Stück zurück.',slow:'Neu: Schneckenperle! Triffst du ihre Farbe, rollt die Kette eine Weile langsamer.'};
+const NEWS={bomb:'Das ist eine Bombenperle. Triffst du ihre Farbe, fliegen die Perlen daneben mit weg.',back:'Das ist eine Rückwärtsperle. Triffst du ihre Farbe, rollt die Kette ein Stück zurück.',slow:'Das ist eine Schneckenperle. Triffst du ihre Farbe, wird die Kette eine Weile langsamer.'};
 function news(){if(state!=='play'||intro>0||Coach.active()||!Coach.seen('perlen'))return;
  const sc=(x,y)=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+x*k,y:r.top+y*k}},one=(id,at,text)=>{Coach.run('perlen-'+id,[{id,at,text}]);return true};
  if(chains.length>1&&!Coach.seen('perlen-ketten')){const ch=chains[1];if(ch.balls.length&&one('ketten',()=>{const q=ch.balls[0];const[x,y]=at(ch.T,Math.max(0,q.s));return sc(x,y)},'Neu: Hier rollen mehrere Ketten. Pass auf alle auf, keine darf ins Loch.'))return}
@@ -317,8 +316,7 @@ function end(won){
  const newArea=!fr&&won&&level%10===0;
  $('ostars').hidden=!won;$('ostars').innerHTML=[1,2,3].map(i=>i<=stars?'<span>★</span>':'<span><i>★</i></span>').join('');
  $('overh').textContent=won?(newArea?'Gebiet geschafft!':stars===3?'Perfekt!':'Geschafft!'):'Schade!';
- $('overtext').textContent=won?`${fr?'Runde '+fround:'Level '+level} gelöst · ${score.toLocaleString('de-DE')} Punkte${rec?' · Neuer Rekord!':''}`:`Die Perlen sind ins Loch gerollt. ${score.toLocaleString('de-DE')} Punkte.`;
- $('overtip').textContent=won?(newArea?`Weiter geht die Reise: ${AREAS[(level/10)%AREAS.length].name}.`:stars<3?'Tipp: Je weiter die Perlen vom Loch wegbleiben, desto mehr Sterne.':''):(map.rail?'Tipp: Der Werfer fährt mit deinem Finger. Tippe auf ihn, um die Perle zu tauschen.':'Tipp: Finger halten und zielen, beim Loslassen fliegt die Perle. Doch nicht? Finger zurück auf den Werfer ziehen. Werfer antippen tauscht die Perle.');
+ $('overtext').textContent=`${score.toLocaleString('de-DE')} Punkte`+(rec?' · Neuer Rekord!':'');
  $('again').textContent=won?(newArea?'Zur Karte':'Weiter'):'Nochmal';$('again').dataset.won=won?1:'';
  setTimeout(()=>{$('over').hidden=false;if(won)$('ostars').querySelectorAll('span').forEach((s,i)=>setTimeout(()=>{s.classList.add('on');if(i<stars)Sound.play('ding')},250+i*280))},won?200:500);
 }
@@ -568,7 +566,7 @@ function openMap(celebrate){keep();
   celebrate,onPick:n=>start(n)})}
 $('lvbtn').onclick=()=>openMap();
 function openFree(onClose){
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir deine eigene Perlenreise zusammen. Freie Runden zählen nicht für Levelkarte und Rekord.',value:save.fp,
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir deine Perlenreise selbst zusammen.',value:save.fp,
   groups:[
    {id:'ncol',label:'Farben',choices:[3,4,5,6,7].map((k,i)=>({v:i,t:String(k)})),def:2},
    {id:'tempo',label:'Tempo',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Normal'},{v:2,t:'Schnell'}],def:1},

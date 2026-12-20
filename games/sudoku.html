@@ -113,7 +113,7 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <canvas id="fx"></canvas>
-<div class="overlay" id="win" hidden><div class="box"><div class="stars" id="wst"><i>★</i><i>★</i><i>★</i></div><div id="wworld"></div><h2 id="wint">Geschafft!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars" id="wst"><i>★</i><i>★</i><i>★</i></div><div id="wworld"></div><h2 id="wint">Geschafft!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 
 <script>
 {
@@ -419,7 +419,7 @@ function tapNum(d){
  if(busy)return;
  if(sel<0||val[sel]){
   // kein leeres Feld gewählt: Zahl auf dem Brett zeigen
-  const k=val.findIndex(x=>x===d);if(sel<0||val[sel]!==d){Sound.play('tap');toast(sel<0?'Tippe zuerst auf ein leeres Feld.':'Dieses Feld ist schon fertig. Tippe auf ein leeres Feld.')}return}
+  const k=val.findIndex(x=>x===d);if(sel<0||val[sel]!==d){Sound.play('tap');toast(sel<0?'Tippe zuerst auf ein leeres Feld.':'Dieses Feld ist schon fertig.')}return}
  if(noteMode){Sound.play('cork');const b=1<<(d-1);undoStack.push({t:'n',i:sel,m:notes[sel]});notes[sel]^=b;Coach.did('note');paint();persist();return}
  if(d!==sol[sel]){wrong(sel,d);return}
  place(sel,d,true);
@@ -442,7 +442,7 @@ function wrong(i,d){
  // sichtbaren Widerspruch zeigen, wenn es einen gibt
  const clash=peers[i].filter(j=>val[j]===d);
  clash.forEach(j=>{const c=cells[j];c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')});
- toast(clash.length?`Die ${d} steht hier schon in ${where(i,clash[0])}.`:`Die ${d} passt hier nicht. Versuch eine andere Zahl.`);
+ toast(clash.length?`Die ${d} steht hier schon in ${where(i,clash[0])}.`:`Die ${d} passt hier nicht.`);
  setTimeout(()=>{v.classList.remove('wrong');if(!val[i])v.textContent='';paint()},700);persist();
 }
 const where=(i,j)=>Math.floor(i/N)===Math.floor(j/N)?'dieser Reihe':i%N===j%N?'dieser Spalte':'diesem Kasten';
@@ -454,13 +454,13 @@ function hint(){
  if(busy)return;Coach.did('hint');
  let best=null;
  // 1) Feld, in dem nur noch eine Zahl möglich ist
- for(let i=0;i<n2&&!best;i++){const m=candOf(i,val);if(m&&pc(m)===1)best={i,d:Math.log2(m)+1,why:'Hier passt nur noch die %: Reihe, Spalte und Kasten haben alle anderen Zahlen schon.',u:cellUnits[i]}}
+ for(let i=0;i<n2&&!best;i++){const m=candOf(i,val);if(m&&pc(m)===1)best={i,d:Math.log2(m)+1,why:'Hier passt nur noch die %. Alle anderen Zahlen sind in der Reihe, Spalte oder im Kasten schon da.',u:cellUnits[i]}}
  // 2) Zahl, die in einem Kasten/einer Reihe/Spalte nur an einen Platz passt (Kästen zuerst, das ist am leichtesten zu sehen)
  if(!best){const order=[...units.keys()].sort((a,b)=>(b>=2*N)-(a>=2*N));
   for(const u of order){if(best)break;for(let d=1;d<=N&&!best;d++){if(units[u].some(j=>val[j]===d))continue;const ps=units[u].filter(j=>candOf(j,val)>>(d-1)&1);
    if(ps.length===1)best={i:ps[0],d,why:`In ${u>=2*N?'diesem Kasten':u>=N?'dieser Spalte':'dieser Reihe'} passt die % nur an diese Stelle.`,u:[u]}}}}
  // 3) sonst verraten
- if(!best){const open=[...Array(n2).keys()].filter(i=>!val[i]).sort((a,b)=>pc(candOf(a,val))-pc(candOf(b,val)));if(!open.length)return;best={i:open[0],d:sol[open[0]],why:'Jetzt wird es knifflig. Diese Zahl verrate ich dir: die %.',u:[]}}
+ if(!best){const open=[...Array(n2).keys()].filter(i=>!val[i]).sort((a,b)=>pc(candOf(a,val))-pc(candOf(b,val)));if(!open.length)return;best={i:open[0],d:sol[open[0]],why:'Hier gehört die % hin.',u:[]}}
  hints++;sel=best.i;showCell(sel);Sound.play('ding');
  best.u.forEach(u=>units[u].forEach(j=>{const e=cells[j];e.classList.add('hu');setTimeout(()=>e.classList.remove('hu'),2600)}));
  toast(best.why.replace('%',best.d),3800);
@@ -485,16 +485,14 @@ function finish(){
  Sound.play('win');setTimeout(()=>{confetti();win()},slow?300:Math.min(1500,(2*N-1)*55+500));
 }
 function win(){
- const st=starsFor(),min=Math.max(1,Math.round(elapsed/60));save.cur=null;
+ const st=starsFor();save.cur=null;
  const sh=()=>[...$('wst').children].forEach((s,k)=>{s.className=k<st?'on':'';s.style.animationDelay=(250+k*260)+'ms';s.classList.add('show');if(k<st)setTimeout(()=>Sound.play('ding'),250+k*260)});
- const txt=mistakes+hints===0?'Ohne Fehler und ohne Tipp!':[mistakes?(mistakes===1?'1 Fehler':mistakes+' Fehler'):'',hints?(hints===1?'1 Tipp':hints+' Tipps'):''].filter(Boolean).join(', ')+'.';
- $('wintext').textContent=txt;$('wintip').textContent=`Gelöst in ${min} ${min===1?'Minute':'Minuten'}.`+(st<3?' Ohne Fehler und Tipp gibt es drei Sterne.':'');
  if(isFree(level)){save.fcur=null;save.freeWins=(save.freeWins||0)+1;store();$('wint').textContent='Gelöst!';$('wworld').innerHTML='';$('next').textContent='Weiter';sh();$('win').hidden=false;return}
  if(isDaily(level)){save.daily=save.daily||{};save.daily[level]=Math.max(save.daily[level]||0,st);store();$('wint').textContent='Tagesrätsel gelöst!';$('wworld').innerHTML='';$('next').textContent='Weiter';sh();$('win').hidden=false;return}
  const W=worldOf(level);save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=level+1;store();
  const done=level===W.to&&W.to<1e9;
  $('wint').textContent=done?'Welt geschafft!':['Geschafft!','Prima!','Toll gemacht!','Sehr gut!'][level%4];
- $('wworld').innerHTML=done?`<span class="world">Weiter geht's: ${worldOf(level+1).name}</span>`:'';
+ $('wworld').innerHTML='';
  sh();$('win').hidden=false;
 }
 const COLS=['#f2c85f','#e8836b','#7fb8d8','#8fc79a','#c9a0dc','#fff4de'];
@@ -515,12 +513,12 @@ function coach(n){
   Coach.run('sudoku',[
    {id:'cell',at:()=>cellPt(i),text:'In jede Reihe, jede Spalte und jeden Kasten gehört jede Zahl genau einmal. Tippe auf dieses leere Feld.',tip:'bottom'},
    {id:'num',at:()=>elPt(padBtns[sol[i]-1]),text:`Hier fehlt nur noch die ${sol[i]}. Tippe sie unten an.`,tip:'top'},
-   {id:'hint',at:()=>elPt($('hint')),text:'Kommst du nicht weiter? Tipp zeigt dir ein Feld und erklärt, warum.'}]);return}
- if(N===6&&!Coach.seen('sudoku-6')){Coach.run('sudoku-6',[{id:'x6',text:'Hier mit den Zahlen 1 bis 6. Die Kästen sind drei Felder breit und zwei hoch.'}]);return}
- if(N===16&&!Coach.seen('sudoku-16')){Coach.run('sudoku-16',[{id:'x16',text:'Riesen-Sudoku: Zahlen 1 bis 16, die Kästen sind vier mal vier Felder groß.'},
-  ...(!$('zbtn').hidden?[{id:'zoom',at:()=>elPt($('zbtn')),text:'Mit der Lupe wird das Brett groß. Dann schiebst du es mit dem Finger hin und her.'}]:[])]);return}
+   {id:'hint',at:()=>elPt($('hint')),text:'Wenn du nicht weiterweißt, hilft dir der Knopf „Tipp“.'}]);return}
+ if(N===6&&!Coach.seen('sudoku-6')){Coach.run('sudoku-6',[{id:'x6',text:'Hier gibt es nur die Zahlen 1 bis 6. Ein Kasten ist drei Felder breit und zwei hoch.'}]);return}
+ if(N===16&&!Coach.seen('sudoku-16')){Coach.run('sudoku-16',[{id:'x16',text:'Das Riesen-Sudoku hat die Zahlen 1 bis 16. Ein Kasten hat vier mal vier Felder.'},
+  ...(!$('zbtn').hidden?[{id:'zoom',at:()=>elPt($('zbtn')),text:'Mit der Lupe wird das Brett größer. Mit dem Finger kannst du es verschieben.'}]:[])]);return}
  const hard=isFree(n)?(save.fcur&&!['Sehr leicht','Leicht'].includes(save.fcur.st)):n>=16&&!isDaily(n);
- if(hard&&!Coach.seen('sudoku-notiz')){Coach.run('sudoku-notiz',[{id:'note',at:()=>elPt($('note')),text:'Ab jetzt wird es kniffliger. Mit Notiz schreibst du kleine Merkzahlen in ein Feld. Tippe Notiz an, dann Zahlen. Noch einmal Notiz schaltet zurück.'}]);return}
+ if(hard&&!Coach.seen('sudoku-notiz')){Coach.run('sudoku-notiz',[{id:'note',at:()=>elPt($('note')),text:'Mit „Notiz“ schreibst du kleine Merkzahlen in ein Feld. Noch einmal tippen schaltet zurück.'}]);return}
 }
 
 // ---------- Knöpfe, Karte, Start ----------
@@ -603,7 +601,7 @@ function makeThumbs(){
 makeThumbs();
 function openFree(onClose){
  persist();const c=save.fcur,left=c&&c.v?dec(c.v).filter(d=>!d).length:0;
- FreePlay.open({title:'Freies Spiel',intro:'Such dir Größe und Schwierigkeit selbst aus. Freie Rätsel zählen nicht für die Levelkarte.',
+ FreePlay.open({title:'Freies Spiel',intro:'Such dir Größe und Schwierigkeit aus.',
   value:freeChoice(),
   resume:c&&c.p&&left?{title:'Weiterspielen',text:`${c.size}×${c.size} · ${c.st}`,onClick:()=>go(FREE,false)}:null,
   groups:[

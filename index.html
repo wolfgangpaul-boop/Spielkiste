@@ -225,7 +225,7 @@ const GAMES=[
   art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#123c46"/>
   ${[['#ff5a5f','#ff5a5f','#ff5a5f','#ff5a5f'],['#4cc9f0','#ffc93a','#ff5a5f','#4cc9f0'],['#ffc93a','#ffc93a','#4cc9f0','#ffc93a']].map((t,i)=>{const x=18+i*28;return `<g>${t.map((c,j)=>`<rect x="${x}" y="${82-j*16}" width="20" height="16" fill="${c}"/>`).join('')}<path d="M${x} 26 V88 a10 10 0 0 0 20 0 V26" fill="none" stroke="#e8fbff" stroke-width="3"/>${i===0?`<rect x="${x-1}" y="14" width="22" height="14" rx="4" fill="#b07a45"/>`:''}</g>`}).join('')}</svg>`},
  {id:'flipper',name:'Kugelwirbel',unit:n=>n.toLocaleString('de-DE')+' Punkte',
-  text:'Ein kleiner Flipper: Links und rechts tippen, damit die Kugel im Spiel bleibt.',
+  text:'Tippe links und rechts, damit die Kugel im Spiel bleibt.',
   art:`<svg viewBox="0 0 112 112"><defs><radialGradient id="gk" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a93a6"/></radialGradient></defs><rect width="112" height="112" fill="#7a1a3a"/><path d="M14 112 V40 A42 42 0 0 1 98 40 V112" fill="#a3244d"/>
   <circle cx="40" cy="44" r="11" fill="#ffc93a" stroke="#fff" stroke-width="3"/><circle cx="72" cy="44" r="11" fill="#ffc93a" stroke="#fff" stroke-width="3"/><circle cx="56" cy="66" r="11" fill="#4cc9f0" stroke="#fff" stroke-width="3"/>
   <path d="M24 92 L48 100 M88 92 L64 100" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="62" cy="84" r="6" fill="url(#gk)"/></svg>`},
@@ -237,7 +237,7 @@ const GAMES=[
   text:'Drehe und schiebe die fallenden Blöcke, bis volle Reihen verschwinden.',
   art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#2a1640"/>${[[2,8,'#4cc9f0'],[3,8,'#4cc9f0'],[4,8,'#4cc9f0'],[5,8,'#4cc9f0'],[1,9,'#ff5a5f'],[2,9,'#ff5a5f'],[3,9,'#ffc93a'],[4,9,'#ffc93a'],[5,9,'#3ddc97'],[6,9,'#3ddc97'],[1,8,'#ff5a5f'],[6,8,'#3ddc97'],[3,2,'#b98cff'],[3,3,'#b98cff'],[4,3,'#b98cff'],[3,4,'#b98cff']].map(([x,y,c])=>`<rect x="${x*12+4}" y="${y*11-2}" width="11" height="10" rx="3" fill="${c}"/>`).join('')}</svg>`},
  {id:'perlen',name:'Perlenpfad',unit:n=>n.toLocaleString('de-DE')+' Punkte',
-  text:'Schieße Perlen in die rollende Kette. Drei gleiche Farben verschwinden!',
+  text:'Schieß Perlen in die rollende Kette. Drei gleiche Farben verschwinden.',
   art:`<svg viewBox="0 0 112 112"><rect width="112" height="112" fill="#e9c27e"/><path d="M8 20 H92 A12 12 0 0 1 92 44 H24 A12 12 0 0 0 24 68 H92 A12 12 0 0 1 92 92 H40" fill="none" stroke="#a8692e" stroke-width="14" stroke-linecap="round"/>${[[16,20,'#ff4d5a'],[30,20,'#ff4d5a'],[44,20,'#3d8bff'],[58,20,'#ffc531'],[72,20,'#ffc531'],[86,20,'#2fbf71'],[100,32,'#2fbf71'],[88,44,'#b06cff'],[74,44,'#ff4d5a'],[60,44,'#3d8bff'],[46,44,'#3d8bff']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${c}" stroke="rgba(0,0,0,.2)"/>`).join('')}<circle cx="56" cy="80" r="11" fill="#d08a1e" stroke="#7a4a1e" stroke-width="3"/><circle cx="56" cy="80" r="5" fill="#ff4d5a"/></svg>`},
  {id:'puzzle',name:'Bilderpuzzle',unit:n=>n+' Level',
   text:'Ziehe die Teile an ihren Platz, bis das gemalte Bild fertig ist.',
@@ -255,13 +255,13 @@ const GAMES=[
   <path d="M16 84 H40 L37 102 H19 Z" fill="#c58c4c"/><rect x="16" y="88" width="24" height="6" fill="#e8453c"/><path d="M72 84 H96 L93 102 H75 Z" fill="#c58c4c"/><rect x="72" y="88" width="24" height="6" fill="#2f7ee0"/>
   <circle cx="34" cy="58" r="6" fill="#e8453c"/><circle cx="32" cy="56" r="2" fill="#fff" opacity=".8"/><circle cx="56" cy="14" r="6" fill="#2f7ee0"/><circle cx="54" cy="12" r="2" fill="#fff" opacity=".8"/></svg>`},
  {id:'laternen',name:'Laternenfest',unit:n=>n+' Level',
-  text:'Ein Tipp setzt einen Funken in den Nachthimmel. Jede Laterne, die er berührt, platzt und zündet weiter.',
+  text:'Tippe in den Nachthimmel. Jede Laterne, die der Funke trifft, zündet die nächsten an.',
   art:`<svg viewBox="0 0 112 112"><defs><radialGradient id="lfg" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#fff6d8"/><stop offset=".4" stop-color="#ffc06a"/><stop offset="1" stop-color="#e8662a"/></radialGradient><radialGradient id="lfh"><stop offset="0" stop-color="rgba(255,190,90,.6)"/><stop offset="1" stop-color="rgba(255,190,90,0)"/></radialGradient></defs><rect width="112" height="112" fill="#141640"/><rect y="84" width="112" height="28" fill="#0c0c2a"/><circle cx="88" cy="20" r="9" fill="#fff4d2"/><g fill="#fff" opacity=".7"><circle cx="14" cy="14" r="1"/><circle cx="40" cy="8" r="1"/><circle cx="64" cy="26" r="1"/><circle cx="20" cy="44" r="1"/><circle cx="100" cy="50" r="1"/></g><circle cx="56" cy="58" r="30" fill="url(#lfh)"/><circle cx="56" cy="58" r="24" fill="none" stroke="#ffe2a0" stroke-width="2.5" opacity=".8"/><path d="M48 46 C38 52 38 66 48 72 H64 C74 66 74 52 64 46 Z" fill="url(#lfg)"/><rect x="47" y="43" width="18" height="4" rx="1.5" fill="#6b3a18"/><rect x="48" y="71" width="16" height="3.5" rx="1.5" fill="#6b3a18"/><g transform="translate(-4 2) scale(.55)"><path d="M48 46 C38 52 38 66 48 72 H64 C74 66 74 52 64 46 Z" fill="#ff5a78"/><rect x="47" y="43" width="18" height="4" rx="1.5" fill="#6b3a18"/></g><g transform="translate(56 30) scale(.5)"><path d="M48 46 C38 52 38 66 48 72 H64 C74 66 74 52 64 46 Z" fill="#5ad0ff"/><rect x="47" y="43" width="18" height="4" rx="1.5" fill="#6b3a18"/></g></svg>`},
  {id:'sudoku',name:'Sudoku',unit:n=>n+' Level',
-  text:'Fülle das Brett mit Zahlen: In jeder Reihe, Spalte und jedem Kasten kommt jede Zahl genau einmal vor.',
+  text:'In jede Reihe, jede Spalte und jeden Kasten gehört jede Zahl genau einmal.',
   art:''},
  {id:'igel',name:'Igelschleuder',unit:n=>n+' Level',
-  text:'Spanne die Schleuder und schieße die Igel auf die Türme der Waschbären, bis alle heruntergepurzelt sind.',
+  text:'Schieß die Igel mit der Schleuder auf die Türme, bis kein Waschbär mehr übrig ist.',
   art:''},
 ];
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];

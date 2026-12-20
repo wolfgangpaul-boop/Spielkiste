@@ -132,7 +132,7 @@ html #viewer .pp[hidden]{display:none}
 <div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Malen nach Zahlen</b></div><span class="hsp"></span></header>
 <div class="hw"><div id="hcont"></div><div id="halb"></div><h3 id="hfree">Freies Malen</h3><p class="mh">Wie viele Farben?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><div id="mmot"></div></div></div>
 <div id="viewer" hidden><div class="vrow"><button class="pp" id="vprev" type="button" aria-label="Voriges Bild"></button><img id="vimg" alt="" draggable="false"><button class="pp" id="vnext" type="button" aria-label="Nächstes Bild"></button></div><p id="vcap"></p><p class="vh" id="vhint">Antippen zum Schließen</p></div>
-<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div></div>
 
 <script>
 {
@@ -438,14 +438,12 @@ function showWin(){
  const free=mode==='free',s=free?0:starsOf();
  $('win').querySelector('.stars').hidden=free;$('win').dataset.win='1';
  $('wint').textContent=free?'Wunderbar!':['','Geschafft!','Sehr schön!','Wunderbar!'][s];
- $('wintext').textContent=`„${NAMES[id]}“ ist fertig gemalt.`;
- $('wintip').textContent=free?'':s<3?'Mit höchstens drei Tipps gibt es drei Sterne.':'';
  $('next').textContent=free?'Anderes Bild':level>=MAIN?'Levelkarte':'Weiter';
  const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
  $('win').classList.toggle('low',W<H);$('win').hidden=false;
  st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
 }
-$('viewb').onclick=()=>{$('win').hidden=true;Sound.play('tap');toast('Antippen, dann kommt das Fenster wieder.',2200)};
+$('viewb').onclick=()=>{$('win').hidden=true;Sound.play('tap');toast('Tippe aufs Bild, dann kommt das Fenster zurück.',2200)};
 $('next').onclick=()=>{Sound.play('tap');if(mode==='free')openHome();else if(level>=MAIN){$('win').hidden=true;openMap()}else{load(level+1);intro()}};
 $('again').onclick=()=>{Sound.play('tap');if(mode==='free'){save.free=null;loadFree(id,ft)}else{save.cur=null;load(level)}intro()};
 
@@ -488,13 +486,13 @@ function coach(){
  const big=()=>{let b=-1;for(let r=0;r<R.length;r++)if(!filled[r]&&R[r].k===sel&&(b<0||R[r].lr>R[b].lr))b=r;if(b<0)return null;const q=R[b],rc=R0();return{x:rc.left+vx+q.lx*vs,y:rc.top+vy+q.ly*vs}};
  const swp=()=>{const k=nextColor(sel),b=swEl(k>=0?k:sel);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
  Coach.run('malen',[
-  {id:'malen',at:big,tip:'top',text:'Tippe eine Fläche mit dieser Zahl an. Dann erscheint dort das Bild.'},
-  {id:'farbe',at:swp,tip:'top',text:'Unten wählst du die nächste Farbe. Jede Zahl gehört zu einer Farbe.'}]);
+  {id:'malen',at:big,tip:'top',text:'Tippe auf eine Fläche mit dieser Zahl. Dort erscheint dann das Bild.'},
+  {id:'farbe',at:swp,tip:'top',text:'Unten suchst du die nächste Farbe aus. Jede Zahl ist eine Farbe.'}]);
 }
 function coachZoom(){
  const pc=matchMedia('(hover:hover) and (pointer:fine)').matches,rc=cv.getBoundingClientRect();
- Coach.run('malen-zoom',[{id:'zoom',at:()=>({x:rc.left+W/2,y:rc.top+H/2}),tip:'top',text:pc?'Kleine Flächen? Mit dem Mausrad vergrößern. „Ganzes Bild“ zeigt wieder alles.':'Kleine Flächen? Mit zwei Fingern auseinanderziehen, dann wird das Bild größer. „Ganzes Bild“ zeigt wieder alles.'},
-  {id:'schieben',at:()=>({x:rc.left+W/2,y:rc.top+H/2}),move:[-90,0],tip:'top',text:'Mit einem Finger schiebst du das Bild hin und her.'}]);
+ Coach.run('malen-zoom',[{id:'zoom',at:()=>({x:rc.left+W/2,y:rc.top+H/2}),tip:'top',text:pc?'Mit dem Mausrad wird das Bild größer. „Ganzes Bild“ zeigt wieder alles.':'Zieh zwei Finger auseinander, dann wird das Bild größer. „Ganzes Bild“ zeigt wieder alles.'},
+  {id:'schieben',at:()=>({x:rc.left+W/2,y:rc.top+H/2}),move:[-90,0],tip:'top',text:'Mit einem Finger verschiebst du das Bild.'}]);
 }
 function openMap(){
  const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*8+1,to:k*8+8,color:w.color,bg:'../art/malen/welt'+(k+1)+'.webp'}));

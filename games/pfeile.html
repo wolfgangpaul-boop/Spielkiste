@@ -108,7 +108,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 <footer class="bar"><div id="meter" aria-label="Herzen"><span></span><span></span><span></span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
 <canvas id="fx"></canvas>
 
-<div class="overlay" id="win" hidden><div class="box"><div class="wst" id="wst"><span>★</span><span>★</span><span>★</span></div><div id="wworld"></div><h2 id="wtitle">Geschafft!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="wst" id="wst"><span>★</span><span>★</span><span>★</span></div><div id="wworld"></div><h2 id="wtitle">Geschafft!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 
 
 <script>
@@ -457,7 +457,7 @@ function tap(i,ev){
  const g=gEl(i);
  if(a.lock!=null&&!L.arrows[a.lock].out){tipOff();Sound.play('bump');const in_=g.firstChild;in_.style.setProperty('--wx','8px');in_.style.setProperty('--wy','0px');in_.classList.remove('wig');void in_.getBBox();in_.classList.add('wig');
   const kg=gEl(a.lock);if(kg){const k=kg.firstChild;showArrow(a.lock);k.classList.remove('hint');void k.getBBox();k.classList.add('hint')}
-  if(!save.tl){save.tl=1;store();showTip('Abgeschlossen! Erst muss der Pfeil mit dem Schlüssel hinaus.',3800)}return}
+  if(!save.tl){save.tl=1;store();showTip('Der ist abgeschlossen. Erst muss der Pfeil mit dem Schlüssel raus.',3800)}return}
  const b=blockedBy(a,occ,L.w,L.h);tipOff();
  if(b<0){
   Coach.did(a.key?'key':a.lock!=null?'lock':'x');
@@ -474,8 +474,8 @@ function tap(i,ev){
   mistakes++;streak=0;const before=[...$('meter').children].filter(s=>!s.classList.contains('off')).length;meter();
   if(starsFor(mistakes)<before){const s=$('meter').children[before-1];s.classList.remove('drop');void s.offsetWidth;s.classList.add('drop')}
   bonk(i,b,g);
-  if(hard()&&mistakes>=3){busy=true;setTimeout(()=>{showTip('Alle Herzen weg! Das Brett beginnt von vorn. Erst schauen, dann tippen.');setTimeout(()=>go(level),2200)},600);return}
-  if(!save.tb){save.tb=1;store();showTip('Da steht ein Pfeil im Weg. Tippe zuerst den anderen weg!',3800)}
+  if(hard()&&mistakes>=3){busy=true;setTimeout(()=>{showTip('Alle Herzen sind weg. Das Brett fängt von vorn an.');setTimeout(()=>go(level),2200)},600);return}
+  if(!save.tb){save.tb=1;store();showTip('Da steht ein Pfeil im Weg. Tippe zuerst den anderen an.',3800)}
  }
 }
 function slideGap(i){const a=L.arrows[i],[hx,hy]=a.cells[a.cells.length-1],[dx,dy]=D[a.d];let k=0;
@@ -492,7 +492,7 @@ function slideArrow(i,g,b){const a=L.arrows[i],k=slideGap(i),[dx,dy]=D[a.d],[hx,
 // Festgefahren: kein Pfeil kann hinaus und kein Rutschpfeil kann rutschen
 function checkStuck(){if(!alive)return;
  const can=L.arrows.some((a,i)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&(blockedBy(a,occ,L.w,L.h)<0||(a.slide&&slideGap(i)>0)));
- if(can)return;busy=true;setTimeout(()=>{showTip('Festgefahren! Kein Pfeil kommt mehr weiter. Das Brett beginnt von vorn.');setTimeout(()=>go(level),2400)},500)}
+ if(can)return;busy=true;setTimeout(()=>{showTip('Jetzt kommt kein Pfeil mehr raus. Das Brett fängt von vorn an.');setTimeout(()=>go(level),2400)},500)}
 // Alle Pfeile weg: Das Bild leuchtet auf, dann Konfetti und Sterne.
 function reveal(){
  const rv=[...svg.querySelectorAll('.rv')];
@@ -505,17 +505,16 @@ function reveal(){
 function win(){
  const st=starsFor(mistakes);$('next').textContent=isFree(level)?'Neues Spiel':'Weiter';
  if(isFree(level)){[...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
-  $('wintext').textContent=mistakes===0?'Ohne einen einzigen Fehler!':mistakes===1?'Mit nur einem Fehler.':`Mit ${mistakes} Fehlern.`;$('wtitle').textContent='Geschafft!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}
+  $('wtitle').textContent='Geschafft!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}
  if(isDaily(level)){save.daily=save.daily||{};save.daily[level]=Math.max(save.daily[level]||0,st);store();
   [...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
-  $('wintext').textContent='Morgen wartet ein neues Rätsel.';$('wtitle').textContent='Tagesrätsel gelöst!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}
+  $('wtitle').textContent='Tagesrätsel gelöst!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}
  const W=worldOf(level);
  save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=level+1;store();
  [...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
- $('wintext').textContent=mistakes===0?'Ohne einen einzigen Fehler!':mistakes===1?'Mit nur einem Fehler.':`Mit ${mistakes} Fehlern.`;
  const done=level===W.to&&W.to<1e9;
  $('wtitle').textContent=done?'Welt geschafft!':['Geschafft!','Prima!','Toll gemacht!','Sehr gut!'][level%4];
- $('wworld').innerHTML=done?`<span class="world">Weiter geht's: ${worldOf(level+1).name}</span>`:'';
+ $('wworld').innerHTML='';
  $('win').hidden=false;busy=false;
 }
 function confetti(){
@@ -532,15 +531,15 @@ function finger(i){$('finger')?.remove();const p=headPoint(i),f=document.createE
 // Mini-Anleitung beim ersten Brett mit Schlössern
 function slideCoach(){const i=L.arrows.findIndex(a=>a.slide&&!a.out);if(i<0)return;
  const at=()=>{const b=gEl(i)?.querySelector('.bdg.sl');if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
- tipOff();Coach.run('pfeile-rutsch',[{id:'sl1',at,text:'Neu: Rutschpfeil (blauer Knopf mit Doppelpfeil)! Ist sein Weg versperrt, rutscht er trotzdem los, bis zum Hindernis, und bleibt dort liegen.'},
-  {id:'sl2',at,text:'Das kostet kein Herz. Aber Vorsicht: Am neuen Platz kann er anderen den Weg versperren. Manchmal muss man ihn genau im richtigen Moment rutschen lassen.'}])}
+ tipOff();Coach.run('pfeile-rutsch',[{id:'sl1',at,text:'Das ist ein Rutschpfeil, man erkennt ihn am blauen Knopf. Auch wenn sein Weg versperrt ist, rutscht er los, bis er anstößt.'},
+  {id:'sl2',at,text:'Das kostet kein Herz. Am neuen Platz kann er aber anderen Pfeilen im Weg stehen.'}])}
 function lockCoach(hearts){const li=L.arrows.findIndex(a=>a.lock!=null&&!a.out),ki=li<0?-1:L.arrows[li].lock;if(li<0&&!hearts)return;
  const at=(i,c)=>()=>{const b=gEl(i)?.querySelector('.bdg.'+c);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
- const hs=hearts?[{id:'h',at:()=>{const r=$('meter').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'Neue Welt, neue Regel: Jeder Fehlklick kostet jetzt ein Herz. Nach drei Fehlern beginnt das Brett neu. Erst schauen, dann tippen!'}]:[],
-  ls=li<0?[]:[{id:'key',at:at(ki,'key'),text:'Neu: Schlüssel! Dieser Pfeil trägt einen Schlüssel.'},
-  {id:'lock',at:at(li,'lock'),text:'Ein Pfeil mit Schloss bleibt stehen, bis sein Schlüssel-Pfeil hinausgefahren ist. Also zuerst den Schlüssel befreien!'}];
+ const hs=hearts?[{id:'h',at:()=>{const r=$('meter').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'Ab jetzt kostet jeder falsche Tipp ein Herz. Nach drei Fehlern fängt das Brett von vorn an.'}]:[],
+  ls=li<0?[]:[{id:'key',at:at(ki,'key'),text:'Dieser Pfeil hat einen Schlüssel.'},
+  {id:'lock',at:at(li,'lock'),text:'Der Pfeil mit dem Schloss kann erst raus, wenn der Schlüssel draußen ist.'}];
  tipOff();Coach.run(hearts?'pfeile-herzen':'pfeile-schloss',hs.concat(ls))}
-function tutorial(){const i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;showTip('Tippe einen Pfeil an. Ist der Weg frei, fährt er hinaus!');finger(i)}
+function tutorial(){const i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;showTip('Tippe einen Pfeil an. Wenn sein Weg frei ist, fährt er hinaus.');finger(i)}
 // Bedienung: Tippen löst Pfeile, zwei Finger zoomen, ein Finger schiebt (wenn vergrößert).
 const VB={x:0,y:0,w:1,h:1},BASE={x:0,y:0,w:1,h:1},ptr=new Map();let down=null,pinch=null;
 const setVB=()=>svg.setAttribute('viewBox',`${VB.x} ${VB.y} ${VB.w} ${VB.h}`);
@@ -612,7 +611,7 @@ function openMap(celebrate){
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
 function openFree(onClose){
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein eigenes Brett zusammen. Freie Bretter zählen nicht für die Levelkarte.',value:save.fp,
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Brett selbst zusammen.',value:save.fp,
   groups:[
    {id:'size',label:'Größe',choices:[{v:0,t:'Klein',sub:'zum Aufwärmen'},{v:1,t:'Mittel',sub:'gemütlich'},{v:2,t:'Groß',sub:'knifflig'},{v:3,t:'Riesig',sub:'für Profis'}],def:1},
    {id:'hearts',label:'Fehler',choices:[{v:0,t:'Egal',sub:'ohne Herzen'},{v:1,t:'Drei Herzen',sub:'beim 3. Fehler neu'}]},
