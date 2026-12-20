@@ -498,14 +498,18 @@ function draw(){
  c.save();c.translate(sx,sy);
  c.beginPath();c.arc(2,5,34,0,TAU);c.fillStyle='rgba(40,15,0,.35)';c.fill();
  if(map.rail){c.fillStyle='#5e3a16';[-22,22].forEach(x=>{c.beginPath();c.arc(x,22,7,0,TAU);c.fill()})}
- const g=c.createRadialGradient(-10,-12,4,0,0,34);g.addColorStop(0,'#7fe6dc');g.addColorStop(.6,'#20a69c');g.addColorStop(1,'#0d6b66');c.beginPath();c.arc(0,0,32,0,TAU);c.fillStyle=g;c.fill();c.lineWidth=3;c.strokeStyle='#0a4f4b';c.stroke();
- c.beginPath();c.arc(0,0,24,0,TAU);c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;c.stroke();
- c.rotate(aim);const rk=recoil/8*6;
- const bg2=c.createLinearGradient(0,-12,0,12);bg2.addColorStop(0,'#fff4d6');bg2.addColorStop(1,'#d9b077');c.fillStyle=bg2;rr(c,8-rk,-12,40,24,10);c.fill();c.lineWidth=2;c.strokeStyle='#a87a40';c.stroke();
+ // Gemalter Werfer (Nussholz-Drehscheibe + Messingrohr, art/perlen/teile/werfer-*.webp), sonst gezeichnet
+ const wS=partOf('werfer','sockel'),wR=partOf('werfer','rohr'),rk=recoil/8*6;
+ if(wS){const d=70,h=d*wS.naturalHeight/wS.naturalWidth;c.drawImage(wS,-d/2,-h/2,d,h)}
+ else{const g=c.createRadialGradient(-10,-12,4,0,0,34);g.addColorStop(0,'#7fe6dc');g.addColorStop(.6,'#20a69c');g.addColorStop(1,'#0d6b66');c.beginPath();c.arc(0,0,32,0,TAU);c.fillStyle=g;c.fill();c.lineWidth=3;c.strokeStyle='#0a4f4b';c.stroke();
+ c.beginPath();c.arc(0,0,24,0,TAU);c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=2;c.stroke()}
+ c.rotate(aim);
+ if(wR){const L=50,h=24;c.fillStyle='rgba(30,12,0,.3)';rr(c,6-rk+2,-h/2+4,L-4,h,h/2);c.fill();c.drawImage(wR,2-rk,-h/2,L,h)}
+ else{const bg2=c.createLinearGradient(0,-12,0,12);bg2.addColorStop(0,'#fff4d6');bg2.addColorStop(1,'#d9b077');c.fillStyle=bg2;rr(c,8-rk,-12,40,24,10);c.fill();c.lineWidth=2;c.strokeStyle='#a87a40';c.stroke()}
  c.restore();
  const sw=swapAnim/10;
  pearl(c,sx+Math.cos(aim)*(38-recoil/8*6)*(1-sw),sy+Math.sin(aim)*(38-recoil/8*6)*(1-sw),cur);
- c.beginPath();c.arc(sx,sy,11,0,TAU);c.fillStyle='#0a4f4b';c.fill();pearl(c,sx,sy,nxt,0,.62);
+ if(!partOf('werfer','sockel')){c.beginPath();c.arc(sx,sy,11,0,TAU);c.fillStyle='#0a4f4b';c.fill()}pearl(c,sx,sy,nxt,0,.62);
  if(shot){c.globalAlpha=.3;pearl(c,shot.x-shot.vx*1.1,shot.y-shot.vy*1.1,shot.c,0,.85);c.globalAlpha=1;const qx=shot.px==null?shot.x:shot.px+(shot.x-shot.px)*A,qy=shot.py==null?shot.y:shot.py+(shot.y-shot.py)*A;pearl(c,qx,qy,shot.c,frame*.4)}
  rings=rings.filter(r=>{r.t-=FN;const k=Math.max(0,r.t/r.T);r.r+=(3+(1-k)*2)*FN;c.globalAlpha=k;c.beginPath();c.arc(r.x,r.y,r.r,0,TAU);c.strokeStyle=r.c;c.lineWidth=r.w*k+1;c.stroke();c.globalAlpha=1;return r.t>0});
  parts=parts.filter(p=>{for(let i=0;i<FN;i++){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.96;p.vy*=.96;p.t--}c.globalAlpha=Math.max(0,p.t/p.T);
