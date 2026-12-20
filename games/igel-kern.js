@@ -4,7 +4,7 @@
 (function(root){
 const pl=root.planck||(typeof require==='function'?require('../lib/planck.min.js'):null);
 const V=pl.Vec2;
-const G=10,SX=2.0,SY=2.2,MAXPULL=1.5,VMAX=12.5,WX=15.6,DT=1/60;
+const G=10,SX=2.0,SY=2.2,MAXPULL=1.5,VMAX=15.5,WX=15.6,DT=1/60;
 
 // Baustoffe: Dichte, Reibung, Abprall, Lebenspunkte
 const MAT={
@@ -192,14 +192,49 @@ const LEVELS=[
  // Burg des Waschbärkönigs
  b=>{b.wall(9,0,2.6,S);b.wall(9.5,0,1.8,S);const t=b.bunker(12,0,3,2.1,S);b.rac(12,0,3,1);const g=b.grid(10.6,t,2,2,1.4,1.2,'eh');b.rac(...g(0,0),0,1);b.rac(...g(1,0),1);b.rac(...g(0,1),0);b.rac(...g(1,1),0,1);b.rac(12,g.top,1,1);const k=b.grid(14.2,0,1,4,1.3,1.1,'sses');b.rac(...k(0,0),0,1);b.rac(...k(0,2),0);b.tnt(14.85,k.top)},
 ];
-// Sterne-Ziel (3 Sterne) und Igelzahl je Level, ermittelt mit dem Rechenspieler (siehe unten)
-const PAR=[0];
-const HED=[0];
+// Vorposten: zweite Festung weiter hinten (x 16–23.5), die Kamera fährt hin. g = Stockwerk-Baustoffe, a = Hauptstoff
+const OUT=[
+ // 0 Anhöhe mit Hütte
+ (b,g,a)=>{b.ramp(16.2,17,0,2.2);const h=b.hill(17,23.4,2.2);const c=b.grid(18.4,h,3,1,1.4,1.25,g);b.rac(...c(0,0),1);b.rac(...c(2,0),0,1);b.rac(c(1,0)[0],c.top,0)},
+ // 1 Felsnadel mit Turm, unten ein Haus
+ (b,g,a)=>{b.hill(17.4,18.4,3);b.hut(17.9,3,1.2,1,a);b.rac(17.9,3,0);const c=b.grid(20.4,0,2,1,1.3,1.2,g);b.rac(...c(0,0),0);b.rac(...c(1,0),0)},
+ // 2 hinter der Schlucht: Bunker auf der Klippe
+ (b,g,a)=>{const h=b.hill(18.4,23.4,2.6);b.bunker(19.8,h,2.2,1.2,S);b.rac(19.8,h,1,1);const c=b.grid(21.4,h,1,2,1.4,1.1,g);b.rac(...c(0,0),0);b.rac(...c(0,1),0)},
+ // 3 Tal mit Turm zwischen zwei Hängen
+ (b,g,a)=>{b.hill(16.2,17.2,2.4);b.ramp(17.2,18.6,2.4,0);const c=b.grid(19,0,1,3,1.4,1.15,g);b.rac(...c(0,0),0);b.rac(...c(0,2),0,1);b.ramp(20.8,22.2,0,2.4);b.hill(22.2,23.4,2.4);b.rac(22.8,2.4,1)},
+ // 4 Höhlenberg
+ (b,g,a)=>{b.hill(20.2,23.4,4.2);b.plat(18,20.2,4,.6);b.post(17.6,0,1.6,a);b.rac(18.9,0,1);b.hut(18.6,4,1.6,1.1,a);b.rac(18.6,4,0);b.rac(21.6,4.2,0,1)},
+ // 5 schwebende Inseln
+ (b,g,a)=>{b.plat(17,18.8,3,.4);b.plat(19.6,21.4,3.6,.4);b.plat(22,23.4,2.4,.4);b.hut(17.9,3,1.3,1,a);b.rac(17.9,3,0);b.rac(20.5,3.6,1);b.hut(22.7,2.4,1.2,1,a);b.rac(22.7,2.4,0,1)},
+ // 6 Knallkisten-Lager
+ (b,g,a)=>{const c=b.grid(17,0,4,1,1.4,1.2,'s');b.rac(...c(0,0),0,1);b.tnt(...c(1,0));b.rac(...c(2,0),1);b.tnt(...c(3,0));const d=b.grid(17.7,c.top,2,1,1.4,1.1,g);b.rac(...d(0,0),0);b.rac(...d(1,0),0,1)},
+ // 7 Burg auf dem Hügel
+ (b,g,a)=>{const h=b.hill(16.6,23.4,1.2);const c=b.grid(17.4,h,4,2,1.4,1.2,g);b.rac(...c(0,0),1);b.rac(...c(2,0),0,1);b.rac(...c(1,1),0);b.rac(...c(3,1),0,1)},
+ // 8 Steinschlag-Hang: Brocken oben, unten das Lager
+ (b,g,a)=>{b.hill(16.4,18,4);b.ramp(18,20.6,4,0);b.ball(16.9,4,.45,S);b.ball(17.6,4,.38,S);const c=b.grid(20.9,0,2,2,1.2,1.1,g);b.rac(...c(0,0),0,1);b.rac(...c(1,0),0);b.rac(...c(0,1),0)},
+ // 9 Wippe und Turm
+ (b,g,a)=>{const t=b.seesaw(18,0,3.4,H,.9);b.tnt(16.6,t);b.rac(19.3,t,0);const c=b.grid(20.6,0,2,3,1.2,1.1,g);b.rac(...c(0,0),0);b.rac(...c(1,1),0,1);b.rac(...c(0,2),0)},
+ // 10 Pyramide mit Wächtern
+ (b,g,a)=>{const t=b.pyr(20,0,5,a,.6);b.rac(20,t,1,1);b.hut(17.3,0,1.3,1,a);b.rac(17.3,0,0);b.hut(22.9,0,1.2,1,a);b.rac(22.9,0,0,1)},
+ // 11 Bunkerreihe
+ (b,g,a)=>{for(const [x,k] of [[17.4,0],[19.9,1],[22.4,0]]){const t=b.bunker(x,0,2,1.1,a);b.rac(x,0,0,k);if(k)b.rac(x,t,1)}},
+];
+// welcher Vorposten zu welchem Level gehört (Welt 1 bleibt auf einem Bildschirm, nur das Waldfort hat einen)
+const EX={10:0,12:1,13:7,14:3,16:0,17:5,18:9,19:8,20:7,
+ 21:11,22:3,23:4,24:8,25:1,26:5,27:11,28:2,29:7,30:0,
+ 31:2,32:10,33:4,34:7,35:1,36:11,37:5,38:8,39:3,40:2,
+ 41:5,42:6,43:9,44:0,45:7,46:4,47:3,48:1,49:6,50:10,
+ 51:6,52:2,53:8,54:5,55:9,56:7,57:4,58:10,59:1,60:6};
+const EXM=[['h',H],['hh',H],['ee',E],['ss',S],['sh',H],['se',S]];
+// Sterne-Ziel (3 Sterne) und Igelzahl je Level, ermittelt mit dem Rechenspieler (plan/igel-tests/bot.js): er sucht je Zug den besten
+// Schuss und schießt dann mit ±3°, ±5 % Kraft daneben, 4 Versuche je Level. Sterne-Ziel = Mittel, Igel = zweitschlechtester Versuch + 1 (mind. Ziel + 2).
+const PAR=[0,1,3,3,2,2,3,3,3,1,6,2,4,5,4,2,5,5,5,4,5,5,4,5,4,5,5,5,5,5,4,5,6,7,4,5,7,8,6,4,6,5,6,6,6,4,6,4,7,5,8,3,6,6,5,7,5,7,9,7,4];
+const HED=[0,4,6,6,5,5,6,6,6,4,9,4,6,7,6,4,7,7,7,6,7,7,6,7,6,7,7,7,7,7,6,7,8,9,6,7,9,10,8,6,8,7,8,8,8,6,8,6,9,7,10,5,8,8,7,9,7,9,11,9,6];
 
-function finish(L){L.top=Math.max(2,...L.blocks.map(o=>o.y+o.h/2),...L.rac.map(o=>o.y+RAC[o.s].r),...L.hills.map(h=>Math.max(h.hl,h.hr)),...L.tnt.map(o=>o.y+.35));return L}
+function finish(L){L.wx=Math.max(15.6,...L.blocks.map(o=>o.x+o.w/2+.4),...L.hills.map(h=>h.x1),...L.rac.map(o=>o.x+1));L.top=Math.max(2,...L.blocks.map(o=>o.y+o.h/2),...L.rac.map(o=>o.y+RAC[o.s].r),...L.hills.map(h=>Math.max(h.hl,h.hr)),...L.tnt.map(o=>o.y+.35));return L}
 function level(n){
  const k=n<=MAIN?n:(MAIN-9+((n-1)%10)),w=Math.min(5,Math.floor((k-1)/10)),b=Builder();
- LEVELS[k-1](b);
+ LEVELS[k-1](b);if(EX[k]!==undefined)OUT[EX[k]](b,...EXM[w]);
  const L=b.L;L.n=n;L.w=w;L.par=PAR[k]||Math.max(1,Math.ceil(L.rac.length/2));
  const cnt=Math.max(L.par+1,HED[k]||L.rac.length+1);
  // Igelreihe: vorgegebener Anfang, danach gemischt aus den Igeln der Welt; der Neue der Welt kommt früh
@@ -212,10 +247,10 @@ function level(n){
 const KINDS=['igel','drei','stachel','kastanie','puste'];
 function freeLevel(seed,f){
  const r=rng(seed),mat=[null,H,E,S][f.mat||0],b=Builder(),band=[0,20,40][f.v??1];
- LEVELS[band+Math.floor(r()*20)](b);
+ LEVELS[band+Math.floor(r()*20)](b);if((f.v??1)>0&&r()<(f.v===2?1:.5))OUT[Math.floor(r()*OUT.length)](b,...EXM[1+Math.floor(r()*5)]);
  const L=b.L;if(mat)for(const o of L.blocks)o.m=mat;
  L.n=seed;L.w=(f.world||0)%WORLDS.length;L.par=Math.max(1,Math.ceil(L.rac.length/2));
- const cnt=Math.max(3,L.rac.length+[1,2,4][f.hed??1]),kinds=f.kind>0?[KINDS[f.kind-1]]:KINDS;
+ const cnt=Math.max(2,Math.ceil(L.rac.length*[.35,.45,.55][f.v??1])+[1,2,4][f.hed??1]),kinds=f.kind>0?[KINDS[f.kind-1]]:KINDS;
  L.hedges=[];for(let i=0;i<cnt;i++)L.hedges.push(kinds[Math.floor(r()*kinds.length)]);
  return finish(L);
 }
@@ -242,7 +277,7 @@ function Sim(L,ev){
  w.on('post-solve',(c,imp)=>{if(!S.armed)return;const n=imp.normalImpulses,I=(n[0]||0)+(n[1]||0);if(I<(S.k-(c.__t||0)>3?1.4:.3))return;
   const a=c.getFixtureA().getBody().getUserData(),b=c.getFixtureB().getBody().getUserData();hurt(a,I,b);hurt(b,I,a)});
  function hurt(u,I,o){if(!u||u.dead||u.dying||!u.hp)return;let d=I-.3;
-  if(o&&o.kind==='hedge'){d*=1.25;if(o.heavy&&u.m==='stein')d*=2.6}
+  if(o&&o.kind==='hedge'){d*=1.05;if(o.heavy&&u.m==='stein')d*=2.6}
   if(u.kind==='rac')d*=!o||o.kind==='ground'||o.kind==='hill'?.55:o.kind==='hedge'?1.3:.7;
   // dem Waschbärkönig tun nur Igel und Knallkisten weh, keine Trümmer
   if(u.kind==='rac'&&u.s===3){if(o&&o.kind!=='hedge')return;if(!o)d*=.5}
@@ -286,7 +321,7 @@ Sim.prototype.step=function(quiet){
  for(const u of this.us){if(u.dead)continue;const p=u.b.getPosition();u.x=p.x;u.y=p.y;u.a=u.b.getAngle()}
  // Gefallen, getroffen, aus der Welt
  while(this.kill.length){const u=this.kill.shift();if(u.dead)continue;if(u.kind==='tnt'){this.removeU(u,true);this.explode(u.x,u.y);continue}this.removeU(u)}
- for(const u of this.us){if(u.dead)continue;if(u.y<-3||u.x>WX+9||u.x<-6||(u.kind==='rac'&&u.x>WX+.8)){if(u.kind==='hedge')this.removeU(u,true);else{u.dying=1;this.removeU(u)}}}
+ for(const u of this.us){if(u.dead)continue;if(u.y<-3||u.x>this.L.wx+9||u.x<-6||(u.kind==='rac'&&u.x>this.L.wx+.8)){if(u.kind==='hedge')this.removeU(u,true);else{u.dying=1;this.removeU(u)}}}
  if(this.us.length>200&&this.t%60===0)this.us=this.us.filter(u=>!u.dead);
  if(s&&!quiet){s.t+=DT;let mv=false;for(const u of this.us){if(u.dead||u.kind==='ground')continue;if(!u.b.isAwake())continue;const v=u.b.getLinearVelocity();if(Math.abs(v.x)+Math.abs(v.y)>.12||Math.abs(u.b.getAngularVelocity())>.25){mv=true;break}}
   s.quiet=mv?0:s.quiet+DT}
