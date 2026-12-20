@@ -156,21 +156,40 @@ function genLevel(n){
   const p=solve(t,1.4,60000);if(p||at>8){if(!p)setMeta(t.length,{});return{t,par:p?p.length:k*3,mys,x:p?x:{}}}
  }
 }
+// Freies Spiel: Farben, leere Gläser, Besonderheit, Rückgängig und Labor selbst wählen (save.fp). Zählt nicht für die Level.
+const FREE=1e7,isFree=n=>n>=FREE,FCOLS=[4,6,8,10,12];let fcfg={cols:2,empty:0,spec:0,undo:0,look:1};
+function freeGen(n){
+ const f=fcfg,k=FCOLS[f.cols]||8,E=f.empty?3:2,L='abcdefghijkl';
+ for(let at=0;;at++){
+  const r=rng(n*1009+at*7+1),b=[];
+  for(let c=0;c<k;c++)for(let j=0;j<CAP;j++)b.push(L[c]);
+  for(let i=b.length-1;i>0;i--){const j=r()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}
+  const t=[];for(let i=0;i<k;i++)t.push(b.slice(i*CAP,i*CAP+CAP));for(let e=0;e<E;e++)t.push([]);
+  if(t.some(complete))continue;
+  const x={};
+  if(f.spec===1)x.f={[r()*k|0]:3+(r()*4|0)};
+  if(f.spec===2){const i=r()*k|0,fr=[...L.slice(0,k)].filter(c=>!t[i].includes(c));if(fr.length)x.l={[i]:fr[r()*fr.length|0]}}
+  if(f.spec===3)x.c={[k]:5,[k+1]:3};
+  setMeta(t.length,x);
+  const p=solve(t,1.4,60000);if(p||at>8){if(!p)setMeta(t.length,{});return{t,par:p?p.length:k*3,mys:f.spec===4,x:p?x:{}}}
+ }
+}
 function levelData(n){
+ if(isFree(n))return freeGen(n);
  if(n<=LEVELS.length){const[s,par,m,x]=LEVELS[n-1];return{t:s.split(',').map(x=>[...x]),par,mys:!!m,x:x||{}}}
  return genLevel(n);
 }
 const worldOf=n=>Math.ceil(n/10);
 // Drei Stimmungen im Wechsel alle 20 Level: Tag-Labor, Abend-Labor, Nacht-Labor mit Glühwürmchen
 const LOOK=[null,{c:'255,250,220',a:.12,sp:1},{c:'255,190,120',a:.16,sp:.8},{c:'210,255,140',a:.55,sp:1.6,glow:1}];
-const lookOf=n=>((Math.ceil(n/20)-1)%3)+1;
+const lookOf=n=>n>=1e7?fcfg.look||1:((Math.ceil(n/20)-1)%3)+1;
 const worldLook=n=>LOOK[lookOf(n||1)];
 const knobel=n=>n<=LEVELS.length&&LEVELS[n-1][0].split(',').filter(x=>!x).length===1;
 
 // ---- Zustand ----
 let T,Hid,par,mys,level,hist,moves,added,hinted,sel=-1,won=false,undos=Infinity;
 // Rückgängig ist am Anfang frei, später begrenzt: ein bisschen Herausforderung. Neu starten geht immer.
-const undoMax=n=>n<=20?Infinity:n<=60?10:5;
+const undoMax=n=>isFree(n)?[Infinity,10,5][fcfg.undo]||Infinity:n<=20?Infinity:n<=60?10:5;
 let vis=[],A=[];      // Darstellung je Röhrchen
 let pours=0;          // laufende Gieß-Animationen
 let hintMv=null,tut=null,revealed=[],started=false;
@@ -507,8 +526,8 @@ function load(n){
  Hid=T.map(a=>a.map((_,j)=>mys&&j<a.length-1));
  hist=[];undos=undoMax(n);revealed=[];sel=-1;moves=0;added=false;hinted=false;won=false;hintMv=null;tweens.length=0;parts=[];
  vis=[];A=T.map(()=>newAnim());T.forEach((_,i)=>rebuild(i));
- save.level=n;save.max=Math.max(save.max,n);store();
- $('win').hidden=true;$('lvl').textContent='Level '+n;document.body.dataset.w=lookOf(n);
+ if(isFree(n)){save.mode='free';save.fseed=n}else{save.mode='';save.level=n;save.max=Math.max(save.max,n)}store();
+ $('win').hidden=true;$('lvl').textContent=isFree(n)?'Freies Spiel':'Level '+n;document.body.dataset.w=lookOf(n);$('next').textContent=isFree(n)?'Neues Spiel':'Weiter';
  layout();ui();
  // Röhrchen hüpfen herein
  A.forEach((a,i)=>{a.lift=-1.6;a.sl=(i%2?.25:-.25)});
@@ -626,14 +645,14 @@ function starsFor(){
 }
 function win(){
  const s=starsFor();
- save.done[level]=Math.max(save.done[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1;store();
+ if(!isFree(level)){save.done[level]=Math.max(save.done[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1;store()}
  // Konfetti
  const cols=Object.values(PAL);
  for(let k=0;k<3;k++)setTimeout(()=>burst(W*(.2+.3*k),H*.35,cols,40,420,'conf'),k*160);
  Sound.play('win');
  setTimeout(()=>{
   $('wint').textContent=s===3?'Perfekt!':s===2?'Super!':'Geschafft!';
-  $('wintext').innerHTML=`Level ${level} in <b>${moves}</b> Zügen.`;
+  $('wintext').innerHTML=`${isFree(level)?'Geschafft':'Level '+level} in <b>${moves}</b> Zügen.`;
   $('wintip').textContent=s===3?(moves<=par?'Bestleistung! Besser geht es nicht.':`Ziel waren ${par} Züge. Klasse!`):(added||hinted)&&moves<=par+Math.max(1,Math.round(par*.1))?'Ohne Tipp und Zusatzglas gibt es 3 Sterne.':`Mit ${par} Zügen geht es auch. Schaffst du 3 Sterne?`;
   const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
   $('win').hidden=false;
@@ -665,7 +684,7 @@ $('undo').onclick=()=>{if(!hist.length||pours||undos<=0)return;undos--;const s=J
 $('add').onclick=()=>{if(added||pours||won)return;hist.push(snapshot());T.push([]);Hid.push([]);A.push(newAnim());vis.push([]);added=true;sel=-1;hintMv=null;layout();A[A.length-1].lift=-1.4;Sound.play('pop');ui()};
 $('hint').onclick=hint;
 $('restart').onclick=()=>{if(pours)return;load(level)};
-$('next').onclick=()=>load(level+1);
+$('next').onclick=()=>{if(isFree(level)){$('win').hidden=true;openFree()}else load(level+1)};
 $('again').onclick=()=>load(level);
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Gemeinsame Levelkarte (levelmap.js). Welt-Bilder: das gemalte Labor in der Stimmung der Welt.
@@ -686,9 +705,19 @@ function openMap(celebrate){
   title:'Levelkarte',worlds,
   stars:n=>save.done[n]||0,max:save.max,current:level,totalStars:Math.max(N,save.max-1)*3,
   special:n=>n<=N&&n%20===0?{kind:'end'}:knobel(n)?{kind:'boss',badge:'K',label:'Knobel'}:null,
-  celebrate,
+  celebrate,free:{onClick:()=>openFree()},
   onPick:n=>{Sound.play('tap');load(n)}
  });
+}
+function openFree(onClose){
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein eigenes Labor zusammen. Freie Spiele zählen nicht für die Levelkarte.',value:save.fp,
+  groups:[
+   {id:'cols',label:'Farben',choices:FCOLS.map((k,i)=>({v:i,t:String(k),sub:['leicht','gemütlich','mittel','knifflig','schwer'][i]})),def:2},
+   {id:'empty',label:'Leere Röhrchen',choices:[{v:0,t:'Zwei',sub:'normal'},{v:1,t:'Drei',sub:'leichter'}]},
+   {id:'spec',label:'Besonderheit',choices:[{v:0,t:'Keine'},{v:4,t:'Verdeckt'},{v:1,t:'Eis'},{v:2,t:'Schloss'},{v:3,t:'Groß und klein'}]},
+   {id:'undo',label:'Rückgängig',choices:[{v:0,t:'Beliebig oft'},{v:1,t:'10-mal'},{v:2,t:'5-mal'}]},
+   {id:'look',label:'Labor',pics:true,choices:[{v:1,t:'Tag',img:worldBg(1)},{v:2,t:'Abend',img:worldBg(2)},{v:3,t:'Nacht',img:worldBg(3)}]}],
+  onStart:v=>{save.fp=v;fcfg={...fcfg,...v};Sound.play('tap');load(FREE+1+(Math.random()*9e6|0))},onClose});
 }
 $('lvbtn').onclick=()=>openMap();
 addEventListener('resize',()=>T&&layout());
@@ -723,10 +752,11 @@ document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url
 Sound.song({bpm:88,mel:[64,0,67,69,67,0,64,62,60,0,62,64,0,0,0,0,65,0,64,62,64,0,67,0,62,0,0,64,60,0,0,0],bass:[48,52,45,48,41,43,48,43]});
 // gemaltes Hintergrundbild, falls vorhanden
 {const im=new Image();im.onload=()=>{document.body.classList.add('bg');if(T)drawBg()};im.src='../art/farben/labor.webp'}
-load(Math.max(1,save.level||1));
+if(save.fp)fcfg={...fcfg,...save.fp};
+load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level||1));
 if(location.hash==='#test')window.__fr={nospr:v=>noSpr=v,sol:()=>solve(T,1.5,150000,moves),won:()=>won,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap,intro,first:{f:firstF,l:firstL,c:firstC}};
 requestAnimationFrame(frame);
-Sound.splash('Farbröhrchen',()=>{started=true;intro(level)});
+Sound.splash('Farbröhrchen',()=>{started=true;intro(level)},'',()=>{started=true;openFree()});
 }
 </script>
 </body>

@@ -150,9 +150,11 @@ function button(b){
 const go=()=>{ac();unlockIOS();start()};['pointerdown','touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,go,true));
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){const w=want;stop();want=w;ctx.suspend()}else{ctx.resume();if(want)start()}});
 // Startbild: großer Titel und blinkendes "Tippe zum Starten".
-function splash(title,cb,sub){
+function splash(title,cb,sub,free){
  const d=document.createElement('div');d.className='splash';
- d.innerHTML=`<h2></h2>${sub?'<small></small>':''}<div class="blink">Tippe zum Starten</div>`;
+ d.innerHTML=`<h2></h2>${sub?'<small></small>':''}<div class="blink">Tippe zum Starten</div>${free?'<button class="splash-free" type="button">Freies Spiel</button>':''}`;
+ // zweiter Weg: „Freies Spiel“ öffnet das Auswahlblatt des Spiels statt der Level
+ if(free)d.querySelector('.splash-free').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();d.remove();ac();unlockIOS();start();play('tap');free()});
  d.querySelector('h2').textContent=title;if(sub)d.querySelector('small').textContent=sub;
  d.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();d.remove();ac();unlockIOS();start();play('tap');cb&&cb()},{once:true});
  document.body.appendChild(d);

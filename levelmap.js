@@ -36,6 +36,7 @@ function open(o){
  <div class="lm-scroll"><div class="lm-daily-slot"></div><div class="lm-worlds"></div><div class="lm-end"></div></div><button class="lm-me" hidden>Zu mir</button>`;
  root.querySelector('.lm-title').textContent=o.title||'Levelkarte';
  const ws=root.querySelector('.lm-worlds');
+ if(o.free){const d=document.createElement('button');d.className='lm-free';d.innerHTML='<b>Freies Spiel</b>';d.onclick=()=>{snd('tap');const f=o.free.onClick;close();f&&f()};root.appendChild(d)}
  if(o.daily){const d=document.createElement('button');d.className='lm-daily'+(o.daily.done?' done':'');d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=o.daily.title||'Tagesaufgabe';d.querySelector('span').textContent=o.daily.text||'';d.onclick=()=>{snd('tap');const f=o.daily.onClick;close();f&&f()};root.querySelector('.lm-daily-slot').appendChild(d)}
 
  // Beim Feiern ist das neue Level zuerst noch zu und springt dann auf.
@@ -104,5 +105,40 @@ function open(o){
    pin.classList.add('hop');place(level+1);scrollTo(level+1,true);setTimeout(()=>pin.classList.remove('hop'),700)},350+Math.min(3,stars||0)*260+250);
  }
 }
-window.LevelMap={open,close,get isOpen(){return!!root}};
+// ---------- Freies Spiel: gemeinsames Auswahlblatt für alle Spiele ----------
+// FreePlay.open({title, intro, groups:[{id,label,choices:[{v,t,sub,img,bg}]|(werte=>[...]),pics,def}], value:{id:v}, resume:{title,text,onClick}, go, onStart:v=>{}, onChange, onClose})
+// Jede Gruppe ist eine Reihe großer Wahlknöpfe (pics:true = Bildkacheln). Gewählt wird eins je Gruppe; „Los geht's“ startet.
+let fp=null;
+function fpClose(started){if(!fp)return;const r=fp.root,o=fp.o;fp=null;r.classList.add('lm-out');setTimeout(()=>r.remove(),260);if(!started&&o.onClose)o.onClose()}
+function fpOpen(o){
+ if(fp)fp.root.remove();
+ const v={},chs=g=>typeof g.choices==='function'?g.choices(v):g.choices;
+ // Auswahl gültig halten (choices darf eine Funktion der aktuellen Werte sein, z. B. Stufen je Größe)
+ const fix=g=>{const c=chs(g),want=v[g.id]!==undefined?v[g.id]:o.value&&o.value[g.id];v[g.id]=c.some(x=>x.v===want)?want:(c.some(x=>x.v===g.def)?g.def:c[0].v)};
+ for(const g of o.groups)fix(g);
+ const r=document.createElement('div');r.className='lm lm-fp';r.setAttribute('role','dialog');r.setAttribute('aria-label',o.title||'Freies Spiel');
+ r.innerHTML=`<header class="bar lm-head"><button class="btn lm-back"><i class="ar" aria-hidden="true"></i>Zurück</button><b class="lm-title"></b><span class="lm-sp"></span></header>
+ <div class="lm-scroll"><div class="fp-in"><p class="fp-intro"></p><div class="fp-res"></div><div class="fp-gs"></div></div></div><div class="fp-foot"><button class="fp-go"></button></div>`;
+ r.querySelector('.lm-title').textContent=o.title||'Freies Spiel';
+ r.querySelector('.fp-intro').textContent=o.intro||'Stell dir dein Spiel selbst zusammen.';
+ r.querySelector('.fp-go').textContent=o.go||'Los geht’s';
+ if(o.resume){const b=document.createElement('button');b.className='lm-daily done fp-resume';b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=o.resume.title||'Weiterspielen';b.querySelector('span').textContent=o.resume.text||'';
+  b.onclick=()=>{snd('tap');const f=o.resume.onClick;fpClose(true);f&&f()};r.querySelector('.fp-res').appendChild(b)}
+ const gs=r.querySelector('.fp-gs'),rows=[];
+ const fill=(g,row)=>{row.innerHTML='';
+  for(const c of chs(g)){const b=document.createElement('button');b.type='button';b.dataset.v=String(c.v);b.setAttribute('aria-pressed',String(v[g.id]===c.v));
+   if(g.pics){b.innerHTML=(c.img?'<img alt="" loading="lazy">':'')+'<span></span>';if(c.img)b.querySelector('img').src=c.img;if(c.bg)b.style.background=c.bg;b.querySelector('span').textContent=c.t}
+   else{b.innerHTML='<b></b>'+(c.sub?'<small></small>':'');b.querySelector('b').textContent=c.t;if(c.sub)b.querySelector('small').textContent=c.sub}
+   b.onclick=()=>{snd('tap');v[g.id]=c.v;row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    rows.forEach(([g2,row2])=>{if(g2!==g&&typeof g2.choices==='function'){fix(g2);fill(g2,row2)}});o.onChange&&o.onChange({...v})};row.appendChild(b)}};
+ for(const g of o.groups){const sec=document.createElement('section');sec.className='fp-g';
+  sec.innerHTML='<h3></h3><div class="'+(g.pics?'fp-pics':'fp-ch')+'"></div>';sec.querySelector('h3').textContent=g.label;
+  rows.push([g,sec.lastChild]);fill(g,sec.lastChild);gs.appendChild(sec)}
+ r.querySelector('.lm-back').onclick=()=>{snd('tap');fpClose(false)};
+ r.querySelector('.fp-go').onclick=()=>{snd('tap');const f=o.onStart;fpClose(true);f&&f({...v})};
+ document.body.appendChild(r);fp={root:r,o};
+ }
+window.FreePlay={open:fpOpen,close:()=>fpClose(false),get isOpen(){return!!fp}};
+// Solange Levelkarte oder Auswahlblatt offen sind, gilt das Spiel als verdeckt (Spiele pausieren dann und malen nicht).
+window.LevelMap={open,close,get isOpen(){return!!root||!!fp}};
 })();
