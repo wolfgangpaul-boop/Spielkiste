@@ -12,7 +12,8 @@ const MAT={
  eis:{d:.9,f:.12,r:.1,hp:2.2},
  stein:{d:2.4,f:.85,r:.02,hp:14}};
 // Igel: Radius, Dichte
-const HEDGE={igel:{r:.46,d:3},drei:{r:.46,d:3},stachel:{r:.44,d:3.2},kastanie:{r:.54,d:3},puste:{r:.44,d:2.2},klein:{r:.3,d:3}};
+// Igel kleiner als früher (Faktor .76), Dichte so erhöht, dass die Masse gleich bleibt
+const HEDGE={igel:{r:.35,d:5.2},drei:{r:.35,d:5.2},stachel:{r:.335,d:5.54},kastanie:{r:.41,d:5.2},puste:{r:.335,d:3.81},klein:{r:.23,d:5.2}};
 // Waschbären: klein, mittel, groß; mit Topf auf dem Kopf halten sie mehr aus
 const RAC=[{r:.4,hp:3.2},{r:.52,hp:5.5},{r:.7,hp:9}];
 
@@ -100,8 +101,8 @@ const PLAN=[
 
 // Sterne-Ziel (3 Sterne) und Igelzahl je Level, ermittelt mit einem Rechenspieler, der wie ein Mensch leicht daneben zielt
 // (je Level 5 Versuche mit ±3° und ±5 % Kraft). Igel = schlechtester Versuch + 3 (Welt 1) bzw. + 2 Reserve.
-const PAR=[0,1,3,2,2,2,2,2,1,3,2,2,1,2,3,2,2,3,2,2,2,1,2,2,1,2,2,2,3,3,2,1,2,2,2,1,2,2,3,2,2,2,2,1,2,2,1,2,3,3,2,2,2,2,2,2,2,3,2,2,2];
-const HED=[0,4,6,5,5,5,5,5,4,6,5,4,3,4,6,4,4,5,4,4,4,3,4,4,3,5,4,5,5,5,4,3,4,4,4,3,4,4,5,5,4,4,4,3,4,5,3,4,5,5,4,4,4,4,4,4,4,5,4,4,4];
+const PAR=[0,1,3,2,2,2,3,2,1,3,2,2,1,2,3,2,2,3,2,2,2,1,2,2,1,2,2,2,3,3,2,1,2,2,2,1,2,2,3,3,2,2,2,3,2,2,2,2,3,3,2,3,2,2,2,2,2,3,2,2,2];
+const HED=[0,4,6,6,5,5,6,5,4,6,5,4,3,4,6,4,4,5,4,4,4,3,4,4,3,5,4,5,5,5,4,3,4,4,4,3,4,4,5,6,4,4,4,5,4,5,4,4,6,5,4,5,4,4,4,4,4,5,4,4,4];
 
 function level(n){
  const k=n<=MAIN?n:(MAIN-9+((n-1)%10)),w=Math.min(5,Math.floor((k-1)/10)),[li,m,v]=PLAN[k-1],b=Builder();
