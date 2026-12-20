@@ -99,10 +99,10 @@ function chord(base=523){const a=A();if(!a)return;const t=a.currentTime;[0,4,7,1
 function boom(){const a=A();if(!a)return;const t=a.currentTime,n=noise(1),f=a.createBiquadFilter(),gn=a.createGain();f.type='lowpass';f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(120,t+.8);env(gn,t,.5,.005,.9);n.connect(f).connect(gn).connect(a.destination);n.start(t);const o=a.createOscillator(),og=a.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(35,t+.5);env(og,t,.45,.005,.6);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.7)}
 
 // Aufgenommene Geräusche (sfx/igel/<name>.mp3), falls vorhanden; sonst die selbst erzeugten oben
-// Mögliche Namen: holz, holz-bruch, stein, stein-bruch, eis, eis-bruch, waschbaer, abschuss, spannen, knall, teilen, stachel, plumps, schirm
-const SFXN=[],SB={};let sfxLoaded=false;
-function loadSfx(){if(sfxLoaded)return;const a=A();if(!a)return;sfxLoaded=true;for(const n of SFXN)fetch('../sfx/igel/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&a.decodeAudioData(b,d=>{SB[n]=d},()=>{})).catch(()=>{})}
-const lastS={};function snd(n,v=1,fb){const a=A();if(!a)return;const b=SB[n];if(!b){fb&&fb();return}const t=a.currentTime;if(lastS[n]&&t-lastS[n]<.045)return;lastS[n]=t;
+// Aufgenommene Geräusche: je Name drei Varianten sfx/igel/<name>-1..3.mp3 (ElevenLabs), sonst die selbst erzeugten oben
+const SFXN=['holz','holz-bruch','stein','stein-bruch','eis','eis-bruch','waschbaer','abschuss','spannen','knall','teilen','stachel','plumps','schirm'],SFXV=3,SB={};let sfxLoaded=false;
+function loadSfx(){if(sfxLoaded)return;const a=A();if(!a)return;sfxLoaded=true;for(const n of SFXN)for(let i=1;i<=SFXV;i++)fetch('../sfx/igel/'+n+'-'+i+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&a.decodeAudioData(b,d=>{(SB[n]=SB[n]||[]).push(d)},()=>{})).catch(()=>{})}
+const lastS={},lastV={};function snd(n,v=1,fb){const a=A();if(!a)return;const L=SB[n];if(!L||!L.length){fb&&fb();return}let k=Math.floor(Math.random()*L.length);if(L.length>1&&k===lastV[n])k=(k+1)%L.length;lastV[n]=k;const b=L[k];const t=a.currentTime;if(lastS[n]&&t-lastS[n]<.045)return;lastS[n]=t;
  const src=a.createBufferSource(),gn=a.createGain();src.buffer=b;src.playbackRate.value=.92+Math.random()*.16;gn.gain.value=Math.min(1,v)*(.85+Math.random()*.15);src.connect(gn).connect(a.destination);src.start(t)}
 
 // ---------- Simulation an Bild und Ton anbinden ----------
@@ -293,7 +293,7 @@ cv.addEventListener('pointerdown',e=>{if(!started)return;A();loadSfx();
  if(state==='ready'){aim={x0:e.clientX,y0:e.clientY,p:0,a:.6,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
  else if(state==='fly'){sim.special()}});
 cv.addEventListener('pointermove',e=>{if(!aim||e.pointerId!==aim.id)return;const dx=e.clientX-aim.x0,dy=e.clientY-aim.y0,d=Math.hypot(dx,dy),P=Math.max(90,Math.min(170,Math.min(W,H)*.3));
- const p=Math.min(1,d/P);let a=Math.atan2(dy,-dx);a=Math.max(-.5,Math.min(1.5,a));if(Math.abs(p-aim.p)>.04){if(SB.spannen&&p>aim.p+.08)snd('spannen',.5);else if(!SB.spannen)stretch(p)}aim.p=p;aim.a=a});
+ const p=Math.min(1,d/P);let a=Math.atan2(dy,-dx);a=Math.max(-.5,Math.min(1.5,a));if(SB.spannen){if(!aim.sp&&p>.3){aim.sp=1;snd('spannen',.55)}}else if(Math.abs(p-aim.p)>.04)stretch(p);aim.p=p;aim.a=a});
 const release=e=>{if(!aim||(e&&e.pointerId!==aim.id))return;const a=aim;aim=null;if(a.p>.18)shoot(a.p,a.a)};
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{aim=null});
 
