@@ -61,9 +61,9 @@ function open(o){
    b.className='lm-node'+(!open?' lock':n===cur?' cur':st||n<max?' done':' open')+(sp?' sp-'+(sp.kind||'boss'):'');
    b.style.left=x+'%';b.style.top=y+'px';b.dataset.n=n;b.setAttribute('aria-label','Level '+n+(open?'':' gesperrt'));
    b.innerHTML=`<span class="lm-disc"><span class="lm-num">${n}</span>${open?'':'<span class="lm-lock"></span>'}${sp&&sp.kind!=='pic'?`<span class="lm-badge">${sp.img?`<img src="${esc(sp.img)}" alt="">`:badgeHtml(sp.badge||({boss:'♛',key:'⚷',end:'★'})[sp.kind||'boss']||'♛')}</span>`:''}</span>`+
-    `<span class="lm-stars${st?'':' none'}">${[0,1,2].map(i=>`<i class="${i<st?'on':''}"></i>`).join('')}</span>`+(sp&&sp.label?`<span class="lm-label"></span>`:'');
-   if(sp&&sp.label)b.querySelector('.lm-label').textContent=sp.label;
+    `<span class="lm-stars${st?'':' none'}">${[0,1,2].map(i=>`<i class="${i<st?'on':''}"></i>`).join('')}</span>`; // Beschriftung als eigenes Schild unter dem Knopf, nicht im Knopf (DESIGN.md: Text bleibt im Feld)
    lane.appendChild(b);nodeEls[n]=b;
+   if(sp&&sp.label){const l=document.createElement('span');l.className='lm-label';l.textContent=sp.label;l.style.left=x+'%';l.style.top=(y+38)+'px';lane.appendChild(l)}
    // Entdecktes Bild neben dem Level (z. B. Pfeilwege-Motive)
    if(sp&&sp.pic){const f=document.createElement('div');f.className='lm-pic'+(x<50?' r':' l');f.style.left=x+'%';f.style.top=y+'px';f.innerHTML=`<img src="${esc(sp.pic)}" alt=""><span></span>`;f.querySelector('span').textContent=sp.picName||'';lane.appendChild(f)}
   }
