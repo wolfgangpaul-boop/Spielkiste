@@ -1,6 +1,6 @@
 # Spielkiste
 
-Kleine Spiele für die Familie in einer Web-App: Pfeilwege, Farbröhrchen, Kugelwirbel (Flipper), Steinschlag, Blockregen, Perlenpfad, Bilderpuzzle, Murmelbahn und Laternenfest.
+Kleine Spiele für die Familie in einer Web-App: Pfeilwege, Farbröhrchen, Kugelwirbel (Flipper), Steinschlag, Blockregen, Perlenpfad, Bilderpuzzle, Malen nach Zahlen, Murmelbahn, Laternenfest und Sudoku.
 
 Auf dem iPhone in Safari öffnen, dann **Teilen → Zum Home-Bildschirm**. Danach startet die Spielkiste wie eine eigene App im Vollbild und funktioniert auch offline.
 
