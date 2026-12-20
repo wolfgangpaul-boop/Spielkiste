@@ -566,6 +566,7 @@ function openMap(celebrate){
  });
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');isFree(level)?openFree():openMap()};
+$('back').onclick=()=>{persist();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Freies Spiel: Größe und Stufe selbst wählen (gemeinsames Auswahlblatt der Spielkiste)
 const SIZES=[[4,'zum Kennenlernen'],[6,'klein'],[9,'klassisch'],[16,'Riesen']];
 function openFree(onClose){
