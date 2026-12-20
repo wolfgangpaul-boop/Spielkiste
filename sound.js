@@ -48,14 +48,14 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const OWN={pfeile:['tap','whoosh','bump','pop','ding','win'],farben:['tap','whoosh','pour','cork','pop','ding','bump','win'],
  flipper:['flip','bumper','bounce','ding','launch','whoosh','brick','cork','tap','win','lose'],steine:['bounce','brick','bump','launch','ding','tap','cork','pop','lose','win'],
  bloecke:['tap','pop','bump','brick','ding','win','lose','cork','flip'],perlen:['flip','tap','bumper','ding','bump','bounce','whoosh','cork','pop','win','lose'],
- murmeln:['flip','bounce','ding','brick','pour','win','lose'],laternen:['pop','bump','win','lose']};
+ murmeln:['flip','bounce','ding','brick','pour','win','lose'],laternen:['pop','bump','win','lose'],malen:['pop']};
 const own=new Set(OWN[GAME]||[]);
 const getA=u=>fetch(u).then(r=>r.ok?r.arrayBuffer():null);
 NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+GAME+'/'+n+'.mp3').catch(()=>null).then(a=>a||getA(BASE+'sfx/'+n+'.mp3')):getA(BASE+'sfx/'+n+'.mp3')).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
 let mpause=0,mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
 // Zweites Stück im Wechsel (music/<spiel>-2.m4a), nur wo es eines gibt
 const MVER=2; // hochzählen, wenn Musikdateien neu sind: umgeht alte Zwischenspeicher
-const TWO=['pfeile','farben','puzzle'];let alt=null,araw=null;
+const TWO=['pfeile','farben','puzzle','malen'];let alt=null,araw=null;
 // erst nach dem Start holen, damit es das Laden des Spiels nicht bremst
 if(TWO.includes(GAME))setTimeout(()=>fetch(BASE+'music/'+GAME+'-2.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{}),20000);
 const edges=b=>{const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;return[i/b.sampleRate,(j+1)/b.sampleRate]};

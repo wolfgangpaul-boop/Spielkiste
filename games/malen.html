@@ -39,7 +39,7 @@ header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:inset 
 #tools .tb{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;max-width:170px;min-height:52px;border-radius:18px;font-size:17px;padding:0 12px}
 #tools .tb .ic2{display:block;width:30px;height:30px;flex:none;background:center/contain no-repeat}
 #tools .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.6}
-@media(max-width:360px){#tools .tb .lb{display:none}}
+@media(max-width:420px){#tools .tb .lb{display:none}}
 #toast{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:5;max-width:min(92vw,420px);width:max-content;padding:12px 18px;border-radius:18px;background:#fffaf0;color:#3e2a16;font-weight:700;font-size:17px;line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #win .box{position:relative;overflow:visible;padding-top:30px}
@@ -49,8 +49,8 @@ header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:inset 
 #win .stars i:nth-child(2){font-size:70px;margin-top:-12px}
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 #win .tip{font-size:15px;margin:-8px 0 16px}
+#win .row>.btn:not(.big){flex:1 1 40%;padding:0 10px}
 #win.low{place-items:end center;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-#viewb{margin-top:12px;min-height:52px;font-size:18px}
 /* PC: Farben in der rechten Leiste als Raster (die Leisten selbst ordnet common.css an) */
 @media (min-width:900px) and (min-aspect-ratio:5/4){
  html.pcwide footer#dock{gap:14px}
@@ -73,7 +73,7 @@ header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:inset 
  </div>
 </footer>
 <div id="toast"></div>
-<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div></div>
 
 <script>
 {
@@ -97,7 +97,7 @@ const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:sav
 const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- Zustand ----
-let level=1,id='',S=800,pal=[],R=[],comp=null,filled=null,left=0,sel=0,hints=0,won=false,started=false,ready=false;
+let LAB=[],shadowC=null,dist=null,other=null,lineC=null,lineX=null,lineD=null,level=1,id='',S=800,pal=[],R=[],comp=null,filled=null,left=0,sel=0,hints=0,won=false,started=false,ready=false;
 let src=null,ghost=null,edge=null,artC=null,artX=null,artD=null,photo=null;
 let W=0,H=0,dpr=1,fitS=1,vs=1,vx=0,vy=0,anims=[],fx=[],dirty=true,winT=-1,introT=-1,flyTo=null,pulse=null;
 
@@ -114,15 +114,25 @@ function decode(d){
   R.push({k,n:cnt,x0,y0,x1,y1,lx:(x0+x1)/2,ly:(y0+y1)/2,lr:2})}
  // Platz der Zahl (größter Innenkreis, vorberechnet)
  for(const[x,y,r]of d.lab){const q=c[y*S+x];if(q>=0&&r>R[q].lr){R[q].lx=x+.5;R[q].ly=y+.5;R[q].lr=r}}
- comp=c;pal=d.pal;
- edge=new Uint8Array(n);for(let i=0;i<n;i++){const x=i%S,a=c[i];if(x<S-1&&c[i+1]!==a||i+S<n&&c[i+S]!==a||x>0&&c[i-1]!==a||i>=S&&c[i-S]!==a)edge[i]=1}
+ comp=c;pal=d.pal;LAB=pal.map((_,k)=>String(k+1));
+ // Abstand jedes Bildpunkts zur nächsten Grenze (Grenze liegt zwischen zwei Punkten, daher 0,5) und die Fläche jenseits davon.
+ // Daraus entstehen die Umrisslinien doppelt so fein und geglättet, ohne Treppenstufen beim Vergrößern.
+ dist=new Float32Array(n).fill(1e9);other=new Int32Array(n).fill(-1);
+ for(let i=0;i<n;i++){const x=i%S,a=c[i];let o=-1;if(x<S-1&&c[i+1]!==a)o=c[i+1];else if(i+S<n&&c[i+S]!==a)o=c[i+S];else if(x>0&&c[i-1]!==a)o=c[i-1];else if(i>=S&&c[i-S]!==a)o=c[i-S];if(o>=0){dist[i]=.5;other[i]=o}}
+ const rel=(i,j,w)=>{if(dist[j]+w<dist[i]){dist[i]=dist[j]+w;other[i]=other[j]}};
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x;if(x>0)rel(i,i-1,1);if(y>0){rel(i,i-S,1);if(x>0)rel(i,i-S-1,1.414);if(x<S-1)rel(i,i-S+1,1.414)}}
+ for(let y=S-1;y>=0;y--)for(let x=S-1;x>=0;x--){const i=y*S+x;if(x<S-1)rel(i,i+1,1);if(y<S-1){rel(i,i+S,1);if(x<S-1)rel(i,i+S+1,1.414);if(x>0)rel(i,i+S-1,1.414)}}
+ // Treppenstufen der Bildpunkte weich ausgleichen (zweimal 3er-Mittel in beide Richtungen)
+ {const t=new Float32Array(n);for(let k=0;k<2;k++){for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x;t[i]=(dist[x>0?i-1:i]+dist[i]+dist[x<S-1?i+1:i])/3}
+   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x;dist[i]=(t[y>0?i-S:i]+t[i]+t[y<S-1?i+S:i])/3}}}
 }
 // Bildpunkte des Gemäldes und die blasse Bleistift-Vorlage
 function prepImage(img){
  const t=document.createElement('canvas');t.width=t.height=S;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,S,S);
  src=x.getImageData(0,0,S,S).data;ghost=new Uint8ClampedArray(S*S);
- for(let i=0,j=0;i<S*S;i++,j+=4){const l=src[j]*.3+src[j+1]*.59+src[j+2]*.11;ghost[i]=250*.85+l*.15}
+ for(let i=0,j=0;i<S*S;i++,j+=4){const l=src[j]*.3+src[j+1]*.59+src[j+2]*.11;ghost[i]=250*.89+l*.11}
  artC=document.createElement('canvas');artC.width=artC.height=S;artX=artC.getContext('2d');artD=artX.createImageData(S,S);
+ lineC=document.createElement('canvas');lineC.width=lineC.height=2*S;lineX=lineC.getContext('2d');lineD=lineX.createImageData(2*S,2*S);
 }
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 // Ein Bildpunkt: gemalt = Gemälde, offen = Vorlage (gewählte Farbe schraffiert), Rand = feine Linie
@@ -130,12 +140,26 @@ function px(i,mix,col){
  const d=artD.data,j=i*4,r=comp[i];
  if(filled[r]){if(mix>0){d[j]=src[j]+(col[0]-src[j])*mix;d[j+1]=src[j+1]+(col[1]-src[j+1])*mix;d[j+2]=src[j+2]+(col[2]-src[j+2])*mix}else{d[j]=src[j];d[j+1]=src[j+1];d[j+2]=src[j+2]}}
  else{const x=i%S,y=(i-x)/S;let v=ghost[i];
-  if(R[r].k===sel){v=((x+y)>>2)&1?v-34:v-18;if(edge[i]){d[j]=120;d[j+1]=96;d[j+2]=60;d[j+3]=255;return}}
-  if(edge[i]){d[j]=d[j+1]=d[j+2]=v-110;d[j+3]=255;return}
+  if(R[r].k===sel)v=((x+y)>>2)&1?v-34:v-18;
   d[j]=v;d[j+1]=v-2;d[j+2]=v-8}
  d[j+3]=255;
 }
-function paintAll(){for(let i=0;i<S*S;i++)px(i,0);artX.putImageData(artD,0,0);dirty=true}
+// Umrisslinien in doppelter Auflösung: Abstand weich zwischen den Punkten verteilt, Kante kantengeglättet
+const LW=1.15,LCOL=[84,64,44];
+function lineAt(x0,y0,x1,y1){
+ const d=lineD.data,T=2*S;x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(S-1,x1);y1=Math.min(S-1,y1);
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*S+x;
+  for(let sy=0;sy<2;sy++)for(let sx=0;sx<2;sx++){const J=((2*y+sy)*T+2*x+sx)*4;
+   if(dist[i]>2.2){d[J+3]=0;continue}
+   // weich gemittelter Abstand am Unterpunkt
+   const fx=x+(sx?.25:-.25),fy=y+(sy?.25:-.25),ax=Math.max(0,Math.min(S-2,Math.floor(fx))),ay=Math.max(0,Math.min(S-2,Math.floor(fy))),tx=Math.max(0,Math.min(1,fx-ax)),ty=Math.max(0,Math.min(1,fy-ay)),k=ay*S+ax;
+   const dd=(dist[k]*(1-tx)+dist[k+1]*tx)*(1-ty)+(dist[k+S]*(1-tx)+dist[k+S+1]*tx)*ty;
+   let a=Math.max(0,Math.min(1,(LW-dd)/.45+.5));
+   if(a>0&&filled[comp[i]]&&(other[i]<0||filled[other[i]]))a=0;
+   d[J]=LCOL[0];d[J+1]=LCOL[1];d[J+2]=LCOL[2];d[J+3]=a*235}}
+ lineX.putImageData(lineD,0,0,2*x0,2*y0,2*(x1-x0+1),2*(y1-y0+1));
+}
+function paintAll(){for(let i=0;i<S*S;i++)px(i,0);artX.putImageData(artD,0,0);lineAt(0,0,S-1,S-1);dirty=true}
 function paintRegion(r,mix,col){const q=R[r];for(let y=q.y0;y<=q.y1;y++)for(let i=y*S+q.x0,e=y*S+q.x1;i<=e;i++)if(comp[i]===r)px(i,mix,col);
  artX.putImageData(artD,0,0,q.x0,q.y0,q.x1-q.x0+1,q.y1-q.y0+1);dirty=true}
 function paintColor(k){for(let r=0;r<R.length;r++)if(R[r].k===k&&!filled[r])paintRegion(r,0)}
@@ -145,6 +169,8 @@ function layout(){
  const st=$('stage').getBoundingClientRect();dpr=Math.min(3,devicePixelRatio||1);W=st.width;H=st.height;
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const m=W<500?8:20;fitS=Math.min(W-2*m,H-2*m)/S;
+ {const bw=S*fitS,m=40,d=Math.min(2,dpr),c=shadowC=document.createElement('canvas');c.width=Math.ceil((bw+2*m)*d);c.height=Math.ceil((bw+2*m)*d);c.bw=bw;c.m=m;c.d=d;const x=c.getContext('2d');x.scale(d,d);
+  const pr=Math.max(4,bw*.012);x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=22;x.shadowOffsetY=8;x.fillStyle='#f7f1e4';x.fillRect(m-pr,m-pr,bw+2*pr,bw+2*pr)}
  if(!layout.done||vs<fitS*1.01){vs=fitS;vx=(W-S*vs)/2;vy=(H-S*vs)/2}clampView();layout.done=1;dirty=true;
 }
 const maxS=()=>Math.max(fitS*2,Math.min(fitS*9,6));
@@ -170,19 +196,19 @@ function frame(now){
  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(dpr,0,0,dpr,0,0);
  const bx=vx,by=vy,bw=S*vs;
  // Leinwand mit Schatten und hellem Papierrand
- g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=22;g.shadowOffsetY=8;g.fillStyle='#f7f1e4';const pr=Math.max(4,bw*.012);g.fillRect(bx-pr,by-pr,bw+2*pr,bw+2*pr);g.restore();
- g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- g.drawImage(artC,bx,by,bw,bw);
+ if(shadowC){const k=bw/shadowC.bw;g.drawImage(shadowC,bx-shadowC.m*k,by-shadowC.m*k,shadowC.width/shadowC.d*k,shadowC.height/shadowC.d*k)}
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality=vs*dpr<1?'medium':'low';
+ g.drawImage(artC,bx,by,bw,bw);if(!won)g.drawImage(lineC,bx,by,bw,bw);
  // Vorschau beim Start: erst das fertige Bild, dann wird es zur Vorlage
  if(introT>=0&&photo){introT+=dt;const a=introT<1.4?1:Math.max(0,1-(introT-1.4)/.6);if(a>0){g.globalAlpha=a;g.drawImage(photo,bx,by,bw,bw);g.globalAlpha=1}else introT=-1}
  if(won&&photo){g.drawImage(photo,bx,by,bw,bw)}
  // Zahlen
  if(!won&&introT<0){
-  g.textAlign='center';g.textBaseline='middle';
+  g.textAlign='center';g.textBaseline='middle';let lf='',lc='';
   const x0=-vx/vs,y0=-vy/vs,x1=(W-vx)/vs,y1=(H-vy)/vs;
   for(let r=0;r<R.length;r++){if(filled[r])continue;const q=R[r];if(q.lx<x0||q.lx>x1||q.ly<y0||q.ly>y1)continue;
-   const lab=String(q.k+1),fs=Math.min(30,q.lr*vs*(lab.length>1?1.05:1.3));if(fs<11)continue;
-   const on=q.k===sel;g.font=`${on?800:700} ${fs}px Spielschrift,serif`;g.fillStyle=on?'#2a1606':'#6a5642';g.fillText(lab,vx+q.lx*vs,vy+q.ly*vs+fs*.04)}
+   const lab=LAB[q.k],fs=Math.round(Math.min(30,q.lr*vs*(q.k>8?1.05:1.3)));if(fs<11)continue;
+   const on=q.k===sel,f=(on?'800 ':'700 ')+fs+'px Spielschrift,serif';if(f!==lf){g.font=lf=f}const c=on?'#2a1606':'#6a5642';if(c!==lc){g.fillStyle=lc=c}g.fillText(lab,vx+q.lx*vs,vy+q.ly*vs+fs*.04)}
  }
  // Tipp-Ring
  if(pulse){pulse.t+=dt;const q=R[pulse.r],a=Math.max(0,1-pulse.t/2.4),rr=Math.max(18,q.lr*vs*1.4)+10*Math.sin(pulse.t*7);
@@ -252,7 +278,7 @@ function tapAt(x,y){
  toast(`Hier gehört die ${R[r].k+1} hin.`,1800);
 }
 function fill(r){
- filled[r]=1;left--;const q=R[r];
+ filled[r]=1;left--;const q=R[r];lineAt(q.x0-3,q.y0-3,q.x1+3,q.y1+3);
  anims.push({r,t:0,col:hex(pal[q.k])});
  Sound.play('pop',{rate:.9+Math.random()*.25});
  burst(q.lx,q.ly,['#fff6c8','#ffd75e','#ffffff'],q.n>4000?8:5,90,'spark');
@@ -310,7 +336,7 @@ function packFilled(){let s='';for(let i=0;i<R.length;i+=6){let v=0;for(let b=0;
 function unpack(s){for(let i=0;i<s.length;i++){const v=s.charCodeAt(i)-48;for(let b=0;b<6;b++)if(v&1<<b&&i*6+b<R.length)filled[i*6+b]=1}}
 function saveState(){save.cur={n:level,id,nr:R.length,f:packFilled(),h:hints};keep()}
 function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||2500)}
-function ui(){$('info').textContent=ready?(left===1?'noch 1 Fläche':`noch ${left} Flächen`):'';$('hint').disabled=won||!ready||!left;$('fit').disabled=!ready||won}
+function ui(){$('info').textContent=!ready?'':!left?'Fertig gemalt':left===1?'noch 1 Fläche':`noch ${left} Flächen`;$('hint').disabled=won||!ready||!left;$('fit').disabled=!ready||won}
 
 // ---- Gewonnen ----
 const starsOf=()=>hints<=3?3:hints<=10?2:1;
@@ -326,7 +352,7 @@ function showWin(){
  clearTimeout(winTo);if(!won||!$('win').hidden)return;winT=Math.max(winT,9);dirty=true;
  const s=starsOf();
  $('wint').textContent=['','Geschafft!','Sehr schön!','Wunderbar!'][s];
- $('wintext').textContent=`„${NAMES[id]}“ ist fertig gemalt – ${R.length} Flächen in ${pal.length} Farben.`;
+ $('wintext').textContent=`„${NAMES[id]}“ ist fertig gemalt.`;
  $('wintip').textContent=s<3?'Mit höchstens drei Tipps gibt es drei Sterne.':'';
  $('next').textContent=level>=MAIN?'Levelkarte':'Weiter';
  const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
@@ -407,9 +433,10 @@ document.querySelectorAll('.ic2[data-i]').forEach(e=>e.style.backgroundImage=`ur
  show();$('snd').onclick=()=>{real.click();show()}}
 Sound.song({bpm:72,mel:[64,0,67,0,72,0,71,69,67,0,64,0,65,0,0,0,62,0,65,0,69,0,67,65,64,0,60,0,62,0,0,0],bass:[48,43,45,41,48,43,41,43]});
 
+Scene.set('../art/malen/atelier.webp');
 load(Math.max(1,Math.min(MAIN,save.level||1)));
 requestAnimationFrame(frame);
-if(location.hash==='#test')window.__mz={R:()=>R,fill:r=>fill(r),sel:()=>sel,select,all:()=>{for(let r=0;r<R.length;r++)if(!filled[r]){filled[r]=1;left--}paintAll();ui();win()},left:()=>left,load,view:()=>({vs,vx,vy,fitS,W,H}),tap:tapAt,center:r=>[vx+R[r].lx*vs,vy+R[r].ly*vs],won:()=>won};
+if(location.hash==='#test')window.__mz={R:()=>R,fill:r=>fill(r),sel:()=>sel,select,all:()=>{for(let r=0;r<R.length;r++)if(!filled[r]){filled[r]=1;left--}paintAll();ui();win()},left:()=>left,load,view:()=>({vs,vx,vy,fitS,W,H}),tap:tapAt,center:r=>[vx+R[r].lx*vs,vy+R[r].ly*vs],won:()=>won,dirty:()=>{dirty=true}};
 Sound.splash('Malen nach Zahlen',()=>{started=true;intro()});
 }
 </script>
