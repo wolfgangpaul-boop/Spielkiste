@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Ein Puzzle mit fallenden Blöcken aus vier Steinen im Holzspielzeug-Look: Blöcke schieben, drehen und festhalten, volle Reihen verschwinden mit Funkeln. Mit großen Knöpfen, Wischsteuerung, drei Vorschausteinen, Halten-Fach, Schattenstein, Kombos, steigendem Tempo und Startlevel-Auswahl.">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
-<script src="../sound.js"></script>
+<script src="../sound.js"></script><script src="../levelmap.js"></script>
 <style>
 html{--scene-tint:rgba(0,0,0,.18)}
 body{display:flex;flex-direction:column;background:#2a1543;color:#fff;overflow:hidden}
@@ -123,7 +123,10 @@ const MODES={
  tasks:{n:'Aufgaben',d:'40 Level: Schutt wegräumen und Reihen schaffen, mit wenigen Steinen.',p:5},
  zen:{n:'Endlos',d:'Kein Spielende: Wird es oben voll, räumt sich die untere Hälfte von selbst weg.',p:3},
  sprint:{n:'40 Reihen',d:'40 Reihen auf Zeit.',p:0},
- daily:{n:'Aufgabe des Tages',d:'Jeden Tag eine andere Aufgabe.',p:5}};
+ daily:{n:'Aufgabe des Tages',d:'Jeden Tag eine andere Aufgabe.',p:5},
+ free:{n:'Freies Spiel',d:'Tempo, Schutt und Welt selbst wählen.',p:1}};
+// Freies Spiel: Starttempo, ob es schneller wird, Schutt am Start und Welt (save.fp). Zählt nicht für Rekorde.
+let fcfg={tempo:0,rise:1,junk:0,world:0};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
@@ -211,10 +214,10 @@ function finishClear(){
  for(let y=CH-1;y>=0;y--){if(rows.includes(y)){s++;continue}keep.unshift(grid[y]);shift.unshift(s)}
  grid=keep;const add=CH-grid.length;for(let i=0;i<add;i++){grid.unshift(Array(CW).fill(null));shift.unshift(add)}
  rowOff=shift.map(v=>reduce?0:v);
- const nl=mode==='sprint'||mode==='tasks'?level:(mode==='marathon'?startLevel:1)+Math.floor(lines/10);
+ const nl=mode==='sprint'||mode==='tasks'||(mode==='free'&&!fcfg.rise)?level:mode==='free'?([1,4,8,12][fcfg.tempo]||1)+Math.floor(lines/10):(mode==='marathon'?startLevel:1)+Math.floor(lines/10);
  if(nl>level){const th=themeOf(nl);level=nl;if(mode==='marathon'){save.max=Math.max(save.max,level);store()}
-  if(th!==theme){theme=th;drawBg=null;banner={s:'Welt: '+THEMES[th].n,t:0};confetti(70);music()}else banner={s:'Level '+level,t:0};
-  Sound.play('ding');bgHueT=hueOf(level);confetti(40)}
+  if(th!==theme&&mode!=='free'){theme=th;drawBg=null;banner={s:'Welt: '+THEMES[th].n,t:0};confetti(70);music()}else banner={s:'Level '+level,t:0};
+  Sound.play('ding');bgHueT=mode==='free'?THEMES[theme].h:hueOf(level);confetti(40)}
  if(grid.every(r=>r.every(v=>v==null))){const b=2000*level;score+=b;pop('Alles weg!',8,'#ffd84a',1.6,.1);pop('+'+fmt(b),9.4,'#fff',1.1,.2);Sound.play('win');confetti(70)}
  state='play';if(mode==='sprint'&&lines>=SPRINT_N){finish('goal');return}spawn();hud();
 }
@@ -228,7 +231,7 @@ function rescue(){for(let y=CH-10;y<CH;y++)grid[y].forEach((t,x)=>{if(t!=null&&!
 function music(){const r=1+Math.min(.2,theme*.04);if(Sound.rate)Sound.rate(r)}
 const gravity=l=>Math.max(.04,.85*Math.pow(.84,l-1)); // Sekunden pro Reihe
 const speed=()=>mode==='zen'?gravity(Math.min(level,4)):mode==='sprint'?gravity(2):gravity(level);
-function hud(){const L=$('lvl');if(mode==='sprint')L.textContent=Math.min(lines,SPRINT_N)+' von '+SPRINT_N+' Reihen';else if(mode==='daily')L.textContent='Noch '+Math.max(0,Math.ceil(DAILY_T-clock))+' s';else if(mode==='zen')L.textContent='Endlos';else if(mode==='tasks'&&tdef)L.textContent=dailyRun?'Aufgabe des Tages':'Aufgabe '+task;else L.textContent='Level '+level}
+function hud(){const L=$('lvl');if(mode==='sprint')L.textContent=Math.min(lines,SPRINT_N)+' von '+SPRINT_N+' Reihen';else if(mode==='daily')L.textContent='Noch '+Math.max(0,Math.ceil(DAILY_T-clock))+' s';else if(mode==='zen')L.textContent='Endlos';else if(mode==='tasks'&&tdef)L.textContent=dailyRun?'Aufgabe des Tages':'Aufgabe '+task;else L.textContent=(mode==='free'?'Frei · Level ':'Level ')+level}
 function gameOver(){finish('topout')}
 function finish(why){if(state==='over')return;state='over';overT=0;cur=null;Sound.stop();Sound.play(why==='topout'?'lose':'win');$('pause').hidden=true;
  let rec=false,head='Spiel vorbei',extra='';
@@ -255,8 +258,8 @@ function coach(){if(matchMedia('(hover:hover) and (pointer:fine)').matches){Coac
 let taskTip=false;
 function taskNews(){if(mode!=='tasks'||state!=='play'||Coach.active())return;const k=tdef.kind==='clear'?'schutt':'reihen';if(Coach.seen('bloecke-'+k))return;
  Coach.run('bloecke-'+k,[{id:'t',text:k==='schutt'?'Neu: Aufgaben! Unten liegt grauer Schutt mit Lücken. Füll die Lücken, dann verschwindet die Reihe. Ziel: allen Schutt wegräumen, bevor die Steine ausgehen.':'Neu: Hier zählen Reihen. Schaff '+tdef.N+' volle Reihen, bevor die Steine ausgehen.'}]);taskTip=true}
-function start(l,m=mode){setTimeout(coach,1600);setTimeout(taskNews,1900);mode=m;save.mode=m;if(m==='tasks'){task=Math.max(1,Math.min(TASKN,l||1));tdef=taskDef(task);used=0;taskWon=false;l=tdef.lv}else if(m!=='marathon')l=1;else{startLevel=l;save.start=l}store();rnd=m==='daily'?seeded('blockregen-'+today()):Math.random;clock=0;tspinChain=0;rings=[];theme=themeOf(l);drawBg=null;music();grid=empty();score=0;shown=0;lines=0;level=l;combo=-1;b2b=false;maxCombo=0;tetrises=0;hold=null;holdUsed=false;
- queue=[];bag=[];parts=[];texts=[];flashes=[];beams=[];trails=[];rowOff.fill(0);banner={s:m==='marathon'?'Los geht’s!':m==='tasks'?(tdef.kind==='clear'?'Räum den grauen Schutt weg!':tdef.N+' Reihen schaffen!'):MODES[m].n,t:0};if(m==='tasks')tdef.rows.forEach((row,i)=>grid[CH-tdef.rows.length+i]=row.slice());bgHueT=hueOf(l);
+function start(l,m=mode){setTimeout(coach,1600);setTimeout(taskNews,1900);mode=m;save.mode=m;if(m==='tasks'){task=Math.max(1,Math.min(TASKN,l||1));tdef=taskDef(task);used=0;taskWon=false;l=tdef.lv}else if(m==='free')l=[1,4,8,12][fcfg.tempo]||1;else if(m!=='marathon')l=1;else{startLevel=l;save.start=l}store();rnd=m==='daily'?seeded('blockregen-'+today()):Math.random;clock=0;tspinChain=0;rings=[];theme=m==='free'?fcfg.world%THEMES.length:themeOf(l);drawBg=null;music();grid=empty();score=0;shown=0;lines=0;level=l;combo=-1;b2b=false;maxCombo=0;tetrises=0;hold=null;holdUsed=false;
+ queue=[];bag=[];parts=[];texts=[];flashes=[];beams=[];trails=[];rowOff.fill(0);banner={s:m==='marathon'||m==='free'?'Los geht’s!':m==='tasks'?(tdef.kind==='clear'?'Räum den grauen Schutt weg!':tdef.N+' Reihen schaffen!'):MODES[m].n,t:0};if(m==='tasks')tdef.rows.forEach((row,i)=>grid[CH-tdef.rows.length+i]=row.slice());if(m==='free')for(let i=0,n=[0,4,8][fcfg.junk]||0;i<n;i++){const row=Array(CW).fill(GRAY),h=Math.random()*CW|0;row[h]=null;if(Math.random()<.4)row[(h+2+(Math.random()*(CW-3)|0))%CW]=null;grid[CH-1-i]=row}bgHueT=m==='free'?THEMES[theme].h:hueOf(l);
  $('bh').classList.remove('used');$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=true;state='play';spawn();hud();$('score').textContent=mode==='sprint'?tfmt(0):'0';Sound.start()}
 function pause(){if(state!=='play'&&state!=='clear')return;pausedFrom=state;state='pause';softDown=false;$('pmode').textContent=MODES[mode].n;$('plv').hidden=mode!=='marathon'&&mode!=='tasks';$('plv').textContent=mode==='tasks'?'Aufgabe wählen':'Startlevel wählen';$('pend').hidden=mode!=='zen';$('pause').hidden=false}
 function resume(){if(state!=='pause')return;state=pausedFrom;$('pause').hidden=true;last=performance.now()}
@@ -467,7 +470,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('again').onclick=()=>mode==='tasks'?(start(taskWon&&task<TASKN&&!dailyRun?task+1:task,'tasks'),dailyRun&&(banner.s='Tagesaufgabe')):start(startLevel);
 // Bilder für die Spielart-Karten: kleine Szene in der Farbwelt der Spielart, im Spiel gezeichnet.
 function cardArt(k){const w=124,h=104,o=document.createElement('canvas');o.width=w*dpr;o.height=h*dpr;const c=o.getContext('2d');c.scale(dpr,dpr);
- const T=THEMES[{marathon:0,tasks:1,zen:2,sprint:4,daily:3}[k]],R=seeded('karte'+k);
+ const T=THEMES[{marathon:0,tasks:1,zen:2,sprint:4,daily:3,free:5}[k]],R=seeded('karte'+k);
  let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,`hsl(${T.h},48%,34%)`);g.addColorStop(1,`hsl(${T.h-10},52%,16%)`);c.fillStyle=g;c.fillRect(0,0,w,h);
  for(let i=0;i<9;i++){const x=R()*w,y=R()*h;c.save();c.translate(x,y);
   if(T.rain==='leaves'){c.rotate(R()*6);c.globalAlpha=.55;c.fillStyle=['#8fd16a','#e3a53b','#d9663a'][i%3];c.beginPath();c.ellipse(0,0,7,3,0,0,7);c.fill()}
@@ -477,18 +480,27 @@ function cardArt(k){const w=124,h=104,o=document.createElement('canvas');o.width
  const s=11,cols=6,rows=7,bw=cols*s,bh=rows*s,x0=(w-bw)/2-(k==='sprint'||k==='daily'?12:0),y0=h-bh-6,f=5;
  g=c.createLinearGradient(x0-f,y0-f,x0+bw+f,y0+bh+f);g.addColorStop(0,T.f[0]);g.addColorStop(1,T.f[2]);c.fillStyle=g;rr(c,x0-f,y0-f,bw+2*f,bh+2*f,7);c.fill();
  c.fillStyle=T.w[0];c.fillRect(x0,y0,bw,bh);
- const fill={tasks:[1,1,0,1,1,1,1,1,1,1,0,1,1,0,1,1,1,1],marathon:[0,0,1,1,1,0,1,1,1,1,1,1,1,1,0,1,1,1],zen:[0,0,0,0,0,0,1,0,0,0,1,1,1,1,0,1,1,1],sprint:[1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0],daily:[0,0,0,1,1,0,1,1,0,1,1,1,1,1,1,1,1,0]}[k];
+ const fill={free:[0,0,1,0,0,1,1,0,1,1,0,1,1,1,1,0,1,1],tasks:[1,1,0,1,1,1,1,1,1,1,0,1,1,0,1,1,1,1],marathon:[0,0,1,1,1,0,1,1,1,1,1,1,1,1,0,1,1,1],zen:[0,0,0,0,0,0,1,0,0,0,1,1,1,1,0,1,1,1],sprint:[1,1,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,0],daily:[0,0,0,1,1,0,1,1,0,1,1,1,1,1,1,1,1,0]}[k];
  fill.forEach((v,i)=>{if(v){const x=i%6,y=rows-3+Math.floor(i/6);c.drawImage(sprite(COLORS[k==='tasks'?7:(i*3+k.length)%7],s),x0+x*s,y0+y*s,s,s)}});
  const P=MODES[k].p,m=ROT[P][0];for(const[x,y]of m)c.drawImage(sprite(COLORS[P],s),x0+(x+1)*s,y0+(y+1)*s,s,s);
  if(k==='sprint'){const cx2=w-24,cy2=28;c.fillStyle='#fff';c.beginPath();c.arc(cx2,cy2,18,0,7);c.fill();c.fillStyle='#e8e2f4';c.fillRect(cx2-4,cy2-25,8,6);
   c.strokeStyle='#ff5a5f';c.lineWidth=3;c.beginPath();c.arc(cx2,cy2,14,-Math.PI/2,Math.PI*.9);c.stroke();c.fillStyle='#2b1a3d';c.font='800 14px Spielschrift,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('40',cx2,cy2+1)}
  return o.toDataURL()}
 function showModes(){const L=$('modelist');L.innerHTML='';for(const k in MODES){const M=MODES[k],b=document.createElement('button');b.className='mode'+(k===mode?' on':'');
-  const rec=k==='tasks'?'Aufgabe '+Math.min(save.task||1,TASKN)+' von '+TASKN:k==='marathon'?(save.best?'Rekord '+fmt(save.best):''):k==='zen'?(save.zen?'Rekord '+fmt(save.zen):''):k==='sprint'?(save.sprint?'Bestzeit '+tfmt(save.sprint):''):((save.tst||{})[dailyTask()]?'Heute geschafft':'Aufgabe '+dailyTask());
+  const rec=k==='free'?'':k==='tasks'?'Aufgabe '+Math.min(save.task||1,TASKN)+' von '+TASKN:k==='marathon'?(save.best?'Rekord '+fmt(save.best):''):k==='zen'?(save.zen?'Rekord '+fmt(save.zen):''):k==='sprint'?(save.sprint?'Bestzeit '+tfmt(save.sprint):''):((save.tst||{})[dailyTask()]?'Heute geschafft':'Aufgabe '+dailyTask());
   b.innerHTML=`<img alt="" src="${cardArt(k)}"><span><b></b><small></small>${rec?'<em></em>':''}</span>`;b.querySelector('b').textContent=M.n;b.querySelector('small').textContent=M.d;if(rec)b.querySelector('em').textContent=rec;
-  b.onclick=()=>{$('modes').hidden=true;dailyRun=k==='daily';if(dailyRun){start(dailyTask(),'tasks');banner.s='Tagesaufgabe';return}start(k==='marathon'?startLevel:k==='tasks'?Math.min(save.task||1,TASKN):1,k)};L.appendChild(b)}
+  b.onclick=()=>{$('modes').hidden=true;if(k==='free'){openFree();return}dailyRun=k==='daily';if(dailyRun){start(dailyTask(),'tasks');banner.s='Tagesaufgabe';return}start(k==='marathon'?startLevel:k==='tasks'?Math.min(save.task||1,TASKN):1,k)};L.appendChild(b)}
  $('mpill').textContent='Rekord '+fmt(save.best);$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=false;
  requestAnimationFrame(()=>{const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'center'})})}
+function openFree(){
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Spiel selbst zusammen. Freie Spiele zählen nicht für die Rekorde.',value:save.fp,
+  groups:[
+   {id:'tempo',label:'Starttempo',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Mittel'},{v:2,t:'Schnell'},{v:3,t:'Rasant'}]},
+   {id:'rise',label:'Wird es schneller?',choices:[{v:1,t:'Ja',sub:'alle 10 Reihen'},{v:0,t:'Nein',sub:'Tempo bleibt'}]},
+   {id:'junk',label:'Schutt am Start',choices:[{v:0,t:'Keiner'},{v:1,t:'Etwas',sub:'4 Reihen'},{v:2,t:'Viel',sub:'8 Reihen'}]},
+   {id:'world',label:'Welt',pics:true,choices:THEMES.map((t,i)=>({v:i,t:t.n,img:'../art/bloecke/'+ART[i]+'.webp',bg:t.w[0]}))}],
+  onStart:v=>{save.fp=v;fcfg={...fcfg,...v};dailyRun=false;start(1,'free')},onClose:()=>showModes()});
+}
 $('mclose').onclick=()=>{$('modes').hidden=true;if(state==='pause')$('pause').hidden=false;else if(state==='over')$('over').hidden=false;else $('back').onclick()};
 $('omodes').onclick=showModes;$('pmodes').onclick=showModes;
 $('pend').onclick=()=>{state=pausedFrom||'play';finish('quit')};
@@ -551,6 +563,7 @@ new ResizeObserver(fit).observe(stage);
 document.fonts&&document.fonts.ready.then(()=>{drawBg=null});
 Sound.button($('snd'));
 Sound.song({bpm:112,mel:[76,0,71,72,74,0,72,71,69,0,69,72,76,0,74,72,71,0,71,72,74,0,76,0,72,0,69,0,69,0,0,0],bass:[45,45,44,44,45,45,40,40]});
+if(save.fp)fcfg={...fcfg,...save.fp};
 fit();mode=MODES[save.mode]&&save.mode!=='daily'?save.mode:'marathon';theme=0;grid=empty();startLevel=save.start||1;level=startLevel;hud();$('score').textContent='0';requestAnimationFrame(loop);
 Sound.splash('Blockregen',showModes);
 window.__bloecke={get state(){return state},get mode(){return mode},get lines(){return lines},set lines(v){lines=v},get clock(){return clock},set clock(v){clock=v},get level(){return level},finish,showModes,get score(){return score},get grid(){return grid},get cur(){return cur},hardDrop,move,rotate,doHold,start};

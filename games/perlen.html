@@ -181,6 +181,15 @@ function levelCfg(n){const r=Math.floor((n-1)/NL),a=Math.floor((n-1)/10)%AREAS.l
  const speed=Math.max(.28,Math.min(curve,.78*Len/(60*secs-.22*Len/4)));
  return{map,area:AREAS[a],round:r,ncol:n<3?3:n<7?4:n<20?5:n<71?6:7,count:nch>2?Math.round(count*.45):nch>1?Math.round(count*.62):count,speed,pw:n>=3?.035:0}}
 
+// Freies Spiel: Gebiet, Farben, Tempo, Kettenlänge und Sonderperlen selbst wählen (save.fp). Runden zählen nicht für Levelkarte und Rekord.
+const FREE=1e7,isFree=n=>n>=FREE;let fcfg={area:0,ncol:2,tempo:1,len:1,pw:1},fround=1;
+function freeCfg(n){const A=AREAS[fcfg.area]||AREAS[0],map=prep(MAPS[BYNAME[A.maps[n%10]]]),nch=map.tr.length,e=[4,22,55][fcfg.tempo];
+ const count=[40,85,140][fcfg.len],Len=Math.min(...map.tr.map(t=>t.len));
+ const secs=lerpA(TIME,e)*(nch>2?1.8:nch>1?1.45:1)*(map.rail?1.3:1);
+ const curve=(.45+Math.min(e,50)*.02+Math.max(0,e-50)*.003+.15)*(nch>2?.6:nch>1?.76:1)*(map.rail?.85:1);
+ const speed=Math.max(.28,Math.min(curve,.78*Len/(60*secs-.22*Len/4)));
+ return{map,area:A,round:0,ncol:[3,4,5,6,7][fcfg.ncol],count:nch>2?Math.round(count*.45):nch>1?Math.round(count*.62):count,speed,pw:fcfg.pw?.035:0}}
+
 // ---------- Spielzustand ----------
 let cfg,map,chains=[],ncol,speed,shot,cur,nxt,aim=-Math.PI/2,score=0,level,state='idle',frame=0,combo=1,railX=200;
 let coins=[],parts=[],rings=[],texts=[],pops=[],shake=0,slow=0,intro=0,bonus=null,stars=3,lastBeat=0,swapAnim=0,recoil=0,flash=0,winT=0;
@@ -207,13 +216,13 @@ function news(){if(state!=='play'||intro>0||Coach.active()||!Coach.seen('perlen'
   for(const q of ch.balls)if(q.pw&&!Coach.seen('perlen-'+q.pw)&&q.s>80&&!hidden(ch.T,q.s)){one(q.pw,()=>{const[x,y]=at(ch.T,q.s+(q.vo||0));return sc(x,y)},NEWS[q.pw]);return}}
 }
 function start(n,keep){setTimeout(()=>{if(map)coach()},2600);
- level=n;cfg=levelCfg(n);map=cfg.map;ncol=cfg.ncol;speed=cfg.speed;
+ if(isFree(n))fround=keep?fround+1:1;level=n;cfg=isFree(n)?freeCfg(n):levelCfg(n);map=cfg.map;ncol=cfg.ncol;speed=cfg.speed;
  chains=map.tr.map(T=>({T,balls:[],toSpawn:cfg.count,rush:true,rev:0,lastHead:0,run:0,rc:0}));
  shot=null;coins=[];parts=[];rings=[];texts=[];pops=[];combo=1;shake=0;slow=0;intro=140;bonus=null;stars=3;winT=0;railX=200;aim=-Math.PI/2;if(!keep)score=0;
- cur=Math.random()*ncol|0;nxt=Math.random()*ncol|0;state='play';save.level=n;save.max=Math.max(save.max,n);store();hud();$('over').hidden=true;theme();fit();Sound.play('whoosh');
+ cur=Math.random()*ncol|0;nxt=Math.random()*ncol|0;state='play';if(isFree(n)){save.mode='free';save.fseed=n}else{save.mode='';save.level=n;save.max=Math.max(save.max,n)}store();hud();$('over').hidden=true;theme();fit();Sound.play('whoosh');
 }
 function theme(){const a=cfg.area,r=document.documentElement.style;r.setProperty('--bar1',a.bar[0]);r.setProperty('--bar2',a.bar[1])}
-function hud(){$('score').textContent=score.toLocaleString('de-DE');$('lvl').textContent='Level '+level}
+function hud(){$('score').textContent=score.toLocaleString('de-DE');$('lvl').textContent=isFree(level)?'Frei · Runde '+fround:'Level '+level}
 function newColor(ch){if(ch.run<=0){let c;do c=Math.random()*ncol|0;while(c===ch.rc&&ncol>1);ch.rc=c;ch.run=1+(Math.random()*3|0)}ch.run--;return ch.rc}
 const touching=(B,j)=>B[j].s-B[j+1].s<=D+.6;
 function pushFront(B,from){for(let j=from;j>=0;j--){const need=B[j+1].s+D;if(B[j].s<need){const d=need-B[j].s;B[j].s=need;B[j].vo=(B[j].vo||0)-d}}}
@@ -272,7 +281,7 @@ function step(){
  if(level>=2&&frame%600===300&&!coins.length&&intro<=0){const sp=freeSpots(map);if(sp.length){const[x,y]=sp[Math.random()*sp.length|0];coins.push({x,y,t:480})}}
  coins=coins.filter(q=>--q.t>0);
  if(shot){for(let k=0;k<4&&shot;k++){shot.x+=shot.vx/4;shot.y+=shot.vy/4;
-  for(const q of coins)if(!q.got&&(shot.x-q.x)**2+(shot.y-q.y)**2<26*26){q.got=1;q.t=1;const v=250+level*10;score+=v;hud();say('Münze +'+v,q.x,q.y);sparkle(q.x,q.y,16,'#ffe27a');rings.push({x:q.x,y:q.y,r:8,t:20,T:20,c:'#ffe27a',w:6});Sound.play('ding')}
+  for(const q of coins)if(!q.got&&(shot.x-q.x)**2+(shot.y-q.y)**2<26*26){q.got=1;q.t=1;const v=isFree(level)?500:250+level*10;score+=v;hud();say('Münze +'+v,q.x,q.y);sparkle(q.x,q.y,16,'#ffe27a');rings.push({x:q.x,y:q.y,r:8,t:20,T:20,c:'#ffe27a',w:6});Sound.play('ding')}
   let best=null,bi=-1,bd=1e9;for(const ch of chains){const B=ch.balls;for(let i=0;i<B.length;i++){const b=B[i];if(hidden(ch.T,b.s))continue;const[x,y]=at(ch.T,b.s),d=(shot.x-x)**2+(shot.y-y)**2;if(d<bd){bd=d;best=ch;bi=i}}}
   if(best&&bd<(D-2)**2){insert(best,bi);break}
   if(shot.x<-20||shot.x>W+20||shot.y<-20||shot.y>H+20)shot=null}}
@@ -302,12 +311,13 @@ function shoot(){if(state!=='play'||shot||intro>120)return;const[sx,sy]=shPos();
 function swap(){if(state!=='play')return;[cur,nxt]=[nxt,cur];swapAnim=10;Sound.play('tap');Coach.did('swap')}
 function end(won){
  let rec=false;
- if(won){const b=300+level*40+(stars-1)*250;score+=b;save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1)}
- if(score>save.best){save.best=score;rec=true}store();hud();
- const newArea=won&&level%10===0;
+ const fr=isFree(level);
+ if(won){const b=(fr?600:300+level*40)+(stars-1)*250;score+=b;if(!fr){save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1)}}
+ if(!fr&&score>save.best){save.best=score;rec=true}store();hud();
+ const newArea=!fr&&won&&level%10===0;
  $('ostars').hidden=!won;$('ostars').innerHTML=[1,2,3].map(i=>i<=stars?'<span>★</span>':'<span><i>★</i></span>').join('');
  $('overh').textContent=won?(newArea?'Gebiet geschafft!':stars===3?'Perfekt!':'Geschafft!'):'Schade!';
- $('overtext').textContent=won?`Level ${level} gelöst · ${score.toLocaleString('de-DE')} Punkte${rec?' · Neuer Rekord!':''}`:`Die Perlen sind ins Loch gerollt. ${score.toLocaleString('de-DE')} Punkte.`;
+ $('overtext').textContent=won?`${fr?'Runde '+fround:'Level '+level} gelöst · ${score.toLocaleString('de-DE')} Punkte${rec?' · Neuer Rekord!':''}`:`Die Perlen sind ins Loch gerollt. ${score.toLocaleString('de-DE')} Punkte.`;
  $('overtip').textContent=won?(newArea?`Weiter geht die Reise: ${AREAS[(level/10)%AREAS.length].name}.`:stars<3?'Tipp: Je weiter die Perlen vom Loch wegbleiben, desto mehr Sterne.':''):(map.rail?'Tipp: Der Werfer fährt mit deinem Finger. Tippe auf ihn, um die Perle zu tauschen.':'Tipp: Finger halten und zielen, beim Loslassen fliegt die Perle. Doch nicht? Finger zurück auf den Werfer ziehen. Werfer antippen tauscht die Perle.');
  $('again').textContent=won?(newArea?'Zur Karte':'Weiter'):'Nochmal';$('again').dataset.won=won?1:'';
  setTimeout(()=>{$('over').hidden=false;if(won)$('ostars').querySelectorAll('span').forEach((s,i)=>setTimeout(()=>{s.classList.add('on');if(i<stars)Sound.play('ding')},250+i*280))},won?200:500);
@@ -514,13 +524,13 @@ function draw(){
  const rv=chains.some(ch=>ch.rev>0);c.textAlign='center';if(slow>0||rv){c.font='800 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText([slow>0?'Langsam':'',rv?'Zurück':''].filter(Boolean).join(' · '),W/2,map.rail?H-70:H-24)}
  if(intro>0&&state==='play'){const age=140-intro,a=Math.min(1,age/12,intro/20),sc=age<14?.6+age/14*.4:1;c.globalAlpha=a;c.save();c.translate(W/2,H*.36);c.scale(sc,sc);
   c.fillStyle='rgba(40,15,0,.6)';rr(c,-150,-62,300,124,26);c.fill();
-  c.font='700 18px Spielschrift,sans-serif';c.fillStyle='#ffe27a';c.fillText(cfg.area.name+(cfg.round?' · Runde '+(cfg.round+1):''),0,-30);
-  c.font='800 44px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText('Level '+level,0,12);c.font='700 19px Spielschrift,sans-serif';c.fillStyle='#fff';
+  c.font='700 18px Spielschrift,sans-serif';c.fillStyle='#ffe27a';c.fillText((isFree(level)&&fround===1?'Freies Spiel · ':'')+cfg.area.name+(cfg.round?' · Runde '+(cfg.round+1):''),0,-30);
+  c.font='800 44px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText(isFree(level)?'Runde '+fround:'Level '+level,0,12);c.font='700 19px Spielschrift,sans-serif';c.fillStyle='#fff';
   c.fillText(map.name+(chains.length>1?' · zwei Ketten!':map.rail?' · Werfer fährt mit':''),0,42);c.restore();c.globalAlpha=1}
  if(paused){c.fillStyle='rgba(30,10,0,.55)';c.fillRect(0,0,W,H);c.textAlign='center';c.font='800 46px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText('Pause',W/2,H*.44);c.font='700 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText('Tippe zum Weiterspielen',W/2,H*.44+40)}
 }
 let last=performance.now(),acc=0,paused=false;
-function keep(){if(score>save.best){save.best=score;store()}}
+function keep(){if(!isFree(level)&&score>save.best){save.best=score;store()}}
 function resume(){paused=false;last=performance.now();acc=0;Sound.play('tap')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keep();if(state==='play'&&allBalls().length)paused=true;aiming=false;pid=null}});
 addEventListener('pagehide',keep);
@@ -546,22 +556,33 @@ addEventListener('pointermove',e=>{if(!map)return;const[x,y]=toP(e),[sx,sy]=shPo
  if((aiming&&e.pointerId===pid)||(!aiming&&e.pointerType==='mouse')){if(Math.hypot(x-sx,y-sy)>20)aim=Math.atan2(y-sy,x-sx)}});
 addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;if(!aiming)return;aiming=false;if(map.rail&&downOn&&!moved)swap();else if(abort){abort=false;Sound.play?.('tap');Coach.did('abort')}else shoot()});
 addEventListener('pointercancel',e=>{if(e.pointerId===pid){pid=null;aiming=false;abort=false}});
-$('again').onclick=()=>{if($('again').dataset.won){if(level%10===0){$('over').hidden=true;openMap({level,stars:save.stars[level]||1})}else start(level+1,true)}else start(level)};
+$('again').onclick=()=>{if($('again').dataset.won){if(!isFree(level)&&level%10===0){$('over').hidden=true;openMap({level,stars:save.stars[level]||1})}else start(level+1,true)}else start(level)};
 const restartLevel=()=>{keep();start(level)};
 $('back').onclick=()=>{keep();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Levelkarte (gemeinsam für alle Spiele): zehn Gebiete, danach die Weltreise in Runden
 function openMap(celebrate){keep();
  LevelMap.open({title:'Levelkarte',
   worlds:[...AREAS.map((A,i)=>({name:A.name,from:i*10+1,to:i*10+10,color:A.felt[1],bg:'../art/perlen/'+ART[i]+'.webp'})),{name:'Weltreise',from:NL+1,to:1e9,color:'#7a5ad6'}],
-  stars:n=>save.stars[n]||(save.done[n]?1:0),max:save.max,current:level,totalStars:NL*3,
+  stars:n=>save.stars[n]||(save.done[n]?1:0),max:save.max,current:isFree(level)?save.level||1:level,totalStars:NL*3,free:{onClick:()=>openFree()},
   special:n=>n%10===0?{kind:'end',label:'Gebietsziel'}:levelCfg(n).map.rail?{kind:'key',label:'Werfer fährt'}:null,
   celebrate,onPick:n=>start(n)})}
 $('lvbtn').onclick=()=>openMap();
+function openFree(onClose){
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir deine eigene Perlenreise zusammen. Freie Runden zählen nicht für Levelkarte und Rekord.',value:save.fp,
+  groups:[
+   {id:'ncol',label:'Farben',choices:[3,4,5,6,7].map((k,i)=>({v:i,t:String(k)})),def:2},
+   {id:'tempo',label:'Tempo',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Normal'},{v:2,t:'Schnell'}],def:1},
+   {id:'len',label:'Kette',choices:[{v:0,t:'Kurz'},{v:1,t:'Mittel'},{v:2,t:'Lang'}],def:1},
+   {id:'pw',label:'Sonderperlen',choices:[{v:1,t:'Mit'},{v:0,t:'Ohne'}]},
+   {id:'area',label:'Gebiet',pics:true,choices:AREAS.map((A,i)=>({v:i,t:A.name,img:'../art/perlen/'+ART[i]+'.webp',bg:A.felt[1]}))}],
+  onStart:v=>{save.fp=v;fcfg={...fcfg,...v};keep();$('over').hidden=true;start(FREE+1+(Math.random()*9e6|0))},onClose});
+}
 const ro=new ResizeObserver(fit);ro.observe(stage);
 Sound.button($('snd'));
 Sound.song({bpm:104,mel:[69,72,76,0,74,72,69,0,67,69,72,0,69,0,0,0,69,72,76,79,77,76,74,0,72,74,71,0,69,0,0,0],bass:[45,45,41,41,43,43,40,40]});
-level=save.level||1;cfg=levelCfg(level);map=cfg.map;chains=[];cur=0;nxt=1;theme();fit();hud();requestAnimationFrame(loop);
-Sound.splash('Perlenpfad',()=>start(level));
+if(save.fp)fcfg={...fcfg,...save.fp};
+level=save.mode==='free'&&isFree(save.fseed||0)?save.fseed:save.level||1;cfg=isFree(level)?freeCfg(level):levelCfg(level);map=cfg.map;chains=[];cur=0;nxt=1;theme();fit();hud();requestAnimationFrame(loop);
+Sound.splash('Perlenpfad',()=>start(level),'',()=>openFree(()=>start(level)));
 // zum Testen: window.__perlen
 window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,shPos,
  win(){chains.forEach(c=>{c.balls=[];c.toSpawn=0})},
