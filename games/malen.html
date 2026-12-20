@@ -22,11 +22,19 @@ header .btn,#tools .tb{position:relative;border:0;color:#fff8ec;font-weight:800;
 header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
 @media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:14px}}
 /* Farbleiste: runde Farbkleckse mit Zahl; am Handy waagerecht zum Wischen, am PC als Raster rechts */
-#pal{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:12px 14px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}
-#pal::-webkit-scrollbar{display:none}
-.sw{flex:0 0 auto;position:relative;width:58px;height:58px;border:0;padding:0;border-radius:50%;scroll-snap-align:center;background:none;transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+/* Farbleiste am Handy: so viele Farben, wie ganz hineinpassen; weitere über die Pfeile oder Wischen (nichts ragt über den Rand) */
+#palw{display:flex;align-items:center;gap:6px}
+#pal{flex:1;display:flex;justify-content:center;gap:8px;overflow:hidden;padding:12px 14px 8px;touch-action:pan-y}
+.pp{flex:none;position:relative;width:40px;height:56px;border:0;border-radius:14px;background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 3px 0 #5e3816}
+.pp::before{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border:solid #fff8ec;border-width:0 4px 4px 0;border-radius:2px;transform:translate(-65%,-50%) rotate(-45deg);filter:drop-shadow(0 1px 0 rgba(60,25,5,.6))}
+#pp0::before{transform:translate(-35%,-50%) rotate(135deg)}
+.pp:active{transform:translateY(2px)}
+.pp:disabled{opacity:.35}
+@media(max-width:360px){.pp{width:34px}#palw{gap:4px}#pal{padding-left:12px;padding-right:12px}}
+.sw.off{display:none}
+.sw{flex:0 0 auto;position:relative;width:var(--sz,58px);height:var(--sz,58px);border:0;padding:0;border-radius:50%;background:none;transition:transform .2s cubic-bezier(.3,1.4,.5,1),opacity .3s}
 .sw canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sw b{position:relative;font:800 22px/58px var(--font);display:block;text-align:center;font-variant-numeric:tabular-nums}
+.sw b{position:relative;font:800 calc(var(--sz,58px)*.38)/var(--sz,58px) var(--font);display:block;text-align:center;font-variant-numeric:tabular-nums}
 .sw.dk b{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7),0 0 6px rgba(0,0,0,.35)}
 .sw.lt b{color:#2e1d0c;text-shadow:0 1px 0 rgba(255,255,255,.75)}
 .sw.on{transform:translateY(-4px) scale(1.12)}
@@ -55,6 +63,7 @@ header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:inset 
 @media (min-width:900px) and (min-aspect-ratio:5/4){
  html.pcwide footer#dock{gap:14px}
  html.pcwide #pal{flex-wrap:wrap;overflow:visible;justify-content:center;gap:12px 10px;padding:8px 0;touch-action:auto;max-width:220px;align-self:center}
+ html.pcwide #palw{justify-content:center}html.pcwide .pp{display:none}
  html.pcwide .sw.done{display:none}
  html.pcwide #tools{flex-direction:column;align-items:center;gap:12px}
  html.pcwide #tools .tb{width:100%;max-width:200px;flex:none;min-height:56px;justify-content:flex-start;padding:0 16px}
@@ -65,7 +74,7 @@ header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:inset 
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Level</button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar" id="dock">
- <div id="pal" role="listbox" aria-label="Farben"></div>
+ <div id="palw"><button class="pp" id="pp0" type="button" aria-label="Vorige Farben"></button><div id="pal" role="listbox" aria-label="Farben"></div><button class="pp" id="pp1" type="button" aria-label="Weitere Farben"></button></div>
  <div id="tools">
   <button class="tb" id="snd"></button>
   <button class="tb" id="fit" aria-label="Ganzes Bild"><i class="ic2" data-i="fit"></i><span class="lb">Ganzes Bild</span></button>
@@ -248,18 +257,40 @@ const lum=h=>{const[r,g2,b]=hex(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.
 function buildPal(){
  $('pal').innerHTML=pal.map((c,k)=>`<button class="sw ${lum(c)>.2?'lt':'dk'}" data-k="${k}" role="option" aria-label="Farbe ${k+1}"><canvas></canvas><b>${k+1}</b></button>`).join('');
  [...$('pal').children].forEach(b=>{const k=+b.dataset.k;swatchArt(b.firstChild,k);if(colorDone(k))b.classList.add('done','gone')});
+ palPage=0;pagePal();
 }
+// Am Handy nur so viele Farben zeigen, wie ganz hineinpassen; der Rest liegt auf weiteren Seiten (Pfeile oder Wischen)
+const wideQ=matchMedia('(min-width:900px) and (min-aspect-ratio:5/4)');
+let palPage=0,palPer=99,palSw=0;
+function pagePal(focusK){
+ const all=[...$('pal').children],list=all.filter(b=>!b.classList.contains('gone')),pw=$('palw'),n=list.length;
+ const show=(a,b)=>{$('pp0').hidden=$('pp1').hidden=a;$('pal').style.setProperty('--sz',b?b+'px':'')};
+ if(wideQ.matches||!n){all.forEach(b=>b.classList.remove('off'));show(true,0);palPer=99;return}
+ const narrow=pw.clientWidth<340,G=narrow?6:8,A=narrow?34:40,W0=pw.clientWidth-(narrow?24:28);$('pal').style.gap=G+'px';
+ let sz=Math.min(58,Math.floor((W0-(n-1)*G)/n));
+ if(sz>=46){all.forEach(b=>b.classList.remove('off'));show(true,sz);palPer=n;palPage=0;return}
+ const W1=W0-2*(A+(narrow?4:6));palPer=Math.max(1,Math.floor((W1+G)/((narrow?44:52)+G)));sz=Math.min(58,Math.floor((W1-(palPer-1)*G)/palPer));
+ const pages=Math.ceil(n/palPer);
+ if(focusK!=null){const i=list.findIndex(b=>+b.dataset.k===focusK);if(i>=0)palPage=Math.floor(i/palPer)}
+ palPage=Math.max(0,Math.min(pages-1,palPage));
+ all.forEach(b=>b.classList.add('off'));list.slice(palPage*palPer,palPage*palPer+palPer).forEach(b=>b.classList.remove('off'));
+ show(false,sz);$('pp0').disabled=palPage<=0;$('pp1').disabled=palPage>=pages-1;
+}
+function turnPal(d){const before=palPage;palPage+=d;pagePal();if(palPage!==before)Sound.play('whoosh')}
+$('pp0').onclick=()=>turnPal(-1);$('pp1').onclick=()=>turnPal(1);
+{let sx=null;$('pal').addEventListener('pointerdown',e=>{sx=e.clientX});$('pal').addEventListener('pointerup',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>40){turnPal(e.clientX<sx?1:-1);palSw=performance.now()}sx=null});$('pal').addEventListener('pointercancel',()=>{sx=null})}
+wideQ.addEventListener?.('change',()=>pagePal(sel));
 const colorDone=k=>{for(let r=0;r<R.length;r++)if(R[r].k===k&&!filled[r])return false;return true};
 const swEl=k=>$('pal').querySelector(`[data-k="${k}"]`);
 function select(k,quiet){
  if(k===sel&&!quiet)return;const old=sel;sel=k;
  [...$('pal').children].forEach(b=>{const on=+b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
  if(ready){paintColor(old);paintColor(k)}
- const b=swEl(k);if(b&&!quiet){const p=$('pal');if(p.scrollWidth>p.clientWidth)p.scrollTo({left:b.offsetLeft-p.clientWidth/2+b.offsetWidth/2,behavior:slow?'auto':'smooth'})}
+ pagePal(k);
  if(!quiet){Sound.play('tap');window.Coach&&Coach.did('farbe')}
  dirty=true;
 }
-$('pal').addEventListener('click',e=>{const b=e.target.closest('.sw');if(b&&!won)select(+b.dataset.k)});
+$('pal').addEventListener('click',e=>{if(performance.now()-palSw<300)return;const b=e.target.closest('.sw');if(b&&!won)select(+b.dataset.k)});
 
 // ---- Malen ----
 const toMap=(x,y)=>[(x-vx)/vs,(y-vy)/vs];
@@ -284,7 +315,7 @@ function fill(r){
  burst(q.lx,q.ly,['#fff6c8','#ffd75e','#ffffff'],q.n>4000?8:5,90,'spark');
  window.Coach&&Coach.did('malen');
  const b=swEl(q.k);if(b)swatchArt(b.firstChild,q.k);
- if(colorDone(q.k)){setTimeout(()=>Sound.play('ding'),120);if(b){b.classList.add('done');setTimeout(()=>b.classList.add('gone'),320)}
+ if(colorDone(q.k)){setTimeout(()=>Sound.play('ding'),120);if(b){b.classList.add('done');setTimeout(()=>{b.classList.add('gone');pagePal(sel)},320)}
   const nx=nextColor(q.k);if(nx>=0&&left>0)setTimeout(()=>select(nx),350)}
  saveState();ui();
  if(!left&&!won)setTimeout(win,500);
@@ -410,7 +441,7 @@ function openMap(){
 $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
-let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ready){layout();[...$('pal').children].forEach(b=>swatchArt(b.firstChild,+b.dataset.k))}})});
+let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ready){layout();[...$('pal').children].forEach(b=>swatchArt(b.firstChild,+b.dataset.k));pagePal(sel)}})});
 
 // ---- Gezeichnete Symbole für die Holzknöpfe ----
 function icon(name){
