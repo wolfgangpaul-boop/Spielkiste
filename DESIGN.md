@@ -82,7 +82,7 @@ Jedes Spiel darf eigene Weltfarben für Bild und Holz haben. Text- und Knopffarb
 - **Beschriftung mit Wort.** Ein Symbol allein nur bei allgemein bekannten Zeichen (Ton, Pause) und dann mit `aria-label`. Unter Symbolknöpfen in der Fußleiste steht das Wort.
 - **Rückmeldung beim Tippen:** Knopf sinkt 2 px ein (`translateY(2px)`) oder schrumpft auf 96 %. Gesperrte Knöpfe: 40 % Deckkraft, nicht unsichtbar.
 - **Symbole sind gezeichnet** (CSS/Canvas oder gemalte Bilder im gleichen Stil), **keine Emojis** und keine Schriftzeichen als Symbol (kein „‹“, „★“ als Knopfbild).
-- **Zurück-Knopf:** immer oben links (am PC oben in der Seitenleiste), gleicher Aufbau in allen Spielen: `<button class="btn"><i class="ar"></i>Zurück</button>`. Am PC Münze mit gezeichnetem Pfeil plus Wort, **am Handy (unter 700 px) nur der Pfeil** auf einem 52 × 52-Knopf, damit Titel und Spielstand ganz in die Leiste passen. Das regelt `common.css` automatisch.
+- **Zurück-Knopf:** immer oben links (am PC oben in der Seitenleiste), gleicher Aufbau in allen Spielen: `<button class="btn"><i class="ar"></i>Zurück</button>`. Am PC gezeichneter Pfeil (runde Enden, keine Münze) plus Wort, beides mittig im Knopf, **am Handy (unter 700 px) nur der Pfeil** auf einem 52 × 52-Knopf, damit Titel und Spielstand ganz in die Leiste passen. Das regelt `common.css` automatisch.
 - **Text bleibt im Feld.** Kein Text darf aus einem Knopf, einer Kachel oder einer Leiste herausragen oder abgeschnitten werden. Wenn der Platz nicht reicht: erst Symbol statt Wort (wie beim Zurück-Knopf), dann sauber umbrechen (Trennstelle), nie mit „…“ kürzen. Ausnahme: frei gewählte Spielernamen dürfen mit „…“ enden.
 
 ## 6. Fenster (Ergebnis, Pause, Bestenliste, Anleitung)
@@ -115,7 +115,7 @@ Eine Ansicht ist gut, wenn alle Punkte mit Ja beantwortet sind:
 3. **Eine Schrift:** Kommt nur die eine Familie vor, in höchstens zwei Gewichten pro Ansicht plus Überschrift?
 4. **Ein Hauptknopf:** Gibt es genau einen goldenen Knopf (oder keinen)?
 5. **Ruhe:** Höchstens drei Farben für Text pro Ansicht, Abstände aus dem Raster, nichts klebt am Rand.
-6. **Gleich wie überall:** Zurück oben links mit Pfeil-Münze, Fenster als Papier, Knöpfe im Stil des Spiels.
+6. **Gleich wie überall:** Zurück oben links mit gezeichnetem Pfeil, Fenster als Papier, Knöpfe im Stil des Spiels.
 7. **Alle Geräte:** angeschaut auf kleinem iPhone (320 × 568), großem iPhone (430 × 932) und PC (1366 × 820), dazu Windows-Dunkelmodus.
 8. **Überlauf-Prüfung:** automatischer Test, der jeden sichtbaren Text gegen seinen Knopf/Kasten und den Bildschirmrand misst (Skript in den Projektdateien `spielkiste/plan/design-tests/ovf.js`), auf allen vier Größen ohne Befund.
 9. **Nahaufnahme:** Screenshot in doppelter Auflösung angeschaut, keine abgeschnittenen Buchstaben, keine Überlappungen.
