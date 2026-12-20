@@ -21,7 +21,7 @@ const GAME=(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
 if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');
 // Knopf-Haut je Spiel (Farben und Material in common.css, html[data-skin=…]).
-if(['laternen','bloecke','murmeln','steine','perlen'].includes(GAME))document.documentElement.dataset.skin=GAME;
+if(['laternen','bloecke','murmeln','steine','perlen','igel'].includes(GAME))document.documentElement.dataset.skin=GAME;
 // Bühne: das gemalte Bild des Spiels liegt randlos hinter allem (auch hinter Kopf- und Fußleiste).
 // Scene.set(url) wechselt das Bild, Scene.cover(el) sagt, wo das Bild relativ zu einem Element liegt
 // ({x,y,w,h} in CSS-Pixeln), damit ein Spiel Dinge im Bild (z. B. die Uferlinie) treffen kann.
@@ -55,7 +55,7 @@ NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+GAME+'/'+n+'.mp3').catch(()=>null)
 let mpause=0,mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
 // Zweites Stück im Wechsel (music/<spiel>-2.m4a), nur wo es eines gibt
 const MVER=2; // hochzählen, wenn Musikdateien neu sind: umgeht alte Zwischenspeicher
-const TWO=['pfeile','farben','puzzle'];let alt=null,araw=null;
+const TWO=['pfeile','farben','puzzle','igel'];let alt=null,araw=null;
 // erst nach dem Start holen, damit es das Laden des Spiels nicht bremst
 if(TWO.includes(GAME))setTimeout(()=>fetch(BASE+'music/'+GAME+'-2.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{}),20000);
 const edges=b=>{const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;return[i/b.sampleRate,(j+1)/b.sampleRate]};

@@ -151,6 +151,9 @@ html[data-skin=bloecke]{--k-face:linear-gradient(#cdb3ff,#9a70ec 55%,#8457dd);--
  --k-sh:0 4px 0 #55369f,0 6px 10px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.5);--k-sh-down:0 1px 0 #55369f,inset 0 2px 0 rgba(255,255,255,.4)}
 html[data-skin=murmeln]{--k-face:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);--k-ink:#fff8ec;--k-ts:0 1px 0 rgba(60,25,5,.6);
  --k-sh:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.3);--k-sh-down:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+/* Igelschleuder: helles Astholz wie die Schleuder */
+html[data-skin=igel]{--k-face:linear-gradient(#e6c08a,#c9965a 55%,#ad7a42);--k-ink:#3e2410;--k-ts:0 1px 0 rgba(255,240,210,.55);
+ --k-sh:inset 0 2px 0 rgba(255,245,220,.6),inset 0 -3px 0 rgba(90,50,15,.3),0 4px 0 #74471d,0 6px 10px rgba(0,0,0,.3);--k-sh-down:inset 0 2px 0 rgba(255,245,220,.45),0 1px 0 #74471d}
 html[data-skin=steine]{--k-face:linear-gradient(#dcf9b4,#8fd65c 50%,#64b83a);--k-ink:#1e4510;--k-ts:0 1px 0 rgba(255,255,255,.55);
  --k-sh:0 4px 0 #3d7d22,0 6px 10px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.7),inset 0 -2px 0 rgba(30,80,10,.25);--k-sh-down:0 1px 0 #3d7d22,inset 0 2px 0 rgba(255,255,255,.5)}
 html[data-skin=perlen]{--k-face:linear-gradient(#95ece5,#33b8b0 55%,#219a93);--k-ink:#fff;--k-ts:0 1px 0 rgba(0,70,70,.55);

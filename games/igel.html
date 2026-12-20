@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Igelschleuder</title>
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<script src="../sound.js"></script>
+<script src="../levelmap.js"></script>
+<script src="../lib/planck.min.js"></script>
+<script src="igel-kern.js"></script>
+<meta name="claude:search" content="Igelschleuder: Igel mit der Schleuder auf Bauten aus Holz, Eis und Stein schießen, bis kein Waschbär mehr übrig ist. 60 Level in sechs Welten, fünf Igel mit Sonderkräften.">
+<style>
+body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#2c3a2a}
+header.bar,footer.bar{position:relative;z-index:2}
+header.bar{background:linear-gradient(rgba(20,28,18,.62),rgba(20,28,18,0))}
+footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:10px}
+#stage{flex:1;position:relative;z-index:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+/* PC: Spielfeld über die ganze Breite, Leisten oben in den Ecken */
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide #stage{position:fixed;inset:0}html.pcwide body>header.bar,html.pcwide body>footer.bar{align-self:start}}
+/* Handy quer: Leisten schweben oben in den Ecken, das Spielfeld bekommt die ganze Höhe */
+@media (max-height:520px) and (orientation:landscape){#stage{position:fixed;inset:0}
+ header.bar,footer.bar{position:fixed;top:0;background:none!important;padding:calc(6px + env(safe-area-inset-top)) 10px 0;gap:8px}
+ header.bar{left:max(0px,env(safe-area-inset-left));right:auto}footer.bar{right:max(0px,env(safe-area-inset-right));left:auto;padding-bottom:0}
+ header.bar .ttl{flex:none;text-align:left;margin-left:4px}header.bar .ttl b{font-size:19px}#info{font-size:15px}
+ html.android footer.bar{padding-bottom:0}}
+#bgc{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.ttl b{text-shadow:0 2px 8px rgba(0,0,0,.55)}
+#info{display:block;font-size:16px;font-weight:600;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:5;max-width:min(92vw,440px);width:max-content;padding:12px 18px;border-radius:18px;background:rgba(255,250,240,.97);color:#3e2a16;font-weight:700;font-size:18px;line-height:1.35;text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.overlay{background:rgba(16,12,6,.45)}
+.box{background:linear-gradient(#fffdf8,#f5ecda);color:#3e2a16;color-scheme:light}
+.box h2{color:#4a2c12}.box p{color:#6b5038}
+.box .btn{--btnbg:linear-gradient(#fdf8ee,#efe4cd);color:#5a3a1a}
+.box .btn.big{background:linear-gradient(#fbe39a,#ecba55 55%,#dc9f37);color:#4a2a08}
+.box .stars{display:flex;justify-content:center;gap:6px;margin:-4px 0 6px}
+.box .stars i{display:inline-block;width:58px;height:58px;transform:scale(0);background:#d8d0bb;clip-path:polygon(50% 0,61.8% 35.4%,100% 38.2%,69% 61.8%,79.4% 100%,50% 76.4%,20.6% 100%,31% 61.8%,0 38.2%,38.2% 35.4%)}
+.box .stars i.on{background:linear-gradient(#ffe48a,#ffc93a 60%,#e0a018)}
+.box .stars i.show{animation:star .5s cubic-bezier(.2,1.6,.4,1) forwards}
+.box .stars i:nth-child(2){width:70px;height:70px;margin-top:-12px}
+@keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info" aria-live="polite"></span></div><button class="btn" id="snd"></button></header>
+<main id="stage"><canvas id="cv"></canvas></main>
+<footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Karte</button></footer>
+<div id="toast"></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i></i><i></i><i></i></div><h2 id="wint">Geschafft!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="lose" hidden><div class="box"><h2>Fast!</h2><p id="losetext"></p><div class="row"><button class="btn" id="lmap">Karte</button><button class="btn big" id="retry">Nochmal</button></div></div></div>
+<script>
+{
+const K=IgelKern,{SX,SY,MAXPULL,VMAX,WX,DT,G,RAC,HEDGE,WORLDS,MAIN}=K;
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),bgc=$('bgc'),bg=bgc.getContext('2d');
+const KEY='spielkiste.igel.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
+let save={level:1,max:1,stars:{}};try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'igel',save,score:save.max-1},'*')};
+
+// ---------- Bilder (gemalt; fehlt eins, wird einfach gezeichnet) ----------
+const ART='../art/igel/',IMG={};
+function img(n){if(IMG[n]!==undefined)return IMG[n]&&IMG[n].complete&&IMG[n].naturalWidth?IMG[n]:null;const i=new Image();IMG[n]=i;i.onload=()=>{cache={};bgDirty=true};i.onerror=()=>{IMG[n]=false};i.src=ART+n+'.webp';return null}
+const PRE=['igel','drei','stachel','stachel-an','kastanie','puste','puste-schirm','klein','waschbaer','waschbaer-au','waschbaer-topf','waschbaer-lacht','schleuder',
+ 'holz-lang','holz-lang-1','holz-kurz','holz-kurz-1','stein-lang','stein-lang-1','stein-kurz','stein-kurz-1','eis-lang','eis-lang-1','eis-kurz','eis-kurz-1','knallkiste','erde','staub',...[0,1,2,3,4,5].flatMap(k=>['sp-holz-'+k,'sp-stein-'+k,'sp-eis-'+k]),'welt1','welt2','welt3','welt4','welt5','welt6'];
+PRE.forEach(img);
+
+// ---------- Zustand ----------
+let W=0,H=0,dpr=1,s=20,ox=0,oy=0,level=1,L=null,sim=null,state='idle',queue=[],cur=null,aim=null,trail=[],lastTrail=[],parts=[],texts=[],clock=0,shake=0,shots=0,started=false,paused=false,cache={},bgDirty=true,hop=null,endT=0,idleT=0,flash=0;
+const X=x=>ox+x*s,Y=y=>oy-y*s;
+
+// ---------- Geräusche (selbst erzeugt, mit Abwechslung) ----------
+let ac=null;const muted=()=>{try{return /"mode":2/.test(localStorage.getItem('spielkiste.sound')||'')}catch(e){return false}};
+function A(){if(muted())return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function noise(len){const a=A();if(!a)return null;const b=a.createBuffer(1,Math.ceil(a.sampleRate*len),a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const n=a.createBufferSource();n.buffer=b;return n}
+function env(gn,t,v,att,dec){gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(v,t+att);gn.gain.exponentialRampToValueAtTime(.0001,t+att+dec)}
+const lastK={};
+function knock(m,I){const a=A();if(!a)return;const now=a.currentTime;if(lastK[m]&&now-lastK[m]<.05)return;lastK[m]=now;const v=Math.min(1,.25+I/6),t=now,r=.9+Math.random()*.2;
+ const n=noise(.25),f=a.createBiquadFilter(),gn=a.createGain();f.type='bandpass';
+ if(m==='stein'){f.frequency.value=420*r;f.Q.value=2;env(gn,t,.3*v,.002,.12)}else if(m==='eis'){f.frequency.value=3200*r;f.Q.value=6;env(gn,t,.18*v,.001,.18)}else if(m==='rac'){f.frequency.value=700*r;f.Q.value=1;env(gn,t,.12*v,.004,.1)}else{f.frequency.value=820*r;f.Q.value=3;env(gn,t,.26*v,.002,.09)}
+ n.connect(f).connect(gn).connect(a.destination);n.start(t);
+ const o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.value=(m==='stein'?110:m==='eis'?2200:m==='rac'?160:190)*r;if(m==='eis')o.frequency.exponentialRampToValueAtTime(1800*r,t+.2);env(og,t,(m==='eis'?.06:.22)*v,.002,m==='eis'?.25:.12);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.4)}
+function crunch(m){const a=A();if(!a)return;const t=a.currentTime,r=.9+Math.random()*.2;for(let k=0;k<(m==='eis'?6:4);k++){const tt=t+k*(.02+Math.random()*.03),n=noise(.2),f=a.createBiquadFilter(),gn=a.createGain();f.type='bandpass';f.frequency.value=(m==='stein'?300:m==='eis'?2600+Math.random()*1800:600+Math.random()*500)*r;f.Q.value=m==='eis'?8:2.5;env(gn,tt,(m==='eis'?.12:.22)*(1-k*.15),.002,m==='stein'?.16:.1);n.connect(f).connect(gn).connect(a.destination);n.start(tt)}}
+function squeak(){const a=A();if(!a)return;const t=a.currentTime,r=.85+Math.random()*.3,o=a.createOscillator(),gn=a.createGain();o.type='triangle';o.frequency.setValueAtTime(620*r,t);o.frequency.exponentialRampToValueAtTime(1300*r,t+.08);o.frequency.exponentialRampToValueAtTime(900*r,t+.16);env(gn,t,.14,.005,.18);o.connect(gn).connect(a.destination);o.start(t);o.stop(t+.3);
+ const n=noise(.35),f=a.createBiquadFilter(),g2=a.createGain();f.type='lowpass';f.frequency.value=1200;env(g2,t+.05,.18,.01,.3);n.connect(f).connect(g2).connect(a.destination);n.start(t+.05)}
+function swoosh(v=.16,len=.45,f0=500,f1=2200){const a=A();if(!a)return;const t=a.currentTime,n=noise(len),f=a.createBiquadFilter(),gn=a.createGain();f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+len*.6);env(gn,t,v,len*.25,len*.7);n.connect(f).connect(gn).connect(a.destination);n.start(t)}
+let lastStr=0;function stretch(p){const a=A();if(!a)return;const t=a.currentTime;if(t-lastStr<.07)return;lastStr=t;const o=a.createOscillator(),f=a.createBiquadFilter(),gn=a.createGain();o.type='sawtooth';o.frequency.value=70+p*90+Math.random()*8;f.type='lowpass';f.frequency.value=500+p*600;env(gn,t,.05,.01,.08);o.connect(f).connect(gn).connect(a.destination);o.start(t);o.stop(t+.12)}
+function boing(){const a=A();if(!a)return;const t=a.currentTime,o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(90,t+.25);env(gn,t,.25,.004,.25);o.connect(gn).connect(a.destination);o.start(t);o.stop(t+.35)}
+function chord(base=523){const a=A();if(!a)return;const t=a.currentTime;[0,4,7,12].forEach((st,i)=>{const o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.value=base*Math.pow(2,st/12);env(gn,t+i*.05,.09,.005,.5);o.connect(gn).connect(a.destination);o.start(t+i*.05);o.stop(t+i*.05+.6)})}
+function boom(){const a=A();if(!a)return;const t=a.currentTime,n=noise(1),f=a.createBiquadFilter(),gn=a.createGain();f.type='lowpass';f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(120,t+.8);env(gn,t,.5,.005,.9);n.connect(f).connect(gn).connect(a.destination);n.start(t);const o=a.createOscillator(),og=a.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(35,t+.5);env(og,t,.45,.005,.6);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.7)}
+
+// Aufgenommene Geräusche (sfx/igel/<name>.mp3), falls vorhanden; sonst die selbst erzeugten oben
+const SFXN=['holz','holz-bruch','stein','stein-bruch','eis','eis-bruch','waschbaer','abschuss','spannen','knall','teilen','stachel','plumps','schirm'],SB={};let sfxLoaded=false;
+function loadSfx(){if(sfxLoaded)return;const a=A();if(!a)return;sfxLoaded=true;for(const n of SFXN)fetch('../sfx/igel/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&a.decodeAudioData(b,d=>{SB[n]=d},()=>{})).catch(()=>{})}
+const lastS={};function snd(n,v=1,fb){const a=A();if(!a)return;const b=SB[n];if(!b){fb&&fb();return}const t=a.currentTime;if(lastS[n]&&t-lastS[n]<.045)return;lastS[n]=t;
+ const src=a.createBufferSource(),gn=a.createGain();src.buffer=b;src.playbackRate.value=.92+Math.random()*.16;gn.gain.value=Math.min(1,v)*(.85+Math.random()*.15);src.connect(gn).connect(a.destination);src.start(t)}
+
+// ---------- Simulation an Bild und Ton anbinden ----------
+function onEv(e,u,x){
+ if(e==='hit'){const m=u.kind==='rac'?'rac':u.m||'holz',v=Math.min(1,.3+x/6);if(m==='rac')knock(m,x);else snd(m,v,()=>knock(m,x));if(x>2&&u.kind!=='rac')chips(u,Math.min(6,Math.floor(x)),.6)}
+ else if(e==='gone'){if(u.kind==='rac'){snd('waschbaer',.9,squeak);poof(u.x,u.y,u.r);hudInfo()}else if(u.kind==='block'){snd(u.m+'-bruch',.9,()=>crunch(u.m));chips(u,u.m==='eis'?12:9,1);dust(u.x,u.y,Math.min(1,Math.max(u.w,u.h)*.4))}else if(u.kind==='hedge'){dust(u.x,u.y,.5,1)}}
+ else if(e==='boom'){snd('knall',1,boom);shake=14;flash=1;for(let i=0;i<26;i++){const a=Math.random()*7,v=3+Math.random()*7;parts.push({k:'spark',x:u.x,y:u.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.5+Math.random()*.5})}dust(u.x,u.y,2.2,2)}
+ else if(e==='launch'){snd('abschuss',.9,()=>{swoosh(.18,.5);boing()})}
+ else if(e==='special'){if(x==='drei')snd('teilen',.9,()=>chord(660));else if(x==='stachel')snd('stachel',.9,()=>swoosh(.22,.35,1500,4500));else if(x==='plumps')snd('plumps',.9,()=>swoosh(.2,.5,2400,300));else if(x==='glide')snd('schirm',.8,()=>swoosh(.12,.8,400,900));else if(x==='drop')snd('plumps',.8,()=>swoosh(.18,.4,1800,400));
+  if(window.Coach)Coach.did('special')}
+}
+const MATC={holz:['#c89458','#8a5a2c','#e8c08a'],stein:['#a8a49c','#6e6a64','#cfcac0'],eis:['#bfe4f6','#7ab4d6','#ffffff']};
+function chips(u,n,f){const C=MATC[u.m]||MATC.holz;if(parts.length>380)return;for(let i=0;i<n;i++){const a=Math.random()*7,v=(1.5+Math.random()*4)*f;parts.push({k:'chip',x:u.x+(Math.random()-.5)*u.w,y:u.y+(Math.random()-.5)*u.h,vx:Math.cos(a)*v,vy:Math.sin(a)*v+2,r:Math.random()*7,vr:(Math.random()-.5)*14,sz:.06+Math.random()*.12,c:C[i%3],m:u.m||'holz',si:Math.floor(Math.random()*6),t:0,life:1.1+Math.random()*.7})}}
+function dust(x,y,r,big){if(parts.length>420)return;r*=.6;for(let i=0;i<(big?6:3);i++){const a=Math.random()*7;parts.push({k:'dust',x:x+Math.cos(a)*r*.5,y:y+Math.sin(a)*r*.4,vx:Math.cos(a)*.8,vy:.4+Math.random()*.6,sz:r*(.5+Math.random()*.5),t:0,life:.8+Math.random()*.6,c:big===2?'90,70,50':'235,225,205'})}}
+function poof(x,y,r){dust(x,y,r*1.6,1);for(let i=0;i<7;i++){const a=i/7*Math.PI*2;parts.push({k:'star',x,y,vx:Math.cos(a)*2.4,vy:Math.sin(a)*2.4+1.5,r:Math.random()*7,vr:4,sz:.13+Math.random()*.06,t:0,life:.9})}}
+
+// ---------- Aufbau eines Levels ----------
+function load(n){
+ level=n;save.level=n;keep();L=K.level(n);sim=new K.Sim(L,onEv);sim.settle(150);
+ queue=L.hedges.slice();cur=null;aim=null;trail=[];lastTrail=[];parts=[];texts=[];shots=0;state='load';endT=0;idleT=0;
+ $('lvl').textContent='Level '+n;$('win').hidden=true;$('lose').hidden=true;hudInfo();layout();nextHedge(true);
+}
+function hudInfo(){if(!sim)return;const n=sim.alive('rac');$('info').textContent=n===0?'Alle Waschbären weg!':n===1?'Noch 1 Waschbär':'Noch '+n+' Waschbären'}
+function nextHedge(first){if(!queue.length){cur=null;return false}cur=queue.shift();state='load';hop={t:first?.3:0,from:qPos(0)};return true}
+function qPos(i){const r=HEDGE.igel.r;return{x:SX-1.05-i*.82,y:r}}
+
+// ---------- Bildschirm ----------
+function layout(){
+ const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);
+ cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ const pc=matchMedia('(min-width:900px) and (min-aspect-ratio:5/4), (max-height:520px) and (orientation:landscape)').matches,top=pc?Math.max($('back').closest('.bar').getBoundingClientRect().bottom,document.querySelector('footer.bar').getBoundingClientRect().bottom)-r.top+8:54,HY=Math.max(5.6,(L?L.top:4)+1.4);
+ let gp=Math.max(34,Math.min(70,H*.1));
+ s=Math.min(W/(WX+1.4),(H-gp-top)/HY);
+ gp=Math.max(gp,(H-HY*s-top)*.3);
+ ox=(W-WX*s)/2+.5*s;oy=H-gp;cache={};bgDirty=true;
+}
+const GLS=[.79,.79,.79,.79,.79,.79]; // Bodenlinie je Weltbild
+function makeBg(){
+ bgDirty=false;const R=bgc.getBoundingClientRect(),BW=innerWidth,BH=innerHeight,c=bg;bgc.width=Math.round(BW*dpr);bgc.height=Math.round(BH*dpr);c.setTransform(dpr,0,0,dpr,0,0);
+ const cr=cv.getBoundingClientRect(),gy=cr.top+oy;           // Bodenlinie in Seitenkoordinaten
+ const w=L?L.w:0,im=img('welt'+(w+1));
+ if(im){ // gemaltes Weltbild: seine Bodenlinie (GLS, Anteil der Bildhöhe) liegt genau auf unserer Bodenlinie
+  const GL=GLS[w]||.79,nw=im.naturalWidth,nh=im.naturalHeight,sc=Math.max(BW/nw,gy/(nh*GL)),iw=nw*sc,ih=nh*sc,y0=gy-ih*GL;
+  c.drawImage(im,(BW-iw)/2,y0,iw,ih);
+  // reicht das Bild unten nicht, wird die Erde darunter fortgesetzt (unteres Bildstück gespiegelt)
+  let yb=y0+ih;const sh=nh*.1;while(yb<BH){c.save();c.translate(0,yb);c.scale(1,-1);c.drawImage(im,0,nh-sh,nw,sh,(BW-iw)/2,-sh*sc,iw,sh*sc);c.restore();yb+=sh*sc;if(yb<BH){c.drawImage(im,0,nh-sh,nw,sh,(BW-iw)/2,yb,iw,sh*sc);yb+=sh*sc}}
+ }
+ else{const P=[['#9fd3ec','#e9f5f2','#7fb35a','#4f8a3a'],['#e9b27a','#fbe4c2','#c9853e','#8a4f26'],['#a9c4e2','#eef3fa','#f4f7fb','#c9d6e6'],['#9cb1c9','#eee3d2','#8d96a6','#6a7486'],['#a6d6ea','#fff3d6','#a9d26e','#78b04a'],['#4a3a72','#f3a36a','#6a4a6e','#3e2e4e']][w];
+  let gr=c.createLinearGradient(0,0,0,gy);gr.addColorStop(0,P[0]);gr.addColorStop(1,P[1]);c.fillStyle=gr;c.fillRect(0,0,BW,gy+2);
+  c.fillStyle=P[2];c.beginPath();c.moveTo(0,gy);for(let x=0;x<=BW+20;x+=20)c.lineTo(x,gy-40-Math.sin(x*.006+w)*30-Math.sin(x*.017)*12);c.lineTo(BW,gy);c.fill();
+  c.fillStyle=P[3];c.beginPath();c.moveTo(0,gy);for(let x=0;x<=BW+20;x+=20)c.lineTo(x,gy-14-Math.sin(x*.01+2+w)*14);c.lineTo(BW,gy);c.fill();
+  gr=c.createLinearGradient(0,gy,0,BH);gr.addColorStop(0,'#7a5232');gr.addColorStop(1,'#4a2e1a');c.fillStyle=gr;c.fillRect(0,gy,BW,BH-gy);
+  c.fillStyle=w===2?'#f4f8fc':'#6aa040';c.fillRect(0,gy-2,BW,8)}
+}
+
+// ---------- Sprites: einmal je Größe vorbereiten ----------
+function sprite(key,w,h,draw){let c=cache[key];if(c)return c;c=document.createElement('canvas');c.width=Math.max(2,Math.ceil(w*dpr));c.height=Math.max(2,Math.ceil(h*dpr));const x=c.getContext('2d');x.scale(dpr,dpr);draw(x,w,h);cache[key]=c;return c}
+function blockSpr(m,bw,bh,st){ // bw,bh in px (unrotiert)
+ const long=Math.max(bw,bh)/Math.min(bw,bh)>1.8,vert=bh>bw,key=`b${m}${Math.round(bw)}x${Math.round(bh)}${st}`;
+ return sprite(key,bw,bh,(x,w,h)=>{const base=m==='tnt'?'knallkiste':m+'-'+(long?'lang':'kurz'),im=(st&&img(base+'-1'))||img(base);
+  if(im){x.save();let L=w,T=h;if(vert&&long){x.translate(w/2,h/2);x.rotate(-Math.PI/2);x.translate(-h/2,-w/2);L=h;T=w}
+   if(long){ // drei Teile: Enden unverzerrt, Mitte gestreckt, damit Maserung und Kanten nicht breit gezogen wirken
+    const iw=im.naturalWidth,ih=im.naturalHeight,cap=Math.min(iw*.22,ih*.9),dc=Math.min(L*.3,cap*T/ih);
+    x.drawImage(im,0,0,cap,ih,0,0,dc,T);x.drawImage(im,cap,0,iw-2*cap,ih,dc-.5,0,L-2*dc+1,T);x.drawImage(im,iw-cap,0,cap,ih,L-dc,0,dc,T)}
+   else x.drawImage(im,0,0,L,T);
+   if(st>1){x.globalCompositeOperation='source-atop';x.fillStyle='rgba(40,20,10,.22)';x.fillRect(0,0,L,T)}
+   x.restore();return}
+  const C=m==='tnt'?['#c0482e','#7a2414','#e87a50']:MATC[m],rr=Math.min(w,h)*.2;const gr=x.createLinearGradient(0,0,vert?w:0,vert?0:h);gr.addColorStop(0,C[2]);gr.addColorStop(.5,C[0]);gr.addColorStop(1,C[1]);
+  x.fillStyle=gr;x.beginPath();x.roundRect(.5,.5,w-1,h-1,rr);x.fill()})}
+// Maße der gemalten Figuren: r = Flächenradius, (cx,cy) = Mitte des Körpers im Bild (aus meta.py)
+const META={drei:{w:300,h:273,r:127.5,cx:142,cy:139},igel:{w:300,h:272,r:127.4,cx:142,cy:138},kastanie:{w:297,h:300,r:127.8,cx:149,cy:155},'puste-schirm':{w:300,h:280,r:70,cx:145,cy:205},puste:{w:300,h:281,r:127.9,cx:147,cy:142},
+ 'stachel-an':{w:293,h:300,r:127.3,cx:147,cy:153},stachel:{w:300,h:285,r:125.7,cx:147,cy:146},'waschbaer-au':{w:300,h:249,r:125,cx:146,cy:135},'waschbaer-lacht':{w:300,h:299,r:137.8,cx:144,cy:167},waschbaer:{w:300,h:247,r:124.6,cx:151,cy:131},'waschbaer-topf':{w:300,h:275,r:131.8,cx:150,cy:146}};
+// Liefert ein vorbereitetes Bild in Zielgröße und den Versatz zur Körpermitte
+function figure(n,R,k,fallback){const im=img(n),M=META[n];
+ if(im&&M){const f=R*k/M.r,w=M.w*f,h=M.h*f,key='f'+n+Math.round(R*8);return{c:sprite(key,w,h,x=>x.drawImage(im,0,0,w,h)),w,h,ox:M.cx*f,oy:M.cy*f}}
+ const S=R*2.9;return{c:sprite('d'+n+Math.round(R*8),S,S,(x,w)=>{x.translate(w/2,w/2);fallback(x,R)}),w:S,h:S,ox:S/2,oy:S/2}}
+const HCOL={igel:['#6b4a32','#d8c0a0'],drei:['#a8743a','#f6dca8'],klein:['#a8743a','#f6dca8'],stachel:['#3e3440','#e8e8f0'],kastanie:['#5f8a34','#d6e6a0'],puste:['#d8d4cc','#ffffff']};
+function hedgeFig(type,R,mode){const n=mode==='an'&&type==='stachel'?'stachel-an':mode==='schirm'?'puste-schirm':type==='klein'?'drei':type;
+ return figure(n,R,1.12,(x,R)=>{const col=HCOL[type];x.fillStyle=col[0];x.beginPath();x.arc(0,0,R,0,7);x.fill();x.fillStyle='#ecd2a6';x.beginPath();x.ellipse(R*.42,R*.12,R*.5,R*.4,0,0,7);x.fill()})}
+function racFig(si,hat,mood){const R=RAC[si].r*s,n=mood==='lacht'?'waschbaer-lacht':mood==='au'?'waschbaer-au':hat?'waschbaer-topf':'waschbaer';
+ return figure(n,R,1.16,(x,R)=>{x.fillStyle='#8d8f96';x.beginPath();x.arc(0,0,R,0,7);x.fill();x.fillStyle='#2a2a30';x.beginPath();x.ellipse(0,-R*.08,R*.75,R*.22,0,0,7);x.fill()})}
+function put(c,F,x,y,a){if(a){c.save();c.translate(x,y);c.rotate(a);c.drawImage(F.c,-F.ox,-F.oy,F.w,F.h);c.restore()}else c.drawImage(F.c,x-F.ox,y-F.oy,F.w,F.h)}
+
+// ---------- Zeichnen ----------
+function lerp(a,b,t){return a+(b-a)*t}
+function drawU(c,u,al){const x=X(lerp(u.px,u.x,al)),y=Y(lerp(u.py,u.y,al)),a=-lerp(u.pa,u.a,al);
+ if(u.kind==='block'||u.kind==='tnt'){const st=u.kind==='tnt'?0:u.hp<u.hp0*.34?2:u.hp<u.hp0*.67?1:0,bw=u.w*s,bh=u.h*s,sp=blockSpr(u.kind==='tnt'?'tnt':u.m,bw,bh,st);c.save();c.translate(x,y);c.rotate(a);c.drawImage(sp,-bw/2,-bh/2,bw,bh);c.restore()}
+ else if(u.kind==='rac'){const mood=state==='lost'?'lacht':(u.hit>.25?'au':''),F=racFig(u.s,u.hat,mood),sq=state==='lost'?1+.06*Math.sin(clock*14+u.x):1;c.save();c.translate(x,y);c.rotate(a*.25);c.scale(1/sq,sq);c.drawImage(F.c,-F.ox,-F.oy,F.w,F.h);c.restore();u.hit=Math.max(0,(u.hit||0)-.004)}
+ else if(u.kind==='hedge'){const R=u.r*s,mode=u.pierce>0?'an':u.sp==='glide'?'schirm':'',F=hedgeFig(u.type,R,mode);c.save();c.translate(x,y);c.rotate(u.sp==='glide'?Math.sin(clock*3)*.08:a);
+  if(u.pierce>0){c.globalCompositeOperation='lighter';c.globalAlpha=.5;c.fillStyle='rgba(255,240,200,.35)';c.beginPath();c.arc(0,0,R*1.5,0,7);c.fill();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+  c.drawImage(F.c,-F.ox,-F.oy,F.w,F.h);c.restore()}}
+function drawHill(c,h){const x0=X(h.x0),x1=X(h.x1),y=Y(h.h),gy=oy,im=img('erde');
+ c.save();c.beginPath();c.roundRect(x0,y-(im?s*.6:0),x1-x0,gy-y+4+(im?s*.6:0),[Math.min(18,(x1-x0)*.1),Math.min(18,(x1-x0)*.1),0,0]);c.clip();
+ if(im){const th=Math.max(gy-y+4,s*1.2),tw=th*im.naturalWidth/im.naturalHeight;for(let x=x0;x<x1;x+=tw-1)c.drawImage(im,x,y-th*.12,tw,th);c.restore();return}else{const gr=c.createLinearGradient(0,y,0,gy);gr.addColorStop(0,'#8a6038');gr.addColorStop(1,'#5a3a20');c.fillStyle=gr;c.fillRect(x0,y,x1-x0,gy-y+4)}
+ c.restore();c.fillStyle=L.w===2?'#f2f6fa':'#6a9e3e';c.beginPath();c.roundRect(x0-2,y-3,x1-x0+4,Math.max(6,s*.22),6);c.fill()}
+// Schleuder: gemaltes Bild 232×300, Lederschlaufen bei 17 % / 83 % der Breite und 12 % der Höhe
+const SLH=(SY+.1)/.86,SLW=SLH*232/300;
+function slingTop(){return{l:{x:SX+(.17-.5)*SLW,y:SLH*.86},r:{x:SX+(.83-.5)*SLW,y:SLH*.86}}}
+function drawSling(c,front){const im=img('schleuder');const h=SLH*s,w=SLW*s,x=X(SX),y=oy+s*.04;
+ if(im){if(!front)c.drawImage(im,x-w/2,y-h,w,h);return}
+ if(front)return;c.strokeStyle='#6a4424';c.lineCap='round';c.lineWidth=s*.24;c.beginPath();c.moveTo(x,y);c.lineTo(x,Y(SY-.5));c.lineTo(X(SX-.3),Y(SY+.18));c.moveTo(x,Y(SY-.5));c.lineTo(X(SX+.3),Y(SY+.18));c.stroke()}
+function bandTo(c,p,back){const t=slingTop(),q=back?t.l:t.r;c.strokeStyle=back?'#5a2a1a':'#7a3a22';c.lineWidth=Math.max(3,s*.12);c.lineCap='round';c.beginPath();c.moveTo(X(q.x),Y(q.y));c.lineTo(X(p.x),Y(p.y));c.stroke()}
+function draw(al){
+ const c=g;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);if(bgDirty)makeBg();if(!L)return;
+ c.save();if(shake>.3)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ // Spur des letzten Schusses
+ for(const p of lastTrail){c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(X(p.x),Y(p.y),Math.max(1.5,s*.07),0,7);c.fill()}
+ for(const p of trail){c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(X(p.x),Y(p.y),Math.max(1.8,s*.08),0,7);c.fill()}
+ for(const h of L.hills)drawHill(c,h);
+ drawSling(c,false);
+ // Igel in der Schleuder
+ const hp=heldPos();if(hp&&state!=='fly'){bandTo(c,hp,true);if(!aim)bandTo(c,hp,false)}
+ for(const u of sim.us)if(!u.dead&&u.kind!=='hedge')drawU(c,u,al);
+ for(const u of sim.us)if(!u.dead&&u.kind==='hedge')drawU(c,u,al);
+ // Warteschlange
+ queue.forEach((t,i)=>{const q=qPos(i),R=HEDGE[t].r*s*.85,b=Math.abs(Math.sin(clock*2.2+i*1.3))*s*.08;put(c,hedgeFig(t,R,''),X(q.x),oy-R-b)});
+ if(cur&&hp&&state!=='fly')put(c,hedgeFig(cur,HEDGE[cur].r*s,''),X(hp.x),Y(hp.y));
+ drawSling(c,true);if(hp&&aim)bandTo(c,hp,false);else if(hp&&state!=='fly'){}
+ // Vorschau der Flugbahn
+ if(aim&&aim.p>.12){const v=aim.p*VMAX;let x=hp.x,y=hp.y,vx=Math.cos(aim.a)*v,vy=Math.sin(aim.a)*v;for(let i=1;i<=54;i++){vy-=G*DT;x+=vx*DT;y+=vy*DT;if(y<0)break;if(i%4===0){const k=1-i/60;c.fillStyle=`rgba(255,252,240,${.9*k})`;c.beginPath();c.arc(X(x),Y(y),Math.max(2.2,s*.1)*(.6+.4*k),0,7);c.fill()}}}
+ // Teilchen
+ for(const p of parts){const q=p.t/p.life,a=Math.max(0,1-q);
+  if(p.k==='chip'){c.save();c.translate(X(p.x),Y(p.y));c.rotate(p.r);c.globalAlpha=Math.min(1,a*2);const im=img('sp-'+p.m+'-'+p.si),z=p.sz*s*2.4;if(im)c.drawImage(im,-z/2,-z*im.naturalHeight/im.naturalWidth/2,z,z*im.naturalHeight/im.naturalWidth);else{c.fillStyle=p.c;c.fillRect(-p.sz*s,-p.sz*s*.45,p.sz*s*2,p.sz*s*.9)}c.restore()}
+  else if(p.k==='dust'&&img('staub')){const r=p.sz*s*(.7+q*.9);c.save();c.globalAlpha=.5*a*a;c.translate(X(p.x),Y(p.y));c.rotate(p.x*3+q);c.drawImage(img('staub'),-r,-r,r*2,r*2);c.restore()}
+  else if(p.k==='dust'){const r=p.sz*s*(.6+q*.9);const gr=c.createRadialGradient(X(p.x),Y(p.y),0,X(p.x),Y(p.y),r);gr.addColorStop(0,`rgba(${p.c},${.45*a})`);gr.addColorStop(1,`rgba(${p.c},0)`);c.fillStyle=gr;c.beginPath();c.arc(X(p.x),Y(p.y),r,0,7);c.fill()}
+  else if(p.k==='star'){c.save();c.translate(X(p.x),Y(p.y));c.rotate(p.r);c.globalAlpha=a;c.fillStyle='#ffe58a';c.beginPath();for(let i=0;i<10;i++){const rr=(i%2?.45:1)*p.sz*s,an=i/10*Math.PI*2-Math.PI/2;c.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}c.fill();c.restore()}
+  else if(p.k==='spark'){c.globalCompositeOperation='lighter';c.globalAlpha=a;c.fillStyle='#ffd27a';c.beginPath();c.arc(X(p.x),Y(p.y),Math.max(1.5,s*.07),0,7);c.fill();c.globalCompositeOperation='source-over'}}
+ c.globalAlpha=1;c.restore();
+ if(flash>0){c.fillStyle=`rgba(255,240,210,${flash*.35})`;c.fillRect(0,0,W,H)}
+ // Igel außerhalb oben: kleiner Pfeil
+ for(const u of sim.us)if(!u.dead&&u.kind==='hedge'&&Y(u.y)<0){const x=X(u.x);c.fillStyle='rgba(255,250,235,.9)';c.beginPath();c.moveTo(x,6);c.lineTo(x-9,20);c.lineTo(x+9,20);c.fill()}
+ // Was jetzt zu tun ist
+ let msg='';const sh=sim.shot&&sim.shot.main;
+ if(started&&$('win').hidden&&$('lose').hidden){
+  if(state==='ready'&&(level<=2||idleT>7))msg='Igel nach hinten ziehen und loslassen';
+  else if(state==='fly'&&sh&&!sh.dead){if(sh.sp==='ready')msg={drei:'Jetzt tippen: Igel teilt sich',stachel:'Jetzt tippen: Stachel-Angriff',kastanie:'Jetzt tippen: Plumps!',puste:'Jetzt tippen: Schirm auf'}[sh.type]||'';else if(sh.sp==='glide')msg='Tippen: fallen lassen'}}
+ if(msg){let fs=Math.max(17,Math.min(21,W*.05));c.font=`800 ${fs}px Spielschrift,serif`;let mw=c.measureText(msg).width;if(mw>W-48){fs*=(W-48)/mw;c.font=`800 ${fs}px Spielschrift,serif`;mw=c.measureText(msg).width}
+  const pulse=.8+.2*Math.sin(clock*4),py=H-oy>fs*2.2?oy+(H-oy)/2:26;c.globalAlpha=pulse;c.fillStyle='rgba(20,16,8,.62)';c.beginPath();c.roundRect(W/2-mw/2-16,py-fs*.85,mw+32,fs*1.7,fs*.85);c.fill();c.fillStyle='#fff4de';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,W/2,py);c.globalAlpha=1}
+}
+function heldPos(){if(!cur)return null;if(state==='load'&&hop){const q=hop.from,t=Math.min(1,hop.t/.45),x=lerp(q.x,SX,t),y=lerp(q.y,SY,t)+Math.sin(t*Math.PI)*1.2;return{x,y}}
+ if(aim)return K.pullPos(aim.p,aim.a);return{x:SX,y:SY}}
+
+// ---------- Ablauf ----------
+let acc=0,last=performance.now();
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.05,(now-last)/1000);last=now;if(paused)return;clock+=dt;
+ if(sim&&started){acc+=dt;let n=0;while(acc>=DT&&n<4){step();acc-=DT;n++}if(n===4)acc=0}
+ for(const p of parts){p.t+=dt;if(p.k==='chip'||p.k==='spark'){p.vy-=G*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=(p.vr||0)*dt;if(p.y<.05&&p.k==='chip'){p.y=.05;p.vy*=-.3;p.vx*=.6}}else{p.x+=p.vx*dt;p.y+=p.vy*dt}}
+ parts=parts.filter(p=>p.t<p.life);shake*=.88;flash=Math.max(0,flash-dt*2.5);
+ draw(sim?Math.min(1,acc/DT):1)}
+function step(){
+ if(state==='load'&&hop){hop.t+=DT;if(hop.t>=.45){hop=null;state='ready';idleT=0;introHedge()}}
+ if(state==='ready')idleT+=DT;
+ sim.step();
+ if(state==='fly'){const m=sim.shot&&sim.shot.main;if(m&&!m.dead&&sim.t%3===0)trail.push({x:m.x,y:m.y});
+  const left=sim.alive('rac');
+  if(left===0){endT+=DT;if(endT>1.6||sim.done())win()}
+  else if(sim.done()){sim.endShot();if(!nextHedge())lose()}}
+}
+function win(){if(state==='won')return;state='won';sim.endShot&&sim.endShot();
+ const st=shots<=L.par?3:shots<=L.par+1?2:1;save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);store();Sound.play('win');
+ for(let i=0;i<queue.length;i++)setTimeout(()=>{const q=qPos(i);poof(q.x,q.y+.5,.4);chord(523+i*80)},400+i*260);
+ setTimeout(()=>{$('wint').textContent=st===3?'Großartig!':st===2?'Sehr gut!':'Geschafft!';$('wintext').textContent=shots===1?'Mit nur einem Igel geschafft.':`Mit ${shots} Igeln geschafft.`+(st<3?` Mit ${L.par} geht es auch.`:'');
+  $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chord(660+k*120)},250+k*260))},900+queue.length*260)}
+function lose(){state='lost';Sound.play('lose');const n=sim.alive('rac');
+ setTimeout(()=>{$('losetext').textContent=(n===1?'Ein Waschbär hat sich gehalten.':`${n} Waschbären haben sich gehalten.`)+' Versuch es noch einmal!';$('lose').hidden=false},1400)}
+function shoot(p,a){if(state!=='ready'||!cur)return;lastTrail=trail.length?trail:lastTrail;trail=[];sim.launch(cur,p,a);shots++;cur=null;state='fly';endT=0;if(window.Coach)Coach.did('pull')}
+
+// ---------- Bedienung: irgendwo hinziehen, loslassen; im Flug tippen ----------
+cv.addEventListener('pointerdown',e=>{if(!started)return;A();loadSfx();
+ if(state==='ready'){aim={x0:e.clientX,y0:e.clientY,p:0,a:.6,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+ else if(state==='fly'){sim.special()}});
+cv.addEventListener('pointermove',e=>{if(!aim||e.pointerId!==aim.id)return;const dx=e.clientX-aim.x0,dy=e.clientY-aim.y0,d=Math.hypot(dx,dy),P=Math.max(90,Math.min(170,Math.min(W,H)*.3));
+ const p=Math.min(1,d/P);let a=Math.atan2(dy,-dx);a=Math.max(-.5,Math.min(1.5,a));if(Math.abs(p-aim.p)>.04){if(SB.spannen&&p>aim.p+.08)snd('spannen',.5);else if(!SB.spannen)stretch(p)}aim.p=p;aim.a=a});
+const release=e=>{if(!aim||(e&&e.pointerId!==aim.id))return;const a=aim;aim=null;if(a.p>.18)shoot(a.p,a.a)};
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{aim=null});
+
+// ---------- Anleitungen ----------
+const NEW={drei:'Neuer Igel: die Drillinge. Schieß ihn ab und tippe im Flug irgendwohin, dann teilt er sich in drei.',stachel:'Neuer Igel: der Stachel-Igel. Tippe im Flug, dann schießt er durch Holz und Eis.',kastanie:'Neuer Igel: die Kastanie. Tippe im Flug, dann plumpst sie senkrecht herab und knackt sogar Stein.',puste:'Neuer Igel: die Pusteblume. Tippe im Flug, dann schwebt sie. Noch ein Tipp, und sie lässt sich fallen.'};
+function introHedge(){if(!window.Coach||!started)return;const R=()=>cv.getBoundingClientRect();
+ if(!Coach.seen('igel'))return Coach.run('igel',[{id:'pull',at:()=>({x:R().left+X(SX),y:R().top+Y(SY)}),move:[-70,40],text:'Ziehe den Igel nach hinten und lass los. Die Punkte zeigen, wohin er fliegt.'}]);
+ if(NEW[cur]&&!Coach.seen('igel-'+cur))Coach.run('igel-'+cur,[{id:'special',at:()=>({x:R().left+X(SX),y:R().top+Y(SY)}),text:NEW[cur]}])}
+function intro(){const w=L.w;if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[w].neu)setTimeout(()=>toast('Neue Welt: '+WORLDS[w].name+'. '+WORLDS[w].neu,6000),400);
+ else if(level===MAIN+1)setTimeout(()=>toast('Alle 60 Level geschafft! Ab jetzt geht es endlos weiter.',3500),400)}
+let tt=0;function toast(t,ms=3000){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
+
+function openMap(){
+ const cols=['#4f8a3a','#a8582a','#5a7aa8','#6a7486','#78a83a','#5a3a6e'];
+ const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:cols[k],bg:ART+'karte'+(k+1)+'.webp'}));
+ worlds.push({name:'Endlos',from:MAIN+1,to:1e9,color:'#4a3a5a',bg:ART+'karte6.webp'});
+ LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,special:n=>n<=MAIN&&n%10===0?{kind:'end'}:null,
+  onPick:n=>{Sound.play('tap');load(n);intro()},onClose:()=>{}});
+}
+$('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+$('redo').onclick=()=>{Sound.play('tap');load(level)};
+$('again').onclick=()=>{Sound.play('tap');load(level)};
+$('retry').onclick=()=>{Sound.play('tap');load(level)};
+$('lmap').onclick=()=>{Sound.play('tap');$('lose').hidden=true;openMap()};
+$('next').onclick=()=>{Sound.play('tap');load(level+1);intro()};
+$('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
+Sound.button($('snd'));
+Sound.song({bpm:100,mel:[67,0,72,0,71,72,74,0,72,0,67,0,64,0,67,0,69,0,71,72,74,0,76,0,74,72,71,0,72,0,0,0],bass:[48,43,48,43,45,41,43,43]});
+document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(!paused)last=performance.now()});
+let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(layout)});
+load(Math.max(1,Math.min(save.level||1,save.max||1)));requestAnimationFrame(frame);
+if(location.hash==='#test')window.__ig={setCur:t=>{cur=t},load,shoot,special:()=>sim.special(),sim:()=>sim,state:()=>state,L:()=>L,start:()=>{started=true},X,Y,step,cam:()=>({s,ox,oy,W,H})};
+// Hochkant ist alles klein: ein paarmal freundlich vorschlagen, das Handy zu drehen
+function turnTip(){if(innerHeight>innerWidth*1.2&&innerWidth<600){const k='spielkiste.igel.quer',n=+(localStorage.getItem(k)||0);if(n<3){localStorage.setItem(k,n+1);setTimeout(()=>toast('Tipp: Halte das Handy quer, dann wird alles größer.',4500),1500)}}}
+Sound.splash('Igelschleuder',()=>{started=true;intro();introHedge();turnTip()});
+}
+</script>
+</body>
+</html>

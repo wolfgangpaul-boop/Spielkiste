@@ -8,13 +8,13 @@ const G=10,SX=2.0,SY=2.2,MAXPULL=1.5,VMAX=12.5,WX=15.6,DT=1/60;
 
 // Baustoffe: Dichte, Reibung, Abprall, Lebenspunkte
 const MAT={
- holz:{d:1,f:.7,r:.05,hp:2.6},
- eis:{d:.9,f:.12,r:.1,hp:1.1},
- stein:{d:2.4,f:.85,r:.02,hp:8}};
+ holz:{d:1,f:.7,r:.05,hp:5},
+ eis:{d:.9,f:.12,r:.1,hp:2.2},
+ stein:{d:2.4,f:.85,r:.02,hp:14}};
 // Igel: Radius, Dichte
 const HEDGE={igel:{r:.46,d:3},drei:{r:.46,d:3},stachel:{r:.44,d:3.2},kastanie:{r:.54,d:3},puste:{r:.44,d:2.2},klein:{r:.3,d:3}};
 // Waschbären: klein, mittel, groß; mit Topf auf dem Kopf halten sie mehr aus
-const RAC=[{r:.4,hp:1},{r:.52,hp:2},{r:.7,hp:4.2}];
+const RAC=[{r:.4,hp:3.2},{r:.52,hp:5.5},{r:.7,hp:9}];
 
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -53,7 +53,7 @@ const LAYOUTS=[
  // 1 Zwei Hütten
  (b,m,v)=>{b.hut(9.6,0,2,1.4,m.a);b.rac(9.6,0,0);b.hut(13.2,0,2.2,1.6,m.b);b.rac(13.2,0,v>.4?1:0)},
  // 2 Turm aus zwei Hütten
- (b,m,v)=>{let t=b.hut(11.5,0,2.2,1.5,m.a);b.rac(11.5,0,0);t=b.hut(11.5,t,2,1.4,m.b);b.rac(11.5,t-1.66,v>.5?1:0);if(v>.3)b.rac(11.5,t,0)},
+ (b,m,v)=>{if(v>.5)b.col(9.4,0,3,m.b==='holz'?'stein':m.b);let t=b.hut(11.5,0,2.2,1.5,m.a);b.rac(11.5,0,0);t=b.hut(11.5,t,2,1.4,m.b);b.rac(11.5,t-1.66,v>.5?1:0);if(v>.3)b.rac(11.5,t,0)},
  // 3 Mauer vor der Hütte
  (b,m,v)=>{b.col(8.8,0,3+Math.round(v*2),m.b);b.col(9.3,0,2+Math.round(v*2),m.b);b.hut(12,0,2.2,1.6,m.a);b.rac(12,0,1);b.rac(14.2,0,0)},
  // 4 Fort auf dem Hügel
@@ -65,11 +65,11 @@ const LAYOUTS=[
  // 7 Burg: zwei Hütten unten, eine oben
  (b,m,v)=>{b.hut(10,0,2,1.5,m.a);b.hut(13.4,0,2,1.5,m.a);b.rac(10,0,0);b.rac(13.4,0,0);const t=b.beam(11.7,1.76,5.6,m.b);const u=b.hut(11.7,t,2.2,1.4,m.a,m.b);b.rac(11.7,t,v>.5?2:1);if(v>.6)b.rac(11.7,u,0)},
  // 8 Hoher Turm
- (b,m,v)=>{let t=0;const n=v>.5?4:3;for(let i=0;i<n;i++){const y=t;t=b.hut(11.8,y,1.7-i*.08,1.25,i%2?m.b:m.a);b.rac(11.8,y,i===n-1?1:0)}b.rac(11.8,t,0)},
+ (b,m,v)=>{if(v>.5){b.col(9.6,0,4,'stein');b.col(10.1,0,3,'stein')}let t=0;const n=v>.5?4:3;for(let i=0;i<n;i++){const y=t;t=b.hut(11.8,y,1.7-i*.08,1.25,i%2?m.b:m.a);b.rac(11.8,y,i===n-1?1:0)}b.rac(11.8,t,0)},
  // 9 Festung mit großem Waschbären
  (b,m,v)=>{b.col(8.6,0,4,m.b);const h=b.hill(10,15.6,1);b.post(10.6,h,2.2,m.a);b.post(14.6,h,2.2,m.a);b.post(12.6,h,2.2,m.c||m.a);const t=b.beam(11.6,h+2.2,2,m.b);b.beam(13.6,h+2.2,2,m.b);b.rac(11.6,h,1);b.rac(13.6,h,2,v>.5?1:0);b.rac(12.6,t,0)},
  // 10 Stelzenhaus
- (b,m,v)=>{const h=2.2;b.post(10.6,0,h,m.a);b.post(12.4,0,h,m.a);b.post(14.2,0,h,m.a);const t=b.beam(12.4,h,4.1,m.b);const u=b.hut(12.4,t,2.4,1.4,m.a,m.b);b.rac(12.4,t,1);b.rac(12.4,0,0);if(v>.5)b.rac(12.4,u,0)},
+ (b,m,v)=>{if(v>.6)b.col(9.2,0,3,m.b);const h=2.2;b.post(10.6,0,h,m.a);b.post(12.4,0,h,m.a);b.post(14.2,0,h,m.a);const t=b.beam(12.4,h,4.1,m.b);const u=b.hut(12.4,t,2.4,1.4,m.a,m.b);b.rac(12.4,t,1);b.rac(12.4,0,0);if(v>.5)b.rac(12.4,u,0)},
  // 11 Treppe
  (b,m,v)=>{for(let i=0;i<4;i++){b.col(9.4+i*1.4,0,i+1,i%2?m.b:m.a,.6);b.col(10+i*1.4,0,i+1,i%2?m.b:m.a,.6)}b.rac(9.7,.6,0);b.rac(12.5,1.8,0);b.rac(13.9,2.4,v>.5?1:0)},
  // 12 Knallkiste im Haus
@@ -137,7 +137,7 @@ function Sim(L,ev){
   const a=c.getFixtureA().getBody().getUserData(),b=c.getFixtureB().getBody().getUserData();hurt(a,I,b);hurt(b,I,a)});
  function hurt(u,I,o){if(!u||u.dead||u.dying||!u.hp)return;let d=I-.3;
   if(o&&o.kind==='hedge'){d*=1.25;if(o.heavy&&u.m==='stein')d*=2.6}
-  if(u.kind==='rac')d*=1.3;
+  if(u.kind==='rac')d*=o&&(o.kind==='ground'||o.kind==='hill')?.55:1.3;
   if(d<=0)return;u.hp-=d;u.hit=Math.min(1,(u.hit||0)+d/u.hp0);if(I>1.2)S.ev('hit',u,I);
   if(u.hp<=0){u.dying=1;S.kill.push(u)}}
  S.hurt=hurt;
