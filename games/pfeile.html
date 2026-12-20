@@ -207,8 +207,13 @@ function shapeMask(mo,W,H){const sc=Math.min(W/mo.w,H/mo.h),w=Math.max(mo.w,Math
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const sx=Math.min(mo.w-1,Math.floor((x+.5)*mo.w/w)),sy=Math.min(mo.h-1,Math.floor((y+.5)*mo.h/h));c[y*w+x]=mo.c[sy*mo.w+sx]}
  return{w,h,c}}
 // Tagesrätsel: jeden Tag ein neues großes Brett, für alle in der Familie gleich
-const DAY0=Date.UTC(2026,0,1),today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-DAY0)/864e5)},DAILY=1e5,isDaily=n=>n>=DAILY;
+const DAY0=Date.UTC(2026,0,1),today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-DAY0)/864e5)},DAILY=1e5,FREE=2e5,isDaily=n=>n>=DAILY&&n<FREE,isFree=n=>n>=FREE;
+// Freies Spiel: Größe, Motiv, Herzen und Besonderheiten selbst wählen (save.fp), Bretter zählen nicht für die Level
+const FSIZE=[60,130,220,330];let fcfg={size:1,motif:-1,hearts:0,extra:0};
 function levelDef(n){
+ if(isFree(n)){const f=fcfg,r=rng(n*31+7),i=f.motif>=0&&f.motif<SHAPES.length?f.motif:12+(r()*(SHAPES.length-12)|0),[name,m]=SHAPES[i],mo=parse(m),
+  fl=mo.c.reduce((a,v)=>a+v,0),sc=Math.sqrt(FSIZE[f.size]/fl),mk=shapeMask(mo,Math.min(20,Math.round(mo.w*sc)),Math.min(28,Math.round(mo.h*sc)));
+  return{name,mask:mk,motif:mk.c,pic:mo,maxLen:[6,8,10,12][f.size],seed:n*7919+13,locks:f.extra>=1?[1,2,3,4][f.size]:0,slides:f.extra>=2?[1,1,2,3][f.size]:0}}
  if(isDaily(n)){const r=rng(n*31+7),[name,m]=SHAPES[12+(r()*(SHAPES.length-12)|0)],mo=parse(m),mk=shapeMask(mo,13,18);return{name,mask:mk,motif:mk.c,pic:mo,maxLen:10,seed:n*7919+13,locks:2,slides:1}}
  const[name,m,ml]=n<=SHAPES.length?SHAPES[n-1]:SHAPES[12+(n-SHAPES.length-1)%(SHAPES.length-12)],mo=parse(m),seed=n*7919+13;
  // Welt 1: Motive wachsen schon ab Level 4 auf bis zu 1,8-fache Größe, damit es nicht zu leicht bleibt
@@ -284,7 +289,7 @@ const res={w,h,mask:M,arrows,o,holes,rounds,free0:arrows.filter(a=>blockedBy(a,o
 function blockedBy(a,oc,w,h){const[hx,hy]=a.cells[a.cells.length-1],[dx,dy]=D[a.d];
  for(let x=hx+dx,y=hy+dy;x>=0&&y>=0&&x<w&&y<h;x+=dx,y+=dy){const v=oc[y*w+x];if(v>=0)return v}return -1}
 function gen(n){
- const def=levelDef(n),k=isDaily(n)?1:Math.min(1,Math.max(0,(n-3)/30));
+ const def=levelDef(n),k=isFree(n)?[.3,.6,.85,1][fcfg.size]:isDaily(n)?1:Math.min(1,Math.max(0,(n-3)/30));
  // Schwierigkeit steigt: längere Abhängigkeitsketten, weniger sofort freie Pfeile
  def.depth=(n<=2?.5:1.5)+k*5;def.freeW=(n<=2?0:.5)+k*2.5;def.many=k*.6;def.long=k*.7;const all=[];
  for(let t=0,T=n<=6?30:Math.min(300,40+n*6);t<T;t++)all.push(genOnce(def,rng(def.seed+t*1013)));
@@ -377,9 +382,10 @@ function load(n,intro=true){
  level=n;L=gen(n);occ=L.o.slice();alive=L.arrows.length;mistakes=0;streak=0;busy=false;
  Object.assign(BASE,{x:-P-10,y:-P-10,w:L.w*U+2*P+20,h:L.h*U+2*P+24});Object.assign(VB,BASE);setVB();requestAnimationFrame(autoZoom);
  svg.innerHTML=`<g id="world">${traySVG()}<g id="arrows">${L.arrows.map(arrowSVG).join('')}</g><g id="sparks"></g></g>`;
- $('lvl').textContent=isDaily(n)?`Tagesrätsel · ${L.name}`:`${n} · ${L.name}`;
+ $('lvl').textContent=isFree(n)?`Frei · ${L.name}`:isDaily(n)?`Tagesrätsel · ${L.name}`:`${n} · ${L.name}`;
  meter();prog();
- if(!isDaily(n)){save.level=n;save.max=Math.max(save.max,n);store()}
+ if(isFree(n)){save.mode='free';save.fseed=n;store()}
+ else if(!isDaily(n)){save.mode='';save.level=n;save.max=Math.max(save.max,n);store()}
  $('win').hidden=true;tipOff();
  if(intro&&!slow){
   $('tray').classList.add('pop');
@@ -396,7 +402,7 @@ function load(n,intro=true){
  if(n===1&&!save.tut&&started)setTimeout(()=>{if(level===1&&alive===L.arrows.length)tutorial()},intro?1100:100);
 }
 // Ab Welt 2 zählen die Herzen: jeder Fehlklick kostet eins, nach dem dritten beginnt das Brett neu.
-const hard=()=>level>12;
+const hard=()=>isFree(level)?!!fcfg.hearts:level>12;
 const meter=()=>{const st=hard()?3-mistakes:starsFor(mistakes);[...$('meter').children].forEach((s,k)=>s.classList.toggle('off',k>=st))};
 const starsFor=m=>hard()?Math.max(1,3-m):m===0?3:m<=2?2:1;
 const prog=()=>$('prog').firstChild.style.width=(100*(1-alive/L.arrows.length))+'%';
@@ -493,7 +499,9 @@ function reveal(){
  confetti();setTimeout(win,slow?400:1500);
 }
 function win(){
- const st=starsFor(mistakes);
+ const st=starsFor(mistakes);$('next').textContent=isFree(level)?'Neues Spiel':'Weiter';
+ if(isFree(level)){[...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
+  $('wintext').textContent=mistakes===0?'Ohne einen einzigen Fehler!':mistakes===1?'Mit nur einem Fehler.':`Mit ${mistakes} Fehlern.`;$('wtitle').textContent='Geschafft!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}
  if(isDaily(level)){save.daily=save.daily||{};save.daily[level]=Math.max(save.daily[level]||0,st);store();
   [...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
   $('wintext').textContent='Morgen wartet ein neues Rätsel.';$('wtitle').textContent='Tagesrätsel gelöst!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}
@@ -577,7 +585,7 @@ $('hint').onclick=()=>{
 };
 const go=n=>{if(slow)return load(n);svg.style.transition='opacity .18s';svg.style.opacity=0;setTimeout(()=>{load(n);svg.style.opacity=1},190)};
 $('restart').onclick=()=>go(level);
-$('next').onclick=()=>{$('win').hidden=true;if(isDaily(level))return go(save.level||1);openMap({level,stars:save.stars[level]||0})};
+$('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return go(save.level||1);openMap({level,stars:save.stars[level]||0})};
 $('again').onclick=()=>{$('win').hidden=true;go(level)};
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Levelkarte: gemeinsame Karte der Spielkiste (levelmap.js); jedes offene Level zeigt sein Bild als kleines Abzeichen.
@@ -591,18 +599,28 @@ function openMap(celebrate){
  LevelMap.open({
   title:'Levelkarte',
   worlds:WORLDS.map(W=>({name:W.name,from:W.from,to:W.to,color:W.c,bg:W.bg})),
-  stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)?save.level||1:level+(celebrate?1:0)),totalStars:SHAPES.length*3,
+  stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)||isFree(level)?save.level||1:level+(celebrate?1:0)),totalStars:SHAPES.length*3,
   special:n=>{const solved=save.stars[n]>0,d=solved?levelDef(n):null,pic=solved?{pic:picColor(d.pic),picName:d.name}:{};return n<=SHAPES.length&&n%12===0?{kind:'end',label:'Weltende',...pic}:n===25?{kind:'key',label:'Schlösser',...pic}:n===13?{kind:'key',badge:'⤢',label:'Große Bretter',...pic}:solved?{...pic,kind:'pic'}:null},
   daily:{title:'Tagesrätsel',text:ds?'★'.repeat(ds)+' geschafft':'Heute noch offen',done:!!ds,onClick:()=>go(DAILY+today())},
-  celebrate,
+  celebrate,free:{text:isFree(level)?'Gerade dabei':'Selbst einstellen',onClick:()=>openFree()},
   onPick:n=>go(n)
  });
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
+function openFree(onClose){
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein eigenes Brett zusammen. Freie Bretter zählen nicht für die Levelkarte.',value:save.fp,
+  groups:[
+   {id:'size',label:'Größe',choices:[{v:0,t:'Klein',sub:'zum Aufwärmen'},{v:1,t:'Mittel',sub:'gemütlich'},{v:2,t:'Groß',sub:'knifflig'},{v:3,t:'Riesig',sub:'für Profis'}],def:1},
+   {id:'hearts',label:'Fehler',choices:[{v:0,t:'Egal',sub:'ohne Herzen'},{v:1,t:'Drei Herzen',sub:'beim 3. Fehler neu'}]},
+   {id:'extra',label:'Besondere Pfeile',choices:[{v:0,t:'Keine'},{v:1,t:'Schlösser'},{v:2,t:'Alle',sub:'mit Rutschpfeilen'}]},
+   {id:'motif',label:'Bild',pics:true,choices:[{v:-1,t:'Überraschung',bg:'linear-gradient(135deg,#ffd36b,#ef8a3c)'},...SHAPES.map(([nm,m],i)=>({v:i,t:nm,img:picColor(parse(m)),bg:'#fff4de'}))]}],
+  onStart:v=>{save.fp=v;fcfg={...fcfg,...v};go(FREE+1+(Math.random()*99990|0))},onClose});
+}
 Sound.button($('snd'));
 Sound.song({bpm:100,mel:[72,0,76,0,79,0,76,74,72,0,74,76,74,0,69,0,67,0,72,0,76,0,74,72,74,0,72,0,67,0,0,0],bass:[48,55,57,53,48,55,53,55]});
-let started=false;load(save.level||1,false);
-Sound.splash('Pfeilwege',()=>{started=true;load(level)});
+if(save.fp)fcfg={...fcfg,...save.fp};
+let started=false;load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:save.level||1,false);
+Sound.splash('Pfeilwege',()=>{started=true;load(level)},'',()=>{started=true;openFree(()=>load(level))});
 window.__pf={load,gen,get L(){return L},get occ(){return occ},get mistakes(){return mistakes},blockedBy,tap,levelDef,SHAPES,showArrow};
 }
 </script>
