@@ -172,7 +172,7 @@ Sim.prototype.special=function(){const s=this.shot;if(!s)return false;const u=s.
  if(u.sp==='glide'){u.sp='used';u.heavy=1;b.getFixtureList().setDensity(HEDGE.puste.d*3);b.resetMassData();b.setLinearVelocity(V(v.x*.15,-16));this.ev('special',u,'drop');return true}
  if(u.sp!=='ready')return false;
  if(u.type==='drei'){u.sp='used';const sp=Math.hypot(v.x,v.y)*1.04,a=Math.atan2(v.y,v.x);this.removeU(u,true);s.us=[];
-  for(const d of [-.2,0,.2]){const k=this.spawn('klein',p.x,p.y,Math.cos(a+d)*sp,Math.sin(a+d)*sp);s.us.push(k)}s.main=s.us[1];this.ev('special',u,'drei');return true}
+  for(const d of [-.2,0,.2]){const o=d*1.3,k=this.spawn('klein',p.x-Math.sin(a)*o,p.y+Math.cos(a)*o,Math.cos(a+d)*sp,Math.sin(a+d)*sp);s.us.push(k)}s.main=s.us[1];this.ev('special',u,'drei');return true}
  if(u.type==='stachel'){u.sp='used';u.pierce=5;const a=Math.atan2(v.y,v.x),sp=Math.max(12,Math.hypot(v.x,v.y)*1.5);b.setLinearVelocity(V(Math.cos(a)*sp,Math.sin(a)*sp));u.spikeT=1.4;this.ev('special',u,'stachel');return true}
  if(u.type==='kastanie'){u.sp='used';u.heavy=1;b.getFixtureList().setDensity(HEDGE.kastanie.d*5);b.resetMassData();b.setLinearVelocity(V(v.x*.08,-20));b.setAngularVelocity(0);this.ev('special',u,'plumps');return true}
  if(u.type==='puste'){u.sp='glide';u.glideT=0;this.ev('special',u,'glide');return true}
