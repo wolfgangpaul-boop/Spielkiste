@@ -82,7 +82,7 @@ function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!=
 let sideKey='';function sideUpd(){if(!RP.wide)return;const M=RP.MODES||[],k=G.done.join('')+(G.mode?G.mode.i:'-')+G.ball+G.mult+(save.rec[ID]||0);if(k===sideKey)return;sideKey=k;
  $('rptitle').textContent=TH.title||'Rummelplatz';$('rpsub').textContent=TH.sub||'Mach die Lichter an';
  $('rpjobs').innerHTML=M.slice(0,4).map((m,i)=>'<div class="rpjob'+(G.done[i]?' on':'')+(G.mode&&G.mode.i===i?' now':'')+'"><i>'+(G.done[i]?'✓':'')+'</i>'+(m.intro||m.name)+'</div>').join('');
- $('rpstat').innerHTML='Kugel <b>'+Math.min(3,G.ball)+'</b> von 3 &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b><br>Rekord <b>'+(save.rec[ID]||0).toLocaleString('de-DE')+'</b>'}
+ $('rpstat').innerHTML='Kugel <b>'+(RP.BALLS>9?G.ball:Math.min(RP.BALLS,G.ball))+'</b>'+(RP.BALLS>9?'':' von '+RP.BALLS)+' &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b><br>Rekord <b>'+(save.rec[ID]||0).toLocaleString('de-DE')+'</b>'}
 setInterval(sideUpd,400);
 function fit(){wideCheck();const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const d=window.Perf?Perf.dpr(3):Math.min(devicePixelRatio||1,3);cv.width=Math.round(w*d);cv.height=Math.round(h*d);RP.prerender(w,h,d);dmdFit()}
 new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(()=>{fit()});
@@ -94,11 +94,11 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   if(pulling&&G.state==='plunge'){if(keys.up){G.pull=Math.max(0,(G.pull||0)-dt/.9);less=true}else if(!(drag&&drag.on))G.pull=Math.min(1,(G.pull||0)+dt/1.5)}}
  RP.draw(g,started&&!paused?acc/RP.TICK:1,paused?0:dt);dmdDraw(paused?0:dt)}
 function pause(on){if(!started||G.state==='over')return;paused=on;touches.clear();RP.flip(0,false);RP.flip(1,false);pulling=false;if(on)saveProgress()}
-function saveProgress(){if(started&&G.score>(save.rec[ID]||0)){save.rec[ID]=G.score;save.best=Math.max(save.best,G.score);store()}}
+function saveProgress(){if(window.RP_FREE)return;if(started&&G.score>(save.rec[ID]||0)){save.rec[ID]=G.score;save.best=Math.max(save.best,G.score);store()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused&&G.state!=='over')openMenu()});
 addEventListener('pagehide',saveProgress);
-RP.onOver=score=>{save.games++;const rec=score>(save.rec[ID]||0);if(rec){save.rec[ID]=score;save.best=Math.max(save.best,score)}store();
- setTimeout(()=>{$('overtext').textContent=RP.fmt(score)+' Punkte'+(rec?' – neuer Rekord!':' · Rekord: '+RP.fmt(save.rec[ID]||0));$('over').dataset.win=rec?'1':'';$('over').hidden=false;RP.sfx(rec?'win':'lose')},1400)};
+RP.onOver=score=>{save.games++;const rec=!window.RP_FREE&&score>(save.rec[ID]||0);if(rec){save.rec[ID]=score;save.best=Math.max(save.best,score)}store();
+ setTimeout(()=>{$('overtext').textContent=RP.fmt(score)+' Punkte'+(window.RP_FREE?' im freien Spiel':rec?' – neuer Rekord!':' · Rekord: '+RP.fmt(save.rec[ID]||0));$('over').dataset.win=rec?'1':'';$('over').hidden=false;RP.sfx(rec?'win':'lose')},1400)};
 
 // ----- Eingaben -----
 const touches=new Map(),swipe=new Map();let pulling=false,drag=null,less=false,block=false;const keys={l:false,r:false,p:false,up:false};
@@ -129,7 +129,7 @@ stage.addEventListener('contextmenu',e=>e.preventDefault());
 // ----- Menü -----
 function openMenu(){pause(true);$('menurec').textContent='Rekord: '+RP.fmt(save.rec[ID]||0)+' Punkte';$('menu').hidden=false}
 function begin(){$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;MUS.on=true;MUS.want='main';musWake();RP.newGame();RP.tour={t:0,dur:9}}
-const other=()=>{saveProgress();try{sessionStorage.setItem('kw.pick','1')}catch(e){}location.reload()};
+const other=()=>{saveProgress();try{sessionStorage.removeItem('kw.free');sessionStorage.setItem('kw.pick','1')}catch(e){}location.reload()};
 $('rpmenu').onclick=openMenu;$('mgo').onclick=()=>{$('menu').hidden=true;paused=false};
 $('mrules').onclick=()=>{$('rules').hidden=false};$('rok').onclick=()=>{$('rules').hidden=true};
 $('mnew').onclick=begin;$('oagain').onclick=begin;$('mtab').onclick=other;$('oother').onclick=other;

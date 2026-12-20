@@ -183,7 +183,21 @@ function genLevel(n){
  const mv={};if(n%3===0)for(let y=0;y<rowsOut.length;y+=3)mv[y]=(y%2?-1:1)*(1.1+r()*.6);
  return ['Level '+n,rowsOut,{move:mv}];
 }
-const levelDef=n=>n<=LEVELS.length?LEVELS[n-1]:genLevel(n);
+// Freies Spiel: Tempo, Leben, Schläger, Steine, Extras und Welt selbst wählen (save.fp). Runden zählen nicht für Levelkarte und Rekord.
+const FREE=1e7,isFree=n=>n>=FREE;let fcfg={tempo:1,lives:0,pad:1,bricks:1,extra:1,world:0},fround=1;
+function freeLevel(n){
+ const d=fcfg.bricks,r=rng(n*7919+11),rows=[6,8,10][d]+(r()*2|0),shape=SHAPES[n%SHAPES.length];
+ const hard=[.1,.28,.42][d],gran=[0,.1,.25][d],steel=[0,.04,.09][d],rowsOut=[];
+ for(let y=0;y<rows;y++){let half='';for(let x=0;x<5;x++){
+  if(!shape(x,y,r,rows)){half+='.';continue}
+  const v=r(),c=ROWC[(y+(n%3))%8];
+  half+=v<steel?'#':v<steel+.04?'*':v<steel+.06?'+':v<steel+.09?'?':v<steel+.08+gran?'%':v<steel+.08+gran+hard?c.toUpperCase():c}
+  rowsOut.push(half+[...half].reverse().join(''))}
+ if(!rowsOut.some(q=>/[a-zA-Z%*+?]/.test(q)))rowsOut[0]='rrrrrrrrrr';
+ const mv={};if(d>0&&n%3===0)for(let y=0;y<rowsOut.length;y+=3)mv[y]=(y%2?-1:1)*(1.1+r()*.6);
+ return ['Freies Spiel',rowsOut,{move:mv}];
+}
+const levelDef=n=>isFree(n)?freeLevel(n):n<=LEVELS.length?LEVELS[n-1]:genLevel(n);
 
 // ---------- Welten und Bosse ----------
 // Alle 10 Level eine neue Welt mit eigenem Filz und eigener Stimmung; im 10. Level wartet ein Boss.
@@ -198,7 +212,7 @@ const BOSSES=[
  {n:'Eiskönig',c:'#8fd3f5',d:'#4a9cc7',hp:14,acc:'crown'},
  {n:'Lavadrache',c:'#ff6a3d',d:'#b8361b',hp:18,acc:'horns'}
 ];
-const worldOf=n=>Math.floor((n-1)/10)%WORLDS.length;
+const worldOf=n=>isFree(n)?fcfg.world%WORLDS.length:Math.floor((n-1)/10)%WORLDS.length;
 // Gemalte Welt-Bilder (ChatGPT), werden bei Bedarf geladen; bis dahin malt das Spiel den Filz selbst.
 const BGN={pollen:'wiese',snow:'eis',ember:'lava',stars:'nacht'},BGIMG={};
 function bgImg(i){const k=BGN[WORLDS[i].amb];if(!BGIMG[k]){const im=new Image();im.onload=()=>{im.ok=1;if(world===i)bgCv=null};im.src='../assets/steine/'+k+'.webp';BGIMG[k]=im}return BGIMG[k]}
@@ -229,8 +243,8 @@ function build(n){
  world=worldOf(n);bgCv=null;document.body.style.background=WORLDS[world].page;{const i=world;Scene.set('../assets/steine/'+BGN[WORLDS[i].amb]+'.webp',()=>{if(world===i)bgCv=null})}amb=[];
 }
 const alive=()=>bricks.filter(b=>b.hp>0&&b.kind!=='s').length;
-function baseSpeed(){return Math.min(300+level*8,560)+Math.min(lvTime*1.2,70)}
-const padW=()=>86-Math.min(level-1,30)*.6;
+function baseSpeed(){return(isFree(level)?[250,330,420,520][fcfg.tempo]:Math.min(300+level*8,560))+Math.min(lvTime*1.2,70)}
+const padW=()=>isFree(level)?[106,86,70][fcfg.pad]:86-Math.min(level-1,30)*.6;
 function speed(){return baseSpeed()*(T.S>0?.62:1)}
 function serve(){stuck=true;catchT=0;balls=[{x:pad.x,y:PY-BR-1,vx:0,vy:0,off:0,sq:0}];$('tip').hidden=state!=='play'||intro>0}
 // Einmalige Mini-Anleitung am Schläger.
@@ -255,12 +269,12 @@ function news(){if(Coach.active()||!Coach.seen('steine')||state!=='play')return;
  f('wandern',bricks.find(b=>b.mv),'Neu: Diese Reihe wandert hin und her.');
  if(!L.length)return;newsOn=true;Coach.run('steine-neu',L,true)}
 function start(n,keepScore){setTimeout(coach,1200);setTimeout(news,1500);
- level=n;if(!keepScore){score=0;lives=3}lost=0;build(n);pad={x:W/2,w:padW(),tx:W/2,vx:0,sq:0};
+ level=n;if(!keepScore){score=0;lives=isFree(n)?[3,5,9][fcfg.lives]:3;fround=1}else if(isFree(n))fround++;lost=0;build(n);pad={x:W/2,w:padW(),tx:W/2,vx:0,sq:0};
  caps=[];parts=[];texts=[];shots=[];booms=[];rings=[];glows=[];T={W:0,S:0,F:0,K:0,L:0};net=false;combo=0;best=0;lvTime=0;since=0;quiet=0;slowmo=0;freeze=0;
- state='play';intro=1.35;{const nm=levelDef(n)[0];banner={t:0,a:boss?'Boss!':'Level '+n,b:boss?(nm!=='Boss'?nm:boss.n):n%10===1?WORLDS[world].n+(nm!=='Level '+n?' · '+nm:''):nm!=='Level '+n?nm:''}}serve();
- save.level=n;save.max=Math.max(save.max,n);store();hud();$('over').hidden=true;
+ state='play';intro=1.35;{const nm=levelDef(n)[0];banner=isFree(n)?{t:0,a:'Runde '+fround,b:fround===1?'Freies Spiel':''}:{t:0,a:boss?'Boss!':'Level '+n,b:boss?(nm!=='Boss'?nm:boss.n):n%10===1?WORLDS[world].n+(nm!=='Level '+n?' · '+nm:''):nm!=='Level '+n?nm:''}}serve();
+ if(isFree(n)){save.mode='free';save.fseed=n}else{save.mode='';save.level=n;save.max=Math.max(save.max,n)}store();hud();$('over').hidden=true;
 }
-function hud(){$('score').textContent=fmt(score);$('lvl').textContent='Level '+level}
+function hud(){$('score').textContent=fmt(score);$('lvl').textContent=isFree(level)?'Frei · Runde '+fround:'Level '+level}
 function launch(){
  if(state!=='play'||intro>0)return;if(newsOn){if(Coach.active()&&stuck)return;newsOn=false}Coach.did('launch');
  const sb=balls.filter(b=>b.stick!==undefined||stuck);if(!stuck&&!sb.length)return;
@@ -290,7 +304,7 @@ function power(k){
   if(src.stick!==undefined){delete src.stick;src.vx=0;src.vy=-s}
   for(const b0 of balls.filter(b=>b.stick===undefined).slice(0,4)){const base=Math.atan2(b0.vy||-1,b0.vx);for(const a of[-.45,.45])if(balls.length<12)balls.push({x:b0.x,y:b0.y,vx:Math.cos(base+a)*s,vy:Math.sin(base+a)*s,sq:0})}}
 }
-function dropCap(b,force){if(force||Math.random()<Math.max(.09,.17-level*.003))caps.push({x:b.x+b.w/2,y:b.y+b.h/2,k:force&&Math.random()<.15?'H':pickPow(),r:0})}
+function dropCap(b,force){if(force||Math.random()<(isFree(level)?[.08,.15,.26][fcfg.extra]:Math.max(.09,.17-level*.003)))caps.push({x:b.x+b.w/2,y:b.y+b.h/2,k:force&&Math.random()<.15?'H':pickPow(),r:0})}
 function kill(b,byBomb){
  b.hp=0;if(glows.length<24)glows.push({x:b.x+b.w/2,y:b.y+b.h/2,c:b.c||'#fff',t:.32,m:.32,r:b.w*1.25});combo++;best=Math.max(best,combo);since=0;const mul=Math.min(combo,10),pts=(b.max>2?30:b.max>1?20:10)*mul;score+=pts;hud();
  shards(b);quiet=0;txt(b.x+b.w/2,b.y+b.h/2,'+'+pts,combo>2?'#ffd23f':'#fff');
@@ -437,16 +451,16 @@ function stepAmb(dt){
 function loseBall(){
  lives--;lost++;combo=0;T.F=0;T.K=0;T.L=0;rocks=[];stun=0;flash=.25;addShake(10);heartBump=1;
  if(lives>0){Sound.play('lose');txt(W/2,H*.55,'Hoppla!','#ff8fa3',true);serve();$('tip').hidden=false}
- else{state='over';const rec=score>save.best;if(rec)save.best=score;store();Sound.play('lose');
+ else{state='over';const rec=!isFree(level)&&score>save.best;if(rec)save.best=score;store();Sound.play('lose');
   $('ostars').hidden=true;$('overh').textContent='Spiel vorbei';$('overtext').textContent=`${fmt(score)} Punkte`+(rec?' – neuer Rekord!':'');$('again').textContent='Nochmal';setTimeout(()=>{if(state==='over')$('over').hidden=false},700)}
 }
 function levelWon(){
  if(state!=='play')return;state='won';slowmo=0;
- const stars=lost===0?3:lost===1?2:1,bonus=100*lives+150*stars;score+=bonus;if(score>save.best)save.best=score;
- save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1);store();hud();
+ const stars=lost===0?3:lost===1?2:1,bonus=100*lives+150*stars;score+=bonus;
+ if(!isFree(level)){if(score>save.best)save.best=score;save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1);store()}hud();
  for(let i=0;i<90;i++)parts.push({x:Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*60,vy:60+Math.random()*90,t:4,m:4,c:Object.values(CLR)[i%8],s:6+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*8,k:'conf'});
  $('ostars').innerHTML='<b>★</b>'.repeat(stars)+'<i>★</i>'.repeat(3-stars);$('ostars').hidden=false;
- $('overh').textContent=stars===3?'Perfekt!':'Level geschafft!';
+ $('overh').textContent=stars===3?'Perfekt!':isFree(level)?'Runde geschafft!':'Level geschafft!';
  $('overtext').textContent=`+${fmt(bonus)} Bonus · ${fmt(score)} Punkte`+(best>=5?` · beste Kombo ×${best}`:'');
  $('again').textContent='Weiter';setTimeout(()=>{if(state==='won')$('over').hidden=false},1300);
 }
@@ -630,7 +644,7 @@ function draw(){
 let last=performance.now(),acc=0;
 // Levelkarte deckt alles zu: dann muss das Spielfeld nicht jedes Bild neu gemalt werden
 const mapOn=()=>!!(window.LevelMap&&LevelMap.isOpen);
-function loop(now){acc+=Math.min(.1,(now-last)/1000);last=now;while(acc>=DT){step(DT);acc-=DT}if(!mapOn())draw();requestAnimationFrame(loop)}
+function loop(now){acc+=Math.min(.1,(now-last)/1000);last=now;const m=mapOn();while(acc>=DT){if(!m)step(DT);acc-=DT}if(!m)draw();requestAnimationFrame(loop)}
 
 // ---------- Bedienung ----------
 const toX=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left)/r.width*W};
@@ -662,7 +676,7 @@ document.addEventListener('click',e=>{if(moved>12&&e.target.closest('footer')){e
 addEventListener('keydown',e=>{if(e.key.startsWith('Arrow'))mouseMode=false;if(e.key==='ArrowLeft')pad.tx=pad.x-40;if(e.key==='ArrowRight')pad.tx=pad.x+40;if(e.key===' '){e.preventDefault();launch()}});
 $('again').onclick=()=>{if(state==='won')start(level+1,true);else start(level)};
 const restartLevel=()=>start(level);
-const keepBest=()=>{if(score>save.best){save.best=score;store()}};
+const keepBest=()=>{if(!isFree(level)&&score>save.best){save.best=score;store()}};
 addEventListener('pagehide',keepBest);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepBest()});
 $('back').onclick=()=>{keepBest();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Gemeinsame Levelkarte: je 10 Level eine Welt, das 10. Level ist ein Boss.
@@ -672,20 +686,33 @@ function openMap(celebrate){
  for(let i=0;i*10<top;i++){const Wd=WORLDS[i%WORLDS.length],round=Math.floor(i/WORLDS.length);
   worlds.push({name:Wd.n+(round?' '+(round+1):''),from:i*10+1,to:(i+1)*10,color:Wd.a,bg:HASBG&&HAVE.includes(BG[Wd.amb])?'../assets/steine/'+BG[Wd.amb]+'.webp':undefined})}
  worlds[worlds.length-1].to=1e9;
- LevelMap.open({title:'Levelkarte',worlds,totalStars:top*3,stars:n=>save.stars[n]||(save.done[n]?1:0),max:save.max,current:Math.min(level,save.max),
+ LevelMap.open({title:'Levelkarte',worlds,totalStars:top*3,stars:n=>save.stars[n]||(save.done[n]?1:0),max:save.max,current:Math.min(isFree(level)?save.level||1:level,save.max),free:{onClick:()=>openFree()},
   special:n=>n%10===0?{kind:'boss',badge:'♛',label:n<=LEVELS.length?LEVELS[n-1][0]:BOSSES[(n/10-1)%BOSSES.length].n}:null,
   celebrate,onPick:n=>{$('over').hidden=true;start(n)}});
 }
 const HASBG=true,HAVE=['wiese','eis','lava','nacht'];
 $('lvbtn').onclick=()=>openMap();
+function openFree(onClose){
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein eigenes Spiel zusammen. Freie Runden zählen nicht für Levelkarte und Rekord.',value:save.fp,
+  groups:[
+   {id:'tempo',label:'Tempo der Kugel',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Normal'},{v:2,t:'Schnell'},{v:3,t:'Rasant'}],def:1},
+   {id:'lives',label:'Leben',choices:[{v:0,t:'3'},{v:1,t:'5'},{v:2,t:'9'}]},
+   {id:'pad',label:'Schläger',choices:[{v:0,t:'Breit'},{v:1,t:'Normal'},{v:2,t:'Schmal'}],def:1},
+   {id:'bricks',label:'Steine',choices:[{v:0,t:'Leicht',sub:'bunte Steine'},{v:1,t:'Mittel',sub:'mit harten'},{v:2,t:'Schwer',sub:'mit Granit und Stahl'}],def:1},
+   {id:'extra',label:'Extras',choices:[{v:0,t:'Wenige'},{v:1,t:'Normal'},{v:2,t:'Viele'}],def:1},
+   {id:'world',label:'Welt',pics:true,choices:WORLDS.map((w,i)=>({v:i,t:w.n,img:'../assets/steine/'+BGN[w.amb]+'.webp',bg:w.b}))}],
+  onStart:v=>{save.fp=v;fcfg={...fcfg,...v};$('over').hidden=true;start(FREE+1+(Math.random()*9e6|0))},
+  onClose});
+}
 $('tomap').onclick=()=>{$('over').hidden=true;openMap(state==='won'?{level,stars:save.stars[level]||1}:undefined)};
 const ro=new ResizeObserver(fit);ro.observe(stage);
 Sound.button($('snd'));
 Sound.song({bpm:120,mel:[76,79,83,79,76,0,74,72,74,0,76,0,72,0,0,0,72,76,79,76,72,0,71,69,71,0,72,0,67,0,0,0],bass:[52,47,48,43,45,40,43,43]});
-fit();level=save.level||1;build(level);pad={x:W/2,w:86,tx:W/2,vx:0,sq:0};balls=[{x:W/2,y:PY-BR-1,vx:0,vy:0,sq:0}];hud();requestAnimationFrame(loop);
+if(save.fp)fcfg={...fcfg,...save.fp};
+fit();level=save.mode==='free'&&isFree(save.fseed||0)?save.fseed:save.level||1;build(level);pad={x:W/2,w:86,tx:W/2,vx:0,sq:0};balls=[{x:W/2,y:PY-BR-1,vx:0,vy:0,sq:0}];hud();requestAnimationFrame(loop);
 if(document.fonts)document.fonts.ready.then(()=>{spr={}});
-Sound.splash('Steinschlag',()=>start(level));
-if(location.hash==='#test')window.TEST={get:()=>({state,level,score,lives,balls,pad,bricks,alive:alive(),T,stuck}),start,power,setPad:x=>pad.tx=x,launch};
+Sound.splash('Steinschlag',()=>start(level),'',()=>{build(level);openFree(()=>start(level))});
+if(location.hash==='#test')window.TEST={get:()=>({state,level,score,lives,balls,pad,bricks,alive:alive(),T,stuck}),win:()=>levelWon(),start,power,setPad:x=>pad.tx=x,launch};
 }
 </script>
 </body>

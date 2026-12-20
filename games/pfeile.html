@@ -612,7 +612,7 @@ function openFree(onClose){
   groups:[
    {id:'size',label:'Größe',choices:[{v:0,t:'Klein',sub:'zum Aufwärmen'},{v:1,t:'Mittel',sub:'gemütlich'},{v:2,t:'Groß',sub:'knifflig'},{v:3,t:'Riesig',sub:'für Profis'}],def:1},
    {id:'hearts',label:'Fehler',choices:[{v:0,t:'Egal',sub:'ohne Herzen'},{v:1,t:'Drei Herzen',sub:'beim 3. Fehler neu'}]},
-   {id:'extra',label:'Besondere Pfeile',choices:[{v:0,t:'Keine'},{v:1,t:'Schlösser'},{v:2,t:'Alle',sub:'mit Rutschpfeilen'}]},
+   {id:'extra',label:'Besondere Pfeile',choices:[{v:0,t:'Keine'},{v:1,t:'Schlösser'},{v:2,t:'Alle',sub:'auch Rutschpfeile'}]},
    {id:'motif',label:'Bild',pics:true,choices:[{v:-1,t:'Überraschung',bg:'linear-gradient(135deg,#ffd36b,#ef8a3c)'},...SHAPES.map(([nm,m],i)=>({v:i,t:nm,img:picColor(parse(m)),bg:'#fff4de'}))]}],
   onStart:v=>{save.fp=v;fcfg={...fcfg,...v};go(FREE+1+(Math.random()*99990|0))},onClose});
 }

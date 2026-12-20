@@ -46,7 +46,7 @@ function drawMsg(m,dt){const G=RP.G,slide=Math.max(0,1-m.age/.16),oy=Math.round(
  else{const l=fit(m.t,w);if(l.length===1&&tw(l[0])>w){const off=Math.max(0,m.age-.4)*46;text(l[0],x0+w-off<x0?x0-(off-w)%(tw(l[0])+20)+20:x0+4-Math.min(off,tw(l[0])-w+8),12+oy,3)}
   else l.forEach((s,i)=>text(s,x0+(w-tw(s))/2+1,(l.length===1?12:7+i*10)+oy,3))}}
 function drawStatus(){const G=RP.G,S=RP.S,M=RP.MODES;
- text('KUGEL '+Math.min(3,G.ball),1,1,2);const r=G.mult>1?'BONUS x'+G.mult:G.extra?'EXTRA':'';text(r,DW-tw(r)-1,1,2);
+ text('KUGEL '+(RP.BALLS>9?G.ball:Math.min(RP.BALLS,G.ball)),1,1,2);const r=G.mult>1?'BONUS x'+G.mult:G.extra?'EXTRA':'';text(r,DW-tw(r)-1,1,2);
  const sc=RP.fmt(G.score);ctext(sc,10,3,tw(sc,2)<=DW-2?2:1);
  let h;if(G.mode){const m=M[G.mode.i];h=m.name+' '+G.mode.n+'/'+G.mode.need+(RP.RU.noTimer?'':'  '+Math.ceil(G.mode.t)+'S')}
  else if(G.mb)h='JACKPOT AUF DEN RAMPEN';else if(G.state==='plunge')h=clock%2<1?'HALTEN UND LOSLASSEN':'LINKS RECHTS: ZIEL';

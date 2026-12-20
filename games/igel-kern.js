@@ -116,6 +116,19 @@ function level(n){
  return L;
 }
 
+// Freies Spiel: eigenes Level aus Bauwerk, Baustoff, Schwierigkeit, Igelzahl, Igelsorte und Welt (f = save.fp im Spiel)
+const KINDS=['igel','drei','stachel','kastanie','puste'];
+function freeLevel(seed,f){
+ const r=rng(seed),mat=[null,H,E,S][f.mat||0],b=Builder();let li,m;
+ if(mat){li=Math.floor(r()*LAYOUTS.length);m={a:mat,b:mat,c:mat}}else{const p=PLAN[Math.floor(r()*PLAN.length)];li=p[0];m=p[1]}
+ LAYOUTS[li](b,m,[.3,.6,.9][f.v??1]);
+ const L=b.L;L.n=seed;L.w=(f.world||0)%WORLDS.length;L.par=Math.max(1,Math.ceil(L.rac.length/2));
+ const cnt=Math.max(3,L.rac.length+[1,2,4][f.hed??1]),kinds=f.kind>0?[KINDS[f.kind-1]]:KINDS;
+ L.hedges=[];for(let i=0;i<cnt;i++)L.hedges.push(kinds[Math.floor(r()*kinds.length)]);
+ L.top=Math.max(2,...L.blocks.map(o=>o.y+o.h/2),...L.rac.map(o=>o.y+RAC[o.s].r),...L.hills.map(h=>h.h));
+ return L;
+}
+
 // ---------- Simulation ----------
 function Sim(L,ev){
  const S=this;S.L=L;S.ev=ev||(()=>{});S.t=0;S.k=0;S.armed=false;S.us=[];S.kill=[];S.shot=null;S.booms=[];
@@ -187,6 +200,6 @@ Sim.prototype.step=function(quiet){
 Sim.prototype.done=function(){const s=this.shot;if(!s)return true;if(s.us.some(u=>!u.dead&&u.sp==='glide'))return false;return s.quiet>.5||s.t>11||(s.t>6&&s.us.every(u=>u.dead||Math.hypot(u.b.getLinearVelocity().x,u.b.getLinearVelocity().y)<.4))};
 Sim.prototype.endShot=function(){if(!this.shot)return;for(const u of this.us)if(u.kind==='hedge'&&!u.dead)this.removeU(u);this.shot=null};
 
-const api={pullPos,G,SX,SY,MAXPULL,VMAX,WX,DT,MAT,HEDGE,RAC,WORLDS,MAIN,PAR,PLAN,LAYOUTS,level,Sim,rng};
+const api={pullPos,G,SX,SY,MAXPULL,VMAX,WX,DT,MAT,HEDGE,RAC,WORLDS,MAIN,PAR,PLAN,LAYOUTS,level,freeLevel,KINDS,Sim,rng};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.IgelKern=api;
 })(typeof window!=='undefined'?window:globalThis);

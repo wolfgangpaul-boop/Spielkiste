@@ -1,7 +1,7 @@
 // Kugelwirbel – Physik und Tischgeometrie (ohne Bildschirm, läuft auch im Test ohne Browser)
 (()=>{
 const RP=globalThis.RP=globalThis.RP||{};
-const W=400,HT=1100,R=9.5,G=950*((globalThis.RP&&globalThis.RP.CFG&&globalThis.RP.CFG.g)||1),VMAX=2600,SUB=8,DT=1/(120*SUB),PI=Math.PI,TAU=PI*2;
+const W=400,HT=1100,R=9.5,G=950*((globalThis.RP&&globalThis.RP.CFG&&globalThis.RP.CFG.g)||1)*((globalThis.RP_FREE&&globalThis.RP_FREE.g)||1),VMAX=2600,SUB=8,DT=1/(120*SUB),PI=Math.PI,TAU=PI*2;
 const hyp=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const GS=Math.sqrt(G/950);RP.GS=GS; // bei anderer Schwerkraft laufen feste Stöße im gleichen Bogen
 RP.W=W;RP.HT=HT;RP.R=R;RP.G=G;RP.TICK=1/120;

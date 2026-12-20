@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Ein Flipper fürs Handy mit fünf Tischen: Kirschgarten, Meeresgrund, Wüstenrallye, Vulkan und dem großen Rummelplatz mit oberer Etage, Riesenrad, Achterbahn, Becherspiel und vier Modi am Zirkuszelt. Mit Rampen, Fallzielen, Kugelfängern, Drehschild, Portal, Rückschuss, Multiball, Bonus-Multiplikator und Kugelretter. Man tippt links oder rechts, um die Flipperarme zu bewegen; Punkte und Rekorde pro Tisch.">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
-<script src="../sound.js"></script>
+<script src="../sound.js"></script><script src="../levelmap.js"></script>
 <style>
 body{display:flex;flex-direction:column;background:var(--tbg,#2a0a16);color:#fff;overflow:hidden;transition:background .4s}
 header.bar{gap:8px}
@@ -23,7 +23,7 @@ header.bar{gap:8px}
 #pick .psub{margin:2px 0 8px;font-size:15px;color:#b9c2ee;letter-spacing:.3px}
 .plamps{display:flex;gap:9px;margin:2px 0 10px}.plamps i{width:9px;height:9px;border-radius:50%;background:#ffd34d;box-shadow:0 0 8px 2px rgba(255,211,77,.7);animation:plamp 1.6s infinite}.plamps i:nth-child(2n){animation-delay:.8s;background:#ff6fb5;box-shadow:0 0 8px 2px rgba(255,111,181,.7)}
 @keyframes plamp{0%,49%{opacity:1}50%,100%{opacity:.25}}
-.tlist{flex:1;min-height:0;width:100%;display:flex;gap:16px;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:6px max(16px,calc(50vw - var(--cw)/2)) 10px;box-sizing:border-box;scrollbar-width:none;--cw:min(78vw,calc((100dvh - 180px)*.6),340px)}
+.tlist{flex:1;min-height:0;width:100%;display:flex;gap:16px;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:6px max(16px,calc(50vw - var(--cw)/2)) 10px;box-sizing:border-box;scrollbar-width:none;--cw:min(78vw,calc((100dvh - 196px)*.6),340px)}
 .tlist::-webkit-scrollbar{display:none}
 .tcard{position:relative;flex:0 0 var(--cw);aspect-ratio:2/3.25;scroll-snap-align:center;border:0;padding:3px;border-radius:26px;text-align:left;color:#fff;cursor:pointer;background:linear-gradient(160deg,#fff6c9,#d79a2b 30%,#7a4a10 55%,#f5d97a 80%,#9a6418);box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.5);transition:transform .2s}
 .tcard:active{transform:scale(.98)}
@@ -39,7 +39,10 @@ header.bar{gap:8px}
 .tcard .tgo{font:800 17px/1 var(--disp,Spielschrift,sans-serif);color:#3a1a00;padding:10px 18px;border-radius:99px;background:linear-gradient(#ffe98a,#ffb820);box-shadow:0 3px 0 #a86a08,inset 0 1px 0 rgba(255,255,255,.7)}
 .tcard.cur{box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 3px #fff,0 0 26px 6px rgba(255,211,77,.55)}
 #pclose{display:none}
-@media (min-width:900px) and (orientation:landscape){.tlist{justify-content:center;gap:20px;padding:10px 24px;overflow:visible;--cw:min(calc((100vw - 140px)/5),calc((100dvh - 200px)*.6),300px)}.tcard:hover{transform:translateY(-6px)}}
+@media (max-width:700px){.plamps{display:none}}
+.pfree{flex:none;display:block;margin:2px auto 4px;min-height:46px;padding:0 24px;border:0;border-radius:26px;background:linear-gradient(#fffaf0,#f1d9a8);color:#4a2610;font:800 18px var(--disp);box-shadow:0 5px 0 #b98a4a,0 8px 16px rgba(0,0,0,.35)}
+.pfree:active{transform:translateY(3px)}
+@media (min-width:900px) and (orientation:landscape){.tlist{justify-content:center;gap:20px;padding:10px 24px;overflow:visible;--cw:min(calc((100vw - 140px)/5),calc((100dvh - 250px)*.6),300px)}.tcard:hover{transform:translateY(-6px)}}
 </style>
 </head>
 <body>
@@ -47,7 +50,7 @@ header.bar{gap:8px}
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar"><button class="btn" id="snd"></button><button class="btn" id="tables">Tische</button><button class="btn" id="restart">Neu</button></footer>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="other">Anderer Tisch</button><button class="btn big" id="again">Nochmal</button></div></div></div>
-<div id="pick" hidden><div class="phead"><button class="btn" id="pback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Kugelwirbel</h2><span class="sp"></span></div><div class="psub">Wähle deinen Tisch</div><div class="plamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tlist" id="tlist"></div><button class="btn" id="pclose">Schließen</button></div>
+<div id="pick" hidden><div class="phead"><button class="btn" id="pback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Kugelwirbel</h2><span class="sp"></span></div><div class="psub">Wähle deinen Tisch</div><div class="plamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="pfree" id="pfree" type="button">Freies Spiel</button><div class="tlist" id="tlist"></div><button class="btn" id="pclose">Schließen</button></div>
 
 <script>
 // Alle fünf Tische laufen mit der Flipper-Technik in games/rummel/*.js; diese Seite zeigt sonst die Tischauswahl.
@@ -55,7 +58,7 @@ const KW_IDS0=['kirsch','meer','wueste','vulkan','rummel'],KW_READY=KW_IDS0;
 const KW_IDS=KW_IDS0;
 const KW_NEW=(()=>{try{if(sessionStorage.getItem('kw.pick')){sessionStorage.removeItem('kw.pick');return''}const q=/[?&]tisch=(\w+)/.exec(location.search);if(q&&KW_IDS.includes(q[1]))return q[1];if(/[?&]rummel/.test(location.search))return'rummel';
  const go=sessionStorage.getItem('kw.go');sessionStorage.removeItem('kw.go');return go&&KW_READY.includes(go)?go:''}catch(e){return''}})(); // sonst beginnt Kugelwirbel mit der Tischauswahl
-if(KW_NEW){window.RP_TABLE=KW_NEW;[...(KW_NEW==='rummel'?[]:['t-'+KW_NEW]),'core','rules','dmd','draw','main'].forEach(n=>{const e=document.createElement('script');e.src='rummel/'+n+'.js?t='+Math.floor(Date.now()/6e4);e.async=false;document.body.appendChild(e)})}else
+if(KW_NEW){window.RP_TABLE=KW_NEW;try{window.RP_FREE=JSON.parse(sessionStorage.getItem('kw.free')||'null')}catch(e){}[...(KW_NEW==='rummel'?[]:['t-'+KW_NEW]),'core','rules','dmd','draw','main'].forEach(n=>{const e=document.createElement('script');e.src='rummel/'+n+'.js?t='+Math.floor(Date.now()/6e4);e.async=false;document.body.appendChild(e)})}else
 {
 // Ohne gewählten Tisch: nur die Tischauswahl. Gespielt wird immer mit der Technik in games/rummel/ (Seite lädt dafür neu).
 const KEY='spielkiste.flipper.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
@@ -71,7 +74,18 @@ function openPick(){
  $('pick').hidden=false;
  const cur=$('tlist').querySelector('.tcard.cur');if(cur)cur.scrollIntoView({inline:'center',block:'nearest'});
 }
-function play(i){save.table=i;store();try{sessionStorage.setItem('kw.go',KW_IDS[i])}catch(e){}location.reload()}
+function play(i,free){save.table=i;store();try{sessionStorage.setItem('kw.go',KW_IDS[i]);if(free)sessionStorage.setItem('kw.free',JSON.stringify(free));else sessionStorage.removeItem('kw.free')}catch(e){}location.reload()}
+// Freies Spiel: Tisch, Kugeln, Tempo und Kugelretter selbst wählen (save.fp). Punkte zählen nicht für Rekord und Bestenliste.
+function openFree(){
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Flipperspiel selbst zusammen. Freie Spiele zählen nicht für Rekord und Bestenliste.',value:save.fp,
+  groups:[
+   {id:'balls',label:'Kugeln',choices:[{v:3,t:'3'},{v:5,t:'5'},{v:99,t:'Unbegrenzt'}]},
+   {id:'g',label:'Tempo der Kugel',choices:[{v:.8,t:'Gemütlich'},{v:1,t:'Normal'},{v:1.15,t:'Schnell'}],def:1},
+   {id:'saver',label:'Kugelretter',choices:[{v:0,t:'Normal'},{v:30,t:'Lange',sub:'30 Sekunden je Kugel'}]},
+   {id:'t',label:'Tisch',pics:true,choices:TABLES.map((t,i)=>({v:i,t:t.name,img:'../assets/flipper/'+KW_IDS[i]+'-karte.webp',bg:'#2a1a3a'}))}],
+  onStart:v=>{save.fp=v;play(v.t,{balls:v.balls,g:v.g,saver:v.saver})}});
+}
+$('pfree').onclick=()=>{Sound.play('tap');openFree()};
 $('tlist').onclick=e=>{const b=e.target.closest('.tcard');if(b)play(+b.dataset.i)};
 $('pclose').onclick=()=>play(Math.min(save.table||0,TABLES.length-1));
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
