@@ -35,6 +35,9 @@ footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 
 footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.6}
 footer .tb#note.on{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #9a6a1c,0 0 0 3px #fff4de,0 6px 14px rgba(0,0,0,.35)}
 footer .tb[hidden]{display:none}
+.lm-fp .fp-g:first-child .fp-pics{grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:620px){.lm-fp .fp-g:first-child .fp-pics{grid-template-columns:repeat(4,1fr)}}
+.lm-fp .fp-g:first-child .fp-pics span{font-size:16px;text-align:center}
 #bs{position:relative;flex:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:calc(var(--F,18px)*1.15)}
 footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 @keyframes pulse{50%{filter:brightness(1.3);transform:scale(1.08)}}
@@ -70,7 +73,11 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 #pad button{position:relative;border:0;border-radius:22%;padding:0;color:#4a2508;font-weight:800;line-height:1;text-shadow:0 1px 0 rgba(255,236,200,.6);
  background:url(../art/sudoku/stein.webp) center/100% 100% no-repeat;filter:drop-shadow(0 4px 3px rgba(40,18,4,.45));transition:opacity .2s,transform .08s}
 #pad button:active{transform:translateY(3px);filter:drop-shadow(0 1px 1px rgba(40,18,4,.5))}
-#pad button small{position:absolute;right:9%;top:7%;font-size:14px;font-weight:700;color:#5a3412;text-shadow:none}
+#pad button small{position:absolute;right:15%;top:12%;font-size:14px;font-weight:700;color:#5a3412;text-shadow:none}
+/* Riesen-Sudoku: zweistellige Zahlen etwas tiefer, Restzahl klein in der Ecke */
+#pad.n16 button span{display:inline-block;transform:translateY(14%)}
+#pad.n16 button small{right:11%;top:7%;font-size:13px}
+#pad.n16.notes button span{transform:translateY(14%) scale(.7)}
 #pad button.done{opacity:.35}
 #pad button.done small{display:none}
 #pad.notes button{color:#5a3412;font-weight:700;box-shadow:0 0 0 3px #fff4de,0 0 14px rgba(255,236,170,.6)}
@@ -339,7 +346,7 @@ function build(){
  for(let i=0;i<n2;i++){const e=document.createElement('div');e.className='c';e.setAttribute('role','gridcell');e.innerHTML='<span class="v"></span><div class="nt"></div>';
   const nt=e.lastChild;const nc=N===4?2:N===16?4:3;nt.style.gridTemplateColumns=`repeat(${nc},1fr)`;nt.style.gridTemplateRows=`repeat(${Math.ceil(N/nc)},1fr)`;
   e.addEventListener('pointerdown',ev=>{if(!zoom){ev.preventDefault();tapCell(i)}else down={x:ev.clientX,y:ev.clientY,i}});e.addEventListener('pointerup',ev=>{if(zoom&&down&&down.i===i&&Math.hypot(ev.clientX-down.x,ev.clientY-down.y)<12)tapCell(i);down=null});board.appendChild(e);cells.push(e)}
- pad.innerHTML='';padBtns=[];
+ pad.innerHTML='';padBtns=[];pad.classList.toggle('n16',N===16);
  for(let d=1;d<=N;d++){const b=document.createElement('button');b.innerHTML=`<span>${d}</span><small></small>`;b.setAttribute('aria-label','Zahl '+d);b.addEventListener('click',()=>tapNum(d));pad.appendChild(b);padBtns.push(b)}
 }
 // Größe: Brett so groß wie möglich, Zahlen darunter (Handy) oder daneben (PC/quer).
@@ -567,15 +574,40 @@ function openMap(celebrate){
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');isFree(level)?openFree():openMap()};
 // Freies Spiel: Größe und Stufe selbst wählen (gemeinsames Auswahlblatt der Spielkiste)
-const SIZES=[[4,'zum Kennenlernen'],[6,'klein'],[9,'klassisch'],[16,'Riesen']];
+const SIZES=[[4,'sehr einfach',1],[6,'einfach',2],[9,'klassisch',3],[16,'riesig',5]];
+const SUBS={'Sehr leicht':'zum Aufwärmen',Leicht:'gemütlich',Mittel:'mit Notizen',Knifflig:'für Tüftler',Meister:'die Krone'};
+// Bildkacheln fürs Auswahlblatt: ein kleines Brett der jeweiligen Größe im Holzrahmen vor seinem Zimmer, auf Canvas gemalt
+const THUMB={};
+function makeThumbs(){
+ const frame=new Image();frame.src='../art/sudoku/rahmen.webp';
+ const ld=im=>new Promise(ok=>{if(im.complete&&im.naturalWidth)return ok();im.onload=im.onerror=()=>ok()});
+ const fr=ld(frame);
+ SIZES.forEach(([n,,w])=>{const bg=new Image();bg.src=ART[w];
+  Promise.all([fr,ld(bg),document.fonts?document.fonts.ready:0]).then(()=>{try{
+   const S=320,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');
+   if(bg.naturalWidth){const k=Math.max(S/bg.naturalWidth,S/bg.naturalHeight);x.drawImage(bg,(S-bg.naturalWidth*k)/2,(S-bg.naturalHeight*k)/2,bg.naturalWidth*k,bg.naturalHeight*k)}else{x.fillStyle='#3a4a6a';x.fillRect(0,0,S,S)}
+   const gl=x.createRadialGradient(S/2,S*.42,10,S/2,S*.42,S*.6);gl.addColorStop(0,'rgba(255,214,150,.35)');gl.addColorStop(1,'rgba(0,0,0,.25)');x.fillStyle=gl;x.fillRect(0,0,S,S);
+   const B=S*.66,F=B*.07,X=(S-B)/2,Y=S*.09,in_=B-2*F;
+   x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=14;x.shadowOffsetY=6;x.fillStyle='#c98b45';x.beginPath();x.roundRect(X,Y,B,B,F*1.1);x.fill();x.restore();
+   if(frame.naturalWidth){const s=48,fw=frame.naturalWidth,fh=frame.naturalHeight,d=F*1.15;
+    const P=(sx,sy,sw,sh,dx,dy,dw,dh)=>x.drawImage(frame,sx,sy,sw,sh,dx,dy,dw,dh);
+    P(0,0,s,s,X,Y,d,d);P(fw-s,0,s,s,X+B-d,Y,d,d);P(0,fh-s,s,s,X,Y+B-d,d,d);P(fw-s,fh-s,s,s,X+B-d,Y+B-d,d,d);
+    P(s,0,fw-2*s,s,X+d,Y,B-2*d,d);P(s,fh-s,fw-2*s,s,X+d,Y+B-d,B-2*d,d);P(0,s,s,fh-2*s,X,Y+d,d,B-2*d);P(fw-s,s,s,fh-2*s,X+B-d,Y+d,d,B-2*d)}
+   const [bw,bh]=BOX[n],cs=in_/n,ox=X+F,oy=Y+F;x.fillStyle='#fff6e2';x.fillRect(ox,oy,in_,in_);
+   const pz=dec(mix(POOLS[n][0][1][0],7+n));x.fillStyle='#3e2a16';x.textAlign='center';x.textBaseline='middle';x.font=`800 ${Math.round(cs*(n===16?.5:.6))}px Spielschrift,serif`;
+   pz.forEach((d,i)=>{if(d)x.fillText(d,ox+(i%n+.5)*cs,oy+(Math.floor(i/n)+.54)*cs)});
+   x.strokeStyle='#a8743c';for(let k=1;k<n;k++){[[k%bw===0,1],[k%bh===0,0]].forEach(([thick,vert])=>{x.lineWidth=thick?(n===16?2:3):1;x.beginPath();if(vert){x.moveTo(ox+k*cs,oy);x.lineTo(ox+k*cs,oy+in_)}else{x.moveTo(ox,oy+k*cs);x.lineTo(ox+in_,oy+k*cs)}x.stroke()})}
+   THUMB[n]=c.toDataURL('image/webp',.86);}catch(e){}})})
+}
+makeThumbs();
 function openFree(onClose){
  persist();const c=save.fcur,left=c&&c.v?dec(c.v).filter(d=>!d).length:0;
  FreePlay.open({title:'Freies Spiel',intro:'Such dir Größe und Schwierigkeit selbst aus. Freie Rätsel zählen nicht für die Levelkarte.',
   value:freeChoice(),
   resume:c&&c.p&&left?{title:'Weiterspielen',text:`${c.size}×${c.size} · ${c.st}`,onClick:()=>go(FREE,false)}:null,
   groups:[
-   {id:'size',label:'Größe',choices:SIZES.map(([n,s])=>({v:n,t:`${n}×${n}`,sub:s})),def:9},
-   {id:'st',label:'Schwierigkeit',choices:v=>POOLS[v.size].map(([t])=>({v:t,t})),def:'Leicht'}],
+   {id:'size',label:'Größe',pics:true,choices:SIZES.map(([n,s,w])=>({v:n,t:`${n}×${n} · ${s}`,img:THUMB[n]||ART[w]})),def:9},
+   {id:'st',label:'Schwierigkeit',choices:v=>POOLS[v.size].map(([t])=>({v:t,t,sub:SUBS[t]})),def:'Leicht'}],
   go:'Rätsel starten',
   onStart:v=>{save.free=v;local();go(FREE)},onClose});
 }
