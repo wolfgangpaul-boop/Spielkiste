@@ -473,6 +473,7 @@ if(document.documentElement.classList.contains('xmas')&&!matchMedia('(prefers-re
  const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);const n=Math.round(Math.min(90,Math.max(28,W*H/16000)));while(fl.length<n)fl.push(mk());fl.length=n};
  size();addEventListener('resize',size);
  const step=t=>{requestAnimationFrame(step);if(document.hidden||document.body.classList.contains('playing')){last=0;return}
+  if(last&&t-last<30)return; // Schnee braucht nur etwa 30 Bilder pro Sekunde, auch auf 165-Hz-Bildschirmen
   const dt=last?Math.min(.05,(t-last)/1000):0;last=t;g.clearRect(0,0,W,H);
   for(const f of fl){f.y+=f.v*dt;f.ph+=dt*.8;if(f.y>H+6){Object.assign(f,mk(-6))}
    const x=f.x+Math.sin(f.ph)*f.sw;g.globalAlpha=f.a;g.beginPath();g.arc(x,f.y,f.r,0,6.283);g.fillStyle='#fff';g.fill()}

@@ -573,6 +573,7 @@ function openMap(celebrate){
  });
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');isFree(level)?openFree():openMap()};
+$('back').onclick=()=>{persist();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Freies Spiel: Größe und Stufe selbst wählen (gemeinsames Auswahlblatt der Spielkiste)
 const SIZES=[[4,'sehr einfach',1],[6,'einfach',2],[9,'klassisch',3],[16,'riesig',5]];
 const SUBS={'Sehr leicht':'zum Aufwärmen',Leicht:'gemütlich',Mittel:'mit Notizen',Knifflig:'für Tüftler',Meister:'die Krone'};

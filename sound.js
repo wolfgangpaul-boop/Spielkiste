@@ -1,6 +1,18 @@
 // Einfache Musik und Geräusche für alle Spiele (Web Audio, keine Dateien).
 // Spielschrift (Literata) früh laden; sobald sie da ist, zeichnen die Spiele ihre Leinwand neu (resize), damit kein Ersatzschrift-Text stehen bleibt.
 try{document.fonts.load('700 20px Spielschrift').then(()=>dispatchEvent(new Event('resize')))}catch(e){}
+// Schnelle Bildschirme (120–165 Hz, viele Laptops) würden jedes Spiel zwei- bis dreimal so oft neu malen lassen wie nötig:
+// Lüfter laufen hoch, der Rechner wird zäh. Darum bekommen alle Spiele höchstens etwa 60 Bilder pro Sekunde.
+// Alle Bildaufträge eines Bildes laufen gemeinsam; bei 165 Hz wird nur jedes dritte Bild genutzt, bei 120/144 Hz jedes zweite.
+(()=>{const R=window.requestAnimationFrame.bind(window);let q=new Map(),id=0,on=false,k=0,lt=0,ema=16.7;
+ function pump(t){if(lt){const d=t-lt;if(d>2&&d<40)ema+=(d-ema)*.08}lt=t;
+  const div=ema<9.5?Math.max(1,Math.round(16.667/ema)):1;
+  if(++k<div){R(pump);return}k=0;on=false;const run=q;q=new Map();
+  for(const f of run.values())try{f(t)}catch(e){setTimeout(()=>{throw e})}}
+ window.requestAnimationFrame=f=>{const i=++id;q.set(i,f);if(!on){on=true;R(pump)}return i};
+ window.cancelAnimationFrame=i=>{q.delete(i)};
+ window.__fps={get div(){return ema<9.5?Math.max(1,Math.round(16.667/ema)):1},get ms(){return ema}};
+})();
 (()=>{
 const K='spielkiste.sound';
 let st={mode:0}; // 0 = Musik + Geräusche, 1 = nur Geräusche, 2 = stumm
@@ -67,11 +79,17 @@ function mdec(){if(!mraw||mbuf)return;const a=mraw;mraw=null;try{ctx.decodeAudio
  if(want){stopSynth();start()}},()=>{mpending=false})}catch(e){mpending=false}}
 // iPhone: Ton erst nach einer echten Berührung (touchend/click) freischalten; die stille Audio-Datei
 // sorgt dafür, dass der Ton auch bei eingeschaltetem Stummschalter nicht ganz verschluckt wird.
+// Nur auf iPhone/iPad nötig. Die stille Datei muss eine echte Länge haben: Eine leere Datei in Dauerschleife
+// springt tausendfach pro Sekunde an den Anfang zurück und hält am PC einen Prozessorkern voll beschäftigt (Lüfter, Hängen).
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let silent=null;
+function silentWav(){const n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+ w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);
+ w(36,'data');v.setUint32(40,n,true);b.fill(128,44);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function unlockIOS(){
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- if(!silent){silent=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');silent.loop=true;silent.setAttribute('playsinline','')}
- const p=silent.play();if(p&&p.catch)p.catch(()=>{});
+ if(IOS){if(!silent){silent=new Audio(silentWav());silent.loop=true;silent.setAttribute('playsinline','')}
+  const p=silent.play();if(p&&p.catch)p.catch(()=>{})}
  if(ctx){const b=ctx.createBuffer(1,1,22050),src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start(0)}
 }
 function ac(){
