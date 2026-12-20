@@ -84,8 +84,8 @@ let sideKey='';function sideUpd(){if(!RP.wide)return;const M=RP.MODES||[],k=G.do
  $('rpjobs').innerHTML=M.slice(0,4).map((m,i)=>'<div class="rpjob'+(G.done[i]?' on':'')+(G.mode&&G.mode.i===i?' now':'')+'"><i>'+(G.done[i]?'✓':'')+'</i>'+(m.intro||m.name)+'</div>').join('');
  $('rpstat').innerHTML='Kugel <b>'+Math.min(3,G.ball)+'</b> von 3 &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b><br>Rekord <b>'+(save.rec[ID]||0).toLocaleString('de-DE')+'</b>'}
 setInterval(sideUpd,400);
-function fit(){wideCheck();const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,3);cv.width=Math.round(w*d);cv.height=Math.round(h*d);RP.prerender(w,h,d);dmdFit()}
-new ResizeObserver(fit).observe(stage);if(document.fonts)document.fonts.ready.then(()=>{fit()});
+function fit(){wideCheck();const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const d=window.Perf?Perf.dpr(3):Math.min(devicePixelRatio||1,3);cv.width=Math.round(w*d);cv.height=Math.round(h*d);RP.prerender(w,h,d);dmdFit()}
+new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(()=>{fit()});
 
 // ----- Schleife: feste 120 Schritte je Sekunde, Bild dazwischen geglättet -----
 let started=false,paused=false,last=0,acc=0;

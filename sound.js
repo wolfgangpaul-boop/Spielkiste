@@ -243,3 +243,30 @@ window.Sound={play,roll,start,stop,button,splash,rate,song(s){song=s;step=0},sta
  const go=()=>{new MutationObserver(()=>requestAnimationFrame(check)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});check()};
  if(document.body)go();else addEventListener('DOMContentLoaded',go);
 })();
+// Tempo auf schwächeren Handys: Spiele holen ihre Leinwand-Auflösung über Perf.dpr(max).
+// Läuft ein Spiel dauerhaft ruckelig (unter ~45 Bildern/s), senkt Perf die Auflösung in kleinen Stufen
+// (nie unter 1,5) und meldet das als resize, damit das Spiel neu aufbaut. Die Stufe wird je Spiel und Gerät 14 Tage gemerkt.
+window.Perf=(()=>{
+ const K='spielkiste.dprcap.'+((location.pathname.match(/games\/(\w+)\.html/)||[])[1]||'start'),andr=/Android/i.test(navigator.userAgent);
+ let cap=Infinity,used=0,watching=false;
+ try{const s=JSON.parse(localStorage.getItem(K)||'null');if(s&&Date.now()-s.t<14*864e5)cap=s.cap}catch(e){}
+ const top=()=>Math.min(devicePixelRatio||1,andr?2.5:3);
+ function dpr(max){const d=Math.max(1,Math.min(max||3,top(),cap));used=Math.max(used,d);watch();return d}
+ // Bildabstände messen; nur zählen, solange die Seite sichtbar ist und das Spiel läuft
+ const iv=[];let last=0,calm=0,sum=0;
+ function watch(){if(watching)return;watching=true;calm=performance.now()+3000;
+  const tick=t=>{requestAnimationFrame(tick);
+   if(document.hidden||document.querySelector('.lm,.splash,.overlay:not([hidden])')){last=0;iv.length=0;sum=0;return}
+   if(last&&t>calm){iv.push(t-last);sum+=t-last;if(sum>=2000&&iv.length>=20){check();iv.length=0;sum=0}}last=t};
+  requestAnimationFrame(tick);
+  document.addEventListener('visibilitychange',()=>{last=0;calm=performance.now()+1500});
+  addEventListener('resize',()=>{last=0;iv.length=0;sum=0;calm=performance.now()+1500})}
+ function check(){const a=iv.slice().sort((x,y)=>x-y),med=a[a.length>>1];
+  // iPhone/PC im Stromsparmodus laufen fest mit 30 Bildern/s: das ist kein Ruckeln, dann nichts ändern (Android drosselt so nicht)
+  const locked=!andr&&a.filter(x=>x>30&&x<36).length>a.length*.7;
+  if(med<22||locked||used<=1.5||window.__noPerfAuto)return;
+  cap=Math.max(1.5,Math.round(used*.8*20)/20);used=0;
+  try{localStorage.setItem(K,JSON.stringify({cap,t:Date.now()}))}catch(e){}
+  dispatchEvent(new Event('resize'))}
+ return{dpr,get cap(){return cap},reset(){cap=Infinity;try{localStorage.removeItem(K)}catch(e){}}};
+})();

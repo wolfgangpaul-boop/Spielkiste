@@ -380,7 +380,7 @@ function scenery(b,kind,m){let seed=31+m.name.length*7;const R=()=>(seed=(seed*1
    else for(let k=0;k<4;k++){const sx2=x+(R()-.5)*r,sy2=y+(R()-.5)*r;b.fillStyle='rgba(255,255,220,.25)';b.beginPath();b.arc(sx2,sy2,7,0,TAU);b.fill();star(b,sx2,sy2,4+R()*3,'#fffbe0')}}
   b.restore()})}
 function fit(){
- const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!map)return;scale=Math.min(w/W,h/H);dpr=Math.min(devicePixelRatio||1,3);
+ const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!map)return;scale=Math.min(w/W,h/H);dpr=Perf.dpr(3);
  cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cv.width=W*scale*dpr;cv.height=H*scale*dpr;makeSprites();
  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const b=bg.getContext('2d');b.setTransform(scale*dpr,0,0,scale*dpr,0,0);
  const A=cfg.area;
@@ -525,7 +525,9 @@ function resume(){paused=false;last=performance.now();acc=0;Sound.play('tap')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keep();if(state==='play'&&allBalls().length)paused=true;aiming=false;pid=null}});
 addEventListener('pagehide',keep);
 let FN=1;/* Schritte seit dem letzten Bild: Effekte laufen auf 60-Hz- und 144-Hz-Bildschirmen gleich schnell */
-function loop(now){FN=0;if(paused){last=now;acc=0}else{acc+=Math.min(100,now-last)/16.667;last=now;while(acc>=1){step();acc--;FN++}}A=acc;draw();requestAnimationFrame(loop)}
+// Levelkarte deckt alles zu: dann muss das Spielfeld nicht jedes Bild neu gemalt werden
+const mapOn=()=>!!(window.LevelMap&&LevelMap.isOpen);
+function loop(now){FN=0;if(paused){last=now;acc=0}else{acc+=Math.min(100,now-last)/16.667;last=now;while(acc>=1){step();acc--;FN++}}A=acc;if(!mapOn())draw();requestAnimationFrame(loop)}
 const toP=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 // Steuerung. Normal: Finger setzen und ziehen, Schuss beim Loslassen, Werfer antippen = tauschen.
 // Fahrender Werfer: folgt dem Finger waagrecht (der Finger liegt unter dem Geschehen), Schuss beim Loslassen.

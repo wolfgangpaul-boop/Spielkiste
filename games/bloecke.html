@@ -263,7 +263,7 @@ function resume(){if(state!=='pause')return;state=pausedFrom;$('pause').hidden=t
 
 // ---------- Zeichnen: Holzrahmen, Spielzeugsteine, Effekte ----------
 let W=0,H=0,dpr=1,cs=20,bx=0,by=0,fr=10,side={},sprites={};
-function fit(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Math.min(devicePixelRatio||1,3);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+function fit(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Perf.dpr(3);cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
  const pad=10,gap=10;cs=Math.floor(Math.min((W-pad*2-gap-26)/(CW+3.3),(H-pad*2-26)/CH));cs=Math.max(cs,10);fr=Math.max(8,Math.round(cs*.42));
  const wide=W>(CW+3.3)*cs*1.9,sw=Math.round(cs*(wide?4.4:3.3)),total=CW*cs+fr*2+gap+sw;/* PC: Seitenfächer breiter */bx=Math.round((W-total)/2)+fr;by=Math.round((H-CH*cs)/2);
  side={x:bx+CW*cs+fr+gap,w:sw,y:by-fr};sprites={};drawBg=null}
@@ -330,7 +330,7 @@ function draw(dt,now){
  if(!drawBg)makeBg();
  let sx=0,sy=0;if(shake>0&&!reduce){sx=(Math.random()-.5)*shake;sy=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt*40)}
  c.save();c.translate(sx,sy);
- c.drawImage(drawBg,0,0,W,H);
+ {c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(drawBg,0,0);c.restore()};
  // Gefahr: Stapel ist hoch
  let top=CH;if(grid)for(let y=0;y<CH;y++)if(grid[y].some(v=>v!=null)){top=y;break}
  if(top<6&&state==='play'){const a=(.25+.2*Math.sin(now/180))*(6-top)/6;const g=c.createLinearGradient(0,by,0,by+cs*6);g.addColorStop(0,`rgba(255,60,80,${a})`);g.addColorStop(1,'rgba(255,60,80,0)');c.fillStyle=g;c.fillRect(bx,by,CW*cs,cs*6)}
@@ -419,7 +419,9 @@ function update(dt){if(taskTip){if(Coach.active())return;taskTip=false;last=perf
   while(gravT>=g&&cur&&!grounded()){gravT-=g;cur.y++;if(softDown)score+=1;if(cur.y>lowest){lowest=cur.y;lockMoves=0}}}
 }
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(dt,now);requestAnimationFrame(loop)}
+// Levelkarte deckt alles zu: dann muss das Spielfeld nicht jedes Bild neu gemalt werden
+const mapOn=()=>!!(window.LevelMap&&LevelMap.isOpen);
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);if(!mapOn())draw(dt,now);requestAnimationFrame(loop)}
 
 // ---------- Steuerung: Knöpfe (gedrückt halten wiederholt) und Wischen ----------
 // Die ganze Tastenleiste ist eine Fingerzone: keine toten Lücken zwischen den Tasten, senkrechtes Verrutschen
