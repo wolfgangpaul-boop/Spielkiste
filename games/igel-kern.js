@@ -98,16 +98,16 @@ const PLAN=[
  // Welt 6 Das große Finale
  [7,{a:S,b:E},.8],[13,{a:E,b:S,c:H},.8],[12,{a:S,b:S},.8],[11,{a:S,b:E},.8],[10,{a:S,b:S},.8],[14,{a:S,b:S,c:S},.8],[8,{a:S,b:E},.8],[15,{a:S,b:S},.8],[6,{a:S,b:S},.9],[9,{a:S,b:S,c:S},.9]];
 
-// Mindestzahl Schüsse je Level, ermittelt vom Prüf-Rechner (igel-bot.js). Man bekommt dazu noch Reserve-Igel.
-const PAR=[0,
- 1,2,2,2,2,2,2,2,3,3, 2,2,3,2,2,3,3,2,3,3, 1,2,2,2,2,2,3,3,3,3, 1,2,2,2,2,2,3,3,2,3, 2,3,2,3,3,2,3,2,3,3, 3,3,3,3,3,2,3,3,3,4];
+// Sterne-Ziel (3 Sterne) und Igelzahl je Level, ermittelt mit einem Rechenspieler, der wie ein Mensch leicht daneben zielt
+// (je Level 5 Versuche mit ±3° und ±5 % Kraft). Igel = schlechtester Versuch + 3 (Welt 1) bzw. + 2 Reserve.
+const PAR=[0,1,3,2,2,2,2,2,1,3,2,2,1,2,3,2,2,3,2,2,2,1,2,2,1,2,2,2,3,3,2,1,2,2,2,1,2,2,3,2,2,2,2,1,2,2,1,2,3,3,2,2,2,2,2,2,2,3,2,2,2];
+const HED=[0,4,6,5,5,5,5,5,4,6,5,4,3,4,6,4,4,5,4,4,4,3,4,4,3,5,4,5,5,5,4,3,4,4,4,3,4,4,5,5,4,4,4,3,4,5,3,4,5,5,4,4,4,4,4,4,4,5,4,4,4];
 
 function level(n){
  const k=n<=MAIN?n:(MAIN-9+((n-1)%10)),w=Math.min(5,Math.floor((k-1)/10)),[li,m,v]=PLAN[k-1],b=Builder();
  LAYOUTS[li](b,m,n>MAIN?Math.min(1,v+.1):v);
  const L=b.L;L.n=n;L.w=w;L.par=n<=MAIN?(PAR[n]||L.rac.length):PAR[k]||3;
- // Reserve: am Anfang großzügig, später knapper
- const extra=n<=3?2:n<=20?2:1,cnt=L.par+extra;
+  const cnt=n<=MAIN?HED[n]:Math.max(HED[k]||4,L.par+2);
  // Igelreihe: der Neue der Welt kommt früh, damit man ihn ausprobiert
  const kinds=WORLDS[w].hedges,r=rng(n*7919+13);L.hedges=[];
  for(let i=0;i<cnt;i++)L.hedges.push(i===0?kinds[0]:kinds[Math.floor(r()*kinds.length)]);
