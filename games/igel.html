@@ -131,7 +131,7 @@ function qPos(i){const r=HEDGE.igel.r,d=Math.min(.82,(SX-.8)/Math.max(1,queue.le
 
 // ---------- Bildschirm ----------
 function layout(){
- const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(2,devicePixelRatio||1);
+ const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Perf.dpr(2);
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const pc=matchMedia('(min-width:900px) and (min-aspect-ratio:5/4), (max-height:520px) and (orientation:landscape)').matches,top=pc?Math.max($('back').closest('.bar').getBoundingClientRect().bottom,document.querySelector('footer.bar').getBoundingClientRect().bottom)-r.top+8:54,HY=Math.max(5.6,(L?L.top:4)+1.4);
  let gp=Math.max(34,Math.min(70,H*.1));

@@ -175,7 +175,7 @@ function paintColor(k){for(let r=0;r<R.length;r++)if(R[r].k===k&&!filled[r])pain
 
 // ---- Ansicht: Zoomen und Schieben ----
 function layout(){
- const st=$('stage').getBoundingClientRect();dpr=Math.min(3,devicePixelRatio||1);W=st.width;H=st.height;
+ const st=$('stage').getBoundingClientRect();dpr=Perf.dpr(3);W=st.width;H=st.height;
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const m=W<500?8:20;fitS=Math.min(W-2*m,H-2*m)/S;
  {const bw=S*fitS,m=40,d=Math.min(2,dpr),c=shadowC=document.createElement('canvas');c.width=Math.ceil((bw+2*m)*d);c.height=Math.ceil((bw+2*m)*d);c.bw=bw;c.m=m;c.d=d;const x=c.getContext('2d');x.scale(d,d);
