@@ -47,9 +47,9 @@ footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 
  <button class="tb" id="redo" aria-label="Neu starten"><i class="ic" data-i="redo"></i><span class="lb">Neu starten</span></button>
 </footer>
 <div id="toast"></div>
-<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Geschafft!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
-<div class="overlay" id="fail" hidden><div class="box"><h2>Schade!</h2><p id="failtext">Drei Murmeln sind im falschen Becher gelandet.</p><div class="row"><button class="btn" id="fmap">Karte</button><button class="btn big" id="fagain">Nochmal</button></div></div></div>
-<div class="overlay" id="pause" hidden><div class="box"><h2>Pause</h2><p>Die Murmeln warten auf dich.</p><div class="row"><button class="btn big" id="resume">Weiter</button></div></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Geschafft!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="fail" hidden><div class="box"><h2>Schade!</h2><p id="failtext">Drei Murmeln sind im falschen Becher.</p><div class="row"><button class="btn" id="fmap">Karte</button><button class="btn big" id="fagain">Nochmal</button></div></div></div>
+<div class="overlay" id="pause" hidden><div class="box"><h2>Pause</h2><div class="row"><button class="btn big" id="resume">Weiter</button></div></div></div>
 
 <script>
 {
@@ -69,11 +69,11 @@ const colOf=i=>i<0?GREY:PAL[i];
 // ---------- Welten ----------
 const WORLDS=[
  {name:'Erste Bahn',color:'#b8742f',tint:'#6e4527',neu:''},
- {name:'Werkstatt',color:'#3d7fc4',tint:'#5a4a3a',neu:'Jetzt sind oft zwei Murmeln gleichzeitig unterwegs.'},
- {name:'Kippweichen',color:'#2a9d8f',tint:'#3f5a4c',neu:'Neu: Blaue Kippweichen klappen nach jeder Murmel von selbst um.'},
- {name:'Farbtöpfe',color:'#c9493d',tint:'#6a3a30',neu:'Neu: Graue Murmeln müssen durch einen Farbtopf. Dort bekommen sie ihre Farbe.'},
- {name:'Zusammenfluss',color:'#7a5bc4',tint:'#4a3f62',neu:'Neu: Zwei Trichter laufen in eine Bahn zusammen. Jetzt kommen Murmeln oft kurz hintereinander.'},
- {name:'Meisterbahn',color:'#b8862a',tint:'#5e4a22',neu:'Die Meisterbahn: alles zusammen und schneller.'}];
+ {name:'Werkstatt',color:'#3d7fc4',tint:'#5a4a3a',neu:'Jetzt rollen oft zwei Murmeln gleichzeitig.'},
+ {name:'Kippweichen',color:'#2a9d8f',tint:'#3f5a4c',neu:'Blaue Weichen klappen nach jeder Murmel von selbst um.'},
+ {name:'Farbtöpfe',color:'#c9493d',tint:'#6a3a30',neu:'Graue Murmeln bekommen ihre Farbe erst im Farbtopf.'},
+ {name:'Zusammenfluss',color:'#7a5bc4',tint:'#4a3f62',neu:'Jetzt gibt es zwei Trichter. Die Murmeln kommen oft kurz hintereinander.'},
+ {name:'Meisterbahn',color:'#b8862a',tint:'#5e4a22',neu:'Hier kommt alles zusammen, und es geht schneller.'}];
 const MAIN=60;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -586,8 +586,6 @@ function win(){
  for(const u of cups)burst(u.px,u.py,[colOf(u.col).c,'#ffc93a','#fff'],14,300,'conf');
  setTimeout(()=>{
   $('wint').textContent=['','Geschafft!','Sehr schön!','Perfekt!'][s];
-  $('wintext').textContent=`Alle ${C.count} Murmeln sind angekommen.`;
-  $('wintip').textContent=s<3?'Ohne falschen Becher gibt es drei Sterne.':'';
   const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
   $('win').hidden=false;
   st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
@@ -604,8 +602,8 @@ function coach(){
  const pos=()=>({x:R().left+s.px,y:R().top+s.py});
  const u=route(srcs[0]).cup;
  Coach.run('murmeln',[
-  {id:'tap',at:pos,tip:'bottom',text:'Tippe auf die Weiche. Der leuchtende Weg zeigt, wohin die nächste Murmel rollt.'},
-  {id:'cup',at:()=>({x:R().left+u.px,y:R().top+u.py+chh/2}),tip:'top',text:'Jede Murmel soll in den Becher mit ihrer Farbe. Oben im Trichter siehst du, welche als Nächstes kommt.'}]);
+  {id:'tap',at:pos,tip:'bottom',text:'Tippe auf die Weiche. Der helle Weg zeigt, wohin die nächste Murmel rollt.'},
+  {id:'cup',at:()=>({x:R().left+u.px,y:R().top+u.py+chh/2}),tip:'top',text:'Jede Murmel soll in den Becher mit ihrer Farbe. Oben im Trichter siehst du, welche als Nächste kommt.'}]);
 }
 function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||2500)}
 function setPause(p){if(p&&Sound.roll)Sound.roll(0);if(state==='won'||state==='lost')p=false;paused=p;$('pause').hidden=!p;ui()}
@@ -630,7 +628,7 @@ function openMap(){
 $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
 function openFree(onClose){
  if(started&&(state==='play'||state==='ready'))setPause(true);
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir deine eigene Murmelbahn zusammen. Freie Bahnen zählen nicht für die Levelkarte.',value:save.fp,
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir deine Murmelbahn selbst zusammen.',value:save.fp,
   groups:[
    {id:'cups',label:'Becher',choices:[3,4,5,6,7,8].map((k,i)=>({v:i,t:String(k)})),def:1},
    {id:'tempo',label:'Tempo',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Normal'},{v:2,t:'Schnell'}],def:1},

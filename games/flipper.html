@@ -77,7 +77,7 @@ function openPick(){
 function play(i,free){save.table=i;store();try{sessionStorage.setItem('kw.go',KW_IDS[i]);if(free)sessionStorage.setItem('kw.free',JSON.stringify(free));else sessionStorage.removeItem('kw.free')}catch(e){}location.reload()}
 // Freies Spiel: Tisch, Kugeln, Tempo und Kugelretter selbst wählen (save.fp). Punkte zählen nicht für Rekord und Bestenliste.
 function openFree(){
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Flipperspiel selbst zusammen. Freie Spiele zählen nicht für Rekord und Bestenliste.',value:save.fp,
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Flipperspiel selbst zusammen.',value:save.fp,
   groups:[
    {id:'balls',label:'Kugeln',choices:[{v:3,t:'3'},{v:5,t:'5'},{v:99,t:'Unbegrenzt'}]},
    {id:'g',label:'Tempo der Kugel',choices:[{v:.8,t:'Gemütlich'},{v:1,t:'Normal'},{v:1.15,t:'Schnell'}],def:1},

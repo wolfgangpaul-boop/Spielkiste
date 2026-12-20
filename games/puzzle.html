@@ -126,7 +126,7 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 <div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Bilderpuzzle</b></div><span class="hsp"></span></header>
 <div class="hw"><div id="hcont"></div><div id="halb"></div><h3>Freies Puzzle</h3><p class="mh">Wie viele Teile?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><h4>Eigene Fotos</h4><p class="mh">Deine Fotos bleiben nur auf diesem Gerät.</p><div class="mot" id="mown"></div><input type="file" id="fpick" accept="image/*" hidden><div id="mmot"></div></div></div>
 <div id="crop" hidden><h3>Ausschnitt wählen</h3><p>Den hellen Rahmen verschieben, bis der Ausschnitt passt.</p><canvas id="ccv"></canvas><div class="row"><button class="btn" id="cno" type="button">Abbrechen</button><button class="btn big" id="cok" type="button">Puzzeln</button></div><div class="busy" id="cbusy" hidden>Einen Moment …</div></div>
-<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div>
 <div id="viewer" hidden><div class="vrow"><button class="vnav" id="vprev" type="button" aria-label="Voriges Bild"><i class="ic ic-chev l"></i></button><img id="vimg" alt="" draggable="false"><button class="vnav" id="vnext" type="button" aria-label="Nächstes Bild"><i class="ic ic-chev"></i></button></div><p id="vcap"></p><p class="vh" id="vhint">Antippen zum Schließen</p></div>
 
 <script>
@@ -423,7 +423,7 @@ function drop(e){
  swipe=null;if(!drag||e.pointerId!==drag.id)return;
  const p=drag.p,d=drag;drag=null;cv.classList.remove('drag');
  // Nur angetippt: Teil auswählen, dann aufs Brett tippen (für alle, denen Ziehen schwerfällt)
- if(!d.moved){if(e.type==='pointercancel')return;sel=sel===p?null:p;if(sel&&!tapHelp&&!(window.Coach&&Coach.active())){tapHelp=1;toast('Jetzt auf die Stelle im Bild tippen, wo das Teil hingehört.',3000)}return}
+ if(!d.moved){if(e.type==='pointercancel')return;sel=sel===p?null:p;if(sel&&!tapHelp&&!(window.Coach&&Coach.active())){tapHelp=1;toast('Jetzt tippe auf die Stelle im Bild, wo das Teil hingehört.',3000)}return}
  sel=null;
  const tx=bx+p.c*pw,ty=by+p.r*ph,ddx=p.dx-tx,ddy=p.dy-ty;
  // großzügig: Mitte des Teils liegt in seinem eigenen Feld oder nahe dran
@@ -458,7 +458,7 @@ function join(grp){
  if(hit){const ids=grp.map(q=>q.i);loose=loose.filter(i=>!ids.includes(i)).concat(ids);
   for(const q of grp)glows.push({i:q.i,t:0,lo:1});Sound.play('pop');
   const c=grp.reduce((a,q)=>[a[0]+q.dx+pw/2,a[1]+q.dy+ph/2],[0,0]);burst(c[0]/grp.length,c[1]/grp.length,['#fff6c8','#ffd75e','#ffffff'],5,70,'star');
-  if(!save.jn){save.jn=1;keep();toast('Die passen zusammen! Jetzt bleiben sie beisammen.',2600)}}
+  if(!save.jn){save.jn=1;keep();toast('Die passen zusammen.',2600)}}
  return hit;
 }
 cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
@@ -476,7 +476,7 @@ function place(p){
  drawPlaced(doneL.getContext('2d'),p);glows.push({i:p.i,t:0});
  Sound.play('pop');setTimeout(()=>Sound.play('ding'),90);
  burst(bx+(p.c+.5)*pw,by+(p.r+.5)*ph,['#fff6c8','#ffd75e','#ffffff'],7,90,'star');
- if(edgesOnly&&!tray.some(i=>P[i].edge)){edgesOnly=false;$('edges').classList.remove('on');toast('Alle Randteile liegen',2000)}
+ if(edgesOnly&&!tray.some(i=>P[i].edge)){edgesOnly=false;$('edges').classList.remove('on');toast('Alle Randteile liegen.',2000)}
  pageClamp();
  saveState();
  ui();
@@ -501,8 +501,6 @@ function showWin(){
  const s=hints===0?3:hints<=2?2:1,free=mode==='free';
  {
   $('wint').textContent=free?'Fertig!':['','Geschafft!','Sehr schön!','Wunderbar!'][s];
-  $('wintext').textContent=`„${info.name}“ ist fertig – ${P.length} Teile.`;
-  $('wintip').textContent=!free&&s<3?'Ohne Tipp gibt es drei Sterne.':'';
   $('next').textContent=free?'Anderes Bild':'Weiter';
   const box=document.querySelector('#win .stars');box.hidden=free;
   const st=[...box.querySelectorAll('i')];st.forEach(e=>e.className='');
@@ -556,9 +554,9 @@ function coach(){
  const first=()=>{const v=view();if(!v.length)return null;const i=v[page*per]??v[0],s=slot(i),r=R();return s&&{x:r.left+s.x,y:r.top+s.y,i}};
  const steps=[
   {id:'drag',at:()=>first(),move:(()=>{const f=first();if(!f)return[0,-120];const p=P[f.i],r=R();return[Math.round(r.left+bx+(p.c+.5)*pw-f.x),Math.round(r.top+by+(p.r+.5)*ph-f.y)]})(),tip:'top',
-   text:pc?'Ein Teil mit der Maus aufs Bild ziehen. Am richtigen Platz rastet es ein. Weißt du den Platz noch nicht, leg es einfach irgendwo ab.':'Ein Teil mit dem Finger aufs Bild ziehen. Am richtigen Platz rastet es ein. Weißt du den Platz noch nicht, leg es einfach irgendwo ab.'},
-  {id:'tap',at:()=>first(),tip:'bottom',text:'Ziehen ist mühsam? Dann ein Teil antippen und danach die Stelle im Bild antippen.'}];
- if(pages()>1)steps.push({id:'pages',at:()=>{const b=$('next2').getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2}},tip:'top',text:'Hier blätterst du zu weiteren Teilen. Wischen geht auch.'});
+   text:pc?'Zieh ein Teil mit der Maus aufs Bild. Am richtigen Platz rastet es ein. Du kannst es auch erst mal irgendwo ablegen.':'Zieh ein Teil mit dem Finger aufs Bild. Am richtigen Platz rastet es ein. Du kannst es auch erst mal irgendwo ablegen.'},
+  {id:'tap',at:()=>first(),tip:'bottom',text:'Es geht auch ohne Ziehen: erst das Teil antippen, dann die Stelle im Bild.'}];
+ if(pages()>1)steps.push({id:'pages',at:()=>{const b=$('next2').getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2}},tip:'top',text:'Hier kommst du zu weiteren Teilen. Wischen geht auch.'});
  Coach.run('puzzle',steps);
 }
 function intro(){

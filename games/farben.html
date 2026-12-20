@@ -66,7 +66,7 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 </footer>
 <div id="toast"></div>
 
-<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Super!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Super!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 
 <script>
 {
@@ -543,15 +543,15 @@ function tipNew(n,id,key,text){const x=(LEVELS[n-1]&&LEVELS[n-1][3])||{},i=key&&
  setTimeout(()=>{if(Coach.seen('farben-'+id)){toast(text,5500);return}Coach.run('farben-'+id,[{id:'t',at:i<0?null:()=>{const p=pos[i];if(!p)return null;geo(i);return{x:p.x,y:p.y-L*.5}},text}])},700)}
 function intro(n){
  if(n>1&&(n-1)%20===0)setTimeout(()=>floatText(W/2,H*.42,['Tag-Labor','Abend-Labor','Nacht-Labor','Meisterlabor','Zauberküche','Sternwarte','Regenbogenturm','Großmeister'][(n-1)/20|0]||'Endloses Labor','#fff3c0'),400);
- if(n===1){tut={step:0,f:0,t:2};toast('Tippe ein Röhrchen an, dann ein anderes zum Gießen.',5000)}
- else if(n===firstF)tipNew(n,'eis','f','Neu: Eingefrorene Röhrchen! Die Zahl zeigt, nach wie vielen Zügen sie auftauen.');
- else if(n===firstC)tipNew(n,'groesse','c','Neu: Röhrchen in anderen Größen! Das kleine fasst nur 3, das große 5 Schichten.');
- else if(n===firstL)tipNew(n,'schloss','l','Neu: Schlösser! Das Röhrchen öffnet sich, wenn die Farbe des Schlosses fertig ist.');
- else if(n===firstMys)tipNew(n,'verdeckt',null,'Neu: Verdeckte Farben! Sie zeigen sich, sobald darüber frei wird.');
- else if(empties(n)===1&&empties(n-1)!==1)toast('Knobel-Level: nur ein leeres Röhrchen!',3500);
- else if(n===21)toast('Ab jetzt hast du pro Level 10-mal Rückgängig. Neu starten geht immer.',5000);
- else if(n===61)toast('Meisterlabor: Jetzt gibt es pro Level nur noch 5-mal Rückgängig. Gut überlegen!',5500);
- else if(n===LEVELS.length+1)toast(`Du hast alle ${LEVELS.length} Level geschafft! Ab jetzt gibt es endlos neue.`,5000);
+ if(n===1){tut={step:0,f:0,t:2};toast('Tippe ein Röhrchen an und dann das, in das du gießen willst.',5000)}
+ else if(n===firstF)tipNew(n,'eis','f','Dieses Röhrchen ist eingefroren. Die Zahl sagt, nach wie vielen Zügen es auftaut.');
+ else if(n===firstC)tipNew(n,'groesse','c','Jetzt gibt es kleine und große Röhrchen. Ins kleine passen 3 Schichten, ins große 5.');
+ else if(n===firstL)tipNew(n,'schloss','l','Ein Röhrchen mit Schloss geht auf, sobald die Farbe des Schlosses fertig sortiert ist.');
+ else if(n===firstMys)tipNew(n,'verdeckt',null,'Manche Farben sind verdeckt. Sie zeigen sich, sobald darüber Platz ist.');
+ else if(empties(n)===1&&empties(n-1)!==1)toast('Diesmal gibt es nur ein leeres Röhrchen.',3500);
+ else if(n===21)toast('Ab jetzt geht Rückgängig nur noch 10-mal pro Level.',5000);
+ else if(n===61)toast('Ab jetzt geht Rückgängig nur noch 5-mal pro Level.',5500);
+ else if(n===LEVELS.length+1)toast('Ab jetzt geht es endlos weiter.',5000);
 }
 function info(){
  $('info').textContent=`${moves} ${moves===1?'Zug':'Züge'} · Ziel ${par}`;
@@ -585,8 +585,8 @@ const CNAME={a:'Rot',b:'Orange',c:'Gelb',d:'Grün',e:'Blau',f:'Lila',g:'Rosa',h:
 const frozenLeft=i=>Math.max(0,(FRZ[i]||0)-moves);
 const lockedNow=i=>!!LCK[i]&&!colorDone(T,LCK[i]);
 function blocked(i){nope(i);sel=-1;
- if(frozenLeft(i))toast(`Eingefroren! Taut nach ${frozenLeft(i)} ${frozenLeft(i)===1?'Zug':'Zügen'} auf.`,2600);
- else if(lockedNow(i))toast(`Verschlossen! Öffnet sich, wenn ${CNAME[LCK[i]]} fertig sortiert ist.`,3000)}
+ if(frozenLeft(i))toast(`Noch ${frozenLeft(i)} ${frozenLeft(i)===1?'Zug':'Züge'}, dann taut es auf.`,2600);
+ else if(lockedNow(i))toast(`Geht auf, wenn ${CNAME[LCK[i]]} fertig sortiert ist.`,3000)}
 async function animPour(f,t,n,col,before){
  const a=A[f],b=A[t];pours++;a.busy=b.busy=true;b.noCork=complete(T[t]);
  const Gt=geo(t),Lt=Gt.L,polyT=Gt.poly,Gf=geo(f),polyF=Gf.poly;
@@ -652,8 +652,6 @@ function win(){
  Sound.play('win');
  setTimeout(()=>{
   $('wint').textContent=s===3?'Perfekt!':s===2?'Super!':'Geschafft!';
-  $('wintext').innerHTML=`${isFree(level)?'Geschafft':'Level '+level} in <b>${moves}</b> Zügen.`;
-  $('wintip').textContent=s===3?(moves<=par?'Bestleistung! Besser geht es nicht.':`Ziel waren ${par} Züge. Klasse!`):(added||hinted)&&moves<=par+Math.max(1,Math.round(par*.1))?'Ohne Tipp und Zusatzglas gibt es 3 Sterne.':`Mit ${par} Zügen geht es auch. Schaffst du 3 Sterne?`;
   const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
   $('win').hidden=false;
   st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
@@ -663,7 +661,7 @@ function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on'
 function hint(){
  if(won||pours)return;
  let p=solve(T,2,30000,moves)||solve(T,4,60000,moves);
- if(!p||!p.length){toast(added?'Von hier geht es nicht weiter. Tippe auf Zurück.':'Von hier geht es nicht weiter. Tippe auf Zurück oder nimm ein Glas dazu.',3500);return}
+ if(!p||!p.length){toast(added?'Von hier geht es nicht weiter. Tippe auf Rückgängig.':'Von hier geht es nicht weiter. Tippe auf Rückgängig oder nimm ein Glas dazu.',3500);return}
  hinted=true;sel=-1;hintMv=p[0];Sound.play('whoosh');toast('Gieße von 1 nach 2.',2000);
 }
 
@@ -710,7 +708,7 @@ function openMap(celebrate){
  });
 }
 function openFree(onClose){
- FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein eigenes Labor zusammen. Freie Spiele zählen nicht für die Levelkarte.',value:save.fp,
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Labor selbst zusammen.',value:save.fp,
   groups:[
    {id:'cols',label:'Farben',choices:FCOLS.map((k,i)=>({v:i,t:String(k),sub:['leicht','gemütlich','mittel','knifflig','schwer'][i]})),def:2},
    {id:'empty',label:'Leere Röhrchen',choices:[{v:0,t:'Zwei',sub:'normal'},{v:1,t:'Drei',sub:'leichter'}]},
