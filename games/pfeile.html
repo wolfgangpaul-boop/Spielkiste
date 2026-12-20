@@ -56,6 +56,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 @keyframes spark{to{transform:translate(var(--sx),var(--sy)) scale(.2);opacity:0}}
 #meter{display:flex;gap:4px;font-size:38px;line-height:1;min-width:116px;justify-content:center;color:#fff1f3;text-shadow:0 0 0 #000,0 3px 0 #9c1f35,0 -1px 0 #9c1f35,1px 0 0 #9c1f35,-1px 0 0 #9c1f35}
 #meter span{transition:transform .3s,color .3s,opacity .3s}
+/* Herzen gezeichnet statt Schriftzeichen (DESIGN.md): Masken-Herz, Umriss per drop-shadow am Träger */
+#meter span{display:block;width:.9em;height:.84em;filter:drop-shadow(0 3px 0 #9c1f35) drop-shadow(0 -1px 0 #9c1f35) drop-shadow(1px 0 0 #9c1f35) drop-shadow(-1px 0 0 #9c1f35)}
+#meter span::before{content:'';display:block;width:100%;height:100%;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21C6.4 16.7 1.4 12.9 1.4 7.6 1.4 4.3 3.9 1.6 7 1.6c2.1 0 3.8 1.1 5 2.9 1.2-1.8 2.9-2.9 5-2.9 3.1 0 5.6 2.7 5.6 6 0 5.3-5 9.1-10.6 13.4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21C6.4 16.7 1.4 12.9 1.4 7.6 1.4 4.3 3.9 1.6 7 1.6c2.1 0 3.8 1.1 5 2.9 1.2-1.8 2.9-2.9 5-2.9 3.1 0 5.6 2.7 5.6 6 0 5.3-5 9.1-10.6 13.4z'/%3E%3C/svg%3E") center/contain no-repeat}
+#meter span.off{filter:none}
 #meter span.off{color:rgba(80,10,20,.35);text-shadow:none;transform:scale(.8)}
 #meter span.drop{animation:drop .5s ease}
 @keyframes drop{30%{transform:scale(1.5) rotate(-15deg);color:#fff}}
@@ -101,7 +105,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
 <div id="pbar"><div id="prog"><i></i></div><button class="btn" id="zbtn" hidden aria-label="Ganzes Brett oder vergrößern"><svg viewBox="0 0 24 24" width="28" height="28"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 10h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="zp" d="M10 7v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <main id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></main>
-<footer class="bar"><div id="meter" aria-label="Herzen"><span>♥</span><span>♥</span><span>♥</span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
+<footer class="bar"><div id="meter" aria-label="Herzen"><span></span><span></span><span></span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
 <canvas id="fx"></canvas>
 
 <div class="overlay" id="win" hidden><div class="box"><div class="wst" id="wst"><span>★</span><span>★</span><span>★</span></div><div id="wworld"></div><h2 id="wtitle">Geschafft!</h2><p id="wintext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>

@@ -13,9 +13,9 @@
 body{display:flex;flex-direction:column;background:#173f22;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none}
 #stage{flex:1;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;touch-action:none;position:relative}
 /* Wände: oben eine feine Lichtkante; am Handy sind links und rechts die Bildschirmränder die Wand. */
-canvas{box-shadow:0 -1px 0 rgba(255,255,255,.3)}
+#cv{box-shadow:0 -1px 0 rgba(255,255,255,.3)}
 /* Am PC: das Feld reicht von der Knopfleiste bis an den rechten Bildschirmrand (die rechte Leiste ist hier leer). */
-@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide body>main{grid-column:2/4;margin:0!important}canvas{box-shadow:-1px 0 0 rgba(255,255,255,.28),-14px 0 24px -14px rgba(0,0,0,.45)}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide body>main{grid-column:2/4;margin:0!important}#cv{box-shadow:-1px 0 0 rgba(255,255,255,.28),-14px 0 24px -14px rgba(0,0,0,.45)}}
 canvas{display:block;touch-action:none}
 #tip{position:absolute;left:0;right:0;top:60%;text-align:center;pointer-events:none}
 .stars i,.stars b{display:inline-block;font-style:normal;font-weight:inherit}
@@ -31,7 +31,7 @@ canvas{display:block;touch-action:none}
 footer.bar.zone{padding-top:6px}
 .fz{flex:1;max-width:420px;height:58px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:none;
  background:rgba(0,0,0,.22);box-shadow:inset 0 3px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.12);color:rgba(255,255,255,.55);font:800 15px Spielschrift,system-ui,sans-serif;letter-spacing:.02em;user-select:none;-webkit-user-select:none}
-.fz i{font-style:normal;font-size:20px;opacity:.8}
+.fz i{font-style:normal;font-size:20px;opacity:.8;flex:none}
 header #snd{flex:none;padding:0}
 @media (hover:hover) and (pointer:fine){footer.bar.zone{display:none}}
 header .ttl span{white-space:nowrap}
@@ -41,7 +41,7 @@ header .ttl span{white-space:nowrap}
 <body>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
 <main id="stage"><canvas id="cv"></canvas><div id="tip" class="blink" hidden>Tippe zum Starten</div></main>
-<footer class="bar zone"><div class="fz" id="fz"><i>‹</i><span id="fzt">hier wischen</span><i>›</i></div></footer>
+<footer class="bar zone"><div class="fz" id="fz"><i class="ic ic-chev l"></i><span id="fzt">hier wischen</span><i class="ic ic-chev"></i></div></footer>
 <div class="overlay" id="over" hidden><div class="box"><div class="stars" id="ostars" hidden></div><h2 id="overh">Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="tomap">Karte</button><button class="btn big" id="again">Nochmal</button></div></div></div>
 
 <script>
@@ -619,7 +619,7 @@ function draw(){
  drawPaddle(c);
  if(state!=='over')for(const b of balls)drawBall(c,b);
  // Wischhinweis unter dem Schläger
- if(state==='play'&&stuck&&intro<=0){const a=.55+Math.sin(clock*4)*.25;c.globalAlpha=a;c.fillStyle='#fff';c.textAlign='center';c.font='700 15px Spielschrift,system-ui,sans-serif';c.fillText('‹  wischen zum Steuern  ›',W/2,H-16);c.globalAlpha=1}
+ if(state==='play'&&stuck&&intro<=0){const a=.55+Math.sin(clock*4)*.25;c.globalAlpha=a;c.fillStyle='#fff';c.textAlign='center';c.font='700 15px Spielschrift,system-ui,sans-serif';const tx='wischen zum Steuern',hw=c.measureText(tx).width/2+16,y=H-21;c.fillText(tx,W/2,H-16);c.strokeStyle='#fff';c.lineWidth=2.6;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(W/2-hw+4,y-5);c.lineTo(W/2-hw-1,y);c.lineTo(W/2-hw+4,y+5);c.moveTo(W/2+hw-4,y-5);c.lineTo(W/2+hw+1,y);c.lineTo(W/2+hw-4,y+5);c.stroke();c.globalAlpha=1}
  // Schrift
  c.textAlign='center';c.lineJoin='round';
  for(const t of texts){const q=1-t.t/t.m,a=Math.min(1,t.t/.3),sz=t.big?34*(q<.15?q/.15*1.2:1.2-Math.min(.2,(q-.15)*.6)):18;
