@@ -81,7 +81,7 @@ function dmdDraw(dt){const b=RP.dmdFrame(dt),d=img.data;for(let i=0;i<b.length;i
 function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!==RP.wide){RP.wide=w;document.body.classList.toggle('wide',w);if(w)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
 let sideKey='';function sideUpd(){if(!RP.wide)return;const M=RP.MODES||[],k=G.done.join('')+(G.mode?G.mode.i:'-')+G.ball+G.mult+(save.rec[ID]||0);if(k===sideKey)return;sideKey=k;
  $('rptitle').textContent=TH.title||'Rummelplatz';$('rpsub').textContent=TH.sub||'Mach die Lichter an';
- $('rpjobs').innerHTML=M.slice(0,4).map((m,i)=>'<div class="rpjob'+(G.done[i]?' on':'')+(G.mode&&G.mode.i===i?' now':'')+'"><i>'+(G.done[i]?'✓':'')+'</i>'+(m.intro||m.name)+'</div>').join('');
+ $('rpjobs').innerHTML=M.slice(0,4).map((m,i)=>'<div class="rpjob'+(G.done[i]?' on':'')+(G.mode&&G.mode.i===i?' now':'')+'"><i>'+(G.done[i]?'<b class="ic ic-check"></b>':'')+'</i>'+(m.intro||m.name)+'</div>').join('');
  $('rpstat').innerHTML='Kugel <b>'+(RP.BALLS>9?G.ball:Math.min(RP.BALLS,G.ball))+'</b>'+(RP.BALLS>9?'':' von '+RP.BALLS)+' &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b><br>Rekord <b>'+(save.rec[ID]||0).toLocaleString('de-DE')+'</b>'}
 setInterval(sideUpd,400);
 function fit(){wideCheck();const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const d=window.Perf?Perf.dpr(3):Math.min(devicePixelRatio||1,3);cv.width=Math.round(w*d);cv.height=Math.round(h*d);RP.prerender(w,h,d);dmdFit()}

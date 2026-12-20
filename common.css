@@ -173,6 +173,8 @@ html[data-skin=perlen]{--k-face:linear-gradient(#95ece5,#33b8b0 55%,#219a93);--k
 .box{color-scheme:light;background:linear-gradient(#fffdf8,#f5ecda);color:#3e2a16;border-radius:26px;
  box-shadow:0 26px 60px rgba(0,0,0,.45),0 0 0 1px rgba(140,100,40,.28),inset 0 0 0 6px #fffaf0,inset 0 0 0 7px rgba(185,145,75,.38)}
 .box h2{color:#4a2c12;letter-spacing:.01em}
+/* Kleine Handys: lange Fenstertitel („Wunderschön!“) passen sonst nicht in die Papierkarte */
+@media(max-width:380px){.box h2{font-size:clamp(26px,9vw,38px)}}
 .box p{color:#7a6048}
 .box .btn{background:linear-gradient(#fdf8ee,#efe4cd);color:#5a3a1a;text-shadow:0 1px 0 rgba(255,255,255,.7);border:0;
  box-shadow:0 2px 0 rgba(120,80,30,.28),0 4px 10px rgba(80,50,10,.12),inset 0 0 0 1px rgba(150,110,50,.32),inset 0 1px 0 #fff}
@@ -239,6 +241,10 @@ html.scene .lm-head.bar{background:linear-gradient(#e9b56d,#d9984d)!important;bo
 .lm-total .ic,.lm-banner small .ic{margin-right:.22em}
 .ic-star,.lm-stars i{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.6l3.2 6.5 7.1 1-5.2 5 1.3 7.1L12 17.8l-6.4 3.4 1.3-7.1-5.2-5 7.1-1z'/%3E%3C/svg%3E")}
 .ic-crown{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 7.5l5 4.2L12 4.5l4.5 7.2 5-4.2-2 11.5h-15zM4.5 20h15v2h-15z'/%3E%3C/svg%3E")}.ic-key{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.5 5.5a5.5 5.5 0 1 0 5.2 7.5H15v3h3v-3h1.5v3h2.5v-5.5h-9.3A5.5 5.5 0 0 0 7.5 5.5zm0 3a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z'/%3E%3C/svg%3E")}.ic-grow{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 3h8v3H8.1l4 4-2.1 2.1-4-4V11H3zM21 21h-8v-3h2.9l-4-4 2.1-2.1 4 4V13H21z'/%3E%3C/svg%3E")}
+.ic-chev{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4.5l7.5 7.5L9 19.5'/%3E%3C/svg%3E")}.ic-chev.l{transform:scaleX(-1)}
+.ic-check{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5 10-11'/%3E%3C/svg%3E")}
+.ic-x{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E")}
+.ic-heart{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2C6.4 16.9 1.8 13.1 1.8 8.1 1.8 5 4.2 2.8 7 2.8c2.1 0 3.8 1.1 5 2.9 1.2-1.8 2.9-2.9 5-2.9 2.8 0 5.2 2.2 5.2 5.3 0 5-4.6 8.8-10.2 13.1z'/%3E%3C/svg%3E")}
 .lm-badge .ic{width:18px;height:18px;vertical-align:-3px}
 .lm-stars i{display:block;width:15px;height:15px;background:rgba(255,240,210,.32);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
 .lm-stars i.on{background:linear-gradient(#ffe46a,#ffc21a 55%,#f0a000)}

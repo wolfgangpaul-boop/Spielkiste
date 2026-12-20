@@ -88,7 +88,7 @@ body.playing{overflow:hidden}
 .plist{display:grid;gap:10px;margin:14px 0}
 .linkbtn{margin-top:14px;background:none;border:0;color:var(--muted);font:inherit;font-size:16px;text-decoration:underline;min-height:44px}
 .plist.edit .pbtn{position:relative;padding-right:56px}
-.plist.edit .pbtn::after{content:'✕';position:absolute;right:10px;top:50%;translate:0 -50%;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e5484d;color:#fff;font-weight:900;font-size:18px;box-shadow:0 3px 0 #a3262a}
+.plist.edit .pbtn::after{content:'';position:absolute;right:10px;top:50%;translate:0 -50%;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e5484d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E") center/18px no-repeat;color:#fff;font-weight:900;font-size:18px;box-shadow:0 3px 0 #a3262a}
 .pask{display:grid;gap:10px;padding:14px;border-radius:18px;background:light-dark(#fff1f0,#3a2333);text-align:center;font-weight:700;font-size:18px}
 .pask .row{margin:0}
 .pask .del{--btnbg:#e5484d;color:#fff}
@@ -301,7 +301,7 @@ function render(){
  $('hello').textContent=p?'Hallo '+p.name+'!':'Hallo!';
  const last=GAMES.find(g=>g.id===LS.get('spielkiste.last',''))||GAMES[0],ps=Object.values(profiles);
  list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
- `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} ${ps.length===1?'Spieler':'Spieler'} in der Familie</small></span>${podium(last)}<span class="arrow">›</span></button></div>`+
+ `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} ${ps.length===1?'Spieler':'Spieler'} in der Familie</small></span>${podium(last)}<span class="arrow"><i class="ic ic-chev"></i></span></button></div>`+
  `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GAMES.map(g=>{const pr=progress(g);return`<button class="game tile" data-id="${g.id}"><span class="pic"><img src="art/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()"></span><b>${hy(g.name)}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':(pr.startsWith('Rekord: ')?'<i class="ic ic-star" aria-hidden="true"></i> '+esc(pr.slice(8)):esc(pr))}</span></button>`}).join('')+`</div>`;
 }
 // Profilwahl
