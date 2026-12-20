@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Malen nach Zahlen</title>
-<meta name="claude:search" content="Malen nach Zahlen mit gemalten Bildern: Farbe wählen, Flächen mit derselben Zahl antippen, dabei erscheint das echte Gemälde. 56 Level in sieben Stufen von 6 bis 20 Farben, Zoomen mit zwei Fingern oder Mausrad, Tipp sucht die nächste Fläche, Sterne und Levelkarte.">
+<meta name="claude:search" content="Malen nach Zahlen mit gemalten Bildern: Farbe wählen, Flächen mit derselben Zahl antippen, dabei erscheint das echte Gemälde. 56 Level in sieben Stufen von 6 bis 20 Farben, dazu freies Malen mit Bildwahl und vier Schwierigkeiten (8 bis 26 Farben), Zoomen mit zwei Fingern oder Mausrad, Tipp sucht die nächste Fläche, Sterne und Levelkarte.">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
@@ -52,13 +52,60 @@ header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:inset 
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #win .box{position:relative;overflow:visible;padding-top:30px}
 #win .stars{display:flex;justify-content:center;gap:6px;margin:-4px 0 4px}
+#win .stars[hidden]{display:none}
 #win .stars i{display:inline-block;font-size:58px;line-height:1;transform:scale(0)}
 #win .stars i.show{animation:star .5s cubic-bezier(.2,1.6,.4,1) forwards}
 #win .stars i:nth-child(2){font-size:70px;margin-top:-12px}
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 #win .tip{font-size:15px;margin:-8px 0 16px}
+@media(max-width:380px){#win h2{font-size:36px}}
 #win .row>.btn:not(.big){flex:1 1 40%;padding:0 10px}
 #win.low{place-items:end center;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+/* Startseite: Level weitermalen oder freies Malen mit Bild und Farbanzahl (wie beim Bilderpuzzle) */
+#home{position:fixed;inset:0;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#5a3a22 radial-gradient(120% 90% at 50% 35%,#8a5b35 0%,#6a4326 50%,#3e2614 100%);color:#fff}
+#home[hidden]{display:none}
+#home header.bar,html.scene #home header.bar{position:sticky;top:0;z-index:2;background:linear-gradient(#4a2e18,#5a3820)!important;box-shadow:0 6px 14px rgba(0,0,0,.25)!important}
+#home .hsp{min-width:96px}
+@media(max-width:699px){#home .hsp{min-width:56px}#home .ttl b{font-size:clamp(17px,5.3vw,26px)}}
+#home .hw{max-width:760px;margin:0 auto;padding:6px 14px calc(30px + env(safe-area-inset-bottom))}
+#home h3{font:800 26px/1.1 var(--disp);margin:22px 0 6px;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+#home h3 small{font-size:.6em;opacity:.8}
+#home h4{font:800 19px/1.1 var(--disp);margin:16px 0 8px;opacity:.9}
+#home .mh{font-size:16px;margin:4px 0 8px;opacity:.85}
+.hbig{display:flex;align-items:center;gap:14px;width:100%;min-height:96px;margin:8px 0;padding:10px 16px 10px 10px;border:0;border-radius:24px;text-align:left;color:#4a2208;background:linear-gradient(#ffe48f,#f3b73e);box-shadow:0 5px 0 #b77a14,0 8px 16px rgba(0,0,0,.3);font:800 24px/1.1 var(--disp)}
+.hbig img{width:76px;height:76px;border-radius:16px;object-fit:cover;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.hbig span{min-width:0}
+.hbig small{display:block;font-size:16px;font-weight:700;opacity:.75;margin-top:3px}
+.hbig.alt{background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 5px 0 #8e5522,0 8px 16px rgba(0,0,0,.3)}
+.hbig:active{transform:translateY(3px)}
+#mmap{display:block;margin:4px auto 0;min-height:48px;border:0;border-radius:16px;padding:0 20px;font:800 18px var(--disp);color:#fff8ec;background:rgba(0,0,0,.25)}
+#home .cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:520px){#home .cnt{grid-template-columns:1fr 1fr}}
+#home .cnt button{min-width:0;min-height:62px;border:0;border-radius:16px;padding:6px 4px;font:800 20px/1.1 var(--disp);color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522}
+#home .cnt button small{display:block;font-size:15px;font-weight:700;opacity:.8;margin-top:2px}
+#home .cnt button.on{background:linear-gradient(#fff1b8,#ffc93a);box-shadow:0 3px 0 #c48a12,0 0 0 3px #fff inset}
+#home .mot{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+#home .mot button{border:0;padding:0;border-radius:16px;overflow:hidden;background:#3a2a1a;color:#fff;position:relative;aspect-ratio:1;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+#home .mot img{width:100%;height:100%;object-fit:cover;display:block}
+#home .mot span{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;font:700 15px/1.1 var(--disp);hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+#halb .alb{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+#halb .alb button{flex:0 0 96px;height:96px;border:0;padding:0;border-radius:14px;overflow:hidden;box-shadow:0 3px 8px rgba(0,0,0,.35);background:#3a2a1a}
+#halb .alb img{width:100%;height:100%;object-fit:cover;display:block}
+/* Großansicht der fertigen Bilder: wischen oder Pfeile, Antippen schließt */
+#viewer[hidden]{display:none}
+#viewer{position:fixed;inset:0;z-index:30;touch-action:none;background:rgba(12,6,2,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));color:#fff;cursor:pointer}
+#viewer .vrow{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex:0 1 auto;min-height:0;max-height:calc(100% - 90px)}
+#viewer img{min-width:0;max-width:min(100%,calc(100vh - 140px));max-height:100%;aspect-ratio:1;object-fit:contain;flex:0 1 auto;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:vin .35s ease-out;user-select:none}
+@keyframes vin{from{transform:scale(.92);opacity:0}}
+@keyframes vl{from{transform:translateX(40px);opacity:0}}@keyframes vr{from{transform:translateX(-40px);opacity:0}}
+#viewer img.sl{animation:vl .28s ease-out}#viewer img.sr{animation:vr .28s ease-out}
+#viewer .pp{width:54px;height:84px;cursor:pointer}
+html #viewer .pp{display:block}
+html #viewer .pp[hidden]{display:none}
+@media (max-width:600px){#viewer .pp{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));width:64px;height:56px}#vprev{left:16px}#vnext{right:16px}}
+#vprev::before{transform:translate(-35%,-50%) rotate(135deg)}
+#vcap{font:800 26px var(--disp);margin:14px 0 2px;text-align:center}#viewer .vh{opacity:.7;margin:0;font-size:15px;text-align:center}
+@media (max-width:600px){#viewer.multi .vh{padding:0 84px}}
 /* PC: Farben in der rechten Leiste als Raster (die Leisten selbst ordnet common.css an) */
 @media (min-width:900px) and (min-aspect-ratio:5/4){
  html.pcwide footer#dock{gap:14px}
@@ -82,6 +129,9 @@ header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:inset 
  </div>
 </footer>
 <div id="toast"></div>
+<div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Malen nach Zahlen</b></div><span class="hsp"></span></header>
+<div class="hw"><div id="hcont"></div><div id="halb"></div><h3 id="hfree">Freies Malen</h3><p class="mh">Wie viele Farben?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><div id="mmot"></div></div></div>
+<div id="viewer" hidden><div class="vrow"><button class="pp" id="vprev" type="button" aria-label="Voriges Bild"></button><img id="vimg" alt="" draggable="false"><button class="pp" id="vnext" type="button" aria-label="Nächstes Bild"></button></div><p id="vcap"></p><p class="vh" id="vhint">Antippen zum Schließen</p></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><p id="wintext"></p><p class="tip" id="wintip"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div></div>
 
 <script>
@@ -95,6 +145,9 @@ const ORDER='leuchtturm tulpen mohnfeld dolomiten seealpen reisterrassen kirschs
 const MAIN=ORDER.length;
 const WORLDS=[{name:'Erste Bilder',color:'#4f9a3a'},{name:'Leichte Hand',color:'#2f86c9'},{name:'Farbenspiel',color:'#d4783a'},{name:'Feiner Pinsel',color:'#8a5a2b'},{name:'Viele Farben',color:'#b0466e'},{name:'Meisterwerke',color:'#5b4fb0'},{name:'Großes Atelier',color:'#2f7a6a'}];
 const levelId=n=>ORDER[(n-1)%MAIN];
+// Freies Malen: jedes Bild in vier Schwierigkeiten (art/malen/frei/<1-4>/<id>.json), gruppiert wie beim Bilderpuzzle
+const FT=[['Leicht',8],['Mittel',12],['Schwer',18],['Meister',26]];
+const CATS=[['Traumlandschaften','seealpen kueste dolomiten herbstsee island mohnfeld highlands kirschsee'],['Garten und Hof','garten bauernhof obstgarten baeckerei fenster huehner bienen markt'],['Am Wasser','leuchtturm hafen bergsee riff strand muehle schwaene segeln'],['Landschaften','alpen herbstwald wasserfall fjord oase nordlicht reisterrassen japangarten'],['Auf Reisen','venedig alpendorf tulpen lavendel toskana dampflok ballone burg'],['Tierwelt','fuechse pinguine vogelhaus schmetterlinge pferde igel eichhoernchen rehe'],['Gemütlich','kueche stube blumenladen weihnachtsmarkt winterwald kuerbis kaffeetafel sternennacht']].map(([n,m])=>[n,m.split(' ')]);
 
 // ---- Speicher ----
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
@@ -106,7 +159,7 @@ const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:sav
 const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- Zustand ----
-let LAB=[],shadowC=null,dist=null,other=null,lineC=null,lineX=null,lineD=null,level=1,id='',S=800,pal=[],R=[],comp=null,filled=null,left=0,sel=0,hints=0,won=false,started=false,ready=false;
+let mode='level',ft=1,LAB=[],shadowC=null,dist=null,other=null,lineC=null,lineX=null,lineD=null,level=1,id='',S=800,pal=[],R=[],comp=null,filled=null,left=0,sel=0,hints=0,won=false,started=false,ready=false;
 let src=null,ghost=null,edge=null,artC=null,artX=null,artD=null,photo=null;
 let W=0,H=0,dpr=1,fitS=1,vs=1,vx=0,vy=0,anims=[],fx=[],dirty=true,winT=-1,introT=-1,flyTo=null,pulse=null;
 
@@ -360,12 +413,12 @@ function up(e){
 }
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();if(!ready||won)return;const[x,y]=pos(e);zoomAt(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),x,y)},{passive:false});
-addEventListener('keydown',e=>{if(!ready||won)return;if(e.key==='+')zoomAt(1.25,W/2,H/2);else if(e.key==='-')zoomAt(.8,W/2,H/2);else if(/^[1-9]$/.test(e.key)){const k=+e.key-1;if(k<pal.length&&!colorDone(k))select(k)}});
+addEventListener('keydown',e=>{if(!ready||won||!$('home').hidden||!$('viewer').hidden)return;if(e.key==='+')zoomAt(1.25,W/2,H/2);else if(e.key==='-')zoomAt(.8,W/2,H/2);else if(/^[1-9]$/.test(e.key)){const k=+e.key-1;if(k<pal.length&&!colorDone(k))select(k)}});
 
 // ---- Spielstand ----
 function packFilled(){let s='';for(let i=0;i<R.length;i+=6){let v=0;for(let b=0;b<6;b++)if(filled[i+b])v|=1<<b;s+=String.fromCharCode(48+v)}return s}
 function unpack(s){for(let i=0;i<s.length;i++){const v=s.charCodeAt(i)-48;for(let b=0;b<6;b++)if(v&1<<b&&i*6+b<R.length)filled[i*6+b]=1}}
-function saveState(){save.cur={n:level,id,nr:R.length,f:packFilled(),h:hints};keep()}
+function saveState(){const st={n:level,id,nr:R.length,f:packFilled(),h:hints};if(mode==='free'){st.t=ft;save.free=st}else save.cur=st;keep()}
 function toast(msg,ms){const e=$('toast');e.textContent=msg;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms||2500)}
 function ui(){$('info').textContent=!ready?'':!left?'Fertig gemalt':left===1?'noch 1 Fläche':`noch ${left} Flächen`;$('hint').disabled=won||!ready||!left;$('fit').disabled=!ready||won}
 
@@ -374,50 +427,60 @@ const starsOf=()=>hints<=3?3:hints<=10?2:1;
 let winTo=0;
 function win(){
  if(won)return;won=true;winT=0;pulse=null;glide(fitS,S/2,S/2,.6);
- save.album[id]=1;const s=starsOf();save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,Math.min(MAIN,level+1));save.level=Math.min(MAIN,level+1);save.cur=null;
+ save.album[id]=1;if(mode==='free'){save.free=null;store();ui();Sound.play('win');setTimeout(()=>burst(S/2,S*.45,['#ff5a5f','#ffc93a','#3ddc97','#4cc9f0','#b98cff','#fff'],70,380,'conf'),500);winTo=setTimeout(showWin,5200);return}
+ const s=starsOf();save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,Math.min(MAIN,level+1));save.level=Math.min(MAIN,level+1);save.cur=null;
  if(level>=MAIN)save.allDone=1;store();ui();
  Sound.play('win');setTimeout(()=>burst(S/2,S*.45,['#ff5a5f','#ffc93a','#3ddc97','#4cc9f0','#b98cff','#fff'],70,380,'conf'),500);
  winTo=setTimeout(showWin,5200);
 }
 function showWin(){
  clearTimeout(winTo);if(!won||!$('win').hidden)return;winT=Math.max(winT,9);dirty=true;
- const s=starsOf();
- $('wint').textContent=['','Geschafft!','Sehr schön!','Wunderbar!'][s];
+ const free=mode==='free',s=free?0:starsOf();
+ $('win').querySelector('.stars').hidden=free;$('win').dataset.win='1';
+ $('wint').textContent=free?'Wunderbar!':['','Geschafft!','Sehr schön!','Wunderbar!'][s];
  $('wintext').textContent=`„${NAMES[id]}“ ist fertig gemalt.`;
- $('wintip').textContent=s<3?'Mit höchstens drei Tipps gibt es drei Sterne.':'';
- $('next').textContent=level>=MAIN?'Levelkarte':'Weiter';
+ $('wintip').textContent=free?'':s<3?'Mit höchstens drei Tipps gibt es drei Sterne.':'';
+ $('next').textContent=free?'Anderes Bild':level>=MAIN?'Levelkarte':'Weiter';
  const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
  $('win').classList.toggle('low',W<H);$('win').hidden=false;
  st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
 }
 $('viewb').onclick=()=>{$('win').hidden=true;Sound.play('tap');toast('Antippen, dann kommt das Fenster wieder.',2200)};
-$('next').onclick=()=>{Sound.play('tap');if(level>=MAIN){$('win').hidden=true;openMap()}else{load(level+1);intro()}};
-$('again').onclick=()=>{Sound.play('tap');save.cur=null;load(level);intro()};
+$('next').onclick=()=>{Sound.play('tap');if(mode==='free')openHome();else if(level>=MAIN){$('win').hidden=true;openMap()}else{load(level+1);intro()}};
+$('again').onclick=()=>{Sound.play('tap');if(mode==='free'){save.free=null;loadFree(id,ft)}else{save.cur=null;load(level)}intro()};
 
 // ---- Level laden ----
 let tok=0;
 function load(n){
- n=Math.max(1,Math.min(MAIN,n));const t=++tok;clearTimeout(winTo);
+ n=Math.max(1,Math.min(MAIN,n));mode='level';save.mode='level';
  level=n;id=levelId(n);save.level=n;save.max=Math.max(save.max,n);keep();
+ begin('../art/malen/'+id+'.json',save.cur&&save.cur.n===n&&save.cur.id===id?save.cur:null,'Level '+n);
+}
+function loadFree(pid,t){
+ mode='free';save.mode='free';ft=save.ft=t;id=pid;keep();const c=save.free;
+ begin('../art/malen/frei/'+(t+1)+'/'+pid+'.json',c&&c.id===pid&&c.t===t?c:null,'Freies Malen');
+}
+function begin(url,c,title){
+ const t=++tok;clearTimeout(winTo);$('lvbtn').style.visibility=mode==='free'?'hidden':'';
  won=false;ready=false;winT=-1;hints=0;anims=[];fx=[];pulse=null;flyTo=null;introT=-1;$('win').hidden=true;
- $('lvl').textContent='Level '+n;$('info').textContent='';ui();
+ $('lvl').textContent=title;$('info').textContent='';ui();
  const img=new Image();let d=null,im=null;const go=()=>{if(t!==tok||!d||!im)return;
   decode(d);prepImage(im);photo=im;filled=new Uint8Array(R.length);hints=0;
-  const c=save.cur;if(c&&c.n===n&&c.id===id&&c.nr===R.length){unpack(c.f||'');hints=c.h||0}else save.cur=null;
+  if(c&&c.nr===R.length){unpack(c.f||'');hints=c.h||0}else{c=null;if(mode==='free')save.free=null;else save.cur=null}
   left=R.reduce((a,_,i)=>a+(filled[i]?0:1),0);
   sel=-1;buildPal();let k=0;while(k<pal.length&&colorDone(k))k++;sel=k;select(k,true);
   layout.done=0;layout();ready=true;paintAll();ui();
   if(started&&!c)introT=0;
   if(!left){won=true}
  };
- fetch('../art/malen/'+id+'.json').then(r=>r.json()).then(j=>{d=j;go()}).catch(()=>toast('Bild konnte nicht geladen werden.',3000));
+ fetch(url).then(r=>r.json()).then(j=>{d=j;go()}).catch(()=>toast('Bild konnte nicht geladen werden.',3000));
  img.onload=()=>{im=img;go()};img.src='../art/puzzle/'+id+'.webp';
 }
 function intro(){
  if(ready&&left===R.length)introT=0;dirty=true;
  if(window.Coach&&!Coach.seen('malen'))setTimeout(coach,2600);
- else if(window.Coach&&level>=7&&!Coach.seen('malen-zoom'))setTimeout(coachZoom,2600);
- if(level>1&&(level-1)%8===0)setTimeout(()=>toast('Neue Stufe: '+WORLDS[Math.min(WORLDS.length,Math.ceil(level/8))-1].name,2600),2200);
+ else if(window.Coach&&(mode==='free'?ft>=2:level>=7)&&!Coach.seen('malen-zoom'))setTimeout(coachZoom,2600);
+ if(mode==='level'&&level>1&&(level-1)%8===0)setTimeout(()=>toast('Neue Stufe: '+WORLDS[Math.min(WORLDS.length,Math.ceil(level/8))-1].name,2600),2200);
 }
 // Mini-Anleitung: Farbe antippen, dann eine Fläche mit dieser Zahl
 function coach(){
@@ -436,12 +499,53 @@ function coachZoom(){
 function openMap(){
  const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*8+1,to:k*8+8,color:w.color,bg:'../art/malen/welt'+(k+1)+'.webp'}));
  LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
-  special:n=>n%8===0?{kind:'end'}:null,onPick:n=>{Sound.play('tap');if(n!==level||won)load(n);intro()}});
+  special:n=>n%8===0?{kind:'end'}:null,free:{onClick:()=>openHome(true)},onPick:n=>{Sound.play('tap');if(n!==level||won||mode!=='level')load(n);intro()}});
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
-$('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+$('back').onclick=()=>{Sound.play('tap');openHome()};
+$('hback').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ready){layout();[...$('pal').children].forEach(b=>swatchArt(b.firstChild,+b.dataset.k));pagePal(sel)}})});
+
+// ---- Startseite: Level malen, angefangenes Bild weitermalen, fertige Bilder, freies Malen ----
+const thumb=i=>'../art/puzzle/klein/'+i+'.webp';
+const doneOf=c=>{let n=0;for(const ch of c.f||''){let v=ch.charCodeAt(0)-48;while(v){n+=v&1;v>>=1}}return n};
+function openHome(toFree){
+ if(ready&&!won)saveState();store();clearTimeout(winTo);
+ const n=Math.max(1,Math.min(MAIN,save.level||1)),li=levelId(n),c=save.cur,f=save.free;
+ const lc=c&&c.n===n&&c.id===li?doneOf(c):0;
+ let h=`<button class="hbig" id="mlv" type="button"><img src="${thumb(li)}" alt=""><span>Level ${n} ${lc?'weitermalen':'malen'}<small>${NAMES[li]}${lc?` · ${lc} von ${c.nr} Flächen`:''}</small></span></button>`;
+ if(f&&NAMES[f.id]&&doneOf(f))h+=`<button class="hbig alt" id="mfree" type="button"><img src="${thumb(f.id)}" alt=""><span>Weitermalen<small>${NAMES[f.id]} · ${FT[f.t][0]} · ${doneOf(f)} von ${f.nr} Flächen</small></span></button>`;
+ h+=`<button id="mmap" type="button">Levelkarte ansehen</button>`;
+ $('hcont').innerHTML=h;
+ const al=albumIds();
+ $('halb').innerHTML=al.length?`<h3>Meine Bilder <small>${al.length} von ${MAIN}</small></h3><div class="alb">${al.map(i=>`<button type="button" data-v="${i}" aria-label="${NAMES[i]}"><img src="${thumb(i)}" alt="" loading="lazy"></button>`).join('')}</div>`:'';
+ $('mcnt').innerHTML=FT.map((x,i)=>`<button type="button" data-k="${i}" class="${i===(save.ft??1)?'on':''}">${x[0]}<small>${x[1]} Farben</small></button>`).join('');
+ $('mmot').innerHTML=CATS.map(([name,ids])=>`<h4>${name}</h4><div class="mot">${ids.map(i=>`<button type="button" data-id="${i}" aria-label="${NAMES[i]}"><img src="${thumb(i)}" alt="" loading="lazy"><span>${NAMES[i]}</span></button>`).join('')}</div>`).join('');
+ $('win').hidden=true;$('home').hidden=false;$('home').scrollTop=toFree?$('hfree').offsetTop-70:0;
+}
+const closeHome=()=>{$('home').hidden=true};
+$('hcont').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');const n=Math.max(1,Math.min(MAIN,save.level||1));
+ if(b.id==='mlv'){closeHome();if(mode!=='level'||level!==n||won)load(n);intro()}
+ else if(b.id==='mfree'){closeHome();if(mode!=='free'||id!==save.free.id||ft!==save.free.t||won)loadFree(save.free.id,save.free.t);intro()}
+ else if(b.id==='mmap'){closeHome();if(mode!=='level')load(n);openMap()}};
+$('mcnt').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');save.ft=+b.dataset.k;keep();[...$('mcnt').children].forEach(x=>x.classList.toggle('on',x===b))};
+$('mmot').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;Sound.play('tap');closeHome();const t=save.ft??1;
+ if(!(mode==='free'&&id===b.dataset.id&&ft===t&&ready&&!won))loadFree(b.dataset.id,t);intro()};
+$('halb').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)viewPic(b.dataset.v)};
+// Großansicht: durch alle fertigen Bilder wischen (oder Pfeile / Pfeiltasten), Antippen schließt
+let vlist=[],vi=0,vp=null;
+function albumIds(){return CATS.flatMap(c=>c[1]).filter(i=>save.album[i])}
+function vshow(d){const i=vlist[vi],im=$('vimg');im.className='';void im.offsetWidth;if(d)im.className=d>0?'sl':'sr';im.src='../art/puzzle/'+i+'.webp';
+ const n=vlist.length;$('vcap').textContent=NAMES[i]+(n>1?`  ·  ${vi+1} / ${n}`:'');$("viewer").classList.toggle("multi",n>1);$('vprev').hidden=$('vnext').hidden=n<2;$('vhint').textContent=n>1?'Wischen für weitere Bilder · Antippen schließt':'Antippen zum Schließen'}
+function vstep(d){if(vlist.length<2)return;vi=(vi+d+vlist.length)%vlist.length;Sound.play('whoosh');vshow(d)}
+function viewPic(i){vlist=albumIds();if(!vlist.includes(i))vlist.push(i);vi=vlist.indexOf(i);$('viewer').hidden=false;Sound.play('whoosh');vshow(0)}
+function vclose(){$('viewer').hidden=true;Sound.play('tap')}
+$('viewer').addEventListener('pointerdown',e=>{if(e.target.closest('.pp'))return;vp={x:e.clientX,y:e.clientY}});
+$('viewer').addEventListener('pointerup',e=>{if(e.target.closest('.pp')||!vp)return;const dx=e.clientX-vp.x,dy=e.clientY-vp.y;vp=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))vstep(dx<0?1:-1);else if(Math.hypot(dx,dy)<15)vclose()});
+$('viewer').addEventListener('pointercancel',()=>{vp=null});
+$('vprev').onclick=e=>{e.stopPropagation();vstep(-1)};$('vnext').onclick=e=>{e.stopPropagation();vstep(1)};
+addEventListener('keydown',e=>{if($('viewer').hidden)return;if(e.key==='ArrowRight')vstep(1);else if(e.key==='ArrowLeft')vstep(-1);else if(e.key==='Escape')vclose()});
 
 // ---- Gezeichnete Symbole für die Holzknöpfe ----
 function icon(name){
@@ -465,10 +569,11 @@ document.querySelectorAll('.ic2[data-i]').forEach(e=>e.style.backgroundImage=`ur
 Sound.song({bpm:72,mel:[64,0,67,0,72,0,71,69,67,0,64,0,65,0,0,0,62,0,65,0,69,0,67,65,64,0,60,0,62,0,0,0],bass:[48,43,45,41,48,43,41,43]});
 
 Scene.set('../art/malen/atelier.webp');
-load(Math.max(1,Math.min(MAIN,save.level||1)));
+if(save.mode==='free'&&save.free&&NAMES[save.free.id])loadFree(save.free.id,save.free.t);else load(Math.max(1,Math.min(MAIN,save.level||1)));
+openHome();
 requestAnimationFrame(frame);
-if(location.hash==='#test')window.__mz={R:()=>R,fill:r=>fill(r),sel:()=>sel,select,all:()=>{for(let r=0;r<R.length;r++)if(!filled[r]){filled[r]=1;left--}paintAll();ui();win()},left:()=>left,load,view:()=>({vs,vx,vy,fitS,W,H}),tap:tapAt,center:r=>[vx+R[r].lx*vs,vy+R[r].ly*vs],won:()=>won,dirty:()=>{dirty=true}};
-Sound.splash('Malen nach Zahlen',()=>{started=true;intro()});
+if(location.hash==='#test')window.__mz={R:()=>R,fill:r=>fill(r),sel:()=>sel,select,all:()=>{for(let r=0;r<R.length;r++)if(!filled[r]){filled[r]=1;left--}paintAll();ui();win()},left:()=>left,load,view:()=>({vs,vx,vy,fitS,W,H}),tap:tapAt,center:r=>[vx+R[r].lx*vs,vy+R[r].ly*vs],won:()=>won,dirty:()=>{dirty=true},loadFree,home:openHome,mode:()=>mode,pal:()=>pal.length};
+Sound.splash('Malen nach Zahlen',()=>{started=true},'',()=>{started=true;openHome(true)});
 }
 </script>
 </body>
