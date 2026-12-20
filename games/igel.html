@@ -49,7 +49,7 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 </head>
 <body>
 <canvas id="bgc"></canvas>
-<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info" aria-live="polite"></span></div><button class="btn" id="snd"></button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b></div><button class="btn" id="snd"></button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Karte</button></footer>
 <div id="toast"></div>
@@ -74,7 +74,7 @@ const PRE=['igel','drei','stachel','stachel-an','kastanie','puste','puste-schirm
 PRE.forEach(img);
 
 // ---------- Zustand ----------
-let W=0,H=0,dpr=1,s=20,ox=0,oy=0,level=1,L=null,sim=null,state='idle',queue=[],cur=null,aim=null,trail=[],lastTrail=[],parts=[],texts=[],clock=0,shake=0,shots=0,started=false,paused=false,cache={},bgDirty=true,hop=null,endT=0,idleT=0,flash=0;
+let W=0,H=0,dpr=1,s=20,ox=0,oy=0,level=1,L=null,sim=null,state='idle',queue=[],cur=null,aim=null,trail=[],lastTrail=[],parts=[],texts=[],clock=0,shake=0,launchT=-9,shots=0,started=false,paused=false,cache={},bgDirty=true,hop=null,endT=0,idleT=0,flash=0;
 // Kamera: nur am Handy hochkant näher heran; sie fährt dem Igel nach (cam in Metern, 0 = Schleuder links)
 let cam=0,camT=0,camMax=0,baseOx=0,tourT=0,holdT=0,camPx=null;
 const X=x=>ox+x*s,Y=y=>oy-y*s;
@@ -111,7 +111,7 @@ function onEv(e,u,x){
  if(e==='hit'){const m=u.kind==='rac'?'rac':u.m||'holz',v=Math.min(1,.3+x/6);if(m==='rac')knock(m,x);else snd(m,v,()=>knock(m,x));if(x>2&&u.kind!=='rac')chips(u,Math.min(6,Math.floor(x)),.6)}
  else if(e==='gone'){if(u.kind==='rac'){snd('waschbaer',.9,squeak);poof(u.x,u.y,u.r);hudInfo()}else if(u.kind==='block'){snd(u.m+'-bruch',.9,()=>crunch(u.m));chips(u,u.m==='eis'?12:9,1);dust(u.x,u.y,Math.min(1,Math.max(u.w,u.h)*.4))}else if(u.kind==='hedge'){dust(u.x,u.y,.5,1)}}
  else if(e==='boom'){snd('knall',1,boom);shake=14;flash=1;for(let i=0;i<26;i++){const a=Math.random()*7,v=3+Math.random()*7;parts.push({k:'spark',x:u.x,y:u.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.5+Math.random()*.5})}dust(u.x,u.y,2.2,2)}
- else if(e==='launch'){snd('abschuss',.9,()=>{swoosh(.18,.5);boing()})}
+ else if(e==='launch'){snd('abschuss',.9,()=>{swoosh(.18,.5);boing()});launchT=clock;shake=Math.max(shake,5);dust(SX,.15,.9)}
  else if(e==='special'){if(x==='drei')snd('teilen',.9,()=>chord(660));else if(x==='stachel')snd('stachel',.9,()=>swoosh(.22,.35,1500,4500));else if(x==='plumps')snd('plumps',.9,()=>swoosh(.2,.5,2400,300));else if(x==='glide')snd('schirm',.8,()=>swoosh(.12,.8,400,900));else if(x==='drop')snd('plumps',.8,()=>swoosh(.18,.4,1800,400));
   if(window.Coach)Coach.did('special')}
 }
@@ -128,7 +128,7 @@ function load(n){
  queue=L.hedges.slice();cur=null;aim=null;trail=[];lastTrail=[];parts=[];texts=[];shots=0;state='load';endT=0;idleT=0;
  $('lvl').textContent=isFree(n)?'Freies Spiel':'Level '+n;$('win').hidden=true;$('next').textContent=isFree(n)?'Neues Spiel':'Weiter';$('lose').hidden=true;hudInfo();layout();nextHedge(true);if(camMax){cam=camT=camMax;tourT=2.4;holdT=0;ox=baseOx-cam*s;camPx=null}
 }
-function hudInfo(){if(!sim)return;const n=sim.alive('rac');$('info').textContent=n===0?'Alle Waschbären weg!':n===1?'Noch 1 Waschbär':'Noch '+n+' Waschbären'}
+function hudInfo(){}
 function nextHedge(first){if(!queue.length){cur=null;return false}cur=queue.shift();state='load';hop={t:first?.3:0,from:qPos(0)};return true}
 function qPos(i){const r=HEDGE.igel.r,d=Math.min(.82,(SX-.8)/Math.max(1,queue.length-1));return{x:SX-1.05-i*d,y:r}}
 
@@ -195,7 +195,7 @@ function lerp(a,b,t){return a+(b-a)*t}
 function drawU(c,u,al){const x=X(lerp(u.px,u.x,al)),y=Y(lerp(u.py,u.y,al)),a=-lerp(u.pa,u.a,al);
  if(u.kind==='block'||u.kind==='tnt'){const st=u.kind==='tnt'?0:u.hp<u.hp0*.34?2:u.hp<u.hp0*.67?1:0,bw=u.w*s,bh=u.h*s,sp=blockSpr(u.kind==='tnt'?'tnt':u.m,bw,bh,st);c.save();c.translate(x,y);c.rotate(a);c.drawImage(sp,-bw/2,-bh/2,bw,bh);c.restore()}
  else if(u.kind==='rac'){const mood=state==='lost'?'lacht':(u.hit>.25?'au':''),F=racFig(u.s,u.hat,mood),sq=state==='lost'?1+.06*Math.sin(clock*14+u.x):1;c.save();c.translate(x,y);c.rotate(a*.25);c.scale(1/sq,sq);c.drawImage(F.c,-F.ox,-F.oy,F.w,F.h);c.restore();u.hit=Math.max(0,(u.hit||0)-.004)}
- else if(u.kind==='hedge'){const R=u.r*s,mode=u.pierce>0?'an':u.sp==='glide'?'schirm':'',F=hedgeFig(u.type,R,mode);c.save();c.translate(x,y);c.rotate(u.sp==='glide'?Math.sin(clock*3)*.08:a);
+ else if(u.kind==='hedge'){const R=u.r*s,mode=u.pierce>0?'an':u.sp==='glide'?'schirm':'',F=hedgeFig(u.type,R,mode);c.save();c.translate(x,y);{const lt=clock-launchT;if(lt<.35){const q=Math.sin(Math.min(1,lt/.35)*Math.PI)*(1-lt/.35*.4),an=Math.atan2(-(u.y-u.py),(u.x-u.px)||1e-6);c.rotate(an);c.scale(1+.22*q,1-.15*q);c.rotate(-an)}}c.rotate(u.sp==='glide'?Math.sin(clock*3)*.08:a);
   if(u.pierce>0){c.globalCompositeOperation='lighter';c.globalAlpha=.75;const im=img('aura'),z=R*3.4;if(im)c.drawImage(im,-z/2,-z/2,z,z);else{c.fillStyle='rgba(255,240,200,.35)';c.beginPath();c.arc(0,0,R*1.5,0,7);c.fill()}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
   c.drawImage(F.c,-F.ox,-F.oy,F.w,F.h);c.restore()}}
 // Erdhügel: gemalte, waagerecht kachelbare Bodenstücke je Welt (huegel-<art>), jede zweite Kachel gespiegelt, damit keine Naht sichtbar wird
@@ -211,11 +211,11 @@ function drawHill(c,h){const x0=X(h.x0),x1=X(h.x1),y=Y(h.h),gy=oy,im=img('huegel
  c.save();c.beginPath();c.roundRect(x0,y,x1-x0,gy-y+4,[Math.min(18,(x1-x0)*.1),Math.min(18,(x1-x0)*.1),0,0]);c.clip();
  const gr=c.createLinearGradient(0,y,0,gy);gr.addColorStop(0,'#8a6038');gr.addColorStop(1,'#5a3a20');c.fillStyle=gr;c.fillRect(x0,y,x1-x0,gy-y+4);
  c.restore();c.fillStyle=L.w===2?'#f2f6fa':'#6a9e3e';c.beginPath();c.roundRect(x0-2,y-3,x1-x0+4,Math.max(6,s*.22),6);c.fill()}
-// Schleuder: gemaltes Bild 232×300, Lederschlaufen bei 17 % / 83 % der Breite und 12 % der Höhe
-const SLH=(SY+.1)/.86,SLW=SLH*232/300;
-function slingTop(){return{l:{x:SX+(.17-.5)*SLW,y:SLH*.86},r:{x:SX+(.83-.5)*SLW,y:SLH*.86}}}
+// Schleuder: gemaltes Bild 377×640 (Set mit Schlaufe und Band). Igel-Mitte in Ruhe bei 51 % / 21,6 %, Bänder unter den Wicklungen bei 19 % / 83 % und 17 %
+const SLH=(SY+.04)/(1-.216),SLW=SLH*377/640,SLX=.511;
+function slingTop(){const y=SLH*(1-.17)-.04;return{l:{x:SX+(.19-SLX)*SLW,y},r:{x:SX+(.83-SLX)*SLW,y}}}
 function drawSling(c,front){const im=img(front?'schleuder-vorne':'schleuder');const h=SLH*s,w=SLW*s,x=X(SX),y=oy+s*.04;
- if(im){c.drawImage(im,x-w/2,y-h,w,h);return}
+ if(im){c.drawImage(im,x-w*SLX,y-h,w,h);return}
  if(front)return;c.strokeStyle='#6a4424';c.lineCap='round';c.lineWidth=s*.24;c.beginPath();c.moveTo(x,y);c.lineTo(x,Y(SY-.5));c.lineTo(X(SX-.3),Y(SY+.18));c.moveTo(x,Y(SY-.5));c.lineTo(X(SX+.3),Y(SY+.18));c.stroke()}
 // Schlaufe, Bänder und Igel als eine Einheit: alles hängt an der Lage der Schlaufe (Bildschirmkoordinaten)
 // spr = Schlaufe ohne Igel: federt nach dem Loslassen vor, schwingt über die Ruhelage hinaus und pendelt aus
@@ -224,17 +224,17 @@ function springStep(dt,hp){if(hp){spr.x=hp.x;spr.y=hp.y;spr.vx=spr.vy=0;return}
  const k=260,d=7.5;spr.vx+=((SX-spr.x)*k-spr.vx*d)*dt;spr.vy+=((SY-spr.y)*k-spr.vy*d)*dt;spr.x+=spr.vx*dt;spr.y+=spr.vy*dt}
 function slingGeo(p,R){const t=slingTop(),mx=X((t.l.x+t.r.x)/2),my=Y(t.l.y),hx=X(p.x),hy=Y(p.y);let dx=hx-mx,dy=hy-my;const L0=Math.hypot(dx,dy);
  if(L0<.001){dx=0;dy=1}else{dx/=L0;dy/=L0}{const k=Math.min(1,L0/(s*.9)),k2=k*k*(3-2*k);dx*=k2;dy=dy*k2+(1-k2);if(dy<.35){dy=.35}const n=Math.hypot(dx,dy);dx/=n;dy/=n}
- const pull=Math.min(1,L0/(s*MAXPULL*1.1)),th=Math.atan2(-dx,dy),im=img('schlaufe'),w=R*(1.85+pull*.25),ph=im?w*im.naturalHeight/im.naturalWidth:w*.45;
- const cx=hx+dx*R*.5,cy=hy+dy*R*.5,ax=Math.cos(th),ay=Math.sin(th);
- const e1={x:cx-ax*w*.47-dx*ph*.28,y:cy-ay*w*.47-dy*ph*.28},e2={x:cx+ax*w*.47-dx*ph*.28,y:cy+ay*w*.47-dy*ph*.28};
+ const pull=Math.min(1,L0/(s*MAXPULL*1.1)),th=Math.atan2(-dx,dy),im=img('schlaufe'),w=R*(2.15+pull*.2),ph=im?w*im.naturalHeight/im.naturalWidth:w*.55,off=R*(.5-pull*.15);
+ const cx=hx+dx*off,cy=hy+dy*off,ax=Math.cos(th),ay=Math.sin(th);
+ const e1={x:cx-ax*w*.46+dx*ph*.12,y:cy-ay*w*.46+dy*ph*.12},e2={x:cx+ax*w*.46+dx*ph*.12,y:cy+ay*w*.46+dy*ph*.12};
  const tl={x:X(t.l.x),y:Y(t.l.y)},tr={x:X(t.r.x),y:Y(t.r.y)};
  // jedes Band geht zum näheren Ende, damit sie sich nicht kreuzen
  const sw=Math.hypot(e1.x-tl.x,e1.y-tl.y)+Math.hypot(e2.x-tr.x,e2.y-tr.y)>Math.hypot(e2.x-tl.x,e2.y-tl.y)+Math.hypot(e1.x-tr.x,e1.y-tr.y);
  return{dx,dy,th,w,ph,cx,cy,pull,tl,tr,el:sw?e2:e1,er:sw?e1:e2}}
-function band(c,a,b,back,pull){const len=Math.hypot(b.x-a.x,b.y-a.y),th=Math.max(3,s*.15*(1-pull*.45)),im=img(back?'gummi-hinten':'gummi');
+function band(c,a,b,back,pull){const len=Math.hypot(b.x-a.x,b.y-a.y),th=Math.max(3,s*.13*(1-pull*.4)),im=img(back?'gummi-hinten':'gummi');
  c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
  if(im)c.drawImage(im,-th*.3,-th/2,len+th*.6,th);else{c.strokeStyle=back?'#5a2a1a':'#7a3a22';c.lineWidth=th*.7;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(len,0);c.stroke()}c.restore()}
-function pouchDraw(c,G){const im=img('schlaufe');if(!im)return;c.save();c.translate(G.cx,G.cy);c.rotate(G.th);c.drawImage(im,-G.w/2,-G.ph*.45,G.w,G.ph);c.restore()}
+function pouchDraw(c,G){const im=img('schlaufe');if(!im)return;c.save();c.translate(G.cx,G.cy);c.rotate(G.th);c.drawImage(im,-G.w/2,0,G.w,G.ph);c.restore()}
 // Igel in der Schlaufe: beim Spannen in Zugrichtung gestaucht, quer etwas breiter; bei voller Spannung zittert er
 function heldHedge(c,type,p,G){const R=HEDGE[type].r*s,F=hedgeFig(type,R,''),q=G.pull,ang=Math.atan2(G.dy,G.dx);let x=X(p.x),y=Y(p.y);
  if(aim&&aim.p>.93){x+=(Math.random()-.5)*1.6;y+=(Math.random()-.5)*1.6}
