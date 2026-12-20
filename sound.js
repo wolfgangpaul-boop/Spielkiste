@@ -4,13 +4,13 @@ try{document.fonts.load('700 20px Spielschrift').then(()=>dispatchEvent(new Even
 // Schnelle Bildschirme (120–165 Hz, viele Laptops) würden jedes Spiel zwei- bis dreimal so oft neu malen lassen wie nötig:
 // Lüfter laufen hoch, der Rechner wird zäh. Darum bekommen alle Spiele höchstens etwa 60 Bilder pro Sekunde.
 // Alle Bildaufträge eines Bildes laufen gemeinsam; bei 165 Hz wird nur jedes dritte Bild genutzt, bei 120/144 Hz jedes zweite.
-(()=>{const R=window.requestAnimationFrame.bind(window);let q=new Map(),id=0,on=false,k=0,lt=0,ema=16.7;
+(()=>{const R=window.requestAnimationFrame.bind(window);let q=new Map(),cur=null,id=0,on=false,k=0,lt=0,ema=16.7;
  function pump(t){if(lt){const d=t-lt;if(d>2&&d<40)ema+=(d-ema)*.08}lt=t;
   const div=ema<9.5?Math.max(1,Math.round(16.667/ema)):1;
-  if(++k<div){R(pump);return}k=0;on=false;const run=q;q=new Map();
-  for(const f of run.values())try{f(t)}catch(e){setTimeout(()=>{throw e})}}
+  if(++k<div){R(pump);return}k=0;on=false;cur=q;q=new Map();
+  for(const f of cur.values())try{f(t)}catch(e){setTimeout(()=>{throw e})}cur=null}
  window.requestAnimationFrame=f=>{const i=++id;q.set(i,f);if(!on){on=true;R(pump)}return i};
- window.cancelAnimationFrame=i=>{q.delete(i)};
+ window.cancelAnimationFrame=i=>{q.delete(i);if(cur)cur.delete(i)};
  window.__fps={get div(){return ema<9.5?Math.max(1,Math.round(16.667/ema)):1},get ms(){return ema}};
 })();
 (()=>{
@@ -216,7 +216,7 @@ window.Sound={play,roll,start,stop,button,splash,rate,song(s){song=s;step=0},sta
   if(st.move){dot.style.setProperty('--dx',st.move[0]+'px');dot.style.setProperty('--dy',st.move[1]+'px')}
   tip.innerHTML=`${run.steps.length>1?`<small>${run.i+1} von ${run.steps.length}</small>`:''}${st.text}<br><button type="button">Verstanden</button>`;
   tip.querySelector('button').onclick=e=>{e.stopPropagation();next()};
-  const place=()=>{const cov=document.querySelector('.lm,.splash');tip.style.visibility=cov?'hidden':'';if(cov){dot.style.display='none';run.raf=requestAnimationFrame(place);return}const p=st.at&&st.at();if(p){dot.style.left=p.x+'px';dot.style.top=p.y+'px';dot.style.display=''}else dot.style.display='none';
+  const place=()=>{if(!run)return;const cov=document.querySelector('.lm,.splash');tip.style.visibility=cov?'hidden':'';if(cov){dot.style.display='none';run.raf=requestAnimationFrame(place);return}const p=st.at&&st.at();if(p){dot.style.left=p.x+'px';dot.style.top=p.y+'px';dot.style.display=''}else dot.style.display='none';
    const y=p?p.y:innerHeight/2;if(st.tip==='top'){tip.style.bottom='';tip.style.top='calc(10px + env(safe-area-inset-top))'}else if(st.tip==='bottom'){tip.style.top='';tip.style.bottom='calc(96px + env(safe-area-inset-bottom))'}else if(y>innerHeight*.55){tip.style.top='';tip.style.bottom=(innerHeight-y+52)+'px'}else{tip.style.bottom='';tip.style.top=(y+52)+'px'}
    run.raf=requestAnimationFrame(place)};
   cancelAnimationFrame(run.raf);place()}
