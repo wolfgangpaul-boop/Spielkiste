@@ -2,6 +2,8 @@
 (()=>{
 const RP=globalThis.RP,T=RP.T,S=RP.S,hyp=Math.hypot;
 const sfx=n=>RP.sfx&&RP.sfx(n),say=(t,o)=>RP.say&&RP.say(t,o),fx=(n,...a)=>RP.fx&&RP.fx(n,...a);
+// Freies Spiel (flipper.html legt RP_FREE an): Kugelzahl, Kugelretter
+RP.BALLS=(globalThis.RP_FREE&&globalThis.RP_FREE.balls)||3;const FSAVE=(globalThis.RP_FREE&&globalThis.RP_FREE.saver)||0;
 const TH=RP.TH||{},RU=RP.RU=Object.assign({saver:0,kickStart:true,kickAlways:false,noTimer:false},RP.TH?null:{own:'tickets'},TH.rule);
 // Alle Texte der Anzeige; jeder Tisch tauscht sie gegen seine eigene Geschichte
 const TX=RP.TX=Object.assign({start:'KNOPF SAGT: MACH DIE LICHTER AN!',startAnim:'knopf',done:' LEUCHTET!',allDone:'ALLE LICHTER AN! AB INS ZELT!',next:'NAECHSTER AUFTRAG IM ZELT',finale:'FEUERWERK!',mb:'GONDEL-MULTIBALL',
@@ -28,7 +30,7 @@ function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[RU.k
  T.drops.forEach(d=>{d.up=true;d.s.on=true});S.gondolas.forEach(g=>g.lit=false);T.magnet.pull=false;T.flips.forEach(f=>f.down=false)}
 function serve(auto){const b=RP.newBall();if(auto)after(.7,()=>{if(b.st==='plunger')RP.launch(b,.7)});else G.state='plunge';return b}
 RP.AIMW=.085; // halbe Breite des Skillshot-Felds auf der Abschuss-Anzeige
-RP.plunge=p=>{const b=S.balls.find(b=>b.st==='plunger');if(b&&G.state==='plunge'){RP.launch(b,p);G.state='play';if(G.aim&&Math.abs(p-G.aim)<=RP.AIMW){G.aim=0;add(10000);say('SKILLSHOT 10.000',{dur:2,big:true});sfx('win')}else G.aim=0;if(RU.saver)G.saver=Math.max(G.saver,S.time+RU.saver)}};
+RP.plunge=p=>{const b=S.balls.find(b=>b.st==='plunger');if(b&&G.state==='plunge'){RP.launch(b,p);G.state='play';if(G.aim&&Math.abs(p-G.aim)<=RP.AIMW){G.aim=0;add(10000);say('SKILLSHOT 10.000',{dur:2,big:true});sfx('win')}else G.aim=0;{const sv=Math.max(RU.saver||0,FSAVE);if(sv)G.saver=Math.max(G.saver,S.time+sv)}}};
 const inPlay=()=>S.balls.filter(b=>b.st!=='lost').length;
 
 function modeStart(){let i=(G.lastMode+1)%4;for(let k=0;k<4&&G.done[i];k++)i=(i+1)%4;const m=MODES[i];G.lastMode=i;
@@ -132,7 +134,7 @@ function drain(b){const n=inPlay();
  const sum=G.tilt?0:items.reduce((s,i)=>s+i[1],0)*G.mult;G.bonus={items,sum,t:0,dur:G.tilt?1.2:4.2,mult:G.mult};G.state='bonus'}
 function nextBall(){G.score+=G.bonus.sum;G.bonus=null;
  if(G.extra>0){G.extra--;say('EXTRAKUGEL',{dur:1.8})}else G.ball++;
- if(G.ball>3){G.state='over';G.over=true;RP.onOver&&RP.onOver(G.score);return}
+ if(G.ball>RP.BALLS){G.state='over';G.over=true;RP.onOver&&RP.onOver(G.score);return}
  newBallState();serve();say('KUGEL '+G.ball,{dur:1.6})}
 
 // ----- Eingaben -----

@@ -58,7 +58,12 @@ const WORLDS=[
  {name:'Lampionketten',sky:['#140818','#3a1440','#6a2a4e'],neu:'Zwei Laternen an einer Schnur gehen gemeinsam auf.'},
  {name:'Das große Fest',sky:['#0a0618','#2a1046','#6a2050'],neu:'Alles auf einmal: das große Fest.'}];
 const MAIN=60;
+// Freies Spiel: Laternen, Ziel, Tempo, Besonderheiten, Wind und Himmel selbst wählen (save.fp). Zählt nicht für die Level.
+const FREE=1e7,isFree=n=>n>=FREE;let fcfg={lan:1,goal:1,tempo:1,spec:0,wind:0,world:0};
 function cfg(n){
+ if(isFree(n)){const f=fcfg,sp=f.spec,c={n,w:f.world%WORLDS.length,k:.76,cols:5,lan:[14,22,32][f.lan]||22,ratio:[.45,.62,.8][f.goal]||.62,
+   big:sp?2:0,star:sp?1:0,dark:sp===2?3:0,pairs:sp===2?2:0,wind:f.wind?1:0,fast:[.6,1,1.35][f.tempo]||1};
+  c.goal=Math.max(2,Math.round(c.lan*c.ratio));return c}
  const w=Math.min(5,Math.floor((n-1)/10)),k=(n-1)%10,over=Math.max(0,n-MAIN);
  const c={n,w,k,cols:Math.min(5,2+Math.floor((n+3)/8)),big:0,star:0,wind:0,pairs:0,dark:0,fast:1};
  if(n<=MAIN){
@@ -201,7 +206,7 @@ function sceneOf(k){Scene.set('../art/laternen/welt'+(k+1)+'.webp',()=>{if(L&&L.
 const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'laternen',save,score:save.max-1},'*')};
 let fails=0,hintOn=false,hint=null,hintT=0;
 function load(n){
- level=Math.max(1,n);const prevW=L?L.w:-1;L=cfg(level);save.level=level;save.max=Math.max(save.max,level);keep();
+ level=Math.max(1,n);const prevW=L?L.w:-1;L=cfg(level);if(isFree(level)){save.mode='free';save.fseed=level}else{save.mode='';save.level=level;save.max=Math.max(save.max,level)}keep();
  sizeFor();makeSprites();sceneOf(L.w);if(L.w!==prevW)makeBg();
  const r=rng(level*977+4242);lan=[];rings=[];parts=[];texts=[];flashes=[];puffs=[];skyGlow=0;popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;puffsLeft=PUFFS;blow=null;
  hintOn=false;
@@ -217,7 +222,7 @@ function load(n){
  // Lampionketten: Paare, die sich gemeinsam bewegen
  for(let i=0;i<L.pairs;i++){const a=lan[L.big+i*2],b=lan[L.big+i*2+1];if(!a||!b||a.star||b.star)continue;a.mate=b;b.mate=a;b.col=a.col;b.x=Math.min(W-R0*2,a.x+RING*.9);b.y=a.y;b.vx=a.vx;b.vy=a.vy}
  wind=0;windT=r()*10;
- $('lvl').textContent='Level '+level;$('win').hidden=true;
+ $('lvl').textContent=isFree(level)?'Freies Spiel':'Level '+level;$('win').hidden=true;$('next').textContent=isFree(level)?'Neues Spiel':'Weiter';
  const mk=L.goal/L.lan*100;$('mark').style.left=mk+'%';$('markt').style.left=mk+'%';$('markt').textContent='Ziel';
  hud();
 }
@@ -232,7 +237,7 @@ function fxTint(n,g){const key=n+g;if(fxT[key])return fxT[key];const I=FX[n],c=d
  x.globalCompositeOperation='multiply';const [r,gg,b]=g.split(',').map(Number);x.fillStyle=`rgb(${Math.round((r+255)/2)},${Math.round((gg+235)/2)},${Math.round((b+200)/2)})`;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(I,0,0);return fxT[key]=c}
 const tinted={};function tintDot(col){if(tinted[col])return tinted[col];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(DOT,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,64,64);x.globalCompositeOperation='lighter';x.globalAlpha=.55;x.drawImage(DOT,16,16,32,32);return tinted[col]=c}
 function hud(){[...$('puff').children].forEach((e,i)=>e.classList.toggle('off',i>=puffsLeft));$('cnt').textContent=popped;$('goal').textContent='/ '+L.goal;$('fill').style.width=(popped/L.lan*100)+'%';
- $('info').textContent=level>MAIN?'Endlose Nacht':WORLDS[L.w].name}
+ $('info').textContent=isFree(level)?WORLDS[L.w].name:level>MAIN?'Endlose Nacht':WORLDS[L.w].name}
 let toastT=0;function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
 // bester Platz für den Funken (für die Zielhilfe): die Laterne mit den meisten Nachbarn in Reichweite
 function bestSpot(){const A=lan.filter(o=>o.alive);let b=null,bc=-1;for(const o of A){let c=0;for(const q of A)if(Math.hypot(q.x-o.x,q.y-o.y)<RING*.95)c+=q.big?.6:1;if(c>bc){bc=c;b=o}}return b}
@@ -340,7 +345,7 @@ function finish(){
  const ok=popped>=L.goal;
  if(ok){
   fails=0;const two=L.goal+Math.ceil((L.lan-L.goal)/2),three=Math.min(L.lan,Math.max(two+1,Math.ceil(L.lan*.9))),perfect=popped>=L.lan,st=popped>=three?3:popped>=two?2:1;
-  save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);store();
+  if(!isFree(level)){save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1)}store();
   Sound.play('win');if(perfect||st===3){finale(perfect?12:5);texts.push({x:W/2,y:H*.32,t:0,s:perfect?'Perfekt!':'Sehr gut!',c:'#f3d48a',big:1,life:3.4})}
   setTimeout(()=>{$('wint').textContent=perfect?'Alle Laternen!':st===3?'Sehr gut!':st===2?'Wunderschön!':'Geschafft!';$('wintext').textContent=`${popped} von ${L.lan} Laternen, längste Kette ${best}.`;
    $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chime(8+k*3,.18)},250+k*260))},perfect?4600:st===3?2900:900);
@@ -431,7 +436,7 @@ function coach(){
   {id:'goal',at:()=>{const e=$('mark').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+4}},tip:'top',text:'Bring den Balken bis zur Ziel-Marke. Pro Versuch hast du nur einen Funken.'}]);
 }
 function intro(){
- if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[L.w].neu)setTimeout(()=>{const k='laternen-welt'+L.w,t='Neue Welt: '+WORLDS[L.w].name+'. '+WORLDS[L.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
+ if(isFree(level)){}else if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[L.w].neu)setTimeout(()=>{const k='laternen-welt'+L.w,t='Neue Welt: '+WORLDS[L.w].name+'. '+WORLDS[L.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
  else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3000),300);
  if(window.Coach&&!Coach.seen('laternen'))setTimeout(coach,700);
  else if(window.Coach&&!Coach.seen('laternen-pusten')&&level<=MAIN)setTimeout(()=>{const R=cv.getBoundingClientRect(),h=bestSpot();Coach.run('laternen-pusten',[{id:'blow',at:()=>h?{x:R.left+h.x,y:R.top+h.y}:null,tip:'bottom',text:'Neu: Wische über den Himmel. Dein Atem pustet die Laternen zusammen. Drei Puster hast du pro Versuch, dann tippst du zum Zünden.'}]);},700);
@@ -439,22 +444,34 @@ function intro(){
 function openMap(){
  const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:['#3a3a8a','#6a3a7a','#2a4a8a','#2a6a7a','#8a2a5a','#7a2a6a'][k],bg:'../art/laternen/welt'+(k+1)+'.webp'}));
  worlds.push({name:'Endlose Nacht',from:MAIN+1,to:1e9,color:'#3a2a5a',bg:'../art/laternen/welt6.webp'});
- LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
+ LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:isFree(level)?save.level||1:level,totalStars:MAIN*3,free:{onClick:()=>openFree()},
   special:n=>n<=MAIN&&n%10===0?{kind:'end'}:null,
   onPick:n=>{Sound.play('tap');fails=0;load(n);intro()},onClose:()=>{}});
 }
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 $('redo').onclick=()=>{Sound.play('tap');load(level)};
 $('again').onclick=()=>{Sound.play('tap');load(level)};
-$('next').onclick=()=>{Sound.play('tap');load(level+1);intro()};
+$('next').onclick=()=>{Sound.play('tap');if(isFree(level)){$('win').hidden=true;openFree();return}load(level+1);intro()};
+function openFree(onClose){
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein eigenes Laternenfest zusammen. Freie Nächte zählen nicht für die Levelkarte.',value:save.fp,
+  groups:[
+   {id:'lan',label:'Laternen',choices:[{v:0,t:'Wenige'},{v:1,t:'Mittel'},{v:2,t:'Viele'}],def:1},
+   {id:'goal',label:'Ziel',choices:[{v:0,t:'Leicht',sub:'knapp die Hälfte'},{v:1,t:'Mittel',sub:'zwei Drittel'},{v:2,t:'Schwer',sub:'vier Fünftel'}],def:1},
+   {id:'tempo',label:'Laternen schweben',choices:[{v:0,t:'Ruhig'},{v:1,t:'Normal'},{v:2,t:'Flott'}],def:1},
+   {id:'spec',label:'Besondere Laternen',choices:[{v:0,t:'Keine'},{v:1,t:'Große und Stern'},{v:2,t:'Alle',sub:'auch dunkle und Paare'}]},
+   {id:'wind',label:'Wind',choices:[{v:0,t:'Ohne'},{v:1,t:'Mit'}]},
+   {id:'world',label:'Himmel',pics:true,choices:WORLDS.map((w,k)=>({v:k,t:w.name,img:'../art/laternen/welt'+(k+1)+'.webp',bg:w.sky[1]}))}],
+  onStart:v=>{save.fp=v;fcfg={...fcfg,...v};Sound.play('tap');started=true;fails=0;load(FREE+1+(Math.random()*9e6|0));intro()},onClose});
+}
 $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
 Sound.button($('snd'));
 Sound.song({bpm:66,mel:[69,0,0,72,0,76,0,0,74,0,72,0,69,0,0,0,67,0,0,69,0,72,0,0,71,0,67,0,64,0,0,0],bass:[45,41,48,43,45,41,43,40]});
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(!paused)last=performance.now()});
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{layout();for(const o of lan){o.x=Math.min(o.x,W-R0);o.y=Math.min(o.y,H*.8)}})});
-layout();load(Math.max(1,save.level||1));requestAnimationFrame(frame);
+if(save.fp)fcfg={...fcfg,...save.fp};
+layout();load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level||1));requestAnimationFrame(frame);
 if(location.hash==='#test')window.__lf={load,update,cfg,lan:()=>lan,state:()=>state,popped:()=>popped,L:()=>L,setFails:f=>fails=f,tap:(x,y)=>{started=true;cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:x+cv.getBoundingClientRect().left,clientY:y+cv.getBoundingClientRect().top}))}};
-Sound.splash('Laternenfest',()=>{started=true;intro()});
+Sound.splash('Laternenfest',()=>{started=true;intro()},'',()=>openFree(()=>{started=true;intro()}));
 }
 </script>
 </body>

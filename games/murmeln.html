@@ -78,7 +78,12 @@ const MAIN=60;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 // Einstellungen eines Levels: Becher, Weichen, Tempo, Abstand, Mechaniken
+// Freies Spiel: Becher, Tempo, Murmeln, Weichen, Farbtöpfe, Trichter und Brett selbst wählen (save.fp). Zählt nicht für die Level.
+const FREE=1e7,isFree=n=>n>=FREE;let fcfg={cups:1,tempo:1,count:1,flip:0,paint:0,entries:0,world:0};
 function cfg(n){
+ if(isFree(n)){const f=fcfg,cups=[3,4,5,6,7,8][f.cups]||4,t=f.tempo;
+  return{n,w:f.world%WORLDS.length,seed:n*7919+17,cups,skew:cups>=5?.45:0,count:[15,25,40][f.count]||25,speed:[.088,.11,.14][t],gap:[2.6,2.1,1.7][t],
+   flip:f.flip?Math.min(3,Math.max(1,cups-3)):0,paint:f.paint?(cups>=5?2:1):0,entries:f.entries?2:1,join:f.entries===2}}
  const w=Math.min(5,Math.floor((n-1)/10)),k=(n-1)%10,over=Math.max(0,n-MAIN);
  const c={n,w,seed:n*7919+17};
  if(n<=MAIN){
@@ -470,7 +475,7 @@ function draw(){
   else{g.fillStyle=f.col;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()}}
  g.globalAlpha=1;
  // Startzeichen
- if(state==='ready'){const t=readyT;g.save();g.globalAlpha=Math.min(1,t*3,(2.2-t)*3);g.font='800 46px Spielschrift,system-ui';g.textAlign='center';g.fillStyle='#ffe28a';g.strokeStyle='rgba(50,20,5,.8)';g.lineWidth=7;const s=t<1.2?'Level '+level:'Los!';g.strokeText(s,W/2,H*.45);g.fillText(s,W/2,H*.45);g.restore()}
+ if(state==='ready'){const t=readyT;g.save();g.globalAlpha=Math.min(1,t*3,(2.2-t)*3);g.font='800 46px Spielschrift,system-ui';g.textAlign='center';g.fillStyle='#ffe28a';g.strokeStyle='rgba(50,20,5,.8)';g.lineWidth=7;const s=t<1.2?(isFree(level)?'Freies Spiel':'Level '+level):'Los!';g.strokeText(s,W/2,H*.45);g.fillText(s,W/2,H*.45);g.restore()}
 }
 let readyT=0,drops=[];
 const SCH0=new Image();SCH0.src='../art/murmeln/scheibe0.webp';
@@ -560,10 +565,10 @@ cv.addEventListener('pointerleave',()=>{for(const s of sws)s.hover=0;cv.style.cu
 
 // ---------- Ablauf ----------
 function load(n){
- level=n;save.level=n;save.max=Math.max(save.max,n);keep();
+ level=n;if(isFree(n)){save.mode='free';save.fseed=n}else{save.mode='';save.level=n;save.max=Math.max(save.max,n)}keep();
  C=cfg(n);buildLevel(C);marbles=[];fx=[];drops=[];errors=0;done=0;spawned=0;paused=false;
  ['win','fail','pause'].forEach(id=>$(id).hidden=true);
- $('lvl').textContent='Level '+n;
+ $('lvl').textContent=isFree(n)?'Freies Spiel':'Level '+n;$('next').textContent=isFree(n)?'Neues Spiel':'Weiter';
  const w=C.w;bgImg=new Image();bgImg.onload=()=>{if(C&&C.w===w)drawStatic()};bgImg.onerror=()=>{if(!bgImg.dataset.f){bgImg.dataset.f=1;bgImg.src='../art/murmeln/brett.webp'}};bgImg.src='../art/murmeln/welt'+(w+1)+'.webp';{const t=WORLDS[w].tint,n=parseInt(t.slice(1),16);document.documentElement.style.setProperty('--scene-tint',`rgba(${n>>16},${n>>8&255},${n&255},.28)`);Scene.set('../art/murmeln/welt'+(w+1)+'.webp',()=>{if(C&&C.w===w&&W&&edges.every(e=>e.pts))drawStatic()},[.1,.2,.8,.85])} // nur die saubere Brettmitte, ohne Kante und Werkzeug am Rand
  layout();ui();
  state='ready';readyT=0;
@@ -576,7 +581,7 @@ function ui(){$('info').textContent=`${done} von ${C.count} Murmeln`;$('pausebtn
 function win(){
  if(state!=='play')return;state='won';
  const s=errors===0?3:errors===1?2:1;
- save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1;store();
+ if(!isFree(level)){save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1}store();
  Sound.play('win');
  for(const u of cups)burst(u.px,u.py,[colOf(u.col).c,'#ffc93a','#fff'],14,300,'conf');
  setTimeout(()=>{
@@ -590,7 +595,7 @@ function win(){
 }
 function lose(){if(state!=='play')return;state='lost';Sound.play('lose');setTimeout(()=>{$('fail').hidden=false},900)}
 function intro(){
- if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[C.w].neu)setTimeout(()=>{const k='murmeln-welt'+C.w,t='Neue Welt: '+WORLDS[C.w].name+'. '+WORLDS[C.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
+ if(isFree(level)){}else if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[C.w].neu)setTimeout(()=>{const k='murmeln-welt'+C.w,t='Neue Welt: '+WORLDS[C.w].name+'. '+WORLDS[C.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
  else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3000),300);
  if(window.Coach&&!Coach.seen('murmeln'))setTimeout(coach,600);
 }
@@ -607,7 +612,7 @@ function setPause(p){if(p&&Sound.roll)Sound.roll(0);if(state==='won'||state==='l
 $('pausebtn').onclick=()=>{Sound.play('tap');setPause(!paused)};
 $('resume').onclick=()=>{Sound.play('tap');setPause(false)};
 $('redo').onclick=()=>{Sound.play('tap');load(level)};
-$('next').onclick=()=>{Sound.play('tap');load(level+1);intro()};
+$('next').onclick=()=>{Sound.play('tap');if(isFree(level)){$('win').hidden=true;openFree();return}load(level+1);intro()};
 $('again').onclick=()=>{Sound.play('tap');load(level)};
 $('fagain').onclick=()=>{Sound.play('tap');load(level)};
 $('fmap').onclick=()=>{Sound.play('tap');openMap()};
@@ -617,12 +622,25 @@ function openMap(){
  const wasPaused=paused;if(state==='play')setPause(true);
  const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:w.color,bg:'../art/murmeln/welt'+(k+1)+'.webp'}));
  worlds.push({name:'Endlose Bahn',from:MAIN+1,to:1e9,color:'#6a4f3a',bg:'../art/murmeln/welt6.webp'});
- LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
+ LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:isFree(level)?save.level||1:level,totalStars:MAIN*3,free:{onClick:()=>openFree()},
   special:n=>n<=MAIN&&n%10===0?{kind:'end'}:null,
   onPick:n=>{Sound.play('tap');load(n);intro()},
   onClose:()=>{}});
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
+function openFree(onClose){
+ if(started&&(state==='play'||state==='ready'))setPause(true);
+ FreePlay.open({title:'Freies Spiel',intro:'Stell dir deine eigene Murmelbahn zusammen. Freie Bahnen zählen nicht für die Levelkarte.',value:save.fp,
+  groups:[
+   {id:'cups',label:'Becher',choices:[3,4,5,6,7,8].map((k,i)=>({v:i,t:String(k)})),def:1},
+   {id:'tempo',label:'Tempo',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Normal'},{v:2,t:'Schnell'}],def:1},
+   {id:'count',label:'Murmeln',choices:[{v:0,t:'15'},{v:1,t:'25'},{v:2,t:'40'}],def:1},
+   {id:'entries',label:'Trichter',choices:[{v:0,t:'Einer'},{v:1,t:'Zwei',sub:'getrennt'},{v:2,t:'Zwei',sub:'in eine Bahn'}]},
+   {id:'flip',label:'Blaue Kippweichen',choices:[{v:0,t:'Ohne'},{v:1,t:'Mit'}]},
+   {id:'paint',label:'Farbtöpfe',choices:[{v:0,t:'Ohne'},{v:1,t:'Mit'}]},
+   {id:'world',label:'Brett',pics:true,choices:WORLDS.map((w,k)=>({v:k,t:w.name,img:'../art/murmeln/welt'+(k+1)+'.webp',bg:w.color}))}],
+  onStart:v=>{save.fp=v;fcfg={...fcfg,...v};Sound.play('tap');started=true;load(FREE+1+(Math.random()*9e6|0));intro()},onClose});
+}
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(layout)});
 
 // ---------- Gemalte Symbole für die Holzknöpfe ----------
@@ -648,11 +666,12 @@ document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url
  show();$('snd').onclick=()=>{real.click();show()}}
 Sound.song({bpm:92,mel:[72,0,76,0,79,0,76,0,74,0,77,0,81,0,77,0,72,0,76,0,79,0,84,0,83,0,79,0,74,0,0,0],bass:[48,53,48,55,48,53,55,43]});
 
-load(Math.max(1,save.level||1));
+if(save.fp)fcfg={...fcfg,...save.fp};
+load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level||1));
 requestAnimationFrame(frame);
 if(location.hash==='#test')window.__mb={load,cfg,sws:()=>sws,srcs:()=>srcs,cups:()=>cups,marbles:()=>marbles,edges:()=>edges,route,state:()=>state,errors:()=>errors,errLog:()=>errLog,done:()=>done,start:()=>{started=true;state='play'},
  speed:k=>{C.speed*=k;C.gap/=k;speedPx=C.speed*bh},setGap:v=>{C.gap=v},geo:()=>({W,H,ox,oy,bw,bh,tw,sr,cw,chh})};
-Sound.splash('Murmelbahn',()=>{started=true;intro()});
+Sound.splash('Murmelbahn',()=>{started=true;intro()},'',()=>openFree(()=>{started=true;intro()}));
 }
 </script>
 </body>

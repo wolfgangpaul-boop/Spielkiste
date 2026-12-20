@@ -537,7 +537,7 @@ addEventListener('pagehide',keep);
 let FN=1;/* Schritte seit dem letzten Bild: Effekte laufen auf 60-Hz- und 144-Hz-Bildschirmen gleich schnell */
 // Levelkarte deckt alles zu: dann muss das Spielfeld nicht jedes Bild neu gemalt werden
 const mapOn=()=>!!(window.LevelMap&&LevelMap.isOpen);
-function loop(now){FN=0;if(paused){last=now;acc=0}else{acc+=Math.min(100,now-last)/16.667;last=now;while(acc>=1){step();acc--;FN++}}A=acc;if(!mapOn())draw();requestAnimationFrame(loop)}
+function loop(now){FN=0;if(paused||mapOn()){last=now;acc=0}else{acc+=Math.min(100,now-last)/16.667;last=now;while(acc>=1){step();acc--;FN++}}A=acc;if(!mapOn())draw();requestAnimationFrame(loop)}
 const toP=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 // Steuerung. Normal: Finger setzen und ziehen, Schuss beim Loslassen, Werfer antippen = tauschen.
 // Fahrender Werfer: folgt dem Finger waagrecht (der Finger liegt unter dem Geschehen), Schuss beim Loslassen.

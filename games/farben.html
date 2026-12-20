@@ -703,7 +703,7 @@ function openMap(celebrate){
   {name:'Endloses Labor',from:N+1,to:1e9,color:'#7b4fb0',bg:worldBg(lookOf(N+1))}];
  LevelMap.open({
   title:'Levelkarte',worlds,
-  stars:n=>save.done[n]||0,max:save.max,current:level,totalStars:Math.max(N,save.max-1)*3,
+  stars:n=>save.done[n]||0,max:save.max,current:isFree(level)?save.level||1:level,totalStars:Math.max(N,save.max-1)*3,
   special:n=>n<=N&&n%20===0?{kind:'end'}:knobel(n)?{kind:'boss',badge:'K',label:'Knobel'}:null,
   celebrate,free:{onClick:()=>openFree()},
   onPick:n=>{Sound.play('tap');load(n)}
