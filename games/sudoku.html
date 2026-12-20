@@ -40,7 +40,7 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 
 #stage{flex:1;position:relative;z-index:1;min-height:0}
 #wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
-#board{position:relative;flex:none;border:solid transparent;border-image:url(../art/sudoku/rahmen.webp) 48 fill/var(--F,18px) stretch;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45)) drop-shadow(0 3px 2px rgba(50,22,4,.35));touch-action:manipulation}
+#board{position:relative;flex:none;border:solid transparent;border-image:url(../art/sudoku/rahmen.webp) 48 fill/var(--F,18px) stretch;border-radius:calc(var(--F,18px)*1.15);box-shadow:0 12px 26px rgba(0,0,0,.42),0 3px 3px rgba(50,22,4,.3);touch-action:manipulation} /* Schatten ohne filter: schont schwächere Android-Handys */
 #grid{position:absolute;background:#a8743c;border-radius:4px;pointer-events:none}
 /* Zellen: helles Papier, dunkle Tinte */
 .c{position:absolute;display:grid;place-items:center;background:#fff6e2;color:#3e2a16;cursor:pointer;transition:background-color .18s}
@@ -73,7 +73,7 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 #pad button.done small{display:none}
 #pad.notes button{color:#5a3412;font-weight:700;box-shadow:0 0 0 3px #fff4de,0 0 14px rgba(255,236,170,.6)}
 #pad.notes button span{transform:scale(.7);display:inline-block}
-#toast{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:6;width:max-content;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:#fffaf0;color:#3e2a16;font-weight:700;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:6;width:max-content;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:#fffaf0;color:#3e2a16;font-weight:700;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 /* Gewonnen */
