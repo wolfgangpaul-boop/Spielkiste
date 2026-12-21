@@ -71,7 +71,7 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 <div class="overlay" id="over" hidden><div class="box"><h2 id="overh">Spiel vorbei</h2><div class="rec" id="overrec" hidden>Neuer Rekord!</div><div class="stats" id="stats"></div><div class="row"><button class="btn" id="omodes">Spielart</button><button class="btn" data-board id="oboard">Bestenliste</button><button class="btn big" id="again">Nochmal</button></div></div></div>
 <div class="overlay" id="levels" hidden><div class="box"><h2>Startlevel</h2><p>Je höher, desto schneller.</p><div class="lvgrid" id="lvgrid"></div><button class="btn" id="lvclose">Schließen</button></div></div>
 <div class="overlay" id="pause" hidden><div class="box"><h2>Pause</h2><p id="pmode"></p><div class="col"><button class="btn big" id="pgo">Weiter</button><button class="btn" id="pnew">Neu starten</button><button class="btn" id="pmodes">Andere Spielart</button><button class="btn" id="plv">Startlevel wählen</button><button class="btn" id="pend">Beenden und auswerten</button></div></div></div>
-<div class="modescreen" id="modes" hidden><header class="bar"><button class="btn" id="mclose"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Spielart</b></div><span class="pill" id="mpill"></span></header><div class="modes" id="modelist"></div></div>
+<div class="modescreen" id="modes" hidden><header class="bar"><button class="btn" id="mclose"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Blockregen</b></div><span class="pill" id="mpill"></span></header><div class="modes" id="modelist"></div></div>
 
 <script>
 {
@@ -502,13 +502,16 @@ function openFree(){
    {id:'world',label:'Welt',pics:true,choices:THEMES.map((t,i)=>({v:i,t:t.n,img:'../art/bloecke/'+ART[i]+'.webp',bg:t.w[0]}))}],
   onStart:v=>{save.fp=v;fcfg={...fcfg,...v};dailyRun=false;start(1,'free')},onClose:()=>showModes()});
 }
-$('mclose').onclick=()=>{$('modes').hidden=true;if(state==='pause')$('pause').hidden=false;else if(state==='over')$('over').hidden=false;else $('back').onclick()};
-$('omodes').onclick=showModes;$('pmodes').onclick=showModes;
+// Spielarten = Startbildschirm: kam man über Zurück (oder beim Öffnen) hierher, führt Zurück zur Spielkiste
+let modesHome=true;
+$('mclose').onclick=()=>{$('modes').hidden=true;if(modesHome)return goHome();if(state==='pause')$('pause').hidden=false;else if(state==='over')$('over').hidden=false;else goHome()};
+$('omodes').onclick=$('pmodes').onclick=()=>{modesHome=false;showModes()};
 $('pend').onclick=()=>{state=pausedFrom||'play';finish('quit')};
 $('plv').onclick=()=>{$('pause').hidden=true;openLevels()};
 $('pgo').onclick=resume;$('pnew').onclick=()=>{$('pause').hidden=true;mode==='tasks'?(start(task,'tasks'),dailyRun&&(banner.s='Tagesaufgabe')):start(startLevel)};
-$('back').onclick=()=>{if(mode==='marathon'&&state!=='idle'&&state!=='over'&&score>save.best){save.best=score;store()}if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-$('lvbtn').onclick=()=>{if(state==='play'||state==='clear')pause();else if(state!=='pause')showModes()};
+const goHome=()=>{if(mode==='marathon'&&state!=='idle'&&state!=='over'&&score>save.best){save.best=score;store()}if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+$('back').onclick=()=>{if(state==='play'||state==='clear')pause();modesHome=true;showModes()};
+$('lvbtn').onclick=()=>{if(state==='play'||state==='clear')pause();else if(state!=='pause'){modesHome=false;showModes()}};
 function openLevels(){if(mode==='tasks'){const mx=save.task||1,ts=save.tst||{};let s='';for(let n=1;n<=TASKN;n++)s+=`<button data-n="${n}" class="${ts[n]?'done':''} ${n===task?'cur':''}" ${n>mx?'disabled':''}>${n}<small>${ts[n]?'★'.repeat(ts[n]):taskDef(n).kind==='clear'?'Schutt':'Reihen'}</small></button>`;$('lvgrid').innerHTML=s;$('levels').querySelector('h2').textContent='Aufgaben';$('levels').querySelector('p').textContent='Weniger Steine verbraucht, mehr Sterne.';$('levels').hidden=false;return}
  $('levels').querySelector('h2').textContent='Startlevel';$('levels').querySelector('p').textContent='Je höher, desto schneller.';const top=Math.max(10,Math.ceil(save.max/10)*10);let s='';for(let n=1;n<=top;n++)s+=`<button data-n="${n}" class="${n<=save.max?'done':''} ${n===startLevel?'cur':''}" ${n>save.max?'disabled':''}>${n}</button>`;$('lvgrid').innerHTML=s;$('levels').hidden=false}
 $('lvgrid').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){$('levels').hidden=true;(dailyRun=false),start(+b.dataset.n,mode==='tasks'?'tasks':'marathon')}};
@@ -566,7 +569,7 @@ Sound.button($('snd'));
 Sound.song({bpm:112,mel:[76,0,71,72,74,0,72,71,69,0,69,72,76,0,74,72,71,0,71,72,74,0,76,0,72,0,69,0,69,0,0,0],bass:[45,45,44,44,45,45,40,40]});
 if(save.fp)fcfg={...fcfg,...save.fp};
 fit();mode=MODES[save.mode]&&save.mode!=='daily'?save.mode:'marathon';theme=0;grid=empty();startLevel=save.start||1;level=startLevel;hud();$('score').textContent='0';requestAnimationFrame(loop);
-Sound.splash('Blockregen',showModes);
+showModes(); // Die Spielarten sind der Startbildschirm
 window.__bloecke={get state(){return state},get mode(){return mode},get lines(){return lines},set lines(v){lines=v},get clock(){return clock},set clock(v){clock=v},get level(){return level},finish,showModes,get score(){return score},get grid(){return grid},get cur(){return cur},hardDrop,move,rotate,doHold,start};
 }
 </script>

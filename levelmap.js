@@ -7,7 +7,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ICONS={'♛':'crown','⚷':'key','★':'star','⤢':'grow'};
 const badgeHtml=b=>ICONS[b]?`<i class="ic ic-${ICONS[b]}" aria-hidden="true"></i>`:esc(b);
 const snd=n=>{try{window.Sound&&Sound.play(n)}catch(e){}};
-let root=null,opts=null,io=null,fpFrom=null,mapBack=null; // fpFrom: Levelkarte, aus der das Auswahlblatt geöffnet wurde (Zurück führt dorthin)
+let root=null,opts=null,io=null,fpFrom=null,mapBack=null,GS=null,gsEl=null,gsBegun=false,gsBypass=false;
+const began=()=>{gsBegun=true}; // fpFrom: Levelkarte, aus der das Auswahlblatt geöffnet wurde (Zurück führt dorthin)
 
 function close(){
  if(!root)return;const r=root;root=null;if(io){io.disconnect();io=null}if(r._ro)r._ro.disconnect();
@@ -69,7 +70,7 @@ function open(o){
  if(root)root.remove();
  opts=o;
  // Zurück führt dahin, woher die Karte geöffnet wurde: zum Auswahlblatt (mapBack) oder zu o.onBack (z. B. Startseite des Spiels); sonst ins Spiel
- const backTo=mapBack||o.onBack||null;mapBack=null;
+ const backTo=mapBack||o.onBack||(GS?showStart:null);mapBack=null;
  const cur=o.current||1,max=Math.max(o.max||cur,cur),starsOf=o.stars||(()=>0),spec=o.special||(()=>null);
  const unlocked=o.unlocked||(n=>n<=max);
  // Welten auf eine sichtbare Länge bringen (offene Welten: bis 10 Level hinter dem Fortschritt)
@@ -84,8 +85,8 @@ function open(o){
  <div class="lm-scroll"><div class="lm-daily-slot"></div><div class="lm-worlds"></div><div class="lm-end"></div></div><button class="lm-me" hidden>Zu mir</button>`;
  root.querySelector('.lm-title').textContent=o.title||'Levelkarte';
  const ws=root.querySelector('.lm-worlds');
- if(o.free){const d=document.createElement('button');d.className='lm-free';d.innerHTML='<b>Freies Spiel</b>';d.onclick=()=>{snd('tap');const f=o.free.onClick,from={...o,celebrate:null};close();fpFrom=from;f&&f();fpFrom=null};root.appendChild(d)}
- if(o.daily){const d=document.createElement('button');d.className='lm-daily'+(o.daily.done?' done':'');d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=o.daily.title||'Tagesaufgabe';d.querySelector('span').textContent=o.daily.text||'';d.onclick=()=>{snd('tap');const f=o.daily.onClick;close();f&&f()};root.querySelector('.lm-daily-slot').appendChild(d)}
+ if(o.free&&!GS){const d=document.createElement('button');d.className='lm-free';d.innerHTML='<b>Freies Spiel</b>';d.onclick=()=>{snd('tap');const f=o.free.onClick,from={...o,celebrate:null};close();fpFrom=from;f&&f();fpFrom=null};root.appendChild(d)}
+ if(o.daily){const d=document.createElement('button');d.className='lm-daily'+(o.daily.done?' done':'');d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=o.daily.title||'Tagesaufgabe';d.querySelector('span').textContent=o.daily.text||'';d.onclick=()=>{snd('tap');const f=o.daily.onClick;close();began();f&&f()};root.querySelector('.lm-daily-slot').appendChild(d)}
 
  // Beim Feiern ist das neue Level zuerst noch zu und springt dann auf.
  // Nur ein wirklich neu freigespieltes Level (noch ohne Sterne, ganz vorn) startet zu; schon geschaffte bleiben, wie sie sind.
@@ -129,7 +130,7 @@ function open(o){
  root.addEventListener('click',e=>{
   const b=e.target.closest('.lm-node');
   if(b){const n=+b.dataset.n;if(b.classList.contains('lock')){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');snd('bump');return}
-   snd('tap');const f=o.onPick;close();f&&f(n);return}
+   snd('tap');const f=o.onPick;close();began();f&&f(n);return}
   if(e.target.closest('.lm-back')){snd('tap');close();backTo&&backTo()}
   if(e.target.closest('.lm-me'))scrollTo(cur,true);
  });
@@ -178,9 +179,9 @@ function fpOpen(o){
  r.querySelector('.fp-intro').textContent=o.intro||'Stell dir dein Spiel selbst zusammen.';
  r.querySelector('.fp-go').textContent=o.go||'Los geht’s';
  if(o.resume){const b=document.createElement('button');b.className='lm-daily done fp-resume';b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=o.resume.title||'Weiterspielen';b.querySelector('span').textContent=o.resume.text||'';
-  b.onclick=()=>{snd('tap');const f=o.resume.onClick;fpClose(true);f&&f()};r.querySelector('.fp-res').appendChild(b)}
+  b.onclick=()=>{snd('tap');const f=o.resume.onClick;fpClose(true);began();f&&f()};r.querySelector('.fp-res').appendChild(b)}
  // Weg zur Levelkarte: Spiele geben map:()=>… mit; sonst zurück zur Karte, aus der das Blatt kam
- const toMap=from?null:o.map;
+ const toMap=from||GS?null:o.map;
  if(toMap||from){const b=document.createElement('button');b.className='lm-daily fp-map';b.innerHTML='<b>Levelkarte</b><span>Zu den Leveln</span>';
   b.onclick=()=>{snd('tap');if(from){fpClose(true);open(from);return}
    fpClose(false);mapBack=()=>fpOpen({...o,onClose:null});toMap();mapBack=null};r.querySelector('.fp-res').appendChild(b)}
@@ -194,11 +195,39 @@ function fpOpen(o){
  for(const g of o.groups){const sec=document.createElement('section');sec.className='fp-g';
   sec.innerHTML='<h3></h3><div class="'+(g.pics?'fp-pics':'fp-ch')+'"></div>';sec.querySelector('h3').textContent=g.label;
   rows.push([g,sec.lastChild]);fill(g,sec.lastChild);gs.appendChild(sec)}
- r.querySelector('.lm-back').onclick=()=>{snd('tap');if(from){fpClose(true);open(from)}else fpClose(false)};
- r.querySelector('.fp-go').onclick=()=>{snd('tap');const f=o.onStart;fpClose(true);f&&f({...v})};
+ r.querySelector('.lm-back').onclick=()=>{snd('tap');if(from){fpClose(true);open(from)}else if(GS){fpClose(true);showStart()}else fpClose(false)};
+ r.querySelector('.fp-go').onclick=()=>{snd('tap');const f=o.onStart;fpClose(true);began();f&&f({...v})};
  document.body.appendChild(r);fp={root:r,o};
  }
 window.FreePlay={open:fpOpen,close:()=>fpClose(false),get isOpen(){return!!fp}};
+// ---------- Startbildschirm je Spiel ----------
+// GameStart.open({title, icon, label:()=>({t,sub}), play, resume, begin, map, free, daily:()=>({text,done,onClick})})
+// play = erster Start, resume = Weiterspielen danach (z. B. nach einem Sieg gleich das nächste Level)
+// Drei klar getrennte Wege: Weiterspielen (Level), Levelkarte, Freies Spiel (und ggf. Tagesrätsel).
+// Zurück im Spiel und in der Levelkarte führt hierher; Zurück auf dem Startbildschirm führt zur Spielkiste.
+function hideStart(){if(!gsEl)return;const e=gsEl;gsEl=null;e.classList.add('gs-out');setTimeout(()=>e.remove(),220)}
+function showStart(){if(!GS)return;if(gsEl)gsEl.remove();
+ const d=document.createElement('div');d.className='gs';d.setAttribute('role','dialog');d.setAttribute('aria-label',GS.title);
+ d.innerHTML=`<header class="bar gs-head"><button class="btn lm-back"><i class="ar" aria-hidden="true"></i>Zurück</button></header>
+ <div class="gs-in">${GS.icon?'<img class="gs-ic" alt="">':''}<h2></h2><div class="gs-list"></div></div>`;
+ if(GS.icon)d.querySelector('.gs-ic').src=GS.icon;d.querySelector('h2').textContent=GS.title;
+ const list=d.querySelector('.gs-list');
+ const card=(cls,t,sub,fn)=>{const b=document.createElement('button');b.type='button';b.className='gs-card '+cls;b.innerHTML='<span class="gs-tx"><b></b><small></small></span><i class="ic ic-chev" aria-hidden="true"></i>';
+  b.querySelector('b').textContent=t;b.querySelector('small').textContent=sub||'';b.onclick=()=>{snd('tap');fn()};list.appendChild(b);return b};
+ const lb=GS.label?GS.label():{t:'Spielen',sub:''};
+ card('gs-play',lb.t,lb.sub,()=>{hideStart();if(!gsBegun){gsBegun=true;GS.play&&GS.play()}else GS.resume&&GS.resume()}).querySelector('.ic').className='gs-tri';
+ if(GS.map)card('gs-map','Levelkarte','Alle Level und Sterne',()=>{hideStart();GS.begin&&GS.begin();GS.map()});
+ if(GS.daily){const dd=GS.daily();if(dd)card('gs-daily'+(dd.done?' done':''),'Tagesrätsel',dd.text||'',()=>{hideStart();GS.begin&&GS.begin();gsBegun=true;dd.onClick()})}
+ if(GS.free)card('gs-free','Freies Spiel',GS.freeText||'Ohne Level, selbst eingestellt',()=>{hideStart();GS.begin&&GS.begin();GS.free()});
+ d.querySelector('.lm-back').onclick=()=>{snd('tap');const b=document.getElementById('back');if(b){gsBypass=true;try{b.click()}finally{gsBypass=false}}else if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+ document.body.appendChild(d);gsEl=d;
+ // langer Titel: kleiner setzen statt mitten im Wort umbrechen
+ const h=d.querySelector('h2'),fit=()=>{if(!h.isConnected)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize),n=0;while(h.scrollWidth>h.clientWidth+1&&f>22&&n++<40){f-=2;h.style.fontSize=f+'px'}};
+ fit();document.fonts&&document.fonts.ready.then(fit)}
+// Zurück im Spiel öffnet den Startbildschirm (das Spiel speichert erst, wenn man von dort zur Spielkiste geht)
+addEventListener('click',e=>{if(!GS||gsBypass||gsEl||!e.target.closest||!e.target.closest('#back'))return;e.stopImmediatePropagation();e.preventDefault();snd('tap');showStart()},true);
+window.GameStart={open(o){GS=o;gsBegun=false;showStart()},show:showStart,hide:hideStart,get isOpen(){return!!gsEl},get active(){return!!gs}};
+
 // Solange Levelkarte oder Auswahlblatt offen sind, gilt das Spiel als verdeckt (Spiele pausieren dann und malen nicht).
-window.LevelMap={open,close,get isOpen(){return!!root||!!fp}};
+window.LevelMap={open,close,get isOpen(){return!!root||!!fp||!!gsEl}};
 })();
