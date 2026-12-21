@@ -144,6 +144,9 @@ footer .tb.gold{flex:1.3;max-width:150px}
 
 /* Hofbuch */
 #book .box{width:min(520px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;padding-top:20px}
+.xclose{position:sticky;top:0;float:right;z-index:3;width:44px;height:44px;margin:-8px -8px 0 6px;border:0;border-radius:50%;display:grid;place-items:center;font-size:22px;color:#fff8ec;background:linear-gradient(#d9a45e,#b07733 55%,#8f5a22);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),0 3px 0 #5e3816,0 4px 8px rgba(0,0,0,.3);cursor:pointer}
+.xclose:active{transform:translateY(2px);box-shadow:0 1px 0 #5e3816}
+#book h2{padding:0 40px}
 .tabs{display:flex;gap:5px;justify-content:center;margin:6px 0 4px;flex-wrap:nowrap}
 body:has(.overlay:not([hidden])) #toast{display:none}
 .tabs button{flex:1 1 0;min-width:0;white-space:nowrap;border:0;border-radius:999px;padding:8px 6px;min-height:44px;font:inherit;font-weight:800;font-size:16px;background:#efe2c6;color:#6b4a22}
@@ -228,7 +231,7 @@ html.pcwide #stage{grid-row:3}
 .sc{position:relative;flex:1;max-width:104px;min-width:0;border:0;border-radius:14px;padding:5px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;color:#4a2c0a;background:linear-gradient(#fffaf0,#f3e3c2);box-shadow:0 3px 0 #8f5a22,0 5px 9px rgba(0,0,0,.28);cursor:pointer}
 .sc:active{transform:translateY(2px);box-shadow:0 1px 0 #8f5a22}
 .sc .pi{width:38px;height:38px;object-fit:contain}
-.sc .lvn{position:absolute;top:3px;left:4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#3e2208;color:#fff4de;font-size:14px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 0 0 2px #f2c25a}
+.sc .lvn{position:absolute;top:3px;left:4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#2f6a1e;color:#f4ffe6;font-size:14px;font-weight:800;line-height:22px;text-align:center;box-shadow:0 0 0 2px #f2c25a}
 .sc .pr small{display:block;font-size:14px;line-height:1}
 .sc .pr{max-width:100%;padding:2px 5px;letter-spacing:-.2px;text-align:center;border-radius:10px;font-size:14px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:clip;background:#e6d6b6;color:#7a5a30}
 .sc.ok .pr{background:linear-gradient(#ffe08a,#e9a93a);color:#4a2604;box-shadow:0 0 0 2px rgba(255,250,210,.8)}
@@ -258,7 +261,7 @@ html.pcwide #shop{grid-row:4}
 <canvas id="fx"></canvas>
 <div id="toast" role="status"></div>
 <div class="overlay" id="card" hidden><div class="box wide" id="cbox"></div></div>
-<div class="overlay" id="book" hidden><div class="box"><h2 id="bh">Hofbuch</h2><div id="bbody"></div><div class="row"><button class="btn" id="bclose">Schließen</button></div></div></div>
+<div class="overlay" id="book" hidden><div class="box"><button class="xclose" id="bclose" aria-label="Schließen"><i class="ic ic-x" aria-hidden="true"></i></button><h2 id="bh">Hofbuch</h2><div id="bbody"></div></div></div>
 <div class="overlay" id="tasks" hidden><div class="box wide"><h2 id="th">Hofstufe 1</h2><p style="margin:0" id="tp"></p><ul class="tasks" id="tl"></ul><div class="row"><button class="btn" id="tclose">Schließen</button><button class="btn big" id="tup" hidden>Hof ausbauen</button></div></div></div>
 <div class="overlay" id="up" hidden data-win="1"><div class="box"><img class="pic" id="upic" src="../art/bienen/strauss.webp" alt=""><div class="lv" id="ulv">Hofstufe 2</div><h2 id="uh">Großartig!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn big" id="unext">Weiter</button></div></div></div>
 <div class="overlay" id="back-in" hidden><div class="box"><h2>Willkommen zurück</h2><p class="info" id="bt"></p><ul class="gains" id="bg2"></ul><p class="need" id="bcut" hidden></p><div class="row"><button class="btn big" id="bok">Schön</button></div></div></div>
@@ -499,9 +502,9 @@ var shopSig='',shopReady=false,shopT=0;
 function shopBuild(){const el=$('shop');el.innerHTML=P.map((p,i)=>`<button class="sc" data-i="${i}" aria-label="${p.name}"><span class="lvn"></span><img class="pi" src="${src(p.img)}" alt=""><span class="pr"></span><span class="hb" data-h="${i}" role="button" aria-label="Helfer einstellen" hidden><img src="${src(HELPIMG[i])}" alt=""></span></button>`).join('');shopSig='';shopUpd()}
 function shopUpd(){const el=$('shop');if(!el.firstChild)return;const parts=[];
  for(let i=0;i<N;i++){const lv=s.lv[i],can=K.canUnlock(s,i),n=lv?amtN(i):1,c=K.costN(s,i,n),ok=can&&c<=s.taler,hb=lv>0&&!s.help[i]&&K.HELP[i].c<=s.taler;
-  const txt=!can?'':lv?fmtS(c):(ok?'Bauen':fmtS(c));parts.push([lv,can,ok,hb,txt])}
+  const txt=!can?'':lv?fmtS(c):(ok?'Bauen':fmtS(c));parts.push([lv?n:0,can,ok,hb,txt])}
  const sig=JSON.stringify(parts);if(sig===shopSig)return;shopSig=sig;
- parts.forEach(([lv,can,ok,hb,txt],i)=>{const b=el.children[i];b.className='sc'+(ok?' ok':'')+(!can?' lock':'');const l=b.querySelector('.lvn');l.textContent=lv?String(lv):'';l.hidden=!lv;{const pr=b.querySelector('.pr'),sp=txt.search(/[ \u00a0]/);pr.textContent='';if(sp>0){const n=document.createElement('span'),u=document.createElement('small');n.textContent=txt.slice(0,sp);u.textContent=txt.slice(sp+1);pr.append(n,u)}else pr.textContent=txt}b.querySelector('.hb').hidden=!hb})}
+ parts.forEach(([lv,can,ok,hb,txt],i)=>{const b=el.children[i];b.className='sc'+(ok?' ok':'')+(!can?' lock':'');const l=b.querySelector('.lvn');l.textContent=lv?'+'+lv:'';l.hidden=!lv;{const pr=b.querySelector('.pr'),sp=txt.search(/[ \u00a0]/);pr.textContent='';if(sp>0){const n=document.createElement('span'),u=document.createElement('small');n.textContent=txt.slice(0,sp);u.textContent=txt.slice(sp+1);pr.append(n,u)}else pr.textContent=txt}b.querySelector('.hb').hidden=!hb})}
 $('shop').addEventListener('click',e=>{const h=e.target.closest('.hb');if(h){e.stopPropagation();act({hire:+h.dataset.h});shopUpd();return}const b=e.target.closest('.sc');if(!b)return;const i=+b.dataset.i;if(!K.canUnlock(s,i)){Sound.play('bump');toast('Kommt nach '+P[i-1].name+'.');return}act({up:i});shopUpd()});
 function hud(){roll('c-taler',s.taler,fmtS);$('ps').textContent=fmtS(K.income(s)*(s.rush>0?s.rushM:1))+' je Sek.';$('ps').hidden=K.income(s)<=0;
  $('c-queen').hidden=!s.queens;$('c-queen').querySelector('span').textContent=s.queens;
@@ -600,7 +603,7 @@ function renderBook(){const b=$('bbody');const y=$('book').querySelector('.box')
   b.innerHTML=h;b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{mapSel=+x.dataset.m;Sound.play('tap');renderBook()});
   b.querySelectorAll('[data-ny]').forEach(x=>x.onclick=()=>{const from=s.area||0,n=K.newYear(s,+x.dataset.ny);if(!n)return;s=n;mapSel=null;AREA=K.applyArea(s);crowd.length=0;SPS.length=0;const to=s.area||0;if(to===from+1)startZoom(true,WORLD[to].T);loadArea();hud();$('book').hidden=true;Sound.play('win');burst(VW/2,VH/2,30);toast(AREA.id==='hof'?'Ein neues Bienenjahr beginnt.':'Willkommen: '+AREA.name+'.');after()})}
  $('book').querySelector('.box').scrollTop=y}
-$('bclose').onclick=()=>{$('book').hidden=true};
+$('bclose').onclick=()=>{$('book').hidden=true};$('book').addEventListener('click',e=>{if(e.target===$('book'))$('book').hidden=true});
 $('book').addEventListener('click',e=>{if(e.target.id==='book')$('book').hidden=true});
 $('bookb').onclick=()=>{Sound.play('tap');openBook('hof')};
 $('upgb').onclick=()=>{Sound.play('tap');openBook('markt')};
