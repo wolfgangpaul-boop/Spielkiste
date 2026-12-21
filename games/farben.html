@@ -11,14 +11,14 @@
 <script src="../levelmap.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#0f3440 radial-gradient(120% 80% at 50% 30%,#1f5a66 0%,#123c48 45%,#0a2430 100%)}
-#bgimg{position:fixed;inset:0;z-index:0;pointer-events:none;background:url(../art/farben/labor.webp) center bottom/cover no-repeat;opacity:0;transition:opacity .6s,filter .8s}
+#bgimg{position:fixed;inset:0;z-index:0;pointer-events:none;background:url(../art/farben/labor-b.webp) center bottom/cover no-repeat;opacity:0;transition:opacity .6s,filter .8s}
 body.bg #bgimg{opacity:1}
 #bgtint{position:fixed;inset:0;z-index:0;pointer-events:none;transition:background .8s}
 #cv{z-index:1}
 body[data-w="1"] #bgtint{background:linear-gradient(rgba(4,24,30,.18),rgba(4,24,30,.1))}
-body[data-w="2"] #bgimg{background-image:url(../art/farben/abend.webp)}
+body[data-w="2"] #bgimg{background-image:url(../art/farben/abend-b.webp)}
 body[data-w="2"] #bgtint{background:linear-gradient(rgba(4,20,20,.15),rgba(4,20,20,.08))}
-body[data-w="3"] #bgimg{background-image:url(../art/farben/nacht.webp)}
+body[data-w="3"] #bgimg{background-image:url(../art/farben/nacht-b.webp)}
 body[data-w="3"] #bgtint{background:linear-gradient(rgba(2,6,20,.12),rgba(2,6,20,.05))}
 #cv{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
 header.bar,footer.bar{position:relative;z-index:2}
@@ -265,6 +265,10 @@ const HIDDEN='#3b4250';
 // eigene Ebene hinter der Spiel-Leinwand: wird nur bei Größenänderung gemalt, nicht in jedem Bild kopiert
 const bgc=document.createElement('canvas'),bg=bgc.getContext('2d');bgc.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none';cv.before(bgc);
 const motes=[...Array(18)].map((_,i)=>({x:Math.random(),y:Math.random(),r:2+Math.random()*5,s:.2+Math.random()*.6,p:Math.random()*6}));
+// Gemaltes Gestell (art/farben/teile): Stange, Brett mit Messingbeschlägen, Pfosten. Fehlt ein Bild, bleibt das gezeichnete Holz.
+const HOLZ=['stange','brett','pfosten'].map(n=>{const i=new Image();i.onload=()=>{if(T&&rows.length){drawBg();updPools(true)}};i.src='../art/farben/teile/'+n+'.webp';return i});
+// Holzteil in Höhe h auf Länge w bringen: Enden unverzerrt, die Mitte wird abgeschnitten oder leicht gezogen
+function strip(c,im,x,y,w,h){const H0=im.naturalHeight,k=h/im.naturalHeight,e=im.naturalHeight*.75,E=Math.min(e*k,w/2),m=w-2*E,M=Math.min(im.naturalWidth-2*e,m/k),N=im.naturalWidth;c.drawImage(im,0,0,e,H0,x,y,E+.5,h);c.drawImage(im,e,0,M,H0,x+E,y,m+.5,h);c.drawImage(im,N-e,0,e,H0,x+w-E,y,E,h)}
 function drawBg(){poolForce=true;
  const bg=bgB.getContext('2d');bgB.width=cv.width;bgB.height=cv.height;bg.setTransform(dpr,0,0,dpr,0,0);bg.clearRect(0,0,W,H);
  const R=rng(7);
@@ -273,6 +277,12 @@ function drawBg(){poolForce=true;
  // Holzständer je Reihe
  for(const r of rows){
   const y=r.y,h=tw*.34,x0=r.x0,x1=r.x1;
+  if(HOLZ.every(im=>im.complete&&im.naturalWidth)){const[ST,BR,PF]=HOLZ,by=y-GEO[4].L*.66,rh=tw*.24,bh=tw*.46,pw=tw*.27;
+   // weicher Schatten an der Wand
+   const sh=bg.createLinearGradient(0,y+bh*.8,0,y+bh*.8+tw*.5);sh.addColorStop(0,'rgba(0,0,0,.38)');sh.addColorStop(1,'rgba(0,0,0,0)');bg.fillStyle=sh;bg.fillRect(x0+tw*.1,y+bh*.8,x1-x0-tw*.2,tw*.5);
+   strip(bg,ST,x0+tw*.2,by,x1-x0-tw*.4,rh);
+   for(const px of[x0+tw*.16,x1-tw*.16-pw]){bg.save();bg.translate(px,y+2);bg.rotate(-Math.PI/2);strip(bg,PF,0,0,y+2-by+rh*.6,pw);bg.restore()}
+   strip(bg,BR,x0,y-bh*.14,x1-x0,bh);continue}
   bg.fillStyle='rgba(0,0,0,.28)';bg.beginPath();bg.ellipse((x0+x1)/2,y+h+tw*.3,(x1-x0)/2+6,tw*.22,0,0,7);bg.fill();
   // hintere Leiste
   const by=y-GEO[4].L*.66;wood(bg,x0+tw*.15,by,x1-x0-tw*.3,tw*.26,.75);
@@ -378,6 +388,20 @@ function place(i){
  const sh=a.shake?Math.sin(a.shake*40)*6*a.shake:0;
  return{x:p.x+sh,y:p.y-a.lift*tw*.55+Math.sin(clock*3+i)*a.lift*2,ang:0};
 }
+// Gemaltes Glas (art/farben/teile/glas.webp, nur Lichter und Kanten): Rand und Boden behalten ihre Form, die Mitte wird auf die Länge gezogen.
+// Je Röhrchengröße einmal in Gerätepunkten zusammengesetzt, danach nur noch kopiert.
+const GLAS=new Image();let glasS={};GLAS.onload=()=>{glasS={};for(const a of A)a.sprKey=null};GLAS.src='../art/farben/teile/glas.webp';
+function glassOf(cap){if(!GLAS.complete||!GLAS.naturalWidth)return null;const key=[tw,dpr,L].join('|');let o=glasS[cap];if(o&&o.key===key)return o;
+ const k=tw/304,w=380*k,top=L+tw*.08+7*k,bot=7*rad/152,h=top+bot,c=document.createElement('canvas'),P=v=>Math.round(v*dpr);c.width=P(w);c.height=P(h);
+ const x=c.getContext('2d'),t=P(100*k),b=P(rad+bot),H=c.height;x.imageSmoothingQuality='high';
+ x.drawImage(GLAS,0,0,380,100,0,0,c.width,t);x.drawImage(GLAS,0,100,380,1197,0,t,c.width,H-t-b);x.drawImage(GLAS,0,1297,380,159,0,H-b,c.width,b);
+ return glasS[cap]={key,c,x:-w/2,y:-top,w,h}}
+// Gemalter Korken, Kette und Schloss (Körper grau, je Farbe eingefärbt)
+const TL={};['korken','kette','buegel','schloss','schloss-farbe'].forEach(n=>{const i=new Image();i.onload=()=>{lockS={};for(const a of A)a.sprKey=null};i.src='../art/farben/teile/'+n+'.webp';TL[n]=i});
+const tl=n=>TL[n].complete&&TL[n].naturalWidth?TL[n]:null;let lockS={};
+function lockSprite(col){const a=tl('schloss'),b=tl('schloss-farbe');if(!a||!b||!tl('buegel')||!tl('kette'))return null;if(lockS[col])return lockS[col];
+ const c=document.createElement('canvas');c.width=a.naturalWidth;c.height=a.naturalHeight;const x=c.getContext('2d');x.drawImage(b,0,0);x.globalCompositeOperation='multiply';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(b,0,0);
+ x.globalCompositeOperation='destination-over';x.drawImage(a,0,0);return lockS[col]=c}
 function drawTube(i){
  geo(i);
  const a=A[i],pl=place(i),ang=pl.ang,c=Math.cos(ang),sn=Math.sin(ang);
@@ -388,33 +412,47 @@ function drawTube(i){
  // Farbiges Licht aufs Brett: liegt in der Hintergrund-Ebene (updPools), damit es sich wie bisher hell aufs Holz addiert
  // Glas hinten
  path(poly);g.fillStyle='rgba(220,245,255,.10)';g.fill();
+ const gs=glassOf(capOf(i));
  // Flüssigkeit
  const la=ang+a.sl,lc=Math.cos(la),ls=Math.sin(la),u=vis[i];
- g.save();path(poly);g.clip();
- let acc=0,sPrev=-1e9,topS=null;
+ // Mit gemaltem Glas liegt die Flüssigkeit innen (dicke Glaswand bleibt sichtbar) und ihre Grenzen sind gewölbt wie im echten Röhrchen;
+ // beim Kippen läuft die Wölbung weich aus.
+ const bow=gs?tw*.12*Math.max(0,1-Math.abs(la)/.3):0,ell=(s,col)=>{g.save();g.translate(0,s/lc);g.rotate(la);g.beginPath();g.ellipse(0,0,tw*.505/lc,bow,0,0,Math.PI*2);g.fillStyle=col;g.fill();g.restore()};
+ g.save();if(gs){g.translate(0,tw*.045);g.scale(.91,1-tw*.045/L)}path(poly);g.clip();
+ let acc=0,sPrev=-1e9,topS=null,topC=null;
  for(let j=0;j<u.length;){
   let k=j,v=0;while(k<u.length&&u[k].c===u[j].c&&u[k].hid===u[j].hid){v+=u[k].v;k++}
   if(v>0.001){
    acc+=v;const s=levelFor(acc,la);
    let pg=clip(poly,s,lc,ls);if(sPrev>-1e8)pg=clip(pg,sPrev,lc,ls,true);
    const col=u[j].hid?HIDDEN:PAL[u[j].c];
-   path(pg);g.fillStyle=col;g.fill();
+   const lay=()=>{path(pg);if(bow>.3&&sPrev>-1e8)g.ellipse(0,sPrev/lc,tw*.505/lc,bow,la,0,Math.PI*2)}; // vordere Kante wölbt sich nach unten über die Schicht darunter
+    lay();g.fillStyle=col;g.fill();
    // Tiefe: jede Schicht oben etwas heller, unten etwas satter
-   {const s0=acc-v>0.001?levelFor(acc-v,la):s-segH*v,lg=g.createLinearGradient(-ls*s,lc*s,-ls*s0,lc*s0);lg.addColorStop(0,'rgba(255,255,255,.2)');lg.addColorStop(.3,'rgba(255,255,255,0)');lg.addColorStop(1,'rgba(0,0,0,.14)');path(pg);g.fillStyle=lg;g.fill()}
+   {const s0=acc-v>0.001?levelFor(acc-v,la):s-segH*v,lg=g.createLinearGradient(-ls*s,lc*s,-ls*s0,lc*s0);lg.addColorStop(0,'rgba(255,255,255,.2)');lg.addColorStop(.3,'rgba(255,255,255,0)');lg.addColorStop(1,'rgba(0,0,0,.14)');lay();g.fillStyle=lg;g.fill()
+    if(bow>.3&&sPrev>-1e8){g.save();g.translate(0,sPrev/lc);g.rotate(la);g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=Math.max(1,tw*.025);g.beginPath();g.ellipse(0,0,tw*.505,bow,0,Math.PI,Math.PI*2);g.stroke();g.restore()}}
    if(u[j].hid&&Math.abs(ang)<.2){for(let q=0;q<Math.round(v);q++){g.save();g.scale(1,-1);g.fillStyle='rgba(255,255,255,.55)';g.font=`800 ${Math.round(segH*.62)}px Spielschrift,sans-serif`;g.textAlign='center';g.textBaseline='middle';const yy=(levelFor(acc-v+q+.5,0));g.fillText('?',0,-yy+segH*.04);g.restore()}}
    // Trennlinie leicht heller
-   topS=s;sPrev=s;
+   topS=s;sPrev=s;topC=col;
   }
   j=k;
  }
  if(topS!==null){
   // Glanz auf der Oberfläche
-  let band=clip(clip(poly,topS,lc,ls),topS-Math.max(2.5,tw*.07),lc,ls,true);path(band);g.fillStyle='rgba(255,255,255,.38)';g.fill();
+  if(bow<=.3){let band=clip(clip(poly,topS,lc,ls),topS-Math.max(2.5,tw*.07),lc,ls,true);path(band);g.fillStyle='rgba(255,255,255,.38)';g.fill()}
   // runde Schattierung
   const sh=g.createLinearGradient(-tw/2,0,tw/2,0);sh.addColorStop(0,'rgba(0,0,0,.28)');sh.addColorStop(.25,'rgba(255,255,255,.12)');sh.addColorStop(.42,'rgba(255,255,255,.22)');sh.addColorStop(.7,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.3)');
   path(clip(poly,topS,lc,ls));g.fillStyle=sh;g.fill();
+  if(gs){const dp=g.createLinearGradient(0,0,0,rad*1.6);dp.addColorStop(0,'rgba(0,0,0,.3)');dp.addColorStop(1,'rgba(0,0,0,0)');path(clip(poly,topS,lc,ls));g.fillStyle=dp;g.fill()}
+  // Blick auf die runde Oberfläche
+  if(bow>.3){ell(topS,topC);ell(topS,'rgba(255,255,255,.34)');g.save();g.translate(0,topS/lc);g.rotate(la);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=Math.max(1,tw*.025);g.beginPath();g.ellipse(0,0,tw*.5,bow,0,Math.PI,Math.PI*2);g.stroke();g.restore()}
  }
  g.restore();
+ // Gemalter Korken steckt im Glas: vor dem Glas gemalt, damit Rand und Glanz darüber liegen
+ const ck=gs&&full&&tl('korken');
+ if(ck){const k=a.corkT,drop=(1-easeOut(k))*tw*1.6,sq=k<1?1+Math.sin(k*Math.PI)*.12:1,cw=tw*.93,ch=tw*.9;g.save();g.translate(0,L+drop);g.scale(1/sq,-sq);g.drawImage(ck,-cw/2,-tw*.52,cw,ch);g.restore()}
+ // Glas vorne: gemaltes Glas als fertiges Bild, sonst gezeichnet
+ if(gs){g.lineWidth=Math.max(1,tw*.03);g.strokeStyle='rgba(215,238,248,.3)';path(poly);g.stroke();g.save();g.scale(1,-1);g.drawImage(gs.c,gs.x,gs.y,gs.w,gs.h);g.restore()}else{
  // Glas vorne
  const gl=g.createLinearGradient(-tw/2,0,tw/2,0);gl.addColorStop(0,'rgba(255,255,255,.18)');gl.addColorStop(.18,'rgba(255,255,255,.04)');gl.addColorStop(.8,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(255,255,255,.14)');
  path(poly);g.fillStyle=gl;g.fill();
@@ -424,8 +462,9 @@ function drawTube(i){
   const h2=g.createLinearGradient(tw*.16,0,tw*.3,0);h2.addColorStop(0,'rgba(255,255,255,0)');h2.addColorStop(.5,'rgba(255,255,255,.34)');h2.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=h2;rr(g,tw*.16,L*.5,tw*.14,L*.36,tw*.05);g.fill()}
  // Rand
  g.fillStyle='rgba(240,252,255,.95)';rr(g,-tw/2-tw*.1,L-tw*.06,tw*1.2,tw*.14,tw*.07);g.fill();
+ }
  // Korken
- if(full){const k=a.corkT,drop=(1-easeOut(k))*tw*1.6,sq=k<1?1+Math.sin(k*Math.PI)*.12:1;
+ if(full&&!ck){const k=a.corkT,drop=(1-easeOut(k))*tw*1.6,sq=k<1?1+Math.sin(k*Math.PI)*.12:1;
   g.save();g.translate(0,L+tw*.06+drop);g.scale(1/sq,sq);
   const cw=tw*.78,ch=tw*.62,cg=g.createLinearGradient(-cw/2,0,cw/2,0);cg.addColorStop(0,'#8a5a2b');cg.addColorStop(.4,'#d39a5e');cg.addColorStop(1,'#93602f');
   g.fillStyle=cg;rr(g,-cw/2,-ch*.42,cw,ch,tw*.12);g.fill();
@@ -503,7 +542,14 @@ function drawSpecial(i,pl){
  if(lockedNow(i)||a.unT<1){
   const k=lockedNow(i)?0:easeOut(a.unT),alpha=1-k;if(alpha<=0)return;
   g.save();g.globalAlpha=alpha;
-  const cy=pl.y-L*.5,col=PAL[LCK[i]];
+  const cy=pl.y-L*.5,col=PAL[LCK[i]],ls=lockSprite(col);
+  if(ls){ // gemalt
+   const kt=TL.kette,kh=tw*.27,kw=kh*kt.naturalWidth/kt.naturalHeight,w=tw*1.06,h=w*ls.height/ls.width,bu=TL.buegel,bh=w*bu.naturalHeight/bu.naturalWidth,y0=cy-h*.2+k*tw*1.5;
+   g.save();g.beginPath();g.rect(pl.x-tw*.51,pl.y-L-tw*.02,tw*1.02,L+tw*.08);g.clip();
+   for(const sgn of[-1,1]){g.save();g.translate(pl.x,cy);g.rotate(sgn*1.15);for(let q=-2;q<2;q++)g.drawImage(kt,q*kw,-kh/2,kw+.5,kh);g.restore()}
+   g.restore();
+   const sh=g.createRadialGradient(pl.x,y0+h*.6,w*.2,pl.x,y0+h*.6,w*.72);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sh;g.fillRect(pl.x-w*.75,y0+h*.6-w*.75,w*1.5,w*1.5);
+   g.drawImage(bu,pl.x-w/2,y0-bh+w*.031-k*tw*.25,w,bh);g.drawImage(ls,pl.x-w/2,y0,w,h);g.restore();return}
   // Ketten
   g.save();g.beginPath();g.rect(pl.x-tw*.62,pl.y-L-tw*.1,tw*1.24,L+tw*.3);g.clip();
   for(const sgn of [-1,1]){g.save();g.translate(pl.x,cy);g.rotate(sgn*1.15);
@@ -688,7 +734,7 @@ $('next').onclick=()=>{if(isFree(level)){$('win').hidden=true;openFree()}else lo
 $('again').onclick=()=>load(level);
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Gemeinsame Levelkarte (levelmap.js). Welt-Bilder: das gemalte Labor in der Stimmung der Welt.
-const worldBg=look=>'../art/farben/'+['','labor','abend','nacht'][look]+'.webp';
+const worldBg=look=>'../art/farben/'+['','labor','abend','nacht'][look]+'-b.webp';
 function openMap(celebrate){
  const N=LEVELS.length;
  const worlds=[
@@ -751,7 +797,7 @@ document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url
  show();$('snd').onclick=()=>{real.click();show()}}
 Sound.song({bpm:88,mel:[64,0,67,69,67,0,64,62,60,0,62,64,0,0,0,0,65,0,64,62,64,0,67,0,62,0,0,64,60,0,0,0],bass:[48,52,45,48,41,43,48,43]});
 // gemaltes Hintergrundbild, falls vorhanden
-{const im=new Image();im.onload=()=>{document.body.classList.add('bg');if(T)drawBg()};im.src='../art/farben/labor.webp'}
+{const im=new Image();im.onload=()=>{document.body.classList.add('bg');if(T)drawBg()};im.src='../art/farben/labor-b.webp'}
 if(save.fp)fcfg={...fcfg,...save.fp};
 load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level||1));
 if(location.hash==='#test')window.__fr={nospr:v=>noSpr=v,sol:()=>solve(T,1.5,150000,moves),won:()=>won,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap,intro,first:{f:firstF,l:firstL,c:firstC}};
