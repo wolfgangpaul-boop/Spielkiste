@@ -265,6 +265,9 @@ const GAMES=[
  {id:'igel',name:'Igelschleuder',unit:n=>n+' Level',
   text:'Schieß die Igel mit der Schleuder auf die Türme, bis kein Waschbär mehr übrig ist.',
   art:''},
+ {id:'bienen',name:'Bienenhof',unit:n=>n.toLocaleString('de-DE')+' Taler',
+  text:'Stell Bienenstöcke auf, pflanze Blumen und verkaufe Honig, Kerzen und Met. Die Bienen sammeln weiter, auch wenn das Spiel zu ist.',
+  art:''},
  {id:'wortgarten',name:'Wortgarten',unit:n=>n+' Level',
   text:'Fahre mit dem Finger über die Blüten und bilde Wörter, bis das Beet voll ist.',
   art:''},
@@ -272,7 +275,7 @@ const GAMES=[
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
 const $=id=>document.getElementById(id),list=$('list');let play=null;
 // Trennstellen für lange Spielnamen: lieber sauber umbrechen als abschneiden (DESIGN.md: Text bleibt im Feld)
-const HY={Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Igelschleuder:'Igel&shy;schleuder',Wortgarten:'Wort&shy;garten'},hy=n=>HY[n]||n;
+const HY={Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten'},hy=n=>HY[n]||n;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const gone=new Set(LS.get('spielkiste.gone',[]));
@@ -294,6 +297,7 @@ function push(id){
 function progress(g){
  const p=profiles[me];if(!p)return 'Neu';const s=LS.get(`spielkiste.${g.id}.${me}`,null);
  if(g.id==='flipper'||g.id==='bloecke'){const b=Math.max(rank(s),scoreOf(p,g.id));return b?'Rekord: '+b.toLocaleString('de-DE'):'Neu'}
+ if(g.id==='bienen')return s&&s.level?'Hofstufe '+s.level:'Neu';
  return s&&s.level?'Level '+s.level:'Neu';
 }
 // Kleines Siegertreppchen auf der Bestenlisten-Kachel (am PC sichtbar): die drei Besten im zuletzt gespielten Spiel

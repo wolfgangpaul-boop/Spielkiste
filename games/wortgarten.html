@@ -463,7 +463,7 @@ const cellsOf=o=>[...o.w].map((ch,i)=>({k:o.d?ck(o.x,o.y+i):ck(o.x+i,o.y),ch}));
 function freshFree(){const f=save.free,k=POOL[f.k]?f.k:5,pool=POOL[k];const last=save.flast||[];
  let i,tries=0;do{i=Math.floor(Math.random()*pool.length)}while(last.includes(k+':'+i)&&tries++<40);
  save.flast=[...last,k+':'+i].slice(-25);return pool[i]}
-function load(n,fresh){
+let gsWon=false;function load(n,fresh){gsWon=false;
  level=n;const slot=isFree(n)?'fcur':'cur',c=save[slot];
  const resume=!fresh&&c&&c.n===n&&c.p;
  const s=resume?c.p:isFree(n)?freshFree():puzzleOf(n);P=parse(s);
@@ -615,7 +615,7 @@ $('mix').onclick=()=>{if(busy)return;Sound.play('whoosh');Coach.did('mix');path=
  const o=cur.order.slice();for(let t=0;t<9;t++){shuffle(cur.order);if(cur.order.some((v,i)=>v!==o[i]))break}persist();layout();showWord()};
 function toast(t,ms=2400){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
 // ---------- Tastatur am PC ----------
-addEventListener('keydown',e=>{if(!P||!$('win').hidden||!$('bagbox').hidden||LevelMap.isOpen||document.querySelector('.splash')||busy)return;
+addEventListener('keydown',e=>{if(!P||!$('win').hidden||!$('bagbox').hidden||LevelMap.isOpen||busy)return;
  const ch=e.key.length===1?e.key.toUpperCase():'';
  if(ch&&/[A-ZÄÖÜ]/.test(ch)){const i=blos.findIndex((o,j)=>o.ch===ch&&!path.includes(j));if(i>=0){tapMode=true;addLetter(i)}return}
  if(e.key==='Backspace'&&path.length){path.pop();showWord();e.preventDefault();return}
@@ -629,7 +629,7 @@ function finish(){
  if(!slow){const ks=[...cells.keys()].sort((a,b)=>{const [ax,ay]=a.split(',').map(Number),[bx,by]=b.split(',').map(Number);return ax+ay-bx-by});ks.forEach((k,j)=>setTimeout(()=>{const e=cells.get(k).e;e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')},j*35))}
  Sound.play('win');setTimeout(()=>{confetti();win()},slow?300:Math.min(1500,cells.size*35+500));
 }
-function win(){
+function win(){gsWon=true;
  const st=starsFor();
  const sh=()=>[...$('wst').children].forEach((s,k)=>{s.className=k<st?'on':'';s.style.animationDelay=(250+k*260)+'ms';s.classList.add('show');if(k<st)setTimeout(()=>Sound.play('ding'),250+k*260)});
  if(isFree(level)){save.fcur=null;save.freeWins=(save.freeWins||0)+1;store();$('wint').textContent='Gelöst!';sh();$('win').hidden=false;return}
@@ -737,7 +737,7 @@ let started=false;
 const startLv=save.mode==='free'&&save.fcur&&save.fcur.p?FREE:save.cur&&save.cur.n?(isDaily(save.cur.n)&&save.cur.n!==DAILY+today()?save.level||1:save.cur.n):save.level||1;
 load(startLv);
 document.fonts&&document.fonts.ready.then(()=>{layout();fitLvl()});
-Sound.splash('Wortgarten',()=>{started=true;layout();coach(level)},'',()=>{started=true;openFree(()=>{layout();coach(level)})});
+GameStart.open({title:'Wortgarten',icon:'../art/wortgarten.webp',label:()=>({t:started||level>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+Math.min(level+1,save.max):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),play:()=>{started=true;layout();coach(level)},resume:()=>{if(!gsWon||isDaily(level))return;$('win').hidden=true;if(isFree(level))openFree();else go(Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),daily:()=>{const td=DAILY+today(),ds=(save.daily||{})[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td,!(save.cur&&save.cur.n===td))}}},free:()=>openFree()});
 // Testhaken (nur mit #test)
 if(location.hash==='#test')window.__wg={load:(n,f=true)=>load(n,f),P:()=>P,cur:()=>cur,submit:w=>{path=[];const used=[];for(const ch of w){const i=blos.findIndex((o,j)=>o.ch===ch&&!used.includes(j));used.push(i);path.push(i)}submit()},hint,solve:()=>{P.words.forEach((o,i)=>{if(!wordFound(i))cur.found.push(i)});paintAll();finish()},blos:()=>blos};
 }

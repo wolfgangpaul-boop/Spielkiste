@@ -445,7 +445,7 @@ function showWin(){
  st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
 }
 $('viewb').onclick=()=>{$('win').hidden=true;Sound.play('tap');toast('Tippe aufs Bild, dann kommt das Fenster zurück.',2200)};
-$('next').onclick=()=>{Sound.play('tap');if(mode==='free')openHome();else if(level>=MAIN){$('win').hidden=true;openMap()}else{load(level+1);intro()}};
+$('next').onclick=()=>{Sound.play('tap');if(mode==='free')openHome();else if(level>=MAIN){$('win').hidden=true;openMap(()=>openHome())}else{load(level+1);intro()}};
 $('again').onclick=()=>{Sound.play('tap');if(mode==='free'){save.free=null;loadFree(id,ft)}else{save.cur=null;load(level)}intro()};
 
 // ---- Level laden ----
@@ -500,7 +500,7 @@ function openMap(back){
  LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
   special:n=>n%8===0?{kind:'end'}:null,free:{onClick:()=>openHome(true)},onBack:back,onPick:n=>{Sound.play('tap');if(n!==level||won||mode!=='level')load(n);intro()}});
 }
-$('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
+$('lvbtn').onclick=()=>{Sound.play('tap');openMap(()=>openHome())}; // Zurück aus der Karte führt immer zur Startseite des Spiels
 $('back').onclick=()=>{Sound.play('tap');openHome()};
 $('hback').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
@@ -572,7 +572,7 @@ if(save.mode==='free'&&save.free&&NAMES[save.free.id])loadFree(save.free.id,save
 openHome();
 requestAnimationFrame(frame);
 if(location.hash==='#test')window.__mz={R:()=>R,fill:r=>fill(r),sel:()=>sel,select,all:()=>{for(let r=0;r<R.length;r++)if(!filled[r]){filled[r]=1;left--}paintAll();ui();win()},left:()=>left,load,view:()=>({vs,vx,vy,fitS,W,H}),tap:tapAt,center:r=>[vx+R[r].lx*vs,vy+R[r].ly*vs],won:()=>won,dirty:()=>{dirty=true},loadFree,home:openHome,mode:()=>mode,pal:()=>pal.length};
-Sound.splash('Malen nach Zahlen',()=>{started=true},'',()=>{started=true;openHome(true)});
+started=true;openHome(); // Die Malen-Startseite (#home) ist der Startbildschirm
 }
 </script>
 </body>

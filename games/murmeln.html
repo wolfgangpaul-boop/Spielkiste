@@ -669,7 +669,7 @@ load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level|
 requestAnimationFrame(frame);
 if(location.hash==='#test')window.__mb={load,cfg,sws:()=>sws,srcs:()=>srcs,cups:()=>cups,marbles:()=>marbles,edges:()=>edges,route,state:()=>state,errors:()=>errors,errLog:()=>errLog,done:()=>done,start:()=>{started=true;state='play'},
  speed:k=>{C.speed*=k;C.gap/=k;speedPx=C.speed*bh},setGap:v=>{C.gap=v},geo:()=>({W,H,ox,oy,bw,bh,tw,sr,cw,chh})};
-Sound.splash('Murmelbahn',()=>{started=true;intro()},'',()=>openFree(()=>{started=true;intro()}));
+GameStart.open({title:'Murmelbahn',icon:'../art/murmeln.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro()},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 }
 </script>
 </body>
