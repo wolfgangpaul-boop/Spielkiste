@@ -12,6 +12,9 @@
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;position:relative;
  background:radial-gradient(120% 70% at 50% 38%,#ff7d5e 0%,#ea4b3d 48%,#b52d33 100%) fixed,#d8403a}
+html{--scene-tint:rgba(24,14,30,.22);--scrim:.66}html.scene header.bar{text-shadow:0 1px 3px rgba(0,0,0,.75)}html.scene header.bar .btn{text-shadow:0 1px 0 rgba(255,255,255,.7)}
+html.scene #prog{background:rgba(20,10,20,.5);box-shadow:0 0 0 1.5px rgba(255,255,255,.35)}html.scene.pcwide body>header.bar,html.scene.pcwide body>footer.bar{background:rgba(24,12,20,.56)!important}
+html.scene body::before{display:none}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M14 22h18v-8l14 14-14 14v-8H14z' fill='%23fff'/%3E%3C/svg%3E") 0 0/64px 64px}
 .bar{position:relative;z-index:2}
@@ -28,15 +31,15 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 .hit{fill:transparent}
 .arrow path{fill:none;stroke-linecap:round;stroke-linejoin:round}.arrow .he .hp{fill:var(--f)}
 .arrow .sh{stroke:rgba(70,30,0,.22);stroke-width:34}
-.arrow .ed{stroke-width:34}.arrow .bd{stroke-width:24}.arrow .sn{stroke:#fff;stroke-width:7;opacity:.5}
-.arrow .hp{stroke-linejoin:round}.arrow.one .sh,.arrow.one .ed,.arrow.one .bd,.arrow.one .sn{display:none}
+.arrow .ed{stroke-width:34}.arrow .bd{stroke-width:24}.arrow .lt{stroke-width:13}.arrow .sn{stroke:#fff;stroke-width:5;opacity:.72}
+.arrow .hp{stroke-linejoin:round}.arrow.one .sh,.arrow.one .ed,.arrow.one .bd,.arrow.one .lt,.arrow.one .sn{display:none}
 .arrow .hs .hp{fill:rgba(70,30,0,.22);stroke:rgba(70,30,0,.22);stroke-width:12}
 .arrow .hshine{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;opacity:.5}
 .in.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes pop{from{transform:scale(0);opacity:0}}
 .in.wig{animation:wig .4s ease}
 @keyframes wig{25%{transform:translate(var(--wx),var(--wy))}60%{transform:translate(calc(var(--wx)*-.5),calc(var(--wy)*-.5))}}
-.arrow.block .bd,.arrow.block .hf{stroke:#fff!important;--f:#fff!important}
+.arrow.block .bd,.arrow.block .lt,.arrow.block .hf,.arrow.block .hl{stroke:#fff!important;--f:#fff!important}
 .in.hint{animation:hint .6s ease-in-out 4}
 @keyframes hint{50%{transform:scale(1.12)}}
 #tray.pop{animation:tray .45s cubic-bezier(.3,1.4,.5,1) backwards}
@@ -182,11 +185,11 @@ const WORLDS=[
  {name:'Erste Schritte',from:1,to:12,c:'#2fa38f',bg:'../art/pfeile/welt1.webp'},
  {name:'Tierfreunde',from:13,to:24,c:'#e0802a',bg:'../art/pfeile/welt2.webp'},
  {name:'Winterfest',from:25,to:36,c:'#3c7fd6',bg:'../art/pfeile/welt3.webp'},
- {name:'Am Meer',from:37,to:48,c:'#1f8fb8',bg:'../art/pfeile/welt1.webp'},
- {name:'Sternenreise',from:49,to:60,c:'#5a4fc0',bg:'../art/pfeile/welt3.webp'},
+ {name:'Am Meer',from:37,to:48,c:'#1f8fb8',bg:'../art/pfeile/welt5.webp'},
+ {name:'Sternenreise',from:49,to:60,c:'#5a4fc0',bg:'../art/pfeile/welt6.webp'},
  {name:'Bonus',from:61,to:1e9,c:'#9a5ad6',bg:'../art/pfeile/welt4.webp'}];
 const COLS=['#ef4b3c','#f6b820','#1fa99a','#2f7fdc','#8a5cf0','#ff8a1f','#ec5fa0','#5cbf3a'];
-const D=[[0,-1],[1,0],[0,1],[-1,0]],ANG=[-90,0,90,180];
+const D=[[0,-1],[1,0],[0,1],[-1,0]],ANG=[-90,0,90,180],HL=['translate(4 -1.5)','translate(-1.5 -4)','translate(-4 1.5)','translate(1.5 4)']; // HL: Lichtkante der Spitze kommt immer von oben links
 const HEAD='M48 0 L-8 -32 L-8 32 Z';
 const $=id=>document.getElementById(id),svg=$('board');
 let save={level:1,max:1,stars:{}};
@@ -364,13 +367,33 @@ function arrowSVG(a,i){
  a.far=(Math.max(L.w,L.h)+a.cells.length+3)*U;a.len=(a.cells.length-1)*U;
  const p='M'+pts.map(q=>q.join(' ')).join(' L')+` L${hx+dx*a.far} ${hy+dy*a.far}`,gap=Math.round(a.far+a.len+400),da=`stroke-dasharray="${a.len} ${gap}"`;
  a.base=`translate(${hx} ${hy}) rotate(${ANG[a.d]})`;
- const ed=mixc(a.c,0,.32),sn=Math.max(0,a.len-30);
+ const ed=mixc(a.c,0,.4),lt=mixc(a.c,255,.24),sn=Math.max(0,a.len-30);
  return `<g class="arrow${a.len?'':' one'}" data-i="${i}"><g class="in" style="transform-origin:${hx}px ${hy}px;--wx:${dx*10}px;--wy:${dy*10}px">${a.cells.map(([x,y])=>`<rect class="hit" x="${x*U}" y="${y*U}" width="${U}" height="${U}"/>`).join('')}`+
   `<path class="sh" d="${p}" ${da} transform="translate(4 8)"/><g class="hs" data-o="4,8" transform="translate(4 8) ${a.base}"><path class="hp" d="${HEAD}"/></g>`+
   `<path class="ed" d="${p}" ${da} stroke="${ed}"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hp" d="${HEAD}" style="--f:${ed}" stroke="${ed}" stroke-width="12"/></g>`+
   `<path class="bd" d="${p}" ${da} stroke="${a.c}"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hp hf" d="${HEAD}" style="--f:${a.c}" stroke="${a.c}" stroke-width="2"/></g>`+
+  `<path class="lt" d="${p}" ${da} stroke="${lt}" transform="translate(-1.5 -4)"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hp hl" d="${HEAD}" style="--f:${lt}" stroke="${lt}" stroke-width="2" transform="${HL[a.d]} translate(7 0) scale(.62)"/></g>`+
   `<path class="sn" d="${p}" stroke-dasharray="${sn} ${gap}" stroke-dashoffset="${-12}" transform="translate(-3 -5)"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hshine" d="M2 -20 L26 -7"/></g>${a.key||a.lock!=null?(()=>{const[tx,ty]=a.cells[0],X=tx*U+U/2,Y=ty*U+U/2;return a.key?`<g class="bdg key" transform="translate(${X} ${Y})"><g class="bi"><circle r="27" fill="#ffd54a" stroke="#a8670a" stroke-width="5"/><circle cx="-8" cy="0" r="9" fill="none" stroke="#7a4300" stroke-width="6"/><path d="M1 0 H17 M12 0 V8 M17 0 V7" stroke="#7a4300" stroke-width="6" stroke-linecap="round" fill="none"/></g></g>`:`<g class="bdg lock" transform="translate(${X} ${Y})"><g class="bi"><circle r="27" fill="#fff4de" stroke="#7a4300" stroke-width="5"/><path class="shk" d="M-9 -3 V-10 A9 9 0 0 1 9 -10 V-3" fill="none" stroke="#7a4300" stroke-width="6"/><rect x="-14" y="-4" width="28" height="20" rx="5" fill="#e2a21c" stroke="#7a4300" stroke-width="4"/><circle cy="5" r="3.5" fill="#7a4300"/></g></g>`})():''}${a.slide?(()=>{const[tx,ty]=a.cells[0];return`<g class="bdg sl" transform="translate(${tx*U+U/2} ${ty*U+U/2}) rotate(${ANG[a.d]})"><circle r="36" fill="#4fb3ff" stroke="#fff" stroke-width="6"/><path d="M-18 -14 L-4 0 L-18 14 M2 -14 L16 0 L2 14" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`})():''}</g></g>`;
 }
+// Das gemalte Bild der Welt liegt auch im Level hinter dem Brett (Freies Spiel und Tagesrätsel wechseln durch alle Welten)
+function sceneFor(n){Scene.set(isFree(n)||isDaily(n)?WORLDS[n%WORLDS.length].bg:worldOf(n).bg)}
+// Gemaltes Holzbrett (art/pfeile/brett.webp) mit eingefrästen Mulden: einmal auf eine Leinwand gemalt und als ein einziges Bild
+// ins Brett gelegt, statt zwei Rechtecke je Feld. Bis es fertig ist (und falls das Bild fehlt), steht das gezeichnete Brett da.
+const BRETT=new Image();let trayURL='';BRETT.onload=()=>{if(L)paintTray()};BRETT.src='../art/pfeile/brett.webp';
+function paintTray(){if(!BRETT.complete||!BRETT.naturalWidth)return;
+ const mine=L,X0=-P-14,Y0=-P-10,TW=L.w*U+2*P+28,TH=L.h*U+2*P+40,k=Math.min(1,1900/Math.max(TW,TH)),c=document.createElement('canvas');c.width=Math.round(TW*k);c.height=Math.round(TH*k);
+ const x=c.getContext('2d');x.scale(k,k);x.translate(-X0,-Y0);x.imageSmoothingQuality='high';const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h)};
+ const W=L.w*U,H=L.h*U,bx=-P,by=-P,bw=W+2*P,bh=H+2*P,N=BRETT.naturalWidth,C=110,e=P*C/92,M=N-2*C;
+ x.save();x.shadowColor='rgba(20,8,0,.5)';x.shadowBlur=16*k;x.shadowOffsetY=12*k;x.fillStyle='#6b3514';rr(bx+4,by+4,bw-8,bh-8,46);x.fill();x.restore();
+ // neun Felder: Ecken unverzerrt, Kanten und Fläche gezogen
+ const s=[0,C,N-C],sl=[C,M,C],dx=[bx,bx+e,bx+bw-e],wx=[e,bw-2*e,e],dy=[by,by+e,by+bh-e],hy=[e,bh-2*e,e];
+ for(let j=0;j<3;j++)for(let i=0;i<3;i++)x.drawImage(BRETT,s[i],s[j],sl[i],sl[j],dx[i]-.5,dy[j]-.5,wx[i]+1,hy[j]+1);
+ // Mulden: dunkler Grund, Schatten von oben links, Lichtkante unten rechts
+ for(let y=0;y<L.h;y++)for(let q=0;q<L.w;q++)if(L.mask[y*L.w+q]){const a=q*U+7,b=y*U+7,z=86;
+  x.fillStyle='rgba(255,246,222,.75)';rr(a+1,b+3,z,z,21);x.fill();x.fillStyle='#b27a40';rr(a,b,z,z,20);x.fill();
+  const g=x.createLinearGradient(a,b,a+z*.35,b+z);g.addColorStop(0,'#bd8448');g.addColorStop(.35,'#d5a062');g.addColorStop(1,'#e2b678');x.fillStyle=g;rr(a+3,b+6,z-5,z-7,17);x.fill()}
+ c.toBlob(bl=>{if(!bl||L!==mine)return;const u=URL.createObjectURL(bl),pre=new Image();pre.onload=()=>{const t=$('tray');if(L!==mine||!t){URL.revokeObjectURL(u);return}
+   t.innerHTML=`<image x="${X0}" y="${Y0}" width="${TW}" height="${TH}" href="${u}" preserveAspectRatio="none"/>`;if(trayURL)URL.revokeObjectURL(trayURL);trayURL=u};pre.src=u},'image/webp',.92)}
 function traySVG(){
  const W=L.w*U,H=L.h*U;let s=`<defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7dca6"/><stop offset="1" stop-color="#e0ac68"/></linearGradient><linearGradient id="pan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d39b"/><stop offset="1" stop-color="#ecc382"/></linearGradient></defs>`;
  s+=`<g id="tray" style="transform-origin:${W/2}px ${H/2}px"><rect x="${-P+6}" y="${-P+14}" width="${W+2*P-12}" height="${H+2*P-6}" rx="48" fill="rgba(90,10,20,.35)"/>`+
@@ -384,9 +407,10 @@ function traySVG(){
 }
 let tips=0; // Tipps in diesem Brett
 let gsWon=false;function load(n,intro=true){gsWon=false;
- level=n;L=gen(n);occ=L.o.slice();alive=L.arrows.length;mistakes=0;streak=0;busy=false;tips=0;Tipps.show($('hint'),Tipps.MAX);
+ level=n;L=gen(n);sceneFor(n);occ=L.o.slice();alive=L.arrows.length;mistakes=0;streak=0;busy=false;tips=0;Tipps.show($('hint'),Tipps.MAX);
  Object.assign(BASE,{x:-P-10,y:-P-10,w:L.w*U+2*P+20,h:L.h*U+2*P+24});Object.assign(VB,BASE);setVB();requestAnimationFrame(autoZoom);
  svg.innerHTML=`<g id="world">${traySVG()}<g id="arrows">${L.arrows.map(arrowSVG).join('')}</g><g id="sparks"></g></g>`;
+ paintTray();
  $('lvl').textContent=isFree(n)?`Frei · ${L.name}`:isDaily(n)?`Tagesrätsel · ${L.name}`:`${n} · ${L.name}`;
  meter();prog();
  if(isFree(n)){save.mode='free';save.fseed=n;store()}
@@ -414,7 +438,7 @@ const prog=()=>$('prog').firstChild.style.width=(100*(1-alive/L.arrows.length))+
 const gEl=i=>svg.querySelector(`.arrow[data-i="${i}"]`);
 // Pfeil gleitet entlang seiner eigenen Spur: Strichversatz für den Körper, Verschiebung für die Spitze.
 function setS(g,a,s){const[dx,dy]=D[a.d];
- g.querySelectorAll('.sh,.ed,.bd').forEach(q=>q.setAttribute('stroke-dashoffset',-s));g.querySelector('.sn').setAttribute('stroke-dashoffset',-s-12);
+ g.querySelectorAll('.sh,.ed,.bd,.lt').forEach(q=>q.setAttribute('stroke-dashoffset',-s));g.querySelector('.sn').setAttribute('stroke-dashoffset',-s-12);
  g.querySelectorAll('.hs,.he').forEach(q=>{const[ox,oy]=q.dataset.o.split(',');q.setAttribute('transform',`translate(${dx*s+ +ox} ${dy*s+ +oy}) ${a.base}`)})}
 function fly(i,g){
  const a=L.arrows[i],[dx,dy]=D[a.d],t0=performance.now(),dur=slow?160:800;
