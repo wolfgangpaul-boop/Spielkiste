@@ -383,7 +383,7 @@ function traySVG(){
  return s+'</g><g id="rd">'+d+'</g>';
 }
 let tips=0; // Tipps in diesem Brett
-function load(n,intro=true){
+let gsWon=false;function load(n,intro=true){gsWon=false;
  level=n;L=gen(n);occ=L.o.slice();alive=L.arrows.length;mistakes=0;streak=0;busy=false;tips=0;Tipps.show($('hint'),Tipps.MAX);
  Object.assign(BASE,{x:-P-10,y:-P-10,w:L.w*U+2*P+20,h:L.h*U+2*P+24});Object.assign(VB,BASE);setVB();requestAnimationFrame(autoZoom);
  svg.innerHTML=`<g id="world">${traySVG()}<g id="arrows">${L.arrows.map(arrowSVG).join('')}</g><g id="sparks"></g></g>`;
@@ -503,7 +503,7 @@ function reveal(){
  $('stage').appendChild(bn);requestAnimationFrame(()=>bn.classList.add('show'));setTimeout(()=>bn.remove(),1700);
  confetti();setTimeout(win,slow?400:1500);
 }
-function win(){
+function win(){gsWon=true;
  const st=starsFor(mistakes);$('next').textContent=isFree(level)?'Neues Spiel':'Weiter';
  if(isFree(level)){[...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
   $('wtitle').textContent='Geschafft!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}
@@ -624,7 +624,7 @@ Sound.button($('snd'));
 Sound.song({bpm:100,mel:[72,0,76,0,79,0,76,74,72,0,74,76,74,0,69,0,67,0,72,0,76,0,74,72,74,0,72,0,67,0,0,0],bass:[48,55,57,53,48,55,53,55]});
 if(save.fp)fcfg={...fcfg,...save.fp};
 let started=false;load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:save.level||1,false);
-Sound.splash('Pfeilwege',()=>{started=true;load(level)},'',()=>{started=true;openFree(()=>load(level))});
+GameStart.open({title:'Pfeilwege',icon:'../art/pfeile.webp',label:()=>({t:started||level>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+Math.min(level+1,save.max):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),play:()=>{started=true;load(level)},resume:()=>{if(!gsWon||isDaily(level))return;$('win').hidden=true;if(isFree(level))openFree();else go(Math.min(level+1,save.max))},begin:()=>{started=true},map:()=>openMap(),daily:()=>{const td=DAILY+today(),ds=(save.daily||{})[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td)}}},free:()=>openFree()});
 window.__pf={load,gen,get L(){return L},get occ(){return occ},get mistakes(){return mistakes},blockedBy,tap,levelDef,SHAPES,showArrow};
 }
 </script>

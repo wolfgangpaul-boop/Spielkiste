@@ -7,6 +7,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
+<script src="../levelmap.js"></script>
 <meta name="claude:search" content="Leuchtturmhafen: ruhiges Aufbauspiel. Fischerboote und Bergungsboote fahren von allein hinaus, bringen Fisch und Bergegut. Fischmarkt, Lagerhaus, Räucherei, Werft und Leuchtturm ausbauen, Truhen mit Fundstücken öffnen. Der Hafen arbeitet weiter, wenn das Spiel zu ist.">
 <style>
 /* Eigenes Layout: oben das gemalte Hafenbild, darunter (am PC rechts daneben) das Papierblatt mit Booten und Gebäuden */
@@ -370,7 +371,8 @@ setInterval(()=>{if(drift&&drift.t>1&&window.Coach&&!Coach.active()&&!Coach.seen
  if(chest&&window.Coach&&!Coach.active()&&!Coach.seen('hafen-truhe'))Coach.run('hafen-truhe',[{id:'chest',at:()=>{const c=STAGES[stageN].chest,[x,y]=P(c[0],c[1]),r=cv.getBoundingClientRect();return{x:r.left+x,y:r.top+y-20}},text:'Das Boot hat eine Truhe mitgebracht. Tippe sie an.'}]);
  if(chest)save.chest=1},1000);
 setInterval(()=>{if(started)store()},8000);
-Sound.splash('Leuchtturmhafen',begin);
+// Startbildschirm wie in allen Spielen; Zurück im Spiel führt dorthin, von dort zur Spielkiste
+if(TEST)begin();else GameStart.open({title:'Leuchtturmhafen',icon:'../art/hafen.webp',label:()=>({t:save.total>0||started?'Weiterspielen':'Spielen',sub:'Hafen Stufe '+save.light}),play:begin,resume:()=>{store()}});
 if(TEST)window.__hafen={save,earn:x=>{earn(x);render()},rate,vis:()=>vis,away,stage:()=>stageN,P,STAGES,AREAS,layout,render,spawnDrift,chest:()=>{chest={t:0};save.chest=1},drift:()=>drift,setTab:t=>document.querySelector(`.tabs [data-t=${t}]`).click(),skip:s=>{stepBoats(s)}};
 }
 </script>

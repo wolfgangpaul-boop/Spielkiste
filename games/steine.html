@@ -733,7 +733,7 @@ Sound.song({bpm:120,mel:[76,79,83,79,76,0,74,72,74,0,76,0,72,0,0,0,72,76,79,76,7
 if(save.fp)fcfg={...fcfg,...save.fp};
 fit();level=save.mode==='free'&&isFree(save.fseed||0)?save.fseed:save.level||1;build(level);pad={x:W/2,w:86,tx:W/2,vx:0,sq:0};balls=[{x:W/2,y:PY-BR-1,vx:0,vy:0,sq:0}];hud();requestAnimationFrame(loop);
 if(document.fonts)document.fonts.ready.then(()=>{spr={}});
-Sound.splash('Steinschlag',()=>start(level),'',()=>{build(level);openFree(()=>start(level))});
+GameStart.open({title:'Steinschlag',icon:'../art/steine.webp',label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1)},map:()=>openMap(),free:()=>{build(level);openFree()}});
 if(location.hash==='#test')window.TEST={get:()=>({state,level,score,lives,balls,pad,bricks,alive:alive(),T,stuck}),win:()=>levelWon(),start,power,setPad:x=>pad.tx=x,launch};
 }
 </script>

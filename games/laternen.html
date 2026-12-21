@@ -471,7 +471,7 @@ let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnima
 if(save.fp)fcfg={...fcfg,...save.fp};
 layout();load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level||1));requestAnimationFrame(frame);
 if(location.hash==='#test')window.__lf={load,update,cfg,lan:()=>lan,state:()=>state,popped:()=>popped,L:()=>L,setFails:f=>fails=f,tap:(x,y)=>{started=true;cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:x+cv.getBoundingClientRect().left,clientY:y+cv.getBoundingClientRect().top}))}};
-Sound.splash('Laternenfest',()=>{started=true;intro()},'',()=>openFree(()=>{started=true;intro()}));
+GameStart.open({title:'Laternenfest',icon:'../art/laternen.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro()},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 }
 </script>
 </body>

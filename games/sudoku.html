@@ -325,7 +325,7 @@ function solve(g){
 
 // ---------- Aufbau ----------
 const board=$('board'),pad=$('pad');let cells=[],padBtns=[];
-function load(n,fresh,pz){
+let gsWon=false;function load(n,fresh,pz){gsWon=false;
  level=n;const slot=isFree(n)?'fcur':'cur',c=save[slot];
  const resume=!fresh&&c&&c.n===n&&c.p;
  const s=pz||(resume?c.p:isFree(n)?freshFree():puzzleOf(n));N=sizeOf(s);geo();
@@ -486,7 +486,7 @@ function finish(){
  if(!slow)cells.forEach((e,i)=>{const d=Math.floor(i/N)+i%N;setTimeout(()=>{e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')},d*55)});
  Sound.play('win');setTimeout(()=>{confetti();win()},slow?300:Math.min(1500,(2*N-1)*55+500));
 }
-function win(){
+function win(){gsWon=true;
  const st=starsFor();save.cur=null;
  const sh=()=>[...$('wst').children].forEach((s,k)=>{s.className=k<st?'on':'';s.style.animationDelay=(250+k*260)+'ms';s.classList.add('show');if(k<st)setTimeout(()=>Sound.play('ding'),250+k*260)});
  if(isFree(level)){save.fcur=null;save.freeWins=(save.freeWins||0)+1;store();$('wint').textContent='Gelöst!';$('wworld').innerHTML='';$('next').textContent='Weiter';sh();$('win').hidden=false;return}
@@ -620,7 +620,7 @@ let started=false;
 const startLv=save.cur&&save.cur.n?(isDaily(save.cur.n)&&save.cur.n!==DAILY+today()?save.level||1:save.cur.n):save.level||1;
 load(startLv);
 document.fonts&&document.fonts.ready.then(()=>{layout();fitLvl()});
-Sound.splash('Sudoku',()=>{started=true;layout();coach(level)},'',()=>{started=true;openFree(()=>{layout();coach(level)})});
+GameStart.open({title:'Sudoku',icon:'../art/sudoku.webp',label:()=>({t:started||level>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+Math.min(level+1,save.max):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),play:()=>{started=true;layout();coach(level)},resume:()=>{if(!gsWon||isDaily(level))return;$('win').hidden=true;if(isFree(level))openFree();else go(Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),daily:()=>{const td=DAILY+today(),ds=(save.daily||{})[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td)}}},free:()=>openFree()});
 window.__sd={load,openFree,setZoom,POOLS,FREE,get save(){return save},get zoom(){return zoom},get sol(){return sol},get val(){return val},get N(){return N},tapCell,tapNum,hint,LEVELS,mix,puzzleOf,get level(){return level},finish,get mistakes(){return mistakes}};
 }
 </script>
