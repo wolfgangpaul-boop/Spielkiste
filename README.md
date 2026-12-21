@@ -32,3 +32,21 @@ LevelMap.close(); LevelMap.isOpen;
 ```
 
 Regeln: Welt-Hintergrund `bg` als gemaltes Bild (hochkant, ca. 800×1600, webp) liefern; ohne Bild wird die Weltfarbe gezeigt. Die Karte ist Vollbild, startet am aktuellen Level, zeigt „Zu mir“, wenn man weit weg scrollt, und passt auf iPhone SE.
+
+## Startbildschirm je Spiel (`GameStart` in `levelmap.js`)
+
+Jedes Spiel mit Leveln öffnet zuerst seinen Startbildschirm mit drei getrennten Wegen: **Weiterspielen** (aktuelles Level), **Levelkarte**, **Freies Spiel** (Pfeilwege und Sudoku zusätzlich **Tagesrätsel**). Zurück im Spiel und Zurück in der Levelkarte führen hierher, Zurück auf dem Startbildschirm zur Spielkiste. Kein „Tippe zum Starten“ mehr.
+
+```js
+GameStart.open({
+  title: 'Farbröhrchen', icon: '../art/farben.webp',
+  label: () => ({t: 'Weiterspielen', sub: 'Level ' + level}),
+  play: () => {started = true; intro(level)},   // erster Start
+  resume: () => {},                              // optional: Weiterspielen danach (z. B. nach Sieg nächstes Level)
+  begin: () => {started = true},                 // optional: vor Levelkarte/Freiem Spiel
+  map: () => openMap(), free: () => openFree(),
+  daily: () => ({text: 'Heute noch offen', done: false, onClick: () => go(td)}) // optional
+});
+```
+
+Bilderpuzzle und Malen nach Zahlen haben ihre eigene Startseite (`#home`), Blockregen die Spielarten-Liste, Kugelwirbel die Tischauswahl.

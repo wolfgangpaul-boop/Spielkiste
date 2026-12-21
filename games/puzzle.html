@@ -578,7 +578,7 @@ function openMap(back){
   free:{onClick:()=>openHome(true)},onBack:back,
   onPick:n=>{Sound.play('tap');load(n);intro()}});
 }
-$('lvbtn').onclick=()=>openMap();
+$('lvbtn').onclick=()=>openMap(()=>openHome()); // Zurück aus der Karte führt immer zur Startseite des Spiels
 // Puzzle-Startseite: Level weiterspielen oder freies Puzzle mit Bild und Teilezahl
 const thumb=id=>isOwn(id)?((OWN.find(x=>x.id===id)||{}).turl||''):`../art/puzzle/klein/${id}.webp`;
 function openHome(toFree){
@@ -703,7 +703,7 @@ if(save.mode==='free'&&save.free)loadFree(save.free.id,save.free.k);else load(Ma
 requestAnimationFrame(frame);
 if(location.hash==='#test')window.__pz={P:()=>P,tray:()=>tray,place:i=>place(P[i]),load,won:()=>won,geo:()=>({bx,by,bw,bh,pw,ph,tr,cs,per,tk,side}),slot};
 openHome();
-Sound.splash('Bilderpuzzle',()=>{started=true});
+started=true; // Die Bilderpuzzle-Startseite (#home) ist der Startbildschirm
 }
 </script>
 </body>
