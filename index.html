@@ -268,6 +268,9 @@ const GAMES=[
  {id:'bienen',name:'Bienenhof',unit:n=>n.toLocaleString('de-DE')+' Taler',
   text:'Stell Bienenstöcke auf, pflanze Blumen und verkaufe Honig, Kerzen und Met. Die Bienen sammeln weiter, auch wenn das Spiel zu ist.',
   art:''},
+ {id:'wortgarten',name:'Wortgarten',unit:n=>n+' Level',
+  text:'Fahre mit dem Finger über die Blüten und bilde Wörter, bis das Beet voll ist.',
+  art:''},
  {id:'hafen',name:'Leuchtturmhafen',unit:n=>(n<1e6?Math.floor(n).toLocaleString('de-DE'):(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mio.')+' Taler',
   text:'Deine Boote fischen und bergen Treibgut. Baue den Hafen aus, er arbeitet auch weiter, wenn das Spiel zu ist.',
   art:''},
@@ -275,7 +278,7 @@ const GAMES=[
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
 const $=id=>document.getElementById(id),list=$('list');let play=null;
 // Trennstellen für lange Spielnamen: lieber sauber umbrechen als abschneiden (DESIGN.md: Text bleibt im Feld)
-const HY={Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
+const HY={Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const gone=new Set(LS.get('spielkiste.gone',[]));
