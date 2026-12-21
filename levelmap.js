@@ -85,7 +85,7 @@ function open(o){
  <div class="lm-scroll"><div class="lm-daily-slot"></div><div class="lm-worlds"></div><div class="lm-end"></div></div><button class="lm-me" hidden>Zu mir</button>`;
  root.querySelector('.lm-title').textContent=o.title||'Levelkarte';
  const ws=root.querySelector('.lm-worlds');
- if(o.free&&!GS){const d=document.createElement('button');d.className='lm-free';d.innerHTML='<b>Freies Spiel</b>';d.onclick=()=>{snd('tap');const f=o.free.onClick,from={...o,celebrate:null};close();fpFrom=from;f&&f();fpFrom=null};root.appendChild(d)}
+ if(o.free&&!GS&&!o.onBack){const d=document.createElement('button');d.className='lm-free';d.innerHTML='<b>Freies Spiel</b>';d.onclick=()=>{snd('tap');const f=o.free.onClick,from={...o,celebrate:null};close();fpFrom=from;f&&f();fpFrom=null};root.appendChild(d)}
  if(o.daily){const d=document.createElement('button');d.className='lm-daily'+(o.daily.done?' done':'');d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=o.daily.title||'Tagesaufgabe';d.querySelector('span').textContent=o.daily.text||'';d.onclick=()=>{snd('tap');const f=o.daily.onClick;close();began();f&&f()};root.querySelector('.lm-daily-slot').appendChild(d)}
 
  // Beim Feiern ist das neue Level zuerst noch zu und springt dann auf.
