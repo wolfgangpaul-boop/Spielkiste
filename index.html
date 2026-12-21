@@ -301,7 +301,7 @@ function progress(g){
  const p=profiles[me];if(!p)return 'Neu';const s=LS.get(`spielkiste.${g.id}.${me}`,null);
  if(g.id==='flipper'||g.id==='bloecke'){const b=Math.max(rank(s),scoreOf(p,g.id));return b?'Rekord: '+b.toLocaleString('de-DE'):'Neu'}
  if(g.id==='bienen')return s&&s.level?'Hofstufe '+s.level:'Neu';
- if(g.id==='hafen')return s&&(s.total>0||(s.boats&&s.boats.ruder))?'Hafen Stufe '+(s.light||1):'Neu';
+ if(g.id==='hafen')return s&&(s.total>0||s.life>0||(s.boats&&s.boats.ruder))?'Hafenstufe '+(s.lv||s.light||1):'Neu';
  return s&&s.level?'Level '+s.level:'Neu';
 }
 // Kleines Siegertreppchen auf der Bestenlisten-Kachel (am PC sichtbar): die drei Besten im zuletzt gespielten Spiel
