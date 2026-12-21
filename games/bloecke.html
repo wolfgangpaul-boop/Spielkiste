@@ -510,7 +510,7 @@ $('pend').onclick=()=>{state=pausedFrom||'play';finish('quit')};
 $('plv').onclick=()=>{$('pause').hidden=true;openLevels()};
 $('pgo').onclick=resume;$('pnew').onclick=()=>{$('pause').hidden=true;mode==='tasks'?(start(task,'tasks'),dailyRun&&(banner.s='Tagesaufgabe')):start(startLevel)};
 const goHome=()=>{if(mode==='marathon'&&state!=='idle'&&state!=='over'&&score>save.best){save.best=score;store()}if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-$('back').onclick=()=>{if(state==='play'||state==='clear')pause();modesHome=true;showModes()};
+$('back').onclick=goHome; // Zurück im Spiel: mit einem Tipp zur Spielkiste
 $('lvbtn').onclick=()=>{if(state==='play'||state==='clear')pause();else if(state!=='pause'){modesHome=false;showModes()}};
 function openLevels(){if(mode==='tasks'){const mx=save.task||1,ts=save.tst||{};let s='';for(let n=1;n<=TASKN;n++)s+=`<button data-n="${n}" class="${ts[n]?'done':''} ${n===task?'cur':''}" ${n>mx?'disabled':''}>${n}<small>${ts[n]?'★'.repeat(ts[n]):taskDef(n).kind==='clear'?'Schutt':'Reihen'}</small></button>`;$('lvgrid').innerHTML=s;$('levels').querySelector('h2').textContent='Aufgaben';$('levels').querySelector('p').textContent='Weniger Steine verbraucht, mehr Sterne.';$('levels').hidden=false;return}
  $('levels').querySelector('h2').textContent='Startlevel';$('levels').querySelector('p').textContent='Je höher, desto schneller.';const top=Math.max(10,Math.ceil(save.max/10)*10);let s='';for(let n=1;n<=top;n++)s+=`<button data-n="${n}" class="${n<=save.max?'done':''} ${n===startLevel?'cur':''}" ${n>save.max?'disabled':''}>${n}</button>`;$('lvgrid').innerHTML=s;$('levels').hidden=false}

@@ -204,7 +204,8 @@ window.FreePlay={open:fpOpen,close:()=>fpClose(false),get isOpen(){return!!fp}};
 // GameStart.open({title, icon, label:()=>({t,sub}), play, resume, begin, map, free, daily:()=>({text,done,onClick})})
 // play = erster Start, resume = Weiterspielen danach (z. B. nach einem Sieg gleich das nächste Level)
 // Drei klar getrennte Wege: Weiterspielen (Level), Levelkarte, Freies Spiel (und ggf. Tagesrätsel).
-// Zurück im Spiel und in der Levelkarte führt hierher; Zurück auf dem Startbildschirm führt zur Spielkiste.
+// Er ist das Menü des Spiels: Knopf „Menü“ im Spiel und Zurück in der Levelkarte führen hierher.
+// Zurück im Spiel und Zurück auf dem Startbildschirm führen mit einem Tipp zur Spielkiste.
 function hideStart(){if(!gsEl)return;const e=gsEl;gsEl=null;e.classList.add('gs-out');setTimeout(()=>e.remove(),220)}
 function showStart(){if(!GS)return;if(gsEl)gsEl.remove();
  const d=document.createElement('div');d.className='gs';d.setAttribute('role','dialog');d.setAttribute('aria-label',GS.title);
@@ -224,8 +225,6 @@ function showStart(){if(!GS)return;if(gsEl)gsEl.remove();
  // langer Titel: kleiner setzen statt mitten im Wort umbrechen
  const h=d.querySelector('h2'),fit=()=>{if(!h.isConnected)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize),n=0;while(h.scrollWidth>h.clientWidth+1&&f>22&&n++<40){f-=2;h.style.fontSize=f+'px'}};
  fit();document.fonts&&document.fonts.ready.then(fit)}
-// Zurück im Spiel öffnet den Startbildschirm (das Spiel speichert erst, wenn man von dort zur Spielkiste geht)
-addEventListener('click',e=>{if(!GS||gsBypass||gsEl||!e.target.closest||!e.target.closest('#back'))return;e.stopImmediatePropagation();e.preventDefault();snd('tap');showStart()},true);
 window.GameStart={open(o){GS=o;gsBegun=false;showStart()},show:showStart,hide:hideStart,get isOpen(){return!!gsEl},get active(){return!!gs}};
 
 // Solange Levelkarte oder Auswahlblatt offen sind, gilt das Spiel als verdeckt (Spiele pausieren dann und malen nicht).

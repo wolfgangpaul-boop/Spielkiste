@@ -39,7 +39,7 @@ header .ttl span{white-space:nowrap}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="score">0</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Menü</button></header>
 <main id="stage"><canvas id="cv"></canvas><div id="tip" class="blink" hidden>Tippe zum Starten</div></main>
 <footer class="bar zone"><div class="fz" id="fz"><i class="ic ic-chev l"></i><span id="fzt">hier wischen</span><i class="ic ic-chev"></i></div></footer>
 <div class="overlay" id="over" hidden><div class="box"><div class="stars" id="ostars" hidden></div><h2 id="overh">Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="tomap">Karte</button><button class="btn big" id="again">Nochmal</button></div></div></div>
@@ -713,7 +713,7 @@ function openMap(celebrate){
   celebrate,onPick:n=>{$('over').hidden=true;start(n)}});
 }
 const HASBG=true,HAVE=['wiese','eis','lava','nacht'];
-$('lvbtn').onclick=()=>openMap();
+$('lvbtn').onclick=()=>{Sound.play('tap');GameStart.show()}; // Menü = Startbildschirm des Spiels
 function openFree(onClose){
  FreePlay.open({map:()=>openMap(),title:'Freies Spiel',intro:'Stell dir dein Spiel selbst zusammen.',value:save.fp,
   groups:[
