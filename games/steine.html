@@ -467,7 +467,8 @@ function levelWon(){
 
 // ---------- Zeichnen ----------
 let scale=1,dpr=1,K=1,bgCv=null,spr={};
-function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const oH=H,oW=W;
+let zone=false; // Wischfeld unten sichtbar (Handy): dann braucht es keinen zweiten Hinweis unter dem Schläger
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;zone=$('fz').getClientRects().length>0;const oH=H,oW=W;
  // Hochkant (Handy): 400 breit, Höhe nach Bildschirm. Breit (PC): 640 hoch, Breite nach Bildschirm. So füllt das Feld immer die ganze Bühne.
  if(w/h<400/560){W=400;H=Math.max(560,Math.min(780,Math.round(W*h/w)))}else{H=640;W=Math.max(400,Math.min(900,Math.round(H*w/h)))}
  PY=H-62;const nGX=(W-(COLN-1)*CW-BW)/2,dx=nGX-GX;GX=nGX;
@@ -557,7 +558,7 @@ function drawBoss(c){
  c.restore();c.globalAlpha=1;
  // Lebensbalken
  if(!B.dead&&intro<=0){const bw=170,x=W/2-bw/2,y=GY-16;rr(c,x-2,y-2,bw+4,12,6);c.fillStyle='rgba(0,0,0,.45)';c.fill();rr(c,x,y,bw*B.hp/B.max,8,4);c.fillStyle=B.hp/B.max<.35?'#ff5a5f':'#ffd23f';c.fill();
-  c.font='800 13px Spielschrift,system-ui,sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText(B.n,W/2,y-4)}
+  c.font=`800 ${Math.max(13,14.5/scale)}px Spielschrift,system-ui,sans-serif`;c.textAlign='center';c.fillStyle='#fff';c.fillText(B.n,W/2,y-5)}
 }
 function drawPaddle(c){
  const w=pad.w*(1+pad.sq*.08),h=PH*(1-pad.sq*.25),x=pad.x-w/2,y=PY+(PH-h);
@@ -641,7 +642,7 @@ function draw(){
  drawPaddle(c);
  if(state!=='over')for(const b of balls)drawBall(c,b);
  // Wischhinweis unter dem Schläger
- if(state==='play'&&stuck&&intro<=0){const a=.55+Math.sin(clock*4)*.25;c.globalAlpha=a;c.fillStyle='#fff';c.textAlign='center';c.font='700 15px Spielschrift,system-ui,sans-serif';const tx='wischen zum Steuern',hw=c.measureText(tx).width/2+16,y=H-21;c.fillText(tx,W/2,H-16);c.strokeStyle='#fff';c.lineWidth=2.6;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(W/2-hw+4,y-5);c.lineTo(W/2-hw-1,y);c.lineTo(W/2-hw+4,y+5);c.moveTo(W/2+hw-4,y-5);c.lineTo(W/2+hw+1,y);c.lineTo(W/2+hw-4,y+5);c.stroke();c.globalAlpha=1}
+ if(state==='play'&&stuck&&intro<=0&&!zone){const a=.55+Math.sin(clock*4)*.25;c.globalAlpha=a;c.fillStyle='#fff';c.textAlign='center';c.font='700 15px Spielschrift,system-ui,sans-serif';const tx='wischen zum Steuern',hw=c.measureText(tx).width/2+16,y=H-21;c.fillText(tx,W/2,H-16);c.strokeStyle='#fff';c.lineWidth=2.6;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(W/2-hw+4,y-5);c.lineTo(W/2-hw-1,y);c.lineTo(W/2-hw+4,y+5);c.moveTo(W/2+hw-4,y-5);c.lineTo(W/2+hw+1,y);c.lineTo(W/2+hw-4,y+5);c.stroke();c.globalAlpha=1}
  // Schrift
  c.textAlign='center';c.lineJoin='round';
  for(const t of texts){const q=1-t.t/t.m,a=Math.min(1,t.t/.3),sz=t.big?34*(q<.15?q/.15*1.2:1.2-Math.min(.2,(q-.15)*.6)):18;

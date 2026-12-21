@@ -521,13 +521,16 @@ function draw(){
   else{const y=t.y-22-age*.7;c.font='800 21px Spielschrift,sans-serif';c.lineWidth=5;c.strokeStyle='rgba(60,20,0,.7)';c.strokeText(t.s,t.x,y);c.fillStyle='#fff';c.fillText(t.s,t.x,y)}
   c.globalAlpha=1;return t.t>0});
  const tot=cfg.count*Math.max(1,chains.length),left=chains.reduce((a,ch)=>a+ch.toSpawn+ch.balls.length,0),pr=state==='play'||state==='lost'?1-left/tot:1;
- c.fillStyle='rgba(0,0,0,.28)';rr(c,140,22,120,9,5);c.fill();c.fillStyle='#ffe27a';rr(c,140,22,Math.max(9,120*pr),9,5);c.fill();
- c.font='700 14px Spielschrift,sans-serif';c.fillStyle='rgba(255,250,235,.95)';c.textAlign='left';c.fillText(map.name,24,32);c.textAlign='right';c.fillText(left?'noch '+left:'',W-24,32);
+ // Schrift am Handy mindestens 14 Bildpunkte; der Balken füllt den Platz dazwischen
+ const px=n=>Math.max(n,14.5/scale),lt=left?'noch '+left:'';c.font=`700 ${px(14)}px Spielschrift,sans-serif`;
+ const b0=Math.max(140,24+c.measureText(map.name).width+12),bw=Math.max(30,Math.min(260,W-24-c.measureText(lt).width-12)-b0);
+ c.fillStyle='rgba(0,0,0,.28)';rr(c,b0,22,bw,9,5);c.fill();c.fillStyle='#ffe27a';rr(c,b0,22,Math.max(9,bw*pr),9,5);c.fill();
+ c.fillStyle='rgba(255,250,235,.95)';c.textAlign='left';c.fillText(map.name,24,32);c.textAlign='right';c.fillText(lt,W-24,32);
  const rv=chains.some(ch=>ch.rev>0);c.textAlign='center';if(slow>0||rv){c.font='800 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText([slow>0?'Langsam':'',rv?'Zurück':''].filter(Boolean).join(' · '),W/2,map.rail?H-70:H-24)}
  if(intro>0&&state==='play'){const age=140-intro,a=Math.min(1,age/12,intro/20),sc=age<14?.6+age/14*.4:1;c.globalAlpha=a;c.save();c.translate(W/2,H*.36);c.scale(sc,sc);
   c.fillStyle='rgba(40,15,0,.6)';rr(c,-150,-62,300,124,26);c.fill();
-  c.font='700 18px Spielschrift,sans-serif';c.fillStyle='#ffe27a';c.fillText((isFree(level)&&fround===1?'Freies Spiel · ':'')+cfg.area.name+(cfg.round?' · Runde '+(cfg.round+1):''),0,-30);
-  c.font='800 44px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText(isFree(level)?'Runde '+fround:'Level '+level,0,12);c.font='700 19px Spielschrift,sans-serif';c.fillStyle='#fff';
+  c.font=`700 ${px(18)}px Spielschrift,sans-serif`;c.fillStyle='#ffe27a';c.fillText((isFree(level)&&fround===1?'Freies Spiel · ':'')+cfg.area.name+(cfg.round?' · Runde '+(cfg.round+1):''),0,-30);
+  c.font='800 44px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText(isFree(level)?'Runde '+fround:'Level '+level,0,12);c.font=`700 ${px(19)}px Spielschrift,sans-serif`;c.fillStyle='#fff';
   c.fillText(map.name+(chains.length>1?' · zwei Ketten!':map.rail?' · Werfer fährt mit':''),0,42);c.restore();c.globalAlpha=1}
  if(paused){c.fillStyle='rgba(30,10,0,.55)';c.fillRect(0,0,W,H);c.textAlign='center';c.font='800 46px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText('Pause',W/2,H*.44);c.font='700 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText('Tippe zum Weiterspielen',W/2,H*.44+40)}
 }
