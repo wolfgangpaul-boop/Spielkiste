@@ -38,7 +38,7 @@ header.bar .ttl span{display:block;font-size:16px;font-weight:600;opacity:1;colo
 .tabs{display:flex;gap:6px;padding:12px 10px 8px;flex:none}
 .tabs button{flex:1;min-width:0;min-height:52px;border:0;border-radius:16px;background:transparent;color:#6b5038;font-weight:700;font-size:17px;box-shadow:inset 0 0 0 1.5px rgba(122,78,12,.22);position:relative;padding:0 2px}
 .tabs button.on{background:#f8e7bd;color:#4a2a08;box-shadow:inset 0 0 0 3px #a8701a}
-.tabs button .dot{position:absolute;top:5px;right:6px;width:12px;height:12px;border-radius:50%;background:#d9482b;box-shadow:0 0 0 2px #fffaf0}
+#mapbtn .dot,.tabs button .dot{position:absolute;top:5px;right:6px;width:12px;height:12px;border-radius:50%;background:#d9482b;box-shadow:0 0 0 2px #fffaf0}
 #list{flex:1;overflow-y:auto;padding:2px 12px calc(14px + env(safe-area-inset-bottom));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html.android #list{padding-bottom:max(30px,calc(14px + env(safe-area-inset-bottom)))}
 .goal{display:flex;gap:10px;align-items:center;margin:0 0 10px;padding:10px 14px;border-radius:16px;background:rgba(122,78,12,.08);font-size:16px;font-weight:600;color:#6b5038;line-height:1.35}
@@ -99,7 +99,7 @@ html.android #list{padding-bottom:max(30px,calc(14px + env(safe-area-inset-botto
 #dive,#mini{position:fixed;z-index:60}
 .sea[hidden]{display:none}
 .sea canvas{flex:1;min-height:0;width:100%;touch-action:manipulation}
-#spotgl{position:absolute;inset:0;width:100%;height:100%}#spotcv{position:relative;z-index:1}
+#spotgl,#minigl{position:absolute;inset:0;width:100%;height:100%}#spotcv,#minicv{position:relative;z-index:1}
 .sea .top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 18px;background:linear-gradient(rgba(14,22,30,.7),rgba(14,22,30,0));z-index:2}
 .sea .top h2{margin:0;font-size:22px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.6);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #mgbtn{position:absolute;left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top));z-index:3;max-width:calc(100% - 24px);white-space:normal;line-height:1.15;background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;box-shadow:0 3px 0 #a86f1c,0 10px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(150,95,20,.45);font-weight:800}
@@ -130,10 +130,10 @@ html.android #list{padding-bottom:max(30px,calc(14px + env(safe-area-inset-botto
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b><i id="coin" aria-hidden="true"></i><span id="tal" style="display:inline;font-size:inherit;font-weight:inherit;color:inherit">0</span> Taler</b><span id="rate"></span></div><button class="btn" id="snd"></button></header>
 <button class="btn" id="mapbtn"><img src="../art/hafen2/karte.webp" alt="">Seekarte</button>
 <div id="goldtip">Tippe das Treibgut an</div>
-<section class="sea" id="map" hidden><div class="top"><button class="btn" id="mapback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Seekarte</h2></div><canvas id="mapcv"></canvas><div class="hint" id="maphint">Tippe einen Ort an, dann siehst du die Boote bei der Arbeit.</div></section>
+<section class="sea" id="map" hidden><div class="top"><button class="btn" id="mapback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Seekarte</h2></div><canvas id="mapcv"></canvas><div class="hint" id="maphint">Leuchtet ein Ort, haben deine Boote dort etwas gefunden. Tippe ihn an.</div></section>
 <section class="sea" id="dive" hidden><div class="top"><h2>Tauchgang am Wrack</h2></div><canvas id="divecv"></canvas><div class="hint" id="divehint">Tippe auf eine Stelle im Sand. Glitzert es irgendwo?</div></section>
 <section class="sea" id="spot" hidden><div class="top"><button class="btn" id="spotback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2 id="spott"></h2></div><canvas id="spotgl" hidden></canvas><canvas id="spotcv"></canvas><button class="btn big" id="mgbtn"></button><div class="hint" id="spothint"></div></section>
-<section class="sea" id="mini" hidden><div class="top"><h2 id="minit"></h2></div><canvas id="minicv"></canvas><div class="hint" id="minihint"></div></section>
+<section class="sea" id="mini" hidden><div class="top"><h2 id="minit"></h2></div><canvas id="minigl" hidden></canvas><canvas id="minicv"></canvas><div class="hint" id="minihint"></div></section>
 </main>
 <aside id="panel"><nav class="tabs" role="tablist"><button data-t="boote" class="on" role="tab">Boote</button><button data-t="hafen" role="tab">Hafen</button><button data-t="auftrag" role="tab">Aufträge</button><button data-t="funde" role="tab">Funde</button></nav><div id="list"></div></aside>
 <div class="overlay" id="win" hidden><div class="box"><img class="fimg" id="wimg" alt="" hidden><h2 id="wt"></h2><p id="wp"></p><div class="big-num" id="wn" hidden></div><div class="row"><button class="btn" id="wno" hidden>Abbrechen</button><button class="btn big" id="wok">Weiter</button></div></div></div>
@@ -399,10 +399,14 @@ const SPOTS={bucht:[290,690],strand:[1290,665],klippen:[270,370],riff:[1225,405]
 // Seewege auf der Karte: entlang der gemalten Punkte, nur über Wasser (Start vor der Leuchtturminsel)
 const MWAY={bucht:[[745,668],[690,630],[600,605],[505,612]],klippen:[[745,668],[700,560],[640,470],[540,432]],see:[[745,668],[712,520],[662,380],[602,258]],
  wrack:[[745,668],[792,520],[862,350],[960,246]],riff:[[745,668],[805,575],[890,470],[995,418]],strand:[[745,668],[822,630],[920,606],[1012,620]]};
-let mview={s:1,ox:0,oy:0},mapBoats=[];
+let mview={s:1,ox:0,oy:0},mapBoats=[],mapBadges=[];
 function mapLayout(){const r=mapcv.getBoundingClientRect(),d=Perf.dpr(2);mapcv.width=Math.round(r.width*d);mapcv.height=Math.round(r.height*d);mapcv._d=d;
  const sc=Math.min(r.width/IW,r.height/IH)*1.0,sc2=Math.max(r.width/IW,r.height/IH);const k=Math.min(sc2,sc*1.12);mview={s:k,ox:(r.width-IW*k)/2,oy:(r.height-IH*k)/2,w:r.width,h:r.height}}
 const MP=(x,y)=>[mview.ox+x*mview.s,mview.oy+y*mview.s];
+// Fund an einem Ort: Boote arbeiten dort und die Wartezeit ist um (Wrack: Bergungsschiff zurück)
+function fundReady(G,now){now=now||Date.now();if(G.lv>s.lv)return false;if(G.id==='wrack')return !!(s.exp&&C.expDone(s,now));
+ return MG[G.id]&&C.BOATS.some(B=>C.cnt(s,B.id)&&C.groundOf(s,B).id===G.id)&&C.mgLeft(s,G.id,now)<=0}
+const anyFund=()=>C.GROUNDS.some(G=>fundReady(G));
 function openMap(){Sound.play('tap');$('map').hidden=false;mapLayout();mapBoats=[];
  for(const B of C.BOATS){const n=C.cnt(s,B.id);if(!n)continue;const gr=C.groundOf(s,B);for(let i=0;i<Math.min(3,1+Math.floor(Math.log10(n+1)*1.5));i++)mapBoats.push({B,g:gr.id,p:Math.random(),sp:1/Math.max(8,C.tripOf(s,B)*.6)})}
  if(window.Coach)Coach.did('map')}
@@ -412,15 +416,20 @@ function drawMap(dt){const d=mapcv._d||1;mg.setTransform(d,0,0,d,0,0);mg.fillSty
  // Boote auf den gepunkteten Wegen
  for(const m of mapBoats){m.p=(m.p+dt*m.sp)%1;const w=MWAY[m.g],k=easeIO(m.p<.5?m.p*2:2-m.p*2),[x,y,dx]=along(w,k*plen(w)),[px,py]=MP(x,y),sp=img(BOAT(m.B.id,m.p>=.5)),L=Math.max(30,120*mview.s);
   if(sp){mg.save();mg.translate(px,py+Math.sin(T*2+m.p*9)*2);if((dx<0)===(m.p<.5))mg.scale(-1,1);mg.drawImage(sp,-L/2,-L*sp.naturalHeight/sp.naturalWidth*.8,L,L*sp.naturalHeight/sp.naturalWidth);mg.restore()}}
- for(const G of C.GROUNDS){const [x,y]=MP(...SPOTS[G.id]),open=G.lv<=s.lv,R=Math.max(26,70*mview.s);
+ mapBadges=[]; for(const G of C.GROUNDS){const [x,y]=MP(...SPOTS[G.id]),open=G.lv<=s.lv,R=Math.max(26,70*mview.s);
   if(!open){mg.save();mg.fillStyle='rgba(20,28,36,.55)';mg.beginPath();mg.arc(x,y,R*1.6,0,7);mg.fill();mg.restore()}
   else{mg.save();mg.globalCompositeOperation='lighter';const a=.18+.12*Math.sin(T*2+x);const gl=mg.createRadialGradient(x,y,0,x,y,R*1.6);gl.addColorStop(0,`rgba(255,230,160,${a})`);gl.addColorStop(1,'rgba(255,230,160,0)');mg.fillStyle=gl;mg.beginPath();mg.arc(x,y,R*1.6,0,7);mg.fill();mg.restore()}
-  const t1=G.name,t2=G.id==='wrack'&&open?(s.exp?'Bergungsschiff unterwegs':'Ziel der Bergungsfahrt'):open?(C.BOATS.filter(B=>C.cnt(s,B.id)&&C.groundOf(s,B).id===G.id).map(B=>B.name).join(', ')||(G.line==='fisch'?'Fischgrund':'Bergungsplatz')):'ab Hafenstufe '+G.lv;
+  const fr=fundReady(G);if(fr){const p=.5+.5*Math.sin(T*4);mg.save();mg.globalCompositeOperation='lighter';const gg=mg.createRadialGradient(x,y,R*.3,x,y,R*1.7);gg.addColorStop(0,`rgba(255,220,120,${.25+.2*p})`);gg.addColorStop(1,'rgba(255,220,120,0)');mg.fillStyle=gg;mg.beginPath();mg.arc(x,y,R*1.7,0,7);mg.fill();mg.globalCompositeOperation='source-over';mg.lineWidth=4;mg.strokeStyle=`rgba(255,226,120,${.55+.45*p})`;mg.beginPath();mg.arc(x,y,R*(1.05+.12*p),0,7);mg.stroke();mg.lineWidth=2;mg.strokeStyle='rgba(255,250,220,.9)';mg.beginPath();mg.arc(x,y,R*(1.05+.12*p)+4,0,7);mg.stroke();
+   mg.restore();(mapBadges=mapBadges||[]).push([x,y,R])}
+  const t1=G.name,t2=!open?'ab Hafenstufe '+G.lv:fr?'Fund! Hier antippen':G.id==='wrack'?(s.exp?'Bergungsschiff unterwegs':'Ziel der Bergungsfahrt'):(C.BOATS.filter(B=>C.cnt(s,B.id)&&C.groundOf(s,B).id===G.id).map(B=>B.name).join(', ')||(G.line==='fisch'?'Fischgrund':'Bergungsplatz'));
   const tw=Math.max(mg.measureText(t1).width,mg.measureText(t2).width)/2+8;const lx=Math.max(tw,Math.min(mview.w-tw,x));mg.lineWidth=5;mg.strokeStyle='rgba(30,16,4,.8)';mg.fillStyle=open?'#fff4de':'#d9cbb5';mg.font=`800 ${fs}px Spielschrift,serif`;mg.strokeText(t1,lx,y+R*1.1);mg.fillText(t1,lx,y+R*1.1);
-  mg.font=`700 ${fs-3}px Spielschrift,serif`;mg.strokeText(t2,lx,y+R*1.1+fs);mg.fillText(t2,lx,y+R*1.1+fs)}}
+  mg.font=`700 ${fs-3}px Spielschrift,serif`;if(fr)mg.fillStyle='#ffd76a';mg.strokeText(t2,lx,y+R*1.1+fs);mg.fillText(t2,lx,y+R*1.1+fs)}}
 mapcv.addEventListener('click',e=>{const r=mapcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;
  for(const G of C.GROUNDS){const [gx,gy]=MP(...SPOTS[G.id]),d=Math.hypot(gx-x,gy-y);if(d<bd){bd=d;best=G}}
- if(!best||bd>Math.max(70,150*mview.s))return;if(best.lv>s.lv){Sound.play('tap');$('maphint').textContent=`${best.name}: kommt mit Hafenstufe ${best.lv}.`;return}openSpot(best)});
+ if(!best||bd>Math.max(70,150*mview.s))return;if(best.lv>s.lv){Sound.play('tap');$('maphint').textContent=`${best.name}: kommt mit Hafenstufe ${best.lv}.`;return}
+ if(fundReady(best)){$('map').hidden=true;if(best.id==='wrack')openDive();else openMini(best);return}
+ Sound.play('tap');const has=C.BOATS.some(B=>C.cnt(s,B.id)&&C.groundOf(s,B).id===best.id);
+ $('maphint').textContent=best.id==='wrack'?(s.exp?`Das Bergungsschiff ist in ${hstr((s.exp.end-Date.now())/1000)} zurück. Dann kannst du tauchen.`:'Schicke im Reiter Funde das Bergungsschiff zum Wrack.'):!has?`Hier arbeitet noch kein Boot. Kaufe im Reiter Boote ein ${C.BOATS.find(B=>C.groundOf(s,B).id===best.id&&B.lv<=s.lv)?.name||'Boot'}.`:`${best.name}: Deine Boote suchen weiter. Nächster Fund in ${hstr(C.mgLeft(s,best.id,Date.now())/1000)}.`});
 
 // ---------- Fanggrund aus der Nähe ----------
 const spotcv=$('spotcv'),sg=spotcv.getContext('2d');let spot=null;
@@ -430,19 +439,20 @@ function openSpot(G){Sound.play('tap');$('spot').hidden=false;$('spott').textCon
  const boats=C.BOATS.filter(B=>C.cnt(s,B.id)&&C.groundOf(s,B).id===G.id);if(G.id==='wrack'&&s.exp)boats.push({id:'berger',line:'berge',name:'Bergungsschiff'});
  const list=boats.flatMap(B=>[...Array(B.id==='berger'?1:Math.min(3,C.cnt(s,B.id)))].map(()=>B));
  spot={G,w:r.width,h:r.height,d,boats:list.map((B,i)=>({B,x:(i+.5)/list.length*.8+.1,ph:Math.random()*6,full:0})),fx:[],next:3,taken:0};
- spot.gl=G.id==='bucht'&&waterFor(G);$('spotgl').hidden=!spot.gl;
+ spot.gl=!!LIVE[G.id]&&waterFor(G);$('spotgl').hidden=!spot.gl;
  if(spot.gl)spot.boats.slice(0,LIVE[G.id].length).forEach((b,i)=>{const q=LIVE[G.id][i];b.ix=q[0];b.iy=q[1];b.sc=q[2];b.face=q[3]});spot.boats=spot.boats.filter(b=>!spot.gl||b.ix!=null);
- $('spothint').textContent=spot.gl&&boats.length?'Kreisen Möwen über einem Boot, ist das Netz voll. Tippe das Boot an.':G.id==='wrack'?(s.exp?'Das Bergungsschiff sucht hier nach Fundstücken.':'Schicke im Reiter Funde das Bergungsschiff hierher.'):boats.length?(G.line==='fisch'?'Blinkt ein Netz, ist es voll. Tippe es an.':'Steigt eine Kiste auf, tippe sie an.'):'Hier arbeitet noch kein Boot. Kaufe eins im Reiter Boote.';mgButton(G)}
+ $('spothint').textContent=spot.gl&&boats.length&&G.id!=='wrack'?(G.line==='fisch'?'Kreisen Möwen über einem Boot, ist das Netz voll. Tippe das Boot an.':'Steigen Blasen und eine Kiste neben einem Boot auf, tippe das Boot an.'):G.id==='wrack'?(s.exp?'Das Bergungsschiff sucht hier nach Fundstücken.':'Schicke im Reiter Funde das Bergungsschiff hierher.'):boats.length?(G.line==='fisch'?'Blinkt ein Netz, ist es voll. Tippe es an.':'Steigt eine Kiste auf, tippe sie an.'):'Hier arbeitet noch kein Boot. Kaufe eins im Reiter Boote.';mgButton(G)}
 
 // ---------- Lebendige Fanggründe (Probe: Heringsbucht) ----------
 // Gemaltes Bild, darunter echtes Wasser (WebGL). Boote liegen verteilt in der Tiefe, mit Spiegelung im Wasser.
 // Ist ein Netz voll, kreisen Möwen über dem Boot und Heringe springen; antippen holt den Fang.
-const LIVE_IMG={bucht:{src:ART2+'bucht.webp',hor:.28}};
-const LIVE={bucht:[[.18,.6,.8,1],[.6,.8,1,-1],[.86,.45,.55,1]]};// x, y (Anteil am Bild), Größe, Blickrichtung
+const LIVE_IMG={bucht:{src:ART2+'bucht.webp',hor:.28},strand:{src:ART2+'strand.webp',hor:.3},klippen:{src:ART2+'klippen.webp',hor:.2},riff:{src:ART2+'riff.webp',hor:.1,all:1},see:{src:ART2+'see.webp',hor:.34,all:1},wrack:{src:ART2+'wrack.webp',hor:.3}};
+const LIVE={bucht:[[.18,.6,.8,1],[.6,.8,1,-1],[.86,.45,.55,1]],strand:[[.2,.62,.8,1],[.62,.8,1,-1],[.86,.5,.6,-1]],klippen:[[.25,.66,.85,1],[.65,.82,1,-1],[.84,.52,.6,-1]],
+ riff:[[.2,.62,.8,1],[.6,.8,1,-1],[.85,.5,.6,-1]],see:[[.22,.6,.8,1],[.62,.8,1,-1],[.84,.5,.6,1]],wrack:[[.55,.74,1.1,-1]]};// x, y (Anteil am Bild), Größe, Blickrichtung
 let WG=null,wgFor=null;
 function waterFor(G){const L=LIVE_IMG[G.id];if(!L||!window.WasserGL)return false;const im=img(L.src);if(!im)return false;
  if(!WG){WG=WasserGL($('spotgl'));if(!WG.ok){WG=null;return false}}
- if(wgFor!==G.id){WG.setImage(im,{horizon:L.hor});wgFor=G.id}return true}
+ if(wgFor!==G.id){WG.setImage(im,{horizon:L.hor,all:L.all});wgFor=G.id}return true}
 function liveBoatXY(b){const iw=WG.view(spot.w,spot.h),IWp=IWb()*iw.k,x0=Math.max(0,-iw.ox/IWp)+.06,x1=Math.min(1,(spot.w-iw.ox)/IWp)-.06,fx=x0+(b.ix+Math.sin(T*.12+b.ph)*.012)*(x1-x0);
  return [iw.ox+fx*IWp,iw.oy+b.iy*IHb()*iw.k,iw.k]}
 const IWb=()=>img(LIVE_IMG[spot.G.id].src).naturalWidth,IHb=()=>img(LIVE_IMG[spot.G.id].src).naturalHeight;
@@ -457,10 +467,12 @@ function drawLive(dt){const {w,h,d,G}=spot;WG.draw(T,w,h,Math.min(d,1.5));sg.set
   sg.save();sg.translate(x,y);sg.rotate(rot);sg.scale(b.face,1);sg.drawImage(sp,-L/2,-hh+L*.15,L,hh);sg.restore();
   sg.strokeStyle='rgba(240,250,255,.35)';sg.lineWidth=1.2;for(let i=0;i<2;i++){const q=(T*.5+i*.5+b.ph)%1;sg.globalAlpha=1-q;sg.beginPath();sg.ellipse(x,y+L*.03,L*(.5+q*.25),L*(.05+q*.03),0,0,7);sg.stroke()}sg.globalAlpha=1;
   // Netz voll: Möwen kreisen, Heringe springen
-  if(b.full){b.ft+=dt;for(let i=0;i<3;i++){const a=T*(1.1+i*.15)+i*2.1,gx=x+Math.cos(a)*L*(.22+i*.06),gy=y-hh*.95-L*.06+Math.sin(a)*L*.05-i*L*.05,fl=Math.sin(T*9+i)*.5+.5,gs=L*.05;
+  if(b.full&&G.line!=='fisch'){b.ft+=dt;if(Math.random()<dt*6)spot.fx.push({k:'bub',x:x+b.face*L*.45+rnd(-L*.08,L*.08),y:y+L*.03,vy:-rnd(20,40),t:0});
+   const cr=img(ART+'treib-kiste.webp');if(cr){const S=L*.26,k2=Math.min(1,b.ft*1.5),cy=y+L*.06-k2*L*.1+Math.sin(T*2.4)*L*.015,hh2=S*cr.naturalHeight/cr.naturalWidth;sg.save();sg.globalAlpha=k2;sg.translate(x+b.face*L*.48,cy);sg.rotate(Math.sin(T*1.7)*.12);sg.drawImage(cr,-S/2,-hh2*.7,S,hh2);sg.restore()}if(b.ft>9)b.full=0}
+  if(b.full&&G.line==='fisch'){b.ft+=dt;for(let i=0;i<3;i++){const a=T*(1.1+i*.15)+i*2.1,gx=x+Math.cos(a)*L*(.22+i*.06),gy=y-hh*.95-L*.06+Math.sin(a)*L*.05-i*L*.05,fl=Math.sin(T*9+i)*.5+.5,gs=L*.05;
     sg.strokeStyle='rgba(255,255,255,.95)';sg.lineWidth=Math.max(1.5,L*.012);sg.lineCap='round';sg.beginPath();sg.moveTo(gx-gs,gy-gs*.3*fl);sg.quadraticCurveTo(gx-gs*.4,gy-gs*.6,gx,gy);sg.quadraticCurveTo(gx+gs*.4,gy-gs*.6,gx+gs,gy-gs*.3*fl);sg.stroke()}
-   if(Math.random()<dt*2.5)spot.fx.push({k:'jump',x:x+rnd(-L*.6,L*.6),y:y+L*.04,vx:rnd(-30,30),vy:-rnd(.5,.8)*L*2.2,t:0,s:L*.14});if(b.ft>9)b.full=0}}
- sg.save();spot.fx=spot.fx.filter(f=>(f.t+=dt)<1.1);for(const f of spot.fx){if(f.k!=='jump')continue;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=f.s*16*dt;const sp=img(ART2+'mini-hering.webp');
+   if(Math.random()<dt*2.5)spot.fx.push({k:'jump',x:x+rnd(-L*.6,L*.6),y:y+L*.04,vx:rnd(-30,30),vy:-rnd(.5,.8)*L*2.2,t:0,s:L*(G.id==='see'?.2:.14),f:G.id==='see'?'thun':G.id==='klippen'?'kabeljau':'hering'});if(b.ft>9)b.full=0}}
+ sg.save();spot.fx=spot.fx.filter(f=>(f.t+=dt)<(f.k==='bub'?2:1.1));for(const f of spot.fx){if(f.k==='bub'){f.y+=f.vy*dt;sg.strokeStyle=`rgba(240,250,255,${.7*(1-f.t/2)})`;sg.lineWidth=1.5;sg.beginPath();sg.arc(f.x+Math.sin(f.t*5)*3,f.y,2+f.t*2,0,7);sg.stroke();continue}if(f.k!=='jump')continue;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=f.s*16*dt;const sp=img(ART2+'mini-'+(f.f||'hering')+'.webp');
   if(sp){sg.save();sg.translate(f.x,f.y);sg.rotate(Math.atan2(f.vy,f.vx||1)*.6);const hh=f.s*sp.naturalHeight/sp.naturalWidth;sg.drawImage(sp,-f.s/2,-hh/2,f.s,hh);sg.restore()}}sg.restore();
  sg.save();sg.textAlign='center';sg.font=`800 22px Spielschrift,serif`;sg.lineJoin='round';spot.pops=(spot.pops||[]).filter(p=>(p.t+=dt)<1.4);for(const p of spot.pops){sg.globalAlpha=Math.min(1,(1.4-p.t)/.4);sg.lineWidth=5;sg.strokeStyle='rgba(40,20,0,.75)';sg.strokeText(p.txt,p.x,p.y-p.t*40);sg.fillStyle='#ffe39a';sg.fillText(p.txt,p.x,p.y-p.t*40)}sg.restore()}
 function liveTap(x,y){for(const b of spot.boats){if(!b.full)continue;const [bx,by,k]=liveBoatXY(b),L=IWb()*k*.2*b.sc;if(Math.abs(x-bx)<L*.6&&y>by-L*.7&&y<by+L*.25){b.full=0;const v=spotBonus();C.add(s,v);(spot.pops=spot.pops||[]).push({x:bx,y:by-L*.5,t:0,txt:'+'+fmt(v)});Sound.play('ding');bump();hud(true);return}}}
@@ -544,10 +556,16 @@ function finishDive(){if(!dive||dive.end)return;dive.end=1;const d=dive.d,got=di
   else show({img:ART+'truhe.webp',t:'Ladung geborgen',p:d.find?'Das Fundstück lag woanders. Beim nächsten Mal genau hinschauen, wo es glitzert.':'Diesmal lag hier kein Fundstück, aber die Ladung lässt sich gut verkaufen.',n:'+'+fmt(d.money+extra)+' Taler'});render()},600)}
 
 // ---------- Minispiele an den Fanggründen ----------
+// Hintergrund: das gemalte Bild des Ortes mit lebendigem Wasser (WebGL); ohne WebGL einfach das Bild.
+let WG2=null,wg2For=null;
+function miniWater(G){const L=LIVE_IMG[G.id];if(!L||!window.WasserGL)return null;const im=img(L.src);if(!im)return null;
+ if(!WG2){WG2=WasserGL($('minigl'));if(!WG2.ok){WG2=false}}if(!WG2)return null;
+ if(wg2For!==G.id){WG2.setImage(im,{horizon:L.hor,all:L.all});wg2For=G.id}return WG2}
 const minicv=$('minicv'),mx=minicv.getContext('2d');let mini=null;const MS=n=>ART2+'mini-'+n+'.webp';
-function openMini(G){if(!C.mgStart(s,G.id,Date.now()))return;store();const m=MG[G.id];$('spot').hidden=true;spot=null;$('mini').hidden=false;$('minit').textContent=m.t;$('minihint').textContent=m.hint;
+function openMini(G){if(!C.mgStart(s,G.id,Date.now()))return;store();const m=MG[G.id];$('spot').hidden=true;spot=null;$('map').hidden=true;$('mini').hidden=false;$('minit').textContent=m.t;$('minihint').textContent=m.hint;
  const r=minicv.getBoundingClientRect(),dp=Perf.dpr(2);minicv.width=Math.round(r.width*dp);minicv.height=Math.round(r.height*dp);
- mini={G,m,w:r.width,h:r.height,dp,time:20,go:1.2,n:0,items:[],fx:[],next:.3,end:0};const W=r.width,H=r.height,U=Math.min(W*1.3,H*.9);mini.U=U;
+ let WGm=miniWater(G);$('minigl').hidden=!WGm;
+ mini={G,m,gl:WGm,w:r.width,h:r.height,dp,time:20,go:1.2,n:0,items:[],fx:[],next:.3,end:0};const W=r.width,H=r.height,U=Math.min(W*1.3,H*.9);mini.U=U;
  if(G.id==='bucht'){const xs=W<560?[.2,.5,.8]:[.25,.5,.75];mini.items=xs.map((x,i)=>({k:'pose',x:W*x,y:H*(i%2?.68:.78),bite:0,ph:Math.random()*6}))}
  if(G.id==='riff'){const cols=W<560?3:4;for(let r2=0;r2<2;r2++)for(let c=0;c<cols;c++)mini.items.push({k:'auster',x:W*((c+.5+(r2?.2:-.1))/cols),y:H*(.66+r2*.17),open:0,wait:rnd(.3,2.5)})}
  Sound.play('launch')}
@@ -561,7 +579,8 @@ function miniSpawn(){const {G,w:W,h:H,U}=mini;
  else if(G.id==='see'){const r=Math.random(),k=r<.12?'thun':r<.22?'goldfisch':'hering';const x0=W*rnd(.12,.88),dir=x0<W/2?1:-1;mini.items.push({k,x0,x:x0,y:H*.85,dir,t:0,dur:rnd(1.3,1.8),R:U*(k==='thun'?.12:.09)});mini.next=rnd(.45,.95)}
  else mini.next=1}
 function drawMini(dt){if(!mini)return;const {w:W,h:H,dp,G,U}=mini;mx.setTransform(dp,0,0,dp,0,0);
- const im=img(ART2+'gruende.webp');if(im){const cw=im.naturalWidth/3,ch=im.naturalHeight/2,c=SCENE_CELL[G.id],sx=(c%3)*cw+6,sy=Math.floor(c/3)*ch+6,sw=cw-12,sh=ch-12,k=Math.max(W/sw,H/sh);mx.drawImage(im,sx,sy,sw,sh,(W-sw*k)/2,(H-sh*k)/2,sw*k,sh*k)}else{mx.fillStyle='#2d7f9a';mx.fillRect(0,0,W,H)}
+ const li=LIVE_IMG[G.id]&&img(LIVE_IMG[G.id].src),im=img(ART2+'gruende.webp');if(mini.gl){mini.gl.draw(T,W,H,Math.min(dp,1.5),.35);mx.setTransform(dp,0,0,dp,0,0);mx.clearRect(0,0,W,H)}else if(li){const k=Math.max(W/li.naturalWidth,H/li.naturalHeight);mx.drawImage(li,(W-li.naturalWidth*k)/2,(H-li.naturalHeight*k)*.35,li.naturalWidth*k,li.naturalHeight*k)}
+ else if(im){const cw=im.naturalWidth/3,ch=im.naturalHeight/2,c=SCENE_CELL[G.id],sx=(c%3)*cw+6,sy=Math.floor(c/3)*ch+6,sw=cw-12,sh=ch-12,k=Math.max(W/sw,H/sh);mx.drawImage(im,sx,sy,sw,sh,(W-sw*k)/2,(H-sh*k)/2,sw*k,sh*k)}else{mx.fillStyle='#2d7f9a';mx.fillRect(0,0,W,H)}
  const live=!mini.end&&mini.go<=0;if(mini.go>0)mini.go-=dt;else if(!mini.end){mini.time-=dt;if(mini.time<=0){finishMini();}else if((mini.next-=dt)<=0)miniSpawn()}
  const spr=(n,x,y,S,rot,flip)=>{const sp=img(MS(n));if(!sp){mx.fillStyle='rgba(255,255,255,.7)';mx.beginPath();mx.arc(x,y,S*.3,0,7);mx.fill();return}const ar=sp.naturalHeight/sp.naturalWidth;if(ar>1)S/=ar;const hh=S*ar;mx.save();mx.translate(x,y);if(rot)mx.rotate(rot);if(flip)mx.scale(-1,1);mx.drawImage(sp,-S/2,-hh/2,S,hh);mx.restore()};
  const ring=(x,y,t,a)=>{mx.strokeStyle=`rgba(240,250,255,${a})`;mx.lineWidth=2;mx.beginPath();mx.ellipse(x,y,10+t*40,(10+t*40)*.32,0,0,7);mx.stroke()};
@@ -700,7 +719,8 @@ function talTick(dt){if(shownTal===null||s.taler<shownTal-.5)shownTal=s.taler;el
 function hud(force){if(force)shownTal=null;talTick(0);const r=income()*60;$('rate').textContent=r>0?`+${fmt(r)} je Minute`:'Kaufe ein Boot';
  for(const b of $('list').querySelectorAll('.buy[data-c]')){const ok=s.taler>=+b.dataset.c;b.disabled=!ok;b.classList.toggle('can',ok)}
  const lb=$('lvup');if(lb)lb.disabled=!C.canLevel(s);
- badge('hafen',C.canLevel(s));badge('auftrag',s.orders.some(o=>o&&C.orderProg(s,o)>=o.need));if(s.exp&&C.expDone(s,Date.now()))badge('funde',true)}
+ badge('hafen',C.canLevel(s));badge('auftrag',s.orders.some(o=>o&&C.orderProg(s,o)>=o.need));if(s.exp&&C.expDone(s,Date.now()))badge('funde',true);mapDot(anyFund())}
+function mapDot(on){const b=$('mapbtn');let d=b.querySelector('.dot');if(on&&!d){d=document.createElement('i');d.className='dot';b.appendChild(d)}if(!on&&d)d.remove()}
 let ordSig='';
 function ordersHud(){// Aufträge leben: neue erscheinen, fertige werden abgabebereit
  const sig=s.orders.map(o=>o?(C.orderProg(s,o)>=o.need?'d':'o')+o.need:'-').join()+(s.exp&&C.expDone(s,Date.now()));if(sig!==ordSig&&(tab==='auftrag'||tab==='funde')){ordSig=sig;render();return}ordSig=sig;
@@ -713,7 +733,7 @@ function ordersHud(){// Aufträge leben: neue erscheinen, fertige werden abgabeb
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 Sound.button($('snd'));
 Sound.song({bpm:84,mel:[67,0,69,71,72,0,71,69,67,0,64,0,62,0,64,67,69,0,67,64,62,0,60,0,62,64,67,0,64,62,60,0],bass:[48,43,45,40,41,43,48,43]});
-img(BASE);img(KAI);img(VORN);img(ART2+'karte.webp');img(ART2+'wrack-unten.webp');img(ART2+'taucher.webp');img(ART2+'gruende.webp');img(ART2+'bucht.webp');for(const B of C.BOATS){img(BOAT(B.id,false));img(BOAT(B.id,true))}img(ART+'treib-kiste.webp');for(const id in PLOTS)img(ART2+PLOTS[id].f+'.webp');
+img(BASE);img(KAI);img(VORN);img(ART2+'karte.webp');img(ART2+'wrack-unten.webp');img(ART2+'taucher.webp');img(ART2+'gruende.webp');for(const k in LIVE_IMG)img(LIVE_IMG[k].src);for(const B of C.BOATS){img(BOAT(B.id,false));img(BOAT(B.id,true))}img(ART+'treib-kiste.webp');for(const id in PLOTS)img(ART2+PLOTS[id].f+'.webp');
 layout();syncBoats();for(const b of vis){b.st='dock';b.t=rnd(0,3);b.dur=3.2}render();requestAnimationFrame(frame);
 function begin(){started=true;last=0;const sec=(Date.now()-s.t)/1000;if(sec>2&&income()>0)away(sec);s.t=Date.now();
  if(s.migr){delete s.migr;store();show({img:'../art/hafen.webp',round:1,t:'Der Hafen ist neu',p:'Der Hafen hat neue Stege und Aufträge bekommen. Deine Fundstücke sind noch da.',win:1})}coach()}
@@ -729,7 +749,7 @@ setInterval(()=>{if(!window.Coach||Coach.active()||!Coach.seen('hafen2')||!$('wi
  if(s.lv>=2&&!Coach.seen('hafen-karte')){Coach.run('hafen-karte',[{id:'map',at:at('#mapbtn'),text:'Auf der Seekarte siehst du, wo deine Boote fischen.'}])}},1500);
 setInterval(()=>{if(started)store()},8000);
 if(TEST)begin();else GameStart.open({title:'Leuchtturmhafen',icon:'../art/hafen.webp',label:()=>({t:s.total>0||s.life>0||started?'Weiterspielen':'Spielen',sub:'Hafenstufe '+s.lv+(s.coast>1?', '+coastName(s.coast):'')}),play:begin,resume:()=>{store()}});
-if(TEST)window.__hafen={s,C,vis:()=>vis,P,ROWS,layout,render,setTab,away,openMap,openSpot:id=>openSpot(C.GROUNDS.find(q=>q.id===id)),gold:()=>{spawnDrift()},miniState:()=>mini,mini:id=>{(s.mg||{})[id]=0;openMini(C.GROUNDS.find(q=>q.id===id))},dive:()=>{s.exp={w:'galeone',start:Date.now()-1e3,end:Date.now()-1};openDive()},weather:setWeather,
+if(TEST)window.__hafen={s,C,vis:()=>vis,P,ROWS,layout,render,setTab,away,openMap,openSpot:id=>openSpot(C.GROUNDS.find(q=>q.id===id)),gold:()=>{spawnDrift()},miniState:()=>mini,mapXY:id=>MP(...SPOTS[id]),mini:id=>{(s.mg||{})[id]=0;openMini(C.GROUNDS.find(q=>q.id===id))},dive:()=>{s.exp={w:'galeone',start:Date.now()-1e3,end:Date.now()-1};openDive()},weather:setWeather,
  give:x=>{C.add(s,x);render()},skip:sec=>{for(let i=0;i<sec*10;i++){C.tick(s,.1,false);stepBoats(.1)}},boat:(id,n)=>{s.boats[id]=n;syncBoats();render()},lv:n=>{s.lv=n;render()},berth:berthPt};
 }
 </script>
