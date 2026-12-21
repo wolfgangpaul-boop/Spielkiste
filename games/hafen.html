@@ -186,7 +186,7 @@ function syncBoats(fresh){
  const want=[];for(const B of BOATS)for(let k=0;k<shownOf(B);k++)want.push([B,k]);
  while(want.length>12){const i=want.findIndex(([B,k])=>k>0);want.splice(i<0?0:i,1)}
  const old=vis;vis=want.map(([B,k],i)=>{const o=old.find(b=>b.B===B&&b.k===k);if(o){o.slot=i;return o}
-  const A=AREAS[B.area];return{B,k,slot:i,p:fresh?0:Math.random(),gx:A[0]+rnd(-A[2],A[2]),gy:A[1]+rnd(-A[3],A[3]),seed:Math.random()*9,bend:rnd(-.08,.08)}});
+  const A=AREAS[B.area];return{B,k,slot:i,p:fresh?0:Math.random(),gx:A[0]+rnd(-A[2],A[2]),gy:A[1]+rnd(-A[3],A[3]),seed:Math.random()*9,born:performance.now(),bend:rnd(-.08,.08)}});
 }
 function dockOf(b){const d=STAGES[stageN].dock;return d[b.slot%d.length]}
 // Weg: Steg -> Hafenmitte -> Fanggrund (quadratische Kurve)
@@ -244,6 +244,18 @@ function drawWater(t,dt){if(glints.length<GL_N){const q=waterPt();if(q)glints.pu
  shore=shore.filter(q=>{q.t+=dt;if(q.t>q.life)return false;if(q.t<0)return true;const k=q.t/q.life,[x,y]=P(q.u,q.v),L=boatLen(q.v)*.22,a=Math.sin(Math.PI*k)*.42;
   g.strokeStyle=`rgba(245,251,255,${a})`;g.lineWidth=Math.max(.7,L*.07);g.beginPath();g.ellipse(x,y,L*(.35+k*.35),L*(.09+k*.07),0,Math.PI*1.05,Math.PI*1.95);g.stroke();return true});
  g.restore()}
+// Himmel: weiche Wolken ziehen langsam über den Abendhimmel, die Sonne am Horizont atmet
+function cloudSprite(seed){const c=document.createElement('canvas'),w=600,h=80;c.width=w;c.height=h;const x=c.getContext('2d');let r=seed;const R=()=>(r=(r*9301+49297)%233280)/233280;
+ // flache Abendwolkenbänder: lang gezogene, weiche Flecken, oben vom Licht angestrahlt
+ for(let i=0;i<18;i++){const cx=w*(.1+.8*R()),cy=h*(.4+.25*R()),rr=h*(.16+.18*R())*(1-Math.abs(cx/w-.5)*1.2);x.save();x.translate(cx,cy);x.scale(3.2,1);
+  const gr=x.createRadialGradient(0,-rr*.25,0,0,0,rr);gr.addColorStop(0,'rgba(255,226,200,.38)');gr.addColorStop(.55,'rgba(246,198,190,.18)');gr.addColorStop(1,'rgba(230,180,190,0)');x.fillStyle=gr;x.beginPath();x.arc(0,0,rr,0,7);x.fill();x.restore()}
+ return c}
+const clouds=[...Array(5)].map((_,i)=>({sp:cloudSprite(17+i*131),u:Math.random()*1.3-.15,y:.2+.65*Math.random(),z:.8+.7*Math.random(),v:.004+.004*Math.random()}));
+function drawSky(t,dt){const top=0,hz=P(0,stageN>=4?.022:.025)[1];if(hz<20)return;g.save();g.beginPath();g.rect(0,0,W,hz);g.clip();
+ for(const c of clouds){c.u+=c.v*dt*.5;if(c.u>1.2)c.u=-.35;const cw=Math.min(W*.5,view.iw*view.s*.22)*c.z,ch=cw*80/600,x=view.ox+c.u*view.iw*view.s,y=top+(hz-top)*c.y-ch*.5;g.globalAlpha=.9;g.drawImage(c.sp,x,y,cw,ch)}
+ g.restore();
+ // Sonnenglanz über der Lichtbahn
+ const [sx,sy]=P(.64,stageN>=4?.022:.025),R=view.iw*view.s*.16,a=.16+.06*Math.sin(t*.35);g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(sx,sy,0,sx,sy,R);gl.addColorStop(0,`rgba(255,214,150,${a})`);gl.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=gl;g.save();g.translate(sx,sy);g.scale(1,.45);g.translate(-sx,-sy);g.beginPath();g.arc(sx,sy,R,0,7);g.fill();g.restore();g.restore()}
 // Schaum: Heckwelle als zwei weiche, auseinanderlaufende Linien (V-Form), Ringe beim Arbeiten
 let foam=[],trails=[];
 function addTrail(b,x,y,L){if(!b.trail||b.trail.dead){b.trail={pts:[],dead:false};trails.push(b.trail)}const tr=b.trail,[u,v]=U(x,y),q=tr.pts[tr.pts.length-1];
@@ -280,6 +292,8 @@ function drawBoat(b,t){const st=boatState(b),[u,v]=pathPt(b,st.s),[x,y0]=P(u,v);
  // Schatten im Wasser, weich auslaufend
  const sh=g.createRadialGradient(0,L*.13,0,0,L*.13,L*.5);sh.addColorStop(0,'rgba(8,28,48,.32)');sh.addColorStop(1,'rgba(8,28,48,0)');g.fillStyle=sh;g.save();g.scale(1,.2);g.beginPath();g.arc(0,L*.65,L*.5,0,7);g.fill();g.restore();
  g.rotate(Math.sin(t*1.7+b.seed*1.3)*.035);
+ // neues Boot: taucht mit kleinem Nachfedern auf
+ const ag=(performance.now()-(b.born||0))/1000;if(ag<.9){const k=ag/.9,sc=1+Math.sin(k*Math.PI*2.2)*(1-k)*.35-(1-Math.min(1,ag/.18))*.9;g.scale(Math.max(.05,sc),Math.max(.05,sc))}
  if(sp){const h=L*sp.naturalHeight/sp.naturalWidth;g.drawImage(sp,-L/2,-h+L*.16,L,h)}else drawBoatFallback(b.B,L);
  // Wasserlinie: heller Saum am Rumpf, Bugwelle vorn beim Fahren
  g.strokeStyle='rgba(240,250,255,.55)';g.lineWidth=Math.max(.8,L*.022);g.lineCap='round';const wl=L*.135+Math.sin(t*3+b.seed)*L*.006;
@@ -311,7 +325,8 @@ function drawLamp(t){const L=STAGES[stageN].lamp,[x,y]=P(L[0],L[1]),R=view.iw*vi
  // langsam kreisender Lichtstrahl
  const ang=t*.6,bl=R*5;g.globalAlpha=.16*(.6+.4*Math.cos(ang));g.translate(x,y);g.scale(Math.cos(ang),1);const bg=g.createLinearGradient(0,0,bl,0);bg.addColorStop(0,'rgba(255,240,190,.9)');bg.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=bg;g.beginPath();g.moveTo(0,-R*.12);g.lineTo(bl,-R*.6);g.lineTo(bl,R*.6);g.lineTo(0,R*.12);g.fill();g.restore()}
 function drawPops(dt){g.save();g.textAlign='center';g.font=`800 ${Math.round(Math.max(18,Math.min(26,W*.05)))}px Spielschrift,serif`;g.lineJoin='round';
- pops=pops.filter(p=>(p.t+=dt)<1.6);for(const p of pops){const a=Math.min(1,(1.6-p.t)/.5),y=p.y-p.t*34;g.globalAlpha=a;g.lineWidth=5;g.strokeStyle='rgba(40,20,0,.75)';g.strokeText(p.txt,p.x,y);g.fillStyle='#ffe39a';g.fillText(p.txt,p.x,y)}g.restore()}
+ pops=pops.filter(p=>(p.t+=dt)<1.6);for(const p of pops){const a=Math.min(1,(1.6-p.t)/.5),y=p.y-(1-Math.pow(1-Math.min(1,p.t/1.6),2))*44,k=Math.min(1,p.t/.35),sc=.4+.6*k+Math.sin(k*Math.PI)*.25;
+  g.globalAlpha=a;g.save();g.translate(p.x,y);g.scale(sc,sc);g.lineWidth=5;g.strokeStyle='rgba(40,20,0,.75)';g.strokeText(p.txt,0,0);g.fillStyle='#ffe39a';g.fillText(p.txt,0,0);g.restore()}g.restore()}
 function drawCoins(dt){coins=coins.filter(c=>{c.t+=dt*1.6;return c.t<1});for(const c of coins){if(c.t<0)continue;const k=ease(c.t),x=c.x+(c.tx-c.x)*k,y=c.y+(c.ty-c.y)*k-Math.sin(k*Math.PI)*60,r=7;
  const gr=g.createRadialGradient(x-2,y-2,0,x,y,r);gr.addColorStop(0,'#fff3c0');gr.addColorStop(.5,'#f2c24e');gr.addColorStop(1,'#b37a19');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
 function drawTower(){const im=img('stufe'+stageN);if(!im)return;g.save();g.beginPath();TOWER.forEach(([u,v],i)=>{const [x,y]=P(u,v);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.clip();
@@ -331,10 +346,10 @@ function frame(ts){requestAnimationFrame(frame);let dt=last?(ts-last)/1000:0;las
   if(!drift&&(driftNext-=dt)<=0)spawnDrift();
   if(drift){drift.t+=dt;drift.u+=drift.du*dt;if(drift.t>drift.life){drift=null;driftNext=rnd(20,45)}}
   if(chest)chest.t+=dt}
- acc+=dt;if(acc>.25){acc=0;hud()}
+ talTick(dt);acc+=dt;if(acc>.25){acc=0;hud()}
  // Hintergrund (gemaltes Bild) liegt auf eigener Leinwand und wird nur bei Änderung neu gemalt (schont schwache Handys)
  if(dirty||fadeFrom){g=bgx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);drawBg();g=g0;dirty=false}
- g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);drawWater(T,dt);drawFoam(dt);drawLamp(T);drawGulls(T,dt);
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);drawSky(T,dt);drawWater(T,dt);drawFoam(dt);drawLamp(T);drawGulls(T,dt);
  const order=vis.map(b=>[b,pathPt(b,boatState(b).s)[1]]).sort((a,b)=>a[1]-b[1]);for(const [b] of order)drawBoat(b,T);
  if(stageN>=4&&order.some(([b,v])=>v<.24&&Math.abs(pathPt(b,boatState(b).s)[0]-.805)<.06))drawTower();
  drawDrift(T);drawChest(T);drawPops(dt);drawCoins(dt)}
@@ -413,7 +428,11 @@ function lightUp(){save.light++;const L=save.light;store();Sound.play('win');
  render()}
 let talLen=0;function fitTal(){const b=$('tal').parentNode;b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>b.clientWidth+1&&f>15&&n++<20){f-=1;b.style.fontSize=f+'px'}}
 addEventListener('resize',()=>{talLen=0});
-function hud(force){const tt=fmt(save.taler);$('tal').textContent=tt;const tb=$('tal').parentNode;if(tt.length!==talLen||tb.scrollWidth>tb.clientWidth+1){talLen=tt.length;fitTal()}const r=rate()*60;$('rate').textContent=r>0?`+${fmt(r)} je Minute`:'Kaufe ein Boot';
+// Angezeigte Taler laufen weich hinterher (zählen hoch), Ausgaben springen sofort
+let shownTal=null;
+function talTick(dt){if(shownTal===null||save.taler<shownTal-.5)shownTal=save.taler;else shownTal+=(save.taler-shownTal)*Math.min(1,dt*6)+Math.min(save.taler-shownTal,dt*2);
+ const tt=fmt(shownTal);if(tt!==$('tal').textContent){$('tal').textContent=tt;const tb=$('tal').parentNode;if(tt.length!==talLen||tb.scrollWidth>tb.clientWidth+1){talLen=tt.length;fitTal()}}}
+function hud(force){if(force)shownTal=null;talTick(0);const r=rate()*60;$('rate').textContent=r>0?`+${fmt(r)} je Minute`:'Kaufe ein Boot';
  for(const b of $('list').querySelectorAll('.buy[data-c]')){const ok=save.taler>=+b.dataset.c;b.disabled=!ok;b.classList.toggle('can',ok)}}
 
 // ---------- Start ----------
