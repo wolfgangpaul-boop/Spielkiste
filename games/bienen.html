@@ -254,6 +254,7 @@ let s;
 try{s=K.migrate(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){s=null}
 const migrated=!!(s&&s.queens&&!s.st.taps&&s.lv[0]===1);
 if(!s)s=K.fresh();
+let AREA=K.applyArea(s);
 const now=()=>Date.now();
 function store(){s.t=now();s.level=s.stage;s.best=Math.floor(s.st.earned);try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
  if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'bienen',save:s,score:Math.floor(s.st.earned)},'*')}
@@ -264,14 +265,20 @@ const away=s.t?Math.max(0,(now()-s.t)/1000):0;
 const IMG={};let hofImg=null,hofGrey=null;
 const NAMES=['glas','kerze','metfl','lavendel','sonne','klee','taler','biene','goldbiene','strauss','frau','junge','opa','maedchen','imker','gaertner','rosette','markt','lager','herz','apfel','stock2','kerzen','met','stock5'];
 NAMES.forEach(n=>{const im=new Image();im.onload=()=>{IMG[n]=im;cache.clear()};im.src=src(n)});
-{const im=new Image();im.onload=()=>{hofImg=im;
-  // graue Fassung für Betriebe, die noch nicht gebaut sind
+// je Gebiet: gemalte Bauplätze (Lage in Pixeln des 1024er Bilds) und Bilder für die Fenster
+const AREA_ART={
+ hof:{leer:{1:['leer-lavendel',397,599],2:['leer-kerzen',365,28],3:['leer-sonne',403,847],4:['leer-met',649,184]},pics:['stock2','stock2','kerzen','stock5','met']},
+ alm:{leer:{1:['alm-leer-lavendel',388,596],2:['alm-leer-kerzen',370,20],3:['alm-leer-sonne',384,854],4:['alm-leer-met',654,121]},pics:['alm-p0','alm-p1','alm-p2','alm-p3','alm-p4']}};
+let LEER={},LEERIMG={},areaLoad=0;
+const areaPic=i=>(AREA_ART[AREA.id]||AREA_ART.hof).pics[i];
+function loadArea(){const tb=document.querySelector('header .ttl b');if(tb)tb.textContent=AREA.name;const tok=++areaLoad,art=AREA_ART[AREA.id]||AREA_ART.hof;hofImg=null;hofGrey=null;LEER=art.leer;LEERIMG={};hofKey='';
+ [...new Set(art.pics)].concat(K.P.map(p=>p.img)).forEach(n=>{if(IMG[n])return;const im=new Image();im.onload=()=>{IMG[n]=im;cache.clear()};im.src=src(n)});
+ const im=new Image();im.onload=()=>{if(tok!==areaLoad)return;hofImg=im;
+  // graue Fassung für Betriebe ohne gemalten Bauplatz
   try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;
    for(let i=0;i<a.length;i+=4){const l=a[i]*.3+a[i+1]*.59+a[i+2]*.11;a[i]=l*.78+60;a[i+1]=l*.78+58;a[i+2]=l*.72+50}x.putImageData(d,0,0);hofGrey=c}catch(e){}
-  drawHof();drawBg()};im.src=src('hof')}
-// gemalte Bauplätze für Betriebe, die noch nicht gebaut sind (Lage in Pixeln des 1024er Hofbilds)
-const LEER={1:['leer-lavendel',397,599],2:['leer-kerzen',365,28],3:['leer-sonne',403,847],4:['leer-met',649,184]},LEERIMG={};
-for(const i in LEER){const im=new Image();im.onload=()=>{LEERIMG[i]=im;drawHof(true)};im.src=src(LEER[i][0])}
+  drawHof(true);drawBg()};im.src=src(AREA.img);
+ for(const i in LEER){const L=new Image();L.onload=()=>{if(tok!==areaLoad)return;LEERIMG[i]=L;drawHof(true)};L.src=src(LEER[i][0])}}
 
 // ---------- Maße ----------
 const bgc=$('bgc'),bg=bgc.getContext('2d'),hc=$('hofc'),hg=hc.getContext('2d'),cv=$('cv'),g=cv.getContext('2d'),fx=$('fx'),fg=fx.getContext('2d');
@@ -287,7 +294,7 @@ function layout(){VW=innerWidth;VH=innerHeight;dpr=Perf.dpr(2);const r=$('stage'
  cache.clear();drawHof(true);drawBg()}
 addEventListener('resize',layout);
 const X=u=>MX+u*MW,Y=v=>MY+v*MW;
-let hofKey='';
+let hofKey='';loadArea();
 function drawHof(force){if(!hofImg)return;const key=s.lv.map(l=>l>0?1:0).join('')+MW;if(key===hofKey&&!force)return;hofKey=key;
  hg.setTransform(1,0,0,1,0,0);hg.imageSmoothingQuality='high';hg.drawImage(hofImg,0,0,hc.width,hc.height);
  // von hinten nach vorn: jedes frühere Bild ist ohne alle späteren Betriebe gemalt
@@ -444,10 +451,10 @@ const amtHtml=()=>`<div class="amt" role="group" aria-label="Wie viele Stufen">$
 function bindAmt(b,re){b.querySelectorAll('[data-amt]').forEach(x=>x.onclick=()=>{amt=+x.dataset.amt;Sound.play('tap');re()})}
 function prodCard(i){cardFor=i;const p=P[i],l=s.lv[i];
  if(!l){const c=cheapest(i),ok=c<=s.taler;
-  openCard(`<img class="pic" src="${src(['','stock2','kerzen','stock5','met'][i])}" alt=""><h2>${p.name}</h2><p class="info">${p.prod}</p>${ok?'':`<p class="need">Es fehlen noch ${fmtS(c-s.taler)} Taler.</p>`}<div class="row"><button class="btn big price" id="cb" ${ok?'':'disabled'}>Bauen · ${money(c)}</button><button class="btn" data-close>Schließen</button></div>`,b=>{b.querySelector('#cb').onclick=()=>buy(i)});return}
+  openCard(`<img class="pic" src="${src(areaPic(i))}" alt=""><h2>${p.name}</h2><p class="info">${p.prod}</p>${ok?'':`<p class="need">Es fehlen noch ${fmtS(c-s.taler)} Taler.</p>`}<div class="row"><button class="btn big price" id="cb" ${ok?'':'disabled'}>Bauen · ${money(c)}</button><button class="btn" data-close>Schließen</button></div>`,b=>{b.querySelector('#cb').onclick=()=>buy(i)});return}
  const n=amtN(i),c=K.costN(s,i,n),ok=c<=s.taler,nm=K.nextMile(l),prev=[0,...K.MILE].filter(m=>m<=l).pop()||0;
  const helpC=K.HELP[i].c,hOk=helpC<=s.taler;
- let h=`<img class="pic" src="${src(['stock2','stock2','kerzen','stock5','met'][i])}" alt=""><h2>${p.name}</h2>
+ let h=`<img class="pic" src="${src(areaPic(i))}" alt=""><h2>${p.name}</h2>
   <p class="info">Stufe <b>${l}</b> · <b>${fmtS(K.perSec(s,i))}</b> Taler je Sekunde</p>`;
  if(nm<Infinity)h+=`<div class="mile"><span>Stufe ${nm}</span><span class="bar"><b style="width:${Math.round((l-prev)/(nm-prev)*100)}%"></b></span><span>${K.cycleT(s,i)/2>=.5?'doppelt so schnell':'doppelte Ernte'}</span></div>`;
  h+=amtHtml()+`<div class="row"><button class="btn big price" id="cb" ${ok?'':'disabled'}>+${n} · ${money(c)}</button></div>`;
@@ -483,10 +490,13 @@ function renderBook(){const b=$('bbody');const y=$('book').querySelector('.box')
    if(K.act.upg(s,id)){Sound.play('win');const r=x.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16);after();renderBook()}})}
  else{$('bh').textContent='Bienenjahr';const nq=K.newQueens(s);
   let h=`<img class="pic" src="${src('rosette')}" alt=""><p class="info">Du hast <b>${s.queens}</b> ${s.queens===1?'Königin':'Königinnen'}. Jede bringt für immer 3 % mehr.</p>`;
-  h+=`<p class="info">Fängst du ein neues Bienenjahr an, kommen</p><div class="qbig">+${nq}</div><p class="info">${nq===1?'Königin':'Königinnen'} dazu. Der Hof beginnt von vorn, Hofstufe, Vorratskammer und Königinnen bleiben.</p>`;
+  h+=`<p class="info">Fängst du ein neues Bienenjahr an, kommen</p><div class="qbig">+${nq}</div><p class="info">${nq===1?'Königin':'Königinnen'} dazu. Du fängst wieder klein an, Hofstufe, Vorratskammer und Königinnen bleiben.</p>`;
   if(nq<1)h+=`<p class="need">Verdiene in diesem Jahr mehr Taler, dann kommen Königinnen dazu.</p>`;
-  else h+=`<div class="row"><button class="btn big" id="ny">Neues Jahr</button></div>`;
-  b.innerHTML=h;const x=b.querySelector('#ny');if(x)x.onclick=()=>{const n=K.newYear(s);if(!n)return;s=n;crowd.length=0;drawHof(true);$('book').hidden=true;Sound.play('win');burst(VW/2,VH/2,30);toast('Ein neues Bienenjahr beginnt.');after()}}
+  else{const open=Math.min(K.AREAS.length-1,(s.areas||0)+1);
+   h+=`<p class="info" style="margin-top:8px">Wo willst du das neue Jahr verbringen?</p><div class="plist">`;
+   for(let a=0;a<=open;a++){const A=K.AREAS[a],neu=a>(s.areas||0);h+=`<button class="prow" data-ny="${a}"><img src="${src(A.img)}" alt="" style="object-fit:cover;border-radius:10px"><div><div class="t"><span>${A.name}</span>${neu?'<em>neu</em>':''}</div><div class="r">${A.p.map(q=>q[0]).slice(0,3).join(', ')} …</div></div></button>`}
+   h+=`</div>`}
+  b.innerHTML=h;b.querySelectorAll('[data-ny]').forEach(x=>x.onclick=()=>{const n=K.newYear(s,+x.dataset.ny);if(!n)return;s=n;AREA=K.applyArea(s);crowd.length=0;loadArea();hud();$('book').hidden=true;Sound.play('win');burst(VW/2,VH/2,30);toast(AREA.id==='hof'?'Ein neues Bienenjahr beginnt.':'Willkommen auf der '+AREA.name+'.');after()})}
  $('book').querySelector('.box').scrollTop=y}
 $('bclose').onclick=()=>{$('book').hidden=true};
 $('book').addEventListener('click',e=>{if(e.target.id==='book')$('book').hidden=true});
@@ -562,7 +572,7 @@ function go(){started=true;lastWall=now();layout();if(away>60||migrated){r0=K.of
 $('back').onclick=()=>{Sound.play('tap');store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 if(TEST){window.__bh={s:()=>s,set(o){Object.assign(s,o);drawHof(true);syncCrowd();hud()},K,layout,store,levelUp,openTasks,openBook,prodCard,lagerCard,hitAt,act,spawnGold,
  ring:i=>ringPt(i),plate:i=>{const p=ringPt(i);return{x:p.x,y:p.y+ringR()+MW*.022}},cust:k=>{const v=crowd.find(v=>v.c===s.cust[k]);return v?{x:X(v.u),y:Y(v.v)-MW*.08}:null},gold:()=>gold&&{x:gold.x,y:gold.y},
- reset(){s=K.fresh();crowd.length=0;drawHof(true);hud()},geo:()=>({MW,MX,MY})};go()}
+ reset(){s=K.fresh();crowd.length=0;drawHof(true);hud()},area(){AREA=K.applyArea(s);loadArea()},geo:()=>({MW,MX,MY})};go()}
 else GameStart.open({title:'Bienenhof',icon:'../art/bienen.webp',label:()=>({t:s.st.earned>0||started?'Weiterspielen':'Spielen',sub:'Hofstufe '+s.stage}),play:go,resume:()=>{store()}});
 }
 </script>

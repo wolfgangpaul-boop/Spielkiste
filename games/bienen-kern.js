@@ -10,6 +10,11 @@ const P=[
  {id:'kerzen',  name:'Kerzenzieherei', prod:'Kerzen',           img:'kerze', c:1500,   r:1.14,v:200,   t:6},
  {id:'sonne',   name:'Bienenhaus',     prod:'Sonnenblumenhonig',img:'sonne', c:25000,  r:1.13,v:1800,  t:12},
  {id:'met',     name:'Metkeller',      prod:'Met',              img:'metfl', c:400000, r:1.12,v:16000, t:24}];
+// Gebiete: gleiche Wirtschaft, eigenes Bild, eigene Namen. Jedes Bienenjahr schaltet das nächste frei.
+const AREAS=[
+ {id:'hof',name:'Bienenhof',img:'hof',h:['Imkerin Rosi','Imker Franz','Kerzenmacherin Grete','Imker Hans','Kellerjunge Sepp'],p:[['Strohkörbe','Kleehonig','glas'],['Bienenstöcke','Lavendelhonig','lavendel'],['Kerzenzieherei','Kerzen','kerze'],['Bienenhaus','Sonnenblumenhonig','sonne'],['Metkeller','Met','metfl']]},
+ {id:'alm',name:'Bergalm',img:'alm',h:['Sennerin Vroni','Senn Toni','Kräuterfrau Resi','Imker Alois','Kellerbursch Sepp'],p:[['Bienenkisten','Almhonig','glas'],['Alpenrosenfeld','Alpenrosenhonig','alpenrose'],['Kräuterstube','Kräuterbonbons','bonbon'],['Bienenstand','Enzianhonig','enzian'],['Felsenkeller','Bergmet','metfl']]}];
+function applyArea(s){const a=AREAS[(s&&s.area)||0]||AREAS[0];a.p.forEach((q,i)=>{P[i].name=q[0];P[i].prod=q[1];P[i].img=q[2];HELP[i].n=a.h[i]});return a}
 const N=P.length,PIDX={};P.forEach((p,i)=>PIDX[p.id]=i);
 // Helfer: arbeiten von selbst, auch wenn das Spiel zu ist
 const HELP=[{n:'Imkerin Rosi',c:50},{n:'Imker Franz',c:800},{n:'Kerzenmacherin Grete',c:9000},{n:'Imker Hans',c:110000},{n:'Kellerjunge Sepp',c:1400000}];
@@ -52,7 +57,7 @@ function stageDef(n){if(n<=LAST)return STAGES[n];return{tasks:[T('earned',Math.p
 // ---------- Spielstand ----------
 function fresh(keep){keep=keep||{};
  return{v:4,taler:keep.taler!=null?keep.taler:4,lv:[1,0,0,0,0],pr:[0,0,0,0,0],run:[false,false,false,false,false],help:[0,0,0,0,0],upg:{},lager:0,
-  queens:keep.queens||0,year:(keep.year||0),stage:keep.stage||1,
+  queens:keep.queens||0,year:(keep.year||0),stage:keep.stage||1,area:keep.area||0,areas:keep.areas||0,
   cust:[],custT:40,goldT:150,rush:0,rushM:1,
   st:{earned:0,yearEarned:0,cust:(keep.st&&keep.st.cust)||0,gold:(keep.st&&keep.st.gold)||0,taps:0,years:(keep.st&&keep.st.years)||0},t:0}}
 // ältere Fassungen: neuer Hof, aber der Verdienst zählt als Königinnen
@@ -109,8 +114,10 @@ function serve(s,k){const c=s.cust[k];if(!c)return 0;const t=Math.round(custPay(
 function gold(s){s.rush=30;s.rushM=5;s.st.gold++}
 // ---------- Bienenjahr: neu anfangen, Königinnen behalten (je 5 % mehr) ----------
 const newQueens=s=>Math.floor(Math.cbrt(s.st.yearEarned/1e7));
-function newYear(s){const add=newQueens(s);if(add<1)return null;const st=Object.assign({},s.st,{years:(s.st.years||0)+1});
- const n=fresh({queens:s.queens+add,year:s.year+1,stage:s.stage,st});n.st.earned=s.st.earned;n.lager=s.lager;return n}
+function newYear(s,area){const add=newQueens(s);if(add<1)return null;const st=Object.assign({},s.st,{years:(s.st.years||0)+1});
+ // jedes Bienenjahr schaltet das nächste Gebiet frei; ohne Wahl zieht man dorthin
+ const areas=Math.min(AREAS.length-1,(s.areas||0)+1),to=area==null?areas:Math.max(0,Math.min(areas,area));
+ const n=fresh({queens:s.queens+add,year:s.year+1,stage:s.stage,st,area:to,areas});applyArea(n);n.st.earned=s.st.earned;n.lager=s.lager;return n}
 // ---------- Ziele ----------
 function prog(s,t){switch(t.k){
  case'lvl':return[s.lv[t.b],t.a];
@@ -142,7 +149,7 @@ function taskText(t){switch(t.k){
  case'lager':return`Baue die Vorratskammer auf Stufe ${t.a} aus`}return''}
 
 const Kern={P,N,PIDX,HELP,MILE,UPG,UMAP,LAGER,STAGES,LAST,stageDef,fresh,migrate,queenMul,mileCount,nextMile,cycleT,mileRev,upgMul,rev,perSec,income,totalPerSec,
- costN,maxN,unlocked,canUnlock,act,tick,offline,newCust,custPay,serve,gold,newQueens,newYear,prog,done,stageDone,nextStage,fmt,fmtS,taskText,earn,
+ costN,maxN,unlocked,canUnlock,act,tick,offline,newCust,custPay,serve,gold,newQueens,newYear,AREAS,applyArea,prog,done,stageDone,nextStage,fmt,fmtS,taskText,earn,
  setRnd(f){rnd=f}};
 if(typeof module!=='undefined'&&module.exports)module.exports=Kern;else root.Kern=Kern;
 })(this);
