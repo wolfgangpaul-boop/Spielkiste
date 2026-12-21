@@ -204,7 +204,7 @@ body:has(.overlay:not([hidden])) #toast{display:none}
 .prow .btn{min-height:44px;font-size:16px;padding:0 12px;margin-top:6px;width:100%}
 .prow.lock{opacity:.6;filter:grayscale(.5)}
 .plist{display:grid;gap:8px;margin-top:10px}
-.map{position:relative;width:min(100%,calc(40vh * 2 / 3));aspect-ratio:2/3;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(120,90,50,.25)}
+.map{position:relative;width:min(100%,calc(31vh * 2 / 3));aspect-ratio:2/3;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(120,90,50,.25)}
 .map>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mn{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center}
 .mn i{width:22px;height:22px;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 2px #8a6a3c,0 2px 6px rgba(60,40,20,.35)}
@@ -223,7 +223,24 @@ body:has(.overlay:not([hidden])) #toast{display:none}
 .mi .bar{display:block;padding:0;min-height:0;height:10px;border-radius:5px;background:#efe2c6;overflow:hidden;margin:6px 12px}
 .mi .bar b{display:block;height:10px;background:linear-gradient(90deg,#f0b544,#e39a2a)}
 .mi .wide{width:100%;margin-top:8px}
-.mi .qline{margin-top:10px;color:#6b5038}
+.mi .qline{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;font-weight:700}
+.qline span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.qline img{width:26px;height:26px;object-fit:contain}.qline .ic-star,.yg .ic-star{color:#e8a92c}
+.yg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;padding:8px 12px;border-radius:16px;background:#f6ecd6;text-align:left}
+.yg>img{width:40px;height:40px;object-fit:contain}.yg>.ic{font-size:30px;justify-self:center}
+.yg .t{display:flex;justify-content:space-between;gap:8px;font-size:17px;font-weight:800;color:#3e2a16}.yg .t em{font-style:normal;color:#2f6a1e;white-space:nowrap}
+.yg .bar{display:block;margin:5px 0 0}.yg small{display:block;font-size:15px;font-weight:600;color:#6b5038;margin-top:3px}
+/* Tipps enden, sobald man es macht; ein Knopf ist nicht nötig */
+.co-tip button,.co-tip small,.co-tip br{display:none!important}.co-tip{padding:12px 16px!important;width:auto!important}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border:0;border-radius:16px;background:linear-gradient(#fffaf0,#f3e3c2);box-shadow:0 3px 0 #b98a4a;font:inherit;color:#4a2c0a}
+.tile:active{transform:translateY(2px);box-shadow:0 1px 0 #b98a4a}.tile:disabled{opacity:.5;box-shadow:none}
+.tile>img{width:52px;height:52px;object-fit:contain}.tile span{display:flex;gap:4px}.tile span img{width:22px;height:22px;object-fit:contain}.tile span .no{opacity:.35;filter:grayscale(1)}
+.tile b{display:inline-flex;align-items:center;gap:3px;font-size:15px;white-space:nowrap}.tile b img{width:18px;height:18px}
+@media(max-width:350px){.tile b{font-size:14px}.tile b img{display:none}.wish .btn{padding:0 9px!important;font-size:14px!important}.wish{gap:7px!important;grid-template-columns:44px minmax(0,1fr) auto!important}.wish>img{width:44px!important;height:44px!important}.wish .t{font-size:14px;hyphens:auto;overflow-wrap:anywhere}.yg{grid-template-columns:32px minmax(0,1fr);padding:8px}.yg>img{width:32px;height:32px}.yg .t{font-size:15px;gap:4px}}
+.tile .nw{position:absolute;top:4px;right:4px;padding:1px 6px;border-radius:999px;background:#2f6a1e;color:#f4ffe6;font-size:14px;font-weight:800;font-style:normal}
+.wish .btn{width:auto!important;margin:0!important;padding:0 14px}#goal .gn img{width:22px;height:22px;vertical-align:-5px;margin-right:3px}
+@keyframes hop{30%{transform:translateY(-12px)}60%{transform:none}80%{transform:translateY(-5px)}}.sc.hop{animation:hop .5s}
+.tb[hidden],#amtb[hidden]{display:none!important}.prize b{display:block;color:#2f6a1e;font-size:19px}
 .mile{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:15px;font-weight:700;color:#6b5038}
 .mile .bar{flex:1}
 html.pcwide #goal{grid-row:2}
@@ -243,9 +260,9 @@ html.pcwide #stage{grid-row:3}
 @keyframes hbw{50%{transform:translateY(-3px)}}
 html.pcwide #shop{grid-row:4}
 /* Dorf: Wunschliste, Rezepte */
-.wish{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:9px 12px 10px 8px;border-radius:18px;background:#fffaf0;box-shadow:inset 0 0 0 1.5px rgba(168,112,26,.3);text-align:left;color:#3e2a16}
+.wish{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px 10px 8px;border-radius:18px;background:#fffaf0;box-shadow:inset 0 0 0 1.5px rgba(168,112,26,.3);text-align:left;color:#3e2a16}
 .wish>div{min-width:0}
-@media(max-width:380px){.tabs button{font-size:14px;padding:8px 2px}.wish{grid-template-columns:52px 1fr;padding-right:8px}.wish>img{width:52px;height:52px}.wish .btn{padding:0 6px;font-size:15px}.wish .btn.price{font-size:14px;gap:3px}.wish .btn.price img{width:20px;height:20px}}
+@media(max-width:380px){.tabs button{font-size:14px;padding:8px 2px}.wish{grid-template-columns:52px minmax(0,1fr) auto;padding-right:8px}.wish>img{width:52px;height:52px}.wish .btn{padding:0 6px;font-size:15px}.wish .btn.price{font-size:14px;gap:3px}.wish .btn.price img{width:20px;height:20px}}
 .wish>img{width:64px;height:64px;object-fit:contain}
 .wish .t{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-weight:800;font-size:17px;line-height:1.2}
 .wish .t em{font-style:normal;color:#7a4e0c;white-space:nowrap}
@@ -274,21 +291,16 @@ html.pcwide #shop{grid-row:4}
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Bienenhof</b><span id="lvl">Hofstufe 1</span></div>
 <div id="hud"><div class="chip big" id="c-taler"><img src="../art/bienen/taler.webp" alt=""><div class="tv"><span>4</span><small id="ps">0 je Sek.</small></div></div><div class="chip" id="c-rush" hidden><img src="../art/bienen/goldbiene.webp" alt=""><span>×5</span></div><div class="chip" id="c-queen" hidden><img src="../art/bienen/rosette.webp" alt=""><span>0</span></div></div><button class="btn" id="snd"></button></header>
 <button id="goal"><span class="gi" id="gi">1</span><span id="gt"></span><span class="gn" id="gn"></span></button>
-<div id="stage"><button id="amtb" aria-label="Wie viele Stufen auf einmal">×1</button></div>
+<div id="stage"><button id="amtb" hidden aria-label="Wie viele Stufen auf einmal">×1</button></div>
 <div id="shop"></div>
 <footer class="bar">
- <button class="tb" id="tasksb"><i class="ic ic-check" aria-hidden="true"></i>Ziele</button>
- <button class="tb" id="bookb"><img id="booki" src="../art/bienen/buch.webp" alt=""><span id="bookt">Hofbuch</span><i class="dot" id="bookd" hidden></i></button>
- <button class="tb" id="upgb"><img src="../art/bienen/markt.webp" alt="">Markt</button>
- <button class="tb" id="yearb"><img src="../art/bienen/rosette.webp" alt=""><span class="lt">Bienenjahr</span><span class="st">Jahr</span></button>
+ <button class="tb" id="bookb" hidden><img src="../art/bienen/f-dorf.webp" alt="">Dorf<i class="dot" id="bookd" hidden></i></button>
+ <button class="tb" id="upgb" hidden><img src="../art/bienen/markt.webp" alt="">Markt</button>
+ <button class="tb" id="yearb" hidden><img src="../art/bienen/rosette.webp" alt=""><span class="lt">Bienenjahr</span><span class="st">Jahr</span></button>
 </footer>
 <canvas id="fx"></canvas>
 <div id="toast" role="status"></div>
-<div class="overlay" id="card" hidden><div class="box wide" id="cbox"></div></div>
 <div class="overlay" id="book" hidden><div class="box"><button class="xclose" id="bclose" aria-label="Schließen"><i class="ic ic-x" aria-hidden="true"></i></button><h2 id="bh">Hofbuch</h2><div id="bbody"></div></div></div>
-<div class="overlay" id="tasks" hidden><div class="box wide"><h2 id="th">Hofstufe 1</h2><p style="margin:0" id="tp"></p><ul class="tasks" id="tl"></ul><div class="row"><button class="btn" id="tclose">Schließen</button><button class="btn big" id="tup" hidden>Hof ausbauen</button></div></div></div>
-<div class="overlay" id="up" hidden data-win="1"><div class="box"><img class="pic" id="upic" src="../art/bienen/strauss.webp" alt=""><div class="lv" id="ulv">Hofstufe 2</div><h2 id="uh">Großartig!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn big" id="unext">Weiter</button></div></div></div>
-<div class="overlay" id="back-in" hidden><div class="box"><h2>Willkommen zurück</h2><p class="info" id="bt"></p><ul class="gains" id="bg2"></ul><p class="need" id="bcut" hidden></p><div class="row"><button class="btn big" id="bok">Schön</button></div></div></div>
 
 <script>
 {
@@ -340,7 +352,6 @@ const NAMES=['glas','kerze','metfl','lavendel','sonne','klee','taler','biene','g
 NAMES.forEach(n=>{const im=new Image();im.onload=()=>{IMG[n]=im;cache.clear()};im.src=src(n)});
 let areaLoad=0,mapSel=null,ZOOM=null;
 // Lage der Gebiete auf der Karte (Anteil von Breite/Höhe)
-const SPTXT={kuh:'Ab und zu zieht eine Kuhherde vorbei. Tippe sie an.',boot:'Im Teich treibt manchmal eine Kiste voller Waren.',bluete:'Ab und zu kommt eine Blütewelle mit dreifacher Ernte.',lese:'Zur Weinlese steht ab und zu ein Korb Trauben bereit.',ruhe:'Die Helfer arbeiten doppelt so lange, wenn das Spiel zu ist.',apfel:'Unter den Bäumen liegen manchmal Äpfel zum Aufsammeln.'};
 // Lage eines Gebiets im Bild der Stufe L (Anteil von Breite/Höhe): Mitte seiner Betriebe, durch alle Zoomstufen gerechnet
 function worldPt(j,L){const sp=WORLD[j].sp;let x=sp.reduce((a,q)=>a+q[0],0)/sp.length*1024,y=(sp.reduce((a,q)=>a+q[1],0)/sp.length-.08)*1024;
  for(let m=j+1;m<=L;m++){const[t,tx,ty]=WORLD[m].T;x=t*x+tx;y=t*y+ty}return[x/1024,y/1536]}
@@ -491,8 +502,8 @@ function spStep(dt,t){for(let i=SPS.length-1;i>=0;i--){const o=SPS[i];o.t+=dt;if
  if(c){g.save();g.globalAlpha=fade;g.translate(x,y);if(o.flip)g.scale(-1,1);if(o.u0===o.u1){g.shadowColor='rgba(255,236,150,1)';g.shadowBlur=18+8*Math.sin(t*4)}g.drawImage(c,-c.cw/2,-c.ch/2,c.cw,c.ch);g.restore()}
  const r=MW*o.sz*.7;hits.push({x:x-r,y:y-r,w:r*2,h:r*2,a:{sp:o}})}}
 function catchSp(o){const i=SPS.indexOf(o);if(i<0)return;SPS.splice(i,1);const x=o.x,y=o.y;const t=K.spPay(s,o.k);burst(x,y,20);Sound.play('win');
- if(o.k==='kuh'){floatText('×3',x,y,true);toast('Die Kühe sind gut gelaunt. 45 Sekunden lang bringt alles dreimal so viel.')}
- else{floatText('+'+fmtS(t),x,y,true);flyTo('taler',{x,y},$('c-taler'),5);if(o.k!=='apfel')toast(o.k==='boot'?'Die Kiste ist voller Waren.':'Ein voller Korb Trauben.')}
+ if(o.k==='kuh'){floatText('×3',x,y,true);toast('×3 für 45 Sekunden')}
+ else{floatText('+'+fmtS(t),x,y,true);flyTo('taler',{x,y},$('c-taler'),5)}
  after()}
 
 // ---------- Warenwagen: die anderen Gebiete liefern, antippen lädt ab ----------
@@ -516,7 +527,7 @@ function unloadCart(){const got=K.collect(s);if(!got.length)return;const[u,v]=WS
 let party=null;
 function startParty(deco){party={t:0,d:11,next:.2,deco};drawHof(true);Sound.play('win');
  if(deco){const i=K.DECO.indexOf(deco),q=WS.dc[i];if(q)burst(X(q[0]),Y(q[1])-MW*.06,30)}
- toast(deco?'Dorffest! '+deco.art+' '+deco.name+' bleibt in deinem Tal stehen.':'Dorffest! Fünf neue Königinnen ziehen ein.')}
+ toast(deco?'Dorffest! '+deco.name+', +5 %':'Dorffest! +5 Königinnen')}
 const PCOL=['255,214,110','255,150,120','190,225,120','200,170,255','150,215,255'];
 function partyStep(dt,t){if(!party)return;const p=party;p.t+=dt;if(p.t>p.d){party=null;return}
  const f=Math.min(1,p.t*1.5,(p.d-p.t)*1.2),[cu,cv0,cw]=WS.cr,lv=cv0+.01,pw=cw*.85;
@@ -538,7 +549,7 @@ function spawnGold(){if(gold||busy())return;const l2r=Math.random()<.5;gold={u0:
 // ---------- Flug-Effekte ----------
 const FX=[];
 function flyTo(n,from,toEl,k,delay){const r=toEl.getBoundingClientRect(),to={x:r.left+24,y:r.top+r.height/2};for(let i=0;i<k;i++)FX.push({n,x:from.x+(Math.random()-.5)*20,y:from.y+(Math.random()-.5)*16,tx:to.x,ty:to.y,t:-(delay||0)-i*.07,d:.65+Math.random()*.15,el:toEl})}
-function floatText(txt,x,y,big){x=Math.max(90,Math.min(VW-90,x));FX.push({txt,x,y,t:0,d:big?1.6:1.1,big})}
+function floatText(txt,x,y,big,d){x=Math.max(90,Math.min(VW-90,x));FX.push({txt,x,y,t:0,d:d||(big?1.6:1.1),big})}
 function burst(x,y,n){for(let i=0;i<(n||14);i++){const a=Math.random()*Math.PI*2;FX.push({spark:1,x,y,vx:Math.cos(a)*(60+Math.random()*140),vy:Math.sin(a)*(60+Math.random()*140)-90,t:0,d:.9})}}
 function drawFx(dt){fg.setTransform(dpr,0,0,dpr,0,0);fg.clearRect(0,0,VW,VH);
  for(let i=FX.length-1;i>=0;i--){const p=FX[i];p.t+=dt;if(p.t<0)continue;const u=Math.min(1,p.t/p.d);
@@ -560,20 +571,21 @@ function shopUpd(){const el=$('shop');if(!el.firstChild)return;const parts=[];
   const txt=!can?'':lv?fmtS(c):(ok?'Bauen':fmtS(c));parts.push([lv?n:0,can,ok,hb,txt])}
  const sig=JSON.stringify(parts);if(sig===shopSig)return;shopSig=sig;
  parts.forEach(([lv,can,ok,hb,txt],i)=>{const b=el.children[i];b.className='sc'+(ok?' ok':'')+(!can?' lock':'');const l=b.querySelector('.lvn');l.textContent=lv?'+'+lv:'';l.hidden=!lv;{const pr=b.querySelector('.pr'),sp=txt.search(/[ \u00a0]/);pr.textContent='';if(sp>0){const n=document.createElement('span'),u=document.createElement('small');n.textContent=txt.slice(0,sp);u.textContent=txt.slice(sp+1);pr.append(n,u)}else pr.textContent=txt}b.querySelector('.hb').hidden=!hb})}
-$('shop').addEventListener('click',e=>{const h=e.target.closest('.hb');if(h){e.stopPropagation();act({hire:+h.dataset.h});shopUpd();return}const b=e.target.closest('.sc');if(!b)return;const i=+b.dataset.i;if(!K.canUnlock(s,i)){Sound.play('bump');toast('Kommt nach '+P[i-1].name+'.');return}act({up:i});shopUpd()});
+$('shop').addEventListener('click',e=>{const h=e.target.closest('.hb');if(h){e.stopPropagation();act({hire:+h.dataset.h});shopUpd();return}const b=e.target.closest('.sc');if(!b)return;const i=+b.dataset.i;if(!K.canUnlock(s,i)){Sound.play('bump');toast('Erst '+P[i-1].name+' bauen');return}act({up:i});shopUpd()});
 function hud(){roll('c-taler',s.taler,fmtS);$('ps').textContent=fmtS(K.income(s)*(s.rush>0?s.rushM:1))+' je Sek.';$('ps').hidden=K.income(s)<=0;
  $('c-queen').hidden=!s.queens;$('c-queen').querySelector('span').textContent=s.queens;
  $('c-rush').hidden=!(s.rush>0);if(s.rush>0)$('c-rush').querySelector('span').textContent='×'+s.rushM+' · '+Math.ceil(s.rush);
  $('lvl').textContent='Hofstufe '+s.stage;
  const d=K.stageDef(s.stage),open=d.tasks.filter(x=>!K.done(s,x)),gl=$('goal');
- if(!open.length){gl.classList.add('ready');$('gi').innerHTML='<i class="ic ic-check"></i>';$('gt').textContent='Alle Ziele geschafft. Tippe hier.';$('gn').textContent=''}
+ if(!open.length){gl.classList.add('ready');$('gi').innerHTML='<i class="ic ic-check"></i>';$('gt').textContent='Hofstufe '+(s.stage+1);$('gn').innerHTML=`<img src="${src('taler')}" alt="Taler">+${fmtS(K.stagePay(s))}`}
  else{gl.classList.remove('ready');const t=open[0],[a,b]=K.prog(s,t);$('gi').textContent=s.stage;$('gt').textContent=K.taskText(t);$('gn').textContent=b>1&&t.k!=='earned'?Math.min(a,b)+' / '+b:''}
+ $('amtb').hidden=s.lv[0]<10&&!s.year;$('upgb').hidden=!(s.year||s.stage>=4||Object.keys(s.upg).length||K.UPG.some(u=>u.c<=s.taler&&(u.p<0||s.lv[u.p])));$('yearb').hidden=!(s.year||s.queens||K.newQueens(s)>0||s.stage>=9);
  const go=K.goalNow(s);$('yearb').classList.toggle('gold',K.newQueens(s)>0&&((s.areas||0)>(s.maxA||0)||!!(go&&go.done)));
- {const v=K.valley(s),b=$('booki');if(v!==hud.v){hud.v=v;$('bookt').textContent=v?'Dorf':'Hofbuch';b.src=src(v?'f-dorf':'buch')}
+ {const v=K.valley(s);$('bookb').hidden=!v;
   $('bookd').hidden=!(v&&s.fest.w&&s.fest.w.some(x=>K.wishCan(s,x)>0))}
  $('upgb').classList.toggle('gold',K.UPG.some(u=>!s.upg[u.id]&&(u.p<0||s.lv[u.p])&&u.c<=s.taler)&&!$('yearb').classList.contains('gold'))}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2800)}
-function after(){hud();store();if(cardFor!=null)refreshCard()}
+function after(){hud();store()}
 
 // ---------- Handlungen ----------
 const ringPt=i=>({x:X(SPOT[i].ring[0]),y:Y(SPOT[i].ring[1])});
@@ -582,82 +594,42 @@ function tapProd(i){const r=K.act.tap(s,i);if(!r)return;poke('p'+i,r==='start'?.
 const cardSeen={};
 function buy(i,n0){const n=n0||amtN(i),wasNew=!s.lv[i];const r=K.act.buy(s,i,n);if(!r){Sound.play('bump');return}
  const p=ringPt(i);poke('p'+i,.25);poke('b'+i,.3);Sound.play('cork',{rate:.95+Math.random()*.1});
- if(wasNew){drawHof(true);burst(X(SPOT[i].hit[0]),Y(SPOT[i].hit[1]),24);Sound.play('win');toast(P[i].name+(i===2||i===4?' ist':' sind')+' gebaut.');closeCard()}
+ if(wasNew){drawHof(true);burst(X(SPOT[i].hit[0]),Y(SPOT[i].hit[1]),24);Sound.play('win')}
  else if(r.mile){burst(p.x,p.y,22);Sound.play('win');floatText(K.cycleT(s,i)<P[i].t&&K.mileRev(s,i)===1?'Doppelt so schnell':'Doppelte Ernte',p.x,p.y-30,true)}
  Coach.did('buy');after()}
-function hire(i){if(!K.act.help(s,i)){Sound.play('bump');return}const p=ringPt(i);burst(p.x,p.y,20);Sound.play('win');toast(K.HELP[i].n+' arbeitet jetzt für dich.');after()}
+function hire(i){if(!K.act.help(s,i)){Sound.play('bump');return}const p=ringPt(i);burst(p.x,p.y,20);Sound.play('win');after()}
 function serveCust(c){const k=s.cust.indexOf(c);if(k<0)return;const v=crowd.find(v=>v.c===c);const t=K.serve(s,k);if(!t)return;
  const x=v?X(v.u):X(.2),y=v?Y(v.v)-MW*.15:Y(.3);flyTo('taler',{x,y},$('c-taler'),6);floatText('+'+fmtS(t),x,y-10,true);burst(x,y,12);Sound.play('ding');setTimeout(()=>Sound.play('ding',{rate:1.3}),150);syncCrowd();Coach.did('cust');after()}
-function catchGold(){if(!gold)return;const x=gold.x,y=gold.y;gold=null;K.gold(s);burst(x,y,26);Sound.play('win');floatText('×5',x,y,true);toast('Eine halbe Minute lang bringt alles fünfmal so viel.');after()}
+function catchGold(){if(!gold)return;const x=gold.x,y=gold.y;gold=null;K.gold(s);burst(x,y,26);Sound.play('win');floatText('×5',x,y,true);toast('×5 für 30 Sekunden');after()}
 
-// ---------- Fenster: Betrieb ----------
-let cardFor=null;
-const cbox=$('cbox');
-function openCard(html,bind){cbox.innerHTML=html;$('card').hidden=false;bind&&bind(cbox);cbox.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeCard)}
-function closeCard(){$('card').hidden=true;cardFor=null}
-$('card').addEventListener('click',e=>{if(e.target.id==='card')closeCard()});
 const money=c=>`<img src="${src('taler')}" alt="">${fmtS(c)}`;
-const amtHtml=()=>`<div class="amt" role="group" aria-label="Wie viele Stufen">${[[1,'1'],[10,'10'],[0,'Alle']].map(([v,t])=>`<button data-amt="${v}" class="${amt===v?'on':''}">${t===('Alle')?'Max.':'×'+t}</button>`).join('')}</div>`;
-function bindAmt(b,re){b.querySelectorAll('[data-amt]').forEach(x=>x.onclick=()=>{setAmt(+x.dataset.amt);Sound.play('tap');re()})}
-function prodCard(i){cardFor=i;const p=P[i],l=s.lv[i];
- if(!l){const c=cheapest(i),ok=c<=s.taler;
-  openCard(`<img class="pic" src="${src(areaPic(i))}" alt=""><h2>${p.name}</h2><p class="info">${p.prod}</p>${ok?'':`<p class="need">Es fehlen noch ${fmtS(c-s.taler)} Taler.</p>`}<div class="row"><button class="btn big price" id="cb" ${ok?'':'disabled'}>Bauen · ${money(c)}</button><button class="btn" data-close>Schließen</button></div>`,b=>{b.querySelector('#cb').onclick=()=>buy(i)});return}
- const n=amtN(i),c=K.costN(s,i,n),ok=c<=s.taler,nm=K.nextMile(l),prev=[0,...K.MILE].filter(m=>m<=l).pop()||0;
- const helpC=K.HELP[i].c,hOk=helpC<=s.taler;
- let h=`<img class="pic" src="${src(areaPic(i))}" alt=""><h2>${p.name}</h2>
-  <p class="info">Stufe <b>${l}</b> · <b>${fmtS(K.perSec(s,i))}</b> Taler je Sekunde</p>`;
- if(nm<Infinity)h+=`<div class="mile"><span>Stufe ${nm}</span><span class="bar"><b style="width:${Math.round((l-prev)/(nm-prev)*100)}%"></b></span><span>${K.cycleT(s,i)/2>=.5?'doppelt so schnell':'doppelte Ernte'}</span></div>`;
- h+=amtHtml()+`<div class="row"><button class="btn big price" id="cb" ${ok?'':'disabled'}>+${n} · ${money(c)}</button></div>`;
- if(!s.help[i])h+=`<div class="prow" style="margin-top:12px"><img src="${src(HELPIMG[i])}" alt=""><div><div class="t"><span>${K.HELP[i].n}</span></div><div class="r">Arbeitet von selbst, auch wenn das Spiel zu ist.</div><button class="btn price" id="ch" ${hOk?'':'disabled'}>Einstellen · ${money(helpC)}</button></div></div>`;
- else h+=`<p class="need">${K.HELP[i].n} arbeitet hier.</p>`;
- h+=`<div class="row"><button class="btn" data-close>Schließen</button></div>`;
- openCard(h,b=>{b.querySelector('#cb').onclick=()=>buy(i);const x=b.querySelector('#ch');if(x)x.onclick=()=>hire(i);bindAmt(b,()=>prodCard(i))})}
-function refreshCard(){if(cardFor==null||$('card').hidden)return;const y=cbox.scrollTop;if(typeof cardFor==='number')prodCard(cardFor);else if(cardFor==='lager')lagerCard();cbox.scrollTop=y}
-function lagerCard(){cardFor='lager';const L=K.LAGER,l=s.lager,nx=L[l+1];
- let h=`<img class="pic" src="${src('lager')}" alt=""><h2>Vorratskammer</h2><p class="info">Deine Helfer arbeiten <b>${L[l].h} Stunden</b> weiter, wenn das Spiel zu ist.</p>`;
- if(nx)h+=`<div class="row"><button class="btn big price" id="lb" ${nx.c<=s.taler?'':'disabled'}>${nx.h} Stunden · ${money(nx.c)}</button></div>`;
- h+=`<div class="row"><button class="btn" data-close>Schließen</button></div>`;
- openCard(h,b=>{const x=b.querySelector('#lb');if(x)x.onclick=()=>{if(K.act.lager(s)){Sound.play('win');toast('Die Vorratskammer ist größer.');after()}}})}
 
 // ---------- Hofbuch, Markt, Bienenjahr ----------
-let bookTab='hof';
-function openBook(tab){bookTab=tab||'hof';renderBook();$('book').hidden=false}
-const ingr=q=>q.a.map(a=>{const w=K.WARE[a];return`<span><img src="${src(w.img)}" alt="">${s.wa[w.id]||0} ${w.name}</span>`}).join('');
+let bookTab='jahr';
+function openBook(tab){bookTab=tab;renderBook();$('book').hidden=false}
+const ingr=q=>q.a.map(a=>{const w=K.WARE[a];return`<img class="${s.wa[w.id]?'':'no'}" src="${src(w.img)}" alt="${w.name}">`}).join('');
 const stock=()=>`<div class="stock">${K.WARE.filter((w,a)=>a<=s.maxA).map(w=>`<span><img src="${src(w.img)}" alt="${w.name}">${s.wa[w.id]||0}</span>`).join('')}</div>`;
-function renderFest(b,top){$('bh').textContent='Dorf';const f=s.fest;let h=top;
- if(f.w){const d=K.DECO[f.n];h+=`<p class="info">Das Dorf plant ein Fest und braucht deine Waren.</p><div class="plist">`;
+function renderDorf(b){$('bh').textContent='Dorf';const f=s.fest;let h='';
+ if(f.w){const d=K.DECO[f.n];h+=`<div class="prize"><img src="${src(d?'d-'+d.id:'rosette')}" alt=""><span>${d?`${d.name}<b>+5 %</b>`:'Königinnen<b>+5</b>'}</span></div><div class="plist">`;
   f.w.forEach((x,k)=>{const q=x.r?K.RMAP[x.r]:K.WARE.find(w=>w.id===x.w),ok=x.d>=x.n,c=K.wishCan(s,x);
-   h+=`<div class="wish${ok?' ok':''}"><img src="${src(q.img)}" alt=""><div><div class="t"><span>${q.name}</span><em>${x.d} von ${x.n}</em></div><span class="bar"><b style="width:${Math.round(x.d/x.n*100)}%"></b></span>${ok?'<div class="ing">Fertig geliefert</div>':`<div class="ing">${x.r?ingr(q):`<span>${s.wa[x.w]||0} im Lager</span>`}</div><button class="btn${c?' big':''}" data-dl="${k}" ${c?'':'disabled'}>${c?c+' liefern':'Waren fehlen noch'}</button>`}</div></div>`});
-  h+=`</div><div class="prize"><img src="${src(d?'d-'+d.id:'rosette')}" alt=""><span>${d?`${d.art} ${d.name} schmückt nach dem Fest dein Tal und bringt für immer 5 % mehr.`:'Zum Fest ziehen fünf neue Königinnen ein.'}</span></div>`}
- else{const d=new Date(f.next),t=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()];
-  h+=`<img class="pic" src="${src('f-dorf')}" alt=""><p class="info">Das Fest war schön. Am ${t} schreibt das Dorf eine neue Wunschliste.</p><p class="info">Bis dahin kannst du deine Erzeugnisse unter Rezepte verkaufen.</p>`+stock()}
- b.innerHTML=h;b.querySelectorAll('[data-dl]').forEach(x=>x.onclick=()=>{const r0=x.getBoundingClientRect(),r=K.deliver(s,+x.dataset.dl,now());if(!r)return;Sound.play('cork');burst(r0.left+r0.width/2,r0.top,14);Coach.did('deliver');
-  if(r.done){$('book').hidden=true;startParty(r.deco);flyTo('taler',{x:VW/2,y:VH*.6},$('c-taler'),8,.4)}else if(r.neu)toast('Neues Rezept: '+K.RMAP[K.REC.find(q=>s.fest.w[+x.dataset.dl].r===q.id).id].name+'. Alles bringt 5 % mehr.');
-  after();if(!r.done)renderBook()})}
-function renderRec(b,top){$('bh').textContent='Dorf';let h=top+`<p class="info">Jedes neue Rezept bringt für immer 5 % mehr.</p>`+stock()+'<div class="plist">';const pr=K.sellPrice(s);
- const list=K.REC.filter(q=>K.recOpen(s,q)).reverse(),hid=K.REC.length-list.length;
- for(const q of list){const c=K.canMake(s,q),neu=!s.rec[q.id];h+=`<div class="wish"><img src="${src(q.img)}" alt=""><div><div class="t"><span>${q.name}</span><em>${neu?'Neu':c?c+' Stück':''}</em></div><div class="ing">${ingr(q)}</div><button class="btn price" data-sl="${q.id}" ${c?'':'disabled'}>${c?`Verkaufen · ${money(pr*c)}`:'Waren fehlen noch'}</button></div></div>`}
- h+='</div>';if(hid)h+=`<p class="need" style="margin-top:10px">${hid} ${hid===1?'Rezept kommt':'Rezepte kommen'} mit den nächsten Gebieten.</p>`;
- b.innerHTML=h;b.querySelectorAll('[data-sl]').forEach(x=>x.onclick=()=>{const q=K.RMAP[x.dataset.sl],r0=x.getBoundingClientRect(),r=K.sell(s,q);if(!r)return;Sound.play(r.neu?'win':'ding');burst(r0.left+r0.width/2,r0.top,r.neu?24:12);flyTo('taler',{x:r0.left+r0.width/2,y:r0.top},$('c-taler'),6);after();renderBook()})}
-function renderBook(){const b=$('bbody');const y=$('book').querySelector('.box').scrollTop;const val=K.valley(s);
- const tabs=on=>val?`<div class="tabs">${[['fest','Dorffest'],['rez','Rezepte'],['hof','Betriebe']].map(([k,t])=>`<button data-tab="${k}" class="${k===on?'on':''}">${t}</button>`).join('')}</div>`:'';
- const bindTabs=()=>b.querySelectorAll('[data-tab]').forEach(x=>x.onclick=()=>{Sound.play('tap');bookTab=x.dataset.tab;$('book').querySelector('.box').scrollTop=0;renderBook()});
- if(bookTab==='fest'){renderFest(b,tabs('fest'));bindTabs();$('book').querySelector('.box').scrollTop=y;return}
- if(bookTab==='rez'){renderRec(b,tabs('rez'));bindTabs();$('book').querySelector('.box').scrollTop=y;return}
- if(bookTab==='hof'){$('bh').textContent=val?'Dorf':'Hofbuch';let h=tabs('hof')+amtHtml()+'<div class="plist">';
-  for(let i=0;i<N;i++){const p=P[i],l=s.lv[i];
-   if(!l){if(!K.canUnlock(s,i)){h+=`<div class="prow lock"><img src="${src(p.img)}" alt=""><div><div class="t"><span>${p.name}</span></div><div class="r">Kommt nach ${P[i-1].name}.</div></div></div>`;continue}
-    const c=cheapest(i);h+=`<div class="prow"><img src="${src(p.img)}" alt=""><div><div class="t"><span>${p.name}</span></div><div class="r">${p.prod}</div><button class="btn price" data-buy="${i}" ${c<=s.taler?'':'disabled'}>Bauen · ${money(c)}</button></div></div>`;continue}
-   const n=amtN(i),c=K.costN(s,i,n),nm=K.nextMile(l),prev=[0,...K.MILE].filter(m=>m<=l).pop()||0;
-   h+=`<div class="prow"><img src="${src(p.img)}" alt=""><div><div class="t"><span>${p.name}</span><em>Stufe ${l}</em></div><div class="r">${fmtS(K.perSec(s,i))} Taler je Sek.${s.help[i]?' · '+K.HELP[i].n:''}</div>${nm<Infinity?`<span class="bar"><b style="width:${Math.round((l-prev)/(nm-prev)*100)}%"></b></span>`:''}<button class="btn price" data-buy="${i}" ${c<=s.taler?'':'disabled'}>+${n} · ${money(c)}</button></div></div>`}
-  h+='</div>';b.innerHTML=h;bindAmt(b,renderBook);bindTabs();b.querySelectorAll('[data-buy]').forEach(x=>x.onclick=()=>{buy(+x.dataset.buy);renderBook()})}
- else if(bookTab==='markt'){$('bh').textContent='Marktstand';const list=K.UPG.filter(u=>!s.upg[u.id]).slice(0,8);
-  let h=`<p class="info">Jede Verbesserung verdreifacht für immer, was ein Betrieb einbringt.</p><div class="opts">`;
-  for(const u of list){const lock=u.p>=0&&!s.lv[u.p],no=!lock&&u.c>s.taler;
-   h+=`<button class="opt ${lock?'lock':no?'no':''}" data-u="${u.id}" ${lock?'disabled':''}><img src="${src(u.p<0?'markt':P[u.p].img)}" alt=""><div><b>${u.name}</b><span>${u.p<0?'Alle Betriebe ×'+u.m:P[u.p].name+' ×'+u.m}</span></div><em>${money(u.c)}</em></button>`}
-  h+=`</div>`;if(!list.length)h='<p class="info">Alles gekauft.</p>';
-  h+=`<p class="need" style="margin-top:10px">${Object.keys(s.upg).length} von ${K.UPG.length} gekauft</p>`;
-  b.innerHTML=h;b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{const id=x.dataset.u,u=K.UMAP[id];if(u.c>s.taler){Sound.play('bump');toast('Es fehlen noch '+fmtS(u.c-s.taler)+' Taler.');return}
+   h+=`<div class="wish${ok?' ok':''}"><img src="${src(q.img)}" alt=""><div><div class="t"><span>${q.name}</span><em>${ok?'<i class="ic ic-check" aria-label="fertig"></i>':x.d+' / '+x.n}</em></div><span class="bar"><b style="width:${Math.round(x.d/x.n*100)}%"></b></span></div>${c&&!ok?`<button class="btn big" data-dl="${k}">Liefern</button>`:''}</div>`});h+='</div>'}
+ else{const t=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][new Date(f.next).getDay()];h+=`<div class="prize"><img src="${src('f-dorf')}" alt=""><span>Nächstes Fest<b>${t}</b></span></div>`}
+ // Verkaufen: jedes Erzeugnis eine Kachel, antippen verkauft alles davon
+ const pr=K.sellPrice(s),list=K.REC.filter(q=>K.recOpen(s,q)&&K.canMake(s,q)).reverse();h+=stock()+'<div class="tiles">';
+ for(const q of list){const c=K.canMake(s,q);h+=`<button class="tile" data-sl="${q.id}" ${c?'':'disabled'} aria-label="${q.name} verkaufen">${s.rec[q.id]?'':'<i class="nw">+5 %</i>'}<img src="${src(q.img)}" alt=""><span>${ingr(q)}</span><b>${c?money(pr*c):'–'}</b></button>`}
+ b.innerHTML=h+'</div>';
+ b.querySelectorAll('[data-dl]').forEach(x=>x.onclick=()=>{const r0=x.getBoundingClientRect(),r=K.deliver(s,+x.dataset.dl,now());if(!r)return;Sound.play('cork');burst(r0.left+r0.width/2,r0.top,14);Coach.did('deliver');
+  if(r.done){$('book').hidden=true;startParty(r.deco);flyTo('taler',{x:VW/2,y:VH*.6},$('c-taler'),8,.4)}
+  after();if(!r.done)renderBook()});bindSell(b)}
+function bindSell(b){b.querySelectorAll('[data-sl]').forEach(x=>x.onclick=()=>{const q=K.RMAP[x.dataset.sl],r0=x.getBoundingClientRect(),r=K.sell(s,q);if(!r)return;Sound.play(r.neu?'win':'ding');burst(r0.left+r0.width/2,r0.top+30,r.neu?24:12);floatText((r.neu?'Neu! +5 %':'+'+fmtS(r.t)),r0.left+r0.width/2,r0.top+20,true);flyTo('taler',{x:r0.left+r0.width/2,y:r0.top},$('c-taler'),6);after();renderBook()})}
+function renderBook(){const b=$('bbody');const y=$('book').querySelector('.box').scrollTop;
+ if(bookTab==='dorf')renderDorf(b);
+ else if(bookTab==='markt'){$('bh').textContent='Marktstand';const list=K.UPG.filter(u=>!s.upg[u.id]&&(u.p<0||s.lv[u.p])).slice(0,5),nl=K.LAGER[s.lager+1];
+  let h=`<div class="opts">`;if(nl)h+=`<button class="opt${nl.c>s.taler?' no':''}" data-lager><img src="${src('lager')}" alt=""><div><b>Vorratskammer</b><span>${nl.h} Stunden offline</span></div><em>${money(nl.c)}</em></button>`;
+  for(const u of list){const no=u.c>s.taler;
+   h+=`<button class="opt ${no?'no':''}" data-u="${u.id}"><img src="${src(u.p<0?'markt':P[u.p].img)}" alt=""><div><b>${u.name}</b><span>${u.p<0?'Alle Betriebe ×'+u.m:P[u.p].name+' ×'+u.m}</span></div><em>${money(u.c)}</em></button>`}
+  h+=`</div>`;if(!list.length&&!nl)h='<p class="info">Alles gekauft</p>';
+  b.innerHTML=h;const lb=b.querySelector('[data-lager]');if(lb)lb.onclick=()=>{if(K.act.lager(s)){Sound.play('win');const q=lb.getBoundingClientRect();burst(q.left+q.width/2,q.top+q.height/2,16);after();renderBook()}else{Sound.play('bump');toast('Noch '+fmtS(nl.c-s.taler)+' Taler')}};b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{const id=x.dataset.u,u=K.UMAP[id];if(u.c>s.taler){Sound.play('bump');toast('Noch '+fmtS(u.c-s.taler)+' Taler');return}
    if(K.act.upg(s,id)){Sound.play('win');const r=x.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16);after();renderBook()}})}
  else{$('bh').textContent='Bienenjahr';const nq=K.newQueens(s),open=s.areas||0;
   if(mapSel==null||mapSel>open+1)mapSel=s.area||0;
@@ -671,45 +643,37 @@ function renderBook(){const b=$('bbody');const y=$('book').querySelector('.box')
    const n=(s.stars||{})[A.id]||0;h+=`<button class="mn ${st}${a===mapSel?' sel':''}" data-m="${a}" style="left:${q[0]*100}%;top:${q[1]*100}%" aria-label="${A.name}"><i></i>${st==='next'?'':`<span class="ms">${[0,1,2].map(k=>`<b class="${k<n?'on':''}"></b>`).join('')}</span>`}</button>`});
   h+=`</div>`;
   const A=K.AREAS[mapSel],n=(s.stars||{})[A.id]||0;
-  h+=`<div class="mi"><h3>${mapSel>open?'Noch verborgen':A.name}</h3>`;
-  if(mapSel>open)h+=`<p class="info">Gewinne alle drei Erntekränze im Gebiet ${K.AREAS[open].name}, dann geht es hier weiter.</p>`;
-  else if(!K.ready(mapSel))h+=`<p class="info">Dieses Gebiet wird gerade angelegt und kommt bald.</p>`;
+  h+=`<div class="mi"><h3>${A.name}</h3>`;
+  if(mapSel>open)h+=`<p class="info">Erst 3 Erntekränze: <b>${K.AREAS[open].name}</b></p>`;
+  else if(!K.ready(mapSel))h+=`<p class="info">Kommt bald</p>`;
   else{const here=mapSel===(s.area||0),go=K.goalNow(s),kr=K.kranz(s,mapSel),last=mapSel===K.AREAS.length-1;
-   if(here&&go){h+=`<p class="info"><b>Erntekranz ${go.k+1}${last&&go.k>=K.KR_N?'':' von '+K.KR_N}</b></p>`+(go.done?`<p class="info">Gewonnen! Im nächsten Jahr bringt hier alles dreimal so viel.</p>`:`<div class="bar"><b style="width:${Math.min(100,s.st.yearEarned/go.g*100)}%"></b></div><p class="need">${fmtS(s.st.yearEarned)} von ${fmtS(go.g)} Talern in diesem Jahr</p>`)}
-   else h+=`<p class="info"><b>${kr>=K.KR_N?'Alle Erntekränze gewonnen':kr+' von '+K.KR_N+' Erntekränzen gewonnen'}</b></p>`;
-   if(A.sp)h+=`<p class="info">${SPTXT[A.sp]}</p>`;h+=`<p class="info">${n<3?`Stern ${n+1}: alle Betriebe auf Stufe ${K.STARS[n]}.`:'Alle drei Sterne gesammelt.'} Jeder Stern bringt für immer 10 % mehr.</p>`;
-   if(nq<1)h+=`<p class="need">Verdiene in diesem Jahr mehr Taler, dann kannst du ein neues Bienenjahr beginnen.</p>`;
-   else h+=`<p class="info">Ein neues Jahr bringt <b>+${fmt(nq)}</b> ${nq===1?'Königin':'Königinnen'}.</p><button class="btn big wide" data-ny="${mapSel}">${mapSel===(s.area||0)?'Neues Jahr hier':'Neues Jahr dort'}</button><p class="need">Du fängst wieder klein an. Königinnen, Sterne, ${val?'Waren, Schmuck':'Hofstufe'} und Vorratskammer bleiben.</p>`}
-  h+=`<p class="info qline">${fmt(s.queens)} ${s.queens===1?'Königin':'Königinnen'} (+${fmt(s.queens*3)} %) · ${K.starCount(s)} ${K.starCount(s)===1?'Stern':'Sterne'} (+${K.starCount(s)*10} %)${K.valley(s)?` · Dorf (+${Math.round((K.talMul(s)-1)*100)} %)`:''}</p></div>`;
+   const goal=(im,t,w,k,sub)=>`<div class="yg${k>=1?' ok':''}">${im}<div><div class="t"><span>${t}</span><em>${w}</em></div>${k<1?`<span class="bar"><b style="width:${Math.min(100,k*100)}%"></b></span>`:''}${sub?`<small>${sub}</small>`:''}</div></div>`,KI=`<img src="${src('strauss')}" alt="">`,SI='<i class="ic ic-star" aria-hidden="true"></i>';
+   if(here&&go)h+=goal(KI,`Erntekranz ${go.k+1}${last&&go.k>=K.KR_N?'':'\u00a0/\u00a0'+K.KR_N}`,'×3',go.done?1:Math.min(.999,s.st.yearEarned/go.g),go.done?'':`${fmtS(s.st.yearEarned)} / ${fmtS(go.g)}`);
+   else h+=goal(KI,`Erntekränze ${kr} / ${K.KR_N}`,'',1);
+   if(n<3)h+=goal(SI,`Alle auf Stufe ${K.STARS[n]}`,'+10 %',here?Math.min(.999,Math.min(...s.lv)/K.STARS[n]):0);
+   h+=`<button class="btn big wide price" data-ny="${mapSel}" ${nq<1?'disabled':''}>Neues Jahr${nq<1?'':` · <img src="${src('rosette')}" alt="Königinnen">+${fmt(nq)}`}</button>${nq<1?'':'<p class="need">Taler und Betriebe beginnen neu.</p>'}`}
+  h+=`<p class="info qline"><span><img src="${src('rosette')}" alt="Königinnen">${fmt(s.queens)}<b>+${fmt(s.queens*3)} %</b></span><span><i class="ic ic-star" aria-hidden="true"></i>${K.starCount(s)}<b>+${K.starCount(s)*10} %</b></span>${K.valley(s)?`<span><img src="${src('f-dorf')}" alt="Dorf"><b>+${Math.round((K.talMul(s)-1)*100)} %</b></span>`:''}</p></div>`;
   b.innerHTML=h;b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{mapSel=+x.dataset.m;Sound.play('tap');renderBook()});
-  b.querySelectorAll('[data-ny]').forEach(x=>x.onclick=()=>{const from=s.area||0,n=K.newYear(s,+x.dataset.ny);if(!n)return;s=n;mapSel=null;AREA=K.applyArea(s);crowd.length=0;SPS.length=0;const to=s.area||0;if(to===from+1)startZoom(true,WORLD[to].T);loadArea();hud();$('book').hidden=true;Sound.play('win');burst(VW/2,VH/2,30);toast(AREA.id==='hof'?'Ein neues Bienenjahr beginnt.':'Willkommen: '+AREA.name+'.');after()})}
+  b.querySelectorAll('[data-ny]').forEach(x=>x.onclick=()=>{const from=s.area||0,n=K.newYear(s,+x.dataset.ny);if(!n)return;s=n;mapSel=null;AREA=K.applyArea(s);crowd.length=0;SPS.length=0;const to=s.area||0;if(to===from+1)startZoom(true,WORLD[to].T);loadArea();hud();$('book').hidden=true;Sound.play('win');burst(VW/2,VH/2,30);toast(AREA.name);after()})}
  $('book').querySelector('.box').scrollTop=y}
 $('bclose').onclick=()=>{$('book').hidden=true};$('book').addEventListener('click',e=>{if(e.target===$('book'))$('book').hidden=true});
 $('book').addEventListener('click',e=>{if(e.target.id==='book')$('book').hidden=true});
-$('bookb').onclick=()=>{Sound.play('tap');Coach.did('dorf');openBook(K.valley(s)?'fest':'hof')};
+$('bookb').onclick=()=>{Sound.play('tap');Coach.did('dorf');openBook('dorf')};
 $('upgb').onclick=()=>{Sound.play('tap');openBook('markt')};
 $('yearb').onclick=()=>{Sound.play('tap');openBook('jahr')};
 
 // ---------- Ziele ----------
-function openTasks(){const d=K.stageDef(s.stage);$('tp').textContent=d.tasks.length>1?'Schaffe alle Ziele, dann wächst dein Hof.':'Schaffe dieses Ziel, dann wächst dein Hof.';$('th').textContent='Hofstufe '+s.stage;
- $('tl').innerHTML=d.tasks.map(t=>{const[a,b]=K.prog(s,t),ok=a>=b;return`<li class="${ok?'ok':''}"><i>${ok?'<span class="ic ic-check"></span>':''}</i><span>${K.taskText(t)}</span><em>${b>1&&!ok?fmtS(a)+' / '+fmtS(b):''}</em></li>`}).join('');
- $('tup').hidden=!K.stageDone(s);$('tasks').hidden=false}
-function levelUp(){if(!K.nextStage(s))return;$('tasks').hidden=true;
- $('upic').src=src(['strauss','klee','lavendel','kerzen','sonne','met','apfel'][s.stage%7]);$('ulv').textContent='Hofstufe '+s.stage;$('uh').textContent=['Großartig!','Prima!','Wunderbar!'][s.stage%3];
- Sound.play('win');$('up').hidden=false;after()}
-$('goal').onclick=()=>{Sound.play('tap');if(K.stageDone(s))levelUp();else openTasks()};
-$('tasksb').onclick=()=>{Sound.play('tap');openTasks()};
-$('tclose').onclick=()=>{$('tasks').hidden=true};
-$('tup').onclick=levelUp;
-$('unext').onclick=()=>{$('up').hidden=true};
-$('tasks').addEventListener('click',e=>{if(e.target.id==='tasks')$('tasks').hidden=true});
+function levelUp(){const x=K.stagePay(s);if(!K.nextStage(s))return;const p=elPt($('goal'));Sound.play('win');burst(p.x,p.y+20,30);flyTo('taler',{x:p.x,y:p.y+30},$('c-taler'),8);floatText('+'+fmtS(x),p.x,p.y+60,true);after()}
+function goGoal(){const t=K.stageDef(s.stage).tasks.find(x=>!K.done(s,x));if(!t)return;
+ if('lvl own help'.includes(t.k)){const e=$('shop').children[t.b];poke('p'+t.b,.2);e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')}
+ else if('upg lager'.includes(t.k)&&!$('upgb').hidden)openBook('markt');
+ else if('rec fest sold'.includes(t.k)&&K.valley(s))openBook('dorf');
+ else if('kranz year area star'.includes(t.k)&&!$('yearb').hidden)openBook('jahr')}
+$('goal').onclick=()=>{Sound.play('tap');if(K.stageDone(s))levelUp();else goGoal()};
 
 // ---------- Zeit, die vergangen ist ----------
 function welcome(r){if(r.sec<60||r.taler<1)return;
- $('bt').textContent=migrated?'Der Hof ist neu angelegt. Dein bisheriger Verdienst steckt in deinen Königinnen.':'Während du weg warst, haben deine Helfer gearbeitet.';
- $('bg2').innerHTML=`<li><img src="${src('taler')}" alt="">+${fmtS(r.taler)} Taler</li>`+(K.valley(s)&&K.cartN(s)>0?`<li><img src="${src('wagen')}" alt="">${K.cartN(s)} Waren auf dem Wagen</li>`:'');
- $('bcut').hidden=!r.cut;$('bcut').textContent='Die Vorratskammer reicht für '+K.LAGER[s.lager].h+' Stunden.';$('back-in').hidden=false}
-$('bok').onclick=()=>{Sound.play('tap');$('back-in').hidden=true;if(r0&&r0.taler>0){flyTo('taler',{x:VW/2,y:VH/2},$('c-taler'),8);Sound.play('ding')}};
+ setTimeout(()=>{floatText('+'+fmtS(r.taler),VW/2,VH*.4,true,3);burst(VW/2,VH*.42,24);flyTo('taler',{x:VW/2,y:VH*.42},$('c-taler'),14,.2);Sound.play('win');if(r.cut)toast('Vorratskammer voll')},350)}
 let r0=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){store()}else{const gap=(now()-lastWall)/1000;lastWall=now();if(gap>3&&started){r0=K.offline(s,gap);hud();welcome(r0)}}});
 addEventListener('pagehide',store);
@@ -722,12 +686,11 @@ function act(a){if(!a)return;
  if(a.sp)return catchSp(a.sp);
  if(a.cust)return serveCust(a.cust);
  if(a.cart)return unloadCart();
- if(a.up!=null){const i=a.up,n=s.lv[i]?amtN(i):1,c=K.costN(s,i,n);if(c>s.taler){Sound.play('bump');poke((s.lv[i]?'p':'b')+i,.08);toast('Es fehlen noch '+fmtS(c-s.taler)+' Taler.');return}return buy(i,n)}
+ if(a.up!=null){const i=a.up,n=s.lv[i]?amtN(i):1,c=K.costN(s,i,n);if(c>s.taler){Sound.play('bump');poke((s.lv[i]?'p':'b')+i,.08);toast('Noch '+fmtS(c-s.taler)+' Taler');return}return buy(i,n)}
  if(a.hire!=null){Sound.play('tap');return hire(a.hire)}
- if(a.card!=null){Sound.play('tap');return prodCard(a.card)}
  if(a.tap!=null){const i=a.tap;if(s.help[i]){Sound.play('tap');poke('p'+i,.12);const p=ringPt(i);floatText(fmtS(K.perSec(s,i))+' je Sek.',p.x,p.y-ringR()-8)}else tapProd(i);return}
  if(a.upg){Sound.play('tap');return openBook('markt')}
- if(a.lager){Sound.play('tap');return lagerCard()}}
+ if(a.lager){Sound.play('tap');return openBook('markt')}}
 cv.addEventListener('pointerdown',e=>{if(busy())return;act(hitAt(e.clientX,e.clientY))});
 
 // ---------- Schleife ----------
@@ -739,9 +702,9 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-lastT)/10
    if(o.cust){syncCrowd();if(!Coach.seen('bienen4-kunden'))coachCust()}
    if(o.gold)spawnGold();
    if(o.sp)spawnSp(o.sp);
-   if(o.kranz){Sound.play('win');burst(VW/2,VH*.4,30);toast(o.crown?'Dritter Erntekranz! Jetzt kannst du weiterziehen: '+K.AREAS[o.crown].name+'.':'Erntekranz gewonnen! Im nächsten Jahr bringt hier alles dreimal so viel.')}
-   if(o.star){Sound.play('win');burst(VW/2,VH*.4,20);toast('Ein Stern für '+AREA.name+'! Ab jetzt 10 % mehr.')}}
-  saveT+=gap;if(saveT>5){saveT=0;store();if(K.festCheck(s,now())&&s.fest.n)toast('Das Dorf hat eine neue Wunschliste.');valleyCoach()}hudT+=gap;if(hudT>.25){hudT=0;hud();if(!$('book').hidden&&bookTab==='hof'&&Math.random()<.3)renderBook()}}
+   if(o.kranz){Sound.play('win');burst(VW/2,VH*.4,30);toast(o.crown?'Neues Gebiet: '+K.AREAS[o.crown].name:'Erntekranz! Nächstes Jahr ×3')}
+   if(o.star){Sound.play('win');burst(VW/2,VH*.4,20);toast('Neuer Stern: +10 %')}}
+  saveT+=gap;if(saveT>5){saveT=0;store();if(K.festCheck(s,now())&&s.fest.n)toast('Neue Wunschliste');valleyCoach()}hudT+=gap;if(hudT>.25){hudT=0;hud();if(!$('book').hidden&&bookTab==='markt'){const q=[...document.querySelectorAll('#bbody .opt.no')].some(e=>e.dataset.u?K.UMAP[e.dataset.u].c<=s.taler:K.LAGER[s.lager+1].c<=s.taler);if(q)renderBook()}}}
  const T=(t-T0)/1000;
  if(zoomStep(dt)){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,VW,VH);hits.length=0}else if(!document.querySelector('.splash,.gs')){if(hudT===0)drawHof();drawWorld(T,dt)}
  drawFx(dt);rollStep(dt)}
@@ -750,14 +713,13 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-lastT)/10
 const elPt=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 function coachStart(){if(Coach.seen('bienen4'))return;
  Coach.run('bienen4',[
-  {id:'tap',at:()=>ringPt(0),text:'Tippe auf die Strohkörbe. Die Bienen sammeln, und du bekommst Taler.'},
-  {id:'buy',at:()=>elPt($('shop').children[0]),text:'Hier unten baust du aus. Jeder Tipp bringt eine Stufe mehr.'},
-  {id:'goal',at:()=>elPt($('goal')),text:'Oben steht immer dein nächstes Ziel.'}])}
+  {id:'tap',at:()=>ringPt(0),text:'Tippe die Körbe an.'},
+  {id:'buy',at:()=>elPt($('shop').children[0]),text:'Hier baust du aus.'}])}
 function valleyCoach(){if(busy()||!K.valley(s)||party||Coach.seen('bienen5-tal')||cartA<1)return;
  Coach.run('bienen5-tal',[
-  {id:'cart',at:()=>({x:X(WS.cr[0]),y:Y(WS.cr[1])-MW*.08}),text:'Der Wagen bringt Waren aus allen Gebieten, in denen du schon warst. Tippe ihn an.'},
-  {id:'dorf',at:()=>elPt($('bookb')),text:'Im Dorf machst du daraus neue Erzeugnisse. Für das Dorffest liegt eine Wunschliste bereit.'}])}
-function coachCust(){const v=crowd[0];if(!v)return;Coach.run('bienen4-kunden',[{id:'x',at:()=>({x:X(v.u),y:Y(v.v)-MW*.2}),text:'Am Marktstand wartet Kundschaft. Tippe sie an, sie zahlt gut.'}])}
+  {id:'cart',at:()=>({x:X(WS.cr[0]),y:Y(WS.cr[1])-MW*.08}),text:'Tippe den Wagen an.'},
+  {id:'dorf',at:()=>elPt($('bookb')),text:'Im Dorf brauchst du die Waren.'}])}
+function coachCust(){const v=crowd[0];if(!v)return;Coach.run('bienen4-kunden',[{id:'cust',at:()=>({x:X(v.u),y:Y(v.v)-MW*.2}),text:'Tippe die Kunden an.'}])}
 
 // ---------- Knöpfe und Start ----------
 Sound.button($('snd'));
@@ -766,7 +728,7 @@ let started=false;
 shopReady=true;shopBuild();layout();syncCrowd();hud();requestAnimationFrame(frame);
 function go(){started=true;lastWall=now();layout();if(away>60||migrated){r0=K.offline(s,away);welcome(migrated?{taler:1,sec:61,cut:false}:r0)}store();coachStart()}
 $('back').onclick=()=>{Sound.play('tap');store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-if(TEST){window.__bh={s:()=>s,dbg:()=>({L:hofList(),bp:!!IMG.bauplatz,key:hofKey}),zoom(to){s.area=to;s.areas=Math.max(s.areas||0,to);AREA=K.applyArea(s);crowd.length=0;startZoom(true,WORLD[to].T);loadArea();hud()},set(o){Object.assign(s,o);drawHof(true);syncCrowd();hud()},K,layout,store,levelUp,startParty,unloadCart,cart:()=>({x:X(WS.cr[0]),y:Y(WS.cr[1])-MW*.05,a:cartA}),busy,openTasks,openBook,prodCard,lagerCard,hitAt,act,spawnGold,spawnSp,sps:()=>SPS.map(o=>({k:o.k,x:o.x,y:o.y})),
+if(TEST){window.__bh={s:()=>s,dbg:()=>({L:hofList(),bp:!!IMG.bauplatz,key:hofKey}),zoom(to){s.area=to;s.areas=Math.max(s.areas||0,to);AREA=K.applyArea(s);crowd.length=0;startZoom(true,WORLD[to].T);loadArea();hud()},set(o){Object.assign(s,o);drawHof(true);syncCrowd();hud()},K,layout,store,levelUp,startParty,unloadCart,cart:()=>({x:X(WS.cr[0]),y:Y(WS.cr[1])-MW*.05,a:cartA}),busy,openBook,hitAt,act,spawnGold,spawnSp,sps:()=>SPS.map(o=>({k:o.k,x:o.x,y:o.y})),
  ring:i=>ringPt(i),plate:i=>elPt($('shop').children[i]),cust:k=>{const v=crowd.find(v=>v.c===s.cust[k]);return v?{x:X(v.u),y:Y(v.v)-MW*.08}:null},gold:()=>gold&&{x:gold.x,y:gold.y},
  reset(){s=K.fresh();crowd.length=0;drawHof(true);hud()},area(){AREA=K.applyArea(s);SPS.length=0;loadArea()},geo:()=>({MW,MX,MY})};go()}
 else GameStart.open({title:'Bienenhof',icon:'../art/bienen.webp',label:()=>({t:s.st.earned>0||started?'Weiterspielen':'Spielen',sub:'Hofstufe '+s.stage}),play:go,resume:()=>{store()}});
