@@ -291,7 +291,8 @@ const AREA_ART={
  alm:{leer:{1:['alm-leer-lavendel',388,596],2:['alm-leer-kerzen',370,20],3:['alm-leer-sonne',384,854],4:['alm-leer-met',654,121]},pics:['alm-p0','alm-p1','alm-p2','alm-p3','alm-p4']},
  see:{leer:{1:['see-leer-lavendel',358,595],2:['see-leer-kerzen',287,22],3:['see-leer-sonne',453,851],4:['see-leer-met',680,191]},pics:['see-p0','see-p1','see-p2','see-p3','see-p4']},
  lavendel:{leer:{1:['lavendel-leer-lavendel',266,525],2:['lavendel-leer-kerzen',226,33],3:['lavendel-leer-sonne',390,747],4:['lavendel-leer-met',612,160]},pics:['lavendel-p0','lavendel-p1','lavendel-p2','lavendel-p3','lavendel-p4']},
- wein:{leer:{1:['wein-leer-lavendel',266,526],2:['wein-leer-kerzen',228,0],3:['wein-leer-sonne',348,776],4:['wein-leer-met',682,174]},pics:['wein-p0','wein-p1','wein-p2','wein-p3','wein-p4']}};
+ wein:{leer:{1:['wein-leer-lavendel',266,526],2:['wein-leer-kerzen',228,0],3:['wein-leer-sonne',348,776],4:['wein-leer-met',682,174]},pics:['wein-p0','wein-p1','wein-p2','wein-p3','wein-p4']},
+ kloster:{leer:{1:['kloster-leer-lavendel',267,526],2:['kloster-leer-kerzen',251,68],3:['kloster-leer-sonne',365,791],4:['kloster-leer-met',719,185]},pics:['kloster-p0','kloster-p1','kloster-p2','kloster-p3','kloster-p4']}};
 let LEER={},LEERIMG={},areaLoad=0,mapSel=null;
 // Lage der Gebiete auf der Karte (Anteil von Breite/Höhe)
 const MAPPT=[[.38,.9],[.74,.75],[.25,.67],[.78,.53],[.25,.37],[.75,.25],[.25,.12]];
@@ -416,7 +417,7 @@ function drawCrowd(t,dt){const H=MW*.15;
 
 // ---------- Besonderheiten der Gebiete ----------
 // Kühe ziehen unten über die Wiese, eine Kiste treibt auf dem Wasser, Weinlese-Korb und Äpfel liegen kurz bereit
-const SPS=[];const SPSPOT={lese:[[.82,.76],[.88,1.06],[.62,.62]],apfel:[[.16,.60],[.33,.98],[.62,1.16]],boot:[[.8,.81]]};
+const SPS=[];const SPSPOT={lese:[[.84,.78],[.88,1.06],[.25,.98]],apfel:[[.16,.60],[.33,.98],[.62,1.16]],boot:[[.8,.81]]};
 // unterster sichtbarer Punkt der Wiese (am Handy liegt die Leiste über dem Bild)
 function lowV(){const f=document.querySelector('footer').getBoundingClientRect();const bot=(f.left<X(.5)&&f.right>X(.5))?f.top:VH;return Math.min(1.32,(bot-MY)/MW-.11)}
 function spawnSp(kind){if(busy())return;
