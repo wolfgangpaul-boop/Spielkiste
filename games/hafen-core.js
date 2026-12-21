@@ -11,7 +11,7 @@ const BOATS=[
  {id:'hochsee',name:'Hochseekutter',line:'fisch',row:'A',t:120,v:20000, c:800000, lv:5,sz:1.05}];
 const GROW=[1.2,1.21,1.22,1.23,1.24];
 // Stellschrauben (vom Rechenspieler abgestimmt)
-const K={lv:1.25,ord:1.5,coast:12};
+const K={lv:1.25,ord:1.5,coast:4,pf:4,pv:.1};
 // Meilensteine: bei so vielen Booten einer Art verdoppelt sich ihr Fang
 const MILES=[10,25,50,100,150,200,300,400,500];
 const GROUNDS=[
@@ -34,9 +34,9 @@ const awayH=l=>Math.min(24,4+(l||0));
 const LEVEL={max:8,taler:[0,0,300,2e4,1e6,6e7,5e9,4e11,1.5e13],stars:[0,0,1,4,8,13,19,26,34],
  names:['','Fischerbucht','Kleiner Hafen','Hafen mit Steg','Hafen mit Mole','Großer Hafen','Hochseehafen','Handelshafen','Leuchtturmhafen']};
 const WRECKS=[
- {id:'kutter', name:'Gesunkener Kutter',h:1, find:.15,lv:3},
- {id:'handel', name:'Handelsschiff',    h:4, find:.45,lv:3},
- {id:'galeone',name:'Alte Galeone',     h:12,find:.85,lv:4}];
+ {id:'kutter', name:'Gesunkener Kutter',h:1, find:.08,lv:3},
+ {id:'handel', name:'Handelsschiff',    h:4, find:.3,lv:3},
+ {id:'galeone',name:'Alte Galeone',     h:12,find:.6,lv:4}];
 const SETS=[
  {id:'see', name:'Seefahrt', items:[['kompass','Kompass'],['sextant','Sextant'],['fernrohr','Fernrohr'],['karte','Seekarte'],['steuerrad','Steuerrad'],['glocke','Schiffsglocke']]},
  {id:'schatz',name:'Schatz', items:[['muenzen','Goldmünzen'],['anker','Goldener Anker'],['krone','Krone'],['kelch','Silberkelch'],['perlen','Perlenkette'],['ring','Siegelring']]},
@@ -61,7 +61,7 @@ const nextMile=n=>MILES.find(m=>m>n)||null;
 // Dauerbonus: Funde (+3 % je Stück, +25 % je volle Sammlung) und Perlen von früheren Küsten (+5 % je Perle)
 // Das Hafenmuseum verdoppelt, was die Funde bringen
 const findMul=s=>(1+(s.finds.length*.03+setsDone(s)*.25)*(s.b.museum?2:1));
-const permMul=s=>findMul(s)*(1+s.pearls*.05);
+const permMul=s=>findMul(s)*(1+s.pearls*K.pv);
 const lvMul=s=>Math.pow(K.lv,s.lv-1);
 const allMul=s=>(1+.1*(s.b.markt||0))*(1+.2*(s.b.eis||0))*lvMul(s)*permMul(s);
 const lineMul=(s,line)=>line==='fisch'?1+.25*(s.b.raeu||0):1+.25*(s.b.netz||0);
@@ -95,8 +95,8 @@ const needTaler=(s,lv)=>LEVEL.taler[lv]*coastMul(s);
 const canLevel=s=>s.lv<LEVEL.max&&s.taler>=needTaler(s,s.lv+1)&&s.stars>=LEVEL.stars[s.lv+1];
 function levelUp(s){if(!canLevel(s))return false;s.taler-=needTaler(s,s.lv+1);s.lv++;return true}
 // Weitersegeln: ab Hafenstufe 7. Perlen nach verdientem Geld dieser Küste
-const pearlsFor=s=>Math.floor(3*Math.sqrt(s.total/(1e11*coastMul(s))));
-const SAIL_LV=7;
+const pearlsFor=s=>Math.max(0,Math.floor(K.pf*Math.log10(Math.max(1,s.total/(1e6*coastMul(s))))));
+const SAIL_LV=5;
 const canSail=s=>s.lv>=SAIL_LV&&pearlsFor(s)>0;
 function sail(s){if(!canSail(s))return null;const p=pearlsFor(s);const keep={finds:s.finds,coast:s.coast+1,pearls:s.pearls+p,best:Math.max(s.best,s.total),life:s.life,seed:s.seed};
  const n=fresh(keep);Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,n);return p}
@@ -106,7 +106,18 @@ const expDone=(s,now)=>!!s.exp&&now>=s.exp.end;
 function collectExp(s,now){if(!expDone(s,now))return null;const w=WRECKS.find(x=>x.id===s.exp.w);s.exp=null;const got=[];
  if(rnd(s)<w.find){const L=FINDS.filter(f=>!s.finds.includes(f.id));if(L.length){const f=L[Math.floor(rnd(s)*L.length)];s.finds.push(f.id);got.push(f)}}
  const money=Math.round(Math.max(50,income(s)*w.h*3600*.15));add(s,money);return{got,money,w}}
-const api={findMul,add,K,BOATS,GROW,MILES,GROUNDS,BUILD,LEVEL,WRECKS,SETS,FINDS,awayH,fresh,cnt,unlockedGrounds,groundOf,setsDone,milesOf,nextMile,permMul,lvMul,allMul,tripOf,valueOf,rateOf,income,tick,unload,
+// Tauchgang: das Schiff ist zurück, am Wrack wird selbst gesucht. Ob dort ein Fundstück liegt, steht vorher fest;
+// finden muss man es selbst (diveEnd mit got=true). Die Ladung (Taler) gibt es immer.
+function diveStart(s,now){if(!expDone(s,now))return null;const w=WRECKS.find(x=>x.id===s.exp.w);const L=FINDS.filter(f=>!s.finds.includes(f.id));
+ const has=L.length&&rnd(s)<Math.min(1,w.find*1.8);const f=has?L[Math.floor(rnd(s)*L.length)]:null;
+ return{w,find:f,money:Math.round(Math.max(50,income(s)*w.h*3600*.15))}}
+function diveEnd(s,d,got,extra){s.exp=null;add(s,d.money+(extra||0));if(got&&d.find&&!s.finds.includes(d.find.id))s.finds.push(d.find.id);return got&&d.find?d.find:null}
+// Minispiele an den Fanggründen: alle 3 Stunden je Ort, jeder Fang bringt 40 Sekunden Einnahmen
+const MG_CD=3*3600*1000;
+function mgLeft(s,id,now){return Math.max(0,((s.mg||{})[id]||0)-now)}
+function mgStart(s,id,now){if(mgLeft(s,id,now)>0)return false;(s.mg=s.mg||{})[id]=now+MG_CD;return true}
+function mgPay(s,n){return Math.round(Math.max(5,income(s)*40)*n)}
+const api={mgLeft,mgStart,mgPay,MG_CD,diveStart,diveEnd,findMul,add,K,BOATS,GROW,MILES,GROUNDS,BUILD,LEVEL,WRECKS,SETS,FINDS,awayH,fresh,cnt,unlockedGrounds,groundOf,setsDone,milesOf,nextMile,permMul,lvMul,allMul,tripOf,valueOf,rateOf,income,tick,unload,
  boatCost,maxBuy,buildCost,rnd,unitsPerMin,newOrder,orderProg,deliver,tickOrders,coastMul,needTaler,canLevel,levelUp,pearlsFor,SAIL_LV,canSail,sail,startExp,expDone,collectExp};
 if(typeof module!=='undefined')module.exports=api;else root.HafenCore=api;
 })(this);
