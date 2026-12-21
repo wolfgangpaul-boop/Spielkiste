@@ -132,6 +132,7 @@ footer .tb.gold{flex:1.3;max-width:150px}
 #up .box{overflow:visible;padding-top:30px}
 #up .lv{display:inline-block;background:#f6dc98;color:#4a2a08;border-radius:14px;padding:4px 14px;font-weight:800;margin-bottom:8px}
 @media(max-width:380px){header.bar{gap:6px}.chip{font-size:16px;gap:3px;padding-right:9px;min-height:36px}.chip img{width:28px;height:28px}.chip.big{font-size:19px;padding-right:12px}#hud{gap:5px}#goods{gap:5px}#goal{font-size:16px;min-height:44px;padding:4px 12px 4px 6px}#goal .gi{width:30px;height:30px}footer .tb{font-size:14px;min-height:60px}footer.bar{gap:6px}}
+@media(max-width:350px){.chip.big img{display:none}.chip.big{padding-left:10px!important;padding-right:8px!important;font-size:17px!important}.chip small{font-size:12px}#c-queen{padding-right:7px}#c-queen img{width:22px}}
 /* Am PC: Leisten links und rechts (common.css); Vorrat und Ziel oben über dem Hof */
 @media (min-width:900px) and (min-aspect-ratio:5/4){
  html.pcwide #hud{flex:none;flex-direction:column;align-items:stretch}
@@ -237,6 +238,7 @@ html.pcwide #stage{grid-row:3}
 .sc.ok .pr{background:linear-gradient(#ffe08a,#e9a93a);color:#4a2604;box-shadow:0 0 0 2px rgba(255,250,210,.8)}
 .sc.lock{opacity:.45;filter:grayscale(.7)}.sc.lock .pr{visibility:hidden}
 .sc .hb{position:absolute;top:-10px;right:-4px;width:34px;height:34px;border-radius:50%;border:2px solid #f2b33d;background:#fffaf0;padding:0;box-shadow:0 2px 6px rgba(40,20,0,.4);animation:hbw 1.6s ease-in-out infinite}
+.sc .hb::after{content:"";position:absolute;inset:-9px -5px -5px -9px;border-radius:16px} /* Tippfläche 48 px */
 .sc .hb img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 @keyframes hbw{50%{transform:translateY(-3px)}}
 html.pcwide #shop{grid-row:4}
