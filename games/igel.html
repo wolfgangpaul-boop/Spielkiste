@@ -202,15 +202,32 @@ function drawU(c,u,al){const x=X(lerp(u.px,u.x,al)),y=Y(lerp(u.py,u.y,al)),a=-le
   c.drawImage(F.c,-F.ox,-F.oy,F.w,F.h);c.restore()}}
 // Erdhügel: gemalte, waagerecht kachelbare Bodenstücke je Welt (huegel-<art>), jede zweite Kachel gespiegelt, damit keine Naht sichtbar wird
 const HUEGEL=['wiese','herbst','winter','fels','wiese','herbst'];
-// Feste Teile: Hügel und Rampen stehen auf dem Boden, Felsplatten schweben. Schräge Oberkanten: die Kacheln werden mitgeschert.
-function drawHill(c,h){const x0=X(h.x0),x1=X(h.x1),yl=Y(h.hl),yr=Y(h.hr),yt=Math.min(yl,yr),yb=Y(h.bot||0),fl=h.bot>0,w=x1-x0,k=(yr-yl)/w,im=img('huegel-'+HUEGEL[L.w])||null;
- if(im){const T=Math.max(24,2.2*s),hh0=Math.round(yb-yt+T*.2+(fl?0:4)),iw=im.naturalWidth,ih=im.naturalHeight,cut=ih*.42,rr=Math.min(T*.25,w*.12),rb=fl?Math.min(rr,(yb-yt)*.45):0;
-  const sp=sprite('hill'+L.w+'_'+Math.round(w)+'x'+hh0+'_'+rb.toFixed(0),w,hh0,c=>{
-   c.beginPath();c.roundRect(0,0,w,hh0,[rr,rr,rb,rb]);c.clip();
-   let i=0;for(let x=0;x<w;x+=T-1,i++){c.save();if(i%2){c.translate(x+T,0);c.scale(-1,1)}else c.translate(x,0);
-    c.drawImage(im,0,0,T,T);let yy=T-1,j=0;const hh=T*(1-cut/ih);while(yy<hh0){c.save();if(j%2){c.translate(0,yy+hh);c.scale(1,-1);c.drawImage(im,0,cut,iw,ih-cut,0,0,T,hh)}else c.drawImage(im,0,cut,iw,ih-cut,0,yy,T,hh);c.restore();yy+=hh-1;j++}
-    c.restore()}});
-  c.save();if(k){c.beginPath();c.rect(x0-2,-9e3,w+4,yb+4+9e3);c.clip()}c.transform(1,k,0,1,x0,yl-T*.2);c.drawImage(sp,0,0,w,hh0);c.restore();return}
+// Feste Teile: Hügel und Rampen stehen auf dem Boden, Felsplatten schweben.
+// Erde aufrecht und an der Welt ausgerichtet (Nachbarteile gehen nahtlos ineinander über), Grasband folgt der Oberkante gedreht, nie gestreckt.
+function drawHill(c,h){const x0=X(h.x0),x1=X(h.x1),yl=Y(h.hl),yr=Y(h.hr),yt=Math.min(yl,yr),yb=Y(h.bot||0),fl=h.bot>0,w=x1-x0,im=img('huegel-'+HUEGEL[L.w])||null;
+ if(im){const T=Math.max(24,2.2*s),iw=im.naturalWidth,ih=im.naturalHeight,cut=ih*.42,eh=T*(1-cut/ih),gs=ih*.62,G=T*.62,up=T*.2,top=yt-up/Math.max(.3,Math.cos(Math.atan2(Math.abs(Y(h.hr)-Y(h.hl)),x1-x0)))-2,hh0=Math.round(yb-top+(fl?0:4)),
+   rr=Math.min(T*.25,w*.12),rb=fl?Math.min(rr,(yb-yt)*.45):0,ang=Math.atan2(yr-yl,w),len=Math.hypot(w,yr-yl);
+  // Stößt ein anderes Teil an, bleibt die Ecke dort eckig und die Teile überlappen 1 px (keine helle Fuge)
+  const jl=L.hills.some(o=>o!==h&&Math.abs(o.x1-h.x0)<.01&&(o.bot||0)<=(h.bot||0)),jr=L.hills.some(o=>o!==h&&Math.abs(o.x0-h.x1)<.01&&(o.bot||0)<=(h.bot||0)),el=jl?1:0,er=jr?1:0;
+  // Schräge an einem Nachbarn: das Grasband greift über die Ecke, damit es dort nicht senkrecht abbricht
+  // Am freien unteren Ende einer Rampe läuft das Band bis auf den Boden aus, statt senkrecht abzubrechen
+  const E=T*.5,lo=yl!==yr?Math.abs((up/Math.cos(ang))*w/(yr-yl))+1:0,bl=jl?(yr>yl?E:el):(!h.bot&&!h.hl&&h.hr?lo:0),br=jr?(yr<yl?E:er):(!h.bot&&!h.hr&&h.hl?lo:0);
+  const sp=sprite('hill'+L.w+'_'+h.x0+'_'+h.x1+'_'+h.hl+'_'+h.hr+'_'+(h.bot||0)+'_'+bl+'_'+br,w+bl+br,hh0,c=>{
+   const ly=yl-top,ry=yr-top;c.translate(bl,0);
+   const tn=(ry-ly)/w,lift=up/Math.cos(ang),cap=Math.min(ly,ry)-up,yAt=x=>Math.max(ly-lift+x*tn,cap),xi=tn?(cap-(ly-lift))/tn:0;
+   const clip=(a,b)=>{c.beginPath();if(yl===yr)c.roundRect(-a,ly-up,w+a+b,hh0-ly+up,[jl?0:rr,jr?0:rr,jr?0:rb,jl?0:rb]);
+    else{c.moveTo(-a,hh0);c.lineTo(-a,yAt(-a));if(xi>-a&&xi<w+b)c.lineTo(xi,cap);c.lineTo(w+b,yAt(w+b));c.lineTo(w+b,hh0);c.closePath()}c.clip()};
+   // Erde: Kacheln an Weltkoordinaten (jede zweite gespiegelt), von unten nach oben
+   c.save();clip(el,er);
+   const tw=(T-1)/s,th=(eh-1)/s,i0=Math.floor(h.x0/tw),gy=yb-top+(h.bot||0)*s;
+   for(let i=i0-1;i*tw<h.x1+tw;i++){const lx=(i*tw-h.x0)*s;for(let j=Math.floor((h.bot||0)/th);;j++){const yy=gy-(j+1)*th*s;if(yy+eh<0)break;if(yy>hh0)continue;
+     c.save();c.translate(lx+(i&1?T:0),yy+(j&1?eh:0));c.scale(i&1?-1:1,j&1?-1:1);c.drawImage(im,0,cut,iw,ih-cut,0,0,T,eh);c.restore()}}
+   c.restore();
+   // Grasband entlang der Oberkante, unten weich in die Erde auslaufend
+   const band=sprite('gras'+L.w+'_'+Math.round(len),len+2*T,G,b=>{let i=0;for(let x=0;x<len+2*T;x+=T-1,i++){b.save();if(i%2){b.translate(x+T,0);b.scale(-1,1)}else b.translate(x,0);b.drawImage(im,0,0,iw,gs,0,0,T,G);b.restore()}
+    b.globalCompositeOperation='destination-in';const gr=b.createLinearGradient(0,0,0,G);gr.addColorStop(0,'#000');gr.addColorStop(.72,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=gr;b.fillRect(0,0,len+2*T,G)});
+   clip(bl,br);c.translate(0,ly);c.rotate(ang);c.drawImage(band,-T,-up,len+2*T,G)});
+  c.drawImage(sp,x0-bl,top,w+bl+br,hh0);return}
  c.save();c.beginPath();c.moveTo(x0,yb+(fl?0:4));c.lineTo(x0,yl);c.lineTo(x1,yr);c.lineTo(x1,yb+(fl?0:4));c.closePath();
  const gr=c.createLinearGradient(0,yt,0,yb);gr.addColorStop(0,'#8a6038');gr.addColorStop(1,'#5a3a20');c.fillStyle=gr;c.fill();
  c.strokeStyle=L.w===2?'#f2f6fa':'#6a9e3e';c.lineWidth=Math.max(6,s*.22);c.beginPath();c.moveTo(x0,yl);c.lineTo(x1,yr);c.stroke();c.restore()}
