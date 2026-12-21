@@ -283,7 +283,8 @@ function layout(){VW=innerWidth;VH=innerHeight;dpr=Perf.dpr(2);const r=$('stage'
  for(const c of [cv,fx]){c.style.width=VW+'px';c.style.height=VH+'px';c.width=Math.round(VW*dpr);c.height=Math.round(VH*dpr)}
  hc.style.left=MX+'px';hc.style.top=MY+'px';hc.style.width=MW+'px';hc.style.height=MH+'px';hc.width=Math.round(MW*dpr);hc.height=Math.round(MH*dpr);
  const bd=.5;bgc.width=Math.round(VW*bd);bgc.height=Math.round(VH*bd);bgc.bd=bd;
- cache.clear();drawHof();drawBg()}
+ // Breite setzen leert die Leinwand, also immer neu malen
+ cache.clear();drawHof(true);drawBg()}
 addEventListener('resize',layout);
 const X=u=>MX+u*MW,Y=v=>MY+v*MW;
 let hofKey='';
@@ -552,6 +553,7 @@ Sound.song({bpm:76,mel:[67,0,71,0,74,0,72,71,69,0,0,0,67,0,69,71,72,0,71,69,67,0
 let started=false;
 layout();syncCrowd();hud();requestAnimationFrame(frame);
 function go(){started=true;lastWall=now();layout();if(away>60||migrated){r0=K.offline(s,away);welcome(migrated?{taler:1,sec:61,cut:false}:r0)}store();coachStart()}
+$('back').onclick=()=>{Sound.play('tap');store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 if(TEST){window.__bh={s:()=>s,set(o){Object.assign(s,o);drawHof(true);syncCrowd();hud()},K,layout,store,levelUp,openTasks,openBook,prodCard,lagerCard,hitAt,act,spawnGold,
  ring:i=>ringPt(i),plate:i=>{const p=ringPt(i);return{x:p.x,y:p.y+Math.max(22,MW*.058)+MW*.02}},cust:k=>{const v=crowd.find(v=>v.c===s.cust[k]);return v?{x:X(v.u),y:Y(v.v)-MW*.08}:null},gold:()=>gold&&{x:gold.x,y:gold.y},
  reset(){s=K.fresh();crowd.length=0;drawHof(true);hud()},geo:()=>({MW,MX,MY})};go()}
