@@ -8,6 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script>
+<script src="../levelmap.js"></script>
 <script src="bienen-kern.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#4f7a35}
@@ -385,14 +386,14 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-lastT)/10
   saveT+=gap;if(saveT>5){saveT=0;store()}hudT+=gap;if(hudT>.25){hudT=0;hud()}}
  const T=(t-T0)/1000;
  // Hof mit 30 Bildern je Sekunde malen: ruhiges Spiel, schont den Akku; Flug-Effekte laufen flüssig weiter
- const q0=performance.now();if(!document.querySelector('.splash')&&(++fc&1||P.length)){drawWorld(T);goldStep(Math.min(.1,T-(wT||T)),T);wT=T}if(TEST){const m=window.__ms=window.__ms||{n:0,w:0};m.n++;m.w+=performance.now()-q0}
+ const q0=performance.now();if(!document.querySelector('.splash,.gs')&&(++fc&1||P.length)){drawWorld(T);goldStep(Math.min(.1,T-(wT||T)),T);wT=T}if(TEST){const m=window.__ms=window.__ms||{n:0,w:0};m.n++;m.w+=performance.now()-q0}
  drawFx2(dt)}
 let hudT=0,fc=0,wT=0;
 function flyFrom(k,n,el,cnt){const p=bldXY(k);flyTo(n,stagePt(p.x+S*.5,p.y+S*.4),el,Math.min(3,cnt))}
 
 // ---------- Goldene Biene: fliegt ab und zu langsam über den Hof; wer sie antippt, bekommt eine Minute Honig geschenkt ----------
 let gold=null,goldNext=90+Math.random()*90;
-function goldStep(dt,t){if(!started||document.querySelector('.overlay:not([hidden])'))return;
+function goldStep(dt,t){if(!started||document.querySelector('.overlay:not([hidden]),.gs'))return;
  if(!gold){goldNext-=dt;if(goldNext<=0&&K.hives(s).length){const l2r=Math.random()<.5;gold={x0:l2r?OX-S:OX+COLS*S+S,x1:l2r?OX+COLS*S+S:OX-S,y:OY+S*(1.5+Math.random()*(ROWS-2)),u:0,d:14}}return}
  gold.u+=dt/gold.d;if(gold.u>=1){gold=null;goldNext=180+Math.random()*180;return}
  const x=gold.x0+(gold.x1-gold.x0)*gold.u,y=gold.y+Math.sin(gold.u*Math.PI*5)*S*.4;gold.x=x;gold.cy=y;
@@ -438,7 +439,7 @@ lastWall=now();hud();
 Sound.song({bpm:76,mel:[67,0,71,0,74,0,72,71,69,0,0,0,67,0,69,71,72,0,71,69,67,0,0,0],bass:[43,48,50,43,45,50,43,48]});
 function go(){started=true;lastWall=now();layout();store();if(away)welcome(away);coachStart()}
 if(TEST){window.__bh={s:()=>s,set(o){Object.assign(s,o);syncBees();hud()},tick(sec){catchUp(sec);hud()},tap,K,layout,store,levelUp,openTasks,cell:cellPt,bld:k=>{const p=bldXY(k);return stagePt(p.x+S/2,p.y+S/2)},reset(){s=K.fresh();syncBees();hud()}};go()}
-else Sound.splash('Bienenhof',go,'Honig, Kerzen und Met');
+else GameStart.open({title:'Bienenhof',icon:'../art/bienen.webp',label:()=>({t:s.st.earned>0||started?'Weiterspielen':'Spielen',sub:'Hofstufe '+s.stage}),play:go,resume:()=>{store()}});
 }
 </script>
 </body>
