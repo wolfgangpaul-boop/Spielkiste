@@ -155,6 +155,10 @@ const STAGES={
 // Fanggründe (Mitte, Streuung) in Bildanteilen
 const AREAS={bucht:[.47,.26,.09,.04],treib:[.30,.19,.07,.03],klippen:[.62,.15,.06,.03],riff:[.20,.085,.05,.015],see:[.50,.055,.10,.012],wrack:[.885,.07,.02,.008]};
 const VIA=[.48,.40];
+// Weite Ziele hinter der Leuchtturm-Insel: erst zum Horizont, dann daran entlang (nicht quer über die Insel)
+const CTRL={wrack:[.64,.05]};
+// Umriss des großen Leuchtturms (Stufe 4 und 5): Boote dahinter werden von ihm verdeckt
+const TOWER=[[0.8001,0.0073],[0.8089,0.0073],[0.8196,0.0366],[0.8251,0.0659],[0.8251,0.0806],[0.8212,0.0854],[0.8251,0.2051],[0.8300,0.2295],[0.7777,0.2295],[0.7829,0.2051],[0.7878,0.0854],[0.7832,0.0806],[0.7832,0.0659],[0.7894,0.0366]];
 
 // ---------- Bühne ----------
 let W=0,H=0,dpr=1,view={s:1,ox:0,oy:0,iw:1536,ih:1024},dirty=true,stageN=save.light,fadeFrom=null,fadeT=0;
@@ -186,7 +190,7 @@ function syncBoats(fresh){
 }
 function dockOf(b){const d=STAGES[stageN].dock;return d[b.slot%d.length]}
 // Weg: Steg -> Hafenmitte -> Fanggrund (quadratische Kurve)
-function pathPt(b,s){const D=dockOf(b),C=[VIA[0]+b.bend,VIA[1]-.04],Gp=[b.gx,b.gy],m=1-s;
+function pathPt(b,s){const D=dockOf(b),K=CTRL[b.B.area],C=K?[K[0]+b.bend*.4,K[1]]:[VIA[0]+b.bend,VIA[1]-.04],Gp=[b.gx,b.gy],m=1-s;
  return [m*m*D[0]+2*m*s*C[0]+s*s*Gp[0],m*m*D[1]+2*m*s*C[1]+s*s*Gp[1]]}
 // Ablauf einer Fahrt (Anteil der Fahrtzeit): am Steg ablegen, hinaus, arbeiten, zurück
 const PH=[.06,.36,.66,1];
@@ -198,9 +202,11 @@ function boatState(b){const p=b.p;
  return{s:1-ease((p-PH[2])/(1-PH[2])),mode:'back',dir:-1}}
 function stepBoats(dt){for(const b of vis){const T=trip(b.B);b.p+=dt/T;
  if(b.p>=1){b.p-=1;arrive(b)}}}
+let lastArr=-9;
 function arrive(b){const B=b.B,n=save.boats[B.id],x=load(B)*n/shownOf(B);earn(x);
  const D=dockOf(b),[sx,sy]=P(D[0],D[1]);pops.push({x:sx,y:sy-18,t:0,txt:'+'+fmt(x)});coinFly(sx,sy);
- Sound.play(B.line==='fisch'?'pop':'bump');
+ // Münzklimpern; kommen viele Boote kurz nacheinander an, klingt es nur einmal (sonst wird es unruhig)
+ if(T-lastArr>.8){lastArr=T;Sound.play(B.line==='fisch'?'pop':'bump',{rate:.94+Math.random()*.12})}
  if(B.line==='berge'&&!chest&&!TEST&&Math.random()<(save.finds.length<FINDS.length?.09:.05))chest={t:0};
  if(window.Coach)Coach.did('boat')}
 
@@ -211,21 +217,75 @@ function driftValue(){return Math.max(8,rate()*25)}
 function coinFly(x,y){const c=$('coin').getBoundingClientRect(),r=cv.getBoundingClientRect();for(let i=0;i<3;i++)coins.push({x:x+rnd(-10,10),y:y+rnd(-8,8),tx:c.left+c.width/2-r.left,ty:c.top+c.height/2-r.top,t:-i*.08})}
 function bump(){const c=$('coin');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
 
+// ---------- Wasser: Glitzern und Schaum ----------
+// Wassermaske je Hafenbild (blaue Flächen), daraus Glitzerpunkte, dichter wo das Wasser hell ist
+const MW=192,MH=128,WMASK={};
+function waterOf(n){if(WMASK[n]!==undefined)return WMASK[n];const im=IMG['stufe'+n];if(!im||!im.complete||!im.naturalWidth)return null;
+ const c=document.createElement('canvas');c.width=MW;c.height=MH;const x=c.getContext('2d');x.drawImage(im,0,0,MW,MH);let d;try{d=x.getImageData(0,0,MW,MH).data}catch(e){return WMASK[n]=[]}
+ const isW=k=>{const r=d[k],gg=d[k+1],b=d[k+2];return b>r+12&&b>gg-4&&b>60};const pts=[],edge=[];
+ for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const k=(j*MW+i)*4;if(!isW(k))continue;const l=(d[k]+d[k+1]+d[k+2])/3,br=Math.max(.04,Math.min(1.4,(l-70)/110));pts.push([(i+.5)/MW,(j+.5)/MH,br*br]);
+  // Ufer: Wasser, über dem oder neben dem Land liegt (Steine, Stege, Strand), nur im unteren Teil des Bildes
+  if(j>MH*.2&&i>0&&i<MW-1&&j<MH-1&&(!isW(k-MW*4)||!isW(k-4)||!isW(k+4)||!isW(k+MW*4)))edge.push([(i+.5)/MW,(j+.5)/MH])}
+ // gewichtete Liste: helle Stellen (Spiegelung) kommen viel öfter dran
+ const w=[];let acc=0;for(const q of pts){acc+=q[2];w.push(acc)}return WMASK[n]={pts,w,acc,edge}}
+function waterPt(){const m=waterOf(stageN);if(!m||!m.pts.length)return null;const r=Math.random()*m.acc;let lo=0,hi=m.w.length-1;while(lo<hi){const mid=lo+hi>>1;if(m.w[mid]<r)lo=mid+1;else hi=mid}
+ const q=m.pts[lo];return [q[0]+rnd(-.5,.5)/MW,q[1]+rnd(-.5,.5)/MH,q[2]]}
+const GL_N=Perf.dpr(2)>1.5?140:90;let glints=[],shore=[];
+function drawWater(t,dt){if(glints.length<GL_N){const q=waterPt();if(q)glints.push({u:q[0],v:q[1],b:q[2],t:-Math.random()*2.5,life:rnd(1.2,2.8),k:rnd(.5,1.4)})}
+ const m=waterOf(stageN);if(m&&m.edge.length&&shore.length<40){const e=m.edge[Math.random()*m.edge.length|0];shore.push({u:e[0],v:e[1],t:-Math.random()*3,life:rnd(2.2,3.6)})}
+ g.save();g.globalCompositeOperation='lighter';
+ // Glitzern: schmale, an den Enden spitz auslaufende Lichtflecken, in der Sonnenspiegelung dicht und hell
+ glints=glints.filter(q=>{q.t+=dt;if(q.t>q.life)return false;if(q.t<0)return true;
+  const f=Math.sin(Math.PI*q.t/q.life),[x,y]=P(q.u,q.v),L=boatLen(q.v)*.28*q.k,a=f*f*(.2+.55*Math.min(1,q.b));
+  const dx=Math.sin(t*.5+q.u*30)*L*.2;g.fillStyle=`rgba(255,236,200,${a})`;g.beginPath();g.ellipse(x+dx,y,L*.5,Math.max(.6,L*.045),0,0,7);g.fill();
+  if(q.b>.5){g.fillStyle=`rgba(255,250,235,${a})`;g.beginPath();g.ellipse(x+dx,y,L*.16,Math.max(.5,L*.025),0,0,7);g.fill()}return true});
+ g.globalCompositeOperation='source-over';
+ // Ufer: kleine Schaumsäume, die an Steinen und Pfählen auflaufen
+ shore=shore.filter(q=>{q.t+=dt;if(q.t>q.life)return false;if(q.t<0)return true;const k=q.t/q.life,[x,y]=P(q.u,q.v),L=boatLen(q.v)*.22,a=Math.sin(Math.PI*k)*.42;
+  g.strokeStyle=`rgba(245,251,255,${a})`;g.lineWidth=Math.max(.7,L*.07);g.beginPath();g.ellipse(x,y,L*(.35+k*.35),L*(.09+k*.07),0,Math.PI*1.05,Math.PI*1.95);g.stroke();return true});
+ g.restore()}
+// Schaum: Heckwelle als zwei weiche, auseinanderlaufende Linien (V-Form), Ringe beim Arbeiten
+let foam=[],trails=[];
+function addTrail(b,x,y,L){if(!b.trail||b.trail.dead){b.trail={pts:[],dead:false};trails.push(b.trail)}const tr=b.trail,[u,v]=U(x,y),q=tr.pts[tr.pts.length-1];
+ if(q){const [qx,qy]=P(q.u,q.v),dd=Math.hypot(qx-x,qy-y);if(dd<Math.max(2,L*.06))return;if(dd>L*1.2){tr.dead=true;b.trail=null;return addTrail(b,x,y,L)}}tr.pts.push({u,v,L,t:0});tr.fresh=T}
+function addFoam(b,x,y,L){b.ft=b.ft||0;if(T-b.ft<.12)return;b.ft=T;const [u,v]=U(x,y);foam.push({u,v,L,t:0,life:1.3})}
+const TR_LIFE=2.2;
+function drawFoam(dt){g.save();g.lineCap='round';
+ for(const tr of trails){tr.pts=tr.pts.filter(q=>(q.t+=dt)<TR_LIFE);if(T-(tr.fresh||0)>.3)tr.dead=true}
+ trails=trails.filter(tr=>tr.pts.length||!tr.dead);
+ for(const tr of trails){const ps=tr.pts.map(q=>{const [x,y]=P(q.u,q.v);return {x,y,L:q.L,k:q.t/TR_LIFE}});if(ps.length<2)continue;
+  for(let i=1;i<ps.length;i++){const p0=ps[i-1],p1=ps[i];let dx=p1.x-p0.x,dy=p1.y-p0.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+   // Querrichtung, flachgedrückt wie Wasser im Blick von schräg oben
+   const nx=-dy,ny=dx*.35;
+   for(const sd of [-1,1]){const o0=p0.L*(.07+p0.k*.42)*sd,o1=p1.L*(.07+p1.k*.42)*sd,a=Math.pow(1-p1.k,2)*.5;
+    g.strokeStyle=`rgba(244,251,255,${a})`;g.lineWidth=Math.max(.8,p1.L*.028*(1-p1.k*.6));g.beginPath();g.moveTo(p0.x+nx*o0,p0.y+ny*o0+p0.L*.02*p0.k);g.lineTo(p1.x+nx*o1,p1.y+ny*o1+p1.L*.02*p1.k);g.stroke()}
+   // aufgewühltes Wasser direkt hinter dem Heck
+   if(p1.k<.45){const a=(1-p1.k/.45)*.22;g.strokeStyle=`rgba(250,253,255,${a})`;g.lineWidth=p1.L*(.06+p1.k*.12);g.beginPath();g.moveTo(p0.x,p0.y);g.lineTo(p1.x,p1.y);g.stroke()}}}
+ foam=foam.filter(f=>{f.t+=dt;if(f.t>f.life)return false;const k=f.t/f.life,[x,y]=P(f.u,f.v),L=f.L,a=(1-k)*(1-k)*.45;
+  g.strokeStyle=`rgba(240,250,255,${a})`;g.lineWidth=Math.max(.8,L*.025);g.beginPath();g.ellipse(x,y,L*(.12+k*.45),L*(.035+k*.12),0,0,7);g.stroke();return true});
+ g.restore()}
+
 // ---------- Zeichnen ----------
 function drawBoat(b,t){const st=boatState(b),[u,v]=pathPt(b,st.s),[x,y0]=P(u,v);let L=boatLen(v)*b.B.sz;
  const bob=Math.sin(t*2.2+b.seed)*L*.03,y=y0+bob;
  // Fahrtrichtung: Ableitung der Kurve
  const [u2]=pathPt(b,Math.min(1,st.s+.02)),[u1]=pathPt(b,Math.max(0,st.s-.02));let face=(u2-u1)*st.dir;if(Math.abs(face)<1e-4)face=b.lastFace||1;b.lastFace=face;
  const sp=img('boot-'+b.B.id);
- // Kielwasser
- if(st.mode==='out'||st.mode==='back'){g.save();g.globalAlpha=.35;g.strokeStyle='#eaf6ff';g.lineWidth=Math.max(1,L*.04);g.lineCap='round';
-  for(let i=1;i<=3;i++){const k=i*L*.22,w=L*.08*i;g.beginPath();g.moveTo(x-Math.sign(face)*(L*.45+k),y+L*.1-w);g.lineTo(x-Math.sign(face)*(L*.4),y+L*.12);g.lineTo(x-Math.sign(face)*(L*.45+k),y+L*.14+w);g.globalAlpha=.3/i;g.stroke()}g.restore()}
- // Arbeit: Ringe im Wasser (Netz / Taucher / Kran)
- if(st.mode==='work'){const r=(st.w*3%1);g.save();g.strokeStyle=`rgba(235,248,255,${.5*(1-r)})`;g.lineWidth=Math.max(1,L*.03);g.beginPath();g.ellipse(x+Math.sign(face)*L*.25,y+L*.14,L*(.15+r*.4),L*(.05+r*.13),0,0,7);g.stroke();g.restore()}
+ // Schaum: am Heck beim Fahren, ringsum beim Arbeiten
+ const sg=Math.sign(face)||1;
+ if(st.mode==='out'||st.mode==='back')addTrail(b,x-sg*L*.38,y0+L*.12,L);
+ else if(st.mode==='work')addFoam(b,x+sg*rnd(-.2,.3)*L,y0+L*.13,L);
+ const moving=st.mode==='out'||st.mode==='back';
  g.save();g.translate(x,y);if(face<0)g.scale(-1,1);
- // Schatten im Wasser
- g.fillStyle='rgba(10,30,50,.25)';g.beginPath();g.ellipse(0,L*.12,L*.5,L*.08,0,0,7);g.fill();
+ // Schatten im Wasser, weich auslaufend
+ const sh=g.createRadialGradient(0,L*.13,0,0,L*.13,L*.5);sh.addColorStop(0,'rgba(8,28,48,.32)');sh.addColorStop(1,'rgba(8,28,48,0)');g.fillStyle=sh;g.save();g.scale(1,.2);g.beginPath();g.arc(0,L*.65,L*.5,0,7);g.fill();g.restore();
+ g.rotate(Math.sin(t*1.7+b.seed*1.3)*.035);
  if(sp){const h=L*sp.naturalHeight/sp.naturalWidth;g.drawImage(sp,-L/2,-h+L*.16,L,h)}else drawBoatFallback(b.B,L);
+ // Wasserlinie: heller Saum am Rumpf, Bugwelle vorn beim Fahren
+ g.strokeStyle='rgba(240,250,255,.55)';g.lineWidth=Math.max(.8,L*.022);g.lineCap='round';const wl=L*.135+Math.sin(t*3+b.seed)*L*.006;
+ g.beginPath();g.moveTo(-L*.36,wl);g.quadraticCurveTo(0,wl+L*.025,L*.38,wl-L*.005);g.stroke();
+ if(moving){const pu=.5+.5*Math.sin(t*6+b.seed);g.fillStyle=`rgba(250,253,255,${.55+.2*pu})`;g.beginPath();g.ellipse(L*.42,wl-L*.005,L*(.06+.015*pu),L*.028,0,0,7);g.fill();
+  g.strokeStyle='rgba(250,253,255,.5)';g.beginPath();g.moveTo(L*.44,wl);g.quadraticCurveTo(L*.36,wl+L*.06,L*.2,wl+L*.07);g.stroke()}
  g.restore()}
 function drawBoatFallback(B,L){const col={ruder:'#a5662e',kahn:'#5e6e3a',kutter:'#2f5f8a',taucher:'#c9832b',hochsee:'#7a2f2a',berger:'#3c4a58'}[B.id];
  g.fillStyle=col;g.beginPath();g.moveTo(-L*.5,-L*.08);g.lineTo(L*.5,-L*.12);g.quadraticCurveTo(L*.42,L*.1,L*.28,L*.12);g.lineTo(-L*.38,L*.12);g.closePath();g.fill();
@@ -254,6 +314,8 @@ function drawPops(dt){g.save();g.textAlign='center';g.font=`800 ${Math.round(Mat
  pops=pops.filter(p=>(p.t+=dt)<1.6);for(const p of pops){const a=Math.min(1,(1.6-p.t)/.5),y=p.y-p.t*34;g.globalAlpha=a;g.lineWidth=5;g.strokeStyle='rgba(40,20,0,.75)';g.strokeText(p.txt,p.x,y);g.fillStyle='#ffe39a';g.fillText(p.txt,p.x,y)}g.restore()}
 function drawCoins(dt){coins=coins.filter(c=>{c.t+=dt*1.6;return c.t<1});for(const c of coins){if(c.t<0)continue;const k=ease(c.t),x=c.x+(c.tx-c.x)*k,y=c.y+(c.ty-c.y)*k-Math.sin(k*Math.PI)*60,r=7;
  const gr=g.createRadialGradient(x-2,y-2,0,x,y,r);gr.addColorStop(0,'#fff3c0');gr.addColorStop(.5,'#f2c24e');gr.addColorStop(1,'#b37a19');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+function drawTower(){const im=img('stufe'+stageN);if(!im)return;g.save();g.beginPath();TOWER.forEach(([u,v],i)=>{const [x,y]=P(u,v);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.clip();
+ g.drawImage(im,view.ox,view.oy,view.iw*view.s,view.ih*view.s);g.restore()}
 function drawBg(){const im=img('stufe'+stageN);
  if(im){if(view.oy>0){const gr=g.createLinearGradient(0,0,0,view.oy+2);gr.addColorStop(0,'#3a3550');gr.addColorStop(1,im.sky||'#e9b9a0');g.fillStyle=gr;g.fillRect(0,0,W,view.oy+2)}
   g.drawImage(im,view.ox,view.oy,view.iw*view.s,view.ih*view.s);
@@ -272,8 +334,9 @@ function frame(ts){requestAnimationFrame(frame);let dt=last?(ts-last)/1000:0;las
  acc+=dt;if(acc>.25){acc=0;hud()}
  // Hintergrund (gemaltes Bild) liegt auf eigener Leinwand und wird nur bei Änderung neu gemalt (schont schwache Handys)
  if(dirty||fadeFrom){g=bgx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);drawBg();g=g0;dirty=false}
- g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);drawLamp(T);drawGulls(T,dt);
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);drawWater(T,dt);drawFoam(dt);drawLamp(T);drawGulls(T,dt);
  const order=vis.map(b=>[b,pathPt(b,boatState(b).s)[1]]).sort((a,b)=>a[1]-b[1]);for(const [b] of order)drawBoat(b,T);
+ if(stageN>=4&&order.some(([b,v])=>v<.24&&Math.abs(pathPt(b,boatState(b).s)[0]-.805)<.06))drawTower();
  drawDrift(T);drawChest(T);drawPops(dt);drawCoins(dt)}
 
 // ---------- Antippen im Bild ----------
@@ -343,7 +406,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b
  else if(k==='light'){lightUp();return}
  Sound.play('launch');store();render();const nb2=$('list').querySelector(`.buy[data-k="${k}"][data-id="${id}"]`);if(nb2)nb2.classList.add('flash')});
 function lightUp(){save.light++;const L=save.light;store();Sound.play('win');
- const old=img('stufe'+stageN);stageN=L;const nw=img('stufe'+L);
+ const old=img('stufe'+stageN);stageN=L;glints=[];shore=[];const nw=img('stufe'+L);
  const go=()=>{if(old){fadeFrom=old;fadeT=0}layout();syncBoats()};if(nw)go();else{IMG['stufe'+L].addEventListener('load',go,{once:true});setTimeout(go,1500)}
  const nb=BOATS.filter(B=>B.lt===L).map(B=>B.name),nbu=BUILD.filter(B=>B.lt===L).map(B=>B.name),neu=[...nb,...nbu];
  show({img:ART+'bau-leuchtturm-'+L+'.webp',round:1,t:'Der Hafen wächst',p:`Das Licht reicht jetzt ${LIGHT.reach[L]}.`+(neu.length?` Neu im Hafen: ${neu.join(' und ')}.`:' Alles bringt 30 % mehr.'),win:1});
@@ -373,7 +436,7 @@ setInterval(()=>{if(drift&&drift.t>1&&window.Coach&&!Coach.active()&&!Coach.seen
 setInterval(()=>{if(started)store()},8000);
 // Startbildschirm wie in allen Spielen; Zurück im Spiel führt dorthin, von dort zur Spielkiste
 if(TEST)begin();else GameStart.open({title:'Leuchtturmhafen',icon:'../art/hafen.webp',label:()=>({t:save.total>0||started?'Weiterspielen':'Spielen',sub:'Hafen Stufe '+save.light}),play:begin,resume:()=>{store()}});
-if(TEST)window.__hafen={save,earn:x=>{earn(x);render()},rate,vis:()=>vis,away,stage:()=>stageN,P,STAGES,AREAS,layout,render,spawnDrift,chest:()=>{chest={t:0};save.chest=1},drift:()=>drift,setTab:t=>document.querySelector(`.tabs [data-t=${t}]`).click(),skip:s=>{stepBoats(s)}};
+if(TEST)window.__hafen={save,IMG,waterOf,earn:x=>{earn(x);render()},rate,vis:()=>vis,away,stage:()=>stageN,P,STAGES,AREAS,layout,render,spawnDrift,chest:()=>{chest={t:0};save.chest=1},drift:()=>drift,setTab:t=>document.querySelector(`.tabs [data-t=${t}]`).click(),skip:s=>{stepBoats(s)}};
 }
 </script>
 </body>
