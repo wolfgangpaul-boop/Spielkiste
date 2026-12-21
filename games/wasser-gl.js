@@ -50,9 +50,9 @@ window.WasserGL=function(cv){let gl=null;try{gl=cv.getContext('webgl',{alpha:fal
    gl.activeTexture(gl.TEXTURE0);tImg=tex(gl,img);gl.activeTexture(gl.TEXTURE1);tMsk=tex(gl,o.mask||autoMask(img,sx,sy,sw,sh2,hor,o.all));
    gl.uniform1i(u.img,0);gl.uniform1i(u.msk,1);gl.uniform1f(u.hor,hor);gl.uniform4fv(u.src,info.src)},
   // Ausschnitt wie "cover": Bild füllt die Fläche, unten bündig wenn bottom gesetzt
-  view(w,h,bottom){const k=Math.max(w/info.sw,h/info.sh),dw=info.sw*k,dh=info.sh*k,ox=(w-dw)/2,oy=bottom?h-dh:(h-dh)/2;return{k,ox,oy}},
-  draw(t,w,h,dpr,bottom){if(!info)return;const W=Math.round(w*dpr),H=Math.round(h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}gl.viewport(0,0,W,H);
-   const V=this.view(w,h,bottom);gl.uniform4f(u.crop,-V.ox/(info.sw*V.k),-V.oy/(info.sh*V.k),w/(info.sw*V.k),h/(info.sh*V.k));
+  view(w,h,ay){const k=Math.max(w/info.sw,h/info.sh),dw=info.sw*k,dh=info.sh*k,ox=(w-dw)/2,oy=(h-dh)*(ay==null?.5:ay===true?1:ay);return{k,ox,oy}},
+  draw(t,w,h,dpr,ay){if(!info)return;const W=Math.round(w*dpr),H=Math.round(h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}gl.viewport(0,0,W,H);
+   const V=this.view(w,h,ay);gl.uniform4f(u.crop,-V.ox/(info.sw*V.k),-V.oy/(info.sh*V.k),w/(info.sw*V.k),h/(info.sh*V.k));
    gl.uniform1f(u.t,t);gl.uniform1f(u.asp,info.sw/info.sh);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)},
   lose(){const e=gl.getExtension('WEBGL_lose_context');e&&e.loseContext()}}};
 })();
