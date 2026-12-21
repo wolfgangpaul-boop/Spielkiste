@@ -82,8 +82,8 @@ html.android #list{padding-bottom:max(30px,calc(14px + env(safe-area-inset-botto
 .set small{font-size:15px;font-weight:700;color:#7a4e0c}
 .finds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .fd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:16px;background:rgba(122,78,12,.06);text-align:center;font-size:15px;font-weight:700;line-height:1.2;color:#4a2c12;min-width:0}
-.fd .pic{width:64px;height:64px;display:grid;place-items:center}
-.fd .pic img{width:100%;height:100%;object-fit:contain}
+.fd .pic{width:58px;height:58px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:2px}
+.fd .pic img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
 .fd.no{color:#8a6e52;font-weight:600}
 .fd.no .pic{border-radius:50%;background:radial-gradient(circle,rgba(122,78,12,.14),rgba(122,78,12,.04) 70%);width:52px;height:52px;margin:6px}
 .note{font-size:16px;font-weight:600;color:#6b5038;margin:0 0 10px;line-height:1.4}
@@ -95,10 +95,14 @@ html.android #list{padding-bottom:max(30px,calc(14px + env(safe-area-inset-botto
 #win .row{gap:10px}
 /* Seekarte und Fanggrund: Ebenen über dem Hafenbild */
 .sea{position:absolute;inset:0;z-index:4;background:#1d2a33;display:flex;flex-direction:column}
+#dive,#mini{position:fixed;z-index:60}
 .sea[hidden]{display:none}
 .sea canvas{flex:1;min-height:0;width:100%;touch-action:manipulation}
 .sea .top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 18px;background:linear-gradient(rgba(14,22,30,.7),rgba(14,22,30,0));z-index:2}
 .sea .top h2{margin:0;font-size:22px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.6);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mgbtn{position:absolute;left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top));z-index:3;max-width:calc(100% - 24px);white-space:normal;line-height:1.15;background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;box-shadow:0 3px 0 #a86f1c,0 10px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 1px rgba(150,95,20,.45);font-weight:800}
+#mgbtn:active{transform:translateX(-50%) translateY(2px)}
+#mgbtn:disabled{opacity:1;filter:none;background:rgba(250,240,220,.92);color:#6b5a40;box-shadow:0 3px 0 rgba(0,0,0,.25);font-size:17px;min-height:52px}
 .sea .hint{position:absolute;left:12px;right:12px;bottom:12px;text-align:center;font-size:16px;font-weight:700;color:#fff4de;text-shadow:0 1px 4px rgba(0,0,0,.85);pointer-events:none}
 @media (max-width:389px){header.bar .ttl b{font-size:21px}header.bar .ttl span{font-size:15px}.it{gap:10px}.it .pic{width:54px;height:54px;border-radius:14px}.buy{width:98px}.buy strong{font-size:16px}.tabs button{font-size:15px}#mapbtn{font-size:16px;padding-right:12px}}
 /* PC und Handy quer: Blatt rechts neben dem Bild */
@@ -123,9 +127,11 @@ html.android #list{padding-bottom:max(30px,calc(14px + env(safe-area-inset-botto
 <main id="stage"><canvas id="bgc"></canvas><canvas id="cv"></canvas>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b><i id="coin" aria-hidden="true"></i><span id="tal" style="display:inline;font-size:inherit;font-weight:inherit;color:inherit">0</span> Taler</b><span id="rate"></span></div><button class="btn" id="snd"></button></header>
 <button class="btn" id="mapbtn"><img src="../art/hafen2/karte.webp" alt="">Seekarte</button>
-<div id="goldtip">Tippe den goldenen Fang an</div>
+<div id="goldtip">Tippe das Treibgut an</div>
 <section class="sea" id="map" hidden><div class="top"><button class="btn" id="mapback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Seekarte</h2></div><canvas id="mapcv"></canvas><div class="hint" id="maphint">Tippe einen Ort an, dann siehst du die Boote bei der Arbeit.</div></section>
-<section class="sea" id="spot" hidden><div class="top"><button class="btn" id="spotback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2 id="spott"></h2></div><canvas id="spotcv"></canvas><div class="hint" id="spothint"></div></section>
+<section class="sea" id="dive" hidden><div class="top"><h2>Tauchgang am Wrack</h2></div><canvas id="divecv"></canvas><div class="hint" id="divehint">Tippe auf eine Stelle im Sand. Glitzert es irgendwo?</div></section>
+<section class="sea" id="spot" hidden><div class="top"><button class="btn" id="spotback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2 id="spott"></h2></div><canvas id="spotcv"></canvas><button class="btn big" id="mgbtn"></button><div class="hint" id="spothint"></div></section>
+<section class="sea" id="mini" hidden><div class="top"><h2 id="minit"></h2></div><canvas id="minicv"></canvas><div class="hint" id="minihint"></div></section>
 </main>
 <aside id="panel"><nav class="tabs" role="tablist"><button data-t="boote" class="on" role="tab">Boote</button><button data-t="hafen" role="tab">Hafen</button><button data-t="auftrag" role="tab">Aufträge</button><button data-t="funde" role="tab">Funde</button></nav><div id="list"></div></aside>
 <div class="overlay" id="win" hidden><div class="box"><img class="fimg" id="wimg" alt="" hidden><h2 id="wt"></h2><p id="wp"></p><div class="big-num" id="wn" hidden></div><div class="row"><button class="btn" id="wno" hidden>Abbrechen</button><button class="btn big" id="wok">Weiter</button></div></div></div>
@@ -136,8 +142,10 @@ const C=HafenCore,$=id=>document.getElementById(id),cv=$('cv'),bgc=$('bgc'),bgx=
 const KEY='spielkiste.hafen.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
 const TEST=location.hash.includes('test');
 const ART='../art/hafen/',ART2='../art/hafen2/';
+const BOAT=(id,full)=>id==='berger'?ART+'boot-berger.webp':ART2+'boot-'+id+'-'+(full?'voll':'leer')+'.webp';
 const BI=id=>C.BOATS.find(b=>b.id===id);
 const HY=n=>n.replace(/^(Ruder|Bergungs|Fisch|Taucher|Hochsee|Netz|Hafen|Räuche)/,'$1&shy;');
+const PV=Math.round(C.K.pv*100);
 const STAR='<i class="ic ic-star star" aria-hidden="true"></i>',PEARL='<i class="pearl" aria-hidden="true"></i>';
 const COASTS=['','Fischerbucht','Klippenhafen','Nebelinsel','Winterhafen'];
 const coastName=n=>COASTS[n]||('Ferne Küste '+(n-4));
@@ -193,7 +201,7 @@ function syncBoats(){const want=[];
  for(const B of C.BOATS){const n=Math.min(C.cnt(s,B.id),BERTH[B.id][1].length);for(let k=0;k<n;k++)want.push([B,k])}
  vis=want.map(([B,k])=>{const o=vis.find(b=>b.B===B&&b.k===k);if(o)return o;const [row,slots]=BERTH[B.id];
   // neue Boote starten draußen und kommen gleich herein; beim ersten Laden verteilt
-  return{B,k,row,slot:slots[k],st:'away',t:0,dur:k?rnd(1,5):.5,born:performance.now(),seed:Math.random()*9,face:1,gold:false}})}
+  return{B,k,row,slot:slots[k],st:'away',t:0,dur:k?rnd(1,5):.5,born:performance.now(),seed:Math.random()*9,face:1}})}
 const cycleOf=B=>Math.max(12,Math.min(50,C.tripOf(s,B)));
 function berthPt(b){const R=ROWS[b.row];return [R.xs[b.slot],R.y]}
 // Weg vom Liegeplatz hinaus (rückwärts gelesen: herein)
@@ -214,18 +222,28 @@ function stepBoats(dt){const now=T;
   else if(b.st==='away'&&b.t>=b.dur){const key=b.row+'i';if(now-(lastStart[key]||-9)>1.4){lastStart[key]=now;b.st='in';b.t=0;b.dur=plen(route(b,false))/SPEED[b.row]}}
   else if(b.st==='in'&&b.t>=b.dur){b.st='dock';b.t=0;b.dur=3.2;arrive(b)}}}
 let lastClink=-9;
-function arrive(b){const r=C.unload(s,b.B.id,1);if(r.x<=0)return;const [x,y]=berthPt(b),dest=b.B.line==='fisch'?MARKT:LAGER;
+function arrive(b){b.emptyAt=T+.7;const r=C.unload(s,b.B.id,1);if(r.x<=0)return;const [x,y]=berthPt(b),dest=b.B.line==='fisch'?MARKT:LAGER;
  // Kisten fliegen vom Boot zum Markt (Fisch) oder ins Lagerhaus (Bergegut), dort springen die Münzen hoch
  for(let i=0;i<3;i++)crates.push({x0:x+rnd(-30,30),y0:y-ROWS[b.row].L*.25,x1:dest[0]+rnd(-30,30),y1:dest[1]+rnd(-10,10),t:-i*.13,kind:b.B.line,val:i===2?r.x:0});
  if(window.Coach)Coach.did('boat');checkMiles()}
 function landed(c){const [px,py]=P(c.x1,c.y1);pops.push({x:px,y:py-14,t:0,txt:'+'+fmt(c.val)});coinFly(px,py);bump();
  if(T-lastClink>.7){lastClink=T;Sound.play('pop',{rate:.94+Math.random()*.12})}}
 
-// ---------- Goldener Fang ----------
-let goldNext=TEST?1e9:rnd(20,35);
-function goldTick(dt){if(vis.some(b=>b.gold))return;if((goldNext-=dt)>0)return;const d=vis.filter(b=>b.st==='dock');if(!d.length){goldNext=3;return}
- const b=d[Math.random()*d.length|0];b.gold=true;b.goldT=0;b.dur=Math.max(b.dur,b.t+9)}
-function goldValue(){return Math.max(25,income()*30)}
+// ---------- Treibgut ----------
+// Gemaltes Treibgut schwimmt durchs Hafenbecken und glitzert. Antippen bringt einen Schwung Taler; manchmal ist es eine Truhe.
+let drift=null,driftNext=TEST?1e9:rnd(15,28);
+const DZONES=[{x0:320,x1:1320,y:345,L:78},{x0:180,x1:1380,y:975,L:105}];
+function spawnDrift(){const z=DZONES[Math.random()<.55?1:0],chest=Math.random()<.15,d=Math.random()<.5?-1:1;
+ drift={kind:chest?'truhe':['fass','kiste','flasche'][Math.random()*3|0],x:rnd(z.x0+150,z.x1-150),y:z.y,L:z.L*(chest?1.15:1),vx:d*rnd(10,16),t:0,life:24,z}}
+function driftTick(dt){if(!drift){if((driftNext-=dt)<=0)spawnDrift();return}drift.t+=dt;drift.x+=drift.vx*dt;if(drift.x<drift.z.x0||drift.x>drift.z.x1)drift.vx*=-1;if(drift.t>drift.life){drift=null;driftNext=rnd(20,40)}}
+const driftValue=()=>Math.max(25,income()*(drift&&drift.kind==='truhe'?90:30));
+function drawDrift(t){if(!drift)return;const [x,y0]=P(drift.x,drift.y),L=drift.L*view.s,y=y0+Math.sin(t*2.4)*L*.06,a=Math.min(1,drift.t/.8,(drift.life-drift.t)/.8);g.save();g.globalAlpha=a;
+ const gl=g.createRadialGradient(x,y,0,x,y,L*1.3);gl.addColorStop(0,`rgba(255,240,190,${.34+.16*Math.sin(t*4)})`);gl.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,L*1.3,0,7);g.fill();
+ g.strokeStyle='rgba(235,248,255,.5)';g.lineWidth=Math.max(1,L*.04);for(let i=0;i<2;i++){const r=(t*.7+i*.5)%1;g.globalAlpha=a*(1-r)*.8;g.beginPath();g.ellipse(x,y+L*.08,L*(.5+r*.55),L*(.13+r*.12),0,0,7);g.stroke()}g.globalAlpha=a;
+ const sp=img(ART+(drift.kind==='truhe'?'truhe':'treib-'+drift.kind)+'.webp');if(sp){const h=L*sp.naturalHeight/sp.naturalWidth;g.translate(x,y);g.rotate(Math.sin(t*1.6)*.1);g.drawImage(sp,-L/2,-h*.72,L,h)}
+ g.restore();if(Math.random()<.08)sparks.push({x:x+rnd(-L*.4,L*.4),y:y-rnd(0,L*.5),vx:rnd(-10,10),vy:rnd(-30,-10),t:0,life:.7,col:'255,240,190'})}
+function takeDrift(){const v=driftValue(),[px,py]=P(drift.x,drift.y-drift.L*.4),chest=drift.kind==='truhe';C.add(s,v);drift=null;driftNext=rnd(20,40);
+ pops.push({x:px,y:py,t:0,txt:'+'+fmt(v),big:chest?1:0});burst(px,py,chest?26:14);coinFly(px,py);Sound.play(chest?'cork':'ding');bump();if(window.Coach)Coach.did('gold');hud(true)}
 
 // ---------- Effekte ----------
 let crates=[],pops=[],coins=[],sparks=[],glints=[],shore=[];
@@ -243,11 +261,12 @@ function waterMask(){if(WM)return WM;const im=img(BASE);if(!im)return null;const
  return WM={pts,w,acc,edge}}
 function waterPt(){const m=waterMask();if(!m||!m.pts.length)return null;const r=Math.random()*m.acc;let lo=0,hi=m.w.length-1;while(lo<hi){const mid=lo+hi>>1;if(m.w[mid]<r)lo=mid+1;else hi=mid}const q=m.pts[lo];return [q[0]+rnd(-4,4),q[1]+rnd(-4,4),q[2]]}
 const GL_N=Perf.dpr(2)>1.5?150:90;
-function drawWater(t,dt){for(let i=0;i<3&&glints.length<GL_N;i++){const q=waterPt();if(q)glints.push({x:q[0],y:q[1],b:q[2],t:-Math.random()*2.5,life:rnd(1.2,2.8),k:rnd(.5,1.4)})}
+let WXG=1;
+function drawWater(t,dt){WXG=wxNow().glint;for(let i=0;i<3&&glints.length<GL_N;i++){const q=waterPt();if(q)glints.push({x:q[0],y:q[1],b:q[2],t:-Math.random()*2.5,life:rnd(1.2,2.8),k:rnd(.5,1.4)})}
  const m=waterMask();if(m&&m.edge.length&&shore.length<46){const e=m.edge[Math.random()*m.edge.length|0];shore.push({x:e[0],y:e[1],t:-Math.random()*3,life:rnd(2.2,3.6)})}
  g.save();g.globalCompositeOperation='lighter';
  glints=glints.filter(q=>{q.t+=dt;if(q.t>q.life)return false;if(q.t<0)return true;const f=Math.sin(Math.PI*q.t/q.life),[x,y]=P(q.x,q.y),L=(10+q.y*.03)*view.s*q.k,a=f*f*(.18+.5*Math.min(1,q.b));
-  const dx=Math.sin(t*.5+q.x*.02)*L*.2;g.fillStyle=`rgba(255,236,200,${a})`;g.beginPath();g.ellipse(x+dx,y,L*.5,Math.max(.6,L*.05),0,0,7);g.fill();return true});
+  const dx=Math.sin(t*.5+q.x*.02)*L*.2;g.fillStyle=`rgba(255,236,200,${a*WXG})`;g.beginPath();g.ellipse(x+dx,y,L*.5,Math.max(.6,L*.05),0,0,7);g.fill();return true});
  g.globalCompositeOperation='source-over';
  shore=shore.filter(q=>{q.t+=dt;if(q.t>q.life)return false;if(q.t<0)return true;const k=q.t/q.life,[x,y]=P(q.x,q.y),L=(14+q.y*.03)*view.s,a=Math.sin(Math.PI*k)*.4;
   g.strokeStyle=`rgba(245,251,255,${a})`;g.lineWidth=Math.max(.7,L*.07);g.beginPath();g.ellipse(x,y,L*(.35+k*.35),L*(.09+k*.07),0,Math.PI*1.05,Math.PI*1.95);g.stroke();return true});
@@ -257,12 +276,12 @@ function cloudSprite(seed){const c=document.createElement('canvas'),w=600,h=80;c
   const gr=x.createRadialGradient(0,-rr*.25,0,0,0,rr);gr.addColorStop(0,'rgba(255,226,200,.36)');gr.addColorStop(.55,'rgba(246,198,190,.16)');gr.addColorStop(1,'rgba(230,180,190,0)');x.fillStyle=gr;x.beginPath();x.arc(0,0,rr,0,7);x.fill();x.restore()}return c}
 const clouds=[...Array(5)].map((_,i)=>({sp:cloudSprite(17+i*131),x:Math.random()*IW*1.3-200,y:rnd(10,85),z:.8+.7*Math.random(),v:rnd(5,11)}));
 function drawSky(t,dt){const [,hz]=P(0,100);if(hz<6)return;g.save();g.beginPath();g.rect(0,0,W,hz);g.clip();
- for(const c of clouds){c.x+=c.v*dt;if(c.x>IW+100)c.x=-500;const cw=420*c.z*view.s,ch=cw*80/600,[x,y]=P(c.x,c.y);g.globalAlpha=.9;g.drawImage(c.sp,x,y-ch/2,cw,ch)}g.restore();
+ const wn=wxNow();for(const c of clouds){c.x+=c.v*dt*(1+wn.rain);if(c.x>IW+100)c.x=-500;const cw=420*c.z*view.s,ch=cw*80/600,[x,y]=P(c.x,c.y);g.globalAlpha=Math.min(1,.9*wn.cl);g.drawImage(c.sp,x,y-ch/2,cw,ch)}g.restore();
  const [sx,sy]=P(200,95),R=260*view.s,a=.15+.06*Math.sin(t*.35);g.save();g.globalCompositeOperation='lighter';const gl=g.createRadialGradient(sx,sy,0,sx,sy,R);gl.addColorStop(0,`rgba(255,214,150,${a})`);gl.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=gl;g.translate(sx,sy);g.scale(1,.45);g.beginPath();g.arc(0,0,R,0,7);g.fill();g.restore()}
-function drawLamp(t){const [x,y]=P(1373,56),R=60*view.s,a=.35+.25*(Math.sin(t*1.3)*.5+.5);g.save();g.globalCompositeOperation='lighter';
+function drawLamp(t){const lw=wxNow().lamp,[x,y]=P(1373,56),R=60*view.s*Math.sqrt(lw),a=.35+.25*(Math.sin(t*1.3)*.5+.5);g.save();g.globalCompositeOperation='lighter';
  const gl=g.createRadialGradient(x,y,0,x,y,R);gl.addColorStop(0,`rgba(255,236,170,${a})`);gl.addColorStop(1,'rgba(255,200,110,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,R,0,7);g.fill();
- const ang=t*.6,bl=R*5;g.globalAlpha=.16*(.6+.4*Math.cos(ang));g.translate(x,y);g.scale(Math.cos(ang),1);const bg=g.createLinearGradient(0,0,bl,0);bg.addColorStop(0,'rgba(255,240,190,.9)');bg.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=bg;g.beginPath();g.moveTo(0,-R*.12);g.lineTo(bl,-R*.6);g.lineTo(bl,R*.6);g.lineTo(0,R*.12);g.fill();g.restore()}
-function drawGulls(t,dt){g.save();g.strokeStyle='rgba(255,255,255,.92)';g.lineCap='round';g.lineJoin='round';
+ const ang=t*.6,bl=R*5;g.globalAlpha=Math.min(.5,.16*lw)*(.6+.4*Math.cos(ang));g.translate(x,y);g.scale(Math.cos(ang),1);const bg=g.createLinearGradient(0,0,bl,0);bg.addColorStop(0,'rgba(255,240,190,.9)');bg.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=bg;g.beginPath();g.moveTo(0,-R*.12);g.lineTo(bl,-R*.6);g.lineTo(bl,R*.6);g.lineTo(0,R*.12);g.fill();g.restore()}
+function drawGulls(t,dt){const wr=wxNow().rain;if(wr>.6)return;g.save();g.globalAlpha=1-wr;g.strokeStyle='rgba(255,255,255,.92)';g.lineCap='round';g.lineJoin='round';
  for(const q of gulls){q.x+=q.sp*q.d*dt;if(q.x>IW+60)q.x=-60;if(q.x<-60)q.x=IW+60;const [x,y]=P(q.x,q.y+Math.sin(t*.5+q.ph)*14),sz=12*view.s,f=Math.sin(t*5+q.ph)*.5;
   g.lineWidth=Math.max(1.2,sz*.28);g.beginPath();g.moveTo(x-sz*1.6,y-sz*(.4+f));g.quadraticCurveTo(x-sz*.7,y-sz*1.1,x,y);g.quadraticCurveTo(x+sz*.7,y-sz*1.1,x+sz*1.6,y-sz*(.4+f));g.stroke()}g.restore()}
 
@@ -292,14 +311,12 @@ function drawBoat(b,t){const p=boatPos(b);if(!p)return;const R=ROWS[b.row],sc=bo
  const sh=g.createRadialGradient(0,L*.12,0,0,L*.12,L*.5);sh.addColorStop(0,'rgba(8,28,48,.32)');sh.addColorStop(1,'rgba(8,28,48,0)');g.fillStyle=sh;g.save();g.scale(1,.2);g.beginPath();g.arc(0,L*.6,L*.5,0,7);g.fill();g.restore();
  g.rotate(Math.sin(t*1.7+b.seed*1.3)*.03);
  const ag=(performance.now()-(b.born||0))/1000;if(ag<.9&&b.st!=='away'){const k=ag/.9,q=1+Math.sin(k*Math.PI*2.2)*(1-k)*.3;g.scale(q,q)}
- if(b.gold){const gl=g.createRadialGradient(0,-L*.2,0,0,-L*.2,L*.8);gl.addColorStop(0,`rgba(255,220,110,${.5+.2*Math.sin(t*5)})`);gl.addColorStop(1,'rgba(255,220,110,0)');g.fillStyle=gl;g.beginPath();g.arc(0,-L*.2,L*.8,0,7);g.fill()}
- const sp=img(ART+'boot-'+b.B.id+'.webp');if(sp){const h=L*sp.naturalHeight/sp.naturalWidth;g.drawImage(sp,-L/2,-h+L*.15,L,h)}
+
+ const full=b.st==='in'||(b.st==='dock'&&T<(b.emptyAt||0));const sp=img(BOAT(b.B.id,full))||img(BOAT(b.B.id,!full));if(sp){const h=L*sp.naturalHeight/sp.naturalWidth;g.drawImage(sp,-L/2,-h+L*.13,L,h)}
  g.strokeStyle='rgba(240,250,255,.5)';g.lineWidth=Math.max(.8,L*.02);g.lineCap='round';const wl=L*.13+Math.sin(t*3+b.seed)*L*.006;g.beginPath();g.moveTo(-L*.36,wl);g.quadraticCurveTo(0,wl+L*.025,L*.38,wl-L*.005);g.stroke();
  if(moving){const pu=.5+.5*Math.sin(t*6+b.seed);g.fillStyle=`rgba(250,253,255,${.5+.2*pu})`;g.beginPath();g.ellipse(L*.42,wl,L*(.06+.015*pu),L*.026,0,0,7);g.fill()}
  g.restore();
- // Goldener Fang: ein glänzender Fisch springt über dem Boot
- if(b.gold){const fy=y-L*.55-Math.abs(Math.sin(t*3))*L*.1,fs=Math.max(22,L*.26);g.save();g.strokeStyle=`rgba(255,226,120,${.7-.7*((t*1.2)%1)})`;g.lineWidth=3;g.beginPath();g.ellipse(x,fy,fs*(1+((t*1.2)%1)*1.4),fs*.6*(1+((t*1.2)%1)*1.4),0,0,7);g.stroke();g.restore();g.save();g.translate(x,fy);g.rotate(Math.sin(t*3)*.25);drawFish(fs,true);g.restore();
-  if(Math.random()<.2)sparks.push({x:x+rnd(-L*.3,L*.3),y:fy+rnd(-10,10),vx:rnd(-20,20),vy:rnd(-40,-10),t:0,life:.7,col:'255,236,160'})}}
+ }
 function drawFish(sz,gold){g.fillStyle=gold?'#f5c542':'#8fb3c4';g.strokeStyle=gold?'#9a6a10':'#3d5f70';g.lineWidth=Math.max(1,sz*.08);
  g.beginPath();g.ellipse(0,0,sz*.55,sz*.28,0,0,7);g.moveTo(sz*.45,0);g.lineTo(sz*.85,-sz*.25);g.lineTo(sz*.85,sz*.25);g.closePath();g.fill();g.stroke();
  g.fillStyle=gold?'#fff6c8':'#e9f2f6';g.beginPath();g.ellipse(-sz*.12,-sz*.08,sz*.22,sz*.07,0,0,7);g.fill();g.fillStyle='#2a1606';g.beginPath();g.arc(-sz*.36,-sz*.04,sz*.05,0,7);g.fill()}
@@ -324,26 +341,46 @@ function drawBg(){const im=img(BASE);if(!im){g.fillStyle='#2f6b8f';g.fillRect(0,
  // ferne Küsten: andere Stimmung im gleichen Hafen
  const tint={3:'rgba(200,215,230,.16)',4:'rgba(215,232,255,.22)'}[Math.min(4,s.coast)];if(tint){g.fillStyle=tint;g.fillRect(0,0,W,H)}}
 
+// ---------- Wetter ----------
+// Das Wetter wechselt alle paar Minuten weich: klarer Abend, Wolken, Regen, Nebel. Bei Regen und Nebel leuchtet der Leuchtturm stärker.
+const WX={klar:{tint:[0,0,0,0],rain:0,fog:0,glint:1,lamp:1,cl:.9},
+ wolken:{tint:[70,80,100,.22],rain:0,fog:0,glint:.55,lamp:1.2,cl:1},
+ regen:{tint:[30,42,66,.42],rain:1,fog:.15,glint:.15,lamp:1.8,cl:1},
+ nebel:{tint:[200,205,215,.12],rain:0,fog:1,glint:.25,lamp:2,cl:.5}};
+const WXSEQ=['klar','wolken','regen','wolken','klar','nebel'];
+let wx={i:0,from:WX.klar,to:WX.klar,k:1,next:TEST?1e9:rnd(140,220)},rain=[],ripples=[];
+function wxTick(dt){if(wx.k<1)wx.k=Math.min(1,wx.k+dt/8);if((wx.next-=dt)>0)return;wx.i=(wx.i+1)%WXSEQ.length;wx.from=wxNow();wx.to=WX[WXSEQ[wx.i]];wx.k=0;wx.next=rnd(150,240)}
+function wxNow(){const a=wx.from,b=wx.to,k=easeIO(wx.k),m=(x,y)=>x+(y-x)*k;return{tint:a.tint.map((v,i)=>m(v,b.tint[i])),rain:m(a.rain,b.rain),fog:m(a.fog,b.fog),glint:m(a.glint,b.glint),lamp:m(a.lamp,b.lamp),cl:m(a.cl,b.cl)}}
+function setWeather(n){wx.from=wxNow();wx.to=WX[n];wx.k=0;wx.i=Math.max(0,WXSEQ.indexOf(n))}
+function drawWeather(t,dt){const w=wxNow();
+ if(w.tint[3]>.005){g.fillStyle=`rgba(${w.tint[0]|0},${w.tint[1]|0},${w.tint[2]|0},${w.tint[3]})`;g.fillRect(0,0,W,H)}
+ if(w.fog>.01){g.save();for(let i=0;i<4;i++){const y=H*(.22+i*.2)+Math.sin(t*.1+i)*12,x=((t*(8+i*3)+i*300)%(W+600))-300,hh=H*.22;
+   const gr=g.createLinearGradient(0,y-hh,0,y+hh);gr.addColorStop(0,'rgba(232,236,242,0)');gr.addColorStop(.5,`rgba(232,236,242,${.38*w.fog})`);gr.addColorStop(1,'rgba(232,236,242,0)');g.fillStyle=gr;g.fillRect(-10,y-hh,W+20,hh*2);
+   g.fillStyle=`rgba(240,243,248,${.12*w.fog})`;g.beginPath();g.ellipse(x,y,W*.45,hh*.5,0,0,7);g.fill()}g.restore()}
+ if(w.rain>.01){const n=Math.round(w.rain*(Perf.dpr(2)>1.5?170:110));while(rain.length<n)rain.push({x:Math.random()*W*1.2,y:Math.random()*H,v:rnd(700,950),l:rnd(12,22)});if(rain.length>n)rain.length=n;
+  g.save();g.strokeStyle=`rgba(220,232,245,${.6*w.rain})`;g.lineWidth=1.5;g.beginPath();for(const r of rain){r.y+=r.v*dt;r.x-=r.v*dt*.18;if(r.y>H){r.y=-r.l;r.x=Math.random()*W*1.2}g.moveTo(r.x,r.y);g.lineTo(r.x+r.l*.18,r.y-r.l)}g.stroke();
+  if(Math.random()<w.rain*.9){const q=waterPt();if(q)ripples.push({x:q[0],y:q[1],t:0})}
+  ripples=ripples.filter(r=>(r.t+=dt)<.7);for(const r of ripples){const [x,y]=P(r.x,r.y),R=(4+r.t*16)*view.s*2;g.strokeStyle=`rgba(230,240,250,${.5*(1-r.t/.7)*w.rain})`;g.beginPath();g.ellipse(x,y,R,R*.3,0,0,7);g.stroke()}g.restore()}
+ return w}
+
 // ---------- Schleife ----------
 let last=0,T=0,acc=0,started=false;
 function frame(ts){requestAnimationFrame(frame);let dt=last?(ts-last)/1000:0;last=ts;if(dt>2){away(dt);dt=0}dt=Math.min(dt,.1);T+=dt;
- if(started){C.tick(s,dt,false);stepBoats(dt);goldTick(dt);for(const b of vis)if(b.gold){b.goldT+=dt;if(b.st!=='dock'||b.goldT>9){b.gold=false;goldNext=rnd(25,45)}}}
+ wxTick(dt);if(started){C.tick(s,dt,false);stepBoats(dt);driftTick(dt);}
  talTick(dt);acc+=dt;if(acc>.25){acc=0;hud();ordersHud()}
- if(!$('spot').hidden){drawSpot(dt);return}if(!$('map').hidden){drawMap(dt);return}
+ if(!$('mini').hidden){drawMini(dt);return}if(!$('dive').hidden){drawDive(dt);return}if(!$('spot').hidden){drawSpot(dt);return}if(!$('map').hidden){drawMap(dt);return}
  if(dirty){g=bgx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);drawBg();g=g0;dirty=false}
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);drawSky(T,dt);drawWater(T,dt);drawFoam(dt);drawLamp(T);drawGulls(T,dt);
  const order=vis.map(b=>[b,boatPos(b)]).filter(q=>q[1]).sort((a,b)=>a[1].y-b[1].y);for(const [b] of order)drawBoat(b,T);
- drawCrates(dt);drawSparks(dt);drawPops(dt);drawCoins(dt);
- $('goldtip').style.opacity=vis.some(b=>b.gold)&&window.Coach&&!Coach.seen('hafen-gold')?1:0}
+ drawDrift(T);drawCrates(dt);drawWeather(T,dt);drawSparks(dt);drawPops(dt);drawCoins(dt);
+ $('goldtip').style.opacity=drift&&window.Coach&&!Coach.seen('hafen-gold')?1:0}
 
 // ---------- Ziehen und Antippen im Hafenbild ----------
 let drag=null;
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox:view.ox,moved:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>8)drag.moved=true;if(drag.moved&&view.minX<0){view.ox=Math.max(view.minX,Math.min(0,drag.ox+dx));panX=view.ox/view.minX;dirty=true}});
 cv.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||d.moved||!started)return;const r=cv.getBoundingClientRect(),[ux,uy]=Ui(e.clientX-r.left,e.clientY-r.top);
- for(const b of vis){if(!b.gold)continue;const [bx,by]=berthPt(b),L=ROWS[b.row].L;if(Math.abs(ux-bx)<Math.max(L*.6,40/view.s)&&uy>by-L*1.1&&uy<by+L*.3){takeGold(b);return}}});
-function takeGold(b){b.gold=false;goldNext=rnd(25,45);const v=goldValue();C.add(s,v);const [bx,by]=berthPt(b),[px,py]=P(bx,by-ROWS[b.row].L*.6);
- pops.push({x:px,y:py,t:0,txt:'+'+fmt(v),big:1});burst(px,py,18);coinFly(px,py);Sound.play('ding');bump();if(window.Coach)Coach.did('gold');hud(true)}
+ if(drift){const [dx,dy]=[drift.x,drift.y];if(Math.hypot(ux-dx,uy-(dy-drift.L*.2))<Math.max(drift.L*1.1,46/view.s)){takeDrift();return}}});
 
 // ---------- Seekarte ----------
 const mapcv=$('mapcv'),mg=mapcv.getContext('2d');
@@ -360,7 +397,7 @@ function drawMap(dt){const d=mapcv._d||1;mg.setTransform(d,0,0,d,0,0);mg.fillSty
  const fs=Math.round(Math.max(15,Math.min(20,mview.w*.04)));mg.font=`800 ${fs}px Spielschrift,serif`;mg.textAlign='center';mg.lineJoin='round';
  // Boote auf den gepunkteten Wegen
  for(const m of mapBoats){m.p=(m.p+dt*m.sp)%1;const [hx,hy]=SPOTS[m.g],k=m.p<.5?m.p*2:2-m.p*2,cx=(HOME[0]+hx)/2+(hx<HOME[0]?-120:120),cy=(HOME[1]+hy)/2,u=1-k;
-  const x=u*u*HOME[0]+2*u*k*cx+k*k*hx,y=u*u*HOME[1]+2*u*k*cy+k*k*hy,[px,py]=MP(x,y),sp=img(ART+'boot-'+m.B.id+'.webp'),L=Math.max(30,120*mview.s);
+  const x=u*u*HOME[0]+2*u*k*cx+k*k*hx,y=u*u*HOME[1]+2*u*k*cy+k*k*hy,[px,py]=MP(x,y),sp=img(BOAT(m.B.id,m.p>=.5)),L=Math.max(30,120*mview.s);
   if(sp){mg.save();mg.translate(px,py+Math.sin(T*2+m.p*9)*2);if((m.p<.5)!==(hx>HOME[0]))mg.scale(-1,1);mg.drawImage(sp,-L/2,-L*sp.naturalHeight/sp.naturalWidth*.8,L,L*sp.naturalHeight/sp.naturalWidth);mg.restore()}}
  for(const G of C.GROUNDS){const [x,y]=MP(...SPOTS[G.id]),open=G.lv<=s.lv,R=Math.max(26,70*mview.s);
   if(!open){mg.save();mg.fillStyle='rgba(20,28,36,.55)';mg.beginPath();mg.arc(x,y,R*1.6,0,7);mg.fill();mg.restore()}
@@ -380,15 +417,24 @@ function openSpot(G){Sound.play('tap');$('spot').hidden=false;$('spott').textCon
  const boats=C.BOATS.filter(B=>C.cnt(s,B.id)&&C.groundOf(s,B).id===G.id);if(G.id==='wrack'&&s.exp)boats.push({id:'berger',line:'berge',name:'Bergungsschiff'});
  const list=boats.flatMap(B=>[...Array(B.id==='berger'?1:Math.min(3,C.cnt(s,B.id)))].map(()=>B));
  spot={G,w:r.width,h:r.height,d,boats:list.map((B,i)=>({B,x:(i+.5)/list.length*.8+.1,ph:Math.random()*6,full:0})),fx:[],next:3,taken:0};
- $('spothint').textContent=G.id==='wrack'?(s.exp?'Das Bergungsschiff sucht hier nach Fundstücken.':'Schicke im Reiter Funde das Bergungsschiff hierher.'):boats.length?(G.line==='fisch'?'Blinkt ein Netz, ist es voll. Tippe es an.':'Steigt eine Kiste auf, tippe sie an.'):'Hier arbeitet noch kein Boot. Kaufe eins im Reiter Boote.'}
+ $('spothint').textContent=G.id==='wrack'?(s.exp?'Das Bergungsschiff sucht hier nach Fundstücken.':'Schicke im Reiter Funde das Bergungsschiff hierher.'):boats.length?(G.line==='fisch'?'Blinkt ein Netz, ist es voll. Tippe es an.':'Steigt eine Kiste auf, tippe sie an.'):'Hier arbeitet noch kein Boot. Kaufe eins im Reiter Boote.';mgButton(G)}
+const MG={
+ bucht:{t:'Angeln',hint:'Taucht eine Pose unter, tippe sie schnell an.',img:'hering'},
+ strand:{t:'Treibgut sammeln',hint:'Tippe alles an, was vorbeischwimmt.',img:'flasche'},
+ klippen:{t:'Kabeljau fangen',hint:'Tippe die Schatten im Wasser an.',img:'kabeljau'},
+ riff:{t:'Perlen tauchen',hint:'Tippe eine Auster an, solange sie offen ist.',img:'perle'},
+ see:{t:'Schwarm fangen',hint:'Tippe die Fische an, wenn sie springen.',img:'thun'}};
+function mgButton(G){const b=$('mgbtn');if(G.id==='wrack'){const done=s.exp&&C.expDone(s,Date.now());b.hidden=!s.exp;b.disabled=!done;b.textContent=done?'Tauchen':'Tauchen, sobald das Schiff da ist';return}
+ const m=MG[G.id];if(!m){b.hidden=true;return}b.hidden=false;const left=C.mgLeft(s,G.id,Date.now());b.disabled=left>0;b.textContent=left>0?m.t+' wieder in '+hstr(left/1000):m.t}
+$('mgbtn').onclick=()=>{if(!spot)return;const G=spot.G;if(G.id==='wrack'){$('spot').hidden=true;spot=null;openDive();return}openMini(G)};
 $('spotback').onclick=()=>{Sound.play('tap');$('spot').hidden=true;spot=null};
 function spotBonus(){return Math.max(10,income()*8)}
-function drawSpot(dt){if(!spot)return;const {w,h,d,G}=spot;sg.setTransform(d,0,0,d,0,0);const im=img(ART2+'gruende.webp');
+function drawSpot(dt){if(!spot)return;const {w,h,d,G}=spot;if((spot.bt=(spot.bt||0)-dt)<0){spot.bt=1;mgButton(G)}sg.setTransform(d,0,0,d,0,0);const im=img(ART2+'gruende.webp');
  if(im){const cw=im.naturalWidth/3,ch=im.naturalHeight/2,c=SCENE_CELL[G.id],sx=(c%3)*cw+6,sy=Math.floor(c/3)*ch+6,sw=cw-12,sh=ch-12,k=Math.max(w/sw,h/sh);sg.drawImage(im,sx,sy,sw,sh,(w-sw*k)/2,(h-sh*k)/2,sw*k,sh*k)}
  else{sg.fillStyle='#3b7590';sg.fillRect(0,0,w,h)}
  const wy=h*.78;spot.next-=dt;
  if(spot.next<=0&&spot.boats.length){const b=spot.boats[Math.random()*spot.boats.length|0];if(!b.full){b.full=1;b.ft=0}spot.next=rnd(3,6)}
- for(const b of spot.boats){const L=Math.min(w*.34,260),x=b.x*w,y=wy+Math.sin(T*1.6+b.ph)*4,sp=img(ART+'boot-'+b.B.id+'.webp');
+ for(const b of spot.boats){const L=Math.min(w*.34,260),x=b.x*w,y=wy+Math.sin(T*1.6+b.ph)*4,sp=img(BOAT(b.B.id,true));
   // Arbeit: Netz und Leine (Fisch) oder Luftblasen und Kran (Bergung)
   if(G.line==='fisch'){sg.strokeStyle='rgba(60,40,20,.7)';sg.lineWidth=2;sg.beginPath();sg.moveTo(x+L*.3,y-L*.25);sg.quadraticCurveTo(x+L*.45,y,x+L*.4,y+L*.18);sg.stroke();
    if(Math.random()<dt*1.5)spot.fx.push({k:'fish',x:x+rnd(-L*.5,L*.6),y:y+L*.08,vx:rnd(-40,40),vy:rnd(-220,-160),t:0})}
@@ -401,6 +447,110 @@ function drawSpot(dt){if(!spot)return;const {w,h,d,G}=spot;sg.setTransform(d,0,0
  sg.save();sg.textAlign='center';sg.font=`800 22px Spielschrift,serif`;sg.lineJoin='round';spot.pops=(spot.pops||[]).filter(p=>(p.t+=dt)<1.4);for(const p of spot.pops){sg.globalAlpha=Math.min(1,(1.4-p.t)/.4);sg.lineWidth=5;sg.strokeStyle='rgba(40,20,0,.75)';sg.strokeText(p.txt,p.x,p.y-p.t*40);sg.fillStyle='#ffe39a';sg.fillText(p.txt,p.x,p.y-p.t*40)}sg.restore()}
 spotcv.addEventListener('click',e=>{if(!spot)return;const r=spotcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,wy=spot.h*.78;
  for(const b of spot.boats){if(!b.full)continue;const L=Math.min(spot.w*.34,260),bx=b.x*spot.w;if(Math.abs(x-(bx+L*.2))<L*.5&&Math.abs(y-wy)<L*.5){b.full=0;const v=spotBonus();C.add(s,v);(spot.pops=spot.pops||[]).push({x:bx+L*.4,y:wy-L*.2,t:0,txt:'+'+fmt(v)});Sound.play('ding');bump();hud(true);return}}});
+
+// ---------- Tauchgang ----------
+// Vier Luftflaschen, neun Stellen im Sand. Nur an einer kann das Fundstück liegen; sie glitzert ab und zu.
+const divecv=$('divecv'),dg=divecv.getContext('2d');let dive=null;
+const DSPOTS=[[230,800],[470,860],[720,790],[960,870],[1210,810],[1380,900],[600,930],[1080,950],[330,940],[860,720],[1300,720]];
+function openDive(){const d=C.diveStart(s,Date.now());if(!d)return;Sound.play('launch');$('dive').hidden=false;const r=divecv.getBoundingClientRect(),dp=Perf.dpr(2);divecv.width=Math.round(r.width*dp);divecv.height=Math.round(r.height*dp);
+ // Stellen im sichtbaren Sand verteilen: am Handy 3, am PC 4 bis 5 Spalten, je 2 Reihen
+ const W=r.width,H=r.height,sc0=Math.max(W/IW,H/IH),ox0=(W-IW*sc0)/2,oy0=H-IH*sc0,cols=W<560?3:W<1000?4:5,rows=H<500?2:3,pts=[];
+ for(let rI=0;rI<rows;rI++)for(let c=0;c<cols;c++){const sx=W*((c+.5+(rI%2?.25:-.1)+(Math.random()-.5)*.25)/cols),sy=H*(.6+.3*rI/Math.max(1,rows-1))+(Math.random()-.5)*H*.03;pts.push([(Math.min(W-40,Math.max(40,sx))-ox0)/sc0,(Math.min(H-70,sy)-oy0)/sc0])}
+ const n=pts.length,fi=d.find?Math.random()*n|0:-1;
+ dive={d,w:r.width,h:r.height,dp,air:4,time:25,spots:pts.map((q,i)=>({x:q[0],y:q[1],find:i===fi,open:0,coin:i!==fi&&Math.random()<.45,ph:Math.random()*6})),extra:0,got:false,end:0,diver:{x:760,y:300},fx:[]};
+ $('divehint').textContent='Tippe auf eine Stelle im Sand. Glitzert es irgendwo?';if(window.Coach)Coach.did('dive')}
+function dview(){const sc=Math.max(dive.w/IW,dive.h/IH);return{sc,ox:(dive.w-IW*sc)/2,oy:(dive.h-IH*sc)}}
+function drawDive(dt){if(!dive)return;const {w,h,dp}=dive,V=dview(),DP=(x,y)=>[V.ox+x*V.sc,V.oy+y*V.sc];dg.setTransform(dp,0,0,dp,0,0);
+ const im=img(ART2+'wrack-unten.webp');if(im)dg.drawImage(im,V.ox,V.oy,IW*V.sc,IH*V.sc);else{const gr=dg.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2f8fa8');gr.addColorStop(.6,'#1f5f78');gr.addColorStop(1,'#c9b27a');dg.fillStyle=gr;dg.fillRect(0,0,w,h)}
+ // Lichtflecken, die über den Grund wandern
+ dg.save();dg.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const x=w*((i*.23+T*.02)%1.2-.1),y=h*.75;const gl=dg.createRadialGradient(x,y,0,x,y,w*.12);gl.addColorStop(0,'rgba(200,240,255,.08)');gl.addColorStop(1,'rgba(200,240,255,0)');dg.fillStyle=gl;dg.beginPath();dg.ellipse(x,y,w*.14,w*.05,0,0,7);dg.fill()}dg.restore();
+ if(!dive.end){dive.time-=dt;if(dive.time<=0)finishDive()}
+ for(const q of dive.spots){const [x,y]=DP(q.x,q.y),R=Math.max(26,70*V.sc);
+  if(!q.open){dg.fillStyle='rgba(120,95,55,.35)';dg.beginPath();dg.ellipse(x,y,R,R*.35,0,0,7);dg.fill();dg.fillStyle='rgba(230,205,150,.55)';dg.beginPath();dg.ellipse(x,y-R*.08,R*.8,R*.26,0,Math.PI,0);dg.fill();
+   if(Math.random()<dt*1.2)dive.fx.push({k:'bub',x:x+rnd(-R*.4,R*.4),y,t:0});
+   if(q.find&&((T+q.ph)%2.6)<.5){const k=((T+q.ph)%2.6)/.5;dg.save();dg.globalCompositeOperation='lighter';dg.fillStyle=`rgba(255,240,180,${Math.sin(k*Math.PI)*.9})`;dg.beginPath();const sx=x+R*.2,sy=y-R*.15,r2=R*.35*Math.sin(k*Math.PI);dg.moveTo(sx,sy-r2);dg.lineTo(sx+r2*.25,sy);dg.lineTo(sx,sy+r2);dg.lineTo(sx-r2*.25,sy);dg.fill();dg.beginPath();dg.moveTo(sx-r2,sy);dg.lineTo(sx,sy+r2*.25);dg.lineTo(sx+r2,sy);dg.lineTo(sx,sy-r2*.25);dg.fill();dg.restore()}}
+  else{q.open+=dt;const k=Math.min(1,q.open/.8),src=q.find?findImg(dive.d.find.id):q.coin?ART+'truhe.webp':null;
+   dg.fillStyle='rgba(90,70,40,.35)';dg.beginPath();dg.ellipse(x,y,R*.9,R*.3,0,0,7);dg.fill();
+   if(src){const sp=img(src);if(sp){const S=R*(q.find?1.8:1.1)*(.4+.6*k),hh=S*sp.naturalHeight/sp.naturalWidth;dg.drawImage(sp,x-S/2,y-hh-R*.2*k,S,hh)}}
+   else{dg.fillStyle='rgba(255,240,230,.9)';dg.beginPath();dg.ellipse(x,y-R*.1,R*.22,R*.14,0,0,7);dg.fill()}}}
+ // Taucher schwimmt zur letzten Stelle
+ const dv=dive.diver,[tx,ty]=dive.tgt?DP(dive.tgt[0],dive.tgt[1]-90):DP(760,330);dv.x+=(tx-dv.x)*Math.min(1,dt*3);dv.y+=(ty-dv.y)*Math.min(1,dt*3)+Math.sin(T*2)*.3;
+ const ds=img(ART2+'taucher.webp');if(ds){const S=Math.max(70,190*V.sc),hh=S*ds.naturalHeight/ds.naturalWidth;dg.save();dg.translate(dv.x,dv.y);if(tx<dv.x-4)dg.scale(-1,1);dg.rotate(Math.sin(T*1.5)*.05);dg.drawImage(ds,-S/2,-hh/2,S,hh);dg.restore()}
+ if(Math.random()<dt*3)dive.fx.push({k:'bub',x:dv.x,y:dv.y-20,t:0});
+ dive.fx=dive.fx.filter(f=>(f.t+=dt)<2.2);dg.save();for(const f of dive.fx){if(f.k==='bub'){f.y-=50*dt;dg.strokeStyle=`rgba(235,248,255,${.6*(1-f.t/2.2)})`;dg.lineWidth=1.5;dg.beginPath();dg.arc(f.x+Math.sin(f.t*5)*3,f.y,2.5+f.t*1.5,0,7);dg.stroke()}
+  else if(f.k==='sand'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=40*dt;dg.fillStyle=`rgba(225,200,150,${.7*(1-f.t/2.2)})`;dg.beginPath();dg.arc(f.x,f.y,3+f.t*4,0,7);dg.fill()}
+  else if(f.k==='txt'){dg.font='800 22px Spielschrift,serif';dg.textAlign='center';dg.lineWidth=5;dg.strokeStyle='rgba(40,20,0,.75)';dg.fillStyle='#ffe39a';dg.globalAlpha=Math.max(0,1-f.t/1.6);dg.strokeText(f.txt,f.x,f.y-f.t*30);dg.fillText(f.txt,f.x,f.y-f.t*30);dg.globalAlpha=1}}dg.restore();
+ // Luft und Zeit oben
+ const bw=Math.min(w*.6,320),bx=(w-bw)/2,by=58;dg.fillStyle='rgba(10,30,45,.5)';dg.beginPath();dg.roundRect(bx-12,by-12,bw+24,52,16);dg.fill();
+ for(let i=0;i<4;i++){const cx=bx+14+i*30,a=i<dive.air;dg.fillStyle=a?'#f2c24e':'rgba(255,255,255,.2)';dg.beginPath();dg.roundRect(cx-8,by,16,26,6);dg.fill()}
+ const tw=bw-140,tf=Math.max(0,dive.time/25);dg.fillStyle='rgba(255,255,255,.2)';dg.beginPath();dg.roundRect(bx+130,by+8,tw,10,5);dg.fill();dg.fillStyle=tf>.3?'#8fd3e8':'#e8907a';dg.beginPath();dg.roundRect(bx+130,by+8,tw*tf,10,5);dg.fill()}
+divecv.addEventListener('click',e=>{if(!dive||dive.end)return;const r=divecv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,V=dview();let best=null,bd=1e9;
+ for(const q of dive.spots){if(q.open)continue;const px=V.ox+q.x*V.sc,py=V.oy+q.y*V.sc,d=Math.hypot(px-x,(py-y)*1.4);if(d<bd){bd=d;best=q}}
+ if(!best||bd>Math.max(50,110*V.sc))return;best.open=.001;dive.air--;dive.tgt=[best.x,best.y];const px=V.ox+best.x*V.sc,py=V.oy+best.y*V.sc;
+ for(let i=0;i<14;i++)dive.fx.push({k:'sand',x:px,y:py,vx:rnd(-60,60),vy:rnd(-90,-30),t:0});
+ if(best.find){dive.got=true;Sound.play('win');dive.fx.push({k:'txt',x:px,y:py-70,t:0,txt:dive.d.find.name});setTimeout(finishDive,1400)}
+ else if(best.coin){const v=Math.round(dive.d.money*.25);dive.extra+=v;Sound.play('ding');dive.fx.push({k:'txt',x:px,y:py-50,t:0,txt:'+'+fmt(v)})}
+ else{Sound.play('tap');dive.fx.push({k:'txt',x:px,y:py-40,t:0,txt:'nur Sand'})}
+ if(dive.air<=0&&!dive.got)setTimeout(finishDive,1100)});
+function finishDive(){if(!dive||dive.end)return;dive.end=1;const d=dive.d,got=dive.got,extra=dive.extra;const f=C.diveEnd(s,d,got,extra);store();
+ setTimeout(()=>{$('dive').hidden=true;dive=null;
+  if(f)show({img:findImg(f.id),t:f.name,p:'Das hast du am Wrack gefunden. Es bringt dauerhaft mehr.',n:'+'+fmt(d.money+extra)+' Taler',win:1});
+  else show({img:ART+'truhe.webp',t:'Ladung geborgen',p:d.find?'Das Fundstück lag woanders. Beim nächsten Mal genau hinschauen, wo es glitzert.':'Diesmal lag hier kein Fundstück, aber die Ladung lässt sich gut verkaufen.',n:'+'+fmt(d.money+extra)+' Taler'});render()},600)}
+
+// ---------- Minispiele an den Fanggründen ----------
+const minicv=$('minicv'),mx=minicv.getContext('2d');let mini=null;const MS=n=>ART2+'mini-'+n+'.webp';
+function openMini(G){if(!C.mgStart(s,G.id,Date.now()))return;store();const m=MG[G.id];$('spot').hidden=true;spot=null;$('mini').hidden=false;$('minit').textContent=m.t;$('minihint').textContent=m.hint;
+ const r=minicv.getBoundingClientRect(),dp=Perf.dpr(2);minicv.width=Math.round(r.width*dp);minicv.height=Math.round(r.height*dp);
+ mini={G,m,w:r.width,h:r.height,dp,time:20,go:1.2,n:0,items:[],fx:[],next:.3,end:0};const W=r.width,H=r.height,U=Math.min(W*1.3,H*.9);mini.U=U;
+ if(G.id==='bucht'){const xs=W<560?[.2,.5,.8]:[.25,.5,.75];mini.items=xs.map((x,i)=>({k:'pose',x:W*x,y:H*(i%2?.68:.78),bite:0,ph:Math.random()*6}))}
+ if(G.id==='riff'){const cols=W<560?3:4;for(let r2=0;r2<2;r2++)for(let c=0;c<cols;c++)mini.items.push({k:'auster',x:W*((c+.5+(r2?.2:-.1))/cols),y:H*(.66+r2*.17),open:0,wait:rnd(.3,2.5)})}
+ Sound.play('launch')}
+function miniHit(it,x,y){const R=it.R||mini.U*.09;return Math.hypot(it.x-x,(it.y-y)*1.2)<Math.max(36,R)}
+function miniCatch(it,pts,spr){mini.n+=pts;Sound.play(pts>1?'win':'ding');mini.fx.push({k:'fly',x:it.x,y:it.y,vx:rnd(-40,40),vy:-mini.U*.9,t:0,spr,S:mini.U*.16});mini.fx.push({k:'txt',x:it.x,y:it.y-40,t:0,txt:pts>1?'+'+pts+' Fang':'+1'});
+ for(let i=0;i<10;i++)mini.fx.push({k:'drop',x:it.x,y:it.y,vx:rnd(-90,90),vy:rnd(-200,-80),t:0})}
+function miniSpawn(){const {G,w:W,h:H,U}=mini;
+ if(G.id==='bucht'){const idle=mini.items.filter(p=>!p.bite);if(idle.length){const p=idle[Math.random()*idle.length|0];p.bite=1;p.gold=Math.random()<.12}mini.next=rnd(.7,1.4)}
+ else if(G.id==='strand'){const r=Math.random(),k=r<.08?'truhe':r<.3?'fass':r<.5?'kiste':r<.75?'flasche':'seestern';mini.items.push({k,x:W+60,y:H*rnd(.62,.9),vx:-W*rnd(.1,.17)-40,ph:Math.random()*6,R:U*(k==='truhe'?.11:.09)});mini.next=rnd(.55,1.1)}
+ else if(G.id==='klippen'){const l=Math.random()<.5,hum=Math.random()<.15;mini.items.push({k:'schatten',hum,x:l?-60:W+60,y:H*rnd(.6,.9),vx:(l?1:-1)*(W*rnd(.12,.22)+50),ph:Math.random()*6,R:U*.1});mini.next=rnd(.6,1.2)}
+ else if(G.id==='see'){const r=Math.random(),k=r<.12?'thun':r<.22?'goldfisch':'hering';const x0=W*rnd(.12,.88),dir=x0<W/2?1:-1;mini.items.push({k,x0,x:x0,y:H*.85,dir,t:0,dur:rnd(1.3,1.8),R:U*(k==='thun'?.12:.09)});mini.next=rnd(.45,.95)}
+ else mini.next=1}
+function drawMini(dt){if(!mini)return;const {w:W,h:H,dp,G,U}=mini;mx.setTransform(dp,0,0,dp,0,0);
+ const im=img(ART2+'gruende.webp');if(im){const cw=im.naturalWidth/3,ch=im.naturalHeight/2,c=SCENE_CELL[G.id],sx=(c%3)*cw+6,sy=Math.floor(c/3)*ch+6,sw=cw-12,sh=ch-12,k=Math.max(W/sw,H/sh);mx.drawImage(im,sx,sy,sw,sh,(W-sw*k)/2,(H-sh*k)/2,sw*k,sh*k)}else{mx.fillStyle='#2d7f9a';mx.fillRect(0,0,W,H)}
+ const live=!mini.end&&mini.go<=0;if(mini.go>0)mini.go-=dt;else if(!mini.end){mini.time-=dt;if(mini.time<=0){finishMini();}else if((mini.next-=dt)<=0)miniSpawn()}
+ const spr=(n,x,y,S,rot,flip)=>{const sp=img(MS(n));if(!sp){mx.fillStyle='rgba(255,255,255,.7)';mx.beginPath();mx.arc(x,y,S*.3,0,7);mx.fill();return}const ar=sp.naturalHeight/sp.naturalWidth;if(ar>1)S/=ar;const hh=S*ar;mx.save();mx.translate(x,y);if(rot)mx.rotate(rot);if(flip)mx.scale(-1,1);mx.drawImage(sp,-S/2,-hh/2,S,hh);mx.restore()};
+ const ring=(x,y,t,a)=>{mx.strokeStyle=`rgba(240,250,255,${a})`;mx.lineWidth=2;mx.beginPath();mx.ellipse(x,y,10+t*40,(10+t*40)*.32,0,0,7);mx.stroke()};
+ for(const it of mini.items){
+  if(it.k==='pose'){if(it.bite&&live){it.bite+=dt;if(it.bite>1.05){it.bite=0}}const b=it.bite?Math.min(1,it.bite*6):0,y=it.y+Math.sin(T*2.4+it.ph)*3+b*U*.035;
+   ring(it.x,it.y+U*.03,(T*.6+it.ph)%1,.35*(1-((T*.6+it.ph)%1)));if(it.bite){for(let i=0;i<2;i++)ring(it.x,it.y+U*.03,(it.bite*1.6+i*.5)%1,.8);}
+   mx.save();mx.beginPath();mx.rect(0,0,W,it.y+U*.03);mx.clip();spr('pose',it.x,y-U*.03,U*.16,Math.sin(T*3+it.ph)*.08);mx.restore();
+   }
+  else if(it.k==='auster'){if(live){if(it.open){it.open+=dt;if(it.open>1.2){it.open=0;it.wait=rnd(1,3)}}else if((it.wait-=dt)<=0)it.open=.001}
+   ring(it.x,it.y+U*.04,(T*.4+it.x)%1,.18);spr(it.open?'auster-auf':'auster-zu',it.x,it.y,U*.15);if(it.open&&it.open<.25){mx.save();mx.globalCompositeOperation='lighter';mx.fillStyle=`rgba(255,250,220,${.6*(1-it.open*4)})`;mx.beginPath();mx.arc(it.x,it.y,U*.09,0,7);mx.fill();mx.restore()}}
+  else if(it.k==='schatten'){if(live)it.x+=it.vx*dt;const yy=it.y+Math.sin(T*2+it.ph)*6;mx.save();mx.globalAlpha=.75;spr('schatten',it.x,yy,U*(it.hum?.16:.2),0,it.vx<0);mx.restore()}
+  else if(it.k==='hering'||it.k==='thun'||it.k==='goldfisch'){if(live)it.t+=dt;const f=it.t/it.dur,x=it.x=it.x0+it.dir*W*.18*f,y=it.y=H*.85-Math.sin(f*Math.PI)*H*.33;
+   if(f<.08||f>.92)ring(x,H*.85,(f<.5?f:f-.84)*8,.7);const vy=Math.cos(f*Math.PI);spr(it.k,x,y,U*(it.k==='thun'?.22:.15),-it.dir*vy*.9,it.dir<0);it.gone=f>=1}
+  else{if(live)it.x+=it.vx*dt;const yy=it.y+Math.sin(T*2.2+it.ph)*5;ring(it.x,yy+U*.035,(T*.5+it.ph)%1,.3);const src=it.k==='truhe'?ART+'truhe.webp':it.k==='flasche'||it.k==='seestern'?MS(it.k):ART+'treib-'+it.k+'.webp',sp=img(src);
+   if(sp){const S=U*(it.k==='truhe'?.17:.13),hh=S*sp.naturalHeight/sp.naturalWidth;mx.save();mx.translate(it.x,yy);mx.rotate(Math.sin(T*1.6+it.ph)*.12);mx.drawImage(sp,-S/2,-hh*.6,S,hh);mx.restore()}}}
+ mini.items=mini.items.filter(it=>!it.gone&&!(it.vx&&(it.x<-90||it.x>W+90)));
+ mini.fx=mini.fx.filter(f=>(f.t+=dt)<(f.k==='txt'?1.3:f.k==='fly'?1.1:.9));
+ for(const f of mini.fx){if(f.k==='drop'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=500*dt;mx.fillStyle=`rgba(235,248,255,${.8*(1-f.t/.9)})`;mx.beginPath();mx.arc(f.x,f.y,2.5,0,7);mx.fill()}
+  else if(f.k==='fly'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=mini.U*1.4*dt;mx.globalAlpha=Math.min(1,(1.1-f.t)*3);if(f.spr){const sp=img(f.spr);if(sp){const S=f.S,hh=S*sp.naturalHeight/sp.naturalWidth;mx.drawImage(sp,f.x-S/2,f.y-hh/2,S,hh)}}mx.globalAlpha=1}
+  else{mx.font='800 24px Spielschrift,serif';mx.textAlign='center';mx.lineJoin='round';mx.lineWidth=5;mx.strokeStyle='rgba(40,20,0,.75)';mx.fillStyle='#ffe39a';mx.globalAlpha=Math.max(0,1-f.t/1.3);mx.strokeText(f.txt,f.x,f.y-f.t*30);mx.fillText(f.txt,f.x,f.y-f.t*30);mx.globalAlpha=1}}
+ // Zeit und Fang oben
+ const bw=Math.min(W*.6,320),bx=(W-bw)/2,by=58;mx.fillStyle='rgba(10,30,45,.5)';mx.beginPath();mx.roundRect(bx-12,by-12,bw+24,52,16);mx.fill();
+ mx.font='800 22px Spielschrift,serif';mx.textAlign='left';mx.textBaseline='middle';mx.fillStyle='#fff4de';const lab=String(mini.n);mx.fillText(lab,bx+4,by+14);const sp=img(MS(mini.m.img));if(sp){const S=30,hh=S*sp.naturalHeight/sp.naturalWidth;mx.drawImage(sp,bx+12+mx.measureText(lab).width,by+14-hh/2,S,hh)}
+ const tw=bw-90,tf=Math.max(0,mini.time/20);mx.fillStyle='rgba(255,255,255,.2)';mx.beginPath();mx.roundRect(bx+86,by+9,tw,10,5);mx.fill();mx.fillStyle=tf>.3?'#8fd3e8':'#e8907a';mx.beginPath();mx.roundRect(bx+86,by+9,tw*tf,10,5);mx.fill();mx.textBaseline='alphabetic';
+ if(mini.go>0){mx.font='800 54px Spielschrift,serif';mx.textAlign='center';mx.lineWidth=8;mx.strokeStyle='rgba(30,20,0,.6)';mx.fillStyle='#fff1c2';mx.globalAlpha=Math.min(1,mini.go*2);mx.strokeText('Los!',W/2,H*.45);mx.fillText('Los!',W/2,H*.45);mx.globalAlpha=1}}
+minicv.addEventListener('click',e=>{if(!mini||mini.end||mini.go>0)return;const r=minicv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,id=mini.G.id;
+ let best=null,bd=1e9;for(const it of mini.items){const d=Math.hypot(it.x-x,(it.y-y)*1.2);if(d<bd&&miniHit(it,x,y)){bd=d;best=it}}
+ if(!best){Sound.play('tap');for(let i=0;i<6;i++)mini.fx.push({k:'drop',x,y,vx:rnd(-60,60),vy:rnd(-140,-60),t:0});return}
+ if(id==='bucht'){if(best.bite){best.bite=0;miniCatch(best,best.gold?3:1,MS(best.gold?'goldfisch':'hering'))}else{Sound.play('tap');mini.fx.push({k:'txt',x:best.x,y:best.y-50,t:0,txt:'zu früh'})}}
+ else if(id==='riff'){if(best.open){best.open=0;best.wait=rnd(1.2,3);miniCatch(best,1,MS('perle'))}else{Sound.play('tap');mini.fx.push({k:'txt',x:best.x,y:best.y-50,t:0,txt:'zu'})}}
+ else if(id==='klippen'){best.gone=1;miniCatch(best,best.hum?2:1,MS(best.hum?'hummer':'kabeljau'))}
+ else if(id==='see'){best.gone=1;miniCatch(best,best.k==='thun'?3:best.k==='goldfisch'?2:1,MS(best.k))}
+ else{best.gone=1;miniCatch(best,best.k==='truhe'?3:1,best.k==='truhe'?ART+'truhe.webp':best.k==='flasche'||best.k==='seestern'?MS(best.k):ART+'treib-'+best.k+'.webp')}});
+function finishMini(){if(!mini||mini.end)return;mini.end=1;const n=mini.n,m=mini.m,v=C.mgPay(s,n);if(n>0){C.add(s,v);store()}
+ setTimeout(()=>{$('mini').hidden=true;mini=null;show({img:MS(m.img),t:n>=12?'Großartiger Fang':n>=6?'Guter Fang':n>0?'Ein kleiner Fang':'Diesmal nichts',p:n>0?n+(n===1?' Fang in 20 Sekunden.':' Fänge in 20 Sekunden.'):'In drei Stunden kannst du es wieder versuchen.',n:n>0?'+'+fmt(v)+' Taler':'',win:n>=6?1:0});hud(true);render()},700)}
 
 // ---------- Fenster ----------
 let onOk=null,onNo=null;
@@ -440,9 +590,9 @@ function boatCount(B){const n=s.ui.n;if(n==='max')return Math.max(1,C.maxBuy(s,B
 function render(){const el=$('list');let h='';dirty=true;
  if(tab==='boote'){h+=`<div class="goal"><span>${nextGoal()}</span></div><div class="seg">${[[1,'1 kaufen'],[10,'10 kaufen'],['max','Maximal']].map(([v,t])=>`<button data-n="${v}" class="${s.ui.n==v?'on':''}">${t}</button>`).join('')}</div>`;
   for(const B of C.BOATS){const n=C.cnt(s,B.id),lock=B.lv>s.lv;
-   if(lock){h+=`<div class="it locked">${pic(ART+'boot-'+B.id+'.webp')}<div class="tx"><b>${HY(B.name)}</b><span>Kommt mit Hafenstufe ${B.lv}.</span></div></div>`;continue}
+   if(lock){h+=`<div class="it locked">${pic(BOAT(B.id,false))}<div class="tx"><b>${HY(B.name)}</b><span>Kommt mit Hafenstufe ${B.lv}.</span></div></div>`;continue}
    const k=boatCount(B),m=C.nextMile(n),prev=C.MILES.filter(x=>x<=n).pop()||0;
-   h+=`<div class="it" data-id="${B.id}">${pic(ART+'boot-'+B.id+'.webp')}<div class="tx"><b>${HY(B.name)}</b>${n?`<em>${n} ${n===1?'Boot':'Boote'}, ${fmt(C.rateOf(s,B)*60)} je Minute</em>${m?`<span>Bei ${m} Booten doppelter Fang</span>${bar((n-prev)/(m-prev))}`:''}`:`<span>${BOATTXT[B.id]}</span><em>Bringt ${fmt(C.valueOf(s,B))} Taler je Fahrt</em>`}</div>${buyBtn('boot',B.id,C.boatCost(s,B,k),k>1?k+' kaufen':'Kaufen')}</div>`}}
+   h+=`<div class="it" data-id="${B.id}">${pic(BOAT(B.id,false))}<div class="tx"><b>${HY(B.name)}</b>${n?`<em>${n} ${n===1?'Boot':'Boote'}, ${fmt(C.rateOf(s,B)*60)} je Minute</em>${m?`<span>Bei ${m} Booten doppelter Fang</span>${bar((n-prev)/(m-prev))}`:''}`:`<span>${BOATTXT[B.id]}</span><em>Bringt ${fmt(C.valueOf(s,B))} Taler je Fahrt</em>`}</div>${buyBtn('boot',B.id,C.boatCost(s,B,k),k>1?k+' kaufen':'Kaufen')}</div>`}}
  else if(tab==='hafen'){const lv=s.lv,nx=lv+1;
   h+=`<div class="card"><h3>Hafenstufe ${lv}: ${C.LEVEL.names[lv]}</h3>`;
   if(lv<C.LEVEL.max){const nt=C.needTaler(s,nx),ns=C.LEVEL.stars[nx],neu=[...C.BOATS.filter(B=>B.lv===nx).map(B=>B.name),...C.BUILD.filter(b=>b.lv===nx).map(b=>b.name),...C.GROUNDS.filter(q=>q.lv===nx).map(q=>q.name)];
@@ -451,21 +601,21 @@ function render(){const el=$('list');let h='';dirty=true;
    <div class="row"><button class="btn big" id="lvup" ${C.canLevel(s)?'':'disabled'}>Hafen ausbauen</button></div>`}
   else h+=`<p>Größer wird dieser Hafen nicht. Segle weiter zu einer neuen Küste.</p>`;
   h+='</div>';
-  if(lv>=C.SAIL_LV){const p=C.pearlsFor(s);h+=`<div class="card"><h3>Weitersegeln</h3><p>An der nächsten Küste beginnst du von vorn. Dafür bekommst du ${p} ${p===1?'Perle':'Perlen'}. Jede Perle bringt für immer 5 % mehr. Funde bleiben dir.</p><div class="row"><button class="btn" id="sail" ${p>0?'':'disabled'}>Weitersegeln</button></div></div>`}
+  if(lv>=C.SAIL_LV){const p=C.pearlsFor(s);h+=`<div class="card"><h3>Weitersegeln</h3><p>An der Küste ${coastName(s.coast+1)} fängst du von vorn an. Dafür bekommst du ${p} ${p===1?'Perle':'Perlen'}. Danach bringt alles ${(s.pearls+p)*PV} % mehr, für immer. Je mehr du hier noch verdienst, desto mehr Perlen. Funde bleiben dir.</p><div class="row"><button class="btn" id="sail" ${p>0?'':'disabled'}>Weitersegeln</button></div></div>`}
   for(const b of C.BUILD){const l=s.b[b.id]||0,lock=b.lv>lv,src=PLOTS[b.id]?ART2+PLOTS[b.id].f+'.webp':ART+'bau-'+b.id+'.webp';
    h+=`<div class="it${lock?' locked':''}">${pic(src,1)}<div class="tx"><b>${HY(b.name)}</b>${lock?`<span>Kommt mit Hafenstufe ${b.lv}.</span>`:l?`<em>${b.max>1?`Stufe ${l}: `:''}${b.eff(l)}</em>`:`<span>${b.step}</span>`}</div>${lock?'':buyBtn('bau',b.id,C.buildCost(s,b),l?'Ausbauen':'Bauen',l>=b.max)}</div>`}
-  h+=`<p class="note" style="margin-top:12px">Küste: ${coastName(s.coast)}${s.pearls?`. ${PEARL} ${s.pearls} Perlen bringen ${s.pearls*5} % mehr`:''}.</p>`}
+  h+=`<p class="note" style="margin-top:12px">Küste: ${coastName(s.coast)}${s.pearls?`. ${PEARL} ${s.pearls} Perlen bringen ${s.pearls*PV} % mehr`:''}.</p>`}
  else if(tab==='auftrag'){h+=`<p class="note">Aufträge bringen Taler und Sterne. Sterne brauchst du für die nächste Hafenstufe. Du hast ${STAR} ${s.stars}.</p>`;
   for(let i=0;i<3;i++){const o=s.orders[i];
    if(!o){h+=`<div class="it ord">${pic(ART+'truhe.webp',1)}<div class="tx"><b>Neuer Auftrag</b><span data-ow="${i}">kommt gleich</span></div></div>`;continue}
    const pr=C.orderProg(s,o),ok=pr>=o.need;
-   h+=`<div class="it ord">${pic(o.line==='fisch'?ART+'boot-ruder.webp':ART+'treib-kiste.webp',1)}<div class="tx"><b>${o.line==='fisch'?'Fange':'Berge'} ${fmt(o.need)} ${o.line==='fisch'?'Fische':'Kisten'}</b><em data-op="${i}">${fmt(pr)} von ${fmt(o.need)}</em>${bar(pr/o.need,ok)}<span>Lohn: ${fmt(o.taler)} Taler und ${o.stars} ${o.stars>1?'Sterne':'Stern'}</span></div><button class="buy${ok?' can':''}" data-k="ord" data-id="${i}" ${ok?'':'disabled'}>Abgeben</button></div>`}}
+   h+=`<div class="it ord">${pic(o.line==='fisch'?BOAT('ruder',true):ART+'treib-kiste.webp',1)}<div class="tx"><b>${o.line==='fisch'?'Fange':'Berge'} ${fmt(o.need)} ${o.line==='fisch'?'Fische':'Kisten'}</b><em data-op="${i}">${fmt(pr)} von ${fmt(o.need)}</em>${bar(pr/o.need,ok)}<span>Lohn: ${fmt(o.taler)} Taler und ${o.stars} ${o.stars>1?'Sterne':'Stern'}</span></div><button class="buy${ok?' can':''}" data-k="ord" data-id="${i}" ${ok?'':'disabled'}>Abgeben</button></div>`}}
  else{const now=Date.now();
   h+=`<div class="card"><h3>Bergungsfahrt</h3>`;
   if(s.lv<3)h+=`<p>Ab Hafenstufe 3 fährt ein Bergungsschiff zu alten Wracks. Dort liegen Fundstücke.</p>`;
-  else if(!s.exp){h+=`<p>Schicke das Bergungsschiff zu einem Wrack. Je länger die Fahrt, desto eher bringt es ein Fundstück mit.</p><div class="wrecks">${C.WRECKS.map(w=>`<button data-w="${w.id}" ${w.lv>s.lv?'disabled':''}><b>${w.name}</b><span>${w.lv>s.lv?'ab Hafenstufe '+w.lv:hstr(w.h*3600)+', '+(w.find<.3?'selten':w.find<.6?'oft':'fast immer')+' ein Fund'}</span></button>`).join('')}</div>`}
+  else if(!s.exp){h+=`<p>Schicke das Bergungsschiff zu einem Wrack. Je länger die Fahrt, desto eher bringt es ein Fundstück mit.</p><div class="wrecks">${C.WRECKS.map(w=>`<button data-w="${w.id}" ${w.lv>s.lv?'disabled':''}><b>${w.name}</b><span>${w.lv>s.lv?'ab Hafenstufe '+w.lv:hstr(w.h*3600)+', '+(w.find<.15?'selten':w.find<.45?'manchmal':'oft')+' ein Fund'}</span></button>`).join('')}</div>`}
   else{const w=C.WRECKS.find(x=>x.id===s.exp.w),done=C.expDone(s,now),f=(now-s.exp.start)/(s.exp.end-s.exp.start);
-   h+=`<p>Unterwegs zum Wrack: ${w.name}.</p><em data-exp style="font-style:normal;font-weight:700;color:#7a4e0c">${done?'Das Schiff ist zurück.':'Zurück in '+hstr((s.exp.end-now)/1000)}</em>${bar(f,done)}<div class="row"><button class="btn big" id="expget" ${done?'':'disabled'}>Ladung ansehen</button></div>`}
+   h+=`<p>Unterwegs zum Wrack: ${w.name}. Ist das Schiff zurück, tauchst du selbst hinab und suchst nach Fundstücken.</p><em data-exp style="font-style:normal;font-weight:700;color:#7a4e0c">${done?'Das Schiff ist zurück.':'Zurück in '+hstr((s.exp.end-now)/1000)}</em>${bar(f,done)}<div class="row"><button class="btn big" id="expget" ${done?'':'disabled'}>Tauchen</button></div>`}
   h+=`</div><p class="note">${s.finds.length} von ${C.FINDS.length} Fundstücken. Jedes bringt dauerhaft 3 % mehr, eine volle Sammlung 25 %${s.b.museum?'. Das Museum verdoppelt das.':'. Mit dem Hafenmuseum doppelt so viel.'}</p>`;
   for(const st of C.SETS){const got=st.items.filter(([id])=>s.finds.includes(id)).length;h+=`<div class="set">${st.name}<small>${got} von 6</small></div><div class="finds">`;
    for(const [id,name] of st.items){const has=s.finds.includes(id);h+=has?`<div class="fd"><span class="pic"><img src="${findImg(id)}" alt="" onerror="this.remove()"></span>${name}</div>`:`<div class="fd no"><span class="pic"></span>noch nicht gefunden</div>`}h+='</div>'}
@@ -478,7 +628,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 function setTab(t){tab=t;for(const x of document.querySelectorAll('.tabs button')){x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-selected',x.dataset.t===t)}Sound.play('tap');render();$('list').scrollTop=0;if(window.Coach)Coach.did('tab-'+t)}
 $('list').addEventListener('click',e=>{const sg2=e.target.closest('.seg button');if(sg2){s.ui.n=sg2.dataset.n==='max'?'max':+sg2.dataset.n;Sound.play('tap');render();return}
  const w=e.target.closest('[data-w]');if(w&&!w.disabled){const W2=C.WRECKS.find(x=>x.id===w.dataset.w);if(C.startExp(s,W2,Date.now())){Sound.play('launch');store();render()}return}
- if(e.target.closest('#lvup')){levelUp();return}if(e.target.closest('#sail')){askSail();return}if(e.target.closest('#expget')){collectExp();return}
+ if(e.target.closest('#lvup')){levelUp();return}if(e.target.closest('#sail')){askSail();return}if(e.target.closest('#expget')){openDive();return}
  const b=e.target.closest('.buy');if(!b||b.disabled)return;const k=b.dataset.k,id=b.dataset.id;
  if(k==='ord'){const o=C.deliver(s,+id);if(o){Sound.play('win');const r=b.getBoundingClientRect(),cr=cv.getBoundingClientRect();bump();pops.push({x:W/2,y:H*.5,t:0,txt:'+'+fmt(o.taler),big:1});burst(W/2,H*.5,20);store();render();if(window.Coach)Coach.did('deliver')}return}
  const c=+b.dataset.c;if(s.taler<c)return;
@@ -488,9 +638,9 @@ $('list').addEventListener('click',e=>{const sg2=e.target.closest('.seg button')
 function levelUp(){const nx=s.lv+1;if(!C.levelUp(s))return;Sound.play('win');store();
  const neu=[...C.BOATS.filter(B=>B.lv===nx).map(B=>B.name),...C.BUILD.filter(b=>b.lv===nx).map(b=>b.name),...C.GROUNDS.filter(q=>q.lv===nx).map(q=>q.name)];
  burst(W/2,H*.4,40);show({img:'../art/hafen.webp',round:1,t:C.LEVEL.names[nx],p:'Alles im Hafen bringt jetzt 25 % mehr.'+(neu.length?' Neu: '+neu.join(', ')+'.':''),win:1});render()}
-function askSail(){const p=C.pearlsFor(s);show({t:'Weitersegeln?',p:`Du fängst an der Küste ${coastName(s.coast+1)} neu an. Boote, Gebäude und Taler bleiben hier. Du bekommst ${p} ${p===1?'Perle':'Perlen'}, jede bringt für immer 5 % mehr.`,ok:'Weitersegeln',no:1,cb:sail})}
+function askSail(){const p=C.pearlsFor(s);show({t:'Weitersegeln?',p:`Du fängst an der Küste ${coastName(s.coast+1)} neu an. Boote, Gebäude und Taler bleiben hier. Du bekommst ${p} ${p===1?'Perle':'Perlen'}, jede bringt für immer ${PV} % mehr.`,ok:'Weitersegeln',no:1,cb:sail})}
 function sail(){const p=C.sail(s);if(p===null)return;s.boats.ruder=1;s.mileSeen={};s.ui={n:1};vis=[];syncBoats();dirty=true;Sound.play('win');store();
- show({img:'../art/hafen.webp',round:1,t:coastName(s.coast),p:`Neue Küste, neuer Hafen. Deine ${s.pearls} Perlen bringen ${s.pearls*5} % mehr auf alles. Ein Ruderboot ist schon da.`,win:1});setTab('boote')}
+ show({img:'../art/hafen.webp',round:1,t:coastName(s.coast),p:`Neue Küste, neuer Hafen. Deine ${s.pearls} Perlen bringen ${s.pearls*PV} % mehr auf alles. Ein Ruderboot ist schon da.`,win:1});setTab('boote')}
 function collectExp(){const r=C.collectExp(s,Date.now());if(!r)return;Sound.play('cork');store();
  if(r.got.length){const f=r.got[0];show({img:findImg(f.id),t:f.name,p:'Ein Fundstück aus dem Wrack. Es bringt dauerhaft mehr.',n:'+'+fmt(r.money)+' Taler',win:1})}
  else show({img:ART+'truhe.webp',t:'Bergegut',p:'Diesmal war kein Fundstück dabei, aber die Ladung lässt sich gut verkaufen.',n:'+'+fmt(r.money)+' Taler'});render()}
@@ -517,7 +667,7 @@ function ordersHud(){// Aufträge leben: neue erscheinen, fertige werden abgabeb
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 Sound.button($('snd'));
 Sound.song({bpm:84,mel:[67,0,69,71,72,0,71,69,67,0,64,0,62,0,64,67,69,0,67,64,62,0,60,0,62,64,67,0,64,62,60,0],bass:[48,43,45,40,41,43,48,43]});
-img(BASE);img(ART2+'karte.webp');img(ART2+'gruende.webp');for(const B of C.BOATS)img(ART+'boot-'+B.id+'.webp');img(ART+'treib-kiste.webp');for(const id in PLOTS)img(ART2+PLOTS[id].f+'.webp');
+img(BASE);img(ART2+'karte.webp');img(ART2+'wrack-unten.webp');img(ART2+'taucher.webp');img(ART2+'gruende.webp');for(const B of C.BOATS){img(BOAT(B.id,false));img(BOAT(B.id,true))}img(ART+'treib-kiste.webp');for(const id in PLOTS)img(ART2+PLOTS[id].f+'.webp');
 layout();syncBoats();for(const b of vis){b.st='dock';b.t=rnd(0,3);b.dur=3.2}render();requestAnimationFrame(frame);
 function begin(){started=true;last=0;const sec=(Date.now()-s.t)/1000;if(sec>2&&income()>0)away(sec);s.t=Date.now();
  if(s.migr){delete s.migr;store();show({img:'../art/hafen.webp',round:1,t:'Der Hafen ist neu',p:'Der Hafen hat neue Stege und Aufträge bekommen. Deine Fundstücke sind noch da.',win:1})}coach()}
@@ -528,12 +678,12 @@ function coach(){if(!window.Coach)return;if(!$('win').hidden){setTimeout(coach,6
   {id:'buy',at:at('.buy[data-id=ruder]'),text:'Kaufe ein Ruderboot. Es fährt von allein hinaus und bringt Fisch.'},
   {id:'boat',at:atBoat,text:'Kommt ein Boot zurück, lädt es aus und du bekommst Taler. Das geht auch weiter, wenn das Spiel zu ist.'}])}
 setInterval(()=>{if(!window.Coach||Coach.active()||!Coach.seen('hafen2')||!$('win').hidden||!started)return;
- if(vis.some(b=>b.gold)&&!Coach.seen('hafen-gold')){const b=vis.find(v=>v.gold);Coach.run('hafen-gold',[{id:'gold',at:()=>{const q=vis.find(v=>v.gold);if(!q)return null;const [x,y]=P(...berthPt(q)),r=cv.getBoundingClientRect();return{x:r.left+x,y:r.top+y-ROWS[q.row].L*.6*view.s}},text:'Ein goldener Fang! Tippe ihn an.'}]);return}
+ if(drift&&drift.t>1&&!Coach.seen('hafen-gold')){Coach.run('hafen-gold',[{id:'gold',at:()=>{if(!drift)return null;const [x,y]=P(drift.x,drift.y),r=cv.getBoundingClientRect();return{x:r.left+x,y:r.top+y}},text:'Da schwimmt Treibgut. Tippe es an, dann gehört es dir.'}]);return}
  if(s.orders.some(o=>o)&&C.cnt(s,'ruder')>=3&&!Coach.seen('hafen-auftrag')){Coach.run('hafen-auftrag',[{id:'tab-auftrag',at:()=>{const e=document.querySelector('.tabs [data-t=auftrag]').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+e.height/2}},text:'Es gibt einen Auftrag. Er bringt Taler und Sterne für den nächsten Hafen.'}]);return}
  if(s.lv>=2&&!Coach.seen('hafen-karte')){Coach.run('hafen-karte',[{id:'map',at:at('#mapbtn'),text:'Auf der Seekarte siehst du, wo deine Boote fischen.'}])}},1500);
 setInterval(()=>{if(started)store()},8000);
 if(TEST)begin();else GameStart.open({title:'Leuchtturmhafen',icon:'../art/hafen.webp',label:()=>({t:s.total>0||s.life>0||started?'Weiterspielen':'Spielen',sub:'Hafenstufe '+s.lv+(s.coast>1?', '+coastName(s.coast):'')}),play:begin,resume:()=>{store()}});
-if(TEST)window.__hafen={s,C,vis:()=>vis,P,ROWS,layout,render,setTab,away,openMap,openSpot:id=>openSpot(C.GROUNDS.find(q=>q.id===id)),gold:()=>{goldNext=0},
+if(TEST)window.__hafen={s,C,vis:()=>vis,P,ROWS,layout,render,setTab,away,openMap,openSpot:id=>openSpot(C.GROUNDS.find(q=>q.id===id)),gold:()=>{spawnDrift()},miniState:()=>mini,mini:id=>{(s.mg||{})[id]=0;openMini(C.GROUNDS.find(q=>q.id===id))},dive:()=>{s.exp={w:'galeone',start:Date.now()-1e3,end:Date.now()-1};openDive()},weather:setWeather,
  give:x=>{C.add(s,x);render()},skip:sec=>{for(let i=0;i<sec*10;i++){C.tick(s,.1,false);stepBoats(.1)}},boat:(id,n)=>{s.boats[id]=n;syncBoats();render()},lv:n=>{s.lv=n;render()},berth:berthPt};
 }
 </script>
