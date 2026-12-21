@@ -32,7 +32,7 @@ body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:r
 #map{z-index:0}
 #cv{touch-action:none}
 #cv{z-index:1;touch-action:manipulation}
-header.bar,footer.bar,#goal,#goods{position:relative;z-index:2}
+header.bar,footer.bar,#top,#goods{position:relative;z-index:2}
 header.bar{background:linear-gradient(rgba(40,28,8,.62),rgba(40,28,8,0))}
 footer.bar{background:linear-gradient(rgba(40,28,8,0),rgba(40,28,8,.62));gap:8px;flex-wrap:nowrap}
 .ttl b{text-shadow:0 2px 6px rgba(0,0,0,.5);white-space:nowrap}
@@ -53,7 +53,7 @@ footer .tb .ic{width:30px;height:30px;color:#fff8ec;filter:drop-shadow(0 2px 0 r
 .chip{position:relative;display:flex;align-items:center;gap:6px;min-height:40px;padding:3px 12px 3px 6px;border:0;border-radius:999px;background:rgba(40,26,8,.6);box-shadow:inset 0 0 0 1.5px rgba(255,224,160,.28);font:inherit;font-weight:800;font-size:18px;color:#fff4de;white-space:nowrap;transition:transform .15s;overflow:hidden}
 .chip img{width:32px;height:32px;object-fit:contain}
 .chip span{flex:none}
-footer .tb.gold{flex:1.3;max-width:150px}
+
 .chip.big{font-size:21px;padding-right:16px;background:rgba(40,26,8,.7);box-shadow:inset 0 0 0 2px rgba(255,214,120,.5)}
 .chip.pop{transform:scale(1.12)}
 .chip[hidden]{display:none}
@@ -72,7 +72,7 @@ footer .tb.gold{flex:1.3;max-width:150px}
 #stage{flex:1;position:relative;z-index:1;min-height:0;pointer-events:none}
 #amtb{position:absolute;right:10px;top:4px;pointer-events:auto;min-width:64px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:rgba(40,26,8,.72);box-shadow:inset 0 0 0 2px rgba(255,214,120,.55),0 3px 8px rgba(0,0,0,.3);color:#ffe7a8;font:800 18px Spielschrift,serif}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
-#toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:12;width:max-content;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:#fffaf0;color:#3e2a16;font-weight:700;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast{position:fixed;left:50%;bottom:190px;transform:translate(-50%,-10px);z-index:12;width:max-content;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:#fffaf0;color:#3e2a16;font-weight:700;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* Karten (Papierfenster) */
 .box .pic{display:block;width:120px;height:110px;margin:-6px auto 6px;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(60,30,5,.25))}
@@ -138,7 +138,7 @@ footer .tb.gold{flex:1.3;max-width:150px}
  html.pcwide #hud{flex:none;flex-direction:column;align-items:stretch}
  html.pcwide #goods{padding-top:16px}
  html.pcwide header .ttl{display:block}
- html.pcwide #goal{margin-top:16px}
+ html.pcwide #top{margin-top:16px}
  html.pcwide footer.bar .tb{flex-direction:row;justify-content:flex-start;gap:12px;font-size:18px;padding:0 16px;min-height:64px}
  html.pcwide footer.bar .tb img,html.pcwide footer.bar .tb .ic{width:36px;height:36px}
 }
@@ -243,7 +243,7 @@ body:has(.overlay:not([hidden])) #toast{display:none}
 .tb[hidden],#amtb[hidden]{display:none!important}.prize b{display:block;color:#2f6a1e;font-size:19px}
 .mile{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:15px;font-weight:700;color:#6b5038}
 .mile .bar{flex:1}
-html.pcwide #goal{grid-row:2}
+html.pcwide #top{grid-row:2}
 html.pcwide #stage{grid-row:3}
 #shop{position:relative;z-index:2;display:flex;gap:4px;padding:4px 5px 6px;justify-content:center}
 .sc{position:relative;flex:1;max-width:104px;min-width:0;border:0;border-radius:14px;padding:5px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;color:#4a2c0a;background:linear-gradient(#fffaf0,#f3e3c2);box-shadow:0 3px 0 #8f5a22,0 5px 9px rgba(0,0,0,.28);cursor:pointer}
@@ -259,6 +259,38 @@ html.pcwide #stage{grid-row:3}
 .sc .hb img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 @keyframes hbw{50%{transform:translateY(-3px)}}
 html.pcwide #shop{grid-row:4}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide #korb{left:calc(50% - 330px)}html.pcwide #amtb{right:calc(50% - 330px)}}
+/* oben: Ziel und darunter das nächste Gebiet; je Erntekranz wird das Bild klarer */
+#top{display:flex;flex-direction:column;align-items:center}
+#yearb{display:flex;align-items:center;gap:10px;width:min(420px,calc(100% - 20px));min-height:52px;margin:4px 10px 2px;padding:4px 14px 4px 5px;border:0;border-radius:18px;background:rgba(40,26,8,.74);box-shadow:inset 0 0 0 2px rgba(255,214,120,.5),0 4px 10px rgba(0,0,0,.25);color:#fff4de;font:inherit;text-align:left}
+#yearb[hidden]{display:none}
+#yearb .nx{flex:none;position:relative;width:60px;height:44px;border-radius:13px;overflow:hidden;background:linear-gradient(#cfe3ec,#dfe7b0 60%,#a9c26a);box-shadow:0 0 0 2px rgba(255,224,160,.6)}
+#yearb .nx img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;transition:filter 1s}
+#yearb .nb{flex:1;min-width:0}
+#yearb .nl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap}
+#yearb .nl em{font-style:normal;font-size:15px;color:#ffe7a8}
+#yearb .sg{display:flex;gap:4px;margin-top:5px}
+#yearb .sg i{flex:1;height:10px;border-radius:5px;background:rgba(255,240,210,.22);overflow:hidden}
+#yearb .sg b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#f0b544,#ffdf7d);transition:width .5s}
+#yearb.gold{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;animation:gpulse 1.6s ease-in-out infinite}
+#yearb.gold .nl em{color:#4a2a08}#yearb.gold .sg i{background:rgba(90,50,5,.25)}#yearb.gold .sg b{background:#fff4d0}
+/* Bienenkorb: füllt sich beim Spielen */
+#korb{--k:0;position:absolute;left:10px;top:4px;width:62px;height:62px;pointer-events:auto;border:0;padding:0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(64,40,12,.92) 61%,transparent 62%),conic-gradient(#f6c04a calc(var(--k)*1%),rgba(40,26,8,.6) 0);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+#korb[hidden]{display:none}
+#korb img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+#korb.hop img{animation:hop .5s}
+#korb.voll{animation:kv 1s ease-in-out infinite}@keyframes kv{50%{transform:scale(1.13) rotate(-5deg);box-shadow:0 0 0 7px rgba(255,214,110,.45),0 3px 8px rgba(0,0,0,.3)}}
+#gift .box{width:min(440px,100%);padding:18px 14px}
+.gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gf{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;min-height:150px;padding:14px 4px 12px;border:0;border-radius:18px;background:linear-gradient(#fffaf0,#f3e3c2);box-shadow:0 4px 0 #b98a4a,0 0 0 2px #f2c25a;font:inherit;color:#4a2c0a;animation:gfin .4s backwards}
+.gf:nth-child(2){animation-delay:.08s}.gf:nth-child(3){animation-delay:.16s}@keyframes gfin{from{transform:translateY(30px) scale(.8);opacity:0}}
+.gf:active{transform:translateY(3px);box-shadow:0 1px 0 #b98a4a}
+.gf img{width:72px;height:72px;object-fit:contain}
+.gf b{font-size:18px;font-weight:800;line-height:1.15;text-align:center}.gf b small{display:block;font-size:15px;font-weight:700;color:#6b5038}
+/* Weg bis zur nächsten Verdopplung */
+.sc .ml{display:flex;align-items:center;gap:3px;width:100%;padding:0 6px;font-size:14px;font-weight:800;line-height:1;color:#7a4e0c}
+.sc .ml i{flex:1;height:7px;border-radius:4px;background:#e2d0a8;overflow:hidden}.sc .ml b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#8cc152,#5d9a3c)}
+.sc .ml.nah b{background:linear-gradient(90deg,#f0b544,#e0752a)}.sc .ml em{font-style:normal}.sc .ml.leer{visibility:hidden}
 /* Dorf: Wunschliste, Rezepte */
 .wish{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px 10px 8px;border-radius:18px;background:#fffaf0;box-shadow:inset 0 0 0 1.5px rgba(168,112,26,.3);text-align:left;color:#3e2a16}
 .wish>div{min-width:0}
@@ -290,15 +322,16 @@ html.pcwide #shop{grid-row:4}
 <canvas id="cv" aria-label="Bienenhof"></canvas>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Bienenhof</b><span id="lvl">Hofstufe 1</span></div>
 <div id="hud"><div class="chip big" id="c-taler"><img src="../art/bienen/taler.webp" alt=""><div class="tv"><span>4</span><small id="ps">0 je Sek.</small></div></div><div class="chip" id="c-rush" hidden><img src="../art/bienen/goldbiene.webp" alt=""><span>×5</span></div><div class="chip" id="c-queen" hidden><img src="../art/bienen/rosette.webp" alt=""><span>0</span></div></div><button class="btn" id="snd"></button></header>
-<button id="goal"><span class="gi" id="gi">1</span><span id="gt"></span><span class="gn" id="gn"></span></button>
-<div id="stage"><button id="amtb" hidden aria-label="Wie viele Stufen auf einmal">×1</button></div>
+<div id="top"><button id="goal"><span class="gi" id="gi">1</span><span id="gt"></span><span class="gn" id="gn"></span></button>
+<button id="yearb" hidden aria-label="Bienenjahr"><i class="nx" id="nx"></i><span class="nb"><span class="nl"><b id="nn"></b><em id="nt"></em></span><span class="sg" id="sg"></span></span></button></div>
+<div id="stage"><button id="korb" hidden aria-label="Bienenkorb"><img src="../art/bienen/korb.webp" alt=""></button><button id="amtb" hidden aria-label="Wie viele Stufen auf einmal">×1</button></div>
 <div id="shop"></div>
 <footer class="bar">
  <button class="tb" id="bookb" hidden><img src="../art/bienen/f-dorf.webp" alt="">Dorf<i class="dot" id="bookd" hidden></i></button>
  <button class="tb" id="upgb" hidden><img src="../art/bienen/markt.webp" alt="">Markt</button>
- <button class="tb" id="yearb" hidden><img src="../art/bienen/rosette.webp" alt=""><span class="lt">Bienenjahr</span><span class="st">Jahr</span></button>
 </footer>
 <canvas id="fx"></canvas>
+<div class="overlay" id="gift" hidden><div class="box"><div class="gifts" id="gifts"></div></div></div>
 <div id="toast" role="status"></div>
 <div class="overlay" id="book" hidden><div class="box"><button class="xclose" id="bclose" aria-label="Schließen"><i class="ic ic-x" aria-hidden="true"></i></button><h2 id="bh">Hofbuch</h2><div id="bbody"></div></div></div>
 
@@ -565,12 +598,12 @@ const shown={};function roll(id,v,f){const o=shown[id]||(shown[id]={v,t:v,f});o.
 function rollStep(dt){for(const id in shown){const o=shown[id];if(o.v===o.t)continue;const d=o.t-o.v;o.v=Math.abs(d)<1?o.t:o.v+d*Math.min(1,dt*8)+Math.sign(d)*.5;if(Math.sign(o.t-o.v)!==Math.sign(d))o.v=o.t;$(id).querySelector('span').textContent=o.f(o.v)}}
 // ---------- Leiste unten: Kaufen und Ausbauen ----------
 var shopSig='',shopReady=false,shopT=0;
-function shopBuild(){const el=$('shop');el.innerHTML=P.map((p,i)=>`<button class="sc" data-i="${i}" aria-label="${p.name}"><span class="lvn"></span><img class="pi" src="${src(p.img)}" alt=""><span class="pr"></span><span class="hb" data-h="${i}" role="button" aria-label="Helfer einstellen" hidden><img src="${src(HELPIMG[i])}" alt=""></span></button>`).join('');shopSig='';shopUpd()}
+function shopBuild(){const el=$('shop');el.innerHTML=P.map((p,i)=>`<button class="sc" data-i="${i}" aria-label="${p.name}"><span class="lvn"></span><img class="pi" src="${src(p.img)}" alt=""><span class="pr"></span><span class="ml"><i><b></b></i><em>×2</em></span><span class="hb" data-h="${i}" role="button" aria-label="Helfer einstellen" hidden><img src="${src(HELPIMG[i])}" alt=""></span></button>`).join('');shopSig='';shopUpd()}
 function shopUpd(){const el=$('shop');if(!el.firstChild)return;const parts=[];
  for(let i=0;i<N;i++){const lv=s.lv[i],can=K.canUnlock(s,i),n=lv?amtN(i):1,c=K.costN(s,i,n),ok=can&&c<=s.taler,hb=lv>0&&!s.help[i]&&K.HELP[i].c<=s.taler;
-  const txt=!can?'':lv?fmtS(c):(ok?'Bauen':fmtS(c));parts.push([lv?n:0,can,ok,hb,txt])}
+  const txt=!can?'':lv?fmtS(c):(ok?'Bauen':fmtS(c));const nm=K.nextMile(lv),pm=[0,...K.MILE].filter(m=>m<=lv).pop();parts.push([lv?n:0,can,ok,hb,txt,lv&&isFinite(nm)?Math.round((lv-pm)/(nm-pm)*100):-1])}
  const sig=JSON.stringify(parts);if(sig===shopSig)return;shopSig=sig;
- parts.forEach(([lv,can,ok,hb,txt],i)=>{const b=el.children[i];b.className='sc'+(ok?' ok':'')+(!can?' lock':'');const l=b.querySelector('.lvn');l.textContent=lv?'+'+lv:'';l.hidden=!lv;{const pr=b.querySelector('.pr'),sp=txt.search(/[ \u00a0]/);pr.textContent='';if(sp>0){const n=document.createElement('span'),u=document.createElement('small');n.textContent=txt.slice(0,sp);u.textContent=txt.slice(sp+1);pr.append(n,u)}else pr.textContent=txt}b.querySelector('.hb').hidden=!hb})}
+ parts.forEach(([lv,can,ok,hb,txt,ml],i)=>{const b=el.children[i];{const m=b.querySelector('.ml');m.className='ml'+(ml<0?' leer':ml>=80?' nah':'');m.querySelector('b').style.width=Math.max(0,ml)+'%'}b.className='sc'+(ok?' ok':'')+(!can?' lock':'');const l=b.querySelector('.lvn');l.textContent=lv?'+'+lv:'';l.hidden=!lv;{const pr=b.querySelector('.pr'),sp=txt.search(/[ \u00a0]/);pr.textContent='';if(sp>0){const n=document.createElement('span'),u=document.createElement('small');n.textContent=txt.slice(0,sp);u.textContent=txt.slice(sp+1);pr.append(n,u)}else pr.textContent=txt}b.querySelector('.hb').hidden=!hb})}
 $('shop').addEventListener('click',e=>{const h=e.target.closest('.hb');if(h){e.stopPropagation();act({hire:+h.dataset.h});shopUpd();return}const b=e.target.closest('.sc');if(!b)return;const i=+b.dataset.i;if(!K.canUnlock(s,i)){Sound.play('bump');toast('Erst '+P[i-1].name+' bauen');return}act({up:i});shopUpd()});
 function hud(){roll('c-taler',s.taler,fmtS);$('ps').textContent=fmtS(K.income(s)*(s.rush>0?s.rushM:1))+' je Sek.';$('ps').hidden=K.income(s)<=0;
  $('c-queen').hidden=!s.queens;$('c-queen').querySelector('span').textContent=s.queens;
@@ -579,12 +612,32 @@ function hud(){roll('c-taler',s.taler,fmtS);$('ps').textContent=fmtS(K.income(s)
  const d=K.stageDef(s.stage),open=d.tasks.filter(x=>!K.done(s,x)),gl=$('goal');
  if(!open.length){gl.classList.add('ready');$('gi').innerHTML='<i class="ic ic-check"></i>';$('gt').textContent='Hofstufe '+(s.stage+1);$('gn').innerHTML=`<img src="${src('taler')}" alt="Taler">+${fmtS(K.stagePay(s))}`}
  else{gl.classList.remove('ready');const t=open[0],[a,b]=K.prog(s,t);$('gi').textContent=s.stage;$('gt').textContent=K.taskText(t);$('gn').textContent=b>1&&t.k!=='earned'?Math.min(a,b)+' / '+b:''}
- $('amtb').hidden=s.lv[0]<10&&!s.year;$('upgb').hidden=!(s.year||s.stage>=4||Object.keys(s.upg).length||K.UPG.some(u=>u.c<=s.taler&&(u.p<0||s.lv[u.p])));$('yearb').hidden=!(s.year||s.queens||K.newQueens(s)>0||s.stage>=9);
+ $('amtb').hidden=s.lv[0]<10&&!s.year;$('upgb').hidden=!(s.year||s.stage>=4||Object.keys(s.upg).length||K.UPG.some(u=>u.c<=s.taler&&(u.p<0||s.lv[u.p])));$('yearb').hidden=!(s.year||s.queens||s.stage>=3);nextUpd();korbUpd();
  const go=K.goalNow(s);$('yearb').classList.toggle('gold',K.newQueens(s)>0&&((s.areas||0)>(s.maxA||0)||!!(go&&go.done)));
  {const v=K.valley(s);$('bookb').hidden=!v;
   $('bookd').hidden=!(v&&s.fest.w&&s.fest.w.some(x=>K.wishCan(s,x)>0))}
  $('upgb').classList.toggle('gold',K.UPG.some(u=>!s.upg[u.id]&&(u.p<0||s.lv[u.p])&&u.c<=s.taler)&&!$('yearb').classList.contains('gold'))}
-let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2800)}
+// nächstes Gebiet: drei Abschnitte = drei Erntekränze, der laufende füllt sich nach Stellen des Verdiensts
+const minStr=x=>x<60?'gleich':x<3570?'noch '+Math.ceil(x/60)+' Min.':x<36000?'noch '+Math.round(x/3600)+' Std.':'';
+let nxSig='';
+function nextUpd(){if($('yearb').hidden)return;const a=s.area||0,go=K.goalNow(s),last=a>=K.AREAS.length-1,open=(s.areas||0)>a,kr=K.kranz(s,a),ye=Math.max(1,s.st.yearEarned);
+ const icon=last&&kr>=K.KR_N,sig=a+'|'+(icon?'i':kr);if(sig!==nxSig){nxSig=sig;const nx=$('nx');nx.className='nx';nx.innerHTML=`<img src="${src(last?'strauss':K.AREAS[a+1].id+'-2')}" alt="">`;if(!last)nx.firstChild.style.filter=['brightness(0) opacity(.75)','brightness(.3)','brightness(.65)','none'][Math.min(3,kr)]}
+ $('nn').textContent=last?'Erntekranz '+((go?go.k:kr)+1):K.AREAS[a+1].name;
+ const done=!!(go&&go.done),left=go?(go.g-ye)/Math.max(K.totalPerSec(s)*(s.rush>0?s.rushM:1),1e-9):0;
+ $('nt').textContent=open?'Los!':done?'Neues Jahr':go?minStr(left):'';
+ const f=go&&!done?Math.max(.02,Math.min(.99,Math.log10(ye)/Math.log10(go.g))):1,n=last?1:K.KR_N,h=Array.from({length:n},(_,k)=>`<i><b style="width:${Math.round(100*(last?f:k<kr?1:k===kr&&!done?f:0))}%"></b></i>`).join('');if($('sg')._h!==h){$('sg')._h=h;$('sg').innerHTML=h}}
+// Bienenkorb
+let korbP=-1;
+function korbUpd(){const b=$('korb');b.hidden=!(s.stage>=3||s.year);if(b.hidden)return;const k=Math.round(100*s.kb.p/K.korbNeed(s)),v=K.korbFull(s);b.style.setProperty('--k',k);b.classList.toggle('voll',v);
+ if(k>korbP&&korbP>=0&&!v){b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')}korbP=k;
+ if(v&&started&&!busy()&&!Coach.seen('bienen5-korb'))Coach.run('bienen5-korb',[{id:'korb',at:()=>elPt($('korb')),text:'Tippe den Korb an.'}])}
+$('korb').onclick=()=>{if(!K.korbFull(s)){Sound.play('tap');toast('Kunden und Bienen füllen den Korb');return}Coach.did('korb');Sound.play('cork');
+ const w={taler:()=>['taler','+'+fmtS(K.giftTaler(s)),''],gold:()=>['goldbiene','×5','1 Minute'],ware:()=>['wagen','+3','je Ware']};
+ $('gifts').innerHTML=K.gifts(s).map((q,j)=>{const[im,a,b]=q.k==='x'?[P[q.i].img,'+100 %','']:w[q.k]();return`<button class="gf" data-j="${j}" aria-label="${q.k==='x'?P[q.i].prod+' ':''}${a} ${b}"><img src="${src(im)}" alt=""><b>${a}${b?`<small>${b}</small>`:''}</b></button>`}).join('');$('gift').hidden=false};
+$('gift').addEventListener('click',e=>{const b=e.target.closest('.gf');if(!b){if(e.target===$('gift'))$('gift').hidden=true;return}
+ const p=elPt(b),o=K.takeGift(s,+b.dataset.j);$('gift').hidden=true;if(!o)return;Sound.play('win');korbP=0;
+ if(o.k==='x'){const q=ringPt(o.i);poke('p'+o.i,.35);burst(q.x,q.y,30);floatText('+100 %',q.x,q.y-20,true)}else{burst(p.x,p.y,26);if(o.t){flyTo('taler',p,$('c-taler'),10);floatText('+'+fmtS(o.t),p.x,p.y,true)}}after()});
+let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.style.bottom=Math.max(20,VH-$('shop').getBoundingClientRect().top+14)+'px';e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2800)}
 function after(){hud();store()}
 
 // ---------- Handlungen ----------
@@ -698,7 +751,7 @@ let lastT=performance.now(),hudT=0,throttle=[0,0,0,0,0],acc=[0,0,0,0,0];const T0
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-lastT)/1000);lastT=t;if((shopT=(shopT||0)+dt)>.2){shopT=0;shopUpd()}
  const w=now(),gap=(w-lastWall)/1000;lastWall=w;
  if(started&&gap>0){if(gap>5){r0=K.offline(s,gap);welcome(r0)}else{const o=K.tick(s,gap);
-   for(let i=0;i<N;i++){if(o.got[i]>0){acc[i]+=o.got[i];throttle[i]-=gap;if(throttle[i]<=0){throttle[i]=s.help[i]?.6:0;const p=ringPt(i);flyTo(P[i].img,p,$('c-taler'),1);floatText('+'+fmtS(acc[i]),p.x,p.y-MW*.06);acc[i]=0;poke('p'+i,.1);if(!s.help[i])Sound.play('pop',{rate:.9+i*.08})}}else if(throttle[i]>0)throttle[i]-=gap}
+   for(let i=0;i<N;i++){if(o.got[i]>0){acc[i]+=o.got[i];throttle[i]-=gap;if(throttle[i]<=0){throttle[i]=s.help[i]?2.2+i*.13:0;const p=ringPt(i);flyTo(P[i].img,p,$('c-taler'),1);floatText('+'+fmtS(acc[i]),p.x,p.y-MW*.06);acc[i]=0;poke('p'+i,.1);if(!s.help[i])Sound.play('pop',{rate:.9+i*.08})}}else if(throttle[i]>0)throttle[i]-=gap}
    if(o.cust){syncCrowd();if(!Coach.seen('bienen4-kunden'))coachCust()}
    if(o.gold)spawnGold();
    if(o.sp)spawnSp(o.sp);
