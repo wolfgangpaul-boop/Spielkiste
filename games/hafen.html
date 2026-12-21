@@ -146,12 +146,14 @@ function img(n){const i=IMG[n];if(i===undefined){const im=new Image();IMG[n]=im;
  return i&&i.complete&&i.naturalWidth?i:null}
 // Stufen: je Leuchtturm-Stufe ein ganzes gemaltes Hafenbild (gleicher Blick, der Ort wächst).
 // Punkte in Bildanteilen (0..1). dock = Liegeplätze an den Stegen, chest = wo die Truhe steht, lamp = Laterne des Leuchtturms
+// Liegeplätze: [Stegkante u, v, Seite]. Das Boot liegt im Wasser neben dem Steg und berührt mit einem Ende die Kante
+// (Seite 1: Boot reicht nach rechts, linker Steg; -1: nach links, rechter Steg). Kanten aus den Pfahlreihen im Bild gemessen.
 const STAGES={
- 1:{dock:[[.37,.35],[.345,.375],[.32,.40],[.295,.43],[.27,.455]],chest:[.318,.345],lamp:[.80,.133]},
- 2:{dock:[[.37,.35],[.345,.375],[.32,.40],[.295,.43],[.27,.455]],chest:[.318,.345],lamp:[.803,.143]},
- 3:{dock:[[.37,.35],[.57,.37],[.345,.375],[.60,.42],[.32,.40],[.635,.465],[.295,.43],[.67,.51],[.27,.455]],chest:[.318,.345],lamp:[.803,.109]},
- 4:{dock:[[.37,.35],[.57,.37],[.345,.375],[.60,.42],[.32,.40],[.635,.465],[.295,.43],[.67,.51],[.27,.455]],chest:[.318,.345],lamp:[.804,.05]},
- 5:{dock:[[.37,.35],[.57,.37],[.345,.375],[.60,.42],[.32,.40],[.635,.465],[.295,.43],[.67,.51],[.27,.455]],chest:[.318,.345],lamp:[.804,.05]}};
+ 1:{dock:[[0.330,0.372,1],[0.307,0.398,1],[0.285,0.424,1],[0.262,0.450,1],[0.239,0.476,1]],chest:[.318,.345],lamp:[.80,.133]},
+ 2:{dock:[[0.330,0.372,1],[0.307,0.398,1],[0.285,0.424,1],[0.262,0.450,1],[0.239,0.476,1]],chest:[.318,.345],lamp:[.803,.143]},
+ 3:{dock:[[0.330,0.372,1],[0.606,0.400,-1],[0.307,0.398,1],[0.634,0.445,-1],[0.285,0.424,1],[0.662,0.490,-1],[0.262,0.450,1],[0.690,0.535,-1]],chest:[.318,.345],lamp:[.803,.109]},
+ 4:{dock:[[0.330,0.372,1],[0.606,0.400,-1],[0.307,0.398,1],[0.634,0.445,-1],[0.285,0.424,1],[0.662,0.490,-1],[0.262,0.450,1],[0.690,0.535,-1]],chest:[.318,.345],lamp:[.804,.05]},
+ 5:{dock:[[0.330,0.372,1],[0.606,0.400,-1],[0.307,0.398,1],[0.634,0.445,-1],[0.285,0.424,1],[0.662,0.490,-1],[0.262,0.450,1],[0.690,0.535,-1]],chest:[.318,.345],lamp:[.804,.05]}};
 // Fanggründe (Mitte, Streuung) in Bildanteilen
 const AREAS={bucht:[.47,.26,.09,.04],treib:[.30,.19,.07,.03],klippen:[.62,.15,.06,.03],riff:[.20,.085,.05,.015],see:[.50,.055,.10,.012],wrack:[.885,.07,.02,.008]};
 const VIA=[.48,.40];
@@ -188,7 +190,7 @@ function syncBoats(fresh){
  const old=vis;vis=want.map(([B,k],i)=>{const o=old.find(b=>b.B===B&&b.k===k);if(o){o.slot=i;return o}
   const A=AREAS[B.area];return{B,k,slot:i,p:fresh?0:Math.random(),gx:A[0]+rnd(-A[2],A[2]),gy:A[1]+rnd(-A[3],A[3]),seed:Math.random()*9,born:performance.now(),bend:rnd(-.08,.08)}});
 }
-function dockOf(b){const d=STAGES[stageN].dock;return d[b.slot%d.length]}
+function dockOf(b){const d=STAGES[stageN].dock,q=d[b.slot%d.length],half=(.016+.15*q[1])*b.B.sz*.47+.034;return [q[0]+q[2]*half,q[1]]}
 // Weg: Steg -> Hafenmitte -> Fanggrund (quadratische Kurve)
 function pathPt(b,s){const D=dockOf(b),K=CTRL[b.B.area],C=K?[K[0]+b.bend*.4,K[1]]:[VIA[0]+b.bend,VIA[1]-.04],Gp=[b.gx,b.gy],m=1-s;
  return [m*m*D[0]+2*m*s*C[0]+s*s*Gp[0],m*m*D[1]+2*m*s*C[1]+s*s*Gp[1]]}
@@ -288,6 +290,9 @@ function drawBoat(b,t){const st=boatState(b),[u,v]=pathPt(b,st.s),[x,y0]=P(u,v);
  if(st.mode==='out'||st.mode==='back')addTrail(b,x-sg*L*.38,y0+L*.12,L);
  else if(st.mode==='work')addFoam(b,x+sg*rnd(-.2,.3)*L,y0+L*.13,L);
  const moving=st.mode==='out'||st.mode==='back';
+ // am Steg: Festmacherleine vom Boot zum nächsten Pfahl
+ if(st.mode==='dock'){const q=STAGES[stageN].dock[b.slot%STAGES[stageN].dock.length],[px,py]=P(q[0],q[1]),ex=x-q[2]*L*.42,ey=y+L*.02,tx=px,ty=py-L*.12;
+  g.save();g.strokeStyle='rgba(70,45,25,.85)';g.lineWidth=Math.max(1,L*.018);g.lineCap='round';g.beginPath();g.moveTo(ex,ey);g.quadraticCurveTo((ex+tx)/2,Math.max(ey,ty)+L*.06,tx,ty);g.stroke();g.restore()}
  g.save();g.translate(x,y);if(face<0)g.scale(-1,1);
  // Schatten im Wasser, weich auslaufend
  const sh=g.createRadialGradient(0,L*.13,0,0,L*.13,L*.5);sh.addColorStop(0,'rgba(8,28,48,.32)');sh.addColorStop(1,'rgba(8,28,48,0)');g.fillStyle=sh;g.save();g.scale(1,.2);g.beginPath();g.arc(0,L*.65,L*.5,0,7);g.fill();g.restore();
