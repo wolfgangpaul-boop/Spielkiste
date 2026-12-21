@@ -99,10 +99,11 @@ function fresh(keep){keep=keep||{};
  return{v:5,taler:keep.taler!=null?keep.taler:4,lv:[1,0,0,0,0],pr:[0,0,0,0,0],run:[false,false,false,false,false],help:[0,0,0,0,0],upg:{},lager:0,
   queens:keep.queens||0,year:(keep.year||0),stage:keep.stage||1,area:keep.area||0,areas:keep.areas||0,stars:Object.assign({},keep.stars||{}),
   maxA:keep.maxA||0,kr:keep.kr||{},km:0,wa:keep.wa||{},cart:keep.cart||{},rec:keep.rec||{},fest:keep.fest||{n:0,next:0,w:null},
+  kb:keep.kb||{p:0,n:0,g:null},bl:[0,0,0,0,0],
   cust:[],custT:40,goldT:150,spT:90,rush:0,rushM:1,
   st:{earned:0,yearEarned:0,cust:(keep.st&&keep.st.cust)||0,gold:(keep.st&&keep.st.gold)||0,taps:0,years:(keep.st&&keep.st.years)||0,sold:(keep.st&&keep.st.sold)||0},t:0}}
 // ältere Fassungen: neuer Hof, aber der Verdienst zählt als Königinnen
-function migrate(o){if(!o||typeof o!=='object')return null;if(o.v===5)return o;
+function migrate(o){if(!o||typeof o!=='object')return null;if(o.v===5){const f=fresh();if(!o.kb)o.kb=f.kb;if(!o.bl)o.bl=f.bl;return o}
  // Fassung 4 behält alles; nur die ausgeuferten Königinnen werden zusammengefasst
  if(o.v===4){const f=fresh();for(const k in f)if(o[k]==null)o[k]=f[k];o.st=Object.assign(f.st,o.st);o.v=5;o.queens=oldQueens(o.queens);o.maxA=Math.max(o.maxA||0,o.area||0,(o.areas||0)-1);for(let a=0;a<(o.areas||0);a++)o.kr[AREAS[a].id]=KR_N;o.km=kranz(o,o.area||0);if(o.maxA)openValley(o);return o}
  if(!(o.v>=1&&o.v<=3)&&!Array.isArray(o.plots))return null;
@@ -118,7 +119,7 @@ const starCount=s=>{let n=0;for(const k in s.stars||{})n+=s.stars[k];return n};
 const starMul=s=>1+.1*starCount(s);
 // Erntekränze: drei Ernteziele je Gebiet, höchstens eines je Bienenjahr. Der dritte Kranz öffnet das nächste Gebiet.
 // Jeder Kranz verdreifacht im nächsten Jahr alles, was dieses Gebiet einbringt. Im letzten Gebiet geht es immer weiter.
-const KRANZ=[[1e11,3e13,3e15],[2e17,1e19,5e20],[5e20,7e22,2e24],[5e23,5e25,1e27],[1e27,4e28,1e30],[5e29,1e31,6e32],[3e32,8e33,1e35]];
+const KRANZ=[[5e11,2e14,5e16],[5e18,2e20,1e22],[2e21,5e23,1e25],[3e24,8e26,3e28],[3e28,2e30,2e31],[1e31,4e32,2e34],[2e34,3e35,5e36]];
 const KR_M=3,KR_N=3;
 const kranz=(s,a)=>(s.kr||{})[AREAS[a].id]||0;
 function kranzGoal(a,k){const g=KRANZ[a];return k<KR_N?g[k]:a===AREAS.length-1?g[KR_N-1]*Math.pow(g[2]/g[1],k-KR_N+1):Infinity}
@@ -137,7 +138,7 @@ function mileRev(s,i){let t=P[i].t,m=1;const n=mileCount(s.lv[i]);for(let k=0;k<
 function upgMul(s,i){let m=1;for(const id in s.upg){const u=UMAP[id];if(u&&(u.p===i||u.p===-1))m*=u.m}return m}
 const rushMul=s=>s.rush>0?s.rushM:1;
 // Taler je Runde (ohne Goldbiene)
-function rev(s,i){return P[i].v*s.lv[i]*mileRev(s,i)*upgMul(s,i)*queenMul(s)*areaMul(s)*starMul(s)*talMul(s)*kranzMul(s)}
+function rev(s,i){return P[i].v*s.lv[i]*mileRev(s,i)*upgMul(s,i)*queenMul(s)*areaMul(s)*starMul(s)*talMul(s)*kranzMul(s)*(1+((s.bl||[])[i]||0))}
 function perSec(s,i){return s.lv[i]>0?rev(s,i)/cycleT(s,i):0}
 function income(s){let r=0;for(let i=0;i<N;i++)if(s.help[i])r+=perSec(s,i);return r}
 function totalPerSec(s){let r=0;for(let i=0;i<N;i++)r+=perSec(s,i);return r}
@@ -146,6 +147,22 @@ function costN(s,i,n){const p=P[i],l=s.lv[i];return p.c*Math.pow(p.r,l)*(Math.po
 function maxN(s,i){const p=P[i],l=s.lv[i],a=p.c*Math.pow(p.r,l);if(s.taler<a)return 0;return Math.floor(Math.log(s.taler*(p.r-1)/a+1)/Math.log(p.r))}
 const unlocked=(s,i)=>s.lv[i]>0;
 const canUnlock=(s,i)=>i===0||s.lv[i-1]>0;
+// ---------- Bienenkorb: füllt sich nur beim Spielen; ist er voll, sucht man sich eines von drei Geschenken aus ----------
+const korbNeed=s=>8+2*Math.min(s.kb.n,4);
+const korbFull=s=>s.kb.p>=korbNeed(s);
+function korbAdd(s,n){if(!s.kb)s.kb={p:0,n:0,g:null};s.kb.p=Math.min(korbNeed(s),s.kb.p+n)}
+// Geschenke: +100 % für einen Betrieb (bis zum neuen Bienenjahr), Taler, goldene Minute oder Waren. Die Auswahl bleibt, bis man wählt.
+function gifts(s){if(!korbFull(s))return null;if(!s.kb.g){const o=[];for(let i=0;i<N;i++)if(s.lv[i])o.push(i);const g=[];
+  for(let k=0;k<2&&o.length;k++)g.push({k:'x',i:o.splice(Math.floor(rnd()*o.length),1)[0]});
+  const e=['taler','gold'];if(valley(s))e.push('ware');while(g.length<3)g.push({k:e.splice(Math.floor(rnd()*e.length),1)[0]});s.kb.g=g}
+ return s.kb.g}
+const giftTaler=s=>Math.max(50,Math.round(totalPerSec(s)*900));
+function takeGift(s,j){const g=gifts(s),q=g&&g[j];if(!q)return null;const out={k:q.k,i:q.i};
+ if(q.k==='x')s.bl[q.i]=(s.bl[q.i]||0)+1;
+ else if(q.k==='taler'){out.t=giftTaler(s);earn(s,out.t)}
+ else if(q.k==='gold'){s.rush=60;s.rushM=5}
+ else for(let a=0;a<=s.maxA;a++){const id=WARE[a].id;s.wa[id]=(s.wa[id]||0)+3}
+ s.kb={p:0,n:s.kb.n+1,g:null};return out}
 // ---------- Waren, Rezepte, Dorffest ----------
 const valley=s=>(s.maxA||0)>=1;
 function openValley(s){for(let a=0;a<=s.maxA;a++){const id=WARE[a].id;if(s.wa[id]==null){s.wa[id]=0;s.cart[id]=3}}}
@@ -175,7 +192,7 @@ function deliver(s,k,now){const x=s.fest.w&&s.fest.w[k];if(!x)return null;const 
 function earn(s,t){s.taler+=t;s.st.earned+=t;s.st.yearEarned+=t}
 function pay(s,c){if(!(c<=s.taler))return false;s.taler-=c;return true}
 const act={
- buy(s,i,n){if(!canUnlock(s,i)||!(n>=1))return 0;const c=costN(s,i,n);if(!pay(s,c))return 0;const before=mileCount(s.lv[i]);s.lv[i]+=n;return{n,mile:mileCount(s.lv[i])>before}},
+ buy(s,i,n){if(!canUnlock(s,i)||!(n>=1))return 0;const c=costN(s,i,n);if(!pay(s,c))return 0;const before=mileCount(s.lv[i]);s.lv[i]+=n;const mile=mileCount(s.lv[i])>before;if(mile)korbAdd(s,2);return{n,mile}},
  help(s,i){if(!s.lv[i]||s.help[i]||!pay(s,HELP[i].c))return false;s.help[i]=1;s.run[i]=true;return true},
  upg(s,id){const u=UMAP[id];if(!u||s.upg[id]||(u.p>=0&&!s.lv[u.p])||!pay(s,u.c))return false;s.upg[id]=1;return true},
  lager(s){const n=LAGER[s.lager+1];if(!n||!pay(s,n.c))return false;s.lager++;return true},
@@ -207,19 +224,19 @@ function offline(s,sec){const cap=LAGER[s.lager].h*3600*(AREAS[s.area||0].sp==='
 let rnd=Math.random;
 function newCust(s){const open=[];for(let i=0;i<N;i++)if(s.lv[i])open.push(i);const i=open[Math.floor(rnd()*open.length)];return{p:Math.floor(rnd()*4),i,n:2+Math.floor(rnd()*4)}}
 function custPay(s,c){return Math.max(perSec(s,c.i)*90,totalPerSec(s)*30,P[c.i].c*2)}
-function serve(s,k){const c=s.cust[k];if(!c)return 0;const t=Math.round(custPay(s,c));earn(s,t);s.st.cust++;s.cust.splice(k,1);return t}
+function serve(s,k){const c=s.cust[k];if(!c)return 0;const t=Math.round(custPay(s,c));earn(s,t);s.st.cust++;korbAdd(s,3);s.cust.splice(k,1);return t}
 // Besonderheiten zum Antippen: Kuhherde = 45 s dreifach, Boot = Ernte von 2 Min., Weinlese = 3 Min., Apfel = 15 s
-function spPay(s,kind){if(kind==='kuh'){s.rush=45;s.rushM=3;return 0}
+function spPay(s,kind){korbAdd(s,kind==='apfel'?1:3);if(kind==='kuh'){s.rush=45;s.rushM=3;return 0}
  const sec={boot:120,lese:180,apfel:15}[kind]||0;const t=Math.round(Math.max(totalPerSec(s),1)*sec);earn(s,t);return t}
 // Goldene Biene: eine halbe Minute fünffach
-function gold(s){s.rush=30;s.rushM=5;s.st.gold++}
+function gold(s){s.rush=30;s.rushM=5;s.st.gold++;korbAdd(s,4)}
 // ---------- Bienenjahr: neu anfangen, Königinnen behalten (je 3 % mehr) ----------
 // wächst mit den Stellen des Verdiensts, damit der Bonus nie davonläuft
 const newQueens=s=>Math.max(0,Math.floor(2*Math.log10(Math.max(1,s.st.yearEarned/1e6))));
 function newYear(s,area){const add=newQueens(s);if(add<1)return null;const st=Object.assign({},s.st,{years:(s.st.years||0)+1});
  // nur freigeschaltete Gebiete mit Bild; ohne Wahl bleibt man, wo man ist
  const areas=s.areas||0;let to=area==null?(s.area||0):Math.max(0,Math.min(areas,area));if(!ready(to))to=s.area||0;
- const n=fresh({queens:s.queens+add,year:s.year+1,stage:s.stage,st,area:to,areas,stars:s.stars,maxA:Math.max(s.maxA||0,to),wa:s.wa,cart:s.cart,rec:s.rec,fest:s.fest,kr:s.kr});n.km=kranz(n,to);if(n.maxA)openValley(n);applyArea(n);n.st.earned=s.st.earned;n.lager=s.lager;return n}
+ const n=fresh({queens:s.queens+add,year:s.year+1,stage:s.stage,st,area:to,areas,stars:s.stars,maxA:Math.max(s.maxA||0,to),wa:s.wa,cart:s.cart,rec:s.rec,fest:s.fest,kr:s.kr,kb:{p:s.kb?s.kb.p:0,n:0,g:null}});n.km=kranz(n,to);if(n.maxA)openValley(n);applyArea(n);n.st.earned=s.st.earned;n.lager=s.lager;return n}
 // ---------- Ziele ----------
 function prog(s,t){switch(t.k){
  case'lvl':return[s.lv[t.b],t.a];
@@ -265,7 +282,7 @@ function taskText(t){const n=(a,ein,mehr)=>a===1?ein:a+' '+mehr;switch(t.k){
  case'star':return n(t.a,'Stern sammeln','Sterne sammeln')}return''}
 
 const Kern={P,N,PIDX,HELP,MILE,UPG,UMAP,LAGER,STAGES,LAST,stageDef,fresh,migrate,queenMul,mileCount,nextMile,cycleT,mileRev,upgMul,rev,perSec,income,totalPerSec,
- costN,maxN,unlocked,canUnlock,act,tick,offline,newCust,custPay,serve,gold,newQueens,newYear,AREAS,applyArea,spPay,areaMul,STARS,starCount,starMul,ready,prog,done,stageDone,stagePay,nextStage,fmt,fmtS,taskText,earn,WARE,WARE_CAP,WARE_S,REC,RMAP,DECO,KRANZ,KR_M,KR_N,kranz,goalNow,valley,cartN,collect,recOpen,canMake,make,sell,sellPrice,festCheck,wishCan,deliver,nextMonday,recCount,decoCount,talMul,
+ costN,maxN,unlocked,canUnlock,act,tick,offline,newCust,custPay,serve,gold,newQueens,newYear,AREAS,applyArea,spPay,areaMul,STARS,starCount,starMul,ready,prog,done,stageDone,stagePay,nextStage,fmt,fmtS,taskText,earn,WARE,WARE_CAP,WARE_S,REC,RMAP,DECO,KRANZ,KR_M,KR_N,kranz,goalNow,kranzGoal,korbNeed,korbFull,gifts,giftTaler,takeGift,valley,cartN,collect,recOpen,canMake,make,sell,sellPrice,festCheck,wishCan,deliver,nextMonday,recCount,decoCount,talMul,
  setRnd(f){rnd=f}};
 if(typeof module!=='undefined'&&module.exports)module.exports=Kern;else root.Kern=Kern;
 })(this);
