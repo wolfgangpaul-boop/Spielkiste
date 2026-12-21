@@ -6,7 +6,7 @@
 <title>Igelschleuder</title>
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
-<script src="../sound.js"></script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../levelmap.js"></script>
 <script src="../lib/planck.min.js"></script>
 <script src="igel-kern.js"></script>
@@ -392,9 +392,7 @@ let rz=0;addEventListener('resize',()=>{pcCls();cancelAnimationFrame(rz);rz=requ
 if(save.fp)fcfg={...fcfg,...save.fp};
 load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,Math.min(save.level||1,save.max||1)));requestAnimationFrame(frame);
 if(location.hash==='#test')window.__ig={setCur:t=>{cur=t},load,shoot,special:()=>sim.special(),sim:()=>sim,state:()=>state,L:()=>L,start:()=>{started=true},X,Y,step,cam:()=>({s,ox,oy,W,H,cam,camMax,tourT})};
-// Hochkant ist alles klein: ein paarmal freundlich vorschlagen, das Handy zu drehen
-function turnTip(){if(innerHeight>innerWidth*1.2&&innerWidth<600){const k='spielkiste.igel.quer',n=+(localStorage.getItem(k)||0);if(n<3){localStorage.setItem(k,n+1);setTimeout(()=>toast('Halte das Handy quer, dann wird alles größer.',4500),1500)}}}
-GameStart.open({title:'Igelschleuder',icon:'../art/igel.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;if(camMax)tourT=2.4;intro();introHedge();turnTip()},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
+GameStart.open({title:'Igelschleuder',icon:'../art/igel.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;if(camMax)tourT=2.4;intro();introHedge()},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 }
 </script>
 </body>
