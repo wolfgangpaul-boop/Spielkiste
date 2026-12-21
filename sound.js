@@ -137,7 +137,10 @@ function sched(){
 }
 function start(){want=true;if(st.mode!==0||!ac())return;
  if(mbuf){if(msrc)return;const s=ctx.createBufferSource();s.buffer=mbuf;s.loop=true;s.loopStart=mLS;s.loopEnd=mLE;s.playbackRate.value=mrate;const t=ctx.currentTime;mgain.gain.cancelScheduledValues(t);mgain.gain.setValueAtTime(0,t);mgain.gain.linearRampToValueAtTime(MV,t+1.2);s.connect(mgain);s.start(t,mLS);msrc=s;
-  if(GAME!=='flipper'){clearTimeout(mpause);s.loop=false;try{s.stop(t+(mLE-mLS)/mrate+.2)}catch(e){}
+  if(GAME!=='flipper'){clearTimeout(mpause);s.loop=false;const dur=(mLE-mLS)/mrate;
+   // Stück am Ende immer weich ausblenden: manche Dateien enden mitten im Takt (wirkte wie ein Abbruch)
+   if(dur>8){mgain.gain.setValueAtTime(MV,t+dur-4);mgain.gain.linearRampToValueAtTime(0,t+dur)}
+   try{s.stop(t+dur+.2)}catch(e){}
    s.onended=()=>{if(msrc!==s)return;msrc=null;swap();mpause=setTimeout(()=>{if(want)start()},(15+Math.random()*15)*1000)}}
   return}
  if(mpending||!song||timer)return;nextT=ctx.currentTime+.08;timer=setInterval(sched,70)}
