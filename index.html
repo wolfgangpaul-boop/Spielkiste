@@ -15,6 +15,7 @@
 <link rel="icon" href="icon-180.png">
 <link rel="preload" href="fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="common.css">
+<script src="hochkant.js"></script>
 <script src="config.js?v=2"></script>
 <style>
 /* ---------- Startseite: Spiele-Regal statt Karten ---------- */
@@ -459,7 +460,7 @@ if(SB&&SB.url&&SB.key){
 // Neuer Stand: Eine aufs iPhone gelegte App schläft oft tagelang im Hintergrund und lädt beim Öffnen nichts neu.
 // Darum prüft die Startseite beim Zurückkommen, ob sich ihre Dateien geändert haben, und lädt sich dann still neu.
 // Mitten im Spiel wird nicht neu geladen: Das passiert erst, wenn man zur Startseite zurückkehrt.
-var Upd={files:['index.html','sound.js','common.css','levelmap.js'],base:null,due:false,hid:0,busy:false,
+var Upd={files:['index.html','sound.js','common.css','levelmap.js','hochkant.js'],base:null,due:false,hid:0,busy:false,
  sig(){return Promise.all(this.files.map(f=>fetch(f,{cache:'no-store'}).then(r=>r.ok?r.text():'')))
   .then(t=>{const s=t.join('\u0001');let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return t.some(x=>!x)?null:h+':'+s.length})},
  check(){if(this.busy||!navigator.onLine)return;this.busy=true;
