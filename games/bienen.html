@@ -288,7 +288,8 @@ NAMES.forEach(n=>{const im=new Image();im.onload=()=>{IMG[n]=im;cache.clear()};i
 // je Gebiet: gemalte Bauplätze (Lage in Pixeln des 1024er Bilds) und Bilder für die Fenster
 const AREA_ART={
  hof:{leer:{1:['leer-lavendel',397,599],2:['leer-kerzen',365,28],3:['leer-sonne',403,847],4:['leer-met',649,184]},pics:['stock2','stock2','kerzen','stock5','met']},
- alm:{leer:{1:['alm-leer-lavendel',388,596],2:['alm-leer-kerzen',370,20],3:['alm-leer-sonne',384,854],4:['alm-leer-met',654,121]},pics:['alm-p0','alm-p1','alm-p2','alm-p3','alm-p4']}};
+ alm:{leer:{1:['alm-leer-lavendel',388,596],2:['alm-leer-kerzen',370,20],3:['alm-leer-sonne',384,854],4:['alm-leer-met',654,121]},pics:['alm-p0','alm-p1','alm-p2','alm-p3','alm-p4']},
+ see:{leer:{1:['see-leer-lavendel',358,595],2:['see-leer-kerzen',287,22],3:['see-leer-sonne',453,851],4:['see-leer-met',680,191]},pics:['see-p0','see-p1','see-p2','see-p3','see-p4']}};
 let LEER={},LEERIMG={},areaLoad=0,mapSel=null;
 // Lage der Gebiete auf der Karte (Anteil von Breite/Höhe)
 const MAPPT=[[.38,.9],[.74,.75],[.25,.67],[.78,.53],[.25,.37],[.75,.25],[.25,.12]];

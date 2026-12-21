@@ -14,7 +14,7 @@ const P=[
 const AREAS=[
  {id:'hof',name:'Bienenhof',img:'hof',h:['Imkerin Rosi','Imker Franz','Kerzenmacherin Grete','Imker Hans','Kellerjunge Sepp'],p:[['Strohkörbe','Kleehonig','glas'],['Bienenstöcke','Lavendelhonig','lavendel'],['Kerzenzieherei','Kerzen','kerze'],['Bienenhaus','Sonnenblumenhonig','sonne'],['Metkeller','Met','metfl']]},
  {id:'alm',name:'Bergalm',img:'alm',h:['Sennerin Vroni','Senn Toni','Kräuterfrau Resi','Imker Alois','Kellerbursch Sepp'],p:[['Bienenkisten','Almhonig','glas'],['Alpenrosenfeld','Alpenrosenhonig','alpenrose'],['Kräuterstube','Kräuterbonbons','bonbon'],['Bienenstand','Enzianhonig','enzian'],['Felsenkeller','Bergmet','metfl']]},
- {id:'see',name:'Seeufer',soon:1},
+ {id:'see',name:'Seeufer',img:'see',h:['Fischerin Lene','Fischer Jakob','Räuchermeisterin Anni','Imker Kurt','Kellerjunge Max'],p:[['Weidenkörbe','Weidenhonig','glas'],['Kornblumenbeuten','Seerosenhonig','seerose'],['Fischräucherei','Räucherfisch','fisch'],['Uferbienenstand','Schilfhonig','schilf'],['Uferkeller','Honigmet','metfl']]},
  {id:'lavendel',name:'Lavendelfeld',soon:1},
  {id:'wein',name:'Weinberg',soon:1},
  {id:'kloster',name:'Klostergarten',soon:1},
