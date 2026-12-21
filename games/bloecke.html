@@ -275,9 +275,29 @@ function fit(){W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;dpr=Per
 function ftext(c,t,x,y,px,wt,max){c.font=`${wt} ${Math.round(px)}px Spielschrift,sans-serif`;const w=c.measureText(t).width;if(w>max){c.font=`${wt} ${Math.floor(px*max/w)}px Spielschrift,sans-serif`}c.fillText(t,x,y)}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function shade(hex,k){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))));return`rgb(${f(r)},${f(g)},${f(b)})`}
+// Gemalte Bauteile (art/bloecke/teile), alle grau und je Welt oder Steinfarbe eingefärbt. Fehlt ein Bild, bleibt die gezeichnete Fassung.
+const TEILE={};['stein','rahmen','holz'].forEach(n=>{const i=new Image();i.onload=()=>{sprites={};drawBg=null};i.src='../art/bloecke/teile/'+n+'.webp';TEILE[n]=i});
+const okT=n=>TEILE[n]&&TEILE[n].complete&&TEILE[n].naturalWidth>0;
+// Holzfläche bzw. Holzrahmen (neun Felder, Ecken unverzerrt) in den Farben der Welt
+function tint(w,h,cols,paint){const o=document.createElement('canvas');o.width=Math.ceil(w*dpr);o.height=Math.ceil(h*dpr);const c=o.getContext('2d');c.imageSmoothingQuality='high';paint(c,o.width,o.height);
+ const k=document.createElement('canvas');k.width=o.width;k.height=o.height;const x=k.getContext('2d');x.drawImage(o,0,0);x.globalCompositeOperation='multiply';const g=x.createLinearGradient(0,0,o.width*.6,o.height);g.addColorStop(0,cols[0]);g.addColorStop(.5,cols[1]);g.addColorStop(1,cols[2]);x.fillStyle=g;x.fillRect(0,0,k.width,k.height);x.globalCompositeOperation='destination-in';x.drawImage(o,0,0);return k}
+function woodFrame(c,x,y,w,h,f,cols){const im=TEILE.rahmen,N=im.naturalWidth,C=110,e=Math.round(f/72*C*dpr),M=N-2*C;
+ const k=tint(w,h,cols,(o,W,H)=>{const s=[0,C,N-C],sl=[C,M,C],dx=[0,e,W-e],wx=[e,W-2*e,e],dy=[0,e,H-e],hy=[e,H-2*e,e];for(let j=0;j<3;j++)for(let i=0;i<3;i++)if(i!==1||j!==1)o.drawImage(im,s[i],s[j],sl[i],sl[j],dx[i],dy[j],wx[i],hy[j])});
+ c.drawImage(k,x,y,k.width/dpr,k.height/dpr)}
+function woodPanel(c,x,y,w,h,r,cols){const im=TEILE.holz,k=tint(w,h,cols,(o,W,H)=>{const q=Math.min(im.naturalWidth/W,im.naturalHeight/H,1.6);o.drawImage(im,0,0,W*q,H*q,0,0,W,H)});
+ c.save();rr(c,x,y,w,h,r);c.clip();c.drawImage(k,x,y,k.width/dpr,k.height/dpr);c.restore();
+ // Fase: Licht oben, Schatten unten
+ c.save();rr(c,x,y,w,h,r);c.clip();c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.4)';rr(c,x+.5,y+1.5,w-1,h+6,r);c.stroke();c.strokeStyle='rgba(50,20,0,.34)';rr(c,x+.5,y-6,w-1,h+4.5,r);c.stroke();c.restore()}
+// Vertiefung: Schatten von der oberen Kante, Lichtkante unten
+function recess(c,x,y,w,h,r,d){c.save();rr(c,x,y,w,h,r);c.clip();let g=c.createLinearGradient(0,y,0,y+d);g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x,y,w,d);g=c.createLinearGradient(x,0,x+d*.7,0);g.addColorStop(0,'rgba(0,0,0,.32)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x,y,d*.7,h);g=c.createLinearGradient(x+w,0,x+w-d*.5,0);g.addColorStop(0,'rgba(0,0,0,.2)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x+w-d*.5,y,d*.5,h);c.restore()}
 // Ein Stein wie aus glänzendem Spielzeug-Kunststoff, einmal pro Farbe und Größe vorgemalt.
 function sprite(col,s){const key=col+s;if(sprites[key])return sprites[key];
- const S=Math.ceil(s*dpr),o=document.createElement('canvas');o.width=o.height=S;const c=o.getContext('2d');c.scale(dpr,dpr);
+ const S=Math.ceil(s*dpr),o=document.createElement('canvas');o.width=o.height=S;const c=o.getContext('2d');
+ // gemalter Keramikstein: links im Bild der graue Stein (wird mit der Farbe multipliziert), rechts nur sein Glanz
+ if(okT('stein')){const im=TEILE.stein,q=im.naturalHeight,e=Math.max(1,Math.round(S*.02));c.imageSmoothingQuality='high';
+  c.drawImage(im,0,0,q,q,e,e,S-2*e,S-2*e);c.globalCompositeOperation='multiply';c.fillStyle=col;c.fillRect(0,0,S,S);
+  c.globalCompositeOperation='destination-in';c.drawImage(im,0,0,q,q,e,e,S-2*e,S-2*e);c.globalCompositeOperation='source-over';c.drawImage(im,q,0,q,q,e,e,S-2*e,S-2*e);return sprites[key]=o}
+ c.scale(dpr,dpr);
  const m=Math.max(1,s*.04),r=s*.2;
  c.fillStyle=shade(col,-.42);rr(c,m,m,s-2*m,s-2*m,r);c.fill();
  let g=c.createLinearGradient(0,m,0,s-m);g.addColorStop(0,shade(col,.32));g.addColorStop(.55,col);g.addColorStop(1,shade(col,-.12));
@@ -293,21 +313,27 @@ function makeBg(){const o=document.createElement('canvas');o.width=W*dpr;o.heigh
  // Holzrahmen
  const x=bx-fr,y=by-fr,w=CW*cs+fr*2,h=CH*cs+fr*2;
  c.fillStyle='rgba(0,0,0,.3)';rr(c,x+2,y+6,w,h,fr*1.6);c.fill();
- let g=c.createLinearGradient(x,y,x+w,y+h);const T=THEMES[theme];g.addColorStop(0,T.f[0]);g.addColorStop(.5,T.f[1]);g.addColorStop(1,T.f[2]);
- c.fillStyle=g;rr(c,x,y,w,h,fr*1.6);c.fill();
+ const T=THEMES[theme],WD=okT('rahmen')&&okT('holz');
+ let g=c.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,T.f[0]);g.addColorStop(.5,T.f[1]);g.addColorStop(1,T.f[2]);
+ if(!WD){c.fillStyle=g;rr(c,x,y,w,h,fr*1.6);c.fill();
  c.save();rr(c,x,y,w,h,fr*1.6);c.clip();c.strokeStyle='rgba(140,80,30,.18)';c.lineWidth=1.2;
  for(let i=0;i<14;i++){const yy=y+h*i/14+Math.sin(i*2.3)*4;c.beginPath();c.moveTo(x,yy);c.bezierCurveTo(x+w*.3,yy+6,x+w*.6,yy-6,x+w,yy+3);c.stroke()}c.restore();
- c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;rr(c,x+2,y+2,w-4,h-4,fr*1.5);c.stroke();
+ c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;rr(c,x+2,y+2,w-4,h-4,fr*1.5);c.stroke()}
  // Spielfeld
  c.fillStyle=T.w[1];rr(c,bx-2,by-2,CW*cs+4,CH*cs+4,cs*.3);c.fill();
  g=c.createLinearGradient(0,by,0,by+CH*cs);g.addColorStop(0,T.w[0]);g.addColorStop(1,T.w[1]);c.fillStyle=g;c.fillRect(bx,by,CW*cs,CH*cs);
+ if(WD){ // Mulden: jede Zelle leicht eingedrückt, dann Schatten des Rahmens und zuletzt der Rahmen selbst
+  for(let yy=0;yy<CH;yy++)for(let xx=0;xx<CW;xx++){const X=bx+xx*cs+1.5,Y=by+yy*cs+1.5,q=cs-3,r=cs*.16;c.fillStyle='rgba(255,255,255,.07)';rr(c,X,Y,q,q,r);c.fill();c.fillStyle='rgba(0,0,0,.1)';rr(c,X,Y,q,q*.96,r);c.fill();c.fillStyle='rgba(255,255,255,.05)';rr(c,X+1,Y+cs*.12,q-2,q-cs*.14,r);c.fill()}
+  recess(c,bx-2,by-2,CW*cs+4,CH*cs+4,cs*.3,cs*1.1);woodFrame(c,x,y,w,h,fr,T.f)}
+ else{
  for(let yy=0;yy<CH;yy++)for(let xx=0;xx<CW;xx++){c.fillStyle=(xx+yy)%2?'rgba(255,255,255,.025)':'rgba(255,255,255,.05)';rr(c,bx+xx*cs+1.5,by+yy*cs+1.5,cs-3,cs-3,cs*.16);c.fill()}
  g=c.createLinearGradient(0,by,0,by+cs*1.2);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(bx,by,CW*cs,cs*1.2);
+ }
  // Seitenfächer
  const sx=side.x,sw=side.w;
- const box=(yy,hh,label)=>{c.fillStyle='rgba(0,0,0,.25)';rr(c,sx+1,yy+4,sw,hh,cs*.5);c.fill();g=c.createLinearGradient(sx,yy,sx,yy+hh);g.addColorStop(0,T.f[0]);g.addColorStop(1,T.f[2]);c.fillStyle=g;rr(c,sx,yy,sw,hh,cs*.5);c.fill();
-  c.fillStyle=T.w[1];rr(c,sx+cs*.22,yy+cs*.95,sw-cs*.44,hh-cs*1.17,cs*.32);c.fill();
-  c.fillStyle=shade(T.f[2],-.55);c.textAlign='center';c.textBaseline='middle';ftext(c,label,sx+sw/2,yy+cs*.5,Math.max(14,cs*.78),800,sw-cs*.3)};
+ const box=(yy,hh,label)=>{c.fillStyle='rgba(0,0,0,.25)';rr(c,sx+1,yy+4,sw,hh,cs*.5);c.fill();if(WD)woodPanel(c,sx,yy,sw,hh,cs*.5,T.f);else{g=c.createLinearGradient(sx,yy,sx,yy+hh);g.addColorStop(0,T.f[0]);g.addColorStop(1,T.f[2]);c.fillStyle=g;rr(c,sx,yy,sw,hh,cs*.5);c.fill()}
+  c.fillStyle=T.w[1];rr(c,sx+cs*.22,yy+cs*.95,sw-cs*.44,hh-cs*1.17,cs*.32);c.fill();if(WD)recess(c,sx+cs*.22,yy+cs*.95,sw-cs*.44,hh-cs*1.17,cs*.32,cs*.55);
+  c.fillStyle=shade(T.f[2],WD?-.76:-.55);c.textAlign='center';c.textBaseline='middle';ftext(c,label,sx+sw/2,yy+cs*.5,Math.max(14,cs*.78),800,sw-cs*.3)};
  side.hold={x:sx,y:side.y,w:sw,h:Math.round(cs*3.4)};box(side.hold.y,side.hold.h,'Halten');
  side.next={x:sx,y:side.hold.y+side.hold.h+cs*.6,w:sw,h:Math.round(cs*7.6)};box(side.next.y,side.next.h,'Nächste');
  side.info={x:sx,y:side.next.y+side.next.h+cs*.6,w:sw,h:Math.round(cs*5.2)};box(side.info.y,side.info.h,mode==='sprint'?'Zeit':mode==='tasks'&&tdef?(tdef.kind==='clear'?'Schutt':'Reihen'):'Reihen');
