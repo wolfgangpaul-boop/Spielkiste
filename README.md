@@ -35,7 +35,7 @@ Regeln: Welt-Hintergrund `bg` als gemaltes Bild (hochkant, ca. 800×1600, webp) 
 
 ## Startbildschirm je Spiel (`GameStart` in `levelmap.js`)
 
-Jedes Spiel mit Leveln öffnet zuerst seinen Startbildschirm mit drei getrennten Wegen: **Weiterspielen** (aktuelles Level), **Levelkarte**, **Freies Spiel** (Pfeilwege und Sudoku zusätzlich **Tagesrätsel**). Zurück im Spiel und Zurück in der Levelkarte führen hierher, Zurück auf dem Startbildschirm zur Spielkiste. Kein „Tippe zum Starten“ mehr.
+Jedes Spiel mit Leveln öffnet zuerst seinen Startbildschirm mit drei getrennten Wegen: **Weiterspielen** (aktuelles Level), **Levelkarte**, **Freies Spiel** (Pfeilwege und Sudoku zusätzlich **Tagesrätsel**). Er ist das Menü des Spiels: Der Knopf „Menü“ im Spiel und Zurück in der Levelkarte führen hierher. Zurück im Spiel und auf dem Startbildschirm führt mit einem Tipp zur Spielkiste. Kein „Tippe zum Starten“ mehr.
 
 ```js
 GameStart.open({

@@ -118,7 +118,7 @@ html #viewer .pp[hidden]{display:none}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Level</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Menü</button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar" id="dock">
  <div id="palw"><button class="pp" id="pp0" type="button" aria-label="Vorige Farben"></button><div id="pal" role="listbox" aria-label="Farben"></div><button class="pp" id="pp1" type="button" aria-label="Weitere Farben"></button></div>
@@ -500,8 +500,8 @@ function openMap(back){
  LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
   special:n=>n%8===0?{kind:'end'}:null,free:{onClick:()=>openHome(true)},onBack:back,onPick:n=>{Sound.play('tap');if(n!==level||won||mode!=='level')load(n);intro()}});
 }
-$('lvbtn').onclick=()=>{Sound.play('tap');openMap(()=>openHome())}; // Zurück aus der Karte führt immer zur Startseite des Spiels
-$('back').onclick=()=>{Sound.play('tap');openHome()};
+$('lvbtn').onclick=()=>{Sound.play('tap');openHome()}; // Menü = Startseite des Spiels
+$('back').onclick=()=>{Sound.play('tap');$('hback').click()}; // Zurück im Spiel: mit einem Tipp zur Spielkiste (speichert über hback)
 $('hback').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ready){layout();[...$('pal').children].forEach(b=>swatchArt(b.firstChild,+b.dataset.k));pagePal(sel)}})});
