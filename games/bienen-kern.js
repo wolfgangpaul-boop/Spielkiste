@@ -18,7 +18,7 @@ const AREAS=[
  {id:'lavendel',name:'Lavendelfeld',sp:'bluete',img:'lavendelfeld',h:['Madame Colette','Pierre','Seifensiederin Margot','Imker Louis','Kellerjunge Luc'],p:[['Lavendelkörbe','Lavendelhonig','lavendel'],['Lavendelbeuten','Duftsäckchen','duftsack'],['Seifensiederei','Lavendelseife','seife'],['Olivenbienenstand','Thymianhonig','glas'],['Gewölbekeller','Honigwein','metfl']]},
  {id:'wein',name:'Weinberg',sp:'lese',img:'weinberg',h:['Winzerin Klara','Winzer Georg','Kelterin Rosa','Imker Fritz','Kellerjunge Paul'],p:[['Rebenkörbe','Rebenhonig','glas'],['Traubenbeuten','Weintrauben','traube'],['Kelterhaus','Traubensaft','saft'],['Winzerbienenstand','Kastanienhonig','glas'],['Weinkeller','Rotwein','weinfl']]},
  {id:'kloster',name:'Klostergarten',sp:'ruhe',img:'kloster',h:['Schwester Agnes','Bruder Anselm','Schwester Hildegard','Bruder Benedikt','Novize Felix'],p:[['Klosterkörbe','Lindenhonig','glas'],['Kräuterbeuten','Klosterkräuter','kraeuter'],['Likörbrennerei','Kräuterlikör','likoer'],['Kapellenbienenstand','Wachskerzen','kerze'],['Klosterkeller','Klostermet','metfl']]},
- {id:'obst',name:'Obstgarten',sp:'apfel',soon:1}];
+ {id:'obst',name:'Obstgarten',sp:'apfel',img:'obstgarten',h:['Bäuerin Liesl','Bauer Sepp','Mostmeister Karl','Bäckerin Marie','Kellerjunge Toni'],p:[['Obstkörbe','Apfelblütenhonig','glas'],['Birnenbeuten','Birnen','birne'],['Mosterei','Apfelsaft','saft'],['Backhäuschen','Apfelkuchen','kuchen'],['Obstkeller','Apfelmet','metfl']]}];
 function applyArea(s){let a=AREAS[(s&&s.area)||0]||AREAS[0];if(a.soon)a=AREAS[0];a.p.forEach((q,i)=>{P[i].name=q[0];P[i].prod=q[1];P[i].img=q[2];HELP[i].n=a.h[i]});return a}
 const N=P.length,PIDX={};P.forEach((p,i)=>PIDX[p.id]=i);
 // Helfer: arbeiten von selbst, auch wenn das Spiel zu ist

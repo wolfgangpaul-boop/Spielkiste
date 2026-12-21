@@ -283,7 +283,7 @@ const away=s.t?Math.max(0,(now()-s.t)/1000):0;
 
 // ---------- Bilder ----------
 const IMG={};let hofImg=null,hofGrey=null;
-const NAMES=['glas','kerze','metfl','lavendel','sonne','klee','taler','biene','goldbiene','strauss','frau','junge','opa','maedchen','imker','gaertner','rosette','markt','lager','herz','apfel','stock2','kerzen','met','stock5','kuh','kiste','korb'];
+const NAMES=['glas','kerze','metfl','lavendel','sonne','klee','taler','biene','goldbiene','strauss','frau','junge','opa','maedchen','imker','gaertner','rosette','markt','lager','herz','apfel','stock2','kerzen','met','stock5','kuh','kiste','korb','fallapfel'];
 NAMES.forEach(n=>{const im=new Image();im.onload=()=>{IMG[n]=im;cache.clear()};im.src=src(n)});
 // je Gebiet: gemalte Bauplätze (Lage in Pixeln des 1024er Bilds) und Bilder für die Fenster
 const AREA_ART={
@@ -292,9 +292,11 @@ const AREA_ART={
  see:{leer:{1:['see-leer-lavendel',358,595],2:['see-leer-kerzen',287,22],3:['see-leer-sonne',453,851],4:['see-leer-met',680,191]},pics:['see-p0','see-p1','see-p2','see-p3','see-p4']},
  lavendel:{leer:{1:['lavendel-leer-lavendel',266,525],2:['lavendel-leer-kerzen',226,33],3:['lavendel-leer-sonne',390,747],4:['lavendel-leer-met',612,160]},pics:['lavendel-p0','lavendel-p1','lavendel-p2','lavendel-p3','lavendel-p4']},
  wein:{leer:{1:['wein-leer-lavendel',266,526],2:['wein-leer-kerzen',228,0],3:['wein-leer-sonne',348,776],4:['wein-leer-met',682,174]},pics:['wein-p0','wein-p1','wein-p2','wein-p3','wein-p4']},
- kloster:{leer:{1:['kloster-leer-lavendel',267,526],2:['kloster-leer-kerzen',251,68],3:['kloster-leer-sonne',365,791],4:['kloster-leer-met',719,185]},pics:['kloster-p0','kloster-p1','kloster-p2','kloster-p3','kloster-p4']}};
+ kloster:{leer:{1:['kloster-leer-lavendel',267,526],2:['kloster-leer-kerzen',251,68],3:['kloster-leer-sonne',365,791],4:['kloster-leer-met',719,185]},pics:['kloster-p0','kloster-p1','kloster-p2','kloster-p3','kloster-p4']},
+ obst:{leer:{1:['obst-leer-lavendel',367,528],2:['obst-leer-kerzen',230,49],3:['obst-leer-sonne',406,822],4:['obst-leer-met',656,192]},pics:['obst-p0','obst-p1','obst-p2','obst-p3','obst-p4']}};
 let LEER={},LEERIMG={},areaLoad=0,mapSel=null;
 // Lage der Gebiete auf der Karte (Anteil von Breite/Höhe)
+const SPTXT={kuh:'Ab und zu zieht eine Kuhherde vorbei. Tippe sie an.',boot:'Im Teich treibt manchmal eine Kiste voller Waren.',bluete:'Ab und zu kommt eine Blütewelle mit dreifacher Ernte.',lese:'Zur Weinlese steht ab und zu ein Korb Trauben bereit.',ruhe:'Die Helfer arbeiten doppelt so lange, wenn das Spiel zu ist.',apfel:'Unter den Bäumen liegen manchmal Äpfel zum Aufsammeln.'};
 const MAPPT=[[.38,.9],[.74,.75],[.25,.67],[.78,.53],[.25,.37],[.75,.25],[.25,.12]];
 const areaPic=i=>(AREA_ART[AREA.id]||AREA_ART.hof).pics[i];
 function loadArea(){const tb=document.querySelector('header .ttl b');if(tb)tb.textContent=AREA.name;const tok=++areaLoad,art=AREA_ART[AREA.id]||AREA_ART.hof;hofImg=null;hofGrey=null;LEER=art.leer;LEERIMG={};hofKey='';
@@ -417,7 +419,7 @@ function drawCrowd(t,dt){const H=MW*.15;
 
 // ---------- Besonderheiten der Gebiete ----------
 // Kühe ziehen unten über die Wiese, eine Kiste treibt auf dem Wasser, Weinlese-Korb und Äpfel liegen kurz bereit
-const SPS=[];const SPSPOT={lese:[[.84,.78],[.88,1.06],[.25,.98]],apfel:[[.16,.60],[.33,.98],[.62,1.16]],boot:[[.8,.81]]};
+const SPS=[];const SPSPOT={lese:[[.84,.78],[.88,1.06],[.25,.98]],apfel:[[.30,.88],[.27,1.20],[.78,.92]],boot:[[.8,.81]]};
 // unterster sichtbarer Punkt der Wiese (am Handy liegt die Leiste über dem Bild)
 function lowV(){const f=document.querySelector('footer').getBoundingClientRect();const bot=(f.left<X(.5)&&f.right>X(.5))?f.top:VH;return Math.min(1.32,(bot-MY)/MW-.11)}
 function spawnSp(kind){if(busy())return;
@@ -426,7 +428,7 @@ function spawnSp(kind){if(busy())return;
  if(kind==='kuh'){const l2r=Math.random()<.5;SPS.push({k:kind,n:'kuh',u0:l2r?-.15:1.15,u1:l2r?1.15:-.15,v:lowV(),d:18,t:0,sz:.22,flip:!l2r})}
  else if(kind==='boot'){const q=SPSPOT.boot[0];SPS.push({k:kind,n:'kiste',u0:q[0],u1:q[0],v:q[1],d:25,t:0,sz:.14})}
  else if(kind==='lese'){const q=SPSPOT.lese[Math.floor(Math.random()*3)];SPS.push({k:kind,n:'korb',u0:q[0],u1:q[0],v:q[1],d:25,t:0,sz:.11})}
- else if(kind==='apfel'){for(const q of SPSPOT.apfel)SPS.push({k:kind,n:'apfel',u0:q[0],u1:q[0],v:q[1],d:25,t:0,sz:.09})}}
+ else if(kind==='apfel'){for(const q of SPSPOT.apfel)SPS.push({k:kind,n:'fallapfel',u0:q[0],u1:q[0],v:q[1],d:25,t:0,sz:.09})}}
 function spStep(dt,t){for(let i=SPS.length-1;i>=0;i--){const o=SPS[i];o.t+=dt;if(o.t>=o.d){SPS.splice(i,1);continue}
  const u=o.t/o.d,x=X(o.u0+(o.u1-o.u0)*u),bob=o.k==='kuh'?Math.abs(Math.sin(t*6))*MW*.006:Math.sin(t*2.5+i)*MW*.006,y=Y(o.v)-bob;o.x=x;o.y=y;
  const fade=Math.min(1,o.t*3,(o.d-o.t)*2),c=spr(o.n,MW*o.sz,MW*o.sz);
@@ -549,10 +551,10 @@ function renderBook(){const b=$('bbody');const y=$('book').querySelector('.box')
   h+=`<div class="mi"><h3>${mapSel>open?'Noch verborgen':A.name}</h3>`;
   if(mapSel>open)h+=`<p class="info">Verdiene in einem Jahr ${fmt(K.crown(open))} Taler auf ${open===(s.area||0)?'diesem Gebiet':'der '+K.AREAS[open].name}, dann gewinnst du die Erntekrone.</p>`+(open===(s.area||0)?`<div class="bar"><b style="width:${Math.min(100,s.st.yearEarned/K.crown(open)*100)}%"></b></div>`:'');
   else if(!K.ready(mapSel))h+=`<p class="info">Dieses Gebiet wird gerade angelegt und kommt bald.</p>`;
-  else{h+=`<p class="info">${n<3?`Stern ${n+1}: alle Betriebe auf Stufe ${K.STARS[n]}.`:'Alle drei Sterne gesammelt.'} Jeder Stern bringt für immer 10 % mehr.</p>`;
+  else{if(A.sp)h+=`<p class="info">${SPTXT[A.sp]}</p>`;h+=`<p class="info">${n<3?`Stern ${n+1}: alle Betriebe auf Stufe ${K.STARS[n]}.`:'Alle drei Sterne gesammelt.'} Jeder Stern bringt für immer 10 % mehr.</p>`;
    if(nq<1)h+=`<p class="need">Verdiene in diesem Jahr mehr Taler, dann kannst du ein neues Bienenjahr beginnen.</p>`;
-   else h+=`<p class="info">Ein neues Jahr bringt <b>+${nq}</b> ${nq===1?'Königin':'Königinnen'}.</p><button class="btn big wide" data-ny="${mapSel}">${mapSel===(s.area||0)?'Neues Jahr hier':'Neues Jahr dort'}</button><p class="need">Du fängst wieder klein an. Königinnen, Sterne, Hofstufe und Vorratskammer bleiben.</p>`}
-  h+=`<p class="info qline">${s.queens} ${s.queens===1?'Königin':'Königinnen'} (+${s.queens*3} %) · ${K.starCount(s)} ${K.starCount(s)===1?'Stern':'Sterne'} (+${K.starCount(s)*10} %)</p></div>`;
+   else h+=`<p class="info">Ein neues Jahr bringt <b>+${fmt(nq)}</b> ${nq===1?'Königin':'Königinnen'}.</p><button class="btn big wide" data-ny="${mapSel}">${mapSel===(s.area||0)?'Neues Jahr hier':'Neues Jahr dort'}</button><p class="need">Du fängst wieder klein an. Königinnen, Sterne, Hofstufe und Vorratskammer bleiben.</p>`}
+  h+=`<p class="info qline">${fmt(s.queens)} ${s.queens===1?'Königin':'Königinnen'} (+${fmt(s.queens*3)} %) · ${K.starCount(s)} ${K.starCount(s)===1?'Stern':'Sterne'} (+${K.starCount(s)*10} %)</p></div>`;
   b.innerHTML=h;b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{mapSel=+x.dataset.m;Sound.play('tap');renderBook()});
   b.querySelectorAll('[data-ny]').forEach(x=>x.onclick=()=>{const n=K.newYear(s,+x.dataset.ny);if(!n)return;s=n;mapSel=null;AREA=K.applyArea(s);crowd.length=0;SPS.length=0;loadArea();hud();$('book').hidden=true;Sound.play('win');burst(VW/2,VH/2,30);toast(AREA.id==='hof'?'Ein neues Bienenjahr beginnt.':'Willkommen: '+AREA.name+'.');after()})}
  $('book').querySelector('.box').scrollTop=y}
