@@ -43,7 +43,7 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 /* Beet: Kreuzwort-Gitter */
 #beet{position:absolute}
 .c{position:absolute;box-sizing:border-box;border-radius:22%;display:grid;place-items:center;
- background:rgba(255,248,230,.20);box-shadow:inset 0 2px 5px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(255,244,222,.28)}
+ background:rgba(38,24,8,.42);box-shadow:inset 0 3px 6px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,244,222,.5),0 1px 0 rgba(255,244,222,.25)}
 .c b{font-weight:800;line-height:1;color:#3e2a16;opacity:0;transform:scale(.3)}
 .c.on{background:var(--tile,linear-gradient(#fffaf0,#f1e2c2));box-shadow:0 3px 0 rgba(90,55,20,.55),0 5px 8px rgba(0,0,0,.3),inset 0 1px 0 #fff}
 .c.art{background:var(--tile) center/100% 100% no-repeat;box-shadow:0 4px 6px rgba(0,0,0,.28)}
@@ -469,7 +469,7 @@ function load(n,fresh){
  const s=resume?c.p:isFree(n)?freshFree():puzzleOf(n);P=parse(s);
  cur=resume?c:{n,p:s,found:[],rev:[],bonus:[],h:0,order:null,g:isFree(n)?save.free.g:undefined};
  if(!cur.order||cur.order.length!==P.letters.length)cur.order=shuffle([...P.letters.keys()]);
- save[slot]=cur;if(!isDaily(n)&&!isFree(n))save.level=n;local();
+ save[slot]=cur;save.mode=isFree(n)?'free':'lv';if(!isDaily(n)&&!isFree(n))save.level=n;local();
  path=[];tapMode=false;busy=false;
  const W=worldOf(n);document.body.dataset.w=W.w;Scene.set(ART[W.w]);
  lvlText=isDaily(n)?['Tagesrätsel']:isFree(n)?[`${P.letters.length} Blüten · ${GNAMES[W.w]}`,`${P.letters.length} Blüten`]:[`Level ${n} · ${W.name}`,`Level ${n}`];fitLvl();
@@ -492,15 +492,15 @@ function layout(){
  const side=W>H*1.15&&W>=640;
  let D,bx,by,bw,bh,wx,wy,px,py,pw,G,cs;
  // Kranz so groß wie möglich, aber das Beet behält lesbare Felder (mind. 42 px): bei großen Beeten wird der Kranz kleiner
- const fitCs=()=>{G=Math.max(3,Math.round(Math.min(bw/P.W,bh/P.H)*.08));return Math.floor(Math.min((bw-(P.W-1)*G)/P.W,(bh-(P.H-1)*G)/P.H,side?78:64))};
+ const fitCs=()=>{G=Math.max(3,Math.round(Math.min(bw/P.W,bh/P.H)*.08));return Math.floor(Math.min((bw-(P.W-1)*G)/P.W,(bh-(P.H-1)*G)/P.H,side?78:W>=700?72:64))};
  const place=D0=>{D=D0;if(side){wx=W-D-Math.max(16,(W/2-D)/2);wy=(H-D)/2+28;bx=16;by=12;bw=wx-40;bh=H-24;px=wx;pw=D;py=wy-64}
-  else{wx=(W-D)/2;wy=H-D-6;px=0;pw=W;py=wy-60;bx=10;by=8;bw=W-20;bh=py-by-6}};
- const Dmax=side?Math.min(H*.8,W*.42,460):Math.min(W*.84,H*.47,400),Dmin=side?Math.min(H*.6,300):Math.min(W*.55,190);
+  else{const ph=H<460?54:60;wx=(W-D)/2;wy=H-D-6;px=0;pw=W;py=wy-ph;bx=8;by=6;bw=W-16;bh=py-by-4}};
+ const Dmax=side?Math.min(H*.8,W*.42,460):Math.min(W*.84,H*.47,W>=700?460:400),Dmin=side?Math.min(H*.6,300):Math.min(W*.55,190);
  for(let d=Dmax;;d-=6){place(Math.max(Dmin,d));cs=fitCs();if(cs>=42||d<=Dmin)break}
  cs=Math.max(20,cs);
  const gw=P.W*cs+(P.W-1)*G,gh=P.H*cs+(P.H-1)*G;
  const beet=$('beet');Object.assign(beet.style,{left:(bx+(bw-gw)/2)+'px',top:(by+Math.max(0,(bh-gh)/2))+'px',width:gw+'px',height:gh+'px'});
- cells.forEach((c,key)=>{const [x,y]=key.split(',').map(Number);Object.assign(c.e.style,{left:x*(cs+G)+'px',top:y*(cs+G)+'px',width:cs+'px',height:cs+'px',fontSize:Math.round(cs*.56)+'px'})});
+ cells.forEach((c,key)=>{const [x,y]=key.split(',').map(Number);Object.assign(c.e.style,{left:x*(cs+G)+'px',top:y*(cs+G)+'px',width:cs+'px',height:cs+'px',fontSize:Math.round(cs*(cs<34?.64:.56))+'px'})});
  const wd=$('word');Object.assign(wd.style,{left:px+'px',top:py+'px',width:pw+'px',height:'56px'});
  const wh=$('wheel');Object.assign(wh.style,{left:wx+'px',top:wy+'px',width:D+'px',height:D+'px'});
  const b=Math.round(D*(k<=4?.34:k===5?.31:k===6?.28:.26)),R=D/2-b/2-D*.06;
@@ -537,7 +537,8 @@ wheel.addEventListener('pointerdown',e=>{if(busy||LevelMap.isOpen)return;const p
 wheel.addEventListener('pointermove',e=>{if(!down||e.pointerId!==down.id)return;const p=local2(e);finger=p;
  if(Math.hypot(p.x-down.x,p.y-down.y)>geo.b*.3)down.moved=true;
  if(down.handled&&!down.moved)return;
- if(tapMode&&down.moved&&down.handled){/* im Tippmodus kein Ziehen */return}
+ // im Tippmodus losgewischt: neues Wort ab dieser Blüte
+ if(down.handled){down.handled=false;tapMode=false;path=[down.i];showWord()}
  const i=hit(p.x,p.y,.4);
  if(i>=0){if(!path.includes(i))addLetter(i);else if(path.length>1&&path[path.length-2]===i){path.pop();Sound.play('tap',{rate:.8});showWord()}}
  drawVine()});
@@ -733,7 +734,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()})
 addEventListener('pagehide',persist);
 Sound.song({bpm:76,mel:[72,0,76,0,79,0,0,0,77,0,76,0,72,0,0,0,74,0,77,0,81,0,0,0,79,0,77,0,76,0,0,0],bass:[48,53,55,48,50,53,55,48]});
 let started=false;
-const startLv=save.cur&&save.cur.n?(isDaily(save.cur.n)&&save.cur.n!==DAILY+today()?save.level||1:save.cur.n):save.level||1;
+const startLv=save.mode==='free'&&save.fcur&&save.fcur.p?FREE:save.cur&&save.cur.n?(isDaily(save.cur.n)&&save.cur.n!==DAILY+today()?save.level||1:save.cur.n):save.level||1;
 load(startLv);
 document.fonts&&document.fonts.ready.then(()=>{layout();fitLvl()});
 Sound.splash('Wortgarten',()=>{started=true;layout();coach(level)},'',()=>{started=true;openFree(()=>{layout();coach(level)})});
