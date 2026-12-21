@@ -216,7 +216,7 @@ window.Sound={play,roll,start,stop,button,splash,rate,song(s){song=s;step=0},sta
   if(st.move){dot.style.setProperty('--dx',st.move[0]+'px');dot.style.setProperty('--dy',st.move[1]+'px')}
   tip.innerHTML=`${run.steps.length>1?`<small>${run.i+1} von ${run.steps.length}</small>`:''}${st.text}<br><button type="button">Verstanden</button>`;
   tip.querySelector('button').onclick=e=>{e.stopPropagation();next()};
-  const place=()=>{if(!run)return;const cov=document.querySelector('.lm,.splash');tip.style.visibility=cov?'hidden':'';if(cov){dot.style.display='none';run.raf=requestAnimationFrame(place);return}const p=st.at&&st.at();if(p){dot.style.left=p.x+'px';dot.style.top=p.y+'px';dot.style.display=''}else dot.style.display='none';
+  const place=()=>{if(!run)return;const cov=document.querySelector('.lm,.splash,.gs');tip.style.visibility=cov?'hidden':'';if(cov){dot.style.display='none';run.raf=requestAnimationFrame(place);return}const p=st.at&&st.at();if(p){dot.style.left=p.x+'px';dot.style.top=p.y+'px';dot.style.display=''}else dot.style.display='none';
    const y=p?p.y:innerHeight/2;if(st.tip==='top'){tip.style.bottom='';tip.style.top='calc(10px + env(safe-area-inset-top))'}else if(st.tip==='bottom'){tip.style.top='';tip.style.bottom='calc(96px + env(safe-area-inset-bottom))'}else if(y>innerHeight*.55){tip.style.top='';tip.style.bottom=(innerHeight-y+52)+'px'}else{tip.style.bottom='';tip.style.top=(y+52)+'px'}
    run.raf=requestAnimationFrame(place)};
   cancelAnimationFrame(run.raf);place()}
@@ -276,7 +276,7 @@ window.Perf=(()=>{
  const iv=[];let last=0,calm=0,sum=0;
  function watch(){if(watching)return;watching=true;calm=performance.now()+3000;
   const tick=t=>{requestAnimationFrame(tick);
-   if(document.hidden||document.querySelector('.lm,.splash,.overlay:not([hidden])')){last=0;iv.length=0;sum=0;return}
+   if(document.hidden||document.querySelector('.lm,.splash,.gs,.overlay:not([hidden])')){last=0;iv.length=0;sum=0;return}
    if(last&&t>calm){iv.push(t-last);sum+=t-last;if(sum>=2000&&iv.length>=20){check();iv.length=0;sum=0}}last=t};
   requestAnimationFrame(tick);
   document.addEventListener('visibilitychange',()=>{last=0;calm=performance.now()+1500});
