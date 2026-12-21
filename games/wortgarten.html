@@ -560,7 +560,7 @@ function submit(){
  if(P.bonus.has(w)){
   if(cur.bonus.includes(w)){toast('Dieses Wort liegt schon im Körbchen.');clearWord('ok');Sound.play('tap');return}
   cur.bonus.push(w);persist();Sound.play('pop',{rate:1.1});flyTo($('bag'),()=>{bagUI();const b=$('bag');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')});
-  if(!Coach.seen('wortgarten-korb'))setTimeout(()=>Coach.run('wortgarten-korb',[{id:'korb',at:()=>elPt($('bag')),text:'Dieses Wort steht nicht im Beet. Es kommt in dein Körbchen.'}]),600);
+  if(!Coach.seen('wortgarten-korb'))setTimeout(()=>Coach.run('wortgarten-korb',[{id:'korb',at:()=>elPt($('bag')),text:'Dieses Wort steht nicht im Beet. Es kommt in dein Körbchen.',tip:'top'}]),600);
   return}
  t.classList.remove('bad');void t.offsetWidth;t.classList.add('bad');Sound.play('bump');
  setTimeout(()=>{path=[];showWord()},450);
@@ -670,7 +670,7 @@ function coach(n){
   const w=P.words.find((o,i)=>!wordFound(i));if(!w)return;const a=[...w.w],i0=blos.findIndex(o=>o.ch===a[0]),i1=blos.findIndex((o,j)=>o.ch===a[1]&&j!==i0);
   const p0=blPt(i0),p1=blPt(i1);
   Coach.run('wortgarten',[
-   {id:'swipe',at:()=>blPt(i0),move:[p1.x-p0.x,p1.y-p0.y],text:'Fahre mit dem Finger über die Blüten, Buchstabe für Buchstabe. So wächst ein Wort ins Beet. Antippen geht auch.'},
+   {id:'swipe',at:()=>blPt(i0),move:[p1.x-p0.x,p1.y-p0.y],text:'Fahre mit dem Finger über die Blüten, Buchstabe für Buchstabe. So wächst ein Wort ins Beet. Antippen geht auch.',tip:'top'},
    {id:'hint',at:()=>elPt($('hint')),text:'Wenn du nicht weiterweißt, hilft dir der Knopf „Tipp“.'}]);return}
  if((n>=4||isFree(n))&&!Coach.seen('wortgarten-mix')){Coach.run('wortgarten-mix',[{id:'mix',at:()=>elPt($('mix')),text:'Mit „Mischen“ bekommen die Blüten neue Plätze. So sieht man oft ein neues Wort.'}]);return}
 }
