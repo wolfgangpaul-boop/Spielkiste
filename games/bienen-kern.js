@@ -16,7 +16,7 @@ const AREAS=[
  {id:'alm',name:'Bergalm',sp:'kuh',img:'alm',h:['Sennerin Vroni','Senn Toni','Kräuterfrau Resi','Imker Alois','Kellerbursch Sepp'],p:[['Bienenkisten','Almhonig','glas'],['Alpenrosenfeld','Alpenrosenhonig','alpenrose'],['Kräuterstube','Kräuterbonbons','bonbon'],['Bienenstand','Enzianhonig','enzian'],['Felsenkeller','Bergmet','metfl']]},
  {id:'see',name:'Seeufer',sp:'boot',img:'see',h:['Fischerin Lene','Fischer Jakob','Räuchermeisterin Anni','Imker Kurt','Kellerjunge Max'],p:[['Weidenkörbe','Weidenhonig','glas'],['Kornblumenbeuten','Seerosenhonig','seerose'],['Fischräucherei','Räucherfisch','fisch'],['Uferbienenstand','Schilfhonig','schilf'],['Uferkeller','Honigmet','metfl']]},
  {id:'lavendel',name:'Lavendelfeld',sp:'bluete',img:'lavendelfeld',h:['Madame Colette','Pierre','Seifensiederin Margot','Imker Louis','Kellerjunge Luc'],p:[['Lavendelkörbe','Lavendelhonig','lavendel'],['Lavendelbeuten','Duftsäckchen','duftsack'],['Seifensiederei','Lavendelseife','seife'],['Olivenbienenstand','Thymianhonig','glas'],['Gewölbekeller','Honigwein','metfl']]},
- {id:'wein',name:'Weinberg',sp:'lese',soon:1},
+ {id:'wein',name:'Weinberg',sp:'lese',img:'weinberg',h:['Winzerin Klara','Winzer Georg','Kelterin Rosa','Imker Fritz','Kellerjunge Paul'],p:[['Rebenkörbe','Rebenhonig','glas'],['Traubenbeuten','Weintrauben','traube'],['Kelterhaus','Traubensaft','saft'],['Winzerbienenstand','Kastanienhonig','glas'],['Weinkeller','Rotwein','weinfl']]},
  {id:'kloster',name:'Klostergarten',sp:'ruhe',soon:1},
  {id:'obst',name:'Obstgarten',sp:'apfel',soon:1}];
 function applyArea(s){let a=AREAS[(s&&s.area)||0]||AREAS[0];if(a.soon)a=AREAS[0];a.p.forEach((q,i)=>{P[i].name=q[0];P[i].prod=q[1];P[i].img=q[2];HELP[i].n=a.h[i]});return a}
