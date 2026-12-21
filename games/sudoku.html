@@ -42,6 +42,7 @@ footer .tb[hidden]{display:none}
 footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 @keyframes pulse{50%{filter:brightness(1.3);transform:scale(1.08)}}
 @media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#lvl{font-size:15px}footer.bar{gap:5px}footer .tb{min-width:0;font-size:13px}}
+@media(max-width:430px){footer.bar{gap:5px}footer .tb{min-width:0}} /* sechs Knöpfe beim Riesen-Sudoku */
 
 #stage{flex:1;position:relative;z-index:1;min-height:0}
 #wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
@@ -359,8 +360,9 @@ function layout(){
  const lines=(k,b)=>(k/b-1)*thick+(k-k/b)*thin+2*O;
  const fit=(w,h)=>Math.floor(Math.min((w-lines(N,BW))/N,(h-lines(N,BH))/N));
  // A: Zahlen unter dem Brett
- const rows=padRows(Math.min(W,N===16?900:760),G),perRow=rows[0],rowsA=rows.length;
- const bA=Math.max(50,Math.min(N<=6?96:N===16?64:76,(Math.min(W,rowsA>1?620:760)-(perRow-1)*G)/perRow)),hA=rowsA*bA*(rowsA>1?1:1.1)+(rowsA-1)*G,csA=fit(W,H-hA-16);
+ // Riesen-Sudoku auf niedrigen Handys: zwei Reihen zu acht mit schmalen Knöpfen, damit das Brett groß bleibt
+ const flat=N===16&&W<440&&H<W+190,rows=flat?[8,8]:padRows(Math.min(W,N===16?900:760),G),perRow=rows[0],rowsA=rows.length,FH=46;
+ const bA=flat?(W-7*G)/8:Math.max(50,Math.min(N<=6?96:N===16?64:76,(Math.min(W,rowsA>1?620:760)-(perRow-1)*G)/perRow)),hA=flat?2*FH+G:rowsA*bA*(rowsA>1?1:1.1)+(rowsA-1)*G,csA=fit(W,H-hA-16);
  // B: Zahlen neben dem Brett
  const colsB=N===16?4:N===9?3:2,rowsB=Math.ceil(N/colsB),bB=Math.max(52,Math.min(92,(H-(rowsB-1)*G)/rowsB*.72)),wB=colsB*bB+(colsB-1)*G,csB=fit(W-wB-24,H);
  const side=csB>csA*1.04;const fitCs=Math.max(N===16?12:18,side?csB:csA);pad.style.gap=G+'px';
@@ -372,7 +374,7 @@ function layout(){
  const pos=(k,b)=>O-F+k*cs+Math.floor(k/b)*thick+(k-Math.floor(k/b))*thin;
  cells.forEach((e,i)=>{const r=Math.floor(i/N),c=i%N;Object.assign(e.style,{left:pos(c,BW)+'px',top:pos(r,BH)+'px',width:cs+'px',height:cs+'px'});
   const rr=3;e.style.borderRadius=`${r===0&&c===0?rr:0}px ${r===0&&c===N-1?rr:0}px ${r===N-1&&c===N-1?rr:0}px ${r===N-1&&c===0?rr:0}px`});
- board.style.fontSize=Math.round(cs*(N===16?.5:.62))+'px';
+ board.style.fontSize=Math.round(cs*(N===16?(zoom||cs>=24?.5:.62):.62))+'px';
  // Merkzahlen sind am kleinen Handy zwangsläufig klein (Ausnahme von DESIGN.md 2: reine Merkhilfe, die Zahl selbst steht groß in der Zahlenleiste)
  board.querySelectorAll('.nt').forEach(nt=>nt.style.fontSize=Math.max(8,Math.round(cs*(N===4?.3:N===16?.2:.28)))+'px');
  const wrap=$('wrap'),bs=$('bs');wrap.style.flexDirection=side?'row':'column';wrap.style.gap=side?'24px':'16px';
@@ -380,8 +382,8 @@ function layout(){
  if(zoom){const vw=side?W-wB-24:W,vh=side?H:H-hA-16;Object.assign(bs.style,{width:Math.min(vw,bwPx)+'px',height:Math.min(vh,bhPx)+'px',overflow:'auto'})}
  else Object.assign(bs.style,{width:'',height:'',overflow:''});
  if(side){const b=Math.min(bB,(Math.min(bhPx,H)-(rowsB-1)*G)/rowsB);pad.style.gridTemplateColumns=`repeat(${colsB},${b}px)`;padBtns.forEach(p=>{p.style.gridColumn='';p.style.width=p.style.height=b+'px';p.style.fontSize=Math.round(b*(N===16?.4:.5))+'px'})}
- else{const b=Math.min(bA,(Math.max(bwPx,Math.min(W,perRow*bA+(perRow-1)*G))-(perRow-1)*G)/perRow),hh=rowsA>1?b:Math.round(b*1.1);
-  padBtns.forEach(p=>{p.style.width=b+'px';p.style.height=hh+'px';p.style.fontSize=Math.round(Math.min(b,hh)*(N===16?.4:.52))+'px'});
+ else{const b=Math.min(bA,(Math.max(bwPx,Math.min(W,perRow*bA+(perRow-1)*G))-(perRow-1)*G)/perRow),hh=flat?FH:rowsA>1?b:Math.round(b*1.1);
+  padBtns.forEach(p=>{p.style.width=b+'px';p.style.height=hh+'px';p.style.fontSize=Math.round(flat?17:Math.min(b,hh)*(N===16?.4:.52))+'px'});
   // kürzere Reihen mittig unter der ersten (halbe Spalten)
   if(rowsA>1){pad.style.gridTemplateColumns=`repeat(${perRow*2},${(b-G)/2}px)`;let k=0;rows.forEach(c=>{for(let j=0;j<c;j++,k++)padBtns[k].style.gridColumn=`${perRow-c+1+j*2} / span 2`})}
   else{pad.style.gridTemplateColumns=`repeat(${perRow},${b}px)`;padBtns.forEach(p=>p.style.gridColumn='')}}
@@ -513,8 +515,8 @@ function coach(n){
  if(!Coach.seen('sudoku')){
   const i=[...Array(n2).keys()].find(i=>!val[i]&&pc(candOf(i,val))===1);if(i==null)return;
   Coach.run('sudoku',[
-   {id:'cell',at:()=>cellPt(i),text:'In jede Reihe, jede Spalte und jeden Kasten gehört jede Zahl genau einmal. Tippe auf dieses leere Feld.',tip:'bottom'},
-   {id:'num',at:()=>elPt(padBtns[sol[i]-1]),text:`Hier fehlt nur noch die ${sol[i]}. Tippe sie unten an.`,tip:'top'},
+   {id:'cell',at:()=>cellPt(i),text:'In jede Reihe, jede Spalte und jeden Kasten gehört jede Zahl genau einmal. Tippe auf dieses leere Feld.',tip:innerWidth<700?'foot':'bottom'},
+   {id:'num',at:()=>elPt(padBtns[sol[i]-1]),text:`Hier fehlt nur noch die ${sol[i]}. Tippe sie an.`,tip:innerWidth<700?'foot':'top'},
    {id:'hint',at:()=>elPt($('hint')),text:'Wenn du nicht weiterweißt, hilft dir der Knopf „Tipp“.'}]);return}
  if(N===6&&!Coach.seen('sudoku-6')){Coach.run('sudoku-6',[{id:'x6',text:'Hier gibt es nur die Zahlen 1 bis 6. Ein Kasten ist drei Felder breit und zwei hoch.'}]);return}
  if(N===16&&!Coach.seen('sudoku-16')){Coach.run('sudoku-16',[{id:'x16',text:'Das Riesen-Sudoku hat die Zahlen 1 bis 16. Ein Kasten hat vier mal vier Felder.'},

@@ -41,6 +41,7 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,-10px);z-index:5;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:rgba(255,255,255,.95);color:#1d1b2c;font-weight:700;font-size:18px;line-height:1.25;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast{font-size:17px;width:max-content}
+@media(max-width:699px){#toast{bottom:auto;top:calc(8px + env(safe-area-inset-top))}} /* Handy: über der Kopfzeile, damit alle Röhrchen frei bleiben */
 /* Gewonnen */
 #win .box{position:relative;overflow:visible;padding-top:34px}
 #win .stars{display:flex;justify-content:center;gap:6px;margin:-4px 0 4px}
