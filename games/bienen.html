@@ -200,6 +200,25 @@ body:has(.overlay:not([hidden])) #toast{display:none}
 .prow .btn{min-height:44px;font-size:16px;padding:0 12px;margin-top:6px;width:100%}
 .prow.lock{opacity:.6;filter:grayscale(.5)}
 .plist{display:grid;gap:8px;margin-top:10px}
+.map{position:relative;width:min(100%,calc(56vh * 2 / 3));aspect-ratio:2/3;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(120,90,50,.25)}
+.map>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mn{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center}
+.mn i{width:22px;height:22px;border-radius:50%;background:#fffaf0;box-shadow:0 0 0 2px #8a6a3c,0 2px 6px rgba(60,40,20,.35)}
+.mn.cur i{background:#e9a531;box-shadow:0 0 0 3px #fffaf0,0 0 0 5px #8a5a14,0 2px 8px rgba(60,40,20,.4)}
+.mn.sel i{outline:3px solid rgba(233,165,49,.7);outline-offset:5px}
+.mn.soon i{background:#e8e0d0}
+.mn.next i{background:rgba(255,250,240,.55);box-shadow:0 0 0 2px rgba(138,106,60,.5);border:2px dashed transparent}
+.mn .ms{position:absolute;top:40px;display:flex;gap:2px}
+.mn .ms b{width:9px;height:9px;transform:rotate(45deg);background:rgba(255,250,240,.8);box-shadow:0 0 0 1px #8a6a3c}
+.mn .ms b.on{background:#e9a531}
+.fog{position:absolute;width:58%;height:20%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(244,233,211,.82),rgba(244,233,211,.7) 60%,rgba(244,233,211,0));pointer-events:none}
+.fog.deep{background:radial-gradient(closest-side,rgba(244,233,211,.96),rgba(244,233,211,.9) 60%,rgba(244,233,211,0))}
+.mi{text-align:center;margin-top:10px}
+.mi h3{margin:0 0 4px;font-size:20px;color:#3e2a16}
+.mi .bar{height:10px;border-radius:5px;background:#efe2c6;overflow:hidden;margin:6px 12px}
+.mi .bar b{display:block;height:10px;background:linear-gradient(90deg,#f0b544,#e39a2a)}
+.mi .wide{width:100%;margin-top:8px}
+.mi .qline{margin-top:10px;color:#6b5038}
 .mile{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:15px;font-weight:700;color:#6b5038}
 .mile .bar{flex:1}
 html.pcwide #goal{grid-row:2}
@@ -270,7 +289,9 @@ NAMES.forEach(n=>{const im=new Image();im.onload=()=>{IMG[n]=im;cache.clear()};i
 const AREA_ART={
  hof:{leer:{1:['leer-lavendel',397,599],2:['leer-kerzen',365,28],3:['leer-sonne',403,847],4:['leer-met',649,184]},pics:['stock2','stock2','kerzen','stock5','met']},
  alm:{leer:{1:['alm-leer-lavendel',388,596],2:['alm-leer-kerzen',370,20],3:['alm-leer-sonne',384,854],4:['alm-leer-met',654,121]},pics:['alm-p0','alm-p1','alm-p2','alm-p3','alm-p4']}};
-let LEER={},LEERIMG={},areaLoad=0;
+let LEER={},LEERIMG={},areaLoad=0,mapSel=null;
+// Lage der Gebiete auf der Karte (Anteil von Breite/Höhe)
+const MAPPT=[[.38,.9],[.74,.75],[.25,.67],[.78,.53],[.25,.37],[.75,.25],[.25,.12]];
 const areaPic=i=>(AREA_ART[AREA.id]||AREA_ART.hof).pics[i];
 function loadArea(){const tb=document.querySelector('header .ttl b');if(tb)tb.textContent=AREA.name;const tok=++areaLoad,art=AREA_ART[AREA.id]||AREA_ART.hof;hofImg=null;hofGrey=null;LEER=art.leer;LEERIMG={};hofKey='';
  [...new Set(art.pics)].concat(K.P.map(p=>p.img)).forEach(n=>{if(IMG[n])return;const im=new Image();im.onload=()=>{IMG[n]=im;cache.clear()};im.src=src(n)});
@@ -491,15 +512,23 @@ function renderBook(){const b=$('bbody');const y=$('book').querySelector('.box')
   h+=`<p class="need" style="margin-top:10px">${Object.keys(s.upg).length} von ${K.UPG.length} gekauft</p>`;
   b.innerHTML=h;b.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{const id=x.dataset.u,u=K.UMAP[id];if(u.c>s.taler){Sound.play('bump');toast('Es fehlen noch '+fmtS(u.c-s.taler)+' Taler.');return}
    if(K.act.upg(s,id)){Sound.play('win');const r=x.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,16);after();renderBook()}})}
- else{$('bh').textContent='Bienenjahr';const nq=K.newQueens(s);
-  let h=`<img class="pic" src="${src('rosette')}" alt=""><p class="info">Du hast <b>${s.queens}</b> ${s.queens===1?'Königin':'Königinnen'}. Jede bringt für immer 3 % mehr.</p>`;
-  h+=`<p class="info">Fängst du ein neues Bienenjahr an, kommen</p><div class="qbig">+${nq}</div><p class="info">${nq===1?'Königin':'Königinnen'} dazu. Du fängst wieder klein an, Hofstufe, Vorratskammer und Königinnen bleiben.</p>`;
-  if(nq<1)h+=`<p class="need">Verdiene in diesem Jahr mehr Taler, dann kommen Königinnen dazu.</p>`;
-  else{const open=Math.min(K.AREAS.length-1,(s.areas||0)+1);
-   h+=`<p class="info" style="margin-top:8px">Wo willst du das neue Jahr verbringen?</p><div class="plist">`;
-   for(let a=0;a<=open;a++){const A=K.AREAS[a],neu=a>(s.areas||0);h+=`<button class="prow" data-ny="${a}"><img src="${src(A.img)}" alt="" style="object-fit:cover;border-radius:10px"><div><div class="t"><span>${A.name}</span>${neu?'<em>neu</em>':''}</div><div class="r">${A.p.map(q=>q[0]).slice(0,3).join(', ')} …</div></div></button>`}
-   h+=`</div>`}
-  b.innerHTML=h;b.querySelectorAll('[data-ny]').forEach(x=>x.onclick=()=>{const n=K.newYear(s,+x.dataset.ny);if(!n)return;s=n;AREA=K.applyArea(s);crowd.length=0;loadArea();hud();$('book').hidden=true;Sound.play('win');burst(VW/2,VH/2,30);toast(AREA.id==='hof'?'Ein neues Bienenjahr beginnt.':'Willkommen auf der '+AREA.name+'.');after()})}
+ else{$('bh').textContent='Bienenjahr';const nq=K.newQueens(s),open=s.areas||0;
+  if(mapSel==null||mapSel>open+1)mapSel=s.area||0;
+  let h=`<div class="map"><img src="${src('karte')}" alt="">`;
+  MAPPT.forEach((q,a)=>{if(a>open)h+=`<div class="fog${a>open+1?' deep':''}" style="left:${q[0]*100}%;top:${(q[1]-.04)*100}%"></div>`});
+  MAPPT.forEach((q,a)=>{const A=K.AREAS[a],st=a===(s.area||0)?'cur':a<=open?(K.ready(a)?'open':'soon'):a===open+1?'next':'hide';if(st==='hide')return;
+   const n=(s.stars||{})[A.id]||0;h+=`<button class="mn ${st}${a===mapSel?' sel':''}" data-m="${a}" style="left:${q[0]*100}%;top:${q[1]*100}%" aria-label="${A.name}"><i></i>${st==='next'?'':`<span class="ms">${[0,1,2].map(k=>`<b class="${k<n?'on':''}"></b>`).join('')}</span>`}</button>`});
+  h+=`</div>`;
+  const A=K.AREAS[mapSel],n=(s.stars||{})[A.id]||0;
+  h+=`<div class="mi"><h3>${mapSel>open?'Noch verborgen':A.name}</h3>`;
+  if(mapSel>open)h+=`<p class="info">Verdiene in einem Jahr ${fmt(K.crown(open))} Taler auf ${open===(s.area||0)?'diesem Gebiet':'der '+K.AREAS[open].name}, dann gewinnst du die Erntekrone.</p>`+(open===(s.area||0)?`<div class="bar"><b style="width:${Math.min(100,s.st.yearEarned/K.crown(open)*100)}%"></b></div>`:'');
+  else if(!K.ready(mapSel))h+=`<p class="info">Dieses Gebiet wird gerade angelegt und kommt bald.</p>`;
+  else{h+=`<p class="info">${n<3?`Stern ${n+1}: alle Betriebe auf Stufe ${K.STARS[n]}.`:'Alle drei Sterne gesammelt.'} Jeder Stern bringt für immer 10 % mehr.</p>`;
+   if(nq<1)h+=`<p class="need">Verdiene in diesem Jahr mehr Taler, dann kannst du ein neues Bienenjahr beginnen.</p>`;
+   else h+=`<p class="info">Ein neues Jahr bringt <b>+${nq}</b> ${nq===1?'Königin':'Königinnen'}.</p><button class="btn big wide" data-ny="${mapSel}">${mapSel===(s.area||0)?'Neues Jahr hier':'Neues Jahr dort'}</button><p class="need">Du fängst wieder klein an. Königinnen, Sterne, Hofstufe und Vorratskammer bleiben.</p>`}
+  h+=`<p class="info qline">${s.queens} ${s.queens===1?'Königin':'Königinnen'} (+${s.queens*3} %) · ${K.starCount(s)} ${K.starCount(s)===1?'Stern':'Sterne'} (+${K.starCount(s)*10} %)</p></div>`;
+  b.innerHTML=h;b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{mapSel=+x.dataset.m;Sound.play('tap');renderBook()});
+  b.querySelectorAll('[data-ny]').forEach(x=>x.onclick=()=>{const n=K.newYear(s,+x.dataset.ny);if(!n)return;s=n;mapSel=null;AREA=K.applyArea(s);crowd.length=0;loadArea();hud();$('book').hidden=true;Sound.play('win');burst(VW/2,VH/2,30);toast(AREA.id==='hof'?'Ein neues Bienenjahr beginnt.':'Willkommen: '+AREA.name+'.');after()})}
  $('book').querySelector('.box').scrollTop=y}
 $('bclose').onclick=()=>{$('book').hidden=true};
 $('book').addEventListener('click',e=>{if(e.target.id==='book')$('book').hidden=true});
@@ -552,7 +581,9 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-lastT)/10
  if(started&&gap>0){if(gap>5){r0=K.offline(s,gap);welcome(r0)}else{const o=K.tick(s,gap);
    for(let i=0;i<N;i++){if(o.got[i]>0){acc[i]+=o.got[i];throttle[i]-=gap;if(throttle[i]<=0){throttle[i]=s.help[i]?.6:0;const p=ringPt(i);flyTo(P[i].img,p,$('c-taler'),1);floatText('+'+fmtS(acc[i]),p.x,p.y-MW*.06);acc[i]=0;poke('p'+i,.1);if(!s.help[i])Sound.play('pop',{rate:.9+i*.08})}}else if(throttle[i]>0)throttle[i]-=gap}
    if(o.cust){syncCrowd();if(!Coach.seen('bienen4-kunden'))coachCust()}
-   if(o.gold)spawnGold()}
+   if(o.gold)spawnGold();
+   if(o.crown){Sound.play('win');burst(VW/2,VH*.4,30);toast('Erntekrone! Auf der Karte ist jetzt '+K.AREAS[o.crown].name+' zu sehen.')}
+   if(o.star){Sound.play('win');burst(VW/2,VH*.4,20);toast('Ein Stern für '+AREA.name+'! Ab jetzt 10 % mehr.')}}
   saveT+=gap;if(saveT>5){saveT=0;store()}hudT+=gap;if(hudT>.25){hudT=0;hud();if(!$('book').hidden&&bookTab==='hof'&&Math.random()<.3)renderBook()}}
  const T=(t-T0)/1000;
  if(!document.querySelector('.splash,.gs'))drawWorld(T,dt);
