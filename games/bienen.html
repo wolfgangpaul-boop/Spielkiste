@@ -241,7 +241,7 @@ const fmt=K.fmt,fmtS=K.fmtS;
 const SPOT=[
  {hit:[.195,.64,.16,.10],ring:[.195,.535]},
  {hit:[.53,.74,.12,.10],ring:[.53,.615],site:[.547,.762]},
- {hit:[.585,.27,.14,.15],ring:[.64,.30],site:[.576,.371]},
+ {hit:[.585,.27,.14,.15],ring:[.47,.255],site:[.576,.371]},
  {hit:[.612,.99,.10,.12],ring:[.47,.93],site:[.596,1.055]},
  {hit:[.855,.28,.13,.12],ring:[.88,.38],site:[.82,.371]}];
 const MARKT=[.17,.30,.13,.10],LAGERP=[.833,.534,.12,.10];
@@ -324,7 +324,8 @@ function plate(x,y,txt,on,sz,ic){g.font=`800 ${sz}px Spielschrift,serif`;const t
  g.fillStyle=on?'#3e2208':'#5a3a14';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x+iw/2,y+1);if(ic)icon(ic,x-tw/2-iw/2+iw/2-sz*.1,y,sz*1.2,on?1:.7);return{x:x-w/2,y:y-h/2,w,h}}
 function drawBee(x,y,a,t){const c=spr('biene',MW*.035,MW*.035);if(!c)return;g.save();g.translate(x,y);g.rotate(a);g.scale(1,.8+.2*Math.sin(t));g.drawImage(c,-c.cw/2,-c.ch/2,c.cw,c.ch);g.restore()}
 const smoke=[];let puffT=0;
-function drawWorld(t,dt){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,VW,VH);hits.length=0;const R=Math.max(22,MW*.058);
+const ringR=()=>Math.max(17,MW*.044);
+function drawWorld(t,dt){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,VW,VH);hits.length=0;const R=ringR();
  // Rauch und Licht
  if(s.lv[2]&&s.run[2]){puffT-=dt;if(puffT<=0){puffT=.5;smoke.push({x:X(SMOKE[0]),y:Y(SMOKE[1]),t:0})}}
  for(let k=smoke.length-1;k>=0;k--){const p=smoke[k];p.t+=dt;if(p.t>3){smoke.splice(k,1);continue}g.fillStyle=`rgba(240,235,225,${.32*(1-p.t/3)})`;g.beginPath();g.arc(p.x+Math.sin(p.t*1.5)*6+p.t*8,p.y-p.t*22,MW*.012+p.t*MW*.01,0,7);g.fill()}
@@ -337,8 +338,7 @@ function drawWorld(t,dt){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,VW,VH);
  // Ringe, Stufen, Bauplätze
  for(let i=0;i<N;i++){const[u,v]=SPOT[i].ring;let x=X(u),y=Y(v);
   if(!s.lv[i]){if(SPOT[i].site){x=X(SPOT[i].site[0]);y=Y(SPOT[i].site[1])}if(!K.canUnlock(s,i))continue;const c=cheapest(i),ok=c<=s.taler,k=spring('b'+i);
-   g.save();g.translate(x,y);g.scale(k,k);const b=plate(0,0,'Bauen · '+fmtS(c),ok,Math.max(15,MW*.036));g.restore();
-   if(ok){const bob=Math.sin(t*5)*3;icon('taler',x-b.w/2-2,y+bob,MW*.06)}
+   g.save();g.translate(x,y);g.scale(k,k);const b=ok?plate(0,0,'Bauen',true,Math.max(14,MW*.03),'taler'):plate(0,0,fmtS(c),false,Math.max(13,MW*.026),'taler');g.restore();
    hits.push({ell:[x,y,MW*.1,MW*.06],a:{up:i}});hits.push({x:x+b.x-6,y:y+b.y-6,w:b.w+12,h:b.h+12,a:{up:i}});continue}
   const k=spring('p'+i),run=s.run[i],pr=run?s.pr[i]:0,fast=K.cycleT(s,i)<=.55&&s.help[i];
   g.save();g.translate(x,y);g.scale(k,k);
@@ -350,9 +350,9 @@ function drawWorld(t,dt){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,VW,VH);
   if(!run&&!s.help[i]){const a=.5+.5*Math.sin(t*5);g.strokeStyle=`rgba(255,250,220,${a})`;g.lineWidth=3;g.beginPath();g.arc(0,0,R*(1.08+.1*a),0,7);g.stroke()}
   g.restore();
   // Stufe als kleine Plakette am Ring
-  {const fs=Math.max(13,MW*.028),bx=x+R*.78,by=y+R*.62,br=fs*(s.lv[i]>=100?1.15:s.lv[i]>=10?.95:.8);g.fillStyle='#3e2208';g.beginPath();g.arc(bx,by,br,0,7);g.fill();g.strokeStyle='#f2c25a';g.lineWidth=2;g.stroke();g.font=`800 ${fs}px Spielschrift,serif`;g.fillStyle='#fff4de';g.textAlign='center';g.textBaseline='middle';g.fillText(String(s.lv[i]),bx,by+1)}
+  {const fs=Math.max(12,MW*.025),bx=x+R*.78,by=y+R*.62,br=fs*(s.lv[i]>=100?1.15:s.lv[i]>=10?.95:.8);g.fillStyle='#3e2208';g.beginPath();g.arc(bx,by,br,0,7);g.fill();g.strokeStyle='#f2c25a';g.lineWidth=2;g.stroke();g.font=`800 ${fs}px Spielschrift,serif`;g.fillStyle='#fff4de';g.textAlign='center';g.textBaseline='middle';g.fillText(String(s.lv[i]),bx,by+1)}
   // darunter der Ausbau-Knopf mit Preis: ein Tipp = eine Stufe mehr
-  const c1=K.costN(s,i,1),up=c1<=s.taler,b=plate(x,y+R+MW*.025,fmtS(c1),up,Math.max(15,MW*.034),'taler');
+  const c1=K.costN(s,i,1),up=c1<=s.taler,b=up?plate(x,y+R+MW*.022,fmtS(c1),true,Math.max(13,MW*.027),'taler'):{x:x-R,y:y+R,w:2*R,h:R*.6};
   if(up){const gl=.35+.35*Math.sin(t*5);g.strokeStyle=`rgba(255,250,210,${gl})`;g.lineWidth=3;g.beginPath();g.roundRect(b.x-2,b.y-2,b.w+4,b.h+4,b.h/2+2);g.stroke()}
   // zuletzt eingetragen = zuerst getroffen: Stufenschild vor Ring vor Gebäude
   const[hu,hv,hx,hy]=SPOT[i].hit;hits.push({ell:[X(hu),Y(hv),hx*MW,hy*MW],a:{tap:i}});
@@ -397,7 +397,7 @@ function burst(x,y,n){for(let i=0;i<(n||14);i++){const a=Math.random()*Math.PI*2
 function drawFx(dt){fg.setTransform(dpr,0,0,dpr,0,0);fg.clearRect(0,0,VW,VH);
  for(let i=FX.length-1;i>=0;i--){const p=FX[i];p.t+=dt;if(p.t<0)continue;const u=Math.min(1,p.t/p.d);
   if(p.spark){p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=1-u;fg.globalCompositeOperation='lighter';fg.fillStyle=`rgba(255,214,110,${a*.4})`;fg.beginPath();fg.arc(p.x,p.y,7,0,7);fg.fill();fg.fillStyle=`rgba(255,240,190,${a})`;fg.beginPath();fg.arc(p.x,p.y,2.6,0,7);fg.fill();fg.globalCompositeOperation='source-over'}
-  else if(p.txt){const a=1-u*u;fg.save();fg.globalAlpha=a;fg.font=`800 ${p.big?30:22}px Spielschrift,serif`;fg.textAlign='center';fg.lineWidth=5;fg.strokeStyle='rgba(60,30,4,.75)';fg.strokeText(p.txt,p.x,p.y-u*44);fg.fillStyle='#fff4c8';fg.fillText(p.txt,p.x,p.y-u*44);fg.restore()}
+  else if(p.txt){const a=1-u*u;fg.save();fg.globalAlpha=a;fg.font=`800 ${p.big?24:17}px Spielschrift,serif`;fg.textAlign='center';fg.lineWidth=4;fg.strokeStyle='rgba(60,30,4,.75)';fg.strokeText(p.txt,p.x,p.y-u*44);fg.fillStyle='#fff4c8';fg.fillText(p.txt,p.x,p.y-u*44);fg.restore()}
   else{const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,x=p.x+(p.tx-p.x)*e,y=p.y+(p.ty-p.y)*e-Math.sin(u*Math.PI)*60,sz=30*(1-.35*u);const c=IMG[p.n];
    if(c){const sc=sz/Math.max(c.width,c.height);fg.drawImage(c,x-c.width*sc/2,y-c.height*sc/2,c.width*sc,c.height*sc)}
    if(u>=1&&p.el){const el=p.el;el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),140);p.el=null}}
@@ -549,7 +549,7 @@ const elPt=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r
 function coachStart(){if(Coach.seen('bienen4'))return;
  Coach.run('bienen4',[
   {id:'tap',at:()=>ringPt(0),text:'Tippe auf die Strohkörbe. Die Bienen sammeln, und du bekommst Taler.'},
-  {id:'buy',at:()=>{const p=ringPt(0);return{x:p.x,y:p.y+Math.max(22,MW*.058)+MW*.025}},text:'Tippe auf den Preis darunter. Jeder Tipp baut eine Stufe aus.'},
+  {id:'buy',at:()=>{const p=ringPt(0);return{x:p.x,y:p.y+ringR()+MW*.022}},text:'Tippe auf den Preis darunter. Jeder Tipp baut eine Stufe aus.'},
   {id:'goal',at:()=>elPt($('goal')),text:'Oben steht immer dein nächstes Ziel.'}])}
 function coachCust(){const v=crowd[0];if(!v)return;Coach.run('bienen4-kunden',[{id:'x',at:()=>({x:X(v.u),y:Y(v.v)-MW*.2}),text:'Am Marktstand wartet Kundschaft. Tippe sie an, sie zahlt gut.'}])}
 
@@ -561,7 +561,7 @@ layout();syncCrowd();hud();requestAnimationFrame(frame);
 function go(){started=true;lastWall=now();layout();if(away>60||migrated){r0=K.offline(s,away);welcome(migrated?{taler:1,sec:61,cut:false}:r0)}store();coachStart()}
 $('back').onclick=()=>{Sound.play('tap');store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 if(TEST){window.__bh={s:()=>s,set(o){Object.assign(s,o);drawHof(true);syncCrowd();hud()},K,layout,store,levelUp,openTasks,openBook,prodCard,lagerCard,hitAt,act,spawnGold,
- ring:i=>ringPt(i),plate:i=>{const p=ringPt(i);return{x:p.x,y:p.y+Math.max(22,MW*.058)+MW*.025}},cust:k=>{const v=crowd.find(v=>v.c===s.cust[k]);return v?{x:X(v.u),y:Y(v.v)-MW*.08}:null},gold:()=>gold&&{x:gold.x,y:gold.y},
+ ring:i=>ringPt(i),plate:i=>{const p=ringPt(i);return{x:p.x,y:p.y+ringR()+MW*.022}},cust:k=>{const v=crowd.find(v=>v.c===s.cust[k]);return v?{x:X(v.u),y:Y(v.v)-MW*.08}:null},gold:()=>gold&&{x:gold.x,y:gold.y},
  reset(){s=K.fresh();crowd.length=0;drawHof(true);hud()},geo:()=>({MW,MX,MY})};go()}
 else GameStart.open({title:'Bienenhof',icon:'../art/bienen.webp',label:()=>({t:s.st.earned>0||started?'Weiterspielen':'Spielen',sub:'Hofstufe '+s.stage}),play:go,resume:()=>{store()}});
 }
