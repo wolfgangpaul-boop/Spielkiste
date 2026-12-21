@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Spielkiste</title>
-<meta name="claude:search" content="Eine Sammlung kleiner Handyspiele auf Deutsch mit Startseite, Spielerprofilen und gemeinsamer Familien-Bestenliste. Enthalten sind ein Pfeil-Rätsel, ein Farben-Sortierspiel mit Röhrchen, ein Mini-Flipper und ein Steine-Abräumspiel mit Ball und Schläger. Große Knöpfe, einfache Musik, ähnlich einer Casual-Games-App.">
+<meta name="claude:search" content="Eine Sammlung kleiner Handyspiele auf Deutsch mit Startseite, Spielerprofilen und gemeinsamer Bestenliste. Enthalten sind ein Pfeil-Rätsel, ein Farben-Sortierspiel mit Röhrchen, ein Mini-Flipper und ein Steine-Abräumspiel mit Ball und Schläger. Große Knöpfe, einfache Musik, ähnlich einer Casual-Games-App.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Spielkiste">
@@ -343,7 +343,7 @@ function render(){
  $('hello').textContent=p?'Hallo '+p.name+'!':'Hallo!';
  const last=GAMES.find(g=>g.id===LS.get('spielkiste.last',''))||GAMES[0],ps=Object.values(profiles);
  list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
- `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} ${ps.length===1?'Spieler':'Spieler'} in der Familie</small></span>${podium(last)}<span class="arrow"><i class="ic ic-chev"></i></span></button></div>`+
+ `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} Spieler dabei</small></span>${podium(last)}<span class="arrow"><i class="ic ic-chev"></i></span></button></div>`+
  GROUPS.map(gr=>{const gs=GAMES.filter(g=>catOf(g)===gr.id);return gs.length?`<section class="grp"><div class="sect"><h3>${gr.name}</h3><p>${gr.sub}</p></div><div class="shelf">`+gs.map(tile).join('')+`</div></section>`:''}).join('');
 }
 // Profilwahl
@@ -408,7 +408,7 @@ function drawBoard(){
  const val=(p)=>M&&M.v?M.v(p):scoreOf(p,g.id),fmt=x=>M&&M.f?M.f(x):g.unit(x);
  const rows=Object.entries(profiles).map(([id,p])=>({id,p,s:val(p)})).sort((a,b)=>(M&&M.low?((a.s||1e9)-(b.s||1e9)):b.s-a.s)||String(a.p.name).localeCompare(b.p.name));
  $('rank').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===me?'me':''}"><span class="pl ${r.s&&i<3?'m'+i:''}">${i+1}</span>${av(r.p)}<span class="who"><span class="nm">${esc(r.p.name)}${r.id===me?' <small>(du)</small>':''}</span><span class="sc ${r.s?'':'none'}">${r.s?esc(fmt(r.s)):'noch nicht gespielt'}</span></span></li>`).join(''):'<li class="empty">Noch keine Spieler.</li>';
- $('bnote').textContent=shared?'Gemeinsame Liste der ganzen Familie':'Nur auf diesem Gerät gespeichert';
+ $('bnote').textContent=shared?'Gemeinsame Liste für alle Spieler':'Nur auf diesem Gerät gespeichert';
 }
 $('best').onclick=()=>{drawBoard();$('board').hidden=false};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.id;drawBoard()}};
