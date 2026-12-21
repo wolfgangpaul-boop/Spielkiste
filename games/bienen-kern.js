@@ -1,273 +1,148 @@
-// Bienenhof: Wirtschaft und Regeln ohne Bildschirm (läuft auch in Node für den Rechenspieler).
-// Alles hängt an einem Spielstand-Objekt s; tick(s,dt) lässt die Zeit laufen (auch für die Zeit, in der das Spiel zu war).
-// Kette: Stöcke füllen sich mit Waben → Ernten bringt sie zur Honigschleuder → Kurbeln macht Honig, dabei fällt Wachs ab
-// → Kerzenzieherei (Wachs → Kerzen), Metkeller (Honig → Met) → Kundschaft am Marktstand zahlt doppelt, „Verkaufen“ den einfachen Preis.
-// Langzeit: Imkerwissen (Verbesserungen), Dorffest-Aufträge, Bienensammlung, Jahreszeiten, neues Bienenjahr mit Ruhmsternen.
+// Bienenhof – Wirtschaft ohne Bildschirm (läuft auch in Node für den Rechenspieler)
+// Fassung 4: ein Hof, fünf Betriebe mit Fortschrittsbalken, Meilensteine, Helfer, Verbesserungen, Bienenjahr
 (function(root){
 'use strict';
-// ---------- Plätze auf dem Hof ----------
-// Vier Gebiete mit je sechs Plätzen. x/y in Breiten des Hofbilds (0..1), y über alle Gebiete gezählt.
-const REG=[
- {id:'wiese',name:'Wiese',stage:1,cost:0},
- {id:'obst',name:'Obstwiese',stage:5,cost:2500},
- {id:'bach',name:'Bachufer',stage:8,cost:60000},
- {id:'wald',name:'Waldrand',stage:11,cost:1500000}];
-let SPOTS=[]; // wird vom Spiel mit den vermessenen Plätzen gefüllt (setSpots); für Node gibt es Ersatzwerte
-function defSpots(){const o=[];for(let r=0;r<REG.length;r++)for(let k=0;k<6;k++)o.push({x:.2+(k%3)*.3,y:r*1+(k<3?.35:.7),r});return o}
-const N=24,PER=6;
-let NB=[];
-const NEAR=.34; // so weit reichen Blumen (in Bildbreiten)
-function setSpots(sp){SPOTS=sp;NB=SPOTS.map((a,i)=>SPOTS.map((b,j)=>j!==i&&Math.hypot(a.x-b.x,a.y-b.y)<NEAR?j:-1).filter(j=>j>=0))}
-setSpots(defSpots());
-// ---------- Bienenstock ----------
-const HIVE={rate:[0,.05,.12,.28,.62,1.35],cap:[0,10,24,60,150,380],up:[0,60,450,3200,24000],max:5,top:9};
-const hiveCost=n=>n<1?0:Math.round(20*Math.pow(1.75,n-1)/5)*5;
-// Blumen: Aufschlag für jeden Bienenstock in der Nähe, solange sie Wasser haben
-const FLOW={
- klee:{name:'Kleebeet',bonus:.3,cost:25,stage:3,season:0},
- lavendel:{name:'Lavendelbeet',bonus:.6,cost:160,stage:4,season:1},
- sonne:{name:'Sonnenblumen',bonus:1,cost:900,stage:6,season:1},
- apfel:{name:'Apfelbaum',bonus:1.6,cost:6000,stage:9,season:0}};
-const FORDER=['klee','lavendel','sonne','apfel'];
-const WATER_TIME=240;
-// ---------- Häuser ----------
-const BLD={
- markt:{name:'Marktstand',cost:[0,0,600,5000,40000,300000],max:5,stage:1},
- schleuder:{name:'Honigschleuder',cost:[0,0,800,8000,60000],max:4,stage:1},
- kerzen:{name:'Kerzenzieherei',cost:[0,450,3000,18000,110000],max:4,stage:5},
- met:{name:'Metkeller',cost:[0,7000,40000,220000,1200000],max:4,stage:7},
- lager:{name:'Vorratskammer',cost:[0,0,300,2500,20000,150000,1000000],max:6,stage:1}};
-const ROW=['markt','schleuder','kerzen','met','lager'];
-const PRICE={honig:3,kerzen:14,met:32};
-const CANDLE_WAX=2,MET_HONEY=4;
-const LAGER=[0,60,200,800,3000,12000,50000];
-const CAPF={honig:1,wachs:.5,kerzen:.25,met:1/6};
-const CUST_STAGE=2,FEST_STAGE=7;
-// ---------- Imkerwissen ----------
-// a = Ast (Bienen, Werkstatt, Markt), need = vorher nötig, st = ab Hofstufe, c = Taler, h = Herzen
-const RES=[
- {id:'b1',a:0,name:'Größere Waben',d:'Bienenstöcke fassen die Hälfte mehr.',c:300,h:3,st:3},
- {id:'b2',a:0,name:'Fleißige Bienen',d:'Alle Stöcke sammeln 15 % mehr.',c:1500,h:8,st:4,need:'b1'},
- {id:'b3',a:0,name:'Schwarmglück',d:'Wilde Schwärme kommen doppelt so oft.',c:5000,h:15,st:5,need:'b1'},
- {id:'b4',a:0,name:'Weite Flüge',d:'Blumen wirken auf Stöcke weiter weg.',c:20000,h:30,st:7,need:'b2'},
- {id:'b5',a:0,name:'Imkerin',d:'Erntet und schleudert von selbst, auch wenn das Spiel zu ist.',c:60000,h:50,st:8,need:'b2'},
- {id:'b6',a:0,name:'Königinnen\u00adzucht',d:'Alle Stöcke sammeln 30 % mehr.',c:400000,h:120,st:10,need:'b4'},
- {id:'w1',a:1,name:'Große Trommel',d:'Jede Kurbeldrehung schleudert doppelt so viel.',c:400,h:3,st:3},
- {id:'w2',a:1,name:'Wachspresse',d:'Beim Schleudern fällt die Hälfte mehr Wachs ab.',c:2500,h:10,st:5,need:'w1'},
- {id:'w3',a:1,name:'Flinke Hände',d:'Kerzen entstehen ein Drittel schneller.',c:8000,h:18,st:6,need:'w2'},
- {id:'w4',a:1,name:'Große Kammer',d:'In die Vorratskammer passt die Hälfte mehr.',c:15000,h:25,st:6,need:'w1'},
- {id:'w5',a:1,name:'Tiefer Keller',d:'Met entsteht ein Drittel schneller.',c:80000,h:60,st:8,need:'w3'},
- {id:'w6',a:1,name:'Wachsguss',d:'Eine Kerze braucht nur noch halb so viel Wachs.',c:500000,h:140,st:10,need:'w5'},
- {id:'m1',a:2,name:'Stamm\u00adkundschaft',d:'Leute wünschen sich mehr und kommen öfter.',c:600,h:4,st:3},
- {id:'m2',a:2,name:'Gute Preise',d:'Alles bringt 15 % mehr Taler.',c:3000,h:12,st:4,need:'m1'},
- {id:'m3',a:2,name:'Frische Blumen',d:'Einmal Gießen reicht doppelt so lange.',c:6000,h:15,st:5,need:'m1'},
- {id:'m4',a:2,name:'Gärtner',d:'Hält alle Blumen gegossen.',c:40000,h:45,st:7,need:'m3'},
- {id:'m5',a:2,name:'Vierter Platz am Stand',d:'Vier Leute können gleichzeitig warten.',c:90000,h:70,st:9,need:'m2'},
- {id:'m6',a:2,name:'Ruf im Dorf',d:'Herzen machen die Waren bis zu dreimal so teuer.',c:700000,h:160,st:11,need:'m5'}];
-const RESMAP={};RES.forEach(r=>RESMAP[r.id]=r);
-const has=(s,id)=>!!s.res[id];
-// ---------- Bienensammlung ----------
-const BEES=[
- {id:'honig',name:'Honigbiene',d:'+5 % Waben'},
- {id:'hummel',name:'Hummel',d:'Blumen wirken 10 % stärker'},
- {id:'mauer',name:'Mauerbiene',d:'+5 % Waben'},
- {id:'holz',name:'Holzbiene',d:'Kerzen 10 % schneller'},
- {id:'sand',name:'Sandbiene',d:'+10 % Platz in der Kammer'},
- {id:'woll',name:'Wollbiene',d:'Kundschaft zahlt 10 % mehr'},
- {id:'seide',name:'Seidenbiene',d:'Met 10 % schneller'},
- {id:'gold',name:'Goldbiene',d:'+10 % Waben'}];
-const bee=(s,id)=>!!(s.bees&&s.bees[id]);
-// ---------- Jahreszeiten ----------
-// wechseln alle zwei Tage nach der Uhr: Frühling (Klee, Apfel blühen stärker), Sommer (Lavendel, Sonnenblumen), Herbst (Honig teurer)
-const SEASONS=['Frühling','Sommer','Herbst'];
-const seasonAt=ms=>Math.floor(ms/864e5/2)%3;
-let clock=()=>Date.now();
-const season=()=>seasonAt(clock());
-// ---------- Hofstufen ----------
-const T=(k,a,b,c)=>({k,a,b,c});
-const STAGES=[
- null,
- {tasks:[T('hives',2),T('harvest',10),T('earned',30)],unlock:'Kundschaft am Marktstand'},
- {tasks:[T('served',3),T('hivelvl',2),T('earned',200)],unlock:'Kleebeete und Imkerwissen'},
- {tasks:[T('flower',2,'klee'),T('watered',5),T('res',1)],unlock:'Lavendel'},
- {tasks:[T('flower',1,'lavendel'),T('hives',4),T('earned',2500)],unlock:'Kerzenzieherei und Obstwiese'},
- {tasks:[T('bld',1,'kerzen'),T('reg',2),T('sold',10,'kerzen')],unlock:'Sonnenblumen'},
- {tasks:[T('flower',2,'sonne'),T('served',25),T('res',5)],unlock:'Metkeller und Dorffest'},
- {tasks:[T('bld',1,'met'),T('sold',10,'met'),T('fest',1)],unlock:'Bachufer'},
- {tasks:[T('reg',3),T('hives',11),T('res',9)],unlock:'Apfelbäume'},
- {tasks:[T('flower',2,'apfel'),T('hivelvl',4),T('fest',3)],unlock:'Prachtbeuten'},
- {tasks:[T('hivelvl',5),T('bees',3),T('earned',1000000)],unlock:'Waldrand'},
- {tasks:[T('reg',4),T('bld',3,'met'),T('res',15)],unlock:''},
- {tasks:[T('hivelvl',5,null,6),T('fest',6),T('earned',10000000)],unlock:''},
- {tasks:[T('bees',6),T('res',18),T('earned',50000000)],unlock:'Neues Bienenjahr'}];
+// ---------- Betriebe ----------
+// c: Preis der ersten Stufe, r: Preisanstieg je Stufe, v: Taler je Runde und Stufe, t: Sekunden je Runde
+const P=[
+ {id:'klee',    name:'Strohkörbe',     prod:'Kleehonig',        img:'glas',  c:4,      r:1.07,v:1,     t:1.5},
+ {id:'lavendel',name:'Bienenstöcke',   prod:'Lavendelhonig',    img:'lavendel', c:60,     r:1.15,v:20,    t:3},
+ {id:'kerzen',  name:'Kerzenzieherei', prod:'Kerzen',           img:'kerze', c:1500,   r:1.14,v:200,   t:6},
+ {id:'sonne',   name:'Bienenhaus',     prod:'Sonnenblumenhonig',img:'sonne', c:25000,  r:1.13,v:1800,  t:12},
+ {id:'met',     name:'Metkeller',      prod:'Met',              img:'metfl', c:400000, r:1.12,v:16000, t:24}];
+const N=P.length,PIDX={};P.forEach((p,i)=>PIDX[p.id]=i);
+// Helfer: arbeiten von selbst, auch wenn das Spiel zu ist
+const HELP=[{n:'Imkerin Rosi',c:50},{n:'Imker Franz',c:800},{n:'Kerzenmacherin Grete',c:9000},{n:'Imker Hans',c:110000},{n:'Kellerjunge Sepp',c:1400000}];
+// Meilensteine: je erreichte Stufe doppelt so schnell (bis 0,5 s), danach doppelte Ernte
+const MILE=[25,50,100,150,200,250,300,350,400,450,500,600,700,800,900,1000];
+const MIN_T=.5;
+// Verbesserungen am Marktstand: einmal kaufen, für immer ×3 (bis zum neuen Bienenjahr)
+const UPG=[];
+{const tiers=[];for(let k=0,c=1e5;k<14;k++,c*=80)tiers.push(c);
+ const words=[['Bessere Körbe','Neue Rähmchen','Feinere Dochte','Größeres Bienenhaus','Eichenfässer'],
+  ['Kleewiese','Lavendelfeld','Duftkerzen','Sonnenblumenfeld','Honigwein mit Gewürz'],
+  ['Strohdach','Bunte Beuten','Wachs vom Nachbarn','Zweites Flugloch','Kühler Keller'],
+  ['Ruhige Bienen','Starke Völker','Kerzenformen','Schattiger Platz','Alte Rezepte']];
+ const all=['Ganzes Dorf kauft','Markttag','Stadtmarkt','Honigmesse'];
+ tiers.forEach((c,k)=>{P.forEach((p,i)=>{UPG.push({id:'u'+k+'_'+i,p:i,m:3,c:c*Math.pow(1.6,i),name:words[k%4][i]})});
+  UPG.push({id:"a"+k,p:-1,m:2,c:c*25,name:all[k%4]})});
+ UPG.sort((a,b)=>a.c-b.c)}
+const UMAP={};UPG.forEach(u=>UMAP[u.id]=u);
+// Vorratskammer: wie lange die Helfer weiterarbeiten, wenn das Spiel zu ist
+const LAGER=[{h:2,c:0},{h:4,c:2000},{h:8,c:60000},{h:12,c:2e6},{h:24,c:8e7}];
+// ---------- Hofstufen: je drei Ziele ----------
+const T=(k,a,b)=>({k,a,b});
+const STAGES=[null,
+ {tasks:[T('lvl',5,0),T('earned',100)]},
+ {tasks:[T('own',1,1),T('help',1,0),T('lvl',10,0)]},
+ {tasks:[T('lvl',10,1),T('lvl',25,0),T('cust',2)]},
+ {tasks:[T('own',1,2),T('help',1,1),T('upg',2)]},
+ {tasks:[T('lvl',25,1),T('lvl',10,2),T('gold',1)]},
+ {tasks:[T('own',1,3),T('help',1,2),T('lvl',50,0)]},
+ {tasks:[T('lvl',25,2),T('upg',6),T('cust',10)]},
+ {tasks:[T('own',1,4),T('help',1,3),T('earned',5e7)]},
+ {tasks:[T('year',1),T('lvl',50,1)]},
+ {tasks:[T('help',1,4),T('lvl',100,0),T('upg',10)]},
+ {tasks:[T('lvl',50,3),T('lvl',50,4),T('cust',30)]},
+ {tasks:[T('year',3),T('lvl',100,2),T('upg',16)]},
+ {tasks:[T('lvl',100,4),T('earned',1e12),T('lager',4)]},
+ {tasks:[T('year',5),T('lvl',200,0),T('upg',24)]}];
 const LAST=STAGES.length-1;
-function stageDef(n){if(n<=LAST)return STAGES[n];const e=5e7*Math.pow(2.5,n-LAST);return{tasks:[T('earned',Math.round(e/1e6)*1e6)],unlock:''}}
-
-function fresh(keep){const plots=[];for(let i=0;i<N;i++)plots.push({k:'empty'});
- plots[1]={k:'hive',l:1,h:0,c:0};
- const s={v:3,t:0,taler:10,waben:0,honig:0,wachs:0,kerzen:0,met:0,herzen:0,plots,reg:1,
-  bld:{markt:1,schleuder:1,kerzen:0,met:0,lager:1},res:{},cust:[],custT:8,fest:null,festT:0,bees:{},stars:0,year:1,
-  stage:1,cp:0,mp:0,st:{harvest:0,earned:0,served:0,watered:0,fest:0,sold:{honig:0,kerzen:0,met:0}}};
- if(keep){s.bees=keep.bees||{};s.stars=keep.stars||0;s.year=(keep.year||1)+1}
- return s}
-// ältere Spielstände übernehmen (Fassung 1 lag im Raster mit 16 Plätzen)
-function migrate(o){if(!o||!Array.isArray(o.plots))return null;if(o.v===3)return o;if(o.v!==1&&o.v!==2)return null;
- const s=fresh();['taler','honig','wachs','kerzen','met','herzen','waben','cp','mp'].forEach(k=>{if(typeof o[k]==='number')s[k]=o[k]});
- const old=o.plots.filter(p=>p.k==='hive'||p.k==='flower').slice(0,PER*2);
- s.plots=s.plots.map(()=>({k:'empty'}));old.forEach((p,k)=>{s.plots[k]=p.k==='hive'?{k:'hive',l:p.l,h:p.h||0,c:p.c||0}:{k:'flower',f:p.f,w:1,c:p.c||0}});
- if(!s.plots.some(p=>p.k==='hive'))s.plots[1]={k:'hive',l:1,h:0,c:0};
- ['markt','kerzen','met','lager'].forEach(b=>{if(o.bld&&o.bld[b])s.bld[b]=o.bld[b]});
- const st=Math.max(1,Math.min(9,o.v===1?(o.stage<=3?o.stage:o.stage+1):o.stage));s.stage=st;
- s.reg=old.length>PER||st>=6?2:1;if(st>=4&&!(o.bld&&o.bld.lager))s.bld.lager=Math.min(4,1+Math.floor(st/3));
- if(o.st){s.st.harvest=o.st.harvest||0;s.st.earned=o.st.earned||0;s.st.served=o.st.served||0;s.st.watered=o.st.watered||0;Object.assign(s.st.sold,o.st.sold||{})}
- s.t=o.t||0;clamp(s);return s}
-
-// ---------- Werte, die vom Wissen und der Sammlung abhängen ----------
-const regOf=i=>Math.floor(i/PER);
-const open=(s,i)=>regOf(i)<s.reg;
-const starMul=s=>1+.1*(s.stars||0);
-function rateMul(s){let m=1;if(has(s,'b2'))m*=1.15;if(has(s,'b6'))m*=1.3;if(bee(s,'honig'))m*=1.05;if(bee(s,'mauer'))m*=1.05;if(bee(s,'gold'))m*=1.1;return m*starMul(s)}
-const hiveCap=(s,l)=>Math.round(HIVE.cap[l]*(has(s,'b1')?1.5:1));
-const cap=(s,r)=>Math.round(LAGER[s.bld.lager]*CAPF[r]*(has(s,'w4')?1.5:1)*(bee(s,'sand')?1.1:1));
-const waxPer=s=>.5*(has(s,'w2')?1.5:1);
-const candleWax=s=>has(s,'w6')?1:CANDLE_WAX;
-const candleTime=(s,l)=>6/l*(has(s,'w3')?2/3:1)*(bee(s,'holz')?.9:1);
-const metTime=(s,l)=>9/l*(has(s,'w5')?2/3:1)*(bee(s,'seide')?.9:1);
-const waterTime=s=>WATER_TIME*(has(s,'m3')?2:1);
-const custMax=s=>has(s,'m5')?4:3;
-const custGap=s=>(20+Math.min(25,s.stage*2))*(has(s,'m1')?.75:1);
-const priceMul=l=>1+.3*(l-1);
-const heartMul=s=>1+Math.min(has(s,'m6')?2:1,s.herzen/100);
-const unitPrice=(s,r)=>PRICE[r]*priceMul(s.bld.markt)*heartMul(s)*(has(s,'m2')?1.15:1)*(r==='honig'&&season()===2?1.2:1)*starMul(s);
-function flowerBonus(s,f){let b=FLOW[f].bonus;if(bee(s,'hummel'))b*=1.1;const se=season();if(se<2&&FLOW[f].season===se)b*=1.3;return b}
-const near=(s,i)=>has(s,'b4')?SPOTS.map((a,j)=>j!==i&&Math.hypot(a.x-SPOTS[i].x,a.y-SPOTS[i].y)<NEAR*1.35?j:-1).filter(j=>j>=0):NB[i];
-const wet=p=>p.k==='flower'&&p.w>0;
-function bonus(s,i){let b=0;for(const j of near(s,i)){const p=s.plots[j];if(wet(p))b+=flowerBonus(s,p.f)}return b}
-function hiveRate(s,i){const p=s.plots[i];return HIVE.rate[p.l]*(1+bonus(s,i))*rateMul(s)}
-const hives=s=>s.plots.filter(p=>p.k==='hive');
-function totalRate(s){let r=0;s.plots.forEach((p,i)=>{if(p.k==='hive')r+=hiveRate(s,i)});return r}
-const free=(s,r)=>Math.max(0,cap(s,r)-s[r]);
-function clamp(s){['honig','wachs','kerzen','met'].forEach(r=>{s[r]=Math.min(s[r],cap(s,r))})}
-
-// ---------- Zeit ----------
-function tick(s,dt){const out={honig:0,kerzen:0,met:0,auto:0,cust:0,fest:false};if(!(dt>0))return out;
- const auto=has(s,'b5'),wt=waterTime(s),gard=has(s,'m4');
- s.plots.forEach(p=>{if(p.k==='flower')p.w=gard?1:Math.max(0,p.w-dt/wt)});
- s.plots.forEach((p,i)=>{if(p.k!=='hive')return;const add=hiveRate(s,i)*dt,c=hiveCap(s,p.l);p.h=Math.min(c,(p.h||0)+add);
-  if(auto){const n=Math.min(p.h,free(s,'honig'));if(n>0){p.h-=n;gain(s,n);out.honig+=n;out.auto+=n}}});
- if(s.bld.kerzen>0){s.cp+=dt;const ct=candleTime(s,s.bld.kerzen),cw=candleWax(s);while(s.cp>=ct){if(s.wachs<cw||free(s,'kerzen')<1){s.cp=Math.min(s.cp,ct);break}s.cp-=ct;s.wachs-=cw;s.kerzen++;out.kerzen++}}
- if(s.bld.met>0){s.mp+=dt;const mt=metTime(s,s.bld.met);while(s.mp>=mt){if(s.honig<MET_HONEY||free(s,'met')<1){s.mp=Math.min(s.mp,mt);break}s.mp-=mt;s.honig-=MET_HONEY;s.met++;out.met++}}
- if(s.stage>=CUST_STAGE){const mx=custMax(s);s.custT-=dt;while(s.custT<=0){if(s.cust.length<mx){s.cust.push(newCust(s));out.cust++}s.custT+=custGap(s);if(s.cust.length>=mx){s.custT=Math.max(s.custT,1);break}}}
- if(s.stage>=FEST_STAGE&&!s.fest){s.festT-=dt;if(s.festT<=0){s.fest=newFest(s);out.fest=true}}
- return out}
-function gain(s,jars){const n=Math.min(jars,free(s,'honig'));s.honig+=n;s.wachs=Math.min(cap(s,'wachs'),s.wachs+n*waxPer(s));s.st.harvest+=n;return n}
-function harvest(s,i){const p=s.plots[i];if(!p||p.k!=='hive')return 0;const n=Math.floor(p.h||0);if(n<1)return 0;p.h-=n;s.waben+=n;return n}
-function harvestAll(s){let n=0;s.plots.forEach((p,i)=>{n+=harvest(s,i)});return n}
-// Schleudern: Waben → Honig, Wachs fällt ab
-function spin(s,n){const k=Math.min(n,s.waben,free(s,'honig'));if(k<=0)return 0;s.waben-=k;gain(s,k);return k}
-const turnSize=(s,load)=>Math.max(2,Math.ceil(load/(has(s,'w1')?2:4)*(1+.25*(s.bld.schleuder-1))));
-function sellAll(s){const t0={};let t=0;
- for(const r of['honig','kerzen','met']){const res=r==='honig'&&s.bld.met>0?Math.min(24,cap(s,'honig')):0;const n=Math.max(0,Math.floor(s[r])-res);t0[r]=n;s[r]-=n;s.st.sold[r]+=n;t+=n*unitPrice(s,r)}
- t=Math.round(t);earn(s,t);return{taler:t,honig:t0.honig,kerzen:t0.kerzen,met:t0.met}}
-function earn(s,t){s.taler+=t;s.st.earned+=t}
-function canSell(s){return Math.floor(s.honig)+Math.floor(s.kerzen)+Math.floor(s.met)>0}
-// ---------- Kundschaft ----------
-let rnd=Math.random;
-function newCust(s){const st=s.stage,big=has(s,'m1')?1.5:1,base=Math.round((2+st)*big),w={honig:base+Math.floor(rnd()*(base+1))};
- if(s.bld.kerzen&&rnd()<.7)w.kerzen=1+Math.floor(rnd()*Math.max(1,st/2)*big);
- if(s.bld.met&&rnd()<.6)w.met=1+Math.floor(rnd()*Math.max(1,st/3)*big);
- if(w.kerzen&&rnd()<.4)delete w.honig;
- for(const r in w)w[r]=Math.max(1,Math.min(w[r],Math.floor(cap(s,r)*.6)));
- return{p:Math.floor(rnd()*4),w}}
-function canServe(s,k){const c=s.cust[k];if(!c)return false;for(const r in c.w)if(Math.floor(s[r])<c.w[r])return false;return true}
-function custPay(s,c){let t=0;for(const r in c.w)t+=c.w[r]*unitPrice(s,r);return Math.round(t*2*(bee(s,'woll')?1.1:1))}
-function serve(s,k){if(!canServe(s,k))return 0;const c=s.cust[k];for(const r in c.w){s[r]-=c.w[r];s.st.sold[r]+=c.w[r]}
- const t=custPay(s,c);earn(s,t);s.herzen++;s.st.served++;s.cust.splice(k,1);if(s.cust.length===custMax(s)-1)s.custT=Math.min(s.custT,custGap(s)*.5);return t}
-// ---------- Dorffest: große Bestellung ohne Zeitdruck ----------
-function newFest(s){const r=totalRate(s)*60,base=Math.max(40,r*8),w={honig:Math.round(base/10)*10};
- if(s.bld.kerzen)w.kerzen=Math.max(5,Math.round(base/12/5)*5);if(s.bld.met)w.met=Math.max(3,Math.round(base/30));
- for(const k in w)w[k]=Math.max(1,Math.min(w[k],Math.floor(cap(s,k)*.9)));
- const missing=BEES.filter(b=>!bee(s,b.id));return{w,bee:missing.length&&s.st.fest%2===0?missing[0].id:null}}
-function festPay(s){const f=s.fest;if(!f)return 0;let t=0;for(const r in f.w)t+=f.w[r]*unitPrice(s,r);return Math.round(t*4)}
-function canFest(s){const f=s.fest;if(!f)return false;for(const r in f.w)if(Math.floor(s[r])<f.w[r])return false;return true}
-function doFest(s){if(!canFest(s))return null;const f=s.fest,t=festPay(s);for(const r in f.w){s[r]-=f.w[r];s.st.sold[r]+=f.w[r]}earn(s,t);s.herzen+=10;s.st.fest++;
- if(f.bee)s.bees[f.bee]=1;s.fest=null;s.festT=20*60;return{taler:t,bee:f.bee}}
-// Schwarm: neuer Stock; manchmal ist eine neue Bienenart dabei
-function swarmBee(s){const missing=BEES.filter(b=>!bee(s,b.id)&&b.id!=='gold');if(!missing.length||rnd()>.35)return null;const b=missing[Math.floor(rnd()*missing.length)].id;s.bees[b]=1;return b}
-function water(s,i){const p=s.plots[i];if(!p||p.k!=='flower'||p.w>.75)return false;p.w=1;s.st.watered++;return true}
-const thirsty=p=>p.k==='flower'&&p.w<=.25;
-
-// ---------- Kosten ----------
-function costBuildHive(s){return hiveCost(hives(s).length)}
-function costUpHive(s,i){const p=s.plots[i];if(p.l>=HIVE.max)return Infinity;if(p.l===4&&s.stage<HIVE.top+1)return Infinity;return HIVE.up[p.l]}
-function costFlower(s,f){return FLOW[f].stage<=s.stage?FLOW[f].cost:Infinity}
-function costBld(s,b){const d=BLD[b],l=s.bld[b];if(l>=d.max||s.stage<d.stage)return Infinity;return d.cost[l+1]}
-function costReg(s,k){const r=REG[k];if(!r||k!==s.reg||s.stage<r.stage)return Infinity;return r.cost}
-function resState(s,id){const r=RESMAP[id];if(has(s,id))return'have';if(s.stage<r.st||(r.need&&!has(s,r.need)))return'lock';return'open'}
-function pay(s,c,h){if(!(c<=s.taler)||(h||0)>s.herzen)return false;s.taler-=c;if(h)s.herzen-=h;return true}
-const refund=p=>Math.floor((p.c||0)/2);
-function refundBld(s,b){const d=BLD[b];let c=0;for(let l=1;l<=s.bld[b];l++)c+=d.cost[l];return Math.floor(c/2)}
-const canRemoveBld=b=>b==='kerzen'||b==='met';
+function stageDef(n){if(n<=LAST)return STAGES[n];return{tasks:[T('earned',Math.pow(10,12+(n-LAST)))]}}
+// ---------- Spielstand ----------
+function fresh(keep){keep=keep||{};
+ return{v:4,taler:keep.taler!=null?keep.taler:4,lv:[1,0,0,0,0],pr:[0,0,0,0,0],run:[false,false,false,false,false],help:[0,0,0,0,0],upg:{},lager:0,
+  queens:keep.queens||0,year:(keep.year||0),stage:keep.stage||1,
+  cust:[],custT:40,goldT:150,rush:0,rushM:1,
+  st:{earned:0,yearEarned:0,cust:(keep.st&&keep.st.cust)||0,gold:(keep.st&&keep.st.gold)||0,taps:0,years:(keep.st&&keep.st.years)||0},t:0}}
+// ältere Fassungen: neuer Hof, aber der Verdienst zählt als Königinnen
+function migrate(o){if(!o||typeof o!=='object')return null;if(o.v===4)return o;
+ if(!(o.v>=1&&o.v<=3)&&!Array.isArray(o.plots))return null;
+ const earned=(o.st&&o.st.earned)||0,s=fresh();s.queens=Math.min(40,Math.floor(Math.sqrt(earned/2e4)));s.st.earned=earned;s.t=o.t||0;return s}
+// ---------- Werte ----------
+const queenMul=s=>1+.03*s.queens;
+function mileCount(l){let n=0;for(const m of MILE)if(l>=m)n++;return n}
+function nextMile(l){for(const m of MILE)if(l<m)return m;return Infinity}
+function cycleT(s,i){let t=P[i].t;const n=mileCount(s.lv[i]);for(let k=0;k<n&&t/2>=MIN_T;k++)t/=2;return t}
+function mileRev(s,i){let t=P[i].t,m=1;const n=mileCount(s.lv[i]);for(let k=0;k<n;k++){if(t/2>=MIN_T)t/=2;else m*=2}return m}
+function upgMul(s,i){let m=1;for(const id in s.upg){const u=UMAP[id];if(u&&(u.p===i||u.p===-1))m*=u.m}return m}
+const rushMul=s=>s.rush>0?s.rushM:1;
+// Taler je Runde (ohne Goldbiene)
+function rev(s,i){return P[i].v*s.lv[i]*mileRev(s,i)*upgMul(s,i)*queenMul(s)}
+function perSec(s,i){return s.lv[i]>0?rev(s,i)/cycleT(s,i):0}
+function income(s){let r=0;for(let i=0;i<N;i++)if(s.help[i])r+=perSec(s,i);return r}
+function totalPerSec(s){let r=0;for(let i=0;i<N;i++)r+=perSec(s,i);return r}
+// ---------- Kaufen ----------
+function costN(s,i,n){const p=P[i],l=s.lv[i];return p.c*Math.pow(p.r,l)*(Math.pow(p.r,n)-1)/(p.r-1)}
+function maxN(s,i){const p=P[i],l=s.lv[i],a=p.c*Math.pow(p.r,l);if(s.taler<a)return 0;return Math.floor(Math.log(s.taler*(p.r-1)/a+1)/Math.log(p.r))}
+const unlocked=(s,i)=>s.lv[i]>0;
+const canUnlock=(s,i)=>i===0||s.lv[i-1]>0;
+function earn(s,t){s.taler+=t;s.st.earned+=t;s.st.yearEarned+=t}
+function pay(s,c){if(!(c<=s.taler))return false;s.taler-=c;return true}
 const act={
- hive(s,i){const c=costBuildHive(s);if(!open(s,i)||s.plots[i].k!=='empty'||!pay(s,c))return false;s.plots[i]={k:'hive',l:1,h:0,c};return true},
- freeHive(s,i){if(!open(s,i)||s.plots[i].k!=='empty')return false;s.plots[i]={k:'hive',l:1,h:0,c:0};return true},
- up(s,i){const p=s.plots[i];if(p.k!=='hive')return false;const c=costUpHive(s,i);if(!pay(s,c))return false;p.l++;p.c=(p.c||0)+c;return true},
- flower(s,i,f){const p=s.plots[i];if(!open(s,i))return false;if(p.k!=='empty'&&!(p.k==='flower'&&p.f!==f))return false;const c=costFlower(s,f);if(!pay(s,c))return false;s.plots[i]={k:'flower',f,w:1,c};return true},
- bld(s,b){if(!pay(s,costBld(s,b)))return false;s.bld[b]++;if(b==='lager')clamp(s);return true},
- reg(s,k){if(!pay(s,costReg(s,k)))return false;s.reg++;return true},
- learn(s,id){const r=RESMAP[id];if(resState(s,id)!=='open'||!pay(s,r.c,r.h))return false;s.res[id]=1;return true},
- remove(s,i){const p=s.plots[i];if(p.k!=='hive'&&p.k!=='flower')return false;if(p.k==='hive'&&hives(s).length<=1)return false;
-  const r=refund(p);if(p.k==='hive')s.waben+=Math.floor(p.h||0);s.plots[i]={k:'empty'};s.taler+=r;return r},
- removeBld(s,b){if(!canRemoveBld(b)||!s.bld[b])return false;const r=refundBld(s,b);s.bld[b]=0;s.taler+=r;return r}};
-// Neues Bienenjahr: Ruhmsterne nach dem Verdienst; Bienensammlung und Sterne bleiben
-const starsFor=s=>Math.floor(Math.sqrt(s.st.earned/1e6));
-const canNewYear=s=>s.stage>LAST;
-function newYear(s){if(!canNewYear(s))return null;const add=starsFor(s);return fresh({bees:s.bees,stars:(s.stars||0)+add,year:s.year})}
-
+ buy(s,i,n){if(!canUnlock(s,i)||!(n>=1))return 0;const c=costN(s,i,n);if(!pay(s,c))return 0;const before=mileCount(s.lv[i]);s.lv[i]+=n;return{n,mile:mileCount(s.lv[i])>before}},
+ help(s,i){if(!s.lv[i]||s.help[i]||!pay(s,HELP[i].c))return false;s.help[i]=1;s.run[i]=true;return true},
+ upg(s,id){const u=UMAP[id];if(!u||s.upg[id]||(u.p>=0&&!s.lv[u.p])||!pay(s,u.c))return false;s.upg[id]=1;return true},
+ lager(s){const n=LAGER[s.lager+1];if(!n||!pay(s,n.c))return false;s.lager++;return true},
+ // Antippen: startet eine Runde oder schiebt die laufende an
+ tap(s,i){if(!s.lv[i])return false;s.st.taps++;if(!s.run[i]){s.run[i]=true;s.pr[i]=0;return'start'}s.pr[i]=Math.min(.999,s.pr[i]+.12);return'push'}};
+// ---------- Zeit ----------
+function tick(s,dt){const out={got:[0,0,0,0,0],cust:false,gold:false};if(!(dt>0))return out;
+ if(s.rush>0){s.rush=Math.max(0,s.rush-dt)}
+ for(let i=0;i<N;i++){if(!s.lv[i]||!s.run[i])continue;const ct=cycleT(s,i);s.pr[i]+=dt/ct;
+  if(s.pr[i]>=1){if(s.help[i]){const k=Math.floor(s.pr[i]);s.pr[i]-=k;const t=rev(s,i)*k*rushMul(s);earn(s,t);out.got[i]+=t}
+   else{const t=rev(s,i)*rushMul(s);earn(s,t);out.got[i]+=t;s.pr[i]=0;s.run[i]=false}}}
+ s.custT-=dt;if(s.custT<=0){s.custT=45+rnd()*45;if(s.cust.length<3&&s.stage>=2){s.cust.push(newCust(s));out.cust=true}}
+ s.goldT-=dt;if(s.goldT<=0){s.goldT=180+rnd()*180;out.gold=true}
+ return out}
+// Zeit, als das Spiel zu war: nur Betriebe mit Helfer, höchstens so lange, wie die Vorratskammer reicht
+function offline(s,sec){const cap=LAGER[s.lager].h*3600,d=Math.min(sec,cap);const saved=s.rush;s.rush=0;let t=0;const got=[0,0,0,0,0];
+ for(let i=0;i<N;i++){if(s.help[i]&&s.lv[i]){const g=perSec(s,i)*d;got[i]=g;t+=g}
+  else if(s.run[i]&&s.lv[i]){const g=rev(s,i);got[i]=g;t+=g;s.run[i]=false;s.pr[i]=0}}
+ earn(s,t);s.rush=Math.max(0,saved-sec);return{taler:t,sec:d,cut:sec>cap,got}}
+// ---------- Kundschaft: wünscht sich ein Erzeugnis und zahlt gut dafür ----------
+let rnd=Math.random;
+function newCust(s){const open=[];for(let i=0;i<N;i++)if(s.lv[i])open.push(i);const i=open[Math.floor(rnd()*open.length)];return{p:Math.floor(rnd()*4),i,n:2+Math.floor(rnd()*4)}}
+function custPay(s,c){return Math.max(perSec(s,c.i)*90,totalPerSec(s)*30,P[c.i].c*2)}
+function serve(s,k){const c=s.cust[k];if(!c)return 0;const t=Math.round(custPay(s,c));earn(s,t);s.st.cust++;s.cust.splice(k,1);return t}
+// Goldene Biene: eine halbe Minute fünffach
+function gold(s){s.rush=30;s.rushM=5;s.st.gold++}
+// ---------- Bienenjahr: neu anfangen, Königinnen behalten (je 5 % mehr) ----------
+const newQueens=s=>Math.floor(Math.cbrt(s.st.yearEarned/1e7));
+function newYear(s){const add=newQueens(s);if(add<1)return null;const st=Object.assign({},s.st,{years:(s.st.years||0)+1});
+ const n=fresh({queens:s.queens+add,year:s.year+1,stage:s.stage,st});n.st.earned=s.st.earned;n.lager=s.lager;return n}
 // ---------- Ziele ----------
-function prog(s,t){const P=s.plots;
- switch(t.k){
-  case'hives':return[hives(s).length,t.a];
-  case'hivelvl':return[P.filter(p=>p.k==='hive'&&p.l>=t.a).length,t.c||1];
-  case'flower':return[P.filter(p=>p.k==='flower'&&p.f===t.b).length,t.a];
-  case'harvest':return[Math.floor(s.st.harvest),t.a];
-  case'earned':return[s.st.earned,t.a];
-  case'sold':return[s.st.sold[t.b]||0,t.a];
-  case'served':return[s.st.served,t.a];
-  case'watered':return[s.st.watered,t.a];
-  case'res':return[Object.keys(s.res).length,t.a];
-  case'reg':return[s.reg,t.a];
-  case'fest':return[s.st.fest,t.a];
-  case'bees':return[Object.keys(s.bees).length,t.a];
-  case'bld':return[s.bld[t.b],t.a]}return[0,1]}
+function prog(s,t){switch(t.k){
+ case'lvl':return[s.lv[t.b],t.a];
+ case'own':return[s.lv[t.b]>0?1:0,1];
+ case'help':return[s.help[t.b]?1:0,1];
+ case'earned':return[s.st.earned,t.a];
+ case'upg':return[Object.keys(s.upg).length,t.a];
+ case'cust':return[s.st.cust,t.a];
+ case'gold':return[s.st.gold,t.a];
+ case'year':return[s.st.years||0,t.a];
+ case'lager':return[s.lager+1,t.a]}return[0,1]}
 const done=(s,t)=>{const[a,b]=prog(s,t);return a>=b};
-function stageDone(s){return stageDef(s.stage).tasks.every(t=>done(s,t))}
-function nextStage(s){if(!stageDone(s))return false;s.stage++;if(s.stage===CUST_STAGE)s.custT=Math.min(s.custT,3);if(s.stage===FEST_STAGE)s.festT=Math.min(s.festT,30);return true}
-const fmt=n=>Math.floor(n).toLocaleString('de-DE');
-const RESN={honig:['Glas Honig','Gläser Honig'],kerzen:['Kerze','Kerzen'],met:['Flasche Met','Flaschen Met']};
-const pl=(n,w)=>n===1?w[0]:w[1];
-const big=a=>a>=1e6?(a/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+(a===1e6?'\u00a0Million':'\u00a0Millionen'):fmt(a);
+const stageDone=s=>stageDef(s.stage).tasks.every(t=>done(s,t));
+function nextStage(s){if(!stageDone(s))return false;s.stage++;return true}
+// ---------- Zahlen und Texte ----------
+const UNITS=[[1e15,'Billiarden','Billiarde'],[1e12,'Billionen','Billion'],[1e9,'Milliarden','Milliarde'],[1e6,'Millionen','Million']];
+function fmt(n){n=Math.floor(n);if(n<1e6)return n.toLocaleString('de-DE');for(const[u,pl,sg]of UNITS)if(n>=u){const x=n/u;return x.toLocaleString('de-DE',{maximumFractionDigits:x<10?2:x<100?1:0})+'\u00a0'+(x===1?sg:pl)}}
+const SH=[[1e15,'Brd.'],[1e12,'Bio.'],[1e9,'Mrd.'],[1e6,'Mio.']];
+function fmtS(n){n=Math.floor(n);if(n<1e5)return n.toLocaleString('de-DE');if(n<1e6)return Math.floor(n/1000).toLocaleString('de-DE')+'\u00a0Tsd.';for(const[u,w]of SH)if(n>=u){const x=n/u;return x.toLocaleString('de-DE',{maximumFractionDigits:x<10?2:x<100?1:0})+'\u00a0'+w}}
 function taskText(t){switch(t.k){
- case'hives':return t.a===2?'Stelle einen zweiten Bienenstock auf':`Habe ${t.a} Bienenstöcke`;
- case'hivelvl':return t.c>1?`Baue ${t.c} Bienenstöcke auf Stufe ${t.a} aus`:`Baue einen Bienenstock auf Stufe ${t.a} aus`;
- case'flower':return t.a===1?`Pflanze ${t.b==='apfel'?'einen Apfelbaum':'ein '+FLOW[t.b].name}`:`Pflanze ${t.a} ${{klee:'Kleebeete',lavendel:'Lavendelbeete',sonne:'Sonnenblumenbeete',apfel:'Apfelbäume'}[t.b]}`;
- case'harvest':return`Schleudere ${fmt(t.a)} Gläser Honig`;
- case'earned':return`Verdiene insgesamt ${big(t.a)} Taler`;
- case'sold':return`Verkaufe ${fmt(t.a)} ${pl(t.a,RESN[t.b])}`;
- case'served':return`Bediene ${fmt(t.a)} Leute am Marktstand`;
- case'watered':return`Gieße ${fmt(t.a)}-mal deine Blumen`;
- case'res':return t.a===1?'Lerne etwas im Imkerwissen':`Lerne ${t.a} Dinge im Imkerwissen`;
- case'reg':return`Kaufe ${['','','die Obstwiese','das Bachufer','den Waldrand'][t.a]} dazu`;
- case'fest':return t.a===1?'Liefere eine Bestellung fürs Dorffest':`Liefere ${t.a} Bestellungen fürs Dorffest`;
- case'bees':return`Finde ${t.a} Bienenarten`;
- case'bld':return t.a===1?({kerzen:'Baue die Kerzenzieherei',met:'Baue den Metkeller'}[t.b]||'Baue '+BLD[t.b].name):`Baue ${bldUpText(t.b,t.a)} aus`}return''}
-function bldUpText(b,l){return({markt:'den Marktstand',kerzen:'die Kerzenzieherei',met:'den Metkeller',lager:'die Vorratskammer',schleuder:'die Honigschleuder'}[b])+' auf Stufe '+l}
+ case'lvl':return`Baue ${P[t.b].name} auf Stufe ${t.a} aus`;
+ case'own':return`Baue ${{1:'die Bienenstöcke',2:'die Kerzenzieherei',3:'das Bienenhaus',4:'den Metkeller'}[t.b]}`;
+ case'help':return`Stelle ${HELP[t.b].n} ein`;
+ case'earned':return`Verdiene insgesamt ${fmt(t.a)} Taler`;
+ case'upg':return t.a===1?'Kaufe eine Verbesserung':`Kaufe ${t.a} Verbesserungen`;
+ case'cust':return t.a===1?'Bediene eine Kundin':`Bediene ${t.a} Leute am Marktstand`;
+ case'gold':return'Fange die goldene Biene';
+ case'year':return t.a===1?'Beginne ein neues Bienenjahr':`Erlebe ${t.a} Bienenjahre`;
+ case'lager':return`Baue die Vorratskammer auf Stufe ${t.a} aus`}return''}
 
-const Kern={N,PER,REG,HIVE,FLOW,FORDER,BLD,ROW,PRICE,STAGES,LAST,RES,RESMAP,BEES,SEASONS,MET_HONEY,LAGER,CUST_STAGE,FEST_STAGE,
- setSpots,get SPOTS(){return SPOTS},get NB(){return NB},regOf,open,
- fresh,migrate,tick,harvest,harvestAll,spin,turnSize,sellAll,canSell,hiveRate,totalRate,bonus,near,cap,free,heartMul,unitPrice,hiveCap,waxPer,candleWax,candleTime,metTime,waterTime,custMax,season,seasonAt,
- newCust,canServe,custPay,serve,newFest,festPay,canFest,doFest,swarmBee,water,thirsty,wet,has,bee,resState,
- costBuildHive,costUpHive,costFlower,costBld,costReg,act,refund,refundBld,canRemoveBld,starsFor,canNewYear,newYear,starMul,
- prog,done,stageDef,stageDone,nextStage,taskText,bldUpText,priceMul,fmt,hives,setRnd(f){rnd=f},setClock(f){clock=f}};
-if(typeof module!=='undefined')module.exports=Kern;else root.Kern=Kern;
+const Kern={P,N,PIDX,HELP,MILE,UPG,UMAP,LAGER,STAGES,LAST,stageDef,fresh,migrate,queenMul,mileCount,nextMile,cycleT,mileRev,upgMul,rev,perSec,income,totalPerSec,
+ costN,maxN,unlocked,canUnlock,act,tick,offline,newCust,custPay,serve,gold,newQueens,newYear,prog,done,stageDone,nextStage,fmt,fmtS,taskText,earn,
+ setRnd(f){rnd=f}};
+if(typeof module!=='undefined'&&module.exports)module.exports=Kern;else root.Kern=Kern;
 })(this);
