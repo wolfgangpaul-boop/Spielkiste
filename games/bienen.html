@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bienenhof</title>
+<meta name="claude:search" content="Bienenhof: ruhiges Aufbauspiel. Bienenstöcke aufstellen und ausbauen, Blumen daneben pflanzen, Honig ernten, Kerzen ziehen, Met brauen und auf dem Markt verkaufen. Die Bienen sammeln weiter, wenn das Spiel zu ist. Hofstufen mit je drei Zielen.">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<script src="../sound.js"></script>
+<script src="../levelmap.js"></script>
+<script src="bienen-kern.js"></script>
+<style>
+body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#4f7a35}
+/* Sommerwiese, falls das gemalte Bild noch lädt */
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(70% 55% at 50% 50%,#7fa94a,#55813a 60%,#3b5f2a)}
+html.scene #bg{background:radial-gradient(60% 50% at 50% 52%,rgba(255,236,170,.10),transparent 70%)}
+header.bar,footer.bar,#goal,#goods{position:relative;z-index:2}
+header.bar{background:linear-gradient(rgba(30,22,6,.55),rgba(30,22,6,0))}
+footer.bar{background:linear-gradient(rgba(30,22,6,0),rgba(30,22,6,.6));gap:10px;flex-wrap:nowrap}
+.ttl b{text-shadow:0 2px 6px rgba(0,0,0,.5);white-space:nowrap}
+#lvl{display:block;font-size:16px;font-weight:600;opacity:.95;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+/* Holzknöpfe in Honigholz */
+header .btn,footer .tb{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d9a45e,#b07733 55%,#8f5a22);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
+header .btn:active,footer .tb:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:1;max-width:120px;min-height:64px;padding:5px 6px 4px;border-radius:18px;font-size:15px;line-height:1.05}
+footer .tb img{width:34px;height:34px;object-fit:contain;display:block;filter:drop-shadow(0 2px 1px rgba(60,25,5,.45))}
+footer .tb.gold{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #9a6a1c,0 6px 14px rgba(0,0,0,.35)}
+footer .tb:disabled{filter:grayscale(.5) brightness(.9);opacity:.55}
+footer .tb .ic{width:30px;height:30px;color:#fff8ec;filter:drop-shadow(0 2px 0 rgba(60,25,5,.5))}
+/* Vorrat: Taler groß, Waren daneben */
+#hud{flex:1;display:flex;justify-content:center}
+#goods{display:flex;justify-content:center;gap:8px;padding:0 10px 6px;flex-wrap:nowrap}
+@media(max-width:899px),(max-aspect-ratio:5/4){header .ttl{display:none}}
+.chip{display:flex;align-items:center;gap:6px;min-height:40px;padding:3px 12px 3px 6px;border-radius:999px;background:rgba(40,26,8,.55);box-shadow:inset 0 0 0 1.5px rgba(255,224,160,.28);font-weight:800;font-size:18px;color:#fff4de;white-space:nowrap;transition:transform .15s}
+.chip img{width:32px;height:32px;object-fit:contain}
+.chip.big{font-size:21px;padding-right:16px;background:rgba(40,26,8,.66);box-shadow:inset 0 0 0 2px rgba(255,214,120,.5)}
+.chip.pop{transform:scale(1.12)}
+.chip[hidden]{display:none}
+/* aktuelles Ziel */
+#goal{align-self:center;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100% - 20px));min-height:48px;margin:0 10px 4px;padding:6px 16px 6px 10px;border:0;border-radius:18px;background:linear-gradient(#fffdf8,#f3e6cb);color:#3e2a16;font-weight:700;font-size:17px;line-height:1.25;text-align:left;box-shadow:0 4px 0 rgba(90,60,20,.45),0 8px 16px rgba(0,0,0,.25)}
+#goal .gi{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#f6dc98;color:#7a4e0c;font-weight:800;font-size:16px}
+#goal .gn{flex:none;color:#7a4e0c;font-weight:800;margin-left:auto;padding-left:6px}
+#goal.ready{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;animation:gpulse 1.6s ease-in-out infinite}
+#goal.ready .gi{background:#fff4d0}
+@keyframes gpulse{50%{transform:scale(1.03)}}
+#goal:active{transform:translateY(2px)}
+#stage{flex:1;position:relative;z-index:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+#toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:12;width:max-content;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:#fffaf0;color:#3e2a16;font-weight:700;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* Karten (Papierfenster) */
+.box .pic{display:block;width:120px;height:110px;margin:-6px auto 6px;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(60,30,5,.25))}
+.box h2{font-size:30px}
+.box .info{margin:0 0 6px;color:#3e2a16;font-size:18px;line-height:1.4}
+.box .info b{color:#7a4e0c}
+.box .need{margin:4px 0 0;color:#6b5038;font-size:16px;font-weight:600}
+.box .row{margin-top:14px}
+.box .btn small{font-weight:700;font-size:16px;opacity:.9}
+.btn.price{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.price img{width:28px;height:28px;object-fit:contain}
+/* Bau-Auswahl */
+.opts{display:grid;gap:10px;margin:10px 0 0;text-align:left}
+.opt{text-align:left;display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;width:100%;min-height:76px;padding:8px 12px 8px 8px;border:0;border-radius:18px;background:linear-gradient(#fffdf8,#f1e5cc);color:#3e2a16;box-shadow:inset 0 0 0 1.5px rgba(168,112,26,.35),0 3px 0 rgba(120,80,30,.35)}
+.opt:active{transform:translateY(2px)}
+.opt img{width:64px;height:60px;object-fit:contain}
+.opt b{display:block;font-size:18px;line-height:1.2}
+.opt span{display:block;font-size:15px;font-weight:600;color:#6b5038;line-height:1.3}
+.opt em{font-style:normal;font-weight:800;font-size:17px;color:#7a4e0c;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.opt em img{width:24px;height:24px}
+.opt.no{opacity:.55}
+.opt.lock{opacity:.5;filter:grayscale(.6)}
+.box.wide{width:min(440px,100%)}
+@media(max-width:400px){#card,#tasks{padding:10px}#card .box,#tasks .box{padding:22px 14px 18px}.box h2{font-size:26px}
+ .opt{grid-template-columns:52px 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;padding:8px 10px 8px 6px}.opt img{width:52px;height:50px;grid-row:1/3}.opt em{grid-column:2}}
+/* Ziele */
+.tasks{list-style:none;margin:10px 0 0;padding:0;text-align:left;display:grid;gap:8px}
+.tasks li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;min-height:52px;padding:6px 12px 6px 8px;border-radius:16px;background:#fffaf0;box-shadow:inset 0 0 0 1.5px rgba(168,112,26,.3);font-size:17px;font-weight:700;color:#3e2a16;line-height:1.25}
+.tasks li i{width:30px;height:30px;border-radius:50%;background:#efe4cd;display:grid;place-items:center}
+.tasks li.ok i{background:#5d9a3c;color:#fff}
+.tasks li.ok i .ic{width:18px;height:18px}
+.tasks li em{font-style:normal;color:#7a4e0c;font-weight:800;white-space:nowrap}
+.unl{margin:14px 0 0;font-size:16px;color:#6b5038;font-weight:600}
+.gains{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.gains li{display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;font-size:clamp(18px,5.4vw,20px);font-weight:800;color:#3e2a16}
+.gains img{width:40px;height:40px;object-fit:contain}
+#up .box{overflow:visible;padding-top:30px}
+#up .lv{display:inline-block;background:#f6dc98;color:#4a2a08;border-radius:14px;padding:4px 14px;font-weight:800;margin-bottom:8px}
+@media(max-width:380px){header.bar{gap:6px}.chip{font-size:16px;gap:3px;padding-right:9px;min-height:36px}.chip img{width:28px;height:28px}.chip.big{font-size:19px}#goods{gap:5px}#goal{font-size:16px;min-height:44px;padding:4px 12px 4px 6px}#goal .gi{width:30px;height:30px}footer .tb{font-size:14px;min-height:60px}}
+/* Am PC: Leisten links und rechts (common.css); Vorrat und Ziel oben über dem Hof */
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+ html.pcwide #hud{flex:none}
+ html.pcwide #goods{padding-top:16px}
+ html.pcwide header .ttl{display:block}
+ html.pcwide #goal{margin-top:16px}
+ html.pcwide footer.bar .tb{flex-direction:row;justify-content:flex-start;gap:12px;font-size:18px;padding:0 16px;min-height:64px}
+ html.pcwide footer.bar .tb img,html.pcwide footer.bar .tb .ic{width:36px;height:36px}
+}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Bienenhof</b><span id="lvl">Stufe 1</span></div>
+<div id="hud"><div class="chip big" id="c-taler"><img src="../art/bienen/taler.webp" alt=""><span>10</span></div></div><button class="btn" id="snd"></button></header>
+<div id="goods">
+ <div class="chip" id="c-honig"><img src="../art/bienen/glas.webp" alt=""><span>0</span></div>
+ <div class="chip" id="c-wachs" hidden><img src="../art/bienen/wachs.webp" alt=""><span>0</span></div>
+ <div class="chip" id="c-kerzen" hidden><img src="../art/bienen/kerze.webp" alt=""><span>0</span></div>
+ <div class="chip" id="c-met" hidden><img src="../art/bienen/metfl.webp" alt=""><span>0</span></div>
+</div>
+<button id="goal" type="button"><span class="gi" id="gi">1</span><span id="gt"></span><span class="gn" id="gn"></span></button>
+<main id="stage"><canvas id="cv" aria-label="Bienenhof"></canvas></main>
+<footer class="bar">
+ <button class="tb" id="tasksb"><i class="ic ic-check" aria-hidden="true"></i>Ziele</button>
+ <button class="tb" id="harv"><img src="../art/bienen/glas.webp" alt="">Ernten</button>
+ <button class="tb gold" id="sell"><img src="../art/bienen/taler.webp" alt="">Verkaufen</button>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="fx"></canvas>
+<div class="overlay" id="card" hidden><div class="box wide" id="cbox"></div></div>
+<div class="overlay" id="tasks" hidden><div class="box wide"><h2 id="th">Stufe 1</h2><p style="margin:0" id="tp">Schaffe alle drei Ziele, dann wächst dein Hof.</p><ul class="tasks" id="tl"></ul><p class="unl" id="tu"></p><div class="row"><button class="btn" id="tclose">Schließen</button><button class="btn big" id="tup" hidden>Hof ausbauen</button></div></div></div>
+<div class="overlay" id="up" hidden data-win="1"><div class="box"><img class="pic" id="upic" src="../art/bienen/strauss.webp" alt=""><div class="lv" id="ulv">Stufe 2</div><h2 id="uh">Großartig!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn big" id="unext">Weiter</button></div></div></div>
+<div class="overlay" id="back-in" hidden><div class="box"><h2>Willkommen zurück</h2><p class="info" id="bt"></p><ul class="gains" id="bg2"></ul><div class="row"><button class="btn big" id="bok">Schön</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id),K=Kern,fmt=K.fmt;
+const KEY='spielkiste.bienen.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
+const ART='../art/bienen/';
+const TEST=location.hash==='#test';
+// ---------- Spielstand ----------
+let s;
+try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){s=null}
+if(!s||s.v!==1||!Array.isArray(s.plots)||s.plots.length!==K.N)s=K.fresh();
+const now=()=>Date.now();
+function store(){s.t=now();s.level=s.stage;s.best=Math.floor(s.st.earned);try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+ if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'bienen',save:s,score:Math.floor(s.st.earned)},'*')}
+let lastWall=now(),saveT=0;
+
+// ---------- Bilder ----------
+const IMG={};
+const NAMES=['stock1','stock2','stock3','stock4','stock5','platz','klee','lavendel','sonne','apfel','markt','kerzen','met','imker','karren','glas','kerze','metfl','taler','biene','wachs','gestruepp','bauplatz','tropfen','goldbiene','strauss','korb'];
+NAMES.forEach(n=>{const im=new Image();im.onload=()=>{IMG[n]=im;cache.clear();dirty=true};im.src=ART+n+'.webp'});
+const src=n=>ART+n+'.webp';
+const FIMG={klee:'klee',lavendel:'lavendel',sonne:'sonne',apfel:'apfel'};
+const BIMG={markt:'markt',kerzen:'kerzen',met:'met',imker:'imker'};
+const BROW=['markt','kerzen','imker','met']; // nach Hofstufe geordnet
+
+// ---------- Maße ----------
+const cv=$('cv'),g=cv.getContext('2d'),fx=$('fx'),fg=fx.getContext('2d');
+let W=0,H=0,dpr=1,S=60,OX=0,OY=0,dirty=true;
+const COLS=K.COLS,ROWS=K.ROWS+1; // obere Reihe: Häuser
+function layout(){const r=$('stage').getBoundingClientRect();W=r.width;H=r.height;dpr=Perf.dpr(2);
+ cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);fx.width=Math.round(innerWidth*dpr);fx.height=Math.round(innerHeight*dpr);
+ const pad=8;S=Math.floor(Math.min((W-pad*2)/COLS,(H-pad*2)/(ROWS+.1)));S=Math.max(40,S);
+ OX=Math.round((W-S*COLS)/2);OY=Math.round((H-S*(ROWS+.1))/2+S*.1);cache.clear();dirty=true}
+addEventListener('resize',layout);
+const cellXY=i=>{const r=i/COLS|0,c=i%COLS;return{x:OX+c*S,y:OY+(r+1)*S}}; // Bauplatz i
+const bldXY=k=>({x:OX+k*S,y:OY});
+// Bild in Zellgröße vorbereiten (spart Umrechnen bei jedem Bild)
+const cache=new Map();
+function spr(n,w,h){const im=IMG[n];if(!im)return null;const k=n+'|'+w+'|'+h;let c=cache.get(k);if(c)return c;
+ const sc=Math.min(w/im.width,h/im.height),cw=Math.max(1,Math.round(im.width*sc*dpr)),ch=Math.max(1,Math.round(im.height*sc*dpr));
+ c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,cw,ch);c.cw=cw/dpr;c.ch=ch/dpr;cache.set(k,c);return c}
+// warmer Schein hinter vollen Honiggläsern (einmal gemalt)
+let glowC=null;function glow(){if(glowC)return glowC;glowC=document.createElement('canvas');glowC.width=glowC.height=64;const x=glowC.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,29);gr.addColorStop(0,'rgba(255,220,120,.9)');gr.addColorStop(1,'rgba(255,200,80,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return glowC}
+// unten bündig in die Zelle stellen
+function put(n,x,y,w,h,f,alpha){const c=spr(n,w*f,h*f);if(!c)return null;const dx=x+(w-c.cw)/2,dy=y+h-c.ch-h*.04;if(alpha!=null)g.globalAlpha=alpha;g.drawImage(c,dx,dy,c.cw,c.ch);g.globalAlpha=1;return{x:dx,y:dy,w:c.cw,h:c.ch}}
+
+// ---------- Bienen ----------
+const bees=[];
+function syncBees(){const want=[];s.plots.forEach((p,i)=>{if(p.k==='hive')for(let k=0;k<Math.min(4,1+p.l);k++)want.push(i)});
+ while(bees.length>want.length)bees.pop();
+ want.forEach((h,k)=>{if(!bees[k])bees[k]={h,t:Math.random(),d:2+Math.random()*2,ph:Math.random()*6};bees[k].h=h})}
+function beeTarget(b){const nb=K.NB[b.h].filter(j=>s.plots[j].k==='flower');const j=nb.length&&Math.random()<.85?nb[Math.random()*nb.length|0]:null;
+ const c=cellXY(b.h);if(j!=null){const q=cellXY(j);return{x:q.x+S*(.3+Math.random()*.4),y:q.y+S*(.35+Math.random()*.35)}}
+ return{x:c.x+S*(.5+(Math.random()-.5)*1.6),y:c.y+S*(.5+(Math.random()-.5)*1.4)}}
+function drawBee(x,y,a,flap){const c=spr('biene',S*.16,S*.16);g.save();g.translate(x,y);g.rotate(a);
+ if(c){g.scale(1,.85+.15*Math.sin(flap));g.drawImage(c,-c.cw/2,-c.ch/2,c.cw,c.ch)}
+ else{g.fillStyle='#f2b81e';g.beginPath();g.ellipse(0,0,S*.05,S*.035,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(-S*.01,-S*.035*Math.abs(Math.sin(flap)),S*.03,S*.02,0,0,7);g.fill()}
+ g.restore()}
+
+// ---------- Zeichnen ----------
+let T0=performance.now();
+function drawWorld(t){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ // Häuserreihe
+ BROW.forEach((b,k)=>{const {x,y}=bldXY(k),l=s.bld[b],d=K.BLD[b];
+  if(l>0)put(BIMG[b],x,y,S,S,1);
+  else if(s.stage>=d.stage)put('bauplatz',x,y,S,S,.9);
+  else{put('bauplatz',x,y,S,S,.9,.45)}
+  if(b==='markt'&&s.bld.karren)put('karren',x+S*.42,y+S*.3,S*.62,S*.62,1);
+  if(l===0&&s.stage>=d.stage)label('Bauen',x+S/2,y+S*.88,true);
+  // kleine Werkstatt-Anzeige: was gerade entsteht
+  if(b==='kerzen'&&l>0&&s.wachs<K.CANDLE_WAX)want('wachs',x,y,t);
+  if(b==='met'&&l>0&&s.honig<K.MET_HONEY)want('glas',x,y,t)});
+ // Bauplätze
+ s.plots.forEach((p,i)=>{const {x,y}=cellXY(i);
+  if(p.k==='lock'){put('gestruepp',x,y,S,S,.92,K.PLOT_STAGE[i]<=s.stage?1:.6);return}
+  if(p.k==='empty'){put('platz',x,y,S,S,.86);return}
+  if(p.k==='flower'){put(FIMG[p.f],x,y,S,S,.9);return}
+  if(p.k==='hive'){const r=put('stock'+p.l,x,y,S,S,.86);
+   const n=Math.floor(p.h||0);if(n>=1&&r){const cap=K.HIVE.cap[p.l],full=p.h>=cap-.01,f=.55+.45*Math.min(1,p.h/cap),bob=full?Math.sin(t*4+i)*S*.03:0;
+    const jw=S*.34*f,jx=x+S*.78-jw/2,jy=y+S*.1+bob;
+    if(full){g.globalAlpha=.5+.3*Math.sin(t*4+i);g.drawImage(glow(),jx-jw*.5,jy-jw*.5,jw*2,jw*2);g.globalAlpha=1}
+    const c=spr('glas',jw,jw);if(c)g.drawImage(c,jx+(jw-c.cw)/2,jy+(jw-c.ch)/2,c.cw,c.ch);else{g.fillStyle='#f0a81e';g.fillRect(jx,jy,jw,jw)}}}});
+ // Bienen
+ const dt=Math.min(.05,(t-(drawWorld.lt||t)));drawWorld.lt=t;
+ for(const b of bees){b.t+=dt/b.d;if(b.t>=1||!b.a){b.t=b.t%1;b.a=b.b||beeTarget(b);const c=cellXY(b.h);b.home={x:c.x+S*.5,y:c.y+S*.55};b.b=beeTarget(b);b.d=2.5+Math.random()*2.5}
+  // hin und zurück: Stock → Blüte → Stock
+  const u=b.t<.5?b.t*2:2-b.t*2,A=b.home,B=b.a,ease=u*u*(3-2*u),mx=(A.x+B.x)/2+Math.sin(b.ph)*S*.3,my=(A.y+B.y)/2-S*.35;
+  const q=1-ease,x=q*q*A.x+2*q*ease*mx+ease*ease*B.x,y=q*q*A.y+2*q*ease*my+ease*ease*B.y+Math.sin(t*9+b.ph)*S*.015;
+  const ang=Math.atan2(y-(b.py||y),x-(b.px||x)+1e-6);b.px=x;b.py=y;
+  if(u>.96)continue; // kurz in der Blüte
+  drawBee(x,y,ang+Math.PI/2,t*60+b.ph)}
+ // Auswahlring
+ if(sel!=null){const {x,y}=sel<0?bldXY(-sel-1):cellXY(sel);g.save();g.strokeStyle='rgba(255,240,190,.95)';g.lineWidth=3;g.setLineDash([8,6]);g.lineDashOffset=-t*20;g.beginPath();g.roundRect(x+3,y+3,S-6,S-6,14);g.stroke();g.restore()}
+}
+// fehlender Rohstoff: blasses Bild über dem Haus
+function want(n,x,y,t){const c=spr(n,S*.26,S*.26);if(!c)return;const bx=x+S*.8,by=y+S*.2+Math.sin(t*2.5)*S*.02,r=S*.17;g.save();g.fillStyle='rgba(255,248,230,.94)';g.shadowColor='rgba(40,20,0,.35)';g.shadowBlur=6;g.shadowOffsetY=2;g.beginPath();g.arc(bx,by,r,0,7);g.fill();g.restore();g.drawImage(c,bx-c.cw/2,by-c.ch/2,c.cw,c.ch)}
+function label(txt,cx,cy,on){g.save();g.font=`700 ${Math.max(14,Math.round(S*.16))}px Spielschrift,serif`;const w=g.measureText(txt).width+16,h=Math.max(22,S*.25);
+ g.fillStyle=on?'rgba(255,248,230,.94)':'rgba(40,26,8,.7)';g.beginPath();g.roundRect(cx-w/2,cy-h/2,w,h,h/2);g.fill();g.fillStyle=on?'#4a2a08':'#fff4de';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,cx,cy+1);g.restore()}
+
+// ---------- Flug-Effekte (Glas zum Vorrat, Taler zum Beutel, schwebende Zahlen) ----------
+const P=[];
+function flyTo(n,from,toEl,k,delay){const r=toEl.getBoundingClientRect(),to={x:r.left+22,y:r.top+r.height/2};for(let i=0;i<k;i++)P.push({n,x:from.x+(Math.random()-.5)*20,y:from.y+(Math.random()-.5)*16,tx:to.x,ty:to.y,t:-(delay||0)-i*.06,d:.7+Math.random()*.15,el:toEl})}
+function floatText(txt,x,y){P.push({txt,x,y,t:0,d:1.1})}
+function stagePt(x,y){const r=cv.getBoundingClientRect();return{x:r.left+x,y:r.top+y}}
+let fxDirty=false;
+function drawFx(dt){if(!P.length&&!fxDirty)return;fxDirty=P.length>0;fg.setTransform(dpr,0,0,dpr,0,0);fg.clearRect(0,0,innerWidth,innerHeight);
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.t+=dt;if(p.t<0)continue;const u=Math.min(1,p.t/p.d);
+  if(p.txt){const a=1-u;fg.save();fg.globalAlpha=a;fg.font='800 24px Spielschrift,serif';fg.textAlign='center';fg.lineWidth=5;fg.strokeStyle='rgba(60,30,4,.7)';fg.strokeText(p.txt,p.x,p.y-u*46);fg.fillStyle='#fff4c8';fg.fillText(p.txt,p.x,p.y-u*46);fg.restore()}
+  else{const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,x=p.x+(p.tx-p.x)*e,y=p.y+(p.ty-p.y)*e-Math.sin(u*Math.PI)*70,sz=30*(1-.35*u);const c=IMG[p.n];
+   if(c){const sc=sz/Math.max(c.width,c.height);fg.drawImage(c,x-c.width*sc/2,y-c.height*sc/2,c.width*sc,c.height*sc)}
+   if(u>=1&&p.el){const el=p.el;el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),140);p.el=null}}
+  if(u>=1)P.splice(i,1)}}
+
+// ---------- Anzeige ----------
+const fmtN=n=>fmt(Math.floor(n+1e-9));
+// kurz für die Zielzeile: 12 Mio. statt 12.000.000
+const fmtS=n=>n>=1e6?(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:n>=1e7?0:1})+' Mio.':fmtN(n);
+function hud(){$('c-taler').firstElementChild.nextElementSibling.textContent=fmtN(s.taler);
+ $('c-honig').lastElementChild.textContent=fmtN(s.honig);
+ $('c-wachs').hidden=s.stage<4&&!s.bld.kerzen;$('c-wachs').lastElementChild.textContent=fmtN(s.wachs);
+ $('c-kerzen').hidden=!s.bld.kerzen&&!s.kerzen;$('c-kerzen').lastElementChild.textContent=fmtN(s.kerzen);
+ $('c-met').hidden=!s.bld.met&&!s.met;$('c-met').lastElementChild.textContent=fmtN(s.met);
+ $('lvl').textContent='Stufe '+s.stage;
+ const sellOk=K.canSell(s);$('sell').disabled=!sellOk;
+ const any=s.plots.some(p=>p.k==='hive'&&p.h>=1);$('harv').disabled=!any;$('harv').hidden=!!s.bld.imker;
+ // Ziel
+ const d=K.stageDef(s.stage),open=d.tasks.filter(x=>!K.done(s,x)),gl=$('goal');
+ if(!open.length){gl.classList.add('ready');$('gi').innerHTML='<i class="ic ic-check"></i>';$('gt').textContent='Alle Ziele geschafft. Tippe hier.';$('gn').textContent=''}
+ else{gl.classList.remove('ready');const t=open[0],[a,b]=K.prog(s,t);$('gi').textContent=s.stage;$('gt').textContent=K.taskText(t);$('gn').textContent=b>1?fmtS(Math.min(a,b))+' / '+fmtS(b):''}
+ $('gi').title='Hofstufe '+s.stage;$('goal').setAttribute('aria-label','Hofstufe '+s.stage+': '+$('gt').textContent+' '+$('gn').textContent)}
+let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+
+// ---------- Handlungen ----------
+let sel=null;
+function doHarvest(i,silent){const p=s.plots[i],n=K.harvest(s,i);if(!n)return 0;const {x,y}=cellXY(i);
+ const from=stagePt(x+S*.75,y+S*.25);flyTo('glas',from,$('c-honig'),Math.min(5,1+n/6|0));if(!silent){floatText('+'+n,from.x,from.y);Sound.play('pop',{rate:.95+Math.random()*.15})}
+ Coach.did('harvest');return n}
+function harvestAll(){let n=0,k=0;s.plots.forEach((p,i)=>{if(p.k==='hive'&&p.h>=1){const m=doHarvest(i,true);if(m){n+=m;k++}}});
+ if(n){Sound.play('pop');setTimeout(()=>Sound.play('pop',{rate:1.2}),160);toast('+'+fmtN(n)+' '+(n===1?'Glas':'Gläser')+' Honig')}after()}
+function sell(){if(!K.canSell(s))return;const r=K.sellAll(s,true);if(!r.taler){toast('Der Honig bleibt für den Metkeller.');return}
+ const b=$('sell').getBoundingClientRect();flyTo('taler',{x:b.left+b.width/2,y:b.top},$('c-taler'),Math.min(8,2+Math.log2(1+r.taler)|0));
+ Sound.play('ding');setTimeout(()=>Sound.play('ding',{rate:1.25}),160);floatText('+'+fmtN(r.taler),b.left+b.width/2,b.top-10);Coach.did('sell');after()}
+function after(){hud();store()}
+function buy(fn){if(!fn())return false;Sound.play('cork');syncBees();after();return true}
+
+// ---------- Karten ----------
+const cbox=$('cbox');
+function money(c){return`<img src="${src('taler')}" alt="">${fmtN(c)}`}
+function openCard(html,bind){cbox.innerHTML=html;$('card').hidden=false;bind&&bind(cbox);const b=cbox.querySelector('[data-close]');if(b)b.onclick=closeCard}
+function closeCard(){$('card').hidden=true;sel=null}
+$('card').addEventListener('click',e=>{if(e.target.id==='card')closeCard()});
+const closeBtn='<button class="btn" data-close>Schließen</button>';
+function priceBtn(id,txt,c){const ok=c<=s.taler;return`<button class="btn big price" id="${id}" ${ok?'':'disabled'}>${txt} · ${money(c)}</button>`}
+const needLine=c=>c>s.taler?`<p class="need">Es fehlen noch ${fmtN(c-s.taler)} Taler.</p>`:'';
+const perMin=r=>{const m=r*60;return m>=10?fmtN(m):m.toLocaleString('de-DE',{maximumFractionDigits:1})};
+
+function hiveCard(i){const p=s.plots[i],r=K.hiveRate(s,i),bo=K.bonus(s,i),c=K.costUpHive(s,i);
+ let h=`<img class="pic" src="${src('stock'+p.l)}" alt=""><h2>Bienenstock</h2><p class="info">Stufe <b>${p.l}</b> · <b>${perMin(r)}</b> Gläser pro Minute<br>Platz für ${K.HIVE.cap[p.l]} Gläser</p>`;
+ h+=`<p class="need">${bo>0?'Blumen nebenan: +'+Math.round(bo*100)+' %':'Blumen gleich daneben bringen mehr Honig.'}</p>`;
+ if(c<Infinity)h+=needLine(c)+`<div class="row">${priceBtn('cup','Ausbauen',c)}${closeBtn}</div>`;
+ else if(p.l===4&&s.stage<10)h+=`<p class="need">Stufe 5 gibt es ab Hofstufe 10.</p><div class="row">${closeBtn}</div>`;
+ else h+=`<p class="need">Höchste Stufe erreicht.</p><div class="row">${closeBtn}</div>`;
+ openCard(h,b=>{const u=b.querySelector('#cup');if(u)u.onclick=()=>{if(buy(()=>K.act.up(s,i))){closeCard();const {x,y}=cellXY(i);burst(x+S/2,y+S/2);toast('Der Bienenstock hat jetzt Stufe '+s.plots[i].l+'.')}}})}
+
+function buildMenu(i){const p=s.plots[i],isF=p.k==='flower';
+ const hc=K.costBuildHive(s),rows=[];
+ if(!isF)rows.push({id:'hive',img:'stock1',n:'Bienenstock',d:'Sammelt Honig und Wachs.',c:hc,st:1});
+ K.FORDER.forEach(f=>{const F=K.FLOW[f];if(isF&&(f===p.f||F.bonus<=K.FLOW[p.f].bonus))return;rows.push({id:f,img:FIMG[f],n:F.name,d:'+'+Math.round(F.bonus*100)+' % Honig für Stöcke rundum',c:F.cost,st:F.stage})});
+ let h=`<h2>${isF?K.FLOW[p.f].name:'Freier Platz'}</h2><p style="margin:0">${isF?'Gegen bessere Blumen tauschen oder Platz frei machen.':'Was soll hier hin?'}</p><div class="opts">`;
+ rows.forEach(r=>{const lock=r.st>s.stage,no=!lock&&r.c>s.taler;
+  h+=`<button class="opt ${lock?'lock':no?'no':''}" data-id="${r.id}" ${lock?'disabled':''}><img src="${src(r.img)}" alt=""><div><b>${r.n}</b><span>${lock?'Ab Hofstufe '+r.st:r.d}</span></div><em>${lock?'':money(r.c)}</em></button>`});
+ h+=`</div><div class="row">${isF?'<button class="btn" id="clr">Platz frei machen</button>':''}${closeBtn}</div>`;
+ openCard(h,b=>{b.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const id=o.dataset.id;const c=id==='hive'?hc:K.FLOW[id].cost;
+   if(c>s.taler){Sound.play('bump');toast('Es fehlen noch '+fmtN(c-s.taler)+' Taler.');return}
+   const ok=id==='hive'?buy(()=>K.act.hive(s,i)):buy(()=>K.act.flower(s,i,id));
+   if(ok){closeCard();const {x,y}=cellXY(i);burst(x+S/2,y+S*.6);Coach.did('build')}});
+  const cl=b.querySelector('#clr');if(cl)cl.onclick=()=>{K.act.clear(s,i);Sound.play('tap');closeCard();after()}})}
+
+function plotCard(i){const c=K.costPlot(s,i),st=K.PLOT_STAGE[i];
+ let h=`<img class="pic" src="${src('gestruepp')}" alt=""><h2>Wildes Stück Land</h2>`;
+ if(st>s.stage)h+=`<p class="info">Dieses Stück kannst du ab Hofstufe ${st} kaufen.</p><div class="row">${closeBtn}</div>`;
+ else h+=`<p class="info">Roden und als Bauplatz nutzen.</p>${needLine(c)}<div class="row">${priceBtn('cpl','Kaufen',c)}${closeBtn}</div>`;
+ openCard(h,b=>{const u=b.querySelector('#cpl');if(u)u.onclick=()=>{if(buy(()=>K.act.plot(s,i))){closeCard();const {x,y}=cellXY(i);burst(x+S/2,y+S/2)}}})}
+
+const BTXT={
+ markt:l=>`Hier verkaufst du deine Waren.<br>Honig <b>${fmtN(K.PRICE.honig*K.priceMul(l))}</b> · Kerze <b>${fmtN(K.PRICE.kerzen*K.priceMul(l))}</b> · Met <b>${fmtN(K.PRICE.met*K.priceMul(l))}</b> Taler`,
+ kerzen:l=>l?`Macht aus ${K.CANDLE_WAX} Wachs eine Kerze, alle ${K.candleTime(l).toLocaleString('de-DE',{maximumFractionDigits:1})} Sekunden. Wachs gibt es bei jeder Ernte.`:`Macht aus Wachs Kerzen. Wachs gibt es bei jeder Ernte, eine Kerze bringt ${K.PRICE.kerzen} Taler.`,
+ met:l=>l?`Braut aus ${K.MET_HONEY} Gläsern Honig eine Flasche Met, alle ${K.metTime(l).toLocaleString('de-DE',{maximumFractionDigits:1})} Sekunden.`:`Braut aus Honig Met. Eine Flasche bringt ${K.PRICE.met} Taler.`,
+ imker:l=>l?'Die Imkerin erntet alle Stöcke von selbst, auch wenn das Spiel zu ist.':'Die Imkerin erntet alle Stöcke von selbst, auch wenn das Spiel zu ist.'};
+function bldCard(b){const d=K.BLD[b],l=s.bld[b],c=K.costBld(s,b);
+ let h=`<img class="pic" src="${src(l||b==='markt'?BIMG[b]:'bauplatz')}" alt=""><h2>${d.name}</h2>`;
+ if(s.stage<d.stage){h+=`<p class="info">${BTXT[b](0)}</p><p class="need">Gibt es ab Hofstufe ${d.stage}.</p><div class="row">${closeBtn}</div>`;openCard(h);return}
+ h+=`<p class="info">${d.max>1&&l?'Stufe <b>'+l+'</b> · ':''}${BTXT[b](l)}</p>`;
+ const verb=l?'Ausbauen':b==='imker'?'Einstellen':'Bauen';
+ let btns='';if(c<Infinity){h+=needLine(c);btns+=priceBtn('cb',verb,c)}else if(l>=d.max&&d.max>1)h+='<p class="need">Höchste Stufe erreicht.</p>';
+ // Marktkarren gehört zum Marktstand
+ let kc=Infinity;if(b==='markt'){kc=K.costBld(s,'karren');
+  if(s.bld.karren)h+='<p class="need">Der Marktkarren verkauft alles von selbst.</p>';
+  else if(s.stage>=K.BLD.karren.stage)btns+=`<button class="btn price" id="ck" ${kc<=s.taler?'':'disabled'}>Marktkarren · ${money(kc)}</button>`;
+  else h+=`<p class="need">Ab Hofstufe ${K.BLD.karren.stage} verkauft ein Marktkarren alles von selbst.</p>`}
+ h+=`<div class="row">${btns}${closeBtn}</div>`;
+ openCard(h,x=>{const u=x.querySelector('#cb');if(u)u.onclick=()=>{if(buy(()=>K.act.bld(s,b))){closeCard();const p=bldXY(BROW.indexOf(b));burst(p.x+S/2,p.y+S/2);newThing(b)}};
+  const k=x.querySelector('#ck');if(k)k.onclick=()=>{if(buy(()=>K.act.bld(s,'karren'))){closeCard();const p=bldXY(0);burst(p.x+S/2,p.y+S/2);newThing('karren')}}})}
+function newThing(b){const T={kerzen:'Die Kerzenzieherei macht jetzt aus Wachs Kerzen.',met:'Der Metkeller braut jetzt aus Honig Met.',imker:'Die Imkerin erntet jetzt alle Stöcke von selbst.',karren:'Der Marktkarren verkauft jetzt alles von selbst.'};if(T[b]&&s.bld[b]===1)toast(T[b])}
+
+// ---------- Tippen auf den Hof ----------
+function hit(cx,cy){const c=Math.floor((cx-OX)/S),r=Math.floor((cy-OY)/S);if(c<0||c>=COLS||r<0||r>=ROWS)return null;return r===0?-(c+1):(r-1)*COLS+c}
+let down=null;
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();down={x:e.clientX-r.left,y:e.clientY-r.top}});
+cv.addEventListener('pointerup',e=>{if(!down)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(Math.hypot(x-down.x,y-down.y)>24){down=null;return}down=null;if(goldHit(x,y))return;tap(hit(x,y))});
+function tap(h){if(h==null)return;
+ if(h<0){const b=BROW[-h-1];Sound.play('tap');sel=h;bldCard(b);return}
+ const p=s.plots[h];
+ if(p.k==='hive'){if(p.h>=1){doHarvest(h);after();return}Sound.play('tap');sel=h;hiveCard(h);return}
+ Sound.play('tap');sel=h;
+ if(p.k==='lock')plotCard(h);else buildMenu(h)}
+
+// kleiner Funkenregen beim Bauen
+function burst(x,y){const p=stagePt(x,y);for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2;P.push({spark:1,x:p.x,y:p.y,vx:Math.cos(a)*(60+Math.random()*120),vy:Math.sin(a)*(60+Math.random()*120)-80,t:0,d:.8})}}
+const _drawFx=drawFx;
+function drawFx2(dt){_drawFx(dt);if(!P.length)return;fg.save();fg.globalCompositeOperation='lighter';for(let i=P.length-1;i>=0;i--){const p=P[i];if(!p.spark)continue;p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const a=1-p.t/p.d;fg.fillStyle=`rgba(255,214,110,${a*.4})`;fg.beginPath();fg.arc(p.x,p.y,7,0,7);fg.fill();fg.fillStyle=`rgba(255,240,190,${a})`;fg.beginPath();fg.arc(p.x,p.y,2.6,0,7);fg.fill()}fg.restore()}
+
+// ---------- Hofstufe ----------
+function openTasks(){const d=K.stageDef(s.stage);$('tp').textContent=d.tasks.length>1?'Schaffe alle drei Ziele, dann wächst dein Hof.':'Schaffe dieses Ziel, dann wächst dein Hof.';$('th').textContent='Hofstufe '+s.stage;
+ $('tl').innerHTML=d.tasks.map(t=>{const[a,b]=K.prog(s,t),ok=a>=b;return`<li class="${ok?'ok':''}"><i>${ok?'<span class="ic ic-check"></span>':''}</i><span>${K.taskText(t)}</span><em>${b>1&&!ok?fmtN(a)+' / '+fmtN(b):''}</em></li>`}).join('');
+ $('tu').textContent=d.unlock?'Danach gibt es: '+d.unlock+'.':'';
+ const ready=K.stageDone(s);$('tup').hidden=!ready;$('tasks').hidden=false}
+function levelUp(){if(!K.nextStage(s))return;$('tasks').hidden=true;const d=K.stageDef(s.stage-1);
+ $('upic').src=src(['','klee','lavendel','kerzen','imker','sonne','met','karren','apfel','stock5'][s.stage-1]||'strauss');$('ulv').textContent='Hofstufe '+s.stage;$('uh').textContent=['Großartig!','Prima!','Wunderbar!'][s.stage%3];
+ Sound.play('win');$('up').hidden=false;after()}
+$('goal').onclick=()=>{Sound.play('tap');if(K.stageDone(s))levelUp();else openTasks()};
+$('tasksb').onclick=()=>{Sound.play('tap');openTasks()};
+$('tclose').onclick=()=>{$('tasks').hidden=true};
+$('tup').onclick=levelUp;
+$('unext').onclick=()=>{$('up').hidden=true;coachStage()};
+$('tasks').addEventListener('click',e=>{if(e.target.id==='tasks')$('tasks').hidden=true});
+
+// ---------- Zeit, die vergangen ist ----------
+// Läuft in Schritten, damit Werkstätten und Marktkarren auch über Stunden richtig rechnen.
+function catchUp(sec){const before={h:s.st.harvest,k:s.st.sold.kerzen,e:s.st.earned,hon:s.honig,ker:s.kerzen,met:s.met,stock:s.plots.reduce((a,p)=>a+(p.k==='hive'?p.h:0),0)};
+ sec=Math.min(sec,12*3600);let left=sec;while(left>0){const st=Math.min(left,left>600?10:1);K.tick(s,st);left-=st}
+ const stock=s.plots.reduce((a,p)=>a+(p.k==='hive'?p.h:0),0);
+ return{jars:Math.floor(s.st.harvest-before.h+stock-before.stock),taler:Math.floor(s.st.earned-before.e),kerzen:Math.max(0,Math.floor(s.kerzen-before.ker+(s.st.sold.kerzen-before.k))),sec}}
+function welcome(r){if(r.sec<60||(!r.jars&&!r.taler))return;
+ const hrs=r.sec/3600,txt=r.sec>=11.9*3600?'Die Bienen waren fleißig, während du weg warst.':'Während du weg warst, haben die Bienen gesammelt.';
+ $('bt').textContent=txt;let li='';if(r.jars>0)li+=`<li><img src="${src('glas')}" alt="">+${fmtN(r.jars)} ${r.jars===1?'Glas':'Gläser'} Honig</li>`;
+ if(r.kerzen>0)li+=`<li><img src="${src('kerze')}" alt="">+${fmtN(r.kerzen)} ${r.kerzen===1?'Kerze':'Kerzen'}</li>`;
+ if(r.taler>0)li+=`<li><img src="${src('taler')}" alt="">+${fmtN(r.taler)} Taler</li>`;
+ $('bg2').innerHTML=li;$('back-in').hidden=false}
+$('bok').onclick=()=>{Sound.play('tap');$('back-in').hidden=true};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){store()}else{const gap=(now()-lastWall)/1000;lastWall=now();if(gap>2){const r=catchUp(gap);hud();if(gap>=60)welcome(r)}}});
+addEventListener('pagehide',store);
+
+// ---------- Schleife ----------
+let lastT=performance.now(),running=false,autoAcc=0;
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-lastT)/1000);lastT=t;
+ const w=now(),gap=(w-lastWall)/1000;lastWall=w;
+ if(started&&gap>0){if(gap>5){catchUp(gap)}else{const o=K.tick(s,gap);
+   if(o.kerzen)flyFrom(BROW.indexOf('kerzen'),'kerze',$('c-kerzen'),o.kerzen);if(o.met)flyFrom(BROW.indexOf('met'),'metfl',$('c-met'),o.met);
+   if(o.taler){const p=bldXY(0);const q=stagePt(p.x+S*.7,p.y+S*.5);flyTo('taler',q,$('c-taler'),4);floatText('+'+fmtN(o.taler),q.x,q.y);Sound.play('ding',{rate:1.2})}
+   if(o.auto){autoAcc+=o.auto;if(autoAcc>=3){autoAcc=0;const hs=s.plots.map((p,i)=>p.k==='hive'?i:-1).filter(i=>i>=0);const i=hs[Math.random()*hs.length|0];if(i!=null){const {x,y}=cellXY(i);flyTo('glas',stagePt(x+S*.6,y+S*.3),$('c-honig'),1)}}}}
+  saveT+=gap;if(saveT>5){saveT=0;store()}hudT+=gap;if(hudT>.25){hudT=0;hud()}}
+ const T=(t-T0)/1000;
+ // Hof mit 30 Bildern je Sekunde malen: ruhiges Spiel, schont den Akku; Flug-Effekte laufen flüssig weiter
+ const q0=performance.now();if(!document.querySelector('.splash,.gs')&&(++fc&1||P.length)){drawWorld(T);goldStep(Math.min(.1,T-(wT||T)),T);wT=T}if(TEST){const m=window.__ms=window.__ms||{n:0,w:0};m.n++;m.w+=performance.now()-q0}
+ drawFx2(dt)}
+let hudT=0,fc=0,wT=0;
+function flyFrom(k,n,el,cnt){const p=bldXY(k);flyTo(n,stagePt(p.x+S*.5,p.y+S*.4),el,Math.min(3,cnt))}
+
+// ---------- Goldene Biene: fliegt ab und zu langsam über den Hof; wer sie antippt, bekommt eine Minute Honig geschenkt ----------
+let gold=null,goldNext=90+Math.random()*90;
+function goldStep(dt,t){if(!started||document.querySelector('.overlay:not([hidden]),.gs'))return;
+ if(!gold){goldNext-=dt;if(goldNext<=0&&K.hives(s).length){const l2r=Math.random()<.5;gold={x0:l2r?OX-S:OX+COLS*S+S,x1:l2r?OX+COLS*S+S:OX-S,y:OY+S*(1.5+Math.random()*(ROWS-2)),u:0,d:14}}return}
+ gold.u+=dt/gold.d;if(gold.u>=1){gold=null;goldNext=180+Math.random()*180;return}
+ const x=gold.x0+(gold.x1-gold.x0)*gold.u,y=gold.y+Math.sin(gold.u*Math.PI*5)*S*.4;gold.x=x;gold.cy=y;
+ const c=spr('goldbiene',S*.34,S*.34);g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(x,y,0,x,y,S*.5);gr.addColorStop(0,'rgba(255,220,120,.55)');gr.addColorStop(1,'rgba(255,200,80,0)');g.fillStyle=gr;g.fillRect(x-S*.5,y-S*.5,S,S);g.restore();
+ if(c){g.save();g.translate(x,y);g.rotate((gold.x1>gold.x0?1:-1)*Math.PI/2+Math.cos(gold.u*Math.PI*5)*.3);g.scale(1,.85+.15*Math.sin(t*50));g.drawImage(c,-c.cw/2,-c.ch/2,c.cw,c.ch);g.restore()}}
+function goldHit(x,y){if(!gold||gold.x==null||Math.hypot(x-gold.x,y-gold.cy)>S*.45)return false;
+ const n=Math.max(5,Math.round(K.totalRate(s)*60));s.honig+=n;s.wachs+=n*K.WAX_PER_JAR;s.st.harvest+=n;
+ const p=stagePt(gold.x,gold.cy);flyTo('glas',p,$('c-honig'),6);floatText('+'+fmtN(n),p.x,p.y);burst(gold.x,gold.cy);Sound.play('ding');setTimeout(()=>Sound.play('ding',{rate:1.3}),150);
+ toast('Die goldene Biene bringt '+fmtN(n)+' Gläser Honig.');gold=null;goldNext=180+Math.random()*180;after();return true}
+
+// ---------- Mini-Anleitungen ----------
+const elPt=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+const cellPt=i=>{const {x,y}=cellXY(i);return stagePt(x+S/2,y+S/2)};
+function coachStart(){if(Coach.seen('bienen'))return;
+ const hi=s.plots.findIndex(p=>p.k==='hive');
+ Coach.run('bienen',[
+  {id:'harvest',at:()=>cellPt(hi),text:'Über dem Bienenstock erscheint bald ein Honigglas. Tippe dann auf den Stock, um zu ernten.'},
+  {id:'sell',at:()=>elPt($('sell')),text:'Mit „Verkaufen“ tauschst du Honig gegen Taler.'},
+  {id:'build',at:()=>{const i=s.plots.findIndex(p=>p.k==='empty');return i>=0?cellPt(i):null},text:'Tippe auf einen freien Platz, um einen zweiten Bienenstock aufzustellen.'},
+  {id:'goal',at:()=>elPt($('goal')),text:'Oben steht immer dein nächstes Ziel.'}])}
+function coachStage(){const n=s.stage,C={
+ 2:['bienen-blumen','Blumen gleich neben einem Bienenstock bringen ihm mehr Honig. Auch schräg daneben zählt.'],
+ 4:['bienen-kerzen','Oben im Hof kannst du jetzt die Kerzenzieherei bauen. Sie macht aus Wachs Kerzen.'],
+ 5:['bienen-imker','Die Imkerin erntet für dich, auch wenn das Spiel zu ist. Tippe oben auf ihr Häuschen.'],
+ 7:['bienen-met','Der Metkeller braut aus Honig Met. Eine Flasche bringt viele Taler.'],
+ 8:['bienen-karren','Tippe auf den Marktstand. Der Marktkarren verkauft dann alles von selbst.']};
+ const c=C[n];if(!c||Coach.seen(c[0]))return;const k={4:'kerzen',5:'imker',7:'met',8:'markt'}[n]!=null?BROW.indexOf({4:'kerzen',5:'imker',7:'met',8:'markt'}[n]):null;
+ Coach.run(c[0],[{id:'x',at:k!=null?()=>{const p=bldXY(k);return stagePt(p.x+S/2,p.y+S/2)}:null,text:c[1]}])}
+
+// ---------- Knöpfe ----------
+Sound.button($('snd'));
+$('harv').onclick=()=>{harvestAll()};
+$('sell').onclick=sell;
+$('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+
+// ---------- Start ----------
+let started=false;
+layout();syncBees();hud();Scene.set(ART+'wiese.webp');
+requestAnimationFrame(frame);
+// Zeit seit dem letzten Mal nachholen (die Bienen sammeln weiter, wenn das Spiel zu ist)
+let away=null;if(s.t){const gap=(now()-s.t)/1000;if(gap>2)away=catchUp(gap)}
+lastWall=now();hud();
+Sound.song({bpm:76,mel:[67,0,71,0,74,0,72,71,69,0,0,0,67,0,69,71,72,0,71,69,67,0,0,0],bass:[43,48,50,43,45,50,43,48]});
+function go(){started=true;lastWall=now();layout();store();if(away)welcome(away);coachStart()}
+if(TEST){window.__bh={s:()=>s,set(o){Object.assign(s,o);syncBees();hud()},tick(sec){catchUp(sec);hud()},tap,K,layout,store,levelUp,openTasks,cell:cellPt,bld:k=>{const p=bldXY(k);return stagePt(p.x+S/2,p.y+S/2)},reset(){s=K.fresh();syncBees();hud()}};go()}
+else GameStart.open({title:'Bienenhof',icon:'../art/bienen.webp',label:()=>({t:s.st.earned>0||started?'Weiterspielen':'Spielen',sub:'Hofstufe '+s.stage}),play:go,resume:()=>{store()}});
+}
+</script>
+</body>
+</html>
