@@ -283,13 +283,14 @@ const away=s.t?Math.max(0,(now()-s.t)/1000):0;
 
 // ---------- Bilder ----------
 const IMG={};let hofImg=null,hofGrey=null;
-const NAMES=['glas','kerze','metfl','lavendel','sonne','klee','taler','biene','goldbiene','strauss','frau','junge','opa','maedchen','imker','gaertner','rosette','markt','lager','herz','apfel','stock2','kerzen','met','stock5'];
+const NAMES=['glas','kerze','metfl','lavendel','sonne','klee','taler','biene','goldbiene','strauss','frau','junge','opa','maedchen','imker','gaertner','rosette','markt','lager','herz','apfel','stock2','kerzen','met','stock5','kuh','kiste','korb'];
 NAMES.forEach(n=>{const im=new Image();im.onload=()=>{IMG[n]=im;cache.clear()};im.src=src(n)});
 // je Gebiet: gemalte Bauplätze (Lage in Pixeln des 1024er Bilds) und Bilder für die Fenster
 const AREA_ART={
  hof:{leer:{1:['leer-lavendel',397,599],2:['leer-kerzen',365,28],3:['leer-sonne',403,847],4:['leer-met',649,184]},pics:['stock2','stock2','kerzen','stock5','met']},
  alm:{leer:{1:['alm-leer-lavendel',388,596],2:['alm-leer-kerzen',370,20],3:['alm-leer-sonne',384,854],4:['alm-leer-met',654,121]},pics:['alm-p0','alm-p1','alm-p2','alm-p3','alm-p4']},
- see:{leer:{1:['see-leer-lavendel',358,595],2:['see-leer-kerzen',287,22],3:['see-leer-sonne',453,851],4:['see-leer-met',680,191]},pics:['see-p0','see-p1','see-p2','see-p3','see-p4']}};
+ see:{leer:{1:['see-leer-lavendel',358,595],2:['see-leer-kerzen',287,22],3:['see-leer-sonne',453,851],4:['see-leer-met',680,191]},pics:['see-p0','see-p1','see-p2','see-p3','see-p4']},
+ lavendel:{leer:{1:['lavendel-leer-lavendel',266,525],2:['lavendel-leer-kerzen',226,33],3:['lavendel-leer-sonne',390,747],4:['lavendel-leer-met',612,160]},pics:['lavendel-p0','lavendel-p1','lavendel-p2','lavendel-p3','lavendel-p4']}};
 let LEER={},LEERIMG={},areaLoad=0,mapSel=null;
 // Lage der Gebiete auf der Karte (Anteil von Breite/Höhe)
 const MAPPT=[[.38,.9],[.74,.75],[.25,.67],[.78,.53],[.25,.37],[.75,.25],[.25,.12]];
@@ -394,7 +395,7 @@ function drawWorld(t,dt){g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,VW,VH);
   if(!s.help[i]&&K.HELP[i].c<=s.taler){const hx=x-R*1.25,hy=y-R*.55+Math.sin(t*3+i)*3,hr=R*.55;g.save();g.shadowColor='rgba(40,20,0,.4)';g.shadowBlur=5;g.fillStyle='#fffaf0';g.beginPath();g.arc(hx,hy,hr,0,7);g.fill();g.restore();g.strokeStyle='#f2b33d';g.lineWidth=2.5;g.beginPath();g.arc(hx,hy,hr,0,7);g.stroke();icon(HELPIMG[i],hx,hy,hr*1.7);hits.push({x:hx-hr-4,y:hy-hr-4,w:2*hr+8,h:2*hr+8,a:{hire:i}})}}
  hits.unshift({ell:[X(MARKT[0]),Y(MARKT[1]),MARKT[2]*MW,MARKT[3]*MW],a:{upg:1}});
  hits.unshift({ell:[X(LAGERP[0]),Y(LAGERP[1]),LAGERP[2]*MW,LAGERP[3]*MW],a:{lager:1}});
- goldStep(dt,t)}
+ goldStep(dt,t);spStep(dt,t)}
 
 // ---------- Kundschaft ----------
 const crowd=[],PEOPLE=['frau','junge','opa','maedchen'];
@@ -411,6 +412,28 @@ function drawCrowd(t,dt){const H=MW*.15;
    g.save();g.shadowColor='rgba(40,20,0,.35)';g.shadowBlur=6;g.fillStyle='#fffaf0';g.beginPath();g.arc(bx,by,r,0,7);g.fill();g.beginPath();g.moveTo(bx-5,by+r-2);g.lineTo(bx,by+r+8);g.lineTo(bx+5,by+r-2);g.fill();g.restore();
    icon(P[v.c.i].img,bx,by,r*1.45);
    hits.push({x:x-MW*.07,y:by-r-6,w:MW*.14,h:fy-by+r+8,a:{cust:v.c}})}}}
+
+// ---------- Besonderheiten der Gebiete ----------
+// Kühe ziehen unten über die Wiese, eine Kiste treibt auf dem Wasser, Weinlese-Korb und Äpfel liegen kurz bereit
+const SPS=[];const SPSPOT={lese:[[.30,.86],[.70,.52],[.18,1.12]],apfel:[[.16,.60],[.33,.98],[.62,1.16]],boot:[[.8,.81]]};
+// unterster sichtbarer Punkt der Wiese (am Handy liegt die Leiste über dem Bild)
+function lowV(){const f=document.querySelector('footer').getBoundingClientRect();const bot=(f.left<X(.5)&&f.right>X(.5))?f.top:VH;return Math.min(1.32,(bot-MY)/MW-.11)}
+function spawnSp(kind){if(busy())return;
+ if(kind==='bluete'){Sound.play('win');burst(VW/2,VH*.45,30);toast('Blütewelle! Eine halbe Minute lang bringt alles dreimal so viel.');hud();return}
+ if(SPS.length)return;
+ if(kind==='kuh'){const l2r=Math.random()<.5;SPS.push({k:kind,n:'kuh',u0:l2r?-.15:1.15,u1:l2r?1.15:-.15,v:lowV(),d:18,t:0,sz:.22,flip:!l2r})}
+ else if(kind==='boot'){const q=SPSPOT.boot[0];SPS.push({k:kind,n:'kiste',u0:q[0],u1:q[0],v:q[1],d:25,t:0,sz:.14})}
+ else if(kind==='lese'){const q=SPSPOT.lese[Math.floor(Math.random()*3)];SPS.push({k:kind,n:'korb',u0:q[0],u1:q[0],v:q[1],d:25,t:0,sz:.11})}
+ else if(kind==='apfel'){for(const q of SPSPOT.apfel)SPS.push({k:kind,n:'apfel',u0:q[0],u1:q[0],v:q[1],d:25,t:0,sz:.09})}}
+function spStep(dt,t){for(let i=SPS.length-1;i>=0;i--){const o=SPS[i];o.t+=dt;if(o.t>=o.d){SPS.splice(i,1);continue}
+ const u=o.t/o.d,x=X(o.u0+(o.u1-o.u0)*u),bob=o.k==='kuh'?Math.abs(Math.sin(t*6))*MW*.006:Math.sin(t*2.5+i)*MW*.006,y=Y(o.v)-bob;o.x=x;o.y=y;
+ const fade=Math.min(1,o.t*3,(o.d-o.t)*2),c=spr(o.n,MW*o.sz,MW*o.sz);
+ if(c){g.save();g.globalAlpha=fade;g.translate(x,y);if(o.flip)g.scale(-1,1);if(o.u0===o.u1){g.shadowColor='rgba(255,236,150,1)';g.shadowBlur=18+8*Math.sin(t*4)}g.drawImage(c,-c.cw/2,-c.ch/2,c.cw,c.ch);g.restore()}
+ const r=MW*o.sz*.7;hits.push({x:x-r,y:y-r,w:r*2,h:r*2,a:{sp:o}})}}
+function catchSp(o){const i=SPS.indexOf(o);if(i<0)return;SPS.splice(i,1);const x=o.x,y=o.y;const t=K.spPay(s,o.k);burst(x,y,20);Sound.play('win');
+ if(o.k==='kuh'){floatText('×3',x,y,true);toast('Die Kühe sind gut gelaunt. 45 Sekunden lang bringt alles dreimal so viel.')}
+ else{floatText('+'+fmtS(t),x,y,true);flyTo('taler',{x,y},$('c-taler'),5);if(o.k!=='apfel')toast(o.k==='boot'?'Die Kiste ist voller Waren.':'Ein voller Korb Trauben.')}
+ after()}
 
 // ---------- Goldene Biene ----------
 let gold=null;
@@ -529,7 +552,7 @@ function renderBook(){const b=$('bbody');const y=$('book').querySelector('.box')
    else h+=`<p class="info">Ein neues Jahr bringt <b>+${nq}</b> ${nq===1?'Königin':'Königinnen'}.</p><button class="btn big wide" data-ny="${mapSel}">${mapSel===(s.area||0)?'Neues Jahr hier':'Neues Jahr dort'}</button><p class="need">Du fängst wieder klein an. Königinnen, Sterne, Hofstufe und Vorratskammer bleiben.</p>`}
   h+=`<p class="info qline">${s.queens} ${s.queens===1?'Königin':'Königinnen'} (+${s.queens*3} %) · ${K.starCount(s)} ${K.starCount(s)===1?'Stern':'Sterne'} (+${K.starCount(s)*10} %)</p></div>`;
   b.innerHTML=h;b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{mapSel=+x.dataset.m;Sound.play('tap');renderBook()});
-  b.querySelectorAll('[data-ny]').forEach(x=>x.onclick=()=>{const n=K.newYear(s,+x.dataset.ny);if(!n)return;s=n;mapSel=null;AREA=K.applyArea(s);crowd.length=0;loadArea();hud();$('book').hidden=true;Sound.play('win');burst(VW/2,VH/2,30);toast(AREA.id==='hof'?'Ein neues Bienenjahr beginnt.':'Willkommen: '+AREA.name+'.');after()})}
+  b.querySelectorAll('[data-ny]').forEach(x=>x.onclick=()=>{const n=K.newYear(s,+x.dataset.ny);if(!n)return;s=n;mapSel=null;AREA=K.applyArea(s);crowd.length=0;SPS.length=0;loadArea();hud();$('book').hidden=true;Sound.play('win');burst(VW/2,VH/2,30);toast(AREA.id==='hof'?'Ein neues Bienenjahr beginnt.':'Willkommen: '+AREA.name+'.');after()})}
  $('book').querySelector('.box').scrollTop=y}
 $('bclose').onclick=()=>{$('book').hidden=true};
 $('book').addEventListener('click',e=>{if(e.target.id==='book')$('book').hidden=true});
@@ -566,6 +589,7 @@ const busy=()=>!started||!!document.querySelector('.overlay:not([hidden]),.gs');
 function hitAt(x,y){for(let k=hits.length-1;k>=0;k--){const h=hits[k];if(h.ell){const[cx,cy,rx,ry]=h.ell;if(((x-cx)/rx)**2+((y-cy)/ry)**2<=1)return h.a}else if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h)return h.a}return null}
 function act(a){if(!a)return;
  if(a.gold)return catchGold();
+ if(a.sp)return catchSp(a.sp);
  if(a.cust)return serveCust(a.cust);
  if(a.up!=null){const i=a.up,n=s.lv[i]?amtN(i):1,c=K.costN(s,i,n);if(c>s.taler){Sound.play('bump');poke((s.lv[i]?'p':'b')+i,.08);toast('Es fehlen noch '+fmtS(c-s.taler)+' Taler.');return}return buy(i,n)}
  if(a.hire!=null){Sound.play('tap');return hire(a.hire)}
@@ -583,6 +607,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-lastT)/10
    for(let i=0;i<N;i++){if(o.got[i]>0){acc[i]+=o.got[i];throttle[i]-=gap;if(throttle[i]<=0){throttle[i]=s.help[i]?.6:0;const p=ringPt(i);flyTo(P[i].img,p,$('c-taler'),1);floatText('+'+fmtS(acc[i]),p.x,p.y-MW*.06);acc[i]=0;poke('p'+i,.1);if(!s.help[i])Sound.play('pop',{rate:.9+i*.08})}}else if(throttle[i]>0)throttle[i]-=gap}
    if(o.cust){syncCrowd();if(!Coach.seen('bienen4-kunden'))coachCust()}
    if(o.gold)spawnGold();
+   if(o.sp)spawnSp(o.sp);
    if(o.crown){Sound.play('win');burst(VW/2,VH*.4,30);toast('Erntekrone! Auf der Karte ist jetzt '+K.AREAS[o.crown].name+' zu sehen.')}
    if(o.star){Sound.play('win');burst(VW/2,VH*.4,20);toast('Ein Stern für '+AREA.name+'! Ab jetzt 10 % mehr.')}}
   saveT+=gap;if(saveT>5){saveT=0;store()}hudT+=gap;if(hudT>.25){hudT=0;hud();if(!$('book').hidden&&bookTab==='hof'&&Math.random()<.3)renderBook()}}
@@ -606,9 +631,9 @@ let started=false;
 layout();syncCrowd();hud();requestAnimationFrame(frame);
 function go(){started=true;lastWall=now();layout();if(away>60||migrated){r0=K.offline(s,away);welcome(migrated?{taler:1,sec:61,cut:false}:r0)}store();coachStart()}
 $('back').onclick=()=>{Sound.play('tap');store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-if(TEST){window.__bh={s:()=>s,set(o){Object.assign(s,o);drawHof(true);syncCrowd();hud()},K,layout,store,levelUp,openTasks,openBook,prodCard,lagerCard,hitAt,act,spawnGold,
+if(TEST){window.__bh={s:()=>s,set(o){Object.assign(s,o);drawHof(true);syncCrowd();hud()},K,layout,store,levelUp,openTasks,openBook,prodCard,lagerCard,hitAt,act,spawnGold,spawnSp,sps:()=>SPS.map(o=>({k:o.k,x:o.x,y:o.y})),
  ring:i=>ringPt(i),plate:i=>{const p=ringPt(i);return{x:p.x,y:p.y+ringR()+MW*.022}},cust:k=>{const v=crowd.find(v=>v.c===s.cust[k]);return v?{x:X(v.u),y:Y(v.v)-MW*.08}:null},gold:()=>gold&&{x:gold.x,y:gold.y},
- reset(){s=K.fresh();crowd.length=0;drawHof(true);hud()},area(){AREA=K.applyArea(s);loadArea()},geo:()=>({MW,MX,MY})};go()}
+ reset(){s=K.fresh();crowd.length=0;drawHof(true);hud()},area(){AREA=K.applyArea(s);SPS.length=0;loadArea()},geo:()=>({MW,MX,MY})};go()}
 else GameStart.open({title:'Bienenhof',icon:'../art/bienen.webp',label:()=>({t:s.st.earned>0||started?'Weiterspielen':'Spielen',sub:'Hofstufe '+s.stage}),play:go,resume:()=>{store()}});
 }
 </script>
