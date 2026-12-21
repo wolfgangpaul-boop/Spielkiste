@@ -102,7 +102,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Karte</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button><button class="btn" id="lvbtn">Menü</button></header>
 <div id="pbar"><div id="prog"><i></i></div><button class="btn" id="zbtn" hidden aria-label="Ganzes Brett oder vergrößern"><svg viewBox="0 0 24 24" width="28" height="28"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 10h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="zp" d="M10 7v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <main id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></main>
 <footer class="bar"><div id="meter" aria-label="Herzen"><span></span><span></span><span></span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
@@ -610,7 +610,7 @@ function openMap(celebrate){
   onPick:n=>go(n)
  });
 }
-$('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
+$('lvbtn').onclick=()=>{Sound.play('tap');GameStart.show()}; // Menü = Startbildschirm des Spiels
 function openFree(onClose){
  FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Brett selbst zusammen.',value:save.fp,
   groups:[

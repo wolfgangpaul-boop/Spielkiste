@@ -51,7 +51,7 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 <canvas id="bgc"></canvas>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b></div><button class="btn" id="snd"></button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
-<footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Karte</button></footer>
+<footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Menü</button></footer>
 <div id="toast"></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i></i><i></i><i></i></div><h2 id="wint">Geschafft!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 <div class="overlay" id="lose" hidden><div class="box"><h2>Fast!</h2><p id="losetext"></p><div class="row"><button class="btn" id="lmap">Karte</button><button class="btn big" id="retry">Nochmal</button></div></div></div>
@@ -384,7 +384,7 @@ function openFree(onClose){
    {id:'world',label:'Welt',pics:true,choices:NM.map((t,k)=>({v:k,t,img:ART+'karte'+(k+1)+'.webp',bg:'#6a8a4a'}))}],
   onStart:v=>{save.fp=v;fcfg={...fcfg,...v};Sound.play('tap');started=true;load(FREE+1+(Math.random()*9e6|0));if(camMax)tourT=2.4;introHedge()},onClose});
 }
-$('lvbtn').onclick=()=>{Sound.play('tap');openMap()};
+$('lvbtn').onclick=()=>{Sound.play('tap');GameStart.show()}; // Menü = Startbildschirm des Spiels
 Sound.button($('snd'));
 Sound.song({bpm:100,mel:[67,0,72,0,71,72,74,0,72,0,67,0,64,0,67,0,69,0,71,72,74,0,76,0,74,72,71,0,72,0,0,0],bass:[48,43,48,43,45,41,43,43]});
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(!paused)last=performance.now()});
