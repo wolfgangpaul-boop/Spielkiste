@@ -25,19 +25,43 @@ const xOf=i=>50+30*Math.sin(i*Math.PI/3.2);
 const BASE=((document.currentScript&&document.currentScript.src)||'').replace(/levelmap\.js[^/]*$/,'');
 let WEG=null;const weg=()=>{if(!WEG){WEG=new Image();WEG.src=BASE+'art/weg.webp'}return WEG};
 const RW=46; // Wegbreite in px
-function roadPts(pts,W){const P=[];pts.forEach(([x,y],k)=>{x=x*W/100;if(!k){P.push([x,y]);return}const px=pts[k-1][0]*W/100,py=pts[k-1][1],c1=py+STEP*.5,c2=y-STEP*.5;
- for(let i=1;i<=28;i++){const t=i/28,m=1-t;P.push([m*m*m*px+3*m*m*t*px+3*m*t*t*x+t*t*t*x,m*m*m*py+3*m*m*t*c1+3*m*t*t*c2+t*t*t*y])}});return P}
+function roadPts(pts,W,N=28){const P=[];pts.forEach(([x,y],k)=>{x=x*W/100;if(!k){P.push([x,y]);return}const px=pts[k-1][0]*W/100,py=pts[k-1][1],c1=py+STEP*.5,c2=y-STEP*.5;
+ for(let i=1;i<=N;i++){const t=i/N,m=1-t;P.push([m*m*m*px+3*m*m*t*px+3*m*t*t*x+t*t*t*x,m*m*m*py+3*m*m*t*c1+3*m*t*t*c2+t*t*t*y])}});return P}
+// Pflaster als Textur entlang der Kurve: jedes Pixel holt sich die Farbe aus der Stelle des Bildes, die seinem Abstand zur Mittellinie
+// (quer) und der Weglänge bis dorthin (längs) entspricht. So bleibt das Pflaster überall gleich groß, auch an Steigungen und in Kurven.
+let TEX=null;function texFor(im,dpr){const H=Math.round(RW*dpr);if(TEX&&TEX.H===H&&TEX.im===im)return TEX;
+ const W=Math.round(im.naturalWidth*H/im.naturalHeight),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,W,H);
+ return TEX={im,H,W,d:g.getImageData(0,0,W,H).data}}
 function paintRoad(sec){const r=sec._road,im=weg();if(!r||!im.complete||!im.naturalWidth)return;const W=r.lane.clientWidth;if(!W)return;
  const dpr=Math.min(devicePixelRatio||1,1.5);let cv=r.cv;if(!cv){cv=r.cv=document.createElement('canvas');cv.className='lm-road';cv.setAttribute('aria-hidden','true');r.lane.insertBefore(cv,r.lane.firstChild)}
- cv.width=Math.round(W*dpr);cv.height=Math.round(r.h*dpr);cv.style.width=W+'px';cv.style.height=r.h+'px';
- const g=cv.getContext('2d');g.scale(dpr,dpr);const P=roadPts(r.pts,W);
- // weicher Schatten unter dem Weg
- g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y+5):g.moveTo(x,y+5));g.lineCap=g.lineJoin='round';g.strokeStyle='rgba(40,20,5,.3)';g.lineWidth=RW+2;g.stroke();
- // gemaltes Pflaster in 2-px-Scheiben entlang der Kurve (1 px Überlappung, damit außen in Kurven keine Fugen entstehen)
- const tw=im.naturalWidth,th=im.naturalHeight,k=th/RW,D=2;let u=0,rest=0;
- for(let i=1;i<P.length;i++){const[ax,ay]=P[i-1],[bx,by]=P[i],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);if(L<.01)continue;const ang=Math.atan2(dy,dx);
-  let s=rest;for(;s<L;s+=D){const x=ax+dx*s/L,y=ay+dy*s/L,sx=(u*k)%tw,need=(D+1)*k,sw=Math.min(need,tw-sx);g.save();g.translate(x,y);g.rotate(ang);g.drawImage(im,sx,0,sw,th,-.5,-RW/2,sw/k,RW);if(sw<need-.01)g.drawImage(im,0,0,need-sw,th,-.5+sw/k,-RW/2,(need-sw)/k,RW);g.restore();u+=D}
-  rest=s-L}
+ const CW=Math.round(W*dpr),CH=Math.round(r.h*dpr);cv.width=CW;cv.height=CH;cv.style.width=W+'px';cv.style.height=r.h+'px';
+ const g=cv.getContext('2d');const P=roadPts(r.pts,W,12);
+ const T=texFor(im,dpr),td=T.d,tw=T.W,th=T.H,half=RW*dpr/2,lim=half+1;
+ // Teilstücke mit Weglänge vorbereiten
+ const seg=[];let S=0;for(let i=1;i<P.length;i++){const ax=P[i-1][0]*dpr,ay=P[i-1][1]*dpr,bx=P[i][0]*dpr,by=P[i][1]*dpr,dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);if(L<.01)continue;
+  seg.push({ax,ay,L,tx:dx/L,ty:dy/L,S,x0:Math.min(ax,bx)-lim,x1:Math.max(ax,bx)+lim,y0:Math.min(ay,by)-lim,y1:Math.max(ay,by)+lim});S+=L}
+ // Jedes Stück rechnet nur seinen eigenen Abschnitt, an den Knicken etwas darüber hinaus (so viel, wie die Außenkurve braucht)
+ seg.forEach((q,i)=>{const ov=o=>o?Math.min(lim,lim*Math.abs(Math.tan(Math.acos(Math.max(-1,Math.min(1,q.tx*o.tx+q.ty*o.ty)))/2)))+1.5:0;q.ta=i?-ov(seg[i-1]):0;q.tb=q.L+(i<seg.length-1?ov(seg[i+1]):0)});
+ let X0=CW,X1=0;seg.forEach(q=>{X0=Math.min(X0,q.x0);X1=Math.max(X1,q.x1)});X0=Math.max(0,Math.floor(X0));X1=Math.min(CW-1,Math.ceil(X1));const BW=X1-X0+1;
+ // in waagerechten Streifen rechnen (wenig Speicher), jeder Streifen direkt in die Leinwand
+ const BH=256,best=new Float32Array(BW*BH);
+ for(let Y0=0;Y0<CH;Y0+=BH){const hh=Math.min(BH,CH-Y0),out=g.createImageData(BW,hh),od=out.data;best.fill(1e9);let any=false;
+  for(const q of seg){if(q.y1<Y0||q.y0>=Y0+hh)continue;any=true;const{ax,ay,L,tx,ty}=q,xa=Math.max(X0,Math.floor(q.x0)),xb=Math.min(X1,Math.ceil(q.x1)),ya=Math.max(Y0,Math.floor(q.y0)),yb=Math.min(Y0+hh-1,Math.ceil(q.y1));
+   for(let y=ya;y<=yb;y++){const py=y+.5-ay,row=(y-Y0)*BW-X0;let lo=xa,hi=xb;
+    // Zeile auf den Streifen |quer|<=lim und ta<=längs<=tb begrenzen
+    if(Math.abs(ty)>1e-6){let p1=(py*tx-lim)/ty,p2=(py*tx+lim)/ty;if(p1>p2){const z=p1;p1=p2;p2=z}lo=Math.max(lo,Math.floor(p1+ax-.5));hi=Math.min(hi,Math.ceil(p2+ax-.5))}else if(Math.abs(py*tx)>lim)continue;
+    if(Math.abs(tx)>1e-6){let p1=(q.ta-py*ty)/tx,p2=(q.tb-py*ty)/tx;if(p1>p2){const z=p1;p1=p2;p2=z}lo=Math.max(lo,Math.floor(p1+ax-.5));hi=Math.min(hi,Math.ceil(p2+ax-.5))}else if(py*ty<q.ta||py*ty>q.tb)continue;
+    for(let x=lo;x<=hi;x++){const px=x+.5-ax;let t=px*tx+py*ty;
+     if(t<q.ta||t>q.tb)continue;if(t<0)t=0;else if(t>L)t=L;
+     const qx=px-t*tx,qy=py-t*ty,d=Math.sqrt(qx*qx+qy*qy);if(d>lim)continue;const k=row+x;if(d>=best[k])continue;best[k]=d;
+     // bilinear aus der Textur (längs kachelbar, quer begrenzt)
+     const v=-px*ty+py*tx;let u=(q.S+t)%tw;const w=Math.min(th-1.001,Math.max(0,v+half-.5)),ui=u|0,wi=w|0,fu=u-ui,fw=w-wi,u2=ui+1<tw?ui+1:0,r0=wi*tw,r1=r0+tw;
+     const a=(ui+r0)*4,b=(u2+r0)*4,c=(ui+r1)*4,e=(u2+r1)*4,o=k*4,w00=(1-fu)*(1-fw),w10=fu*(1-fw),w01=(1-fu)*fw,w11=fu*fw;
+     od[o]=td[a]*w00+td[b]*w10+td[c]*w01+td[e]*w11;od[o+1]=td[a+1]*w00+td[b+1]*w10+td[c+1]*w01+td[e+1]*w11;od[o+2]=td[a+2]*w00+td[b+2]*w10+td[c+2]*w01+td[e+2]*w11;
+     const al=half+.5-d;od[o+3]=(td[a+3]*w00+td[b+3]*w10+td[c+3]*w01+td[e+3]*w11)*(al>1?1:al)}}}
+  if(any)g.putImageData(out,X0,Y0)}
+ // weicher Schatten unter dem Weg (darunter gelegt)
+ g.save();g.globalCompositeOperation='destination-over';g.scale(dpr,dpr);g.beginPath();P.forEach(([x,y],i)=>i?g.lineTo(x,y+5):g.moveTo(x,y+5));g.lineCap=g.lineJoin='round';g.strokeStyle='rgba(40,20,5,.3)';g.lineWidth=RW+2;g.stroke();g.restore();
  sec.classList.add('lm-painted')}
 function freeRoad(sec){const r=sec._road;if(r&&r.cv){r.cv.width=r.cv.height=0}sec.classList.remove('lm-painted')}
 
