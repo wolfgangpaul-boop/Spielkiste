@@ -239,31 +239,33 @@ function prog(s,t){switch(t.k){
  case'star':return[starCount(s),t.a]}return[0,1]}
 const done=(s,t)=>{const[a,b]=prog(s,t);return a>=b};
 const stageDone=s=>stageDef(s.stage).tasks.every(t=>done(s,t));
-function nextStage(s){if(!stageDone(s))return false;s.stage++;return true}
+// Lohn je Hofstufe: zwei Minuten Einnahmen
+const stagePay=s=>Math.max(20,Math.round(income(s)*120));
+function nextStage(s){if(!stageDone(s))return false;earn(s,stagePay(s));s.stage++;return true}
 // ---------- Zahlen und Texte ----------
 const UNITS=[[1e42,'Septillionen','Septillion'],[1e39,'Sextilliarden','Sextilliarde'],[1e36,'Sextillionen','Sextillion'],[1e33,'Quintilliarden','Quintilliarde'],[1e30,'Quintillionen','Quintillion'],[1e27,'Quadrilliarden','Quadrilliarde'],[1e24,'Quadrillionen','Quadrillion'],[1e21,'Trilliarden','Trilliarde'],[1e18,'Trillionen','Trillion'],[1e15,'Billiarden','Billiarde'],[1e12,'Billionen','Billion'],[1e9,'Milliarden','Milliarde'],[1e6,'Millionen','Million']];
 function fmt(n){n=Math.floor(n);if(n<1e6)return n.toLocaleString('de-DE');for(const[u,pl,sg]of UNITS)if(n>=u){const x=n/u;return x.toLocaleString('de-DE',{maximumFractionDigits:x<10?2:x<100?1:0})+'\u00a0'+(x===1?sg:pl)}}
 const SH=[[1e42,'Sep.'],[1e39,'Sxd.'],[1e36,'Sext.'],[1e33,'Qird.'],[1e30,'Qui.'],[1e27,'Qrd.'],[1e24,'Qua.'],[1e21,'Trd.'],[1e18,'Tri.'],[1e15,'Brd.'],[1e12,'Bio.'],[1e9,'Mrd.'],[1e6,'Mio.']];
 function fmtS(n){n=Math.floor(n);if(n<1e5)return n.toLocaleString('de-DE');if(n<1e6)return Math.floor(n/1000).toLocaleString('de-DE')+'\u00a0Tsd.';for(const[u,w]of SH)if(n>=u){const x=n/u;return x.toLocaleString('de-DE',{maximumFractionDigits:x<10?2:x<100?1:0})+'\u00a0'+w}}
-function taskText(t){switch(t.k){
- case'lvl':return`Baue ${P[t.b].name} auf Stufe ${t.a} aus`;
- case'own':return`Baue ${{1:'die Bienenstöcke',2:'die Kerzenzieherei',3:'das Bienenhaus',4:'den Metkeller'}[t.b]}`;
- case'help':return`Stelle ${HELP[t.b].n} ein`;
- case'earned':return`Verdiene insgesamt ${fmt(t.a)} Taler`;
- case'upg':return t.a===1?'Kaufe eine Verbesserung':`Kaufe ${t.a} Verbesserungen`;
- case'cust':return t.a===1?'Bediene eine Kundin':`Bediene ${t.a} Leute am Marktstand`;
- case'gold':return'Fange die goldene Biene';
- case'year':return t.a===1?'Beginne ein neues Bienenjahr':`Erlebe ${t.a} Bienenjahre`;
- case'lager':return`Baue die Vorratskammer auf Stufe ${t.a} aus`;
- case'area':return`Ziehe weiter: ${AREAS[t.a].name}`;
- case'kranz':return t.a===1?'Gewinne einen Erntekranz':`Gewinne ${t.a} Erntekränze`;
- case'rec':return t.a===1?'Stelle ein Erzeugnis aus zwei Gebieten her':`Probiere ${t.a} Rezepte aus`;
- case'fest':return t.a===1?'Feiere das erste Dorffest':`Feiere ${t.a} Dorffeste`;
- case'sold':return`Verkaufe ${t.a} Erzeugnisse im Dorf`;
- case'star':return t.a===1?'Sammle einen Stern':`Sammle ${t.a} Sterne`}return''}
+function taskText(t){const n=(a,ein,mehr)=>a===1?ein:a+' '+mehr;switch(t.k){
+ case'lvl':return`${P[t.b].name}: Stufe ${t.a}`;
+ case'own':return`${P[t.b].name} bauen`;
+ case'help':return`${HELP[t.b].n} einstellen`;
+ case'earned':return`${fmt(t.a)} Taler verdienen`;
+ case'upg':return n(t.a,'Verbesserung kaufen','Verbesserungen kaufen');
+ case'cust':return n(t.a,'Kunden bedienen','Kunden bedienen');
+ case'gold':return'Goldene Biene fangen';
+ case'year':return n(t.a,'Neues Bienenjahr','Bienenjahre');
+ case'lager':return`Vorratskammer: Stufe ${t.a}`;
+ case'area':return`Neues Gebiet: ${AREAS[t.a].name}`;
+ case'kranz':return n(t.a,'Erntekranz gewinnen','Erntekränze gewinnen');
+ case'rec':return n(t.a,'Rezept ausprobieren','Rezepte ausprobieren');
+ case'fest':return n(t.a,'Dorffest feiern','Dorffeste feiern');
+ case'sold':return`${t.a} Erzeugnisse verkaufen`;
+ case'star':return n(t.a,'Stern sammeln','Sterne sammeln')}return''}
 
 const Kern={P,N,PIDX,HELP,MILE,UPG,UMAP,LAGER,STAGES,LAST,stageDef,fresh,migrate,queenMul,mileCount,nextMile,cycleT,mileRev,upgMul,rev,perSec,income,totalPerSec,
- costN,maxN,unlocked,canUnlock,act,tick,offline,newCust,custPay,serve,gold,newQueens,newYear,AREAS,applyArea,spPay,areaMul,STARS,starCount,starMul,ready,prog,done,stageDone,nextStage,fmt,fmtS,taskText,earn,WARE,WARE_CAP,WARE_S,REC,RMAP,DECO,KRANZ,KR_M,KR_N,kranz,goalNow,valley,cartN,collect,recOpen,canMake,make,sell,sellPrice,festCheck,wishCan,deliver,nextMonday,recCount,decoCount,talMul,
+ costN,maxN,unlocked,canUnlock,act,tick,offline,newCust,custPay,serve,gold,newQueens,newYear,AREAS,applyArea,spPay,areaMul,STARS,starCount,starMul,ready,prog,done,stageDone,stagePay,nextStage,fmt,fmtS,taskText,earn,WARE,WARE_CAP,WARE_S,REC,RMAP,DECO,KRANZ,KR_M,KR_N,kranz,goalNow,valley,cartN,collect,recOpen,canMake,make,sell,sellPrice,festCheck,wishCan,deliver,nextMonday,recCount,decoCount,talMul,
  setRnd(f){rnd=f}};
 if(typeof module!=='undefined'&&module.exports)module.exports=Kern;else root.Kern=Kern;
 })(this);
