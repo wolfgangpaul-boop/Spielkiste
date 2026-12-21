@@ -2,7 +2,7 @@
 // Schlank: beim Installieren wird nur die Startseite gemerkt (wenige hundert KB). Spiele, Bilder und Musik
 // werden erst gemerkt, wenn man sie wirklich benutzt. So bremst ein neuer Stand den Browser nicht mehr aus
 // (früher lud jede neue Version über 40 MB auf einmal neu).
-const V='spielkiste-v84';
+const V='spielkiste-v85';
 const MEDIA='spielkiste-media'; // Bilder, Musik, Geräusche: bleiben über Versionen hinweg erhalten
 const SHELL=['./','index.html','common.css','fonts/literata.woff2','sound.js','levelmap.js','config.js','manifest.json','icon-180.png','icon-192.png','art-kiste.webp','art/weihnacht-kopf.webp',
  ...['pfeile','farben','flipper','steine','bloecke','perlen','puzzle','murmeln','laternen'].map(g=>'art/'+g+'.webp')];
