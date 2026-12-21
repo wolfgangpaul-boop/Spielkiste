@@ -10,11 +10,16 @@ const P=[
  {id:'kerzen',  name:'Kerzenzieherei', prod:'Kerzen',           img:'kerze', c:1500,   r:1.14,v:200,   t:6},
  {id:'sonne',   name:'Bienenhaus',     prod:'Sonnenblumenhonig',img:'sonne', c:25000,  r:1.13,v:1800,  t:12},
  {id:'met',     name:'Metkeller',      prod:'Met',              img:'metfl', c:400000, r:1.12,v:16000, t:24}];
-// Gebiete: gleiche Wirtschaft, eigenes Bild, eigene Namen. Jedes Bienenjahr schaltet das nächste frei.
+// Gebiete: gleiche Wirtschaft, eigenes Bild, eigene Namen. Die Erntekrone eines Gebiets schaltet das nächste frei.
 const AREAS=[
  {id:'hof',name:'Bienenhof',img:'hof',h:['Imkerin Rosi','Imker Franz','Kerzenmacherin Grete','Imker Hans','Kellerjunge Sepp'],p:[['Strohkörbe','Kleehonig','glas'],['Bienenstöcke','Lavendelhonig','lavendel'],['Kerzenzieherei','Kerzen','kerze'],['Bienenhaus','Sonnenblumenhonig','sonne'],['Metkeller','Met','metfl']]},
- {id:'alm',name:'Bergalm',img:'alm',h:['Sennerin Vroni','Senn Toni','Kräuterfrau Resi','Imker Alois','Kellerbursch Sepp'],p:[['Bienenkisten','Almhonig','glas'],['Alpenrosenfeld','Alpenrosenhonig','alpenrose'],['Kräuterstube','Kräuterbonbons','bonbon'],['Bienenstand','Enzianhonig','enzian'],['Felsenkeller','Bergmet','metfl']]}];
-function applyArea(s){const a=AREAS[(s&&s.area)||0]||AREAS[0];a.p.forEach((q,i)=>{P[i].name=q[0];P[i].prod=q[1];P[i].img=q[2];HELP[i].n=a.h[i]});return a}
+ {id:'alm',name:'Bergalm',sp:'kuh',img:'alm',h:['Sennerin Vroni','Senn Toni','Kräuterfrau Resi','Imker Alois','Kellerbursch Sepp'],p:[['Bienenkisten','Almhonig','glas'],['Alpenrosenfeld','Alpenrosenhonig','alpenrose'],['Kräuterstube','Kräuterbonbons','bonbon'],['Bienenstand','Enzianhonig','enzian'],['Felsenkeller','Bergmet','metfl']]},
+ {id:'see',name:'Seeufer',sp:'boot',img:'see',h:['Fischerin Lene','Fischer Jakob','Räuchermeisterin Anni','Imker Kurt','Kellerjunge Max'],p:[['Weidenkörbe','Weidenhonig','glas'],['Kornblumenbeuten','Seerosenhonig','seerose'],['Fischräucherei','Räucherfisch','fisch'],['Uferbienenstand','Schilfhonig','schilf'],['Uferkeller','Honigmet','metfl']]},
+ {id:'lavendel',name:'Lavendelfeld',sp:'bluete',img:'lavendelfeld',h:['Madame Colette','Pierre','Seifensiederin Margot','Imker Louis','Kellerjunge Luc'],p:[['Lavendelkörbe','Lavendelhonig','lavendel'],['Lavendelbeuten','Duftsäckchen','duftsack'],['Seifensiederei','Lavendelseife','seife'],['Olivenbienenstand','Thymianhonig','glas'],['Gewölbekeller','Honigwein','metfl']]},
+ {id:'wein',name:'Weinberg',sp:'lese',img:'weinberg',h:['Winzerin Klara','Winzer Georg','Kelterin Rosa','Imker Fritz','Kellerjunge Paul'],p:[['Rebenkörbe','Rebenhonig','glas'],['Traubenbeuten','Weintrauben','traube'],['Kelterhaus','Traubensaft','saft'],['Winzerbienenstand','Kastanienhonig','glas'],['Weinkeller','Rotwein','weinfl']]},
+ {id:'kloster',name:'Klostergarten',sp:'ruhe',img:'kloster',h:['Schwester Agnes','Bruder Anselm','Schwester Hildegard','Bruder Benedikt','Novize Felix'],p:[['Klosterkörbe','Lindenhonig','glas'],['Kräuterbeuten','Klosterkräuter','kraeuter'],['Likörbrennerei','Kräuterlikör','likoer'],['Kapellenbienenstand','Wachskerzen','kerze'],['Klosterkeller','Klostermet','metfl']]},
+ {id:'obst',name:'Obstgarten',sp:'apfel',img:'obstgarten',h:['Bäuerin Liesl','Bauer Sepp','Mostmeister Karl','Bäckerin Marie','Kellerjunge Toni'],p:[['Obstkörbe','Apfelblütenhonig','glas'],['Birnenbeuten','Birnen','birne'],['Mosterei','Apfelsaft','saft'],['Backhäuschen','Apfelkuchen','kuchen'],['Obstkeller','Apfelmet','metfl']]}];
+function applyArea(s){let a=AREAS[(s&&s.area)||0]||AREAS[0];if(a.soon)a=AREAS[0];a.p.forEach((q,i)=>{P[i].name=q[0];P[i].prod=q[1];P[i].img=q[2];HELP[i].n=a.h[i]});return a}
 const N=P.length,PIDX={};P.forEach((p,i)=>PIDX[p.id]=i);
 // Helfer: arbeiten von selbst, auch wenn das Spiel zu ist
 const HELP=[{n:'Imkerin Rosi',c:50},{n:'Imker Franz',c:800},{n:'Kerzenmacherin Grete',c:9000},{n:'Imker Hans',c:110000},{n:'Kellerjunge Sepp',c:1400000}];
@@ -57,8 +62,8 @@ function stageDef(n){if(n<=LAST)return STAGES[n];return{tasks:[T('earned',Math.p
 // ---------- Spielstand ----------
 function fresh(keep){keep=keep||{};
  return{v:4,taler:keep.taler!=null?keep.taler:4,lv:[1,0,0,0,0],pr:[0,0,0,0,0],run:[false,false,false,false,false],help:[0,0,0,0,0],upg:{},lager:0,
-  queens:keep.queens||0,year:(keep.year||0),stage:keep.stage||1,area:keep.area||0,areas:keep.areas||0,
-  cust:[],custT:40,goldT:150,rush:0,rushM:1,
+  queens:keep.queens||0,year:(keep.year||0),stage:keep.stage||1,area:keep.area||0,areas:keep.areas||0,stars:Object.assign({},keep.stars||{}),
+  cust:[],custT:40,goldT:150,spT:90,rush:0,rushM:1,
   st:{earned:0,yearEarned:0,cust:(keep.st&&keep.st.cust)||0,gold:(keep.st&&keep.st.gold)||0,taps:0,years:(keep.st&&keep.st.years)||0},t:0}}
 // ältere Fassungen: neuer Hof, aber der Verdienst zählt als Königinnen
 function migrate(o){if(!o||typeof o!=='object')return null;if(o.v===4)return o;
@@ -66,6 +71,13 @@ function migrate(o){if(!o||typeof o!=='object')return null;if(o.v===4)return o;
  const earned=(o.st&&o.st.earned)||0,s=fresh();s.queens=Math.min(40,Math.floor(Math.sqrt(earned/2e4)));s.st.earned=earned;s.t=o.t||0;return s}
 // ---------- Werte ----------
 const queenMul=s=>1+.03*s.queens;
+// jedes weitere Gebiet bringt fünfmal so viel; jeder Stern für immer 10 % mehr
+const areaMul=s=>Math.pow(5,s.area||0);
+const STARS=[100,250,500];
+const starCount=s=>{let n=0;for(const k in s.stars||{})n+=s.stars[k];return n};
+const starMul=s=>1+.1*starCount(s);
+const crown=a=>5e10*Math.pow(1000,a);
+const ready=a=>!!AREAS[a]&&!AREAS[a].soon;
 function mileCount(l){let n=0;for(const m of MILE)if(l>=m)n++;return n}
 function nextMile(l){for(const m of MILE)if(l<m)return m;return Infinity}
 function cycleT(s,i){let t=P[i].t;const n=mileCount(s.lv[i]);for(let k=0;k<n&&t/2>=MIN_T;k++)t/=2;return t}
@@ -73,7 +85,7 @@ function mileRev(s,i){let t=P[i].t,m=1;const n=mileCount(s.lv[i]);for(let k=0;k<
 function upgMul(s,i){let m=1;for(const id in s.upg){const u=UMAP[id];if(u&&(u.p===i||u.p===-1))m*=u.m}return m}
 const rushMul=s=>s.rush>0?s.rushM:1;
 // Taler je Runde (ohne Goldbiene)
-function rev(s,i){return P[i].v*s.lv[i]*mileRev(s,i)*upgMul(s,i)*queenMul(s)}
+function rev(s,i){return P[i].v*s.lv[i]*mileRev(s,i)*upgMul(s,i)*queenMul(s)*areaMul(s)*starMul(s)}
 function perSec(s,i){return s.lv[i]>0?rev(s,i)/cycleT(s,i):0}
 function income(s){let r=0;for(let i=0;i<N;i++)if(s.help[i])r+=perSec(s,i);return r}
 function totalPerSec(s){let r=0;for(let i=0;i<N;i++)r+=perSec(s,i);return r}
@@ -99,9 +111,15 @@ function tick(s,dt){const out={got:[0,0,0,0,0],cust:false,gold:false};if(!(dt>0)
    else{const t=rev(s,i)*rushMul(s);earn(s,t);out.got[i]+=t;s.pr[i]=0;s.run[i]=false}}}
  s.custT-=dt;if(s.custT<=0){s.custT=45+rnd()*45;if(s.cust.length<3&&s.stage>=2){s.cust.push(newCust(s));out.cust=true}}
  s.goldT-=dt;if(s.goldT<=0){s.goldT=180+rnd()*180;out.gold=true}
+ // Besonderheit des Gebiets (Kuhherde, Boot, Blütewelle, Weinlese, Äpfel)
+ const sp=AREAS[s.area||0].sp;if(sp&&sp!=='ruhe'){if(s.spT==null)s.spT=90;s.spT-=dt;if(s.spT<=0){s.spT=150+rnd()*150;if(sp==='bluete'){s.rush=30;s.rushM=3}out.sp=sp}}
+ // Erntekrone: im aktuellen Jahr genug verdient, dann wird das nächste Gebiet sichtbar
+ const a=s.area||0;if(a===(s.areas||0)&&a<AREAS.length-1&&s.st.yearEarned>=crown(a)){s.areas=a+1;out.crown=a+1}
+ // Sterne: alle Betriebe auf Stufe 100, 250, 500
+ if(!s.stars)s.stars={};const id=AREAS[a].id,have=s.stars[id]||0;if(have<3){const lo=Math.min(...s.lv);if(lo>=STARS[have]){s.stars[id]=have+1;out.star=have+1}}
  return out}
 // Zeit, als das Spiel zu war: nur Betriebe mit Helfer, höchstens so lange, wie die Vorratskammer reicht
-function offline(s,sec){const cap=LAGER[s.lager].h*3600,d=Math.min(sec,cap);const saved=s.rush;s.rush=0;let t=0;const got=[0,0,0,0,0];
+function offline(s,sec){const cap=LAGER[s.lager].h*3600*(AREAS[s.area||0].sp==='ruhe'?2:1),d=Math.min(sec,cap);const saved=s.rush;s.rush=0;let t=0;const got=[0,0,0,0,0];
  for(let i=0;i<N;i++){if(s.help[i]&&s.lv[i]){const g=perSec(s,i)*d;got[i]=g;t+=g}
   else if(s.run[i]&&s.lv[i]){const g=rev(s,i);got[i]=g;t+=g;s.run[i]=false;s.pr[i]=0}}
  earn(s,t);s.rush=Math.max(0,saved-sec);return{taler:t,sec:d,cut:sec>cap,got}}
@@ -110,14 +128,17 @@ let rnd=Math.random;
 function newCust(s){const open=[];for(let i=0;i<N;i++)if(s.lv[i])open.push(i);const i=open[Math.floor(rnd()*open.length)];return{p:Math.floor(rnd()*4),i,n:2+Math.floor(rnd()*4)}}
 function custPay(s,c){return Math.max(perSec(s,c.i)*90,totalPerSec(s)*30,P[c.i].c*2)}
 function serve(s,k){const c=s.cust[k];if(!c)return 0;const t=Math.round(custPay(s,c));earn(s,t);s.st.cust++;s.cust.splice(k,1);return t}
+// Besonderheiten zum Antippen: Kuhherde = 45 s dreifach, Boot = Ernte von 2 Min., Weinlese = 3 Min., Apfel = 15 s
+function spPay(s,kind){if(kind==='kuh'){s.rush=45;s.rushM=3;return 0}
+ const sec={boot:120,lese:180,apfel:15}[kind]||0;const t=Math.round(Math.max(totalPerSec(s),1)*sec);earn(s,t);return t}
 // Goldene Biene: eine halbe Minute fünffach
 function gold(s){s.rush=30;s.rushM=5;s.st.gold++}
 // ---------- Bienenjahr: neu anfangen, Königinnen behalten (je 5 % mehr) ----------
-const newQueens=s=>Math.floor(Math.cbrt(s.st.yearEarned/1e7));
+const newQueens=s=>Math.floor(Math.cbrt(s.st.yearEarned/1e7/areaMul(s)));
 function newYear(s,area){const add=newQueens(s);if(add<1)return null;const st=Object.assign({},s.st,{years:(s.st.years||0)+1});
- // jedes Bienenjahr schaltet das nächste Gebiet frei; ohne Wahl zieht man dorthin
- const areas=Math.min(AREAS.length-1,(s.areas||0)+1),to=area==null?areas:Math.max(0,Math.min(areas,area));
- const n=fresh({queens:s.queens+add,year:s.year+1,stage:s.stage,st,area:to,areas});applyArea(n);n.st.earned=s.st.earned;n.lager=s.lager;return n}
+ // nur freigeschaltete Gebiete mit Bild; ohne Wahl bleibt man, wo man ist
+ const areas=s.areas||0;let to=area==null?(s.area||0):Math.max(0,Math.min(areas,area));if(!ready(to))to=s.area||0;
+ const n=fresh({queens:s.queens+add,year:s.year+1,stage:s.stage,st,area:to,areas,stars:s.stars});applyArea(n);n.st.earned=s.st.earned;n.lager=s.lager;return n}
 // ---------- Ziele ----------
 function prog(s,t){switch(t.k){
  case'lvl':return[s.lv[t.b],t.a];
@@ -149,7 +170,7 @@ function taskText(t){switch(t.k){
  case'lager':return`Baue die Vorratskammer auf Stufe ${t.a} aus`}return''}
 
 const Kern={P,N,PIDX,HELP,MILE,UPG,UMAP,LAGER,STAGES,LAST,stageDef,fresh,migrate,queenMul,mileCount,nextMile,cycleT,mileRev,upgMul,rev,perSec,income,totalPerSec,
- costN,maxN,unlocked,canUnlock,act,tick,offline,newCust,custPay,serve,gold,newQueens,newYear,AREAS,applyArea,prog,done,stageDone,nextStage,fmt,fmtS,taskText,earn,
+ costN,maxN,unlocked,canUnlock,act,tick,offline,newCust,custPay,serve,gold,newQueens,newYear,AREAS,applyArea,spPay,areaMul,STARS,starCount,starMul,crown,ready,prog,done,stageDone,nextStage,fmt,fmtS,taskText,earn,
  setRnd(f){rnd=f}};
 if(typeof module!=='undefined'&&module.exports)module.exports=Kern;else root.Kern=Kern;
 })(this);
