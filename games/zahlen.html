@@ -30,7 +30,7 @@ footer #nach.auf{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#
 @keyframes ruf{50%{filter:brightness(1.18)}} /* leuchtet nur, bewegt sich nicht: so trifft man ihn immer */
 footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 @keyframes pulse{50%{filter:brightness(1.3);transform:scale(1.08)}}
-@media(max-width:380px){header.bar{gap:6px}.ttl b{font-size:20px}#lvl{font-size:15px}footer.bar{gap:5px;padding-left:8px;padding-right:8px}footer .tb{font-size:13px}}
+@media(max-width:380px){header.bar{gap:6px}.ttl b{font-size:20px}#lvl{font-size:15px}footer.bar{gap:5px;padding-left:8px;padding-right:8px}footer .tb,footer #nach{font-size:13px;flex:1 1 auto;padding-left:2px;padding-right:2px}footer #undo{flex-basis:58px}#win .row .btn{padding-left:8px;padding-right:8px;min-width:0;font-size:17px}}
 #stage{flex:1;position:relative;z-index:1;min-height:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-4px}
 #toast{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:6;width:max-content;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:#fffaf0;color:#3e2a16;font-weight:700;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
@@ -63,12 +63,14 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 #kammer .regal{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 10px;align-content:start;width:100%;max-width:900px;margin:0 auto}
 #kammer figure{margin:0;text-align:center}
 #kammer .d{display:block;width:100%;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 5px 6px rgba(0,0,0,.5))}
-#kammer .zu .d{filter:brightness(0) opacity(.5)}
+#kammer .zu .d{filter:brightness(0) invert(.82) sepia(.6) opacity(.2)}
 #kammer .gold .d{filter:sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.12) drop-shadow(0 0 8px rgba(255,205,90,.6))}
 #kammer figcaption{font-size:15px;font-weight:600;line-height:1.2;margin-top:4px;min-height:36px;hyphens:auto}
 #kammer .zu figcaption{color:#e2cfa8}
+@media(max-width:380px){#kammer h2{font-size:20px}}
+@media(max-height:620px){#win .box{max-height:96%;padding-bottom:18px}#win .stars i{font-size:46px}#win .stars i:nth-child(2){font-size:56px;margin-top:-8px}#win .box{padding-top:16px}#fund.offen .tr{width:92px;height:80px}#fund.offen .ding{width:96px;height:96px;margin-bottom:-36px}#fund{margin-bottom:10px}}
 @media(prefers-reduced-motion:reduce){footer #nach.auf{animation:none}}
-@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide footer #nach{max-width:200px}#kammer .regal{grid-template-columns:repeat(6,1fr)}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide footer #nach{max-width:200px}html.pcwide footer #undo{padding:0 10px;gap:6px}html.pcwide footer .tipn{top:50%;right:14px;margin-top:-12px}html.pcwide .ttl b{font-size:clamp(20px,2.1vw,30px)}#kammer .regal{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
 <body>
@@ -198,7 +200,7 @@ function zeichne(t,dt){if(!S||!G.c)return;const{W,H,c}=G;g.clearRect(0,0,W,H);
   g.globalAlpha=1};
  const wv=wahl>=0&&K.at(S,wahl)?V.get(K.at(S,wahl).id):null;
  for(const v of V.values())if(v!==wv&&t>=v.t-(v.neu?0:1e9))st(v);if(wv)st(wv);
- if(leuchte){const p=(t-leuchte.t)/2600;if(p>=1)leuchte=null;else{const[a,b]=leuchte.p.map(i=>[zx(i%S.C)+c/2,zy(Math.floor(i/S.C))+c/2]),q=.55+.45*Math.sin(t*.009);g.globalAlpha=q;g.strokeStyle='#ffe28a';g.lineWidth=4;for(const m of[a,b]){g.beginPath();g.roundRect(m[0]-c/2+2,m[1]-c/2+2,c-4,c-4,c*.15);g.stroke()}g.globalAlpha=1}}
+ if(leuchte){const p=(t-leuchte.t)/2600;if(p>=1)leuchte=null;else{const[a,b]=leuchte.p.map(i=>[zx(i%S.C)+c/2,zy(Math.floor(i/S.C))+c/2]),q=.8+.2*Math.sin(t*.009);g.globalAlpha=q;g.strokeStyle='#ffe28a';g.lineWidth=5;for(const m of[a,b]){g.beginPath();g.roundRect(m[0]-c/2+2,m[1]-c/2+2,c-4,c-4,c*.15);g.stroke()}g.globalAlpha=1}}
  // Lichtstrahl zwischen den Steinen eines Paares
  g.globalCompositeOperation='lighter';
  for(let i=strahl.length-1;i>=0;i--){const s=strahl[i];s.a-=dt*3.2;if(s.a<=0){strahl.splice(i,1);continue}g.lineCap='round';for(const[w,f]of[[c*.42,.16],[c*.2,.35],[c*.07,.95]]){g.strokeStyle=`rgba(255,${f>.9?246:206},${f>.9?210:110},${s.a*f})`;g.lineWidth=w*s.a;g.beginPath();s.w.forEach(([x,y],j)=>j&&!s.br.includes(j)?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}}
