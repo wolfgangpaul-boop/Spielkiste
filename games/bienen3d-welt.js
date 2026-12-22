@@ -2,7 +2,7 @@
 // Koordinaten wie in bienen3d-core.js: x nach rechts, y nach vorn (in der Szene z), Mitte des Tals ist 0,0.
 (function(){
 'use strict';
-const T=THREE,C=BienenCore,M=BM,F=M.F,BB=42,HOF=[-290,712],TOR=[318,-690],FORST=[120,-850],WEISER=[352,690];
+const T=THREE,C=BienenCore,M=BM,F=M.F,WALDG=window.STAND.g===1,GRUND=WALDG?'#66ab58':'#7fbf55',BB=42,HOF=[-290,712],TOR=[318,-690],FORST=[120,-850],WEISER=[352,690];
 const glatt=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};
 const zz=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
 const rausch=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=glatt(0,1,x-i),v=glatt(0,1,y-j);return(zz(i,j)*(1-u)+zz(i+1,j)*u)*(1-v)+(zz(i,j+1)*(1-u)+zz(i+1,j+1)*u)*v};
@@ -43,14 +43,14 @@ function wege(g,PP,b){const dicht=PP.map(P=>{const o=[];for(let i=1;i<P.length;i
   if(R()<.5){const q=(R()<.5?-1:1)*b*(.46+R()*.24),u=x+nx*q,v=y+ny*q;halm(g,u,v,R()<.5?'#6fae48':'#8cc056')}}))}
 const halm=(g,x,y,f)=>{g.strokeStyle=f;g.lineWidth=2.6;g.lineCap='round';g.beginPath();for(const q of[-4,0,4]){g.moveTo(x+q*.5,y);g.lineTo(x+q*1.5,y-9+Math.abs(q)*.5)}g.stroke()};
 // Offene Wiese, je nach Lage etwas trockener oder satter, und die Erde der Beete
-const TON={sonne:['#b4dc68','#8a9a48'],bach:['#9fd76a','#7f9a4c'],wald:['#93cd5e','#74904a']},BUNT=['#ffb3d1','#ffe04a','#e577b4','#7f9dff','#bd8df0','#f3eaff','#ff7a62','#fff3f7','#ffb545','#9af0ea'];
+const TON=WALDG?{sonne:['#86c46a','#75683f'],bach:['#79bd72','#6d6a42'],wald:['#6fb163','#655f3c']}:{sonne:['#b4dc68','#8a9a48'],bach:['#9fd76a','#7f9a4c'],wald:['#93cd5e','#74904a']},BUNT=WALDG?['#d8f08a','#b9e06d','#ff8a7a','#fff3dd','#a9baff','#8f9cf5','#f5a5dc','#f0f3a0','#b5dcc0','#ffd267']:['#ffb3d1','#ffe04a','#e577b4','#7f9dff','#bd8df0','#f3eaff','#ff7a62','#fff3f7','#ffb545','#9af0ea'];
 // Zwei feste Lagen werden einmal gemalt: unten der Wiesengrund, oben Halme, Ufer und Wege. Beim Setzen wird nur dazwischen neu gemalt, das geht ohne Stocken
 const lage=()=>{const c=document.createElement('canvas');c.width=TW*TK;c.height=TH*TK;const g=c.getContext('2d');g.setTransform(TK,0,0,TK,-TX*TK,-TY*TK);return[c,g]};let UNTEN,OBEN;
 function lagen(){const x0=TX+90,x1=TX+TW-90,y0=TY+70,y1=TY+TH-70,rx=()=>x0+R()*(x1-x0),ry=()=>y0+R()*(y1-y0);same=77;let g;[UNTEN,g]=lage();
- g.fillStyle='#7fbf55';g.fillRect(TX,TY,TW,TH);
+ g.fillStyle=GRUND;g.fillRect(TX,TY,TW,TH);
  
- for(let i=0;i<26;i++){const x=rx(),y=ry();g.fillStyle=i%2?'rgba(150,208,96,.55)':'rgba(104,178,74,.42)';klecks(g,x,y,90+R()*120,50+R()*60,i)}
- for(let i=0;i<230;i++){const x=rx(),y=ry(),r=16+R()*44;g.fillStyle=R()<.5?'rgba(156,214,104,.5)':'rgba(98,172,72,.34)';g.beginPath();g.ellipse(x,y,r,r*.6,0,0,7);g.fill()}
+ for(let i=0;i<26;i++){const x=rx(),y=ry();g.fillStyle=WALDG?i%2?'rgba(126,186,104,.5)':'rgba(74,138,82,.42)':i%2?'rgba(150,208,96,.55)':'rgba(104,178,74,.42)';klecks(g,x,y,90+R()*120,50+R()*60,i)}
+ for(let i=0;i<230;i++){const x=rx(),y=ry(),r=16+R()*44;g.fillStyle=R()<.5?WALDG?'rgba(134,194,108,.45)':'rgba(156,214,104,.5)':WALDG?'rgba(78,142,80,.36)':'rgba(98,172,72,.34)';g.beginPath();g.ellipse(x,y,r,r*.6,0,0,7);g.fill()}
  [OBEN,g]=lage();
  for(let i=0;i<1500;i++){const x=rx(),y=ry();if(Math.abs(x)<520&&Math.abs(y)<640&&i%3===0)continue;if(i%4)halm(g,x,y,R()<.5?'rgba(84,160,64,.75)':'rgba(170,218,108,.8)');else{g.fillStyle=['#fffaf0','#ffc0d0','#ffe27a'][Math.floor(R()*3)];for(const[u,v]of[[0,0],[8,3],[-6,5]]){g.beginPath();g.arc(x+u,y+v,2.6,0,7);g.fill()}}}
  // Ufer: Sand, mal breiter, mal schmaler
@@ -62,7 +62,7 @@ function boden(s){const neu=!BC;let g;if(neu){lagen();[BC]=lage();BT=new T.Canva
  // Zugewachsenes: dunkler Grund. Offene Wiese: die Böden gehen weich ineinander über, ohne Raster
  const E=C.FELD.map((f,i)=>({f,i})).filter(({i})=>C.K.art[i]!=='bach');
  for(const{f,i}of E)if(!s.feld[i]){g.fillStyle='rgba(78,146,58,.55)';klecks(g,f.x,f.y,84,78,i*1.7)}
- for(const[r,a]of[[110,.16],[105,.32],[100,.48],[95,.64],[90,.8],[85,1]])for(const{f,i}of E)if(s.feld[i]){g.fillStyle='#'+CO.set('#7fbf55').lerp(C2.set(TON[C.K.boden[i]][0]),a).getHexString();klecks(g,f.x,f.y,r,r*.93,i*1.7)}
+ for(const[r,a]of[[110,.16],[105,.32],[100,.48],[95,.64],[90,.8],[85,1]])for(const{f,i}of E)if(s.feld[i]){g.fillStyle='#'+CO.set(GRUND).lerp(C2.set(TON[C.K.boden[i]][0]),a).getHexString();klecks(g,f.x,f.y,r,r*.93,i*1.7)}
  // Mit jeder neuen Blume wird die offene Wiese bunter: kleine Streublumen in allen Farben, die schon geblüht haben
  for(const{f,i}of E)if(s.feld[i]){let q=i*733+5;const R=()=>(q=q*16807%2147483647)/2147483647;R();for(let k=0,n=4+s.best*5;k<n;k++){const a=R()*6.3,r=Math.sqrt(R())*88,x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r*.9,c=BUNT[Math.floor(R()*s.best)];g.fillStyle=c;for(let m=0;m<4;m++){g.beginPath();g.arc(x+[-3,3,0,0][m],y+[0,0,-3,3][m],2.7,0,7);g.fill()}g.fillStyle='#fff6c9';g.beginPath();g.arc(x,y,1.8,0,7);g.fill()}}
  // Beete, jedes für sich
@@ -84,10 +84,8 @@ const besetzt=(x,y)=>amWeg(x,y,62)||[[HOF,125],[FORST,150],[TOR,80],[WEISER,50]]
 function wald(seite){same=seite?97:31;const L=[],alt=WALD.flatMap(m=>m.userData.L),ok=(x,y,d)=>L.concat(alt).every(p=>Math.hypot(p[0]-x,p[1]-y)>d)&&bachAb(x,y)>95&&!besetzt(x,y)&&(x<-478||x>520||y<-640||y>830);
  if(!seite)C.K.art.forEach((a,i)=>a==='baum'&&L.push([C.FELD[i].x,C.FELD[i].y+6,1.9])),L.push([-430,905,1.3],[-338,968,1.1],[-352,868,.9],[-110,935,1.2],[20,890,1],[90,985,1.4],[-20,1030,1.2],[420,925,1.2],[470,1010,1.4],[180,900,.9],[-230,1040,1.3],[-520,1040,1.4]);
  for(let i=0;i<3200&&L.length<(seite?130:190);i++){const oben=i%2,x=seite?(i%4<2?-1:1)*(760+R()*760):oben?(R()-.5)*1500:(i%4?1:-1)*(505+R()*280),y=seite?-1100+R()*2100:oben?-665-Math.pow(R(),.8)*560:-650+R()*1600;const k=y<-640?1.2+R()*.5:1+R()*.6;if(ok(x,y,y<-640?66:78))L.push([x,y,k])}
- const m=new T.InstancedMesh(M.baumGeo(),M.mat,L.length);m.userData.L=L;L.forEach(([x,y,k],i)=>{EU.set(0,R()*6.3,0);TM.compose(V.set(x,hoehe(x,y)-3,y),QU.setFromEuler(EU),S.set(k*1.35,k*(1.25+R()*.25),k*1.35));m.setMatrixAt(i,TM);m.setColorAt(i,CO.set(0xffffff))});m.castShadow=true;m.frustumCulled=false;WALD.push(m);return m}
-// Farbe aller Bäume: h = Herbst 0-1, f = Frühling 0-1
-const HF=[[3.6,.86,.3],[3.7,1.3,.3],[3.1,.5,.4],[1.9,1.1,.6]].map(c=>new T.Color(...c)),FF=new T.Color(1.16,1.12,.9),W1=new T.Color(1,1,1);
-function laub(h,f){for(const m of WALD){m.userData.L.forEach((_,i)=>m.setColorAt(i,CO.copy(W1).lerp(FF,f).lerp(HF[(i*7+(i>>2))%4],h)));m.instanceColor.needsUpdate=true}}
+ // Im Wald sind die meisten Bäume Tannen
+ const gr=new T.Group();for(const[geo,LL]of WALDG?[[M.tanneGeo(),L.filter((_,i)=>i>2&&i%4)],[M.baumGeo(),L.filter((_,i)=>i<3||i%4===0)]]:[[M.baumGeo(),L]]){const m=new T.InstancedMesh(geo,M.mat,LL.length);m.userData.L=LL;LL.forEach(([x,y,k],i)=>{EU.set(0,R()*6.3,0);TM.compose(V.set(x,hoehe(x,y)-3,y),QU.setFromEuler(EU),S.set(k*1.35,k*(1.25+R()*.25),k*1.35));m.setMatrixAt(i,TM)});m.castShadow=true;m.frustumCulled=false;WALD.push(m);gr.add(m)}return gr}
 // Was in so einem Tal eben steht und liegt. Alles klein und am Rand, nichts davon lässt sich antippen
 function schmuck(){const b=new M.Bau();same=19;const S=(x,y,f,ry)=>{const n=b.l.length,m=b.g.length;f(b);for(const g of[...b.l.slice(n),...b.g.slice(m)]){if(ry)g.rotateY(ry);g.translate(x,hoehe(x,y),y)}};
  const gras=(b,k,c)=>{for(let i=0;i<k;i++){const a=i*2.4,h=13+i*5%9;b.add(new T.ConeGeometry(2.5,h,3),c||(i%2?F.laub:F.laubd),Math.cos(a)*5,h/2,Math.sin(a)*4,{rz:-Math.cos(a)*.35,rx:Math.sin(a)*.3})}},stein=(b,x,z,r)=>b.add(new T.IcosahedronGeometry(r,1),r>9?F.stein:F.steind,x,r*.25,z,{sx:1.2,sy:.75,ry:r+x,v:.35});
@@ -109,5 +107,5 @@ function schmuck(){const b=new M.Bau();same=19;const S=(x,y,f,ry)=>{const n=b.l.
  for(const[x,y,l,r]of[[-330,-640,200,.03],[-60,-650,210,-.04],[160,-652,150,.02],[170,628,190,-.06],[-90,640,170,.05]])S(x,y,b=>M.zaun(b,0,0,l,0),r);
  S(...WEISER,b=>{b.box(8,78,8,F.holzd,0,0,0,{r:2});for(const[y,q,c]of[[60,1,F.holzh],[45,-1,F.holzh],[30,1,F.holz]]){b.box(44,11,5,c,q*13,y,5,{r:1.4,ry:q*-.2});b.add(new T.ConeGeometry(7.6,10,4),c,q*39,y+5.5,5-q*0,{rz:-q*Math.PI/2,sz:.4,v:0})}gras(b,6);stein(b,-12,6,8)},-.1);
  return b.fertig()}
-window.Tal={HOF,TOR,FORST,WEISER,hoehe,boden,kurve,wald,laub,jz,bau(s,sz){boden(s);const u={value:0};sz.add(gelaende(),bach(u),wald(),schmuck());return{uT:u}}};
+window.Tal={HOF,TOR,FORST,WEISER,hoehe,boden,kurve,wald,jz,bau(s,sz){boden(s);const u={value:0};sz.add(gelaende(),bach(u),wald(),schmuck());return{uT:u}}};
 })();
