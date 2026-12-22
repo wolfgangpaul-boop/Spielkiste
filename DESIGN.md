@@ -85,6 +85,13 @@ Jedes Spiel darf eigene Weltfarben für Bild und Holz haben. Text- und Knopffarb
 - **Zurück-Knopf:** immer oben links (am PC oben in der Seitenleiste), gleicher Aufbau in allen Spielen: `<button class="btn"><i class="ar"></i>Zurück</button>`. Am PC gezeichneter Pfeil (runde Enden, keine Münze) plus Wort, beides mittig im Knopf, **am Handy (unter 700 px) nur der Pfeil** auf einem 52 × 52-Knopf, damit Titel und Spielstand ganz in die Leiste passen. Das regelt `common.css` automatisch.
 - **Text bleibt im Feld.** Kein Text darf aus einem Knopf, einer Kachel oder einer Leiste herausragen oder abgeschnitten werden. Wenn der Platz nicht reicht: erst Symbol statt Wort (wie beim Zurück-Knopf), dann sauber umbrechen (Trennstelle), nie mit „…“ kürzen. Ausnahme: frei gewählte Spielernamen dürfen mit „…“ enden.
 
+## 5a. Leichte Menüs: wenig Kästen
+
+- **Das gemalte Bild trägt das Menü.** Dinge (Boote, Häuser, Vorschaubilder) stehen frei, ohne Rahmen und ohne Kartenfläche.
+- Eine gefüllte Fläche bekommen nur: der eine Hauptknopf, die gerade gewählte Antwort und ein Preis, der jetzt bezahlt werden kann.
+- Trennung durch Abstand oder eine feine Linie, nicht durch Kästen. Reiter: Wort mit kurzem Goldstrich.
+- Tippfläche bleibt groß (mindestens 44 px, Knöpfe 52 px), auch wenn keine Fläche zu sehen ist.
+
 ## 6. Fenster (Ergebnis, Pause, Bestenliste, Anleitung)
 
 - Helles Papier, Ecken 26 px, Innenabstand 22–28 px, Breite höchstens 460 px, mittig. Hintergrund dahinter abgedunkelt.

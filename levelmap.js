@@ -186,18 +186,22 @@ function fpOpen(o){
   b.onclick=()=>{snd('tap');if(from){fpClose(true);open(from);return}
    fpClose(false);mapBack=()=>fpOpen({...o,onClose:null});toMap();mapBack=null};r.querySelector('.fp-res').appendChild(b)}
  const gs=r.querySelector('.fp-gs'),rows=[];
- const fill=(g,row)=>{row.innerHTML='';
+ const sub=(g,row)=>{const c=chs(g).find(x=>x.v===v[g.id]);row.previousElementSibling.lastChild.textContent=!g.pics&&c&&c.sub&&!chs(g).some(x=>x.v!==c.v&&x.t===c.t)?c.sub:''};
+ const fill=(g,row)=>{row.innerHTML='';sub(g,row);
   for(const c of chs(g)){const b=document.createElement('button');b.type='button';b.dataset.v=String(c.v);b.setAttribute('aria-pressed',String(v[g.id]===c.v));
    if(g.pics){b.innerHTML=(c.img?'<img alt="" loading="lazy">':'')+'<span></span>';if(c.img)b.querySelector('img').src=c.img;if(c.bg)b.style.background=c.bg;b.querySelector('span').textContent=c.t}
-   else{b.innerHTML='<b></b>'+(c.sub?'<small></small>':'');b.querySelector('b').textContent=c.t;if(c.sub)b.querySelector('small').textContent=c.sub}
-   b.onclick=()=>{snd('tap');v[g.id]=c.v;row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+   else{b.innerHTML='<b></b>';const dop=c.sub&&chs(g).some(x=>x.v!==c.v&&x.t===c.t);b.querySelector('b').textContent=c.t+(dop?' '+c.sub:'');if(c.sub)b.setAttribute('aria-label',c.t+', '+c.sub)}
+   b.onclick=()=>{snd('tap');v[g.id]=c.v;row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));sub(g,row);
     rows.forEach(([g2,row2])=>{if(g2!==g&&typeof g2.choices==='function'){fix(g2);fill(g2,row2)}});o.onChange&&o.onChange({...v})};row.appendChild(b)}};
  for(const g of o.groups){const sec=document.createElement('section');sec.className='fp-g';
-  sec.innerHTML='<h3></h3><div class="'+(g.pics?'fp-pics':'fp-ch')+'"></div>';sec.querySelector('h3').textContent=g.label;
+  sec.innerHTML='<h3><span></span><small></small></h3><div class="'+(g.pics?'fp-pics':'fp-ch')+'"></div>';sec.querySelector('h3 span').textContent=g.label;
   rows.push([g,sec.lastChild]);fill(g,sec.lastChild);gs.appendChild(sec)}
  r.querySelector('.lm-back').onclick=()=>{snd('tap');if(from){fpClose(true);open(from)}else if(GS){fpClose(true);showStart()}else fpClose(false)};
  r.querySelector('.fp-go').onclick=()=>{snd('tap');const f=o.onStart;fpClose(true);began();f&&f({...v})};
  document.body.appendChild(r);fp={root:r,o};
+ // Passt eine Frage nicht in eine Zeile, laufen die Worte linksbündig weiter statt einzeln in der Mitte zu stehen
+ const um=()=>{if(!r.isConnected){removeEventListener('resize',um);return}rows.forEach(([g,row])=>{if(g.pics)return;row.classList.remove('um');const k=row.children;row.classList.toggle('um',k.length>1&&k[k.length-1].offsetTop>k[0].offsetTop+8)})};
+ um();document.fonts&&document.fonts.ready.then(um);addEventListener('resize',um);r.querySelector('.fp-gs').addEventListener('click',um);
  }
 window.FreePlay={open:fpOpen,close:()=>fpClose(false),get isOpen(){return!!fp}};
 // ---------- Startbildschirm je Spiel ----------
@@ -208,18 +212,20 @@ window.FreePlay={open:fpOpen,close:()=>fpClose(false),get isOpen(){return!!fp}};
 // Zurück im Spiel und Zurück auf dem Startbildschirm führen mit einem Tipp zur Spielkiste.
 function hideStart(){if(!gsEl)return;const e=gsEl;gsEl=null;e.classList.add('gs-out');setTimeout(()=>e.remove(),220)}
 function showStart(){if(!GS)return;if(gsEl)gsEl.remove();
- const d=document.createElement('div');d.className='gs';d.setAttribute('role','dialog');d.setAttribute('aria-label',GS.title);
+ const d=document.createElement('div');d.className='gs'+(GS.bg?' gs-bild':'');if(GS.bg)d.style.setProperty('--gs-bg',`url("${new URL(GS.bg,location.href).href}")`);d.setAttribute('role','dialog');d.setAttribute('aria-label',GS.title);
  d.innerHTML=`<header class="bar gs-head"><button class="btn lm-back"><i class="ar" aria-hidden="true"></i>Zurück</button></header>
- <div class="gs-in">${GS.icon?'<img class="gs-ic" alt="">':''}<h2></h2><div class="gs-list"></div></div>`;
+ <div class="gs-in">${GS.icon?'<img class="gs-ic" alt="">':''}<h2></h2><div class="gs-list"></div><div class="gs-wege"></div></div>`;
  if(GS.icon)d.querySelector('.gs-ic').src=GS.icon;d.querySelector('h2').textContent=GS.title;
- const list=d.querySelector('.gs-list');
+ const list=d.querySelector('.gs-list'),wege=d.querySelector('.gs-wege');
  const card=(cls,t,sub,fn)=>{const b=document.createElement('button');b.type='button';b.className='gs-card '+cls;b.innerHTML='<span class="gs-tx"><b></b><small></small></span><i class="ic ic-chev" aria-hidden="true"></i>';
   b.querySelector('b').textContent=t;b.querySelector('small').textContent=sub||'';b.onclick=()=>{snd('tap');fn()};list.appendChild(b);return b};
  const lb=GS.label?GS.label():{t:'Spielen',sub:''};
  card('gs-play',lb.t,lb.sub,()=>{hideStart();if(!gsBegun){gsBegun=true;GS.play&&GS.play()}else GS.resume&&GS.resume()}).querySelector('.ic').className='gs-tri';
- if(GS.map)card('gs-map','Levelkarte','Alle Level und Sterne',()=>{hideStart();GS.begin&&GS.begin();GS.map()});
- if(GS.daily){const dd=GS.daily();if(dd)card('gs-daily'+(dd.done?' done':''),'Tagesrätsel',dd.text||'',()=>{hideStart();GS.begin&&GS.begin();gsBegun=true;dd.onClick()})}
- if(GS.free)card('gs-free','Freies Spiel',GS.freeText||'Ohne Level, selbst eingestellt',()=>{hideStart();GS.begin&&GS.begin();GS.free()});
+ // Nebenwege ohne Kasten: Symbol und Wort nebeneinander in einer Reihe
+ const weg=(cls,ic,t,sub,fn)=>{const b=document.createElement('button');b.type='button';b.className='gs-weg '+cls;b.innerHTML=`<i class="ic ${ic}" aria-hidden="true"></i><b></b>`;b.querySelector('b').textContent=t;b.setAttribute('aria-label',t+(sub?', '+sub:''));b.onclick=()=>{snd('tap');fn()};wege.appendChild(b)};
+ if(GS.map)weg('gs-map','ic-karte','Levelkarte','',()=>{hideStart();GS.begin&&GS.begin();GS.map()});
+ if(GS.daily){const dd=GS.daily();if(dd)weg('gs-daily'+(dd.done?' done':''),dd.done?'ic-check':'ic-sonne','Tagesrätsel',dd.text||'',()=>{hideStart();GS.begin&&GS.begin();gsBegun=true;dd.onClick()})}
+ if(GS.free)weg('gs-free','ic-regler','Freies Spiel',GS.freeText||'',()=>{hideStart();GS.begin&&GS.begin();GS.free()});
  d.querySelector('.lm-back').onclick=()=>{snd('tap');const b=document.getElementById('back');if(b){gsBypass=true;try{b.click()}finally{gsBypass=false}}else if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
  document.body.appendChild(d);gsEl=d;
  // langer Titel: kleiner setzen statt mitten im Wort umbrechen

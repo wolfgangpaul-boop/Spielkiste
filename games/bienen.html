@@ -784,7 +784,7 @@ $('back').onclick=()=>{Sound.play('tap');store();if(parent!==window)parent.postM
 if(TEST){window.__bh={s:()=>s,dbg:()=>({L:hofList(),bp:!!IMG.bauplatz,key:hofKey}),zoom(to){s.area=to;s.areas=Math.max(s.areas||0,to);AREA=K.applyArea(s);crowd.length=0;startZoom(true,WORLD[to].T);loadArea();hud()},set(o){Object.assign(s,o);drawHof(true);syncCrowd();hud()},K,layout,store,levelUp,startParty,unloadCart,cart:()=>({x:X(WS.cr[0]),y:Y(WS.cr[1])-MW*.05,a:cartA}),busy,openBook,hitAt,act,spawnGold,spawnSp,sps:()=>SPS.map(o=>({k:o.k,x:o.x,y:o.y})),
  ring:i=>ringPt(i),plate:i=>elPt($('shop').children[i]),cust:k=>{const v=crowd.find(v=>v.c===s.cust[k]);return v?{x:X(v.u),y:Y(v.v)-MW*.08}:null},gold:()=>gold&&{x:gold.x,y:gold.y},
  reset(){s=K.fresh();crowd.length=0;drawHof(true);hud()},area(){AREA=K.applyArea(s);SPS.length=0;loadArea()},geo:()=>({MW,MX,MY})};go()}
-else GameStart.open({title:'Bienenhof',icon:'../art/bienen.webp',label:()=>({t:s.st.earned>0||started?'Weiterspielen':'Spielen',sub:'Hofstufe '+s.stage}),play:go,resume:()=>{store()}});
+else GameStart.open({title:'Bienenhof',bg:'../art/bienen/welt-1.webp',icon:'../art/bienen.webp',label:()=>({t:s.st.earned>0||started?'Weiterspielen':'Spielen',sub:'Hofstufe '+s.stage}),play:go,resume:()=>{store()}});
 }
 </script>
 </body>
