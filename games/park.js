@@ -11,12 +11,12 @@ const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if
 // ---------- Gebiete, Bauschritte, Tiere ----------
 // Bauschritt: [Name, x, y (Anteil am Bild), Herzen, einziehendes Tier]
 const GEB=[
- {name:'Waldtor',b:[['Eingangstor',.50,.85,1],['Fuchsgehege',.80,.47,2,'fuchs'],['Blumenbeet',.27,.67,2],['Brücke',.51,.20,3],['Rehlichtung',.17,.32,3,'reh'],['Pavillon',.81,.22,4]]},
- {name:'Seerosenteich',b:[['Springbrunnen',.24,.74,3],['Otterteich',.75,.57,3,'otter'],['Marktstand',.81,.82,3],['Flamingo-Lagune',.23,.42,4,'flamingo'],['Bootshaus',.83,.29,4],['Aussichtsturm',.42,.20,5]]},
- {name:'Bambusgarten',b:[['Bambustor',.57,.82,4],['Kletterbaum',.22,.35,4,'rotpanda'],['Steingarten',.17,.74,4],['Pandagehege',.80,.54,5,'panda'],['Teehaus',.83,.28,5],['Koi-Teich',.49,.17,6]]},
- {name:'Savanne',b:[['Safari-Hütte',.78,.79,5],['Elefantenanlage',.75,.57,5,'elefant'],['Geländewagen',.27,.73,5],['Löwenfelsen',.20,.37,6,'loewe'],['Holzdeck',.83,.33,6],['Affenbrotbaum',.50,.17,7]]},
- {name:'Winterland',b:[['Kakaostand',.79,.80,6],['Pinguinanlage',.80,.52,6,'pinguin'],['Eislaufbahn',.26,.70,6],['Eisbärgehege',.20,.38,7,'eisbaer'],['Blockhütte',.83,.24,7],['Tannenbaum',.50,.17,8]]},
- {name:'Dschungel',b:[['Saftbar',.80,.81,7],['Affenwald',.25,.36,7,'affe'],['Glashaus',.22,.70,7],['Tigergehege',.80,.51,8,'tiger'],['Tempel',.83,.25,8],['Wasserfall',.42,.17,9]]}];
+ {name:'Waldtor',den:'das Waldtor',b:[['Eingangstor',.50,.85,1],['Fuchsgehege',.80,.47,2,'fuchs'],['Blumenbeet',.27,.67,2],['Brücke',.51,.20,3],['Rehlichtung',.17,.32,3,'reh'],['Pavillon',.81,.22,4]]},
+ {name:'Seerosenteich',den:'den Seerosenteich',b:[['Springbrunnen',.24,.74,3],['Otterteich',.75,.57,3,'otter'],['Marktstand',.81,.82,3],['Flamingo-Lagune',.23,.42,4,'flamingo'],['Bootshaus',.83,.29,4],['Aussichtsturm',.42,.20,5]]},
+ {name:'Bambusgarten',den:'den Bambusgarten',b:[['Bambustor',.57,.82,4],['Kletterbaum',.22,.35,4,'rotpanda'],['Steingarten',.17,.74,4],['Pandagehege',.80,.54,5,'panda'],['Teehaus',.83,.28,5],['Koi-Teich',.49,.17,6]]},
+ {name:'Savanne',den:'die Savanne',b:[['Safari-Hütte',.78,.79,5],['Elefantenanlage',.75,.57,5,'elefant'],['Geländewagen',.27,.73,5],['Löwenfelsen',.20,.37,6,'loewe'],['Holzdeck',.83,.33,6],['Affenbrotbaum',.50,.17,7]]},
+ {name:'Winterland',den:'das Winterland',b:[['Kakaostand',.79,.80,6],['Pinguinanlage',.80,.52,6,'pinguin'],['Eislaufbahn',.26,.70,6],['Eisbärgehege',.20,.38,7,'eisbaer'],['Blockhütte',.83,.24,7],['Tannenbaum',.50,.17,8]]},
+ {name:'Dschungel',den:'den Dschungel',b:[['Saftbar',.80,.81,7],['Affenwald',.25,.36,7,'affe'],['Glashaus',.22,.70,7],['Tigergehege',.80,.51,8,'tiger'],['Tempel',.83,.25,8],['Wasserfall',.42,.17,9]]}];
 // f = Frucht, die das Tier sammelt · art = Kraft ab Stufe 1 / ab Stufe 5 · x,y = Standplatz (Füße), g = Breite im Bild
 const TIER={
  fuchs:{n:'Fuchs',der:'Der Fuchs',f:1,art:['reihe','reihen'],t:['räumt eine ganze Reihe','räumt drei Reihen auf einmal'],x:.70,y:.60,g:.2},
@@ -46,7 +46,7 @@ const TON=[0,2,4,7,9,12,14,16,19,21,24],glocke=n=>Sound.play('ding',{rate:.7*Mat
 
 // ---------- Bilder ----------
 const IMG={},hol=n=>{if(IMG[n])return IMG[n];const i=new Image();i.src=A+n+'.webp';return IMG[n]=i};
-['f0','f1','f2','f3','f4','f5','rakete','kugel','hummel','zauber','laub','ranke','kiste','schloss','stein','honig','knospe','eis','eichel','margerite'].forEach(hol);
+['f0','f1','f2','f3','f4','f5','rakete','kugel','hummel','zauber','laub','ranke','kiste','schloss','stein','honig','knospe','eis','eichel','margerite','holz'].forEach(hol);
 const ZB={laub:'laub',ranke:'ranke',kiste:'kiste',nuss:'eichel',honig:'honig',knospe:'knospe',stein:'stein',eis:'eis'},zielBild=k=>k[0]==='f'?k:ZB[k];
 
 // Bild fliegt im Bogen über den Bildschirm (Herzen, Futter)
@@ -55,7 +55,7 @@ function flieg(bild,von,nach,gr,verz,dauer,fn){const i=new Image();i.src=A+bild+
  const kf=[];for(let k=0;k<=10;k++){const t=k/10,u=1-t;kf.push(f(u*u*von.x+2*u*t*mx+t*t*nach.x,u*u*von.y+2*u*t*my+t*t*nach.y,k<2?.6+k*.35:k>8?.75:1.05,1))}
  const a=i.animate(kf,{duration:ruhig?1:dauer,delay:ruhig?0:verz,easing:'ease-in',fill:'backwards'});a.onfinish=()=>{i.remove();fn&&fn()}}
 const mitte=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
-const zeigHerz=()=>{$('hz').textContent=save.herz};
+const zeigHerz=()=>{$('hz').textContent=$('hz2').textContent=save.herz};
 const huepf=e=>{e.classList.remove('hopp');void e.offsetWidth;e.classList.add('hopp')};
 
 // ==================== PARK ====================
@@ -80,13 +80,13 @@ function fuelleGebiet(a){const c=karten[a],g=GEB[a],auf=offen(a),f=fertig(a);c.s
  c.b0.loading=Math.abs(a-gebiet)<2?'eager':'lazy';c.b0.src=A+'park'+(a+1)+(f?'':'v')+'.webp';
  if(auf&&!f){if(!c.cv){c.cv=document.createElement('canvas');c.x=c.cv.getContext('2d');c.b0.after(c.cv);c.nach=new Image();c.nach.onload=()=>maleGebiet(a);c.nach.src=A+'park'+(a+1)+'.webp';leinwand(c)}else maleGebiet(a)}else if(c.cv){c.cv.remove();c.cv=null}
  c.dr.textContent='';
- if(!auf){const z=document.createElement('div');z.className='zut';z.innerHTML='<img src="'+A+'schloss.webp" alt=""><b></b><span></span>';z.querySelector('b').textContent=silben(g.name);z.querySelector('span').textContent='Baue zuerst „'+GEB[a-1].name+'“ fertig.';c.dr.append(z);return}
+ if(!auf){const z=document.createElement('div');z.className='zut';z.innerHTML='<img src="'+A+'schloss.webp" alt=""><span></span>';z.querySelector('span').textContent='Bau zuerst '+GEB[a-1].den+' fertig.';c.dr.append(z);return}
  for(const k of gebaut(a)){const id=g.b[k][4];if(id&&da(id)){c.dr.append(tierKnopf(id));if(stufe(id)>=5)c.dr.append(tierKnopf(id,true))}}
- if(!baut)naechste(a).forEach(k=>{const[n,x,y,p]=g.b[k],b=document.createElement('button');b.className='platz'+(save.herz>=p?' geht':'');b.dataset.k=k;b.setAttribute('aria-label',n+' bauen, '+p+' Herzen');b.style.left=Math.max(17,Math.min(83,x*100))+'%';b.style.top=y*100+'%';b.innerHTML=`<img class="hm" src="${A}bauen.webp" alt=""><span>${p}</span><img class="hz" src="${A}herz.webp" alt="">`;b.onclick=()=>baue(a,k,b);c.dr.append(b)})}
+ if(!baut)naechste(a).forEach(k=>{const[n,x,y,p]=g.b[k],b=document.createElement('button');b.className='platz'+(save.herz>=p?' geht':'');b.dataset.k=k;b.setAttribute('aria-label',n+' bauen, '+p+' Herzen');b.style.top=y*100+'%';b.innerHTML=`<img class="hm" src="${A}bauen.webp" alt=""><span>${n}<em>${p}<img class="hz" src="${A}herz.webp" alt=""></em></span>`;b.onclick=()=>baue(a,k,b);c.dr.append(b);const h=b.offsetWidth/2+8,r=(c.s.clientWidth-c.w)/2;b.style.left=Math.max(h-r,Math.min(c.w+r-h,x*c.w))+'px'})}
 function leinwand(c){if(!c.cv)return;const w=Math.min(832,Math.round(c.w*Perf.dpr(2)));if(c.cv.width!==w){c.cv.width=w;c.cv.height=Math.round(w*1.5)}}
 function masse(){const M=$('park'),W=M.clientWidth,H=M.clientHeight;if(!W)return;karten.forEach((c,a)=>{c.w=Math.min(W,Math.floor(H/1.5));c.bild.style.width=c.w+'px';c.bild.classList.toggle('schmal',c.w<W-4);c.bild.style.height=c.w*1.5+'px';leinwand(c);if(c.cv)maleGebiet(a)})}
 function springe(a,weich){const c=karten[a],R=$('reihe');gebiet=a;R.scrollTo({left:c.s.offsetLeft-(R.clientWidth-c.s.offsetWidth)/2,behavior:weich&&!ruhig?'smooth':'instant'});titel()}
-function titel(){if(ansicht!=='park')return;const f=gebaut(gebiet).length,n=GEB[gebiet].b.length;$('t1').textContent=GEB[gebiet].name;$('t2').textContent=!offen(gebiet)?'Noch zu':f>=n?'Fertig':f+' von '+n+' gebaut';[...$('punkte').children].forEach((e,i)=>e.classList.toggle('an',i===gebiet));hintergrund()}
+function titel(){if(ansicht!=='park')return;const f=gebaut(gebiet).length,n=GEB[gebiet].b.length;$('t1').textContent=GEB[gebiet].name;$('t2').textContent=!offen(gebiet)?'Noch geschlossen':f>=n?'Fertig':f+' von '+n+' gebaut';[...$('punkte').children].forEach((e,i)=>e.classList.toggle('an',i===gebiet));hintergrund()}
 let sraf=0;$('reihe').addEventListener('scroll',()=>{cancelAnimationFrame(sraf);sraf=requestAnimationFrame(()=>{const R=$('reihe'),m=R.scrollLeft+R.clientWidth/2;let b=0,bd=1e9;karten.forEach((c,a)=>{const d=Math.abs(c.s.offsetLeft+c.s.offsetWidth/2-m);if(d<bd){bd=d;b=a}});if(b!==gebiet){gebiet=b;titel()}})},{passive:true});
 
 function baue(a,k,knopf){if(baut)return;const[n,x,y,preis,id]=GEB[a].b[k];
@@ -113,12 +113,14 @@ function ersteTipps(){if(ansicht!=='park')return;
  else if(billig()<=save.herz)setTimeout(()=>{if(ansicht==='park'&&!baut)Coach.run('park-bau',[{id:'bau',at:()=>{const b=karten[jetzt()].dr.querySelector('.platz.geht');return b?mitte(b):null},text:'Mit Herzen baust du den Park auf. Tippe auf den Hammer.'}])},700)}
 
 // ---------- Tiere ----------
-function zeigTiere(){const L=$('tliste');L.textContent='';team();for(const id of IDS){const b=document.createElement('button'),T=TIER[id],d=da(id);if(!d)b.className='fern';else if(save.team.includes(id))b.className='imteam ic-check';
-  b.innerHTML=`<img src="${A+id}.webp" alt=""><span></span><small></small>`;b.querySelector('span').textContent=d?T.n:'?';b.querySelector('small').textContent=d?'Stufe '+stufe(id):silben(GEB.find(g=>g.b.some(x=>x[4]===id)).name);if(d)b.onclick=()=>{Sound.play('tap');zeigTier(id)};else b.disabled=true;L.append(b)}
- $('tiere').hidden=false}
+function zeigTiere(){const L=$('tliste'),M=$('tteams');L.textContent=M.textContent='';$('tiere').style.backgroundImage=`url(${A}fern${jetzt()+1}.webp)`;zeigHerz();
+ const auf=id=>()=>{Sound.play('tap');zeigTier(id)};
+ for(const id of team()){const b=document.createElement('button');b.innerHTML=`<span class="hf"><span><img src="${A+id}.webp" alt=""></span><em style="background-image:url(${A}f${TIER[id].f}.webp)"></em></span>`;b.append(TIER[id].n);b.onclick=auf(id);M.append(b)}
+ for(const id of IDS){const b=document.createElement('button'),T=TIER[id],d=da(id);if(!d)b.className='fern';b.innerHTML=`<img src="${A+id}.webp" alt=""><span></span><small></small>`;b.querySelector('span').textContent=d?T.n:'';b.querySelector('small').textContent=d?'Stufe '+stufe(id):silben(GEB.find(g=>g.b.some(x=>x[4]===id)).name);if(d)b.onclick=auf(id);else b.disabled=true;L.append(b)}
+ $('troll').querySelectorAll('h3')[1].textContent=IDS.filter(da).length+' von '+IDS.length+' sind eingezogen';$('tiere').hidden=false}
 let tierAn=null;
 function zeigTier(id){tierAn=id;const o=$('tier'),T=TIER[id],s=save.t[id],im=save.team.includes(id);o.querySelector('.gr').src=A+id+'.webp';o.querySelector('h2').textContent=T.n;o.querySelector('.st').textContent='Stufe '+s.l+(im?', im Team':'');
- o.querySelector('p').textContent=T.t[kraft(id)][0].toUpperCase()+T.t[kraft(id)].slice(1)+', sobald du '+ladung(s.l)+' '+FRUCHT[T.f]+' gesammelt hast.';o.querySelector('.balk i').style.width=100*s.p/brauch(s.l)+'%';
+ o.querySelector('p').textContent=T.t[kraft(id)][0].toUpperCase()+T.t[kraft(id)].slice(1)+', sobald du '+ladung(s.l)+' '+FRUCHT[T.f]+' gesammelt hast.';o.querySelector('.balk i').style.width=100*s.p/brauch(s.l)+'%';o.querySelector('.balk span').textContent=s.p+' von '+brauch(s.l);
  $('tfut').innerHTML='Füttern 1 <img class="hz" src="'+A+'herz.webp" alt="Herz">';$('tfut').disabled=save.herz<1;$('tteam').hidden=im||IDS.filter(da).length<=plaetze();o.hidden=false}
 $('tfut').onclick=()=>{const id=tierAn,s=save.t[id];if(!s||save.herz<1)return;save.herz--;s.p++;const g=$('tier').querySelector('.gr');flieg('f'+TIER[id].f,mitte($('tfut')),mitte(g),44,0,420,()=>{plopp(s.p);freu(g)});
  let auf=0;if(s.p>=brauch(s.l)){s.p=0;s.l++;auf=1}store();zeigHerz();
@@ -126,7 +128,7 @@ $('tfut').onclick=()=>{const id=tierAn,s=save.t[id];if(!s||save.herz<1)return;sa
  $('tier').querySelector('.balk i').style.width='100%';$('tfut').disabled=true;setTimeout(()=>{$('tier').hidden=true;const T=TIER[id];
   zeigNeu(s.l===5?'b-'+id+'.webp':id+'.webp',s.l===5?'Nachwuchs beim '+T.n+'!':T.n+' ist jetzt Stufe '+s.l+'!',s.l===5&&T.art[0]!==T.art[1]?T.der+' '+T.t[1]+'.':s.l<=11?'Jetzt reichen '+ladung(s.l)+' '+FRUCHT[T.f]+' für die Hilfe.':'Noch zufriedener geht es kaum.',()=>{GEB.forEach((_,a)=>offen(a)&&fuelleGebiet(a));if(!$('tiere').hidden)zeigTiere();zeigTier(id)})},520)};
 $('tteam').onclick=()=>{Sound.play('tap');const t=save.team;if(t.length>=plaetze())t.shift();t.push(tierAn);store();zeigTier(tierAn);if(!$('tiere').hidden)zeigTiere()};
-$('tback').onclick=()=>{Sound.play('tap');$('tier').hidden=true;knoepfe();GEB.forEach((_,a)=>offen(a)&&!fertig(a)&&fuelleGebiet(a))};
+$('tback').onclick=()=>{Sound.play('tap');$('tier').hidden=true;if(!$('tiere').hidden)zeigTiere();knoepfe();GEB.forEach((_,a)=>offen(a)&&!fertig(a)&&fuelleGebiet(a))};
 $('tzu').onclick=()=>{Sound.play('tap');$('tiere').hidden=true};
 
 // ==================== DREIERREIHEN ====================
@@ -137,13 +139,17 @@ let V=new Map(),VB=[],VL=[],VR=[],teile=[],fluege=[],strahlen=[],plan=[],zs={},w
 const warte=s=>new Promise(r=>plan.push({t:uhr+s,fn:r})),nach=(s,fn)=>plan.push({t:uhr+s,fn});
 const PX=i=>X0+(i%S.w+.5)*C,PY=i=>Y0+((i/S.w|0)+.5)*C;
 function masseS(){const M=$('spiel');W=M.clientWidth;H=M.clientHeight;if(!W||!S)return;dpr=Perf.dpr(2.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
- const oben=$('ziele').offsetTop+$('ziele').offsetHeight+10,h=H-oben-10;C=Math.floor(Math.min((W-14)/S.w,h/S.h,84));X0=Math.round((W-C*S.w)/2);Y0=Math.round(oben+(h-C*S.h)/2);
+ const oben=$('ziele').offsetTop+$('ziele').offsetHeight+10,h=H-oben-10;C=Math.floor(Math.min((W-26)/S.w,h/S.h,84));X0=Math.round((W-C*S.w)/2);Y0=Math.round(oben+(h-C*S.h)*.42);
  // Spielbrett einmal zeichnen: heller Holzrand, dunkle weiche Felder
  brett=document.createElement('canvas');brett.width=cv.width;brett.height=cv.height;const b=brett.getContext('2d');b.scale(dpr,dpr);
  const form=(r,rr)=>{b.beginPath();for(let i=0;i<S.n;i++)if(S.da[i])b.roundRect(X0+i%S.w*C-r,Y0+(i/S.w|0)*C-r,C+2*r,C+2*r,rr);for(let i=0;i<S.n;i++)if(S.da[i]){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C;if(i%S.w<S.w-1&&S.da[i+1])b.rect(x+C/2,y-r,C,C+2*r);if(i+S.w<S.n&&S.da[i+S.w])b.rect(x-r,y+C/2,C+2*r,C)}b.fill()};
  b.save();b.shadowColor='rgba(0,0,0,.55)';b.shadowBlur=18*dpr;b.shadowOffsetY=7*dpr;b.fillStyle='#7a5128';form(7,13);b.restore();
  const v=b.createLinearGradient(0,Y0,0,Y0+C*S.h);v.addColorStop(0,'#f0cd8d');v.addColorStop(1,'#bf8744');b.fillStyle=v;form(6,12);b.fillStyle='#8a5b2c';form(2,8);b.fillStyle='#4b5c2c';form(0,6);
- for(let i=0;i<S.n;i++)if(S.da[i]){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C,q=b.createLinearGradient(0,y,0,y+C),d=(i%S.w+(i/S.w|0))%2;q.addColorStop(0,d?'#7c8f4a':'#8a9d56');q.addColorStop(1,d?'#6b7e3d':'#788c48');b.fillStyle=q;b.beginPath();b.roundRect(x+1,y+1,C-2,C-2,C*.17);b.fill()}}
+ for(let i=0;i<S.n;i++)if(S.da[i]){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C,q=b.createLinearGradient(0,y,0,y+C),d=(i%S.w+(i/S.w|0))%2;q.addColorStop(0,d?'#7c8f4a':'#8a9d56');q.addColorStop(1,d?'#6b7e3d':'#788c48');b.fillStyle=q;b.beginPath();b.roundRect(x+1,y+1,C-2,C-2,C*.17);b.fill()}
+ // Lücken mitten im Feld bekommen einen Holzblock; Lücken am Rand bleiben offen
+ const aussen=new Set(),q=[];const rein=(x,y)=>{const i=y*S.w+x;if(x>=0&&y>=0&&x<S.w&&y<S.h&&!S.da[i]&&!aussen.has(i)){aussen.add(i);q.push([x,y])}};
+ for(let x=0;x<S.w;x++){rein(x,0);rein(x,S.h-1)}for(let y=0;y<S.h;y++){rein(0,y);rein(S.w-1,y)}while(q.length){const[x,y]=q.pop();rein(x+1,y);rein(x-1,y);rein(x,y+1);rein(x,y-1)}
+ const holz=IMG.holz;for(let i=0;i<S.n;i++)if(!S.da[i]&&!aussen.has(i)){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C;b.fillStyle='#4b5c2c';b.fillRect(x-1,y-1,C+2,C+2);if(holz.naturalWidth)b.drawImage(holz,x,y,C,C);else holz.onload=masseS}}
 
 function lade(n,o={}){lauf++;plan=[];teile=[];fluege=[];strahlen=[];V=new Map();level=n;busy=false;ende=false;puffer=null;wahl=-1;tip=null;still=0;tempo=1;hilft=false;dazu=false;wackel=0;ketteN=0;
  L=istTag(n)?K.frisch(500000+n-TAG,{},.75):istLevel(n)?K.level(n):K.frisch(n,o.wahl||frei(),[.96,.8,.55][(save.fp||{}).sch??1]);
