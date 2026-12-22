@@ -488,15 +488,15 @@ function finish(){
  if(!slow)cells.forEach((e,i)=>{const d=Math.floor(i/N)+i%N;setTimeout(()=>{e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')},d*55)});
  Sound.play('win');setTimeout(()=>{confetti();win()},slow?300:Math.min(1500,(2*N-1)*55+500));
 }
-function win(){gsWon=true;
+function win(){gsWon=true;Etappe.hide($('win'));
  const st=starsFor();save.cur=null;
  const sh=()=>[...$('wst').children].forEach((s,k)=>{s.className=k<st?'on':'';s.style.animationDelay=(250+k*260)+'ms';s.classList.add('show');if(k<st)setTimeout(()=>Sound.play('ding'),250+k*260)});
  if(isFree(level)){save.fcur=null;save.freeWins=(save.freeWins||0)+1;store();$('wint').textContent='Gelöst!';$('wworld').innerHTML='';$('next').textContent='Weiter';sh();$('win').hidden=false;return}
  if(isDaily(level)){save.daily=save.daily||{};save.daily[level]=Math.max(save.daily[level]||0,st);store();$('wint').textContent='Tagesrätsel gelöst!';$('wworld').innerHTML='';$('next').textContent='Weiter';sh();$('win').hidden=false;return}
- const W=worldOf(level);save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=level+1;store();
+ const W=worldOf(level),neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max;store();
  const done=level===W.to&&W.to<1e9;
  $('wint').textContent=done?'Welt geschafft!':['Geschafft!','Prima!','Toll gemacht!','Sehr gut!'][level%4];
- $('wworld').innerHTML='';
+ $('wworld').innerHTML='';Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu});
  sh();$('win').hidden=false;
 }
 const COLS=['#f2c85f','#e8836b','#7fb8d8','#8fc79a','#c9a0dc','#fff4de'];
@@ -562,11 +562,12 @@ $('restart').onclick=()=>{Sound.play('tap');go(level,true,isFree(level)?enc(give
 // Nochmal: Level von vorn, beim freien Spiel ein neues Rätsel mit denselben Einstellungen
 $('again').onclick=()=>{$('win').hidden=true;go(level)};
 $('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return openMap();openMap({level,stars:save.stars[level]||0})};
+const worldList=()=>WORLDS.map(W=>({name:W.name,from:W.from,to:W.to,color:W.c,bg:ART[W.w],bgs:W.to>=1e8?ART.slice(1,6):null}));
 function openMap(celebrate){
  persist();const td=DAILY+today(),ds=(save.daily||{})[td]||0;
  LevelMap.open({
   title:'Levelkarte',
-  worlds:WORLDS.map(W=>({name:W.name,from:W.from,to:W.to,color:W.c,bg:ART[W.w]})),
+  worlds:worldList(),
   stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)?save.level||1:level+(celebrate?1:0)),totalStars:LEVELS.length*3,
   special:n=>n===16?{kind:'key',label:'Notizen'}:n===74?{kind:'key',label:'Riesen-Sudoku'}:n<=LEVELS.length&&WORLDS.some(W=>W.to===n)?{kind:'end'}:null,
   daily:{title:'Tagesrätsel',text:ds?`${ds} von 3 Sternen geschafft`:'Heute noch offen',done:!!ds,onClick:()=>go(td)},

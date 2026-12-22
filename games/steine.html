@@ -268,7 +268,7 @@ function news(){if(Coach.active()||!Coach.seen('steine')||state!=='play')return;
  f('tor',portals[0]&&(()=>sc(portals[0].x,portals[0].y)),'Die Kugel fliegt in das Tor hinein und kommt wieder heraus.');
  f('wandern',bricks.find(b=>b.mv),'Diese Reihe wandert hin und her.');
  if(!L.length)return;newsOn=true;Coach.run('steine-neu',L,true)}
-function start(n,keepScore){setTimeout(coach,1200);setTimeout(news,1500);
+function start(n,keepScore){if(newsOn){newsOn=false;Coach.stop()}setTimeout(coach,1200);setTimeout(news,1500);
  level=n;if(!keepScore){score=0;lives=isFree(n)?[3,5,9][fcfg.lives]:3;fround=1}else if(isFree(n))fround++;lost=0;build(n);pad={x:W/2,w:padW(),tx:W/2,vx:0,sq:0};
  caps=[];parts=[];texts=[];shots=[];booms=[];rings=[];glows=[];T={W:0,S:0,F:0,K:0,L:0};net=false;combo=0;best=0;lvTime=0;since=0;quiet=0;slowmo=0;freeze=0;
  state='play';intro=1.35;{const nm=levelDef(n)[0];banner=isFree(n)?{t:0,a:'Runde '+fround,b:fround===1?'Freies Spiel':''}:{t:0,a:boss?'Boss!':'Level '+n,b:boss?(nm!=='Boss'?nm:boss.n):n%10===1?WORLDS[world].n+(nm!=='Level '+n?' · '+nm:''):nm!=='Level '+n?nm:''}}serve();
@@ -452,16 +452,16 @@ function loseBall(){
  lives--;lost++;combo=0;T.F=0;T.K=0;T.L=0;rocks=[];stun=0;flash=.25;addShake(10);heartBump=1;
  if(lives>0){Sound.play('lose');txt(W/2,H*.55,'Hoppla!','#ff8fa3',true);serve();$('tip').hidden=false}
  else{state='over';const rec=!isFree(level)&&score>save.best;if(rec)save.best=score;store();Sound.play('lose');
-  $('ostars').hidden=true;$('overh').textContent='Spiel vorbei';$('overtext').textContent=`${fmt(score)} Punkte`+(rec?' – neuer Rekord!':'');$('again').textContent='Nochmal';setTimeout(()=>{if(state==='over')$('over').hidden=false},700)}
+  $('ostars').hidden=true;$('overh').textContent='Spiel vorbei';$('overtext').textContent=`${fmt(score)} Punkte`+(rec?' · Neuer Rekord!':'');Etappe.hide($('over'));$('again').textContent='Nochmal';setTimeout(()=>{if(state==='over')$('over').hidden=false},700)}
 }
 function levelWon(){
  if(state!=='play')return;state='won';slowmo=0;
- const stars=lost===0?3:lost===1?2:1,bonus=100*lives+150*stars;score+=bonus;
- if(!isFree(level)){if(score>save.best)save.best=score;save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1);store()}hud();
+ const stars=lost===0?3:lost===1?2:1,bonus=100*lives+150*stars,neu=!isFree(level)&&!save.done[level];score+=bonus;
+ const rec=!isFree(level)&&score>save.best&&save.best>0;if(!isFree(level)){if(score>save.best)save.best=score;save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1);save.level=save.max;store()}hud();
  for(let i=0;i<90;i++)parts.push({x:Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*60,vy:60+Math.random()*90,t:4,m:4,c:Object.values(CLR)[i%8],s:6+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*8,k:'conf'});
  $('ostars').innerHTML='<b>★</b>'.repeat(stars)+'<i>★</i>'.repeat(3-stars);$('ostars').hidden=false;
  $('overh').textContent=stars===3?'Perfekt!':isFree(level)?'Runde geschafft!':'Level geschafft!';
- $('overtext').textContent=`${fmt(score)} Punkte`;
+ $('overtext').textContent=`${fmt(score)} Punkte`+(rec?' · Neuer Rekord!':'');if(isFree(level))Etappe.hide($('over'));else Etappe.show({box:$('over'),worlds:worldList().worlds,level,stars:n=>save.stars[n]||(save.done[n]?1:0),first:neu});
  $('again').textContent='Weiter';setTimeout(()=>{if(state==='won')$('over').hidden=false},1300);
 }
 
@@ -704,11 +704,12 @@ addEventListener('pagehide',keepBest);document.addEventListener('visibilitychang
 $('back').onclick=()=>{keepBest();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Gemeinsame Levelkarte: je 10 Level eine Welt, das 10. Level ist ein Boss.
 const BG={pollen:'wiese',snow:'eis',ember:'lava',stars:'nacht'};
-function openMap(celebrate){
+function worldList(){
  const top=Math.max(LEVELS.length,Math.ceil((save.max+1)/10)*10),worlds=[];
  for(let i=0;i*10<top;i++){const Wd=WORLDS[i%WORLDS.length],round=Math.floor(i/WORLDS.length);
   worlds.push({name:Wd.n+(round?' '+(round+1):''),from:i*10+1,to:(i+1)*10,color:Wd.a,bg:HASBG&&HAVE.includes(BG[Wd.amb])?'../assets/steine/'+BG[Wd.amb]+'.webp':undefined})}
- worlds[worlds.length-1].to=1e9;
+ return{top,worlds}}
+function openMap(celebrate){const{top,worlds}=worldList();
  LevelMap.open({title:'Levelkarte',worlds,totalStars:top*3,stars:n=>save.stars[n]||(save.done[n]?1:0),max:save.max,current:Math.min(isFree(level)?save.level||1:level,save.max),free:{onClick:()=>openFree()},
   special:n=>n%10===0?{kind:'boss',badge:'♛',label:n<=LEVELS.length?LEVELS[n-1][0]:BOSSES[(n/10-1)%BOSSES.length].n}:null,
   celebrate,onPick:n=>{$('over').hidden=true;start(n)}});

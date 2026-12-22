@@ -209,9 +209,9 @@ function coach(){if(map.rail)return;const sc=(x,y)=>{const r=cv.getBoundingClien
 const NEWS={bomb:'Das ist eine Bombenperle. Triffst du ihre Farbe, fliegen die Perlen daneben mit weg.',back:'Das ist eine Rückwärtsperle. Triffst du ihre Farbe, rollt die Kette ein Stück zurück.',slow:'Das ist eine Schneckenperle. Triffst du ihre Farbe, wird die Kette eine Weile langsamer.'};
 function news(){if(state!=='play'||intro>0||Coach.active()||!Coach.seen('perlen'))return;
  const sc=(x,y)=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+x*k,y:r.top+y*k}},one=(id,at,text)=>{Coach.run('perlen-'+id,[{id,at,text}]);return true};
- if(chains.length>1&&!Coach.seen('perlen-ketten')){const ch=chains[1];if(ch.balls.length&&one('ketten',()=>{const q=ch.balls[0];const[x,y]=at(ch.T,Math.max(0,q.s));return sc(x,y)},'Neu: Hier rollen mehrere Ketten. Pass auf alle auf, keine darf ins Loch.'))return}
- if(map.rail&&!Coach.seen('perlen-schiene')&&one('schiene',()=>sc(railX,RAILY),'Neu: Der Werfer fährt unten auf einer Schiene. Er folgt deinem Finger nach links und rechts.'))return;
- for(const ch of chains){if(ch.T.tun.length&&!Coach.seen('perlen-tunnel')){const u=ch.T.tun[0];if(ch.balls.some(q=>q.s>u.a-40)&&one('tunnel',()=>{const[x,y]=at(ch.T,u.a);return sc(x,y)},'Neu: Ein Tunnel! Perlen darunter kannst du nicht treffen. Warte, bis sie wieder herauskommen.'))return}
+ if(chains.length>1&&!Coach.seen('perlen-ketten')){const ch=chains[1];if(ch.balls.length&&one('ketten',()=>{const q=ch.balls[0];const[x,y]=at(ch.T,Math.max(0,q.s));return sc(x,y)},'Hier rollen mehrere Ketten. Keine davon darf ins Loch.'))return}
+ if(map.rail&&!Coach.seen('perlen-schiene')&&one('schiene',()=>sc(railX,RAILY),'Hier fährt der Werfer auf einer Schiene. Er folgt deinem Finger nach links und rechts.'))return;
+ for(const ch of chains){if(ch.T.tun.length&&!Coach.seen('perlen-tunnel')){const u=ch.T.tun[0];if(ch.balls.some(q=>q.s>u.a-40)&&one('tunnel',()=>{const[x,y]=at(ch.T,u.a);return sc(x,y)},'Perlen im Tunnel kannst du nicht treffen. Warte, bis sie wieder herauskommen.'))return}
   for(const q of ch.balls)if(q.pw&&!Coach.seen('perlen-'+q.pw)&&q.s>80&&!hidden(ch.T,q.s)){one(q.pw,()=>{const[x,y]=at(ch.T,q.s+(q.vo||0));return sc(x,y)},NEWS[q.pw]);return}}
 }
 function start(n,keep){setTimeout(()=>{if(map)coach()},2600);
@@ -310,13 +310,13 @@ function shoot(){if(state!=='play'||shot||intro>120)return;const[sx,sy]=shPos();
 function swap(){if(state!=='play')return;[cur,nxt]=[nxt,cur];swapAnim=10;Sound.play('tap');Coach.did('swap')}
 function end(won){
  let rec=false;
- const fr=isFree(level);
- if(won){const b=(fr?600:300+level*40)+(stars-1)*250;score+=b;if(!fr){save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1)}}
+ const fr=isFree(level),neu=!fr&&!save.done[level];
+ if(won){const b=(fr?600:300+level*40)+(stars-1)*250;score+=b;if(!fr){save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1);save.level=save.max}}
  if(!fr&&score>save.best){save.best=score;rec=true}store();hud();
  const newArea=!fr&&won&&level%10===0;
  $('ostars').hidden=!won;$('ostars').innerHTML=[1,2,3].map(i=>i<=stars?'<span>★</span>':'<span><i>★</i></span>').join('');
  $('overh').textContent=won?(newArea?'Gebiet geschafft!':stars===3?'Perfekt!':'Geschafft!'):'Schade!';
- $('overtext').textContent=`${score.toLocaleString('de-DE')} Punkte`+(rec?' · Neuer Rekord!':'');
+ $('overtext').textContent=`${score.toLocaleString('de-DE')} Punkte`+(rec?' · Neuer Rekord!':'');if(won&&!fr)Etappe.show({box:$('over'),worlds:worldList(),level,stars:n=>save.stars[n]||(save.done[n]?1:0),first:neu});else Etappe.hide($('over'));
  $('again').textContent=won?(newArea?'Zur Karte':'Weiter'):'Nochmal';$('again').dataset.won=won?1:'';
  setTimeout(()=>{$('over').hidden=false;if(won)$('ostars').querySelectorAll('span').forEach((s,i)=>setTimeout(()=>{s.classList.add('on');if(i<stars)Sound.play('ding')},250+i*280))},won?200:500);
 }
@@ -565,9 +565,10 @@ $('again').onclick=()=>{if($('again').dataset.won){if(!isFree(level)&&level%10==
 const restartLevel=()=>{keep();start(level)};
 $('back').onclick=()=>{keep();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Levelkarte (gemeinsam für alle Spiele): zehn Gebiete, danach die Weltreise in Runden
+const worldList=()=>[...AREAS.map((A,i)=>({name:A.name,from:i*10+1,to:i*10+10,color:A.felt[1],bg:'../art/perlen/'+ART[i]+'.webp'})),{name:'Weltreise',from:NL+1,to:1e9,color:'#7a5ad6',bgs:ART.map(a=>'../art/perlen/'+a+'.webp')}];
 function openMap(celebrate){keep();
  LevelMap.open({title:'Levelkarte',
-  worlds:[...AREAS.map((A,i)=>({name:A.name,from:i*10+1,to:i*10+10,color:A.felt[1],bg:'../art/perlen/'+ART[i]+'.webp'})),{name:'Weltreise',from:NL+1,to:1e9,color:'#7a5ad6'}],
+  worlds:worldList(),
   stars:n=>save.stars[n]||(save.done[n]?1:0),max:save.max,current:isFree(level)?save.level||1:level,totalStars:NL*3,free:{onClick:()=>openFree()},
   special:n=>n%10===0?{kind:'end',label:'Gebietsziel'}:levelCfg(n).map.rail?{kind:'key',label:'Werfer fährt'}:null,
   celebrate,onPick:n=>start(n)})}

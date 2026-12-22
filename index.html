@@ -332,7 +332,7 @@ function progress(g){
  if(g.id==='flipper'||g.id==='bloecke'){const b=Math.max(rank(s),scoreOf(p,g.id));return b?'Rekord: '+b.toLocaleString('de-DE'):'Neu'}
  if(g.id==='hafen3d')return s&&(s.fahrten||s.kueste>1)?['Fischerhafen','Klippenhafen','Nebelinsel','Winterhafen','Sturmküste'][s.kueste-1]||'Ferne Küste':'Neu';
  if(g.id==='bienen3d')return s&&s.schub?(s.tal>1?s.tal+'. Tal':['Imkerei','Wald','Bauernhof','Weinberg','Bergalm'][s.g]||'Imkerei'):'Neu';
- return s&&s.level?'Level '+s.level:'Neu';
+ return s&&s.level?'Level '+Math.max(s.level,s.max||0):'Neu';
 }
 // Kleines Siegertreppchen auf der Bestenlisten-Kachel (am PC sichtbar): die drei Besten im zuletzt gespielten Spiel
 function podium(g){if(g.ohneListe)return'';const rows=Object.values(profiles).map(p=>({p,s:scoreOf(p,g.id)})).filter(r=>r.s).sort((a,b)=>b.s-a.s).slice(0,3);if(!rows.length)return'';

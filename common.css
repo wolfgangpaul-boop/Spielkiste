@@ -375,3 +375,20 @@ html.quer,html.quer body{overflow:hidden}
 /* Fenster: ruhiges Papier ohne eingesetzten Rahmen */
 .box{box-shadow:0 26px 60px rgba(0,0,0,.45)}
 @media(max-width:360px){.lm-daily:not(.fp-resume,.fp-map) b::before{display:none}}
+/* ---------- Weg durch die Welt im Siegerfenster (Etappe in levelmap.js) ---------- */
+.etp{max-width:290px;margin:8px auto 16px;color:#5a3a1a;text-align:left}
+.etp-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;margin:0 46px 5px 2px}
+.etp-t b{font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.etp-t span{flex:none;color:#7a6048;white-space:nowrap;font-variant-numeric:tabular-nums}
+.etp-b{position:relative;height:14px;margin-right:46px}
+.etp-b i{display:block;height:100%;border-radius:8px;background:#dfcfa8;box-shadow:inset 0 1.5px 3px rgba(90,60,20,.4);overflow:hidden}
+.etp-b u{display:block;height:100%;border-radius:8px;background:linear-gradient(#f9dc86,#e2a53a 60%,#c98a26);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);transition:width .75s cubic-bezier(.3,.9,.4,1)}
+/* Bild der nächsten Welt: erst blass, leuchtet auf, wenn die Welt geschafft ist */
+.etp-b em{position:absolute;right:-46px;top:50%;width:42px;height:42px;margin-top:-30px;border-radius:50%;background:#e9d9b4 50% 66%/cover;box-shadow:0 0 0 2.5px #d9b56a,0 2px 5px rgba(70,40,10,.35);filter:saturate(.7) opacity(.88);transition:filter .5s}
+.etp-b em.stern{display:grid;place-items:center;background:linear-gradient(#fbe39a,#dc9f37)}
+.etp-b em.stern::after{content:'★';font:24px/1 var(--disp);color:#7a4a10}
+.etp.fertig em{filter:none;box-shadow:0 0 0 3px #f0c04a,0 0 16px 4px rgba(255,205,90,.75);animation:etpda .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes etpda{0%{transform:scale(1)}45%{transform:scale(1.4)}100%{transform:scale(1)}}
+@media (max-width:350px){.etp-t{font-size:14px;gap:6px}}
+@media (max-height:620px){.etp{margin:4px auto 10px}}
+@media (prefers-reduced-motion:reduce){.etp-b u{transition:none}.etp.fertig em{animation:none}}

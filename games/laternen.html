@@ -56,17 +56,25 @@ const WORLDS=[
  {name:'Sternennacht',sky:['#050a1e','#14265a','#2c3f78'],neu:'Die Sternlaterne gibt dir einen zweiten Funken. Dunkle Laternen gehen nur an, wenn eine andere Laterne sie zündet.'},
  {name:'Wind über dem See',sky:['#06121e','#123a52','#2f5a6e'],neu:'Der Wind treibt die Laternen. Warte auf den richtigen Moment.'},
  {name:'Lampionketten',sky:['#140818','#3a1440','#6a2a4e'],neu:'Zwei Laternen an einer Schnur gehen gemeinsam auf.'},
- {name:'Das große Fest',sky:['#0a0618','#2a1046','#6a2050'],neu:'Hier kommt alles zusammen.'}];
-const MAIN=60;
+ {name:'Das große Fest',sky:['#0a0618','#2a1046','#6a2050'],neu:'Hier kommt alles zusammen.'},
+ {name:'Sternschnuppen',sky:['#041416','#0f3a3c','#1f6a68'],neu:'Hier leuchten viele Sternlaternen. Jede schenkt dir einen neuen Funken.'},
+ {name:'Riesenlaternen',sky:['#140805','#3a1a10','#7a4a2a'],neu:'Fast alle Laternen sind riesig und brauchen zwei Treffer.'},
+ {name:'Sturmnacht',sky:['#05070c','#12161f','#2a3240'],neu:'Der Wind bläst kräftig. Puste die Laternen kurz vor dem Zünden zusammen.'},
+ {name:'Girlandenbucht',sky:['#120608','#3a1420','#8a4a2a'],neu:'Überall hängen Laternen zu zweit an einer Schnur.'},
+ {name:'Stiller See',sky:['#050410','#140f33','#2a2350'],neu:'Viele Laternen sind dunkel. Zünde zuerst eine helle in ihrer Nähe.'},
+ {name:'Neujahrsnacht',sky:['#05050e','#1a1030','#7a30a0'],neu:'Alle Laternen auf einmal, für das größte Feuerwerk am See.'}];
+const MAIN=120;
 // Freies Spiel: Laternen, Ziel, Tempo, Besonderheiten, Wind und Himmel selbst wählen (save.fp). Zählt nicht für die Level.
 const FREE=1e7,isFree=n=>n>=FREE;let fcfg={lan:1,goal:1,tempo:1,spec:0,wind:0,world:0};
+// Zielanteile der Welten 7 bis 12, mit dem Testspieler abgestimmt (plan/gesamtdurchgang/laternen-ziele.js)
+const ZIEL=[.8,.77,.7,.68,.63,.72];
 function cfg(n){
  if(isFree(n)){const f=fcfg,sp=f.spec,c={n,w:f.world%WORLDS.length,k:.76,cols:5,lan:[14,22,32][f.lan]||22,ratio:[.45,.62,.8][f.goal]||.62,
    big:sp?2:0,star:sp?1:0,dark:sp===2?3:0,pairs:sp===2?2:0,wind:f.wind?1:0,fast:[.6,1,1.35][f.tempo]||1};
   c.goal=Math.max(2,Math.round(c.lan*c.ratio));return c}
- const w=Math.min(5,Math.floor((n-1)/10)),k=(n-1)%10,over=Math.max(0,n-MAIN);
+ const w=n>MAIN?Math.floor((n-MAIN-1)/20)%6+6:Math.floor((n-1)/10),k=(n-1)%10,over=Math.max(0,n-MAIN);
  const c={n,w,k,cols:Math.min(5,2+Math.floor((n+3)/8)),big:0,star:0,wind:0,pairs:0,dark:0,fast:1};
- if(n<=MAIN){
+ if(n<=60){
   c.lan=Math.min(36,10+w*3+Math.round(k*1.1));
   c.ratio=Math.min(.86,[.42,.52,.56,.6,.62,.66][w]+k*.018);
   c.k=[.78,.76,.74,.72,.71,.7][w]-k*.004;
@@ -76,7 +84,12 @@ function cfg(n){
   if(w>=4)c.pairs=w===4?2+Math.floor(k/3):3;
   if(w>=2)c.dark=Math.min(6,1+Math.floor(k/3)+(w-2));
   c.fast=1+w*.06+k*.01;
- }else{c.lan=36;c.ratio=Math.min(.9,.82+over*.002);c.k=.68;c.big=4;c.star=2;c.wind=over%2;c.pairs=3;c.dark=5;c.fast=1.4}
+ }else{
+  // Welten 7 bis 12: jede dreht eine Besonderheit weit auf (statt überall dasselbe Gemisch); danach Etappen aus denselben sechs Stimmungen
+  const q=w-6,e=over?Math.min(12,9+over*.02):k;
+  c.lan=[30,26,34,34,34,36][q]+Math.round(Math.min(k,6)*.5);c.k=[.68,.74,.7,.68,.72,.69][q];c.fast=[1.15,1,1.2,1.15,1.05,1.3][q]+e*.015;
+  c.big=[2,14,3,2,3,5][q]+(q===1?Math.floor(e/2):0);c.star=[5,3,2,2,3,3][q];c.wind=[0,0,2,0,0,1][q];
+  c.pairs=[0,0,2,9,2,4][q];c.dark=[4,0,4,3,11,6][q];c.ratio=ZIEL[q]+e*.012}
  // sanfter Einstieg
  if(n===1){c.lan=8;c.ratio=.38;c.k=.95;c.fast=.45;c.cols=2}
  if(n===2){c.lan=11;c.ratio=.45;c.k=.86;c.fast=.6}
@@ -200,7 +213,7 @@ function makeBg(){
  for(let i=0;i<9;i++){const X=r()*W,Y=hy-6-r()*8;const lg=x.createRadialGradient(X,Y,0,X,Y,10);lg.addColorStop(0,'rgba(255,200,120,.8)');lg.addColorStop(1,'rgba(255,200,120,0)');x.fillStyle=lg;x.fillRect(X-10,Y-10,20,20)}
 }
 // gemalte Hintergründe je Welt (fehlt eins, wird gezeichnet)
-let lakeY=0;const LAKE=[.9,.9,.9,.88,.88,.88]; // Wasserkante in den gemalten Bildern (Anteil der Bildhöhe)
+let lakeY=0;const LAKE=[.9,.9,.9,.88,.88,.88,.9,.88,.88,.9,.9,.88]; // Wasserkante in den gemalten Bildern (Anteil der Bildhöhe)
 const IMG=WORLDS.map((w,k)=>{const i=new Image();i.onload=()=>{if(L&&L.w===k)makeBg()};i.src='../art/laternen/welt'+(k+1)+'.webp';return i});
 function sceneOf(k){Scene.set('../art/laternen/welt'+(k+1)+'.webp',()=>{if(L&&L.w===k)makeBg()})}
 const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'laternen',save,score:save.max-1},'*')};
@@ -210,7 +223,7 @@ function load(n){
  sizeFor();makeSprites();sceneOf(L.w);if(L.w!==prevW)makeBg();
  const r=rng(level*977+4242);lan=[];rings=[];parts=[];texts=[];flashes=[];puffs=[];skyGlow=0;popped=0;chain=0;best=0;sparks=1;state='aim';hint=null;hintT=0;puffsLeft=PUFFS;blow=null;
  hintOn=false;
- const top=H*.1,bot=H*.8;const sp=(16+L.w*2)*L.fast*Math.sqrt(W*H)/600;
+ const top=H*.1,bot=H*.8;const sp=(16+Math.min(5,L.w)*2)*L.fast*Math.sqrt(W*H)/600;
  // Ebene 1: Laternen bilden zwei, drei kleine Gruppen, damit der erste Tipp gelingt
  const centers=level<=2?[[.3,.38],[.68,.6],[.5,.25]].map(([a,b])=>[a*W,top+b*(bot-top)]):null;
  for(let i=0;i<L.lan;i++){let x,y,t=0;do{if(centers){const c=centers[i%centers.length];x=c[0]+(r()-.5)*RING*1.6;y=c[1]+(r()-.5)*RING*1.4}else{x=R0*2+r()*(W-R0*4);y=top+r()*(bot-top)}t++}while(t<30&&lan.some(o=>Math.hypot(o.x-x,o.y-y)<R0*2.6));
@@ -237,7 +250,7 @@ function fxTint(n,g){const key=n+g;if(fxT[key])return fxT[key];const I=FX[n],c=d
  x.globalCompositeOperation='multiply';const [r,gg,b]=g.split(',').map(Number);x.fillStyle=`rgb(${Math.round((r+255)/2)},${Math.round((gg+235)/2)},${Math.round((b+200)/2)})`;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(I,0,0);return fxT[key]=c}
 const tinted={};function tintDot(col){if(tinted[col])return tinted[col];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.drawImage(DOT,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,64,64);x.globalCompositeOperation='lighter';x.globalAlpha=.55;x.drawImage(DOT,16,16,32,32);return tinted[col]=c}
 function hud(){[...$('puff').children].forEach((e,i)=>e.classList.toggle('off',i>=puffsLeft));$('cnt').textContent=popped;$('goal').textContent='/ '+L.goal;$('fill').style.width=(popped/L.lan*100)+'%';
- $('info').textContent=isFree(level)?WORLDS[L.w].name:level>MAIN?'Endlose Nacht':WORLDS[L.w].name}
+ $('info').textContent=isFree(level)?WORLDS[L.w].name:level>MAIN?'Nacht der Lichter':WORLDS[L.w].name}
 let toastT=0;function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
 // bester Platz für den Funken (für die Zielhilfe): die Laterne mit den meisten Nachbarn in Reichweite
 function bestSpot(){const A=lan.filter(o=>o.alive);let b=null,bc=-1;for(const o of A){let c=0;for(const q of A)if(Math.hypot(q.x-o.x,q.y-o.y)<RING*.95)c+=q.big?.6:1;if(c>bc){bc=c;b=o}}return b}
@@ -309,7 +322,7 @@ let newsTip=false; // Mini-Anleitung zur neuen Welt: Spiel wartet, bis „Versta
 function update(dt){if(newsTip){if(Coach.active())return;newsTip=false}clock+=dt;
  const top=H*.06,bot=H*.82;
  // Wind: wechselt langsam die Richtung, Laternen ziehen seitlich und kommen auf der anderen Seite wieder
- if(L.wind){windT+=dt;wind=Math.sin(windT*.35)*Math.sqrt(W*H)/600*38}
+ if(L.wind){windT+=dt;wind=Math.sin(windT*.35)*Math.sqrt(W*H)/600*38*L.wind}
  for(const o of lan){if(!o.alive)continue;o.ph+=dt;o.x+=(o.vx+wind)*dt;o.y+=o.vy*dt+Math.sin(o.ph*1.3)*dt*6;
   const rr=R0*(o.big?1.45:1);
   if(L.wind){if(o.x<-rr)o.x=W+rr;if(o.x>W+rr)o.x=-rr}else{if(o.x<rr){o.x=rr;o.vx=Math.abs(o.vx)}if(o.x>W-rr){o.x=W-rr;o.vx=-Math.abs(o.vx)}}
@@ -345,9 +358,9 @@ function finish(){
  const ok=popped>=L.goal;
  if(ok){
   fails=0;const two=L.goal+Math.ceil((L.lan-L.goal)/2),three=Math.min(L.lan,Math.max(two+1,Math.ceil(L.lan*.9))),perfect=popped>=L.lan,st=popped>=three?3:popped>=two?2:1;
-  if(!isFree(level)){save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1)}store();
+  const neu=!isFree(level)&&!save.stars[level];if(!isFree(level)){save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max}store();
   Sound.play('win');if(perfect||st===3){finale(perfect?12:5);texts.push({x:W/2,y:H*.32,t:0,s:perfect?'Perfekt!':'Sehr gut!',c:'#f3d48a',big:1,life:3.4})}
-  setTimeout(()=>{$('wint').textContent=perfect?'Alle Laternen!':st===3?'Sehr gut!':st===2?'Wunderschön!':'Geschafft!';
+  setTimeout(()=>{$('wint').textContent=perfect?'Alle Laternen!':st===3?'Sehr gut!':st===2?'Wunderschön!':'Geschafft!';if(isFree(level))Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu});
    $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chime(8+k*3,.18)},250+k*260))},perfect?4600:st===3?2900:900);
  }else{
   fails++;const miss=L.goal-popped;Sound.play('lose');
@@ -436,15 +449,14 @@ function coach(){
   {id:'goal',at:()=>{const e=$('mark').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+4}},tip:'top',text:'Der Balken muss bis zur Marke kommen. Du hast einen Funken pro Versuch.'}]);
 }
 function intro(){
- if(isFree(level)){}else if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[L.w].neu)setTimeout(()=>{const k='laternen-welt'+L.w,t='Neue Welt: '+WORLDS[L.w].name+'. '+WORLDS[L.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
- else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3000),300);
+ if(isFree(level)){}else if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[L.w].neu)setTimeout(()=>{const k='laternen-welt'+L.w,t=WORLDS[L.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
  if(window.Coach&&!Coach.seen('laternen'))setTimeout(coach,700);
  else if(window.Coach&&!Coach.seen('laternen-pusten')&&level<=MAIN)setTimeout(()=>{const R=cv.getBoundingClientRect(),h=bestSpot();Coach.run('laternen-pusten',[{id:'blow',at:()=>h?{x:R.left+h.x,y:R.top+h.y}:null,tip:'bottom',text:'Wische über den Himmel, dann pustest du die Laternen zusammen. Dreimal geht das, danach tippst du zum Zünden.'}]);},700);
 }
+const worldList=()=>[...WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:['#3a3a8a','#6a3a7a','#2a4a8a','#2a6a7a','#8a2a5a','#7a2a6a','#1f6a68','#8a4a2a','#3a4658','#8a4a3a','#3a3070','#7a30a0'][k],bg:'../art/laternen/welt'+(k+1)+'.webp'})),
+ {name:'Nacht der Lichter',from:MAIN+1,to:1e9,color:'#3a2a5a',bgs:[7,8,9,10,11,12].map(k=>'../art/laternen/welt'+k+'.webp')}];
 function openMap(){
- const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:['#3a3a8a','#6a3a7a','#2a4a8a','#2a6a7a','#8a2a5a','#7a2a6a'][k],bg:'../art/laternen/welt'+(k+1)+'.webp'}));
- worlds.push({name:'Endlose Nacht',from:MAIN+1,to:1e9,color:'#3a2a5a',bg:'../art/laternen/welt6.webp'});
- LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:isFree(level)?save.level||1:level,totalStars:MAIN*3,free:{onClick:()=>openFree()},
+ LevelMap.open({title:'Levelkarte',worlds:worldList(),stars:n=>save.stars[n]||0,max:save.max,current:isFree(level)?save.level||1:level,totalStars:MAIN*3,free:{onClick:()=>openFree()},
   special:n=>n<=MAIN&&n%10===0?{kind:'end'}:null,
   onPick:n=>{Sound.play('tap');fails=0;load(n);intro()},onClose:()=>{}});
 }

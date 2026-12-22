@@ -66,6 +66,31 @@ function paintRoad(sec){const r=sec._road,im=weg();if(!r||!im.complete||!im.natu
  sec.classList.add('lm-painted')}
 function freeRoad(sec){const r=sec._road;if(r&&r.cv){r.cv.width=r.cv.height=0}sec.classList.remove('lm-painted')}
 
+// Endlose Welten in Etappen zu je 20 Leveln teilen (gleiche Länge für Karte und Siegerfenster): so gibt es immer ein nahes Ziel.
+// Gezeigt werden alle begonnenen Etappen und die nächste. w.bgs = Bilder, die sich je Etappe abwechseln.
+const ETAPPE=20;
+function kapitel(ws,max){const out=[];for(const w of ws){if(w.to<1e8){out.push({...w});continue}
+ const n=Math.max(1,Math.floor((max-w.from)/ETAPPE)+2);
+ for(let k=0;k<n;k++)out.push({...w,name:k?w.name+' '+(k+1):w.name,from:w.from+k*ETAPPE,to:w.from+(k+1)*ETAPPE-1,bg:w.bgs?w.bgs[k%w.bgs.length]:w.bg,endlos:true})}return out}
+
+// ---------- Weg durch die Welt im Siegerfenster ----------
+// Etappe.show({box, worlds, level, stars, first}): Balken unter der Überschrift füllt sich mit jedem geschafften Level,
+// rechts wartet das Bild der nächsten Welt. first = Level zum ersten Mal geschafft. Ohne Angaben: Balken weg (freies Spiel, Tagesrätsel).
+const Etappe={hide(box){box.querySelector('.etp')?.remove()},
+ show({box,worlds,level,stars,first}){Etappe.hide(box);
+  const ws=kapitel(worlds,level+1),i=ws.findIndex(w=>level>=w.from&&level<=w.to);if(i<0)return;
+  const w=ws[i],next=ws[i+1],all=w.to-w.from+1;let done=0;for(let n=w.from;n<=w.to;n++)if(stars(n)>0)done++;
+  const end=done===all,neu=first&&end,d=document.createElement('div');d.className='etp';
+  d.innerHTML='<div class="etp-t"><b></b><span></span></div><div class="etp-b"><i><u></u></i><em></em></div>';
+  d.querySelector('b').textContent=w.name;d.querySelector('span').textContent=done+' / '+all;
+  const u=d.querySelector('u'),em=d.querySelector('em'),pre=first?done-1:done;u.style.width=100*pre/all+'%';
+  if(next&&next.bg)em.style.backgroundImage=`url("${next.bg}")`;else em.classList.add('stern');
+  const h=box.querySelector('h2'),p=h.nextElementSibling;(p&&p.tagName==='P'?p:h).after(d);
+  if(first)setTimeout(()=>{if(!d.isConnected)return;u.style.width=100*done/all+'%'},900);
+  if(neu){if(!/(Welt|Garten|Gebiet) geschafft/.test(h.textContent))h.textContent='Welt geschafft!';setTimeout(()=>{if(!d.getClientRects().length)return;d.classList.add('fertig');snd('win')},1700)}
+  else if(end)d.classList.add('fertig')}};
+window.Etappe=Etappe;
+
 function open(o){
  if(root)root.remove();
  opts=o;
@@ -75,13 +100,13 @@ function open(o){
  const unlocked=o.unlocked||(n=>n<=max);
  // Welten auf eine sichtbare Länge bringen (offene Welten: bis 10 Level hinter dem Fortschritt)
  // Feste Welten immer ganz zeigen (gesperrt), damit man sieht, was noch kommt; nur die endlose Welt wird abgeschnitten.
- const worlds=o.worlds.map(w=>w.to<1e8?{...w}:{...w,to:Math.max(w.from+19,max+10)}).filter((w,i)=>i===0||w.to<1e8||w.from<=max+10);
+ const worlds=kapitel(o.worlds,max).filter((w,i)=>i===0||!w.endlos||w.from<=max+10);
  let total=0,got=0;
  for(const w of worlds){w.stars=0;w.count=w.to-w.from+1;for(let n=w.from;n<=w.to;n++)w.stars+=starsOf(n)||0;got+=w.stars;if(w.to<1e8)total+=w.count*3}
  const p=PROFILE(),pc=(p&&p.color)||'#ff5a5f',pi=((p&&p.name)||'Du').trim().charAt(0).toUpperCase()||'D';
 
  root=document.createElement('div');root.className='lm';root.setAttribute('role','dialog');root.setAttribute('aria-label',o.title||'Levelkarte');
- root.innerHTML=`<header class="bar lm-head"><button class="btn lm-back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i>Zurück</button><b class="lm-title"></b><span class="lm-total"><i class="ic ic-star" aria-hidden="true"></i>${got}${o.totalStars?' / '+o.totalStars:''}</span></header>
+ root.innerHTML=`<header class="bar lm-head"><button class="btn lm-back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i>Zurück</button><b class="lm-title"></b><span class="lm-total"><i class="ic ic-star" aria-hidden="true"></i>${got}${o.totalStars?' / '+Math.max(o.totalStars,total):''}</span></header>
  <div class="lm-scroll"><div class="lm-daily-slot"></div><div class="lm-worlds"></div><div class="lm-end"></div></div><button class="lm-me" hidden>Zu mir</button>`;
  root.querySelector('.lm-title').textContent=o.title||'Levelkarte';
  const ws=root.querySelector('.lm-worlds');
@@ -96,7 +121,7 @@ function open(o){
   const sec=document.createElement('section');sec.className='lm-world';sec.style.setProperty('--wc',w.color||'#2fa38f');
   if(w.bg)sec.dataset.bg=w.bg;
   const n0=w.from,cnt=w.to-w.from+1,h=TOP+cnt*STEP+40;sec.style.height=h+'px';
-  const finite=w.to<1e8&&o.worlds.find(x=>x.from===w.from).to===w.to;
+  const finite=true;
   sec.innerHTML=`<div class="lm-banner"><b></b><small><i class="ic ic-star" aria-hidden="true"></i>${w.stars}${finite?' / '+w.count*3:''}</small>${finite?`<i><u style="width:${Math.round(100*w.stars/(w.count*3))}%"></u></i>`:''}</div>`;
   sec.querySelector('.lm-banner b').textContent=w.name;
   // Weg und Knöpfe in einer mittigen Spur: am Handy die ganze Breite, am PC eine ruhige Bahn in der Mitte, das Bild läuft bis an den Rand
