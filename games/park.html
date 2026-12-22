@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../levelmap.js"></script>
-<script src="park-tabelle.js?v=2"></script><script src="park-kern.js?v=2"></script>
+<script src="park-tabelle.js?v=2"></script><script src="park-kern.js?v=3"></script>
 <meta name="claude:search" content="Pfotenpark: Früchte zu Dreierreihen tauschen, Herzen gewinnen und einen verwilderten Tierpark Stück für Stück aufbauen.">
 <style>
 html{background:#16240f;overflow:hidden}
@@ -96,7 +96,7 @@ html.pcwide body.impark>header.bar .sndbtn,.sndbtn{width:52px!important;min-widt
 #zumpark{flex:none;width:70px;min-height:62px;border-radius:18px;font-size:15px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #zumpark img{width:36px;height:36px;margin-top:-2px}
 #ruf{position:absolute;left:0;right:0;top:46%;z-index:4;text-align:center;pointer-events:none;font:800 46px/1 var(--disp);color:#fff3c4;text-shadow:0 3px 0 #7a4a10,0 0 24px rgba(0,0,0,.6)}
-#ruf.an{animation:ruf 1.05s ease-out both}
+#ruf.an{animation:ruf 1.05s .22s ease-out both}
 @keyframes ruf{0%{transform:scale(.4);opacity:0}18%{transform:scale(1.15);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
 #sprung{position:absolute;z-index:5;left:50%;top:50%;height:min(46%,300px);pointer-events:none;opacity:0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
 #sprung.an{animation:sprung .95s ease-in-out both}
@@ -170,6 +170,6 @@ html.pcwide body.impark>main{margin:0;width:100%}
 <section id="tiere" hidden><header class="bar"><button class="btn" id="tzu"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Deine Tiere</b></div><div class="hz"><img src="../art/park/herz.webp" alt="Herzen"><span id="hz2"></span></div></header><div id="troll"><h3>Diese Tiere helfen dir im Level</h3><div id="tteams"></div><h3></h3><div id="tliste"></div></div></section>
 <div class="overlay" id="tier" hidden><div class="box"><img class="gr" alt=""><h2></h2><div class="st"></div><div class="balk"><i></i><span></span></div><p></p><div class="row"><button class="btn big" id="tfut"></button><button class="btn" id="tteam">Ins Team</button><button class="btn" id="tback">Zurück</button></div></div></div>
 <div class="overlay" id="neu" hidden><div class="box"><img class="gr" alt=""><h2></h2><p></p><div class="row"><button class="btn big" id="nzu">Weiter</button></div></div></div>
-<script src="park.js?v=2"></script>
+<script src="park-fx.js?v=1"></script><script src="park.js?v=3"></script>
 </body>
 </html>
