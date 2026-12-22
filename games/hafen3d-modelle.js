@@ -4,7 +4,23 @@
 'use strict';
 const T=THREE;
 const F={putz:0xffefd2,weiss:0xfffaf0,rot:0xdd5140,rotd:0xb83c35,dach:0xe9743a,dachd:0xcf5c2e,blau:0x3d86b8,blaud:0x2f6c9c,holz:0xb87a45,holzh:0xd9a263,holzd:0x7f5030,stein:0xd3cabb,steind:0xa9a197,gruen:0x3f8f6b,gold:0xffc93c,glas:0xffe08a,reet:0xd8ad5c,ziegel:0xc9603f,dunkel:0x4a3a38,rosa:0xff9db0,lila:0xa98be0,laub:0x67b84a,laubd:0x4b9a40,haut:0xf4c39a,fisch:0x9fc3dc,fischh:0xeaf5fb,thun:0x3f74b5};
-const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:0});
+// Zwei Looks: weich (Standardmaterial) und Comic (drei Lichtstufen, farbige Konturen)
+const stufen=(()=>{const v=[70,70,70,70,165,165,255,255],d=new Uint8Array(32);v.forEach((x,i)=>d.set([x,x,x,255],i*4));const t=new T.DataTexture(d,8,1,T.RGBAFormat);t.needsUpdate=true;return t})();
+const weich=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:0}),comic=new T.MeshToonMaterial({vertexColors:true,gradientMap:stufen});let mat=weich;
+// Kontur: dieselbe Form noch einmal von hinten, am Bildschirm um eine feste Strichbreite nach außen geschoben
+const strich={value:new T.Vector2(.004,.002)};
+function konturMat(o){const m=new T.MeshBasicMaterial({vertexColors:!o||o.vc!==false,side:T.BackSide}),u={uS:strich,uF:{value:new T.Color(o&&o.f!=null?o.f:0x1a1440)},uM:{value:o&&o.m!=null?o.m:.3},uD:{value:o&&o.d||.3}};
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 nk;uniform vec2 uS;').replace('#include <project_vertex>',`#include <project_vertex>
+ vec3 kn=nk;
+ #ifdef USE_INSTANCING
+ kn=mat3(instanceMatrix)*kn;
+ #endif
+ vec2 kd=(projectionMatrix*vec4(normalMatrix*kn,0.)).xy/uS;gl_Position.xy+=kd/max(length(kd),1e-5)*uS*gl_Position.w;gl_Position.z+=.00035*gl_Position.w;`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uF;uniform float uM,uD;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb*uD,uF,uM);')};return m}
+// gemittelte Richtungen, damit die Kontur an harten Kanten nicht aufreißt
+function kante(g){if(g.attributes.nk)return g;const p=g.attributes.position.array,n=g.attributes.normal.array;if(g.index){g.setAttribute('nk',new T.BufferAttribute(n.slice(),3));return g}
+ const m=new Map(),N=p.length/3,id=new Int32Array(N),S=[];for(let i=0;i<N;i++){const k=(Math.round(p[i*3]*20)+3e4)*3.6e9+(Math.round(p[i*3+1]*20)+3e4)*6e4+Math.round(p[i*3+2]*20)+3e4;let j=m.get(k);if(j==null){j=S.length;m.set(k,j);S.push(0,0,0)}id[i]=j;S[j]+=n[i*3];S[j+1]+=n[i*3+1];S[j+2]+=n[i*3+2]}
+ const o=new Float32Array(N*3);for(let i=0;i<N;i++){const j=id[i],l=Math.hypot(S[j],S[j+1],S[j+2])||1;o[i*3]=S[j]/l;o[i*3+1]=S[j+1]/l;o[i*3+2]=S[j+2]/l}g.setAttribute('nk',new T.BufferAttribute(o,3));return g}
 const glut=new T.MeshBasicMaterial({vertexColors:true});
 const C=new T.Color(),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=new T.Vector3(),SK=new T.Vector3();
 // Baukasten: sammelt Teile und verschmilzt sie zu höchstens zwei Netzen (Körper und leuchtende Fenster)
@@ -17,7 +33,8 @@ class Bau{constructor(){this.l=[];this.g=[]}
  box(w,h,d,col,x,y,z,o){const r=Math.min(w,h,d)*.5,k=o&&o.r!=null?o.r:Math.min(4,r*.45);return this.add(k<.8?new T.BoxGeometry(w,h,d):new T.RoundedBoxGeometry(w,h,d,Math.min(w,h,d)>22?2:1,k),col,x,(y||0)+h/2,z,o)}
  zyl(r0,r1,h,col,x,y,z,o){return this.add(new T.CylinderGeometry(r1,r0,h,o&&o.n||18,1,o&&o.offen),col,x,(y||0)+h/2,z,o)}
  kugel(r,col,x,y,z,o){return this.add(new T.SphereGeometry(r,o&&o.n||14,o&&o.n?Math.ceil(o.n*.7):10),col,x,y,z,o)}
- fertig(sch){const G=new T.Group();for(const[L,m]of[[this.l,mat],[this.g,glut]])if(L.length){const q=new T.Mesh(T.mergeGeometries(L),m);q.castShadow=m===mat&&sch!==false;q.receiveShadow=m===mat;G.add(q)}return G}}
+ fertig(sch){const G=new T.Group();for(const[L,m]of[[this.l,mat],[this.g,glut]])if(L.length){// Große Teile zuerst: nur sie bekommen im Comic-Look eine Kontur, Sprossen und Stäbe nicht
+  const gross=g=>{g.computeBoundingBox();const b=g.boundingBox;return[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z].sort((a,b)=>b-a)[1]>7},A=L.filter(gross),B=L.filter(g=>!A.includes(g)),q=new T.Mesh(T.mergeGeometries([...A,...B]),m);q.userData.kn=A.reduce((s,g)=>s+g.attributes.position.count,0);q.castShadow=m!==glut&&sch!==false;q.receiveShadow=m!==glut;G.add(q)}return G}}
 // Satteldach: First läuft in x-Richtung, Ziegelreihen liegen als Stufen übereinander
 function dach(b,w,d,h,col,x,y,z,o){o=o||{};const n=o.n||5,ue=o.ue||9,W=w+ue*2,D=d/2+ue,H=h*(D/(d/2)),a=Math.atan2(H,D),L=Math.hypot(H,D);const c1=new T.Color(col),c2=new T.Color(col).multiplyScalar(.86);
  const s=new T.Shape();s.moveTo(-d/2,0);s.lineTo(d/2,0);s.lineTo(0,h);b.add(new T.ExtrudeGeometry(s,{depth:w-4,bevelEnabled:false}),o.giebel||F.putz,x-(w-4)/2,y,z,{ry:Math.PI/2,v:.05});
@@ -35,7 +52,7 @@ const stamm=(b,x,y,z,l,r,o)=>{o=o||{};b.add(new T.CylinderGeometry(r,r,l,12),F.h
 const markise=(b,x,y,z,w,t,c)=>{const n=Math.max(4,Math.round(w/9));for(let i=0;i<n;i++){const X=x-w/2+(i+.5)*w/n;b.box(w/n+.4,3,t,i%2?F.weiss:c,X,y,z+t*.42,{rx:.42,r:.6,v:0});b.add(new T.CylinderGeometry(w/n/2,w/n/2,3,10,1,false,0,Math.PI),i%2?F.weiss:c,X,y-t*.18,z+t*.86,{rx:Math.PI/2+.05,rz:0,ry:0,v:0})}};
 const laterne=(b,x,z,h)=>{h=h||44;b.zyl(3.2,2,h,F.dunkel,x,0,z,{n:8});b.zyl(5,4,4,F.dunkel,x,0,z,{n:10});b.box(9,11,9,F.glas,x,h,z,{glut:1,r:2});b.add(new T.ConeGeometry(8,7,4),F.dunkel,x,h+14,z,{ry:Math.PI/4})};
 const busch=(b,x,z,r,bl)=>{b.kugel(r,F.laub,x,r*.7,z,{n:10,v:.3});b.kugel(r*.75,F.laubd,x+r*.7,r*.5,z+r*.2,{n:9,v:.3});if(bl)for(let i=0;i<5;i++)b.kugel(r*.2,bl,x+Math.cos(i*2.3)*r*.7,r*(1+.3*Math.sin(i*3)),z+Math.sin(i*2.3)*r*.5+r*.35,{n:6})};
-const baum=(b,x,z,s)=>{b.zyl(4*s,3*s,20*s,F.holzd,x,0,z,{n:8});b.kugel(17*s,F.laubd,x,30*s,z,{n:12,v:.35});b.kugel(13*s,F.laub,x+8*s,38*s,z+4*s,{n:11,v:.3});b.kugel(12*s,F.laub,x-9*s,37*s,z+3*s,{n:11,v:.3})};
+const baum=(b,x,z,s)=>{b.zyl(4*s,3*s,20*s,F.holzd,x,0,z,{n:8});b.kugel(17*s,F.laubd,x,30*s,z,{n:10,v:.35});b.kugel(13*s,F.laub,x+8*s,38*s,z+4*s,{n:9,v:.3});b.kugel(12*s,F.laub,x-9*s,37*s,z+3*s,{n:9,v:.3})};
 const steinsockel=(b,w,d,h)=>b.box(w+6,h||8,d+6,F.steind,0,0,0,{r:3});
 const H={
 markt(b,l){const w=[108,128,160][l-1],h=[42,60,66][l-1],d=[64,72,80][l-1];
@@ -107,6 +124,7 @@ const D={
  bretter:()=>{const b=new Bau();for(let j=0;j<3;j++)for(let i=0;i<3;i++)b.box(58,8,13,(i+j)%2?F.holzh:F.reet,0,j*8.6,(i-1)*13.6,{r:1.6});for(const x of[-15,15])b.box(5,28,43,F.weiss,x,-.6,0,{r:1.5});return b},
  block:()=>{const b=new Bau();b.box(46,28,32,F.stein,0,0,0,{r:5});return b},
  fisch:()=>{const b=fisch(F.fisch,F.fischh,3);b.l.forEach(g=>g.translate(0,16,0));return b},
+ boot:()=>{const b=new Bau();b.add(new T.ConeGeometry(13,17,4),F.gold,0,0,0,{rx:Math.PI,ry:Math.PI/4,v:.1});return b},
  pfeil:()=>{const b=new Bau();b.add(new T.CylinderGeometry(21,21,7,30),F.gold,0,0,0,{rx:Math.PI/2,v:.12});b.box(7,20,5,F.weiss,0,-12,4.5,{r:1.5,v:0});b.add(new T.ConeGeometry(11.5,12,3),F.weiss,0,8,4.5,{sz:.3,v:0});return b},
  plus:()=>{const b=new Bau();b.add(new T.CylinderGeometry(21,21,7,30),F.gold,0,0,0,{rx:Math.PI/2,v:.12});b.box(7,25,5,F.weiss,0,-12.5,4.5,{r:1.5,v:0});b.box(25,7,5,F.weiss,0,-3.5,4.5,{r:1.5,v:0});return b}};
 function fisch(c,h,s){const b=new Bau();b.kugel(5*s,c,0,0,0,{sx:2.1,sy:.95,sz:.75,n:12,v:0});b.kugel(4.6*s,h,.6*s,-1.1*s,0,{sx:2,sy:.8,sz:.78,n:10,v:0});b.add(new T.ConeGeometry(5*s,8*s,4),c,-12*s,0,0,{rz:-Math.PI/2,sz:.35,v:0});b.add(new T.ConeGeometry(3*s,6*s,4),c,-1*s,5*s,0,{rz:.5,sz:.35,v:0});for(const q of[1,-1])b.kugel(1.1*s,F.dunkel,7*s,1*s,q*2.7*s,{n:6,v:0});return b}
@@ -114,5 +132,5 @@ const LEUTE=[[F.gold,F.gold],[F.rot,F.weiss],[F.blau,F.blaud],[F.gruen,F.reet],[
 function wrack(){const b=rumpf(170,62,44,F.holzd,F.holz,0x5a3826);b.zyl(5,3.4,130,F.holzd,8,16,0,{n:9});b.add(new T.CylinderGeometry(2.6,2.6,74,7),F.holzd,8,112,0,{rx:Math.PI/2});const s=new T.Shape();s.moveTo(-30,0);s.lineTo(30,0);s.lineTo(24,-40);s.lineTo(10,-26);s.lineTo(0,-48);s.lineTo(-14,-28);s.lineTo(-26,-44);b.add(new T.ShapeGeometry(s),0xd9cfb8,9,110,0,{ry:Math.PI/2,v:0});b.add(new T.ShapeGeometry(s),0xd9cfb8,8,110,0,{ry:-Math.PI/2,v:0});for(let i=0;i<4;i++)b.box(5,30,5,F.holz,-60+i*17,30,(i%2?1:-1)*20,{rz:.1*i,r:1});return b.fertig()}
 function ruine(){const b=new Bau(),c=F.stein,d=F.steind;b.zyl(34,31,104,c,-34,0,0,{n:18});b.zyl(37,37,8,d,-34,98,0,{n:18});for(let i=0;i<8;i++)if(i!==2&&i!==5){const a=i*Math.PI/4;b.box(15,17,13,c,-34+Math.cos(a)*30,104,Math.sin(a)*30,{ry:-a+Math.PI/2,r:2})}b.box(13,24,6,F.dunkel,-34,50,31,{r:3});
  b.box(20,70,22,c,22,0,2);b.box(20,56,22,c,76,0,2);b.add(new T.TorusGeometry(27,10,8,14,Math.PI),c,49,52,2);b.box(52,34,20,d,116,0,2);b.box(24,16,20,c,104,34,2);for(const[x,z,r]of[[0,40,16],[90,34,14],[-74,26,18],[128,20,12]])busch(b,x,z,r);for(const[x,y]of[[-56,60],[-20,84],[24,68],[78,54]])b.kugel(10,F.laub,x,y,18,{n:9,sy:.8});for(let i=0;i<5;i++)b.box(14,10,12,i%2?c:d,-10+i*31,0,44+i%2*14,{ry:i,r:3});return b.fertig()}
-window.Modelle={F,mat,glut,Bau,busch,baum,laterne,fass,kiste,HAUS:H,haus(id,l){const b=new Bau();H[id](b,l);if(FIRST[id])for(const g of[...b.l,...b.g]){g.scale(1,1.22,.8);g.computeVertexNormals()}return b.fertig()},boot:i=>BOOT[i](),turm(l){const b=TURM[l-1](),g=b.fertig();g.userData.licht=b.licht;return g},ding:k=>D[k]().fertig(),fischGeo:k=>T.mergeGeometries(D[k]().l),person:i=>LEUTE[i](),wrack,ruine};
+window.Modelle={F,get mat(){return mat},weich,comic,stufen,strich,konturMat,kante,look(an){mat=an?comic:weich},glut,Bau,busch,baum,laterne,fass,kiste,HAUS:H,haus(id,l){const b=new Bau();H[id](b,l);if(FIRST[id])for(const g of[...b.l,...b.g]){g.scale(1,1.22,.8);g.computeVertexNormals()}return b.fertig()},boot:i=>BOOT[i](),turm(l){const b=TURM[l-1](),g=b.fertig();g.userData.licht=b.licht;return g},ding:k=>D[k]().fertig(),fischGeo:k=>T.mergeGeometries(D[k]().l),person:i=>LEUTE[i](),wrack,ruine};
 })();
