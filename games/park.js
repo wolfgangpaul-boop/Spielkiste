@@ -59,76 +59,75 @@ const zeigHerz=()=>{$('hz').textContent=$('hz2').textContent=save.herz};
 const huepf=e=>{e.classList.remove('hopp');void e.offsetWidth;e.classList.add('hopp')};
 
 // ==================== PARK ====================
-const MW=104,MH=156,karten=[];let ansicht='park',gebiet=0,baut=null;
-function hintergrund(){const a=ansicht==='park'?gebiet:Math.min(5,(Math.max(1,istLevel(level)?level:save.max)-1)/20|0)%6;$('fern').style.backgroundImage=`url(${A}fern${a+1}${ansicht==='park'&&!fertig(a)?'v':''}.webp)`}
-// Zu welchem Bauschritt gehört welcher Bildpunkt
-function abstaende(a){const g=GEB[a];if(g.d)return g.d;return g.d=g.b.map(([,sx,sy],k)=>{const d=new Float32Array(MW*MH);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const u=x/MW,v=y/MH;d[y*MW+x]=Math.hypot(u-sx,(v-sy)*1.5)+.022*Math.sin(u*31+k*2+v*17)+.016*Math.sin(v*43-u*23+k)}return d})}
-const maske=document.createElement('canvas');maske.width=MW;maske.height=MH;const mctx=maske.getContext('2d',{willReadFrequently:true}),mimg=mctx.createImageData(MW,MH);
-function maleGebiet(a,neu=-1,p=1){const c=karten[a];if(!c||!c.cv||!c.nach.complete||!c.nach.naturalWidth)return;const D=abstaende(a),B=gebaut(a),d=mimg.data,rand=[];
- for(let i=0;i<MW*MH;i++){let m=9,o=9;for(let k=0;k<D.length;k++){const e=D[k][i];if(k===neu){const f=e+(1-p)*1.5;if(f<m)m=f;if(p<1&&e<o)o=Math.min(o,e+p*.6)}else if(B.includes(k)){if(e<m)m=e}else if(e<o)o=e}
-  let w=.5+(o-m)/.075;w=w<0?0:w>1?1:w;d[i*4+3]=w*w*(3-2*w)*255;if(p<1&&w>.25&&w<.75)rand.push(i)}
- mctx.putImageData(mimg,0,0);const x=c.x,W=c.cv.width,H=c.cv.height;x.globalCompositeOperation='copy';x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(maske,0,0,W,H);x.globalCompositeOperation='source-in';x.drawImage(c.nach,0,0,W,H);x.globalCompositeOperation='source-over';return rand}
-function tierKnopf(id,baby){const T=TIER[id],b=document.createElement('button');b.className='tier'+(baby?' baby':'')+(stufe(id)>=10&&!baby?' gross':'')+(T.x>.5?' dreh':'');b.dataset.id=id;b.setAttribute('aria-label',T.n);
- const x=baby?T.x+(T.x>.5?.16:-.13)*(T.g/.2)*.8:T.x;b.style.cssText=`left:${x*100}%;top:${(T.y+(baby?.025:0))*100}%;width:${T.g*(baby?.5:1)*100}%`;
- const i=new Image();i.src=A+(baby?'b-':'')+id+'.webp';i.alt='';i.style.animationDelay=-Math.random()*3+'s';b.append(i);b.onclick=()=>{freu(b);plopp(3);setTimeout(()=>zeigTier(id),260)};return b}
-const freu=b=>{b.classList.remove('freu');void b.offsetWidth;b.classList.add('freu')};
-function baueReihe(){const R=$('reihe');R.textContent='';$('punkte').textContent='';karten.length=0;
- GEB.forEach((g,a)=>{const s=document.createElement('section');s.className='geb';s.innerHTML='<div class="bild"><img class="b0" alt=""><div class="dr"></div></div>';R.append(s);$('punkte').append(document.createElement('i'));
-  karten.push({s,bild:s.firstChild,b0:s.querySelector('.b0'),dr:s.querySelector('.dr')});});
- masse();GEB.forEach((_,a)=>fuelleGebiet(a))}
-function fuelleGebiet(a){const c=karten[a],g=GEB[a],auf=offen(a),f=fertig(a);c.s.classList.toggle('zu',!auf);
- c.b0.loading=Math.abs(a-gebiet)<2?'eager':'lazy';c.b0.src=A+'park'+(a+1)+(f?'':'v')+'.webp';
- if(auf&&!f){if(!c.cv){c.cv=document.createElement('canvas');c.x=c.cv.getContext('2d');c.b0.after(c.cv);c.nach=new Image();c.nach.onload=()=>maleGebiet(a);c.nach.src=A+'park'+(a+1)+'.webp';leinwand(c)}else maleGebiet(a)}else if(c.cv){c.cv.remove();c.cv=null}
- c.dr.textContent='';
- if(!auf){const z=document.createElement('div');z.className='zut';z.innerHTML='<img src="'+A+'schloss.webp" alt=""><span></span>';z.querySelector('span').textContent='Bau zuerst '+GEB[a-1].den+' fertig.';c.dr.append(z);return}
- for(const k of gebaut(a)){const id=g.b[k][4];if(id&&da(id)){c.dr.append(tierKnopf(id));if(stufe(id)>=5)c.dr.append(tierKnopf(id,true))}}
- if(!baut)naechste(a).forEach(k=>{const[n,x,y,p]=g.b[k],b=document.createElement('button');b.className='platz'+(save.herz>=p?' geht':'');b.dataset.k=k;b.setAttribute('aria-label',n+' bauen, '+p+' Herzen');b.style.top=y*100+'%';b.innerHTML=`<img class="hm" src="${A}bauen.webp" alt=""><span>${n}<em>${p}<img class="hz" src="${A}herz.webp" alt=""></em></span>`;b.onclick=()=>baue(a,k,b);c.dr.append(b);const h=b.offsetWidth/2+8,r=(c.s.clientWidth-c.w)/2;b.style.left=Math.max(h-r,Math.min(c.w+r-h,x*c.w))+'px'})}
-function leinwand(c){if(!c.cv)return;const w=Math.min(832,Math.round(c.w*Perf.dpr(2)));if(c.cv.width!==w){c.cv.width=w;c.cv.height=Math.round(w*1.5)}}
-function masse(){const M=$('park'),W=M.clientWidth,H=M.clientHeight;if(!W)return;karten.forEach((c,a)=>{c.w=Math.min(W,Math.floor(H/1.5));c.bild.style.width=c.w+'px';c.bild.classList.toggle('schmal',c.w<W-4);c.bild.style.height=c.w*1.5+'px';leinwand(c);if(c.cv)maleGebiet(a)})}
-function springe(a,weich){const c=karten[a],R=$('reihe');gebiet=a;R.scrollTo({left:c.s.offsetLeft-(R.clientWidth-c.s.offsetWidth)/2,behavior:weich&&!ruhig?'smooth':'instant'});titel()}
-function titel(){if(ansicht!=='park')return;const f=gebaut(gebiet).length,n=GEB[gebiet].b.length;$('t1').textContent=GEB[gebiet].name;$('t2').textContent=!offen(gebiet)?'Noch geschlossen':f>=n?'Fertig':f+' von '+n+' gebaut';[...$('punkte').children].forEach((e,i)=>e.classList.toggle('an',i===gebiet));hintergrund()}
-let sraf=0;$('reihe').addEventListener('scroll',()=>{cancelAnimationFrame(sraf);sraf=requestAnimationFrame(()=>{const R=$('reihe'),m=R.scrollLeft+R.clientWidth/2;let b=0,bd=1e9;karten.forEach((c,a)=>{const d=Math.abs(c.s.offsetLeft+c.s.offsetWidth/2-m);if(d<bd){bd=d;b=a}});if(b!==gebiet){gebiet=b;titel()}})},{passive:true});
+let ansicht='park',gebiet=0,baut=null,welt=null,fernBild='';
+const WELTB=a=>'welt'+(a+1);
+// Ohne 3D (kein WebGL) bleibt der Park ein gemaltes Bild mit denselben Knöpfen
+const FLACH={stand:null,flach:true,vz:0,setze(s){this.stand=s;this.bild()},bild(){$('fern').style.backgroundImage=`url(${A}park${gebiet+1}${fertig(gebiet)?'':'v'}.webp)`},zuGebiet(a){gebiet=a;this.bild()},blick(){},platz(a,k){const b=GEB[a].b[k];return{x:b[1]*innerWidth,y:b[2]*innerHeight,da:true}},baue(a,k,fn){setTimeout(fn,ruhig?1:500)},einzug(id,fn){setTimeout(fn,1)},wolkenWeg(fn){setTimeout(fn,1)},zurueck(){},get gebiet(){return gebiet}};
+function weltStand(){return{gebaut:GEB.map((_,a)=>gebaut(a).slice()),tiere:save.t,offen:jetzt()}}
+let wraf=0,wvor=0,traege=0,bilder=0;
+function starteWelt(){if(!/flach/.test(location.search))try{welt=new ParkWelt($('welt'));if(/Android/i.test(navigator.userAgent))welt.stufe=1}catch(e){console.warn(e);welt=null}
+ if(!welt){welt=FLACH;$('welt').hidden=true}else $('welt').addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(wraf);welt=FLACH;$('welt').hidden=true;baut=null;if(ansicht==='park')zeigPark()})}
+function masse(){if(!welt||welt.flach)return;const k=$('park').getBoundingClientRect();if(!k.height)return;welt.o1=k.top;welt.o2=innerHeight-k.bottom;welt.groesse(innerWidth,innerHeight,welt.o1,welt.o2);schilderHin()}
+const verdeckt=()=>document.hidden||ansicht!=='park'||!$('tiere').hidden||!!document.querySelector('.lm');
+function weltTakt(t){wraf=requestAnimationFrame(weltTakt);if(welt.flach||verdeckt()){wvor=0;return}if(wvor&&t-wvor<13)return;const roh=wvor?t-wvor:16;wvor=t;welt.bild(Math.min(.05,roh/1000));if(!$('welt').classList.contains('da'))$('welt').classList.add('da');
+ // Zu langsam: eine Stufe gröber zeichnen
+ bilder++;if(bilder>30&&roh<200){traege=traege*.96+roh*.04;if(bilder>110&&traege>25&&welt.stufe<3){welt.guete(welt.stufe+1);bilder=0;traege=16}}
+ if(welt.gebiet!==gebiet){gebiet=welt.gebiet;titel()}schilderHin()}
+// Schilder an den Bauplätzen, sie wandern mit der Kamera mit
+let schild=[];
+function schilder(){const M=$('schilder');M.textContent='';schild=[];if(baut)return;const a=jetzt(),g=GEB[a];
+ if(!alles())naechste(a).forEach(k=>{const[n,,,p]=g.b[k],b=document.createElement('button');b.className='platz'+(save.herz>=p?' geht':'');b.dataset.k=k;b.setAttribute('aria-label',n+' bauen, '+p+' Herzen');b.innerHTML=`<img class="hm" src="${A}bauen.webp" alt=""><span>${n}<em>${p}<img class="hz" src="${A}herz.webp" alt=""></em></span>`;b.onclick=()=>baue(a,k,b);M.append(b);schild.push({b,a,k,w:b.offsetWidth})});
+ if(a<GEB.length-1&&!welt.flach){const z=document.createElement('div');z.className='zut';z.innerHTML='<img src="'+A+'schloss.webp" alt=""><span></span>';z.querySelector('span').textContent='Bau zuerst '+g.den+' fertig.';M.append(z);schild.push({b:z,zu:-a*600-300-185,w:z.offsetWidth,h:z.offsetHeight})}schilderHin()}
+function schilderHin(){const W=innerWidth;for(const s of schild){const p=s.zu?welt.schirm(0,60,s.zu):welt.platz(s.a,s.k),h=s.w/2+8;s.b.style.visibility=p.da&&(!s.zu||p.y-(welt.o1||0)>s.h/2+48)?'':'hidden';s.b.style.left=Math.max(h,Math.min(W-h,p.x))+'px';s.b.style.top=p.y-(welt.o1||0)+'px'}}
+function titel(){if(ansicht!=='park')return;const f=gebaut(gebiet).length,n=GEB[gebiet].b.length;$('t1').textContent=GEB[gebiet].name;$('t2').textContent=!offen(gebiet)?'Noch geschlossen':f>=n?'Fertig':f+' von '+n+' gebaut'}
+// Wischen, Loslassen mit Schwung, Mausrad, zwei Finger für die Lupe, Tippen auf Tiere und Besucher
+{const P=$('park'),F=new Map();let sp=0,weg=0,knopf=false,zeit0=0,v=0,vt=0;const frei=()=>!baut&&!welt.flach;
+ P.addEventListener('pointerdown',e=>{if(!frei())return;F.set(e.pointerId,{x:e.clientX,y:e.clientY});weg=F.size>1?99:0;knopf=!!e.target.closest('button');v=0;welt.vz=0;zeit0=vt=performance.now();if(F.size===2){const[a,b]=[...F.values()];sp=Math.hypot(a.x-b.x,a.y-b.y)}});
+ P.addEventListener('pointermove',e=>{const f=F.get(e.pointerId);if(!f||!frei())return;const dx=e.clientX-f.x,dy=e.clientY-f.y;f.x=e.clientX;f.y=e.clientY;weg+=Math.hypot(dx,dy);if(F.size===2){const[a,b]=[...F.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(sp>20&&d>20)welt.lupe(sp/d);sp=d;return}if(weg<8)return;if(!P.hasPointerCapture(e.pointerId))try{P.setPointerCapture(e.pointerId)}catch(_){}welt.zieh(dx,dy);const t=performance.now(),dt=Math.max(4,t-vt)/1000;vt=t;v=v*.6-dy*welt.proPx*welt.zoom*1.28/dt*.4});
+ const hoch=e=>{if(!F.delete(e.pointerId)||!frei())return;if(F.size)return;const t=performance.now();if(weg>=8){if(t-vt<70)welt.vz=Math.max(-1500,Math.min(1500,v));return}if(knopf||e.type==='pointercancel'||t-zeit0>600)return;const T=welt.treff(e.clientX,e.clientY);if(T){T.freu();plopp(3);setTimeout(()=>{if(ansicht==='park'&&!baut)zeigTier(T.id)},750)}else if(welt.besuch(e.clientX,e.clientY))plopp(5)};
+ P.addEventListener('pointerup',hoch);P.addEventListener('pointercancel',hoch);
+ P.addEventListener('wheel',e=>{if(!frei())return;e.preventDefault();if(e.ctrlKey)welt.lupe(e.deltaY>0?1.06:.94);else{welt.auto=1;welt.zz=Math.max(welt.grenze[1],Math.min(welt.grenze[0],welt.zz+e.deltaY*.7))}},{passive:false});
+ addEventListener('keydown',e=>{if(ansicht!=='park'||!frei()||document.querySelector('.overlay:not([hidden])'))return;const d=e.key==='ArrowUp'?-120:e.key==='ArrowDown'?120:0;if(d){welt.auto=1;welt.zz=Math.max(welt.grenze[1],Math.min(welt.grenze[0],welt.zz+d))}})}
+// Unscharfes Standbild des Parks als Hintergrund für Level und Tierliste
+function standbild(){if(welt.flach||!$('welt').classList.contains('da')){fernBild=`url(${A}fern${gebiet+1}.webp)`;return}try{welt.bild(.001);const c=document.createElement('canvas'),x=c.getContext('2d');c.width=30;c.height=Math.round(30*innerHeight/innerWidth)||60;x.imageSmoothingQuality='high';x.drawImage($('welt'),0,0,c.width,c.height);const d=document.createElement('canvas');d.width=c.width*6;d.height=c.height*6;const y=d.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,0,0,d.width,d.height);fernBild=`url(${d.toDataURL('image/jpeg',.8)})`}catch(e){fernBild=`url(${A}fern${gebiet+1}.webp)`}}
+function hintergrund(){if(!fernBild)standbild();$('fern').style.backgroundImage=fernBild}
 
-function baue(a,k,knopf){if(baut)return;const[n,x,y,preis,id]=GEB[a].b[k];
+function baue(a,k,knopf){if(baut||gebaut(a).includes(k))return;const[n,x,y,preis,id]=GEB[a].b[k];
  if(save.herz<preis){Sound.play('bump');hinweis('Dafür brauchst du noch '+(preis-save.herz)+(preis-save.herz===1?' Herz.':' Herzen.'),$('los'));return}
- Coach.did('bau');baut={a,k};const c=karten[a],r=c.bild.getBoundingClientRect(),ziel={x:r.left+x*r.width,y:r.top+y*r.height};save.herz-=preis;save.bau[a]=[...gebaut(a),k];if(id&&!save.t[id])save.t[id]={l:1,p:0};team();store();zeigHerz();
+ Coach.did('bau');baut={a,k};const ziel=mitte(knopf);save.herz-=preis;save.bau[a]=[...gebaut(a),k];if(id&&!save.t[id])save.t[id]={l:1,p:0};team();store();zeigHerz();
  const n0=Math.min(preis,8);for(let i=0;i<n0;i++)flieg('herz',mitte($('herz')),ziel,34,i*90,430,()=>plopp(i));
- knopf.style.animation='none';knopf.style.transition='transform .3s,opacity .3s';knopf.style.transform='translate(-50%,-50%) scale(0)';[...c.dr.querySelectorAll('.platz')].forEach(b=>b.style.opacity=0);
- setTimeout(()=>{Sound.play('whoosh');let t0=0,lz=0;const P=[],D=ruhig?1:1700,bild=t=>{t0=t0||t;const p=Math.min(1,(t-t0)/D),dt=Math.min(.05,(t-(lz||t))/1000);lz=t;const e=p*p*(3-2*p),rand=maleGebiet(a,k,e),X=c.x,W=c.cv.width;
-   if(p<1&&rand&&rand.length)for(let q=0;q<9;q++){const i=rand[Math.random()*rand.length|0];P.push({x:i%MW/MW*W,y:(i/MW|0)/MH*W*1.5,vx:(Math.random()-.5)*W*.12,vy:-W*(.05+Math.random()*.16),t:0,s:W*(.004+Math.random()*.009),c:Math.random()<.5?'255,226,120':Math.random()<.5?'255,255,235':'160,235,110'})}
-   X.globalCompositeOperation='lighter';for(let i=P.length-1;i>=0;i--){const q=P[i];q.t+=dt*1.3;if(q.t>1){P.splice(i,1);continue}q.x+=q.vx*dt;q.y+=q.vy*dt;const al=1-q.t;X.fillStyle=`rgba(${q.c},${al*.3})`;X.beginPath();X.arc(q.x,q.y,q.s*2.4,0,7);X.fill();X.fillStyle=`rgba(${q.c},${al})`;X.beginPath();X.arc(q.x,q.y,q.s,0,7);X.fill()}X.globalCompositeOperation='source-over';
-   if(p<1||P.length)requestAnimationFrame(bild);else{fertigGebaut(a,k,id)}};requestAnimationFrame(bild);[0,1,2,3].forEach(i=>setTimeout(()=>glocke(i*2),ruhig?0:250+i*330))},ruhig?0:n0*90+380)}
-function fertigGebaut(a,k,id){baut=null;const c=karten[a],rest=()=>{fuelleGebiet(a);titel();knoepfe();
-   if(id){const b=c.dr.querySelector('.tier[data-id="'+id+'"]');if(b){b.classList.add('neu');plopp(4)}}
-   if(fertig(a))setTimeout(()=>gebietFertig(a),id?900:350);else ersteTipps()};
- if(id){const T=TIER[id];zeigNeu(id+'.webp',T.der+' zieht ein!','Sammelst du '+FRUCHT[T.f]+', hilft '+(T.der.startsWith('Das')?'es':'er')+' dir im Spiel und '+T.t[0]+'.',rest)}else rest()}
-function gebietFertig(a){save.herz+=3;store();zeigNeu('park'+(a+1)+'.webp',GEB[a].name+' ist fertig!','Als Dank bekommst du 3 Herzen.',()=>{zeigHerz();huepf($('herz'));if(a+1<GEB.length){fuelleGebiet(a+1);setTimeout(()=>springe(a+1,true),200)}fuelleGebiet(a);knoepfe()})}
+ schild.forEach(s=>{s.b.style.transition='opacity .25s';s.b.style.opacity=0;s.b.style.pointerEvents='none'});document.body.classList.add('bauzeit');
+ setTimeout(()=>{if(!baut||ansicht!=='park')return;Sound.play('whoosh');welt.baue(a,k,()=>{if(!baut)return;Sound.play('bounce');fertigGebaut(a,k,id)},(i,m)=>{glocke(Math.round(i/m*8));if(i%2===0)Sound.play('brick',{rate:.8+i/m*.5})})},ruhig?0:n0*90+300)}
+function fertigGebaut(a,k,id){const rest=()=>{if(!baut)return;if(!fertig(a))baut=null;document.body.classList.remove('bauzeit');if(fertig(a)&&a<GEB.length)setTimeout(()=>ansicht==='park'&&gebietFertig(a),350);else{welt.setze(weltStand());welt.zurueck();schilder();ersteTipps()}titel();knoepfe()};
+ if(id){const T=TIER[id];welt.einzug(id,()=>setTimeout(()=>baut&&zeigNeu('3-'+id+'.webp',T.der+' zieht ein!','Sammelst du '+FRUCHT[T.f]+', hilft '+(T.der.startsWith('Das')?'es':'er')+' dir im Spiel und '+T.t[0]+'.',rest),welt.flach?1:1100))}else setTimeout(rest,welt.flach?1:650)}
+function gebietFertig(a){baut={a,k:-1};save.herz+=3;store();zeigNeu(WELTB(a)+'.webp',GEB[a].name+' ist fertig!','Als Dank bekommst du 3 Herzen.',()=>{zeigHerz();huepf($('herz'));const dann=()=>{baut=null;welt.setze(weltStand());welt.zuGebiet(jetzt());schilder();titel();knoepfe();ersteTipps()};
+ if(a+1<GEB.length&&!welt.flach){welt.zuGebiet(a);welt.zz=-a*600-150;setTimeout(()=>{Sound.play('whoosh');welt.wolkenWeg(dann)},700)}else dann()})}
 function zeigNeu(bild,titelt,text,fn){const o=$('neu');o.dataset.win='1';o.querySelector('img').src=A+bild;o.querySelector('h2').textContent=titelt;o.querySelector('p').textContent=text;o.hidden=false;Sound.play('win');$('nzu').onclick=()=>{Sound.play('tap');o.hidden=true;fn&&fn()}}
 let hinwT=0;function hinweis(t,an){let h=$('hinw');if(!h){h=document.createElement('div');h.id='hinw';h.className='co-tip';document.body.append(h);h.style.cssText='position:fixed;z-index:41;left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px);background:#fffaf0;color:#4a2a10;border-radius:20px;padding:12px 18px;font:700 18px/1.3 var(--disp);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none'}
  h.textContent=t;h.hidden=false;h.style.bottom=innerHeight-an.getBoundingClientRect().top+14+'px';clearTimeout(hinwT);hinwT=setTimeout(()=>h.hidden=true,2600)}
 function knoepfe(){$('los').textContent='Level '+save.max;const d=save.daily[heute()]||0;$('wtag').classList.toggle('done',!!d);$('wtiere').hidden=!IDS.some(da)}
-function zeigPark(){ansicht='park';lauf++;S=null;document.body.className='impark';$('park').hidden=$('pfuss').hidden=false;$('spiel').hidden=$('sfuss').hidden=true;$('herz').hidden=false;$('win').hidden=$('aus').hidden=true;Coach.stop();zeigHerz();knoepfe();masse();GEB.forEach((_,a)=>offen(a)&&fuelleGebiet(a));springe(jetzt());ersteTipps()}
+function zeigPark(){ansicht='park';lauf++;S=null;document.body.className='impark';$('park').hidden=$('pfuss').hidden=false;$('spiel').hidden=$('sfuss').hidden=true;$('herz').hidden=false;$('win').hidden=$('aus').hidden=true;Coach.stop();zeigHerz();knoepfe();baut=null;document.body.classList.remove('bauzeit');masse();if(!welt.flach)welt.abbruch();welt.setze(weltStand());gebiet=jetzt();welt.zuGebiet(gebiet,true);if(!alles()&&!welt.flach){const z=ParkWelt.ort(gebiet,naechste(gebiet)[0])[1];welt.z=welt.zz=Math.max(welt.grenze[1],Math.min(welt.grenze[0],-gebiet*600+(z+gebiet*600)*.55))}bilder=0;schilder();titel();ersteTipps()}
 function ersteTipps(){if(ansicht!=='park')return;
  if(save.max===1)Coach.run('park-los',[{id:'los',at:()=>mitte($('los')),text:'Der Park ist ganz verwildert. Gewinne Level und bau ihn wieder auf.'}]);
- else if(billig()<=save.herz)setTimeout(()=>{if(ansicht==='park'&&!baut)Coach.run('park-bau',[{id:'bau',at:()=>{const b=karten[jetzt()].dr.querySelector('.platz.geht');return b?mitte(b):null},text:'Mit Herzen baust du den Park auf. Tippe auf den Hammer.'}])},700)}
+ else if(billig()<=save.herz)setTimeout(()=>{if(ansicht==='park'&&!baut)Coach.run('park-bau',[{id:'bau',at:()=>{const b=$('schilder').querySelector('.platz.geht');return b&&b.style.visibility!=='hidden'?mitte(b):null},text:'Mit Herzen baust du den Park auf. Tippe auf den Hammer.'}])},700)}
 
 // ---------- Tiere ----------
-function zeigTiere(){const L=$('tliste'),M=$('tteams');L.textContent=M.textContent='';$('tiere').style.backgroundImage=`url(${A}fern${jetzt()+1}.webp)`;zeigHerz();
+function zeigTiere(){if(ansicht==='park'&&$('tiere').hidden)standbild();const L=$('tliste'),M=$('tteams');L.textContent=M.textContent='';$('tiere').style.backgroundImage=fernBild;zeigHerz();
  const auf=id=>()=>{Sound.play('tap');zeigTier(id)};
- for(const id of team()){const b=document.createElement('button');b.innerHTML=`<span class="hf"><span><img src="${A+id}.webp" alt=""></span><em style="background-image:url(${A}f${TIER[id].f}.webp)"></em></span>`;b.append(TIER[id].n);b.onclick=auf(id);M.append(b)}
- for(const id of IDS){const b=document.createElement('button'),T=TIER[id],d=da(id);if(!d)b.className='fern';b.innerHTML=`<img src="${A+id}.webp" alt=""><span></span><small></small>`;b.querySelector('span').textContent=d?T.n:'';b.querySelector('small').textContent=d?'Stufe '+stufe(id):silben(GEB.find(g=>g.b.some(x=>x[4]===id)).name);if(d)b.onclick=auf(id);else b.disabled=true;L.append(b)}
+ for(const id of team()){const b=document.createElement('button');b.innerHTML=`<span class="hf"><span><img src="${A}3-${id}.webp" alt=""></span><em style="background-image:url(${A}f${TIER[id].f}.webp)"></em></span>`;b.append(TIER[id].n);b.onclick=auf(id);M.append(b)}
+ for(const id of IDS){const b=document.createElement('button'),T=TIER[id],d=da(id);if(!d)b.className='fern';b.innerHTML=`<img src="${A}3-${id}.webp" alt=""><span></span><small></small>`;b.querySelector('span').textContent=d?T.n:'';b.querySelector('small').textContent=d?'Stufe '+stufe(id):silben(GEB.find(g=>g.b.some(x=>x[4]===id)).name);if(d)b.onclick=auf(id);else b.disabled=true;L.append(b)}
  $('troll').querySelectorAll('h3')[1].textContent=IDS.filter(da).length+' von '+IDS.length+' sind eingezogen';$('tiere').hidden=false}
 let tierAn=null;
-function zeigTier(id){tierAn=id;const o=$('tier'),T=TIER[id],s=save.t[id],im=save.team.includes(id);o.querySelector('.gr').src=A+id+'.webp';o.querySelector('h2').textContent=T.n;o.querySelector('.st').textContent='Stufe '+s.l+(im?', im Team':'');
+function zeigTier(id){tierAn=id;const o=$('tier'),T=TIER[id],s=save.t[id],im=save.team.includes(id);o.querySelector('.gr').src=A+'3-'+id+'.webp';o.querySelector('h2').textContent=T.n;o.querySelector('.st').textContent='Stufe '+s.l+(im?', im Team':'');
  o.querySelector('p').textContent=T.t[kraft(id)][0].toUpperCase()+T.t[kraft(id)].slice(1)+', sobald du '+ladung(s.l)+' '+FRUCHT[T.f]+' gesammelt hast.';o.querySelector('.balk i').style.width=100*s.p/brauch(s.l)+'%';o.querySelector('.balk span').textContent=s.p+' von '+brauch(s.l);
  $('tfut').innerHTML='Füttern 1 <img class="hz" src="'+A+'herz.webp" alt="Herz">';$('tfut').disabled=save.herz<1;$('tteam').hidden=im||IDS.filter(da).length<=plaetze();o.hidden=false}
 $('tfut').onclick=()=>{const id=tierAn,s=save.t[id];if(!s||save.herz<1)return;save.herz--;s.p++;const g=$('tier').querySelector('.gr');flieg('f'+TIER[id].f,mitte($('tfut')),mitte(g),44,0,420,()=>{plopp(s.p);freu(g)});
  let auf=0;if(s.p>=brauch(s.l)){s.p=0;s.l++;auf=1}store();zeigHerz();
  if(!auf){zeigTier(id);return}
  $('tier').querySelector('.balk i').style.width='100%';$('tfut').disabled=true;setTimeout(()=>{$('tier').hidden=true;const T=TIER[id];
-  zeigNeu(s.l===5?'b-'+id+'.webp':id+'.webp',s.l===5?'Nachwuchs beim '+T.n+'!':T.n+' ist jetzt Stufe '+s.l+'!',s.l===5&&T.art[0]!==T.art[1]?T.der+' '+T.t[1]+'.':s.l<=11?'Jetzt reichen '+ladung(s.l)+' '+FRUCHT[T.f]+' für die Hilfe.':'Noch zufriedener geht es kaum.',()=>{GEB.forEach((_,a)=>offen(a)&&fuelleGebiet(a));if(!$('tiere').hidden)zeigTiere();zeigTier(id)})},520)};
+  zeigNeu(s.l===5?'3b-'+id+'.webp':'3-'+id+'.webp',s.l===5?'Nachwuchs beim '+T.n+'!':T.n+' ist jetzt Stufe '+s.l+'!',s.l===5&&T.art[0]!==T.art[1]?T.der+' '+T.t[1]+'.':s.l<=11?'Jetzt reichen '+ladung(s.l)+' '+FRUCHT[T.f]+' für die Hilfe.':'Noch zufriedener geht es kaum.',()=>{if(ansicht==='park')welt.setze(weltStand());if(!$('tiere').hidden)zeigTiere();zeigTier(id)})},520)};
 $('tteam').onclick=()=>{Sound.play('tap');const t=save.team;if(t.length>=plaetze())t.shift();t.push(tierAn);store();zeigTier(tierAn);if(!$('tiere').hidden)zeigTiere()};
-$('tback').onclick=()=>{Sound.play('tap');$('tier').hidden=true;if(!$('tiere').hidden)zeigTiere();knoepfe();GEB.forEach((_,a)=>offen(a)&&!fertig(a)&&fuelleGebiet(a))};
+$('tback').onclick=()=>{Sound.play('tap');$('tier').hidden=true;if(!$('tiere').hidden)zeigTiere();knoepfe();if(ansicht==='park'&&!baut){welt.setze(weltStand());schilder()}};
 $('tzu').onclick=()=>{Sound.play('tap');$('tiere').hidden=true};
 
 // ==================== DREIERREIHEN ====================
@@ -156,7 +155,7 @@ function lade(n,o={}){lauf++;plan=[];teile=[];fluege=[];strahlen=[];V=new Map();
  bonus=istLevel(n)&&(save.f[n]||0)>=2?Math.min(8,((save.f[n]||0)-1)*2):0;S=new K.Spiel({...L,zuege:L.zuege+bonus},K.rngVon(Date.now()%1e9+n));zs={...S.ziel};
  for(let i=0;i<S.n;i++)if(S.p[i]){const p=S.p[i];V.set(p.id,{id:p.id,c:p.c,k:p.k,x:i%S.w,y:i/S.w|0,s:1,a:1,rein:uhr+.1+(S.h-(i/S.w|0))*.045+(i%S.w)*.02})}
  VB=S.bl.map(b=>b&&{...b,max:b.hp,z:0});VL=S.laub.slice();VR=S.ranke.slice();
- ansicht='spiel';document.body.className='imspiel';$('park').hidden=$('pfuss').hidden=true;$('spiel').hidden=$('sfuss').hidden=false;$('herz').hidden=true;$('win').hidden=$('aus').hidden=true;Coach.stop();
+ if(ansicht==='park')standbild();ansicht='spiel';document.body.className='imspiel';$('park').hidden=$('pfuss').hidden=true;$('spiel').hidden=$('sfuss').hidden=false;$('herz').hidden=true;$('win').hidden=$('aus').hidden=true;Coach.stop();
  $('t1').textContent=istTag(n)?'Tagesrätsel':istLevel(n)?'Level '+n:'Freies Spiel';$('t2').textContent=L.schwer===2?'Schweres Level':L.schwer?'Kniffliges Level':istLevel(n)&&n>FESTE?'Großer Park':istLevel(n)?GEB[(n-1)/20|0].name:'';
  zieleBauen();helferBauen();hintergrund();if(istLevel(n)){save.level=n;store()}masseS();starte();
  nach(.9,()=>{const t=lauf;tippsImLevel(t)})}
@@ -166,10 +165,10 @@ function zeigZiele(k){for(const d of $('zl').children)if(!k||d.dataset.k===k){co
 const sterne=()=>dazu?1:S.zuege>=L.rest3?3:S.zuege>=L.rest2?2:1;
 function zeigZuege(v){const n=v===undefined?S.zuege:v;$('zug').firstChild.textContent=n;$('zug').classList.toggle('knapp',n<=5&&!ende);if(v===undefined){const s=sterne();[...$('zst').children].forEach((e,i)=>e.classList.toggle('weg',i>=s))}}
 function helferBauen(){const H0=$('hilf');H0.textContent='';farbTopf={};slots=team().map(id=>{const T=TIER[id];return{id,c:T.f}});const frei=L.farben.filter(c=>!slots.some(s=>s.c===c));
- for(const s of slots){if(!L.farben.includes(s.c))s.c=frei.length?frei.shift():L.farben[0];s.need=ladung(stufe(s.id));s.v=Math.min(.5,stufe(s.id)*.05)*s.need;const b=document.createElement('button');b.className='hf';b.setAttribute('aria-label',TIER[s.id].n);b.innerHTML=`<span><img src="${A+s.id}.webp" alt=""></span><em style="background-image:url(${A}f${s.c}.webp)"></em>`;b.onclick=()=>helfe(s);s.e=b;H0.append(b);ladeSlot(s,0)}}
+ for(const s of slots){if(!L.farben.includes(s.c))s.c=frei.length?frei.shift():L.farben[0];s.need=ladung(stufe(s.id));s.v=Math.min(.5,stufe(s.id)*.05)*s.need;const b=document.createElement('button');b.className='hf';b.setAttribute('aria-label',TIER[s.id].n);b.innerHTML=`<span><img src="${A}3-${s.id}.webp" alt=""></span><em style="background-image:url(${A}f${s.c}.webp)"></em>`;b.onclick=()=>helfe(s);s.e=b;H0.append(b);ladeSlot(s,0)}}
 function ladeSlot(s,n){const vor=s.v>=s.need;s.v=Math.min(s.need,s.v+n);s.e.style.setProperty('--v',100*s.v/s.need);const voll=s.v>=s.need;s.e.classList.toggle('voll',voll);if(voll&&!vor){glocke(7);nach(.4,()=>{if(!ende)Coach.run('park-helfer',[{id:'helf',at:()=>mitte(s.e),text:TIER[s.id].der+' will helfen. Tippe darauf.'}])})}}
 async function helfe(s){Coach.did('helf');if(ende)return;if(s.v<s.need){Sound.play('bump');hinweis('Sammle noch '+Math.ceil(s.need-s.v)+' '+FRUCHT[s.c]+'.',s.e);return}if(busy||!S)return;
- busy=true;still=0;tip=null;wahl=-1;const t=lauf;s.v=0;ladeSlot(s,0);const sp=$('sprung');sp.src=A+s.id+'.webp';sp.classList.remove('an');void sp.offsetWidth;sp.classList.add('an');Sound.play('whoosh');await warte(.42);if(t!==lauf)return;
+ busy=true;still=0;tip=null;wahl=-1;const t=lauf;s.v=0;ladeSlot(s,0);const sp=$('sprung');sp.src=A+'3-'+s.id+'.webp';sp.classList.remove('an');void sp.offsetWidth;sp.classList.add('an');Sound.play('whoosh');await warte(.42);if(t!==lauf)return;
  hilft=true;await spiele(S.helfer(TIER[s.id].art[kraft(s.id)]),t);hilft=false;if(t===lauf)pruefe(t)}
 
 // ---------- Ereignisse zeigen ----------
@@ -235,7 +234,7 @@ $('anoch').onclick=()=>{Sound.play('tap');lade(level)};$('apark').onclick=()=>{S
 $('wnext').onclick=()=>{Sound.play('tap');$('win').hidden=true;const kann=save.herz>=billig()||alles()&&save.herz>=10,park=kann||!istLevel(level);
  if(!istLevel(level)&&!istTag(level)){oeffneFrei();return}
  if(!park){lade(save.max);return}
- const n=offeneHerzen;offeneHerzen=0;save.herz-=n;zeigPark();save.herz+=n;let k=0;const von={x:innerWidth/2,y:innerHeight*.45};for(let i=0;i<n;i++)flieg('herz',von,mitte($('herz')),46,150+i*170,620,()=>{k++;$('hz').textContent=save.herz-n+k;huepf($('herz'));glocke(i*2);if(k===n){GEB.forEach((_,a)=>offen(a)&&!fertig(a)&&fuelleGebiet(a));ersteTipps()}})};
+ const n=offeneHerzen;offeneHerzen=0;save.herz-=n;zeigPark();save.herz+=n;let k=0;const von={x:innerWidth/2,y:innerHeight*.45};for(let i=0;i<n;i++)flieg('herz',von,mitte($('herz')),46,150+i*170,620,()=>{k++;$('hz').textContent=save.herz-n+k;huepf($('herz'));glocke(i*2);if(k===n){schilder();ersteTipps()}})};
 
 // ---------- Kurze Anleitungen ----------
 const HILFE={laub:'Räum Früchte weg, die auf dem Laub liegen. Dann fliegt es davon.',kiste:'Räum Früchte direkt neben der Kiste weg, dann geht sie auf.',nuss:'Bring die Eicheln ganz nach unten.',ranke:'Räum die Früchte unter den Ranken weg, dann sind sie frei.',kiste2:'Diese Kiste hat ein Schloss. Sie braucht zwei Treffer.',honig:'Honig breitet sich aus, wenn du ihn in Ruhe lässt.',knospe:'Drei Treffer neben der Knospe, dann schwärmen Hummeln aus.',stein:'Ein Stein braucht drei Treffer.',eis:'Räum Früchte direkt neben dem Eis weg, dann schmilzt es.'};
@@ -307,7 +306,7 @@ cv.addEventListener('pointerup',e=>{if(!zieh||e.pointerId!==zieh.id)return;const
 cv.addEventListener('pointercancel',()=>{zieh=null});
 
 // ---------- Wege ----------
-const welten=()=>[...GEB.map((w,k)=>({name:w.name,from:k*20+1,to:k*20+20,color:['#4f7a34','#2f7f86','#5f8a3a','#b5782e','#4a78a8','#2f7a4a'][k],bg:A+'park'+(k+1)+'.webp'})),{name:'Großer Park',from:FESTE+1,to:1e9,color:'#4f7a34',bgs:[1,2,3,4,5,6].map(k=>A+'park'+k+'.webp')}];
+const welten=()=>[...GEB.map((w,k)=>({name:w.name,from:k*20+1,to:k*20+20,color:['#4f7a34','#2f7f86','#5f8a3a','#b5782e','#4a78a8','#2f7a4a'][k],bg:A+'welt'+(k+1)+'.webp'})),{name:'Großer Park',from:FESTE+1,to:1e9,color:'#4f7a34',bgs:[1,2,3,4,5,6].map(k=>A+'welt'+k+'.webp')}];
 function karte(){LevelMap.open({title:'Levelkarte',worlds:welten(),stars:n=>save.stars[n]||0,max:save.max,current:save.max,totalStars:FESTE*3,special:n=>n<=FESTE&&n%10===0?{kind:'boss'}:null,onPick:n=>lade(n),onBack:()=>{if(ansicht==='park')zeigPark()},onClose:()=>{}})}
 const THEMEN=['','laub','kiste','nuss','ranke','honig','knospe','stein','eis'];
 function frei(){const f=save.fp||{};return{thema:THEMEN[f.ziel||0],rein:1,w:[6,7,8][f.gr??1],h:[7,8,9][f.gr??1],farben:[4,5,6][f.fa??1]}}
@@ -320,9 +319,8 @@ $('wkarte').onclick=()=>{Sound.play('tap');karte()};$('wtiere').onclick=()=>{Sou
 $('zumpark').onclick=()=>{Sound.play('tap');zeigPark()};
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 Sound.button($('snd'));Sound.song({bpm:84,mel:[72,0,76,79,0,76,74,0,71,0,74,77,0,74,72,0,69,0,72,76,0,72,71,0,67,71,74,0,72,0,0,0],bass:[48,55,43,50,45,52,43,48]});
-let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ansicht==='park'){masse();springe(gebiet)}else masseS()})});
+let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ansicht==='park')masse();else masseS()})});
 addEventListener('visibilitychange',()=>{last=0});
-$('reihe').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))$('reihe').scrollLeft+=e.deltaY},{passive:true});
-gebiet=jetzt();baueReihe();zeigPark();
-if(location.hash==='#test')window.__park={lade,V:()=>V,zeigPark,zeigTier,zeigTiere,get S(){return S},get L(){return L},get busy(){return busy},get ende(){return ende},save,store,zug,helfe,slots:()=>slots,ladeSlot,K,tempo:v=>tempo=v,baue,karten,GEB,inFenster};
+gebiet=jetzt();starteWelt();zeigPark();wraf=requestAnimationFrame(weltTakt);
+if(location.hash==='#test')window.__park={lade,V:()=>V,zeigPark,zeigTier,zeigTiere,get S(){return S},get L(){return L},get busy(){return busy},get ende(){return ende},save,store,zug,helfe,slots:()=>slots,ladeSlot,K,tempo:v=>tempo=v,baue,get welt(){return welt},get baut(){return baut},GEB,inFenster};
 })();
