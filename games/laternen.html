@@ -85,8 +85,9 @@ function cfg(n){
   if(w>=2)c.dark=Math.min(6,1+Math.floor(k/3)+(w-2));
   c.fast=1+w*.06+k*.01;
  }else{
-  // Welten 7 bis 12: jede dreht eine Besonderheit weit auf (statt überall dasselbe Gemisch); danach Etappen aus denselben sechs Stimmungen
-  const q=w-6,e=over?Math.min(12,9+over*.02):k;
+  // Welten 7 bis 12: jede dreht eine Besonderheit weit auf (statt überall dasselbe Gemisch); danach Etappen aus denselben sechs Stimmungen,
+  // jedes zweite Endlos-Level holt sich die Besonderheit einer anderen Welt, damit Nachbarn sich unterscheiden
+  const q=over&&over%2===0?(w-5+(over/2-1)%5)%6:w-6,e=over?Math.min(12,9+over*.02):k;
   c.lan=[30,26,34,34,34,36][q]+Math.round(Math.min(k,6)*.5);c.k=[.68,.74,.7,.68,.72,.69][q];c.fast=[1.15,1,1.2,1.15,1.05,1.3][q]+e*.015;
   c.big=[2,14,3,2,3,5][q]+(q===1?Math.floor(e/2):0);c.star=[5,3,2,2,3,3][q];c.wind=[0,0,2,0,0,1][q];
   c.pairs=[0,0,2,9,2,4][q];c.dark=[4,0,4,3,11,6][q];c.ratio=ZIEL[q]+e*.012}
