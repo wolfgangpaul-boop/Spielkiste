@@ -242,7 +242,7 @@ function ziel(s){const L=[];for(const f of DORF.FADEN){const id=f.slice(0,-1),l=
  let b=null;s.plots.forEach((p,i)=>{if(p&&!ganz(p)){const c=kosten(s,i);if(!b||c[0]<b.c[0])b={id:p.id,i,l:p.l+1,c}}else if(!p&&offen(s,i)&&!fest(i)&&(!b||b.c[0]>50))b={id:'wohn',i,l:1,c:HAUS.wohn.c[0]}});return b}
 // ---------- Kleine Freuden: Fietes Wünsche, Schatztruhen am Kai und Flaschenpost. Alles wartet, nichts geht verloren, wenn man Pause macht ----------
 // Belohnt wird mit einem Anteil am Preis des nächsten Ziels, spät im Spiel höchstens so viel, wie der Hafen in q mal vier Minuten verdient
-const anteil=(s,q,j)=>{j=j||0;const z=ziel(s),p=Math.max(j?12:40,z?z.c[j]:[HAUS.wohn.c[4][0]/3,30,20][j])*q;return Math.max(3,rund(Math.min(p,Math.max(p*.15,q*240*(s.rate[j]+(j?0:miete(s)))))))};
+const anteil=(s,q,j)=>{j=j||0;const z=ziel(s),p=Math.max(j?12:40,z?z.c[j]:[HAUS.wohn.c[4][0]/3,30,20][j])*q;return Math.max(3,rund(!s.rate[j]?p:Math.min(p,Math.max(p*.15,q*240*(s.rate[j]+(j?0:miete(s)))))))};
 const WUENSCHE=3;// so viele Wünsche bringen eine Truhe
 function wunschNeu(s,w){const F=s.boote.reduce((a,_,i)=>a+platz(s,i),0),K=Object.keys(MENGE).filter(k=>k!=='truhe'&&menge(s,k)&&k!==s.walt);if(s.walt!=='drei')K.push('drei');const k=K[Math.floor(w.rnd()*K.length)];s.walt=k;
  s.wunsch={k,hat:0,n:k==='drei'?Math.min(5,2+s.turm):Math.max(k==='perle'||k==='silber'?3:5,Math.round(F*(k==='hering'||k==='barsch'?1:k==='perle'||k==='silber'?.35:.7)))}}
