@@ -13,7 +13,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen drei Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="hafen3d-core.js?v=245"></script><script src="hafen3d-modelle.js?v=245"></script>
+<script src="hafen3d-core.js?v=247"></script><script src="hafen3d-modelle.js?v=247"></script>
 <script>
 /* Spielstand vor der Szene laden: die Küste bestimmt Inseln, Strömungen und Hausfarben. #klippen ist eine eigene Probe direkt am Klippenhafen */
 window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen'),KEY='spielkiste.hafen3d'+(kl?'.klippen':'');if(h.includes('neu')){localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname+location.search+h.replace(/-?neu/,'').replace(/^#-?$/,''))}
@@ -25,7 +25,7 @@ window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen'),KE
  // nach einer Reise oder einem Neubeginn geht es ohne Startbild weiter
  const gleich=!!ss.getItem('h3d');ss.removeItem('h3d');C.kueste(s.kueste);Modelle.palette(s.kueste);return{s,KEY,start:!gleich&&!!s.fahrten}})();
 </script>
-<script src="hafen3d-welt.js?v=245"></script>
+<script src="weg3d.js?v=247"></script><script src="hafen3d-welt.js?v=247"></script><script src="hafen3d-beiwerk.js?v=247"></script>
 <style>
 /* Hafen als echte 3D-Szene. Regeln aus hafen3d-core.js, eigener Spielstand, hat mit games/hafen.html nichts zu tun */
 html{background:#7fc4d6;position:fixed;inset:0;overflow:hidden}
@@ -107,7 +107,7 @@ body:has(#karte:not([hidden])) :is(#hab,#ziel,#best,#kb,#flug,.co-tip,.co-dot,#w
 <button id="ziel" hidden></button><div id="best" hidden></div><div id="fang" hidden></div>
 <section id="wahl" hidden><svg id="wolke" aria-hidden="true"></svg><div id="reihe"></div><div id="was"></div><div id="wie"></div><div id="mehr"></div><button id="tun"></button></section>
 <section id="start" hidden><h1>Leuchtturm&shy;hafen</h1><div id="sw"><button id="weiter">Weiterspielen</button><button id="vorn">Neues Spiel</button></div><div id="sf" hidden><p>Willst du von vorn anfangen?<br>Dein Hafen ist dann weg.</p><button id="ja">Von vorn anfangen</button><button id="nein">Hafen behalten</button></div></section>
-<section id="anfang" hidden><svg id="wolke2" aria-hidden="true"></svg><h2>Moin, ich bin Fiete!</h2><p>Hilf mir, aus diesem Strand<br>eine Hafenstadt zu machen.</p><img src="../art/hafen3d/ziel.webp" alt="Die fertige Hafenstadt"><button id="los">Los geht’s</button></section>
+<section id="anfang" hidden><svg id="wolke2" aria-hidden="true"></svg><h2>Moin, ich bin Fiete!</h2><p>Hilf mir, aus diesem Strand<br>eine Hafenstadt zu machen.</p><img src="../art/hafen3d/ziel.webp?v=247" alt="Die fertige Hafenstadt"><button id="los">Los geht’s</button></section>
 <div id="flug"></div>
 </main>
 <script>
@@ -160,7 +160,7 @@ class Schar{constructor(geo,mat,n,o){o=o||{};this.m=new T3.InstancedMesh(geo,mat
  aus(){this.m.count=this.i;const k=this.m.children[0];if(k){k.count=this.i;k.instanceColor=this.m.instanceColor}this.m.visible=this.i>0;this.m.instanceMatrix.needsUpdate=true;if(this.m.instanceColor)this.m.instanceColor.needsUpdate=true}}
 const FI=['hering','thun','gold'],SF={};for(const[k,n]of[['hering',96],['thun',28],['gold',8],['holz',8],['stein',10],['perle',8],['truhe',4],['hummer',8],['kiste',2]])SF[k]=new Schar(M.fischGeo(k),FI.includes(k)?M.fischMat:M.mat,n,{sch:!FI.includes(k),ord:FI.includes(k)?2:0});const SPR={};for(const k of FI)SPR[k]=new Schar(M.fischGeo(k),M.mat,6,{sch:1});
 const hell=o=>new T3.MeshBasicMaterial(Object.assign({color:0xffffff},o)),sternG=(()=>{const f=new T3.Shape();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?.2:1;f[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)}return new T3.ShapeGeometry(f)})();const scheibe=new T3.PlaneGeometry(2,2),weich=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.6,'rgba(255,255,255,.8)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new T3.CanvasTexture(c)})();scheibe.rotateX(-Math.PI/2);
-const funkeln=new Schar(sternG,hell({side:T3.DoubleSide}),130,{col:1}),punkte=new Schar(new T3.CylinderGeometry(1,1.1,.5,14),hell(),900,{col:1}),spur=new Schar(scheibe,hell({map:weich,transparent:true,opacity:.36,depthWrite:false}),190,{col:1,ord:1}),teil=new Schar(new T3.IcosahedronGeometry(1,2),TC,260,{col:1,sch:1}),tief=new Schar(scheibe,hell({map:weich,transparent:true,opacity:.3,depthWrite:false}),60,{col:1,ord:1}),zeichen={plus:new Schar(M.fischGeo('plus'),M.mat,10,{sch:1}),boot:new Schar(M.fischGeo('boot'),M.mat,6)};
+const funkeln=new Schar(sternG,hell({side:T3.DoubleSide}),130,{col:1}),punkte=new Schar(new T3.CylinderGeometry(1,1.1,.5,14),hell(),1500,{col:1}),spur=new Schar(scheibe,hell({map:weich,transparent:true,opacity:.36,depthWrite:false}),190,{col:1,ord:1}),teil=new Schar(new T3.IcosahedronGeometry(1,2),TC,260,{col:1,sch:1}),tief=new Schar(scheibe,hell({map:weich,transparent:true,opacity:.3,depthWrite:false}),60,{col:1,ord:1}),zeichen={plus:new Schar(M.fischGeo('plus'),M.mat,10,{sch:1}),boot:new Schar(M.fischGeo('boot'),M.mat,6)};
 const ALS={hering:'fisch',thun:'thun',gold:'taler',holz:'bretter',stein:'block',perle:'perle',truhe:'truhe',hummer:'hummer',kiste:'kiste'};
 // Teilchen: Staub, Spritzer, Rauch, Konfetti
 const TE=[];const wurf=(n,f)=>{for(let i=0;i<n&&TE.length<250;i++)TE.push(Object.assign({t:0,vx:0,vy:0,vz:0,g:0,r:6,c:0xffffff,L:1},f(i)))};
@@ -189,12 +189,14 @@ function handel(dt){const h=w.schiff,o=HS_;o.visible=!!h;if(!h)return;const ry=-
 // ---------- Häuser und Leuchtturm: fallen beim Bauen vom Himmel und federn nach ----------
 const HA=[],geistM=M.mat.clone();geistM.transparent=true;geistM.opacity=.62;const geistG=M.glut.clone();geistG.transparent=true;geistG.opacity=.62;let turm=null,geistN=null;
 const weg=o=>{if(!o)return;sz.remove(o);o.traverse(q=>q.isMesh&&q.geometry.dispose())};
-const DREH=[.16,.07,-.07,-.16],HS=1.13,ort=i=>i==='t'?[X(885),Welt.hoehe(885,1168)-2,Z(1168)]:[X(C.PLOTS[i][0]),BODEN,Z(C.PLOTS[i][1]-40)];
-function stellen(neu){s.plots.forEach((p,i)=>{const k=p?p.id+p.l:'';if(HA[i]&&HA[i].k===k||!HA[i]&&!k)return;weg(HA[i]);HA[i]=null;if(!p)return;const o=HA[i]=M.haus(p.id,p.l);o.k=k;o.position.set(...ort(i));o.rotation.y=DREH[i%4];o.scale.setScalar(HS);if(neu===i)o.neu=T;sz.add(kleid(o))});
+const DREH=[.24,.05,-.09,-.27,.17,-.06,.1,-.2],HS=1.13,ort=i=>i==='t'?[X(885),Welt.hoehe(885,1168)-2,Z(1168)]:[X(C.PLOTS[i][0]),BODEN,Z(C.PLOTS[i][1]-40)];
+function stellen(neu){s.plots.forEach((p,i)=>{const k=p?p.id+p.l:'';if(HA[i]&&HA[i].k===k||!HA[i]&&!k)return;weg(HA[i]);HA[i]=null;if(!p)return;const o=HA[i]=M.haus(p.id,p.l);o.k=k;o.position.set(...ort(i));o.rotation.y=DREH[i];o.scale.setScalar(HS);if(neu===i)o.neu=T;sz.add(kleid(o))});
  if(!turm||turm.k!==s.turm){weg(turm);turm=M.turm(s.turm);turm.k=s.turm;turm.position.set(...ort('t'));turm.rotation.y=-.18;if(neu==='t')turm.neu=T;sz.add(kleid(turm))}}
 // Was mit der Stadt dazukommt: Stege und Kaimauer steigen aus dem Wasser, Wildnis weicht freien Plätzen
-const WI=C.PLOTS.map((_,i)=>{const o=M.wild(i);o.position.set(...ort(i));sz.add(o);return o}),K=welt.kai,BAUT=[K.mauer,...K.stege];
-function stadt(neu){const S=Welt.STEGE(s),da=[Welt.MAUER(s),...K.stege.map((_,i)=>S.includes(i))];BAUT.forEach((o,j)=>{if(neu&&da[j]&&!o.visible){o.neu=T+.7+(j?.35:0);o.da=0;Sound.play('launch',{rate:.7})}else if(!neu){o.neu=null;o.position.y=0}o.visible=da[j]});
+const WI=C.PLOTS.map((_,i)=>{const o=Beiwerk.wild(i);o.position.set(...ort(i));sz.add(o);return o}),K=welt.kai,BAUT=[K.mauer,...K.stege];
+// Beiwerk zieht mit den Häusern ein. Ein Netz für alles, neu gebaut nur, wenn sich in der Stadt etwas ändert
+let bei=null,beiK='';const umland=kleid(Beiwerk.umland());sz.add(umland);function beiwerk(){const k=s.plots.map(p=>p?p.id+p.l:'-').join()+Welt.MAUER(s);if(k===beiK)return;beiK=k;weg(bei);bei=kleid(Beiwerk.stadt(s));sz.add(bei)}
+function stadt(neu){beiwerk();const S=Welt.STEGE(s),da=[Welt.MAUER(s),...K.stege.map((_,i)=>S.includes(i))];BAUT.forEach((o,j)=>{if(neu&&da[j]&&!o.visible){o.neu=T+.7+(j?.35:0);o.da=0;Sound.play('launch',{rate:.7})}else if(!neu){o.neu=null;o.position.y=0}o.visible=da[j]});
  WI.forEach((o,i)=>{const z=C.offen(s,i);if(neu&&z&&o.visible&&!o.geht)o.geht=T+.5;else if(!neu){o.geht=0;o.scale.setScalar(1);o.visible=!z}});if(!neu)K.strand.visible=!da[0],welt.wasser.userData.u.uK.value=da[0]?0:1}
 function wachsen(){BAUT.forEach((o,j)=>{if(o.neu==null)return;const u=(T-o.neu)/1.1;if(u>=1){o.neu=null;o.position.y=0;if(!j){K.strand.visible=false;welt.wasser.userData.u.uK.value=0}return}const q=Math.max(0,u);o.position.y=-46*(1-q)*(1-q)*(1-q)+Math.sin(q*Math.PI)*5;if(u>0&&!o.da){o.da=1;kam.schub=.8;Sound.play('bump');for(let i=0;i<9;i++){const x=j?(C.STEG[j-1][0]+C.STEG[j-1][1])/2+spr(50):80+i*118,y=j?C.STEG[j-1][2]+spr(20)+30:C.KAI-8;spritz(X(x),Z(y),4,1.2)}}});
  WI.forEach((o,i)=>{if(!o.geht)return;const u=(T-o.geht)/.45;if(u>=1){o.geht=0;o.visible=false;staub(o.position.x,BODEN,o.position.z,14,70);Welt.boden(s)}else if(u>0)o.scale.setScalar(Math.max(.01,(1-u)*(1+1.4*u)))})}
@@ -203,7 +205,7 @@ function federn(o,s0){if(o.neu==null){if(o.stups!=null){const u=(T-o.stups)/.5;i
 function haeuser(){wachsen();for(let i=0;i<8;i++){const o=HA[i];if(!o)continue;if(o.y0==null)o.y0=o.position.y;federn(o,HS);o.visible=!(geistN&&geistN.i===i)}
  if(turm){if(turm.y0==null)turm.y0=turm.position.y;federn(turm,1);turm.visible=!(geistN&&geistN.i==='t')}
  if(geistN)geistN.position.y=geistN.y0+5+Math.sin(T*4)*4}
-function geistZeig(){weg(geistN);geistN=null;if(!geist||geist.id==='k')return;const{i,id}=geist,p=i==='t'?null:s.plots[i];geistN=i==='t'?M.turm(s.turm+1):M.haus(id,p?p.l+1:1);geistN.i=i;geistN.position.set(...ort(i));geistN.y0=geistN.position.y;geistN.rotation.y=i==='t'?-.18:DREH[i%4];if(i!=='t')geistN.scale.setScalar(HS);geistN.traverse(q=>{if(q.isMesh)q.material=q.material===M.glut?geistG:geistM});sz.add(geistN)}
+function geistZeig(){weg(geistN);geistN=null;if(!geist||geist.id==='k')return;const{i,id}=geist,p=i==='t'?null:s.plots[i];geistN=i==='t'?M.turm(s.turm+1):M.haus(id,p?p.l+1:1);geistN.i=i;geistN.position.set(...ort(i));geistN.y0=geistN.position.y;geistN.rotation.y=i==='t'?-.18:DREH[i];if(i!=='t')geistN.scale.setScalar(HS);geistN.traverse(q=>{if(q.isMesh)q.material=q.material===M.glut?geistG:geistM});sz.add(geistN)}
 // Lichtkegel
 const kegel=(()=>{const n=18,P=[],F=[],I=[];for(let j=0;j<=6;j++)for(let i=0;i<=n;i++){const a=(i/n-.5)*.3,r=j/6;P.push(Math.cos(a)*r,0,Math.sin(a)*r);const k=Math.pow(1-r,1.4)*Math.pow(Math.cos((i/n-.5)*Math.PI),1.5);F.push(k,k*.84,k*.5);if(j<6&&i<n){const q=j*(n+1)+i;I.push(q,q+1,q+n+1,q+1,q+n+2,q+n+1)}}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('color',new T3.Float32BufferAttribute(F,3));g.setIndex(I);
  return[0,1].map(()=>{const m=new T3.Mesh(g,new T3.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T3.AdditiveBlending,side:T3.DoubleSide,depthWrite:false,fog:false}));m.frustumCulled=false;m.renderOrder=5;sz.add(m);return m})})();
@@ -236,7 +238,8 @@ const FL=C.STROM.map(q=>({P:C.teile(q.P,10),b:q.b})),bluete=FL.length?new Schar(
 function stroemen(){if(!bluete)return;bluete.an();FL.forEach(({P,b},j)=>{const L=P.length-3,n=Math.round(L/19);for(let i=0;i<n;i++){const sp=(i*.618+j*.3)%1,k=((i/n+T*(4.4+sp*1.4)/L)%1)*L,q=Math.floor(k),a=P[q],e=P[q+2],f=k-q,dx=e[0]-a[0],dz=(e[1]-a[1])*ZS,l=Math.hypot(dx,dz)||1,o=(sp-.5)*b*1.1+Math.sin(T*.7+i*2)*7,x=a[0]+(P[q+1][0]-a[0])*f-dz/l*o,y=a[1]+(P[q+1][1]-a[1])*f+dx/l*o/ZS;
   if(C.frei(x,y)&&C.hell(s,x,y,24))bluete.setz(X(x),1.5+Math.sin(T*1.8+i)*1.2,Z(y),(1.25+sp*.4)*Math.min(1,k/6,(L-k)/6)+.01,Math.sin(T*1.3+i)*.12,T*(.3+sp*.4)*(i%2?1:-1)+i,0)}});bluete.aus()}
 // Wege als wandernde Punkte
-function strecke(P,ab,f,r,gleit){let rest=26-(gleit?T*34%26:0),l=[P[0][0],P[0][1]];for(let i=1;i<P.length;i++){const a=l,b=P[i],d=Math.hypot(b[0]-a[0],(b[1]-a[1])*ZS);let t=rest;while(t<d){punkte.setz(X(a[0]+(b[0]-a[0])*t/d),3,Z(a[1]+(b[1]-a[1])*t/d),r,0,0,0,f,2);t+=26}rest=t-d;l=b}}
+// Eine Kette runder Striche folgt der Kurve, der eigene Weg hat einen hellen Rand und läuft beim Malen voraus
+function strecke(P,ab,f,r,gleit){const s0=r>5?34:26;let rest=s0-(gleit?T*40%s0:0),l=[P[0][0],P[0][1]];for(let i=1;i<P.length;i++){const a=l,b=P[i],dx=b[0]-a[0],dz=(b[1]-a[1])*ZS,d=Math.hypot(dx,dz),ry=-Math.atan2(dz,dx);let t=rest;while(t<d){const x=X(a[0]+(b[0]-a[0])*t/d),z=Z(a[1]+(b[1]-a[1])*t/d);if(r>5)punkte.setz(x,2.4,z,r*1.5+3.4,0,ry,0,0xfffaf0,1,r*.72+3.4);punkte.setz(x,3,z,r*1.5,0,ry,0,f,2,r*.72);t+=s0}rest=t-d;l=b}}
 function wege(){punkte.an();w.boote.forEach((b,i)=>{if(b.st==='faehrt'&&!(zug&&zug.i===i)){const P=b.P.slice(b.p+1,b.sam);if(P.length>1)strecke(P,0,FARBE[i],4.4,0)}});if(zug&&zug.P.length>1){strecke(zug.P,0,FARBE[zug.i],8,1);const e=zug.P[zug.P.length-1];punkte.setz(X(e[0]),3,Z(e[1]),zug.voll?20+Math.sin(T*14)*3:14,0,0,0,zug.voll?0xff6a50:0xfffaf0,3);}vormalen();punkte.aus()}
 // Fiete zeigt die erste Fahrt vor: derselbe Weg, der beim Malen entsteht, wächst vom Boot durch die Fische
 let probe=null;function vormalen(){const k=tippt(),b=w.boote[0];if(k!=='weg'&&k!=='strom'||zug||b.st!=='liegt')return;probe=probe||C.teile(C.fahrbar([[b.x,b.y],...(KU===2?[[405,1165],[500,1150],[600,1140]]:[[405,1160],[505,1115],[605,1080]])]),12);const u=Math.min(1,(T%3.4)/2.3),P=probe.slice(0,Math.max(2,Math.ceil(probe.length*u*u*(3-2*u)))),e=P[P.length-1];strecke(P,0,FARBE[0],6.5,0);punkte.setz(X(e[0]),3,Z(e[1]),12,0,0,0,FARBE[0],3)}

@@ -20,7 +20,7 @@ const PLATZ=[[312,1272],[430,1266],[646,1262],[756,1254]];// Liegeplätze der vi
 const LICHT=[590,1340],NEBEL=[430,690,830,960,1700];// so weit reicht die Sicht je Leuchtturmstufe
 const BOOTE=[{n:'Ruderboot',cap:4,v:105,weit:800,L:132},{n:'Segelkutter',cap:5,v:135,weit:1200,L:150},{n:'Fischkutter',cap:7,v:165,weit:1700,L:165},{n:'Dampfkutter',cap:9,v:195,weit:2400,L:185}];
 // Bauplätze: Mitte und Unterkante
-const PLOTS=[[223,1545],[443,1545],[667,1545],[878,1545],[215,1708],[446,1708],[680,1708],[902,1708]];
+const PLOTS=[[212,1556],[436,1530],[676,1538],[890,1562],[226,1722],[452,1704],[690,1716],[906,1742]];
 // was = ein Satz dazu, wofür das Haus gut ist, und einer dazu, was der Ausbau besser macht
 const HAUS={
  saege:{n:'Sägewerk',c:[[20,3,0],[600,45,18],[6000,200,90]],v:[1,2,3,5],was:['Macht aus Baumstämmen Holz.','Sägt jeden Stamm noch besser aus.']},
