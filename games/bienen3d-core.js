@@ -31,7 +31,7 @@ function karte(nr){let q=nr*7919+13;const R=()=>(q=q*16807%2147483647)/214748364
 const K=karte(1);
 // Das Tal wächst Stück für Stück: je vier Felder, vom ersten Stock aus nach außen
 const STUECK=(()=>{const st=FELD[K.stock],frei=FELD.map((_,i)=>i).filter(i=>!K.art[i]).sort((a,b)=>Math.hypot(FELD[a].x-st.x,(FELD[a].y-st.y)*1.1)-Math.hypot(FELD[b].x-st.x,(FELD[b].y-st.y)*1.1)),o=[frei.slice(0,9)];for(let i=9;i<frei.length;i+=4)o.push(frei.slice(i,i+4));return o})();
-const LAND=[0,60,350,1500,5000,14000,35000,80000],WALD=250000;
+const LAND=[0,60,350,1500,5000,14000,35000,80000,180000],WALD=600000;
 // ---------- Spielstand: feld[i] ist 0 (zugewachsen), 1 (frei), {b:Stufe} Beet oder {s:Stufe} Bienenstock ----------
 function fresh(){const feld=FELD.map(()=>0);STUECK[0].forEach(i=>feld[i]=1);feld[K.stock]={s:1};const[a,b]=STUECK[0].filter(i=>i!==K.stock&&FELD[i].y>=FELD[K.stock].y);feld[a]={b:1};feld[b]={b:1};return{v:3,t:0,feld,land:1,nb:0,ns:0,best:1,bs:1,schub:0,wind:0,gebiet:0,tips:{},at:Date.now()}}
 const TAKT=7,SMAX=5;// Sekunden, bis ein Stock voll ist
