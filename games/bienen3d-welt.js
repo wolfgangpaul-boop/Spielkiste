@@ -44,21 +44,28 @@ function wege(g,PP,b){const dicht=PP.map(P=>{const o=[];for(let i=1;i<P.length;i
 const halm=(g,x,y,f)=>{g.strokeStyle=f;g.lineWidth=2.6;g.lineCap='round';g.beginPath();for(const q of[-4,0,4]){g.moveTo(x+q*.5,y);g.lineTo(x+q*1.5,y-9+Math.abs(q)*.5)}g.stroke()};
 // Farben der drei Böden: trockene Sonnenwiese, saftiges Ufer, schattiger Waldgrund. frei und bepflanzt
 const TON={sonne:['#c6d466','#a3bd4e'],bach:['#74cb86','#54ad6c'],wald:['#64a24b','#4d8a3e']};
-function boden(s){if(!BC){BC=document.createElement('canvas');BC.width=TW*TK;BC.height=TH*TK;BT=new T.CanvasTexture(BC);BT.colorSpace=T.SRGBColorSpace;BT.anisotropy=4}
- const g=BC.getContext('2d');same=77;g.setTransform(TK,0,0,TK,-TX*TK,-TY*TK);g.fillStyle='#7fbf55';g.fillRect(TX,TY,TW,TH);
- const x0=TX+90,x1=TX+TW-90,y0=TY+70,y1=TY+TH-70,rx=()=>x0+R()*(x1-x0),ry=()=>y0+R()*(y1-y0);
+// Zwei feste Lagen werden einmal gemalt: unten der Wiesengrund, oben Halme, Ufer und Wege. Beim Setzen wird nur dazwischen neu gemalt, das geht ohne Stocken
+const lage=()=>{const c=document.createElement('canvas');c.width=TW*TK;c.height=TH*TK;const g=c.getContext('2d');g.setTransform(TK,0,0,TK,-TX*TK,-TY*TK);return[c,g]};let UNTEN,OBEN;
+function lagen(){const x0=TX+90,x1=TX+TW-90,y0=TY+70,y1=TY+TH-70,rx=()=>x0+R()*(x1-x0),ry=()=>y0+R()*(y1-y0);same=77;let g;[UNTEN,g]=lage();
+ g.fillStyle='#7fbf55';g.fillRect(TX,TY,TW,TH);
+ 
  for(let i=0;i<26;i++){const x=rx(),y=ry();g.fillStyle=i%2?'rgba(150,208,96,.55)':'rgba(104,178,74,.42)';klecks(g,x,y,90+R()*120,50+R()*60,i)}
  for(let i=0;i<230;i++){const x=rx(),y=ry(),r=16+R()*44;g.fillStyle=R()<.5?'rgba(156,214,104,.5)':'rgba(98,172,72,.34)';g.beginPath();g.ellipse(x,y,r,r*.6,0,0,7);g.fill()}
+ [OBEN,g]=lage();
+ for(let i=0;i<1500;i++){const x=rx(),y=ry();if(Math.abs(x)<520&&Math.abs(y)<640&&i%3===0)continue;if(i%4)halm(g,x,y,R()<.5?'rgba(84,160,64,.75)':'rgba(170,218,108,.8)');else{g.fillStyle=['#fffaf0','#ffc0d0','#ffe27a'][Math.floor(R()*3)];for(const[u,v]of[[0,0],[8,3],[-6,5]]){g.beginPath();g.arc(x+u,y+v,2.6,0,7);g.fill()}}}
+ // Ufer: Sand, mal breiter, mal schmaler
+ for(const[f,w,sd]of[['#6fb84c',BB+32,1],['#d9bd80',BB+22,2],['#f0dca6',BB+15,3]]){g.fillStyle=f;BL.forEach((p,i)=>{const q=BL[i+1]||p,n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/9)||1;for(let k=0;k<n;k++){const x=p[0]+(q[0]-p[0])*k/n,y=p[1]+(q[1]-p[1])*k/n,r=w+(rausch(x*.03+sd,sd*7)-.5)*18;g.beginPath();g.arc(x,y+(rausch(x*.02,sd)-.5)*12,r,0,7);g.fill()}})}
+ g.fillStyle='#c2ab66';klecks(g,-250,775,150,52,2);g.fillStyle='#e6cc94';klecks(g,-250,775,140,45,2);wege(g,PFAD,58);}
+const FX=-500,FY=-640,FW=1000,FH=1280;
+function boden(s){const neu=!BC;let g;if(neu){lagen();[BC]=lage();BT=new T.CanvasTexture(BC);BT.colorSpace=T.SRGBColorSpace;BT.anisotropy=4}g=BC.getContext('2d');g.save();
+ if(neu)g.setTransform(1,0,0,1,0,0),g.drawImage(UNTEN,0,0);else{g.beginPath();g.rect(FX,FY,FW,FH);g.clip();g.setTransform(1,0,0,1,0,0);const q=[(FX-TX)*TK,(FY-TY)*TK,FW*TK,FH*TK];g.drawImage(UNTEN,...q,...q)}g.setTransform(TK,0,0,TK,-TX*TK,-TY*TK);
  // Zugewachsenes: dunkler Grund. Offene Wiese: die Böden gehen weich ineinander über, ohne Raster
  const E=C.FELD.map((f,i)=>({f,i})).filter(({i})=>C.K.art[i]!=='bach');
  for(const{f,i}of E)if(!s.feld[i]){g.fillStyle='rgba(78,146,58,.55)';klecks(g,f.x,f.y,84,78,i*1.7)}
  for(const[r,a]of[[110,.16],[105,.32],[100,.48],[95,.64],[90,.8],[85,1]])for(const{f,i}of E)if(s.feld[i]){g.fillStyle='#'+CO.set('#7fbf55').lerp(C2.set(TON[C.K.boden[i]][0]),a).getHexString();klecks(g,f.x,f.y,r,r*.93,i*1.7)}
  // Beete: gleiche Nachbarn wachsen zu einer Fläche zusammen
  for(const[w,a]of[[1,.55],[.84,.8]]){g.globalAlpha=a;for(const{f,i}of E)if(C.ist(s,i)){const t=TON[C.K.boden[i]][1];for(const j of C.NB[i])if(j>i&&s.feld[j]===s.feld[i])strichZug(g,[[f.x,f.y],[C.FELD[j].x,C.FELD[j].y]],84*w,t);g.fillStyle=t;klecks(g,f.x,f.y+3,72*w,65*w,i*2.3)}}g.globalAlpha=1;
- for(let i=0;i<1500;i++){const x=rx(),y=ry();if(Math.abs(x)<520&&Math.abs(y)<640&&i%3===0)continue;if(i%4)halm(g,x,y,R()<.5?'rgba(84,160,64,.75)':'rgba(170,218,108,.8)');else{g.fillStyle=['#fffaf0','#ffc0d0','#ffe27a'][Math.floor(R()*3)];for(const[u,v]of[[0,0],[8,3],[-6,5]]){g.beginPath();g.arc(x+u,y+v,2.6,0,7);g.fill()}}}
- // Ufer: Sand, mal breiter, mal schmaler
- for(const[f,w,sd]of[['#6fb84c',BB+32,1],['#d9bd80',BB+22,2],['#f0dca6',BB+15,3]]){g.fillStyle=f;BL.forEach((p,i)=>{const q=BL[i+1]||p,n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/9)||1;for(let k=0;k<n;k++){const x=p[0]+(q[0]-p[0])*k/n,y=p[1]+(q[1]-p[1])*k/n,r=w+(rausch(x*.03+sd,sd*7)-.5)*18;g.beginPath();g.arc(x,y+(rausch(x*.02,sd)-.5)*12,r,0,7);g.fill()}})}
- g.fillStyle='#c2ab66';klecks(g,-250,775,150,52,2);g.fillStyle='#e6cc94';klecks(g,-250,775,140,45,2);wege(g,PFAD,58);
+ g.setTransform(1,0,0,1,0,0);if(neu)g.drawImage(OBEN,0,0);else{const q=[(FX-TX)*TK,(FY-TY)*TK,FW*TK,FH*TK];g.drawImage(OBEN,...q,...q)}g.restore();
  BT.needsUpdate=true}
 // ---------- Bach ----------
 function bach(u){const P=[],U=[],I=[],b=BB+24;let l=0;BL.forEach((p,i)=>{const a=BL[Math.max(0,i-1)],q=BL[Math.min(BL.length-1,i+1)],dx=q[0]-a[0],dy=q[1]-a[1],n=Math.hypot(dx,dy)||1;if(i)l+=Math.hypot(p[0]-a[0],p[1]-a[1]);for(const s of[-1,0,1]){P.push(p[0]-dy/n*s*b,-7,p[1]+dx/n*s*b);U.push(l,s*b)}if(i<BL.length-1){const k=i*3;for(const e of[0,1])I.push(k+e,k+e+3,k+e+1,k+e+1,k+e+3,k+e+4)}});
