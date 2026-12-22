@@ -424,9 +424,9 @@ html[data-skin=malen] :is(#tools .tb,.pp){border-radius:8px}
 /* Wortgarten: helles Emailleschild mit Blattrand wie der Blütenkranz */
 html[data-skin=wortgarten]{--k-face:linear-gradient(#fdf6e2,#f2e4c0);--k-ink:#2c4f1a;--k-ts:0 1px 0 #fff;--k-border:3px solid #7f9f43;
  --k-sh:0 0 0 1px #4d6b22,0 3px 0 1px #44601e,0 7px 10px rgba(0,0,0,.35),inset 0 1px 3px rgba(110,90,40,.35);--k-sh-down:0 0 0 1px #4d6b22,inset 0 1px 3px rgba(110,90,40,.35);--lm-bar:#3c5520;--lm-ink:#fdf6e2}
-/* Kugelwirbel: schwarzer Automatenlack mit Chromkante, Schrift im Licht der Punktanzeige */
-html[data-skin=flipper]{--k-face:linear-gradient(#34302e,#161311 60%,#221d1a);--k-ink:#ffb648;--k-ts:0 0 8px rgba(255,140,30,.45);--k-border:2px solid #b9bec4;
- --k-sh:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px #3c3f43,0 3px 0 1px #23252a,0 6px 10px rgba(0,0,0,.45);--k-sh-down:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px #3c3f43}
+/* Kugelwirbel: schwarzer Automatenlack ohne Rand, Schrift im Licht der Punktanzeige */
+html[data-skin=flipper]{--k-face:linear-gradient(#34302e,#161311 60%,#221d1a);--k-ink:#ffb648;--k-ts:0 0 8px rgba(255,140,30,.45);--k-border:0;
+ --k-sh:0 3px 8px rgba(0,0,0,.4);--k-sh-down:0 1px 3px rgba(0,0,0,.4)}
 /* Pfeilwege: Ahornholz mit dunkler Kante wie das Spielbrett */
 html[data-skin=pfeile] #zbtn{background:var(--k-face);color:var(--k-ink);border:var(--k-border);box-shadow:var(--k-sh)}
 html[data-skin=pfeile]{--k-face:linear-gradient(#f9d9a4,#efc283);--k-ink:#5a2c10;--k-ts:0 1px 0 rgba(255,245,220,.7);--k-border:3px solid #8a4e28;
