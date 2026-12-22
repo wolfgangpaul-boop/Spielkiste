@@ -8,18 +8,23 @@ const zz=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floo
 const rausch=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=glatt(0,1,x-i),v=glatt(0,1,y-j);return(zz(i,j)*(1-u)+zz(i+1,j)*u)*(1-v)+(zz(i,j+1)*(1-u)+zz(i+1,j+1)*u)*v};
 let same=11;const R=()=>(same=same*16807%2147483647)/2147483647;
 // ---------- Höhen ----------
-const ART=['sand','klippe','fels','riff','burg'];
+const KREIDE=C.KU===2,ART=KREIDE?['klippe','klippe','fels','riff','klippe']:['sand','klippe','fels','riff','burg'];
 const rand=(k,a)=>.87+.05*Math.sin(a*3+k*2)+.035*Math.sin(a*5+k*4.1)+.02*Math.sin(a*9+k);
 const profil=(k,q,a)=>{switch(ART[k]){case'sand':return 17*(1-q*q)-1;case'klippe':{const n=rausch(Math.cos(a)*3+9,Math.sin(a)*3+9)*.16;return 7*glatt(1.02,.93,q)+80*glatt(.92-n*.4,.78-n,q)+48*glatt(.56-n,.44-n,q)+6*(1-q)-2}
  case'fels':return 6*glatt(1.02,.92,q)+26*glatt(.93,.76,q)-1;case'riff':return 11*glatt(1.02,.6,q)-1;default:return 6*glatt(1.02,.93,q)+34*glatt(.9,.72,q)+4*(1-q)-1}};
 function insel(k,x,y){const[a,b,c,d]=C.INS[k],w=Math.atan2((y-b)/d,(x-a)/c),q=Math.hypot((x-a)/c,(y-b)/d)/rand(k,w);return q<1.15?profil(k,Math.min(q,1.02),w)-(q>1?(q-1)*60:0):-20}
-const ufer=(y,s)=>s>0?1190+34*Math.sin(y*.006+1)+20*Math.sin(y*.015)+(y<900?(900-y)*.32:0):-86-30*Math.sin(y*.007)-18*Math.sin(y*.017+2)-(y<800?(800-y)*.38:0);
+const ufer=(y,s)=>KREIDE?(s>0?1168+40*Math.sin(y*.009+2)+22*Math.sin(y*.021)+(y<900?(900-y)*.3:0):-66-34*Math.sin(y*.008+1)-20*Math.sin(y*.019)-(y<800?(800-y)*.36:0)):s>0?1190+34*Math.sin(y*.006+1)+20*Math.sin(y*.015)+(y<900?(900-y)*.32:0):-86-30*Math.sin(y*.007)-18*Math.sin(y*.017+2)-(y<800?(800-y)*.38:0);
+const e2=d=>Math.max(0,d);
 function land(x,y){const d=Math.max(x-ufer(y,1),ufer(y,-1)-x);let h=-22;if(d>-60){const e=Math.max(0,d);h=glatt(-30,26,d)*27-15+glatt(20,260,e)*(70+60*rausch(x*.006,y*.006))+glatt(240,800,e)*140*rausch(x*.004+5,y*.004);}
+ 
+ // Kreideküste: steile Wand direkt am Wasser, darüber Heide
+ if(KREIDE&&d>-60){const n=rausch(x*.02,y*.02)*22;h=glatt(-20,4,d+n*.4)*22-15+glatt(4,30,d-n)*74+glatt(46,66,d-n*1.6)*46+glatt(66,700,e2(d))*(60+90*rausch(x*.005,y*.005))}
  const k=d>0?glatt(C.KAI-190,C.KAI,y):y>C.KAI?1:0;if(k){const r=glatt(130,420,Math.max(x-1060,44-x))*(70+50*rausch(x*.006,y*.006));h+=(BODEN+r-h)*k}return h}
 const hoehe=(x,y)=>{let h=land(x,y);for(let k=0;k<5;k++)h=Math.max(h,insel(k,x,y));return h};
 // ---------- Gelände ----------
-const SAND=new T.Color(0xf7dfa6),NASS=new T.Color(0xe2bd80),GRAS=new T.Color(0x8ccb58),GRASD=new T.Color(0x78bd4e),FELS=new T.Color(0xb3a99f),FELSD=new T.Color(0x857a78),c=new T.Color();
-function farbe(h,ny,x,y,k){const n=rausch(x*.03,y*.03);if(h<3)c.copy(NASS).lerp(SAND,glatt(-2,3,h));else if(ny<.72&&k!=='sand'){c.copy(FELSD).lerp(FELS,glatt(0,70,h)*.7+.3*((Math.floor(h/13+n)%2)?1:.2))}else if(h<9||k==='sand'&&h<12.5||k==='riff')c.copy(k==='riff'?FELS:SAND);else c.copy(GRASD).lerp(GRAS,n);c.multiplyScalar(.95+.1*n);return c}
+const SAND=new T.Color(0xf7dfa6),NASS=new T.Color(0xe2bd80),GRAS=new T.Color(0x8ccb58),GRASD=new T.Color(0x78bd4e),FELS=new T.Color(0xb3a99f),FELSD=new T.Color(0x857a78),HEIDE=new T.Color(0xb79ad6),c=new T.Color();
+if(KREIDE){SAND.set(0xf4ead2);NASS.set(0xddd6cc);GRAS.set(0x9ccf6a);GRASD.set(0x74b566);FELS.set(0xffffff);FELSD.set(0xd3cfe4)}
+function farbe(h,ny,x,y,k){const n=rausch(x*.03,y*.03);if(h<3)c.copy(NASS).lerp(SAND,glatt(-2,3,h));else if(ny<.72&&k!=='sand'){c.copy(FELSD).lerp(FELS,glatt(0,70,h)*.7+.3*((Math.floor(h/13+n)%2)?1:.2))}else if(h<9||k==='sand'&&h<12.5||k==='riff')c.copy(k==='riff'?FELS:SAND);else{c.copy(GRASD).lerp(GRAS,n);if(KREIDE&&k&&rausch(x*.021+7,y*.03+3)>.56)c.lerp(HEIDE,.85)}c.multiplyScalar(.95+.1*n);return c}
 const LM=new T.MeshToonMaterial({vertexColors:true,gradientMap:M.stufen});
 function faerben(g,k){g.computeVertexNormals();const p=g.attributes.position,n=g.attributes.normal,f=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){farbe(p.getY(i),n.getY(i),p.getX(i)+552,p.getZ(i)/ZS+1000,k);c.toArray(f,i*3)}g.setAttribute('color',new T.BufferAttribute(f,3));const m=new T.Mesh(g,LM);m.receiveShadow=true;return m}
 function inselNetz(k){const[a,b,cx,d]=C.INS[k],nr=ART[k]==='klippe'?26:16,ns=ART[k]==='klippe'?84:60,P=[],I=[];for(let r=0;r<=nr;r++)for(let s=0;s<=ns;s++){const q=Math.pow(r/nr,.72)*1.1,w=s/ns*Math.PI*2,e=q*rand(k,w),x=a+Math.cos(w)*cx*e,y=b+Math.sin(w)*d*e;P.push(X(x),insel(k,x,y),Z(y));if(r<nr&&s<ns){const i=r*(ns+1)+s,j=i+ns+1;I.push(i,i+1,j,j,i+1,j+1)}}
@@ -31,7 +36,7 @@ const WX=-900,WY=-700,WW=2900,WH=2100,WNX=290,WNY=210;
 function abstand(){const n=WNX*WNY,D=new Float32Array(n).fill(999),s=WW/WNX;for(let j=0;j<WNY;j++)for(let i=0;i<WNX;i++)if(hoehe(WX+(i+.5)*s,WY+(j+.5)*s)>0)D[j*WNX+i]=0;
  const f=(i,j,a,b,w)=>{const x=i+a,y=j+b;if(x>=0&&y>=0&&x<WNX&&y<WNY)D[j*WNX+i]=Math.min(D[j*WNX+i],D[y*WNX+x]+w)};
  for(let j=0;j<WNY;j++)for(let i=0;i<WNX;i++){f(i,j,-1,0,1);f(i,j,0,-1,1);f(i,j,-1,-1,1.41);f(i,j,1,-1,1.41)}for(let j=WNY;j--;)for(let i=WNX;i--;){f(i,j,1,0,1);f(i,j,0,1,1);f(i,j,1,1,1.41);f(i,j,-1,1,1.41)}
- const d=new Uint8Array(n*4);for(let i=0;i<n;i++){d[i*4]=Math.min(255,D[i]*s);d[i*4+3]=255}const t=new T.DataTexture(d,WNX,WNY,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t}
+ const d=new Uint8Array(n*4);for(let i=0;i<n;i++){d[i*4]=Math.min(255,D[i]*s);if(C.STROM.length){const q=C.strom(WX+(i%WNX+.5)*s,WY+((i/WNX|0)+.5)*s);d[i*4+1]=q?q[2]*255:0}d[i*4+3]=255}const t=new T.DataTexture(d,WNX,WNY,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t}
 function wellen(){const n=128,d=new Uint8Array(n*n*4),P=[];for(let i=0;i<26;i++)P.push([R()*n,R()*n]);for(let j=0;j<n;j++)for(let i=0;i<n;i++){let a=1e9,b=1e9;for(const[x,y]of P){let u=Math.abs(x-i),v=Math.abs(y-j);u=Math.min(u,n-u);v=Math.min(v,n-v);const q=u*u+v*v;if(q<a){b=a;a=q}else if(q<b)b=q}const e=Math.sqrt(b)-Math.sqrt(a),k=(j*n+i)*4;d[k]=255*glatt(3.4,.4,e);d[k+1]=Math.min(255,Math.sqrt(a)*14);d[k+3]=255}const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.wrapS=t.wrapT=1000;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t}
 function wasser(){const u={uT:{value:0},uD:{value:abstand()},uW:{value:wellen()},uK:{value:0}},m=new T.MeshLambertMaterial({color:0xffffff});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vK;').replace('#include <begin_vertex>',`#include <begin_vertex>\nvK=vec2(position.x+552.,position.z/${ZS}+1000.);`);
@@ -44,6 +49,7 @@ function wasser(){const u={uT:{value:0},uD:{value:abstand()},uW:{value:wellen()}
   // Comic: klare Farbflächen und gezeichnete Wellenlinien statt Verläufen
   float cw=w+3.*sin(vK.x*.018+uT*.5)+(b.g-.4)*10.;vec3 z=mix(vec3(.42,.88,.82),vec3(.14,.68,.79),step(26.,cw));z=mix(z,vec3(.07,.55,.73),step(64.,cw));z=mix(z,vec3(.045,.45,.67),step(118.,cw));
   z+=vec3(.20,.24,.2)*smoothstep(.52,.62,a.r)*smoothstep(.42,.5,b.g)*mix(1.,.36,step(118.,cw));z=mix(z,vec3(1.,.995,.96),clamp(step(w,6.5+2.*sin(uT*1.1+vK.x*.03))+step(.35,s1),0.,1.));
+  {float sg=texture2D(uD,clamp(q,.003,.997)).g+.10*(a.r-.3);z=mix(z,mix(z,vec3(.50,.93,.90),.42),step(.34,sg)*step(6.,w));z=mix(z,vec3(.80,.98,.95),step(.30,sg)*step(sg,.38)*step(6.,w)*step(.25,b.g));}
   diffuseColor.rgb=z;`)};
  const g=new T.PlaneGeometry(5200,4600*ZS);g.rotateX(-Math.PI/2);g.translate(0,0,Z(200));const o=new T.Mesh(g,m);o.receiveShadow=true;o.userData.u=u;return o}
 // ---------- Die Stadt wächst: erst Strand und ein Steg, dann Kaimauer, zweiter und dritter Steg ----------
@@ -90,7 +96,13 @@ function kai(){let b=new M.Bau();same=5;const teile={stege:[]};// Kaimauer aus r
 function baeume(s){const b=new M.Bau();same=s>0?31:47;let n=0;for(let i=0;i<400&&n<46;i++){const y=60+R()*2000,x=s>0?1120+R()*900:-20-R()*900,h=land(x,y);if(h<18||h>150||y>C.KAI&&Math.max(x-1060,44-x)<60)continue;n++;const a=b.l.length;M.baum(b,0,0,.85+R()*.7);for(const g of b.l.slice(a))g.translate(X(x),h-3,Z(y))}return b.fertig()}
 function schmuck(){const b=new M.Bau();same=19;const S=(k,x,y,f)=>{const n=b.l.length;f(b);for(const g of b.l.slice(n))g.translate(X(x),insel(k,x,y)-1,Z(y))};
  // Felsbrocken an den Inselrändern
- [[1,22,30],[2,11,17],[3,11,17],[4,12,18],[0,4,11]].forEach(([k,n,r])=>{const[a,q,c1,d]=C.INS[k];for(let i=0;i<n;i++){const w=i/n*6.283+R()*.3,e=rand(k,w)*(.93+R()*.07),x=a+Math.cos(w)*c1*e,y=q+Math.sin(w)*d*e,s=r*(.45+R()*.6);b.add(new T.IcosahedronGeometry(s,2),i%3?F.steind:F.stein,X(x),s*.1,Z(y),{sx:1+R()*.5,sy:.75+R()*.35,sz:.9+R()*.3,ry:R()*3,v:.35})}});
+ [[1,22,30],[2,11,17],[3,11,17],[4,12,18],[0,4,11]].forEach(([k,n,r])=>{const[a,q,c1,d]=C.INS[k];for(let i=0;i<n;i++){const w=i/n*6.283+R()*.3,e=rand(k,w)*(.93+R()*.07),x=a+Math.cos(w)*c1*e,y=q+Math.sin(w)*d*e,s=r*(.45+R()*.6);b.add(new T.IcosahedronGeometry(s,2),KREIDE?(i%3?0xf4f0ee:0xd2cde0):i%3?F.steind:F.stein,X(x),s*.1,Z(y),{sx:1+R()*.5,sy:.75+R()*.35,sz:.9+R()*.3,ry:R()*3,v:.35})}});
+ if(KREIDE){for(const[k,n,rx]of[[0,7,96],[1,7,90],[4,9,110]]){const[a,q]=C.INS[k];for(let i=0;i<n;i++){const w=i*.9+k,e=.25+R()*.5;S(k,a+Math.cos(w)*rx*e,q+Math.sin(w)*46*e,b=>i%3?M.busch(b,0,0,11+R()*7,[F.lila,F.weiss,F.lila][i%3]):M.baum(b,0,0,.85+R()*.3))}}
+  for(const[x,y]of[[795,1185],[968,1165],[950,1205]])S(2,x,y,b=>M.busch(b,0,0,12,F.lila));
+  // Felsentor aus Kreide im offenen Wasser, darauf Möwenplätze
+  S(3,775,640,b=>{const K=0xf6eee0,D=0xd8cbc2;for(const[x,r0,r1,h]of[[-62,30,21,92],[58,34,24,84]]){b.zyl(r0,r1,h,K,x,-6,0,{n:9,v:.3});b.add(new T.IcosahedronGeometry(r1+6,1),K,x,h-8,0,{sy:.8,v:.2})}b.add(new T.TorusGeometry(56,19,7,14,Math.PI),K,-2,64,0,{sy:.72,sz:1.15,v:.25});b.kugel(20,F.laub,-6,116,0,{sx:2.4,sy:.42,sz:1,n:10});b.kugel(9,F.lila,18,121,5,{sx:1.5,sy:.6,n:8});for(const[x,z,q]of[[-100,14,15],[98,18,17],[8,26,11]])b.add(new T.IcosahedronGeometry(q,1),D,x,2,z,{sy:.7})});
+  // kleines Leuthaus der Küstenwache oben auf der linken Klippe
+  S(0,232,880,b=>{const n=b.l.length;b.box(44,30,32,F.weiss,0,0,0,{r:2});b.box(52,9,40,F.dach,0,30,0,{r:3});b.box(40,9,26,F.dachd,0,38,0,{r:3});b.box(10,18,3,F.blau,0,0,16.5,{r:1});b.zyl(1.6,1.6,54,F.holzd,34,0,0,{n:6});b.box(22,13,1.6,F.rot,46,40,0,{r:.5})});return b.fertig()}
  for(let i=0;i<9;i++){const w=i*.7,x=885+Math.cos(w)*(90+i*9),y=850+Math.sin(w)*(34+i*3);S(1,x,y,b=>M.baum(b,0,0,.95+R()*.4))}for(const[x,y]of[[760,880],[960,905],[1010,840],[850,905]])S(1,x,y,b=>M.busch(b,0,0,13,F.weiss));
  for(const[x,y]of[[795,1185],[968,1165],[950,1205]])S(2,x,y,b=>M.busch(b,0,0,12,F.rosa));
  S(0,190,1010,b=>{b.zyl(2,2,44,F.weiss,0,0,0,{n:8});b.add(new T.ConeGeometry(30,14,12),F.rot,0,46,0,{v:.1});b.box(22,3,42,F.blau,34,4,8,{r:1,ry:.4})});S(0,270,1015,b=>M.busch(b,0,0,13));S(0,110,1025,b=>M.busch(b,0,0,11,F.rosa));S(0,235,1045,b=>{b.add(new T.CylinderGeometry(4,5,46,9),F.holzh,0,7,0,{rz:1.5,ry:.5})});
@@ -110,7 +122,7 @@ function wolken(){const G=[5,23,61].map(sd=>wolkenform(sd,6)),L=[[],[],[]];same=
  const A=new T.Matrix4(),V=new T.Vector3(),MS=G.map((g,k)=>{const m=new T.InstancedMesh(g,WM,L[k].length);m.frustumCulled=false;return m});
  return{MS,setz(sicht,t,dt){MS.forEach((m,k)=>{let i=0;for(const w of L[k]){const z=w.fest&&sicht>1600||w.d>sicht+w.r*.66||w.fest?1:0;if(w.s==null)w.s=z;else if(z<w.s)w.s=Math.max(z,w.s-dt*1.9);else w.s=Math.min(z,w.s+dt);
    const e=w.s>=1?1:w.s*(1+.45*Math.sin(w.s*Math.PI)),r=w.r*e||.001,at=1+.035*Math.sin(t*.6+w.ph);if(w.s<=0)continue;A.makeRotationY(w.dr);A.scale(V.set(r*at,r*.84/at,r*at));A.setPosition(X(w.x)+Math.sin(t*.16+w.ph)*13,20+w.h+Math.sin(t*.45+w.ph)*4+(w.fest?16:0)+(1-w.s)*50,Z(w.y));m.setMatrixAt(i++,A)}m.count=i;if(m.children[0])m.children[0].count=i;m.visible=i>0;m.instanceMatrix.needsUpdate=true})}}}
-window.Welt={X,Z,ZS,BODEN,hoehe,boden,STEGE,MAUER,VOLL,bau(sz){const w=wasser();sz.add(w);for(let k=0;k<5;k++)sz.add(inselNetz(k));const K=kai();sz.add(kueste(1),kueste(-1),K.mauer,K.strand,K.gruen,...K.stege,schmuck(),baeume(1),baeume(-1));
+window.Welt={wolkenform,WM,X,Z,ZS,BODEN,hoehe,boden,STEGE,MAUER,VOLL,bau(sz){const w=wasser();sz.add(w);for(let k=0;k<5;k++)sz.add(inselNetz(k));const K=kai();sz.add(kueste(1),kueste(-1),K.mauer,K.strand,K.gruen,...K.stege,schmuck(),baeume(1),baeume(-1));
  boden(C.fresh());const g=new T.PlaneGeometry(BX1-BX0,(BY1-C.KAI)*ZS);g.rotateX(-Math.PI/2);const BK=new T.MeshToonMaterial({map:BT,gradientMap:M.stufen,transparent:true,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:900}),b=new T.Mesh(g,BK);b.position.set(X((BX0+BX1)/2),BODEN+.6,(Z(C.KAI)+Z(BY1))/2);b.receiveShadow=true;sz.add(b);
- const wr=M.wrack();wr.position.set(X(880),-4,Z(607));wr.rotation.set(.22,.35,.1);wr.scale.setScalar(1.15);const ru=M.ruine();ru.position.set(X(380),insel(4,400,285)-2,Z(285));ru.scale.setScalar(1.35);const wo=wolken();sz.add(wr,ru,...wo.MS);return{wasser:w,wolken:wo,kai:K,LM,WM}}};
+ const wo=wolken();sz.add(...wo.MS);if(!KREIDE){const wr=M.wrack();wr.position.set(X(880),-4,Z(607));wr.rotation.set(.22,.35,.1);wr.scale.setScalar(1.15);const ru=M.ruine();ru.position.set(X(380),insel(4,400,285)-2,Z(285));ru.scale.setScalar(1.35);sz.add(wr,ru)}return{wasser:w,wolken:wo,kai:K,LM,WM}}};
 })();
