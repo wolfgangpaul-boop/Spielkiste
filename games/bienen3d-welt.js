@@ -3,6 +3,9 @@
 (function(){
 'use strict';
 const T=THREE,C=BienenCore,M=BM,F=M.F,WALDG=window.STAND.g===1,ACKER=window.STAND.g===2,WEIN=window.STAND.g===3,ALM=window.STAND.g===4,LICHT=ACKER||WEIN||ALM,GRUND=['#7fbf55','#66ab58','#97c257','#b3bf5c','#85c274'][window.STAND.g],BB=42,HOF=[-290,712],TOR=[318,-690],FORST=[120,-850],WEISER=[352,690];
+// Die Stimmung des Tals: Farben der Laubbäume, Ton des Bodens, Licht, Himmel und was durch die Luft fällt
+const STIL=Object.assign({ton:[1,1,1]},{bluete:{laub:[0xffb3d0,0xff8fba,0xffd3e4,0xfff0f5],ton:[1.03,1.02,1],fall:[0xffb3d0,0xffd3e4]},herbst:{laub:[0xf08a2c,0xe05a2a,0xf6bb3a,0xc9482e],ton:[1.16,.95,.66],wild:[1.7,.95,.5],fall:[0xf08a2c,0xe05a2a,0xf6bb3a],sonne:0xffdfae},
+ winter:{schnee:.5,ton:[1,1,1],fall:[0xffffff],luft:0xd6e6f2,sonne:0xfff4e6},mond:{ton:[.5,.74,1.3],sonne:0xb4c8ff,sk:.95,himmel:0x93abff,hk:1.1,luft:0x24406e,funken:1},abend:{ton:[1.02,.96,.92],sonne:0xffcf9e,sk:1.05,himmel:0xffd2c0,luft:0xf6c79a}}[C.talArt(window.STAND.tal).id]);
 const glatt=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};
 const zz=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
 const rausch=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=glatt(0,1,x-i),v=glatt(0,1,y-j);return(zz(i,j)*(1-u)+zz(i+1,j)*u)*(1-v)+(zz(i,j+1)*(1-u)+zz(i+1,j+1)*u)*v};
@@ -16,7 +19,7 @@ function hoehe(x,y){const ba=Math.abs(y-e0[1])<520?bachAb(x,y):999,s=Math.abs(x)
  let h=(glatt(0,320,s)*70+glatt(260,900,s)*140*rausch(x*.004+3,y*.004))*frei+glatt(-720,-1050,y)*90+glatt(-950,-1500,y)*130*rausch(x*.004,y*.004+9);
  h+=(rausch(x*.011,y*.011)-.5)*6*glatt(70,140,ba)*(s>-60||Math.abs(y)>610?1:.25);const u=glatt(BB+24,BB-10,ba);return h*(1-u)-24*u}
 // ---------- Gelände mit Jahreszeiten: der Ton wechselt, im Winter deckt Schnee alles zu ----------
-const TX=-1000,TY=-1080,TW=2000,TH=2500,TK=.72,jz={ton:{value:new T.Color(1,1,1)}};let BC,BT;const CO=new T.Color(),C2=new T.Color();
+const TX=-1000,TY=-1080,TW=2000,TH=2500,TK=.72,jz={ton:{value:new T.Color(...STIL.ton)}};let BC,BT;const CO=new T.Color(),C2=new T.Color();
 function gelaende(){const xs=[],ys=[];for(let v=-1900;v<-540;v+=Math.max(20,(-540-v)*.16))xs.push(v);for(let v=-540;v<=540;v+=15)xs.push(v);for(let v=560;v<1950;v+=Math.max(20,(v-540)*.16))xs.push(v);
  for(let v=-2100;v<-700;v+=Math.max(20,(-700-v)*.16))ys.push(v);for(let v=-700;v<800;v+=Math.abs(v-e0[1])<330?12:22)ys.push(v);for(let v=800;v<1900;v+=50)ys.push(v);
  const n=xs.length,P=[],U=[],I=[],K=[],c=new T.Color(),dk=new T.Color(.86,.93,.86);ys.forEach((y,j)=>xs.forEach((x,i)=>{const h=hoehe(x,y);P.push(x,h,y);U.push((x-TX)/TW,1-(y-TY)/TH);
@@ -25,7 +28,7 @@ function gelaende(){const xs=[],ys=[];for(let v=-1900;v<-540;v+=Math.max(20,(-54
  const m=new T.MeshLambertMaterial({map:BT,vertexColors:true});m.onBeforeCompile=s=>{s.uniforms.uSn=M.schnee;s.uniforms.uTon=jz.ton;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform float uSn;uniform vec3 uTon;').replace('#include <color_fragment>',`#include <color_fragment>
   diffuseColor.rgb*=uTon;float fl=.5+.25*sin(vW.x*.021+sin(vW.z*.017)*2.)+.25*sin(vW.z*.026+sin(vW.x*.013)*2.3);
-  vec3 we=mix(vec3(.80,.88,.98),vec3(.96,.98,1.),smoothstep(.3,.75,dot(diffuseColor.rgb,vec3(.5))+.35));diffuseColor.rgb=mix(diffuseColor.rgb,we,step(fl,uSn*1.3-.15)*step(-4.,vW.y)*.93);`)};
+  vec3 we=mix(vec3(.60,.74,.90),vec3(.80,.88,.96),smoothstep(.2,.62,fl));diffuseColor.rgb=mix(diffuseColor.rgb,we,step(.01,uSn)*mix(1.,.4,smoothstep(.02,.1,diffuseColor.r-diffuseColor.g))*step(-4.,vW.y)*.93);`)};
  const o=new T.Mesh(g,m);o.receiveShadow=true;return o}
 // ---------- Bodenkarte ----------
 // Ein Weg am Talrand: vom Hof an den Feldern entlang, über den Steg und durchs Tor in den Wald. Ein zweiter Arm führt nach vorn hinaus
@@ -94,7 +97,7 @@ function wald(seite){same=seite?97:31;const L=[],alt=WALD.flatMap(m=>m.userData.
  if(!seite)C.K.art.forEach((a,i)=>a==='baum'&&L.push([C.FELD[i].x,C.FELD[i].y+6,1.9])),L.push([-430,905,1.3],[-338,968,1.1],[-352,868,.9],[-110,935,1.2],[20,890,1],[90,985,1.4],[-20,1030,1.2],[420,925,1.2],[470,1010,1.4],[180,900,.9],[-230,1040,1.3],[-520,1040,1.4]);if(LICHT)for(let i=L.length;i--;)if(imAcker(L[i][0],L[i][1],42))L.splice(i,1);
  for(let i=0;i<3200&&L.length<(LICHT?seite?60:95:seite?130:190);i++){const oben=i%2,x=seite?(i%4<2?-1:1)*(760+R()*760):oben?(R()-.5)*1500:(i%4?1:-1)*(505+R()*280),y=seite?-1100+R()*2100:oben?-665-Math.pow(R(),.8)*560:-650+R()*1600;const k=y<-640?1.2+R()*.5:1+R()*.6;if(ok(x,y,LICHT?92:y<-640?66:78))L.push([x,y,k])}
  // Im Wald sind die meisten Bäume Tannen
- const gr=new T.Group();for(const[geo,LL]of WALDG?[[M.tanneGeo(),L.filter((_,i)=>i>2&&i%4)],[M.baumGeo(),L.filter((_,i)=>i<3||i%4===0)]]:WEIN?[[M.zypGeo(),L.filter((_,i)=>i>2&&i%5<3)],[M.baumGeo(),L.filter((_,i)=>i<3||i%5>2)]]:ALM?[[M.tanneGeo(),L.filter((_,i)=>i>2)],[M.baumGeo(),L.slice(0,3)]]:[[M.baumGeo(),L]]){const m=new T.InstancedMesh(geo,M.mat,LL.length);m.userData.L=LL;LL.forEach(([x,y,k],i)=>{EU.set(0,R()*6.3,0);TM.compose(V.set(x,hoehe(x,y)-3,y),QU.setFromEuler(EU),S.set(k*1.35,k*(1.25+R()*.25),k*1.35));m.setMatrixAt(i,TM)});m.castShadow=true;m.frustumCulled=false;WALD.push(m);gr.add(m)}return gr}
+ const BG=()=>M.baumGeo(STIL.laub),gr=new T.Group();for(const[geo,LL,nadel]of WALDG?[[M.tanneGeo(),L.filter((_,i)=>i>2&&i%4),1],[BG(),L.filter((_,i)=>i<3||i%4===0)]]:WEIN?[[M.zypGeo(),L.filter((_,i)=>i>2&&i%5<3),1],[BG(),L.filter((_,i)=>i<3||i%5>2)]]:ALM?[[M.tanneGeo(),L.filter((_,i)=>i>2),1],[BG(),L.slice(0,3)]]:[[BG(),L]]){const m=new T.InstancedMesh(geo,M.mat,LL.length);m.userData.L=LL;LL.forEach(([x,y,k],i)=>{EU.set(0,R()*6.3,0);TM.compose(V.set(x,hoehe(x,y)-3,y),QU.setFromEuler(EU),S.set(k*1.35,k*(1.25+R()*.25),k*1.35));m.setMatrixAt(i,TM);if(STIL.laub&&!nadel)m.setColorAt(i,C2.set(STIL.laub[(i*7+(i>>2))%STIL.laub.length]))});if(STIL.schnee)M.verschneit(geo);m.castShadow=true;m.frustumCulled=false;WALD.push(m);gr.add(m)}return gr}
 // Was in so einem Tal eben steht und liegt. Alles klein und am Rand, nichts davon lässt sich antippen
 function schmuck(){const b=new M.Bau();same=19;const S=(x,y,f,ry)=>{const n=b.l.length,m=b.g.length;f(b);for(const g of[...b.l.slice(n),...b.g.slice(m)]){if(ry)g.rotateY(ry);g.translate(x,hoehe(x,y),y)}};
  const gras=(b,k,c)=>{for(let i=0;i<k;i++){const a=i*2.4,h=13+i*5%9;b.add(new T.ConeGeometry(2.5,h,3),c||(i%2?F.laub:F.laubd),Math.cos(a)*5,h/2,Math.sin(a)*4,{rz:-Math.cos(a)*.35,rx:Math.sin(a)*.3})}},stein=(b,x,z,r)=>b.add(new T.IcosahedronGeometry(r,1),r>9?F.stein:F.steind,x,r*.25,z,{sx:1.2,sy:.75,ry:r+x,v:.35});
@@ -119,8 +122,9 @@ function schmuck(){const b=new M.Bau();same=19;const S=(x,y,f,ry)=>{const n=b.l.
  // Trockenmauern und Fässer am Weinberg, Findlinge und Milchkannen auf der Alm
  if(WEIN){for(const[x,y,l,r]of[[-250,850,430,.05],[-330,-722,400,-.05]])SB(x,y,b=>{for(let i=0,n=Math.round(l/21);i<n;i++)for(let k=0;k<2;k++)b.box(21+i*7%5,11,15,[0xe2cfa8,0xd2bd94,0xeddcb8][(i*2+k)%3],(i-n/2+k*.5)*21,k*9,0,{r:3.4,ry:(i%3-1)*.05})},r);for(const[x,y,q]of[[-424,628,.2],[500,508,-.5],[74,846,.4]])SB(x,y,b=>{for(const[u,v]of[[-14,0],[14,2]]){b.zyl(11,11,25,F.holz,u,0,v,{n:12});for(const k of[4,17])b.zyl(12,12,2.6,F.dunkel,u,k,v,{n:12,v:0})}},q)}
  if(ALM){for(const[x,y,k]of[[-455,615,1],[505,520,1.2],[-500,-330,1.5],[-120,870,1.1],[70,1060,1.5],[-300,1000,1.7],[548,-60,1.4],[-400,1180,1.4]])SB(x,y,b=>{for(const[u,v,r]of[[0,0,24],[27,8,14],[-20,14,10]])b.add(new T.IcosahedronGeometry(r*k,1),r>20?0xb8c0cd:0xcbd1db,u*k,r*k*.4,v*k,{sy:.8,ry:u+x,v:.35});gras(b,5)});SB(-178,668,b=>{for(const x of[-10,10]){b.zyl(8,8,14,0xc3cfdc,x,0,0,{n:11});b.zyl(8,5,5,0xd5dfe9,x,14,0,{n:11,v:0})}})}
- if(ACKER){SB(-415,640,b=>{M.ballenB(b,-20,0,0,16,32,.2);M.ballenB(b,20,0,6,16,32,-.1);M.ballenB(b,0,29,3,16,32,.05)});SB(455,-600,b=>M.ballenB(b,0,0,0,17,34,.6));SB(60,836,b=>M.traktor(b),.35);SB(505,505,b=>M.ballenB(b,0,0,0,17,34,-.4));for(const[x,y,l,r]of[[-250,850,430,-.05],[-330,-722,400,.05]])SB(x,y,b=>M.zaun(b,0,0,l,0),-r)}
+ if(ACKER){SB(-415,640,b=>{M.ballenB(b,-20,0,0,16,32,.2);M.ballenB(b,20,0,6,16,32,-.1);M.ballenB(b,0,29,3,16,32,.05)});SB(455,-600,b=>M.ballenB(b,0,0,0,17,34,.6));SB(505,505,b=>M.ballenB(b,0,0,0,17,34,-.4));for(const[x,y,l,r]of[[-250,850,430,-.05],[-330,-722,400,.05]])SB(x,y,b=>M.zaun(b,0,0,l,0),-r)}
  S(...WEISER,b=>{b.box(8,78,8,F.holzd,0,0,0,{r:2});for(const[y,q,c]of[[60,1,F.holzh],[45,-1,F.holzh],[30,1,F.holz]]){b.box(44,11,5,c,q*13,y,5,{r:1.4,ry:q*-.2});b.add(new T.ConeGeometry(7.6,10,4),c,q*39,y+5.5,5-q*0,{rz:-q*Math.PI/2,sz:.4,v:0})}gras(b,6);stein(b,-12,6,8)},-.1);
  return b.fertig()}
-window.Tal={bachAb,HOF,TOR,FORST,WEISER,hoehe,boden,kurve,wald,jz,bau(s,sz){boden(s);const u={value:0};sz.add(gelaende(),bach(u),wald(),schmuck());if(AECKER.length)sz.add(saaten());if(ALM)for(const[x,y,k,r]of[[-470,-1330,2.5,0],[90,-1500,3.4,.7],[620,-1350,2.6,1.6],[-1150,-1200,2.8,2],[1250,-1150,3,.4]]){const o=M.berg(k);o.position.set(x,hoehe(x,y)-40,y);o.rotation.y=r;sz.add(o)}return{uT:u}}};
+M.schnee.value=STIL.schnee||0;
+window.Tal={STIL,PFAD,bachAb,HOF,TOR,FORST,WEISER,hoehe,boden,kurve,wald,jz,bau(s,sz){boden(s);const u={value:0};sz.add(gelaende(),bach(u),wald(),schmuck());if(AECKER.length)sz.add(saaten());if(ALM)for(const[x,y,k,r]of[[-470,-1330,2.5,0],[90,-1500,3.4,.7],[620,-1350,2.6,1.6],[-1150,-1200,2.8,2],[1250,-1150,3,.4]]){const o=M.berg(k);o.position.set(x,hoehe(x,y)-40,y);o.rotation.y=r;sz.add(o)}return{uT:u}}};
 })();
