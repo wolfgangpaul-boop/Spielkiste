@@ -36,7 +36,16 @@ const WX=-900,WY=-700,WW=2900,WH=2100,WNX=290,WNY=210;
 function abstand(){const n=WNX*WNY,D=new Float32Array(n).fill(999),s=WW/WNX;for(let j=0;j<WNY;j++)for(let i=0;i<WNX;i++)if(hoehe(WX+(i+.5)*s,WY+(j+.5)*s)>0)D[j*WNX+i]=0;
  const f=(i,j,a,b,w)=>{const x=i+a,y=j+b;if(x>=0&&y>=0&&x<WNX&&y<WNY)D[j*WNX+i]=Math.min(D[j*WNX+i],D[y*WNX+x]+w)};
  for(let j=0;j<WNY;j++)for(let i=0;i<WNX;i++){f(i,j,-1,0,1);f(i,j,0,-1,1);f(i,j,-1,-1,1.41);f(i,j,1,-1,1.41)}for(let j=WNY;j--;)for(let i=WNX;i--;){f(i,j,1,0,1);f(i,j,0,1,1);f(i,j,1,1,1.41);f(i,j,-1,1,1.41)}
- const d=new Uint8Array(n*4);for(let i=0;i<n;i++){d[i*4]=Math.min(255,D[i]*s);if(C.STROM.length){const q=C.strom(WX+(i%WNX+.5)*s,WY+((i/WNX|0)+.5)*s);d[i*4+1]=q?q[2]*255:0}d[i*4+3]=255}const t=new T.DataTexture(d,WNX,WNY,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t}
+ const d=new Uint8Array(n*4);for(let i=0;i<n;i++){d[i*4]=Math.min(255,D[i]*s);d[i*4+3]=255}const t=new T.DataTexture(d,WNX,WNY,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t}
+// Strömung: geschwungene Schaumlinien, hinten spitz und vorn rund, die mit dem Wasser ziehen. Keine eigene Fläche, nur Zeichnung auf dem Meer
+function strich(B,u){const L=C.teile(B.P,22),P=[],U=[],I=[];let l=0;L.forEach((p,i)=>{const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],dx=b[0]-a[0],dz=(b[1]-a[1])*ZS,n=Math.hypot(dx,dz)||1;if(i)l+=Math.hypot(p[0]-a[0],(p[1]-a[1])*ZS);for(const s of[-1,1]){P.push(X(p[0])-dz/n*s*B.b*1.12,1.5,Z(p[1])+dx/n*s*B.b*1.12);U.push(l,s)}if(i<L.length-1){const k=i*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('fl',new T.Float32BufferAttribute(U,2));g.setIndex(I);const m=new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,side:T.DoubleSide});
+ m.onBeforeCompile=s=>{s.uniforms.uT=u.uT;s.uniforms.uL={value:l};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 fl;varying vec2 vF;').replace('#include <begin_vertex>','#include <begin_vertex>\nvF=fl;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vF;uniform float uT,uL;float hs(float x){return fract(sin(x*12.9898+4.1)*43758.5453);}').replace('#include <color_fragment>',`
+  float al=0.;vec3 fa=vec3(1.);float av=fwidth(vF.y)*.8;for(int i=0;i<4;i++){float k=float(i),le=330.+120.*hs(k+2.),q=vF.x/le-uT*(.10+.035*hs(k+3.))+hs(k*7.),n=floor(q),p=fract(q);
+   float c=-.62+.41*k+.17*sin(vF.x*.021+k*2.1+uT*.3)+.12*(hs(n*3.+k)-.5),w=(.062+.045*hs(n+k*5.))*pow(smoothstep(.0,.62,p),1.4)*sqrt(clamp((.74-p)/.045,0.,1.));
+   float a=smoothstep(w+av,w-av*.4,abs(vF.y-c))*step(.004,w);bool h2=hs(n*2.+k*3.)>.55;if(a>al){al=a;fa=h2?vec3(1.,.995,.96):vec3(.50,.90,.90);}}
+  al*=smoothstep(0.,90.,vF.x)*smoothstep(uL,uL-90.,vF.x);if(al<.02)discard;diffuseColor=vec4(fa,al);`)};const o=new T.Mesh(g,m);o.renderOrder=1;o.frustumCulled=false;return o}
 function wellen(){const n=128,d=new Uint8Array(n*n*4),P=[];for(let i=0;i<26;i++)P.push([R()*n,R()*n]);for(let j=0;j<n;j++)for(let i=0;i<n;i++){let a=1e9,b=1e9;for(const[x,y]of P){let u=Math.abs(x-i),v=Math.abs(y-j);u=Math.min(u,n-u);v=Math.min(v,n-v);const q=u*u+v*v;if(q<a){b=a;a=q}else if(q<b)b=q}const e=Math.sqrt(b)-Math.sqrt(a),k=(j*n+i)*4;d[k]=255*glatt(3.4,.4,e);d[k+1]=Math.min(255,Math.sqrt(a)*14);d[k+3]=255}const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.wrapS=t.wrapT=1000;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t}
 function wasser(){const u={uT:{value:0},uD:{value:abstand()},uW:{value:wellen()},uK:{value:0}},m=new T.MeshLambertMaterial({color:0xffffff});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vK;').replace('#include <begin_vertex>',`#include <begin_vertex>\nvK=vec2(position.x+552.,position.z/${ZS}+1000.);`);
@@ -49,7 +58,7 @@ function wasser(){const u={uT:{value:0},uD:{value:abstand()},uW:{value:wellen()}
   // Comic: klare Farbflächen und gezeichnete Wellenlinien statt Verläufen
   float cw=w+3.*sin(vK.x*.018+uT*.5)+(b.g-.4)*10.;vec3 z=mix(vec3(.42,.88,.82),vec3(.14,.68,.79),step(26.,cw));z=mix(z,vec3(.07,.55,.73),step(64.,cw));z=mix(z,vec3(.045,.45,.67),step(118.,cw));
   z+=vec3(.20,.24,.2)*smoothstep(.52,.62,a.r)*smoothstep(.42,.5,b.g)*mix(1.,.36,step(118.,cw));z=mix(z,vec3(1.,.995,.96),clamp(step(w,6.5+2.*sin(uT*1.1+vK.x*.03))+step(.35,s1),0.,1.));
-  {float sg=texture2D(uD,clamp(q,.003,.997)).g+.10*(a.r-.3);z=mix(z,mix(z,vec3(.50,.93,.90),.42),step(.34,sg)*step(6.,w));z=mix(z,vec3(.80,.98,.95),step(.30,sg)*step(sg,.38)*step(6.,w)*step(.25,b.g));}
+
   diffuseColor.rgb=z;`)};
  const g=new T.PlaneGeometry(5200,4600*ZS);g.rotateX(-Math.PI/2);g.translate(0,0,Z(200));const o=new T.Mesh(g,m);o.receiveShadow=true;o.userData.u=u;return o}
 // ---------- Die Stadt wächst: erst Strand und ein Steg, dann Kaimauer, zweiter und dritter Steg ----------
@@ -122,7 +131,7 @@ function wolken(){const G=[5,23,61].map(sd=>wolkenform(sd,6)),L=[[],[],[]];same=
  const A=new T.Matrix4(),V=new T.Vector3(),MS=G.map((g,k)=>{const m=new T.InstancedMesh(g,WM,L[k].length);m.frustumCulled=false;return m});
  return{MS,setz(sicht,t,dt){MS.forEach((m,k)=>{let i=0;for(const w of L[k]){const z=w.fest&&sicht>1600||w.d>sicht+w.r*.66||w.fest?1:0;if(w.s==null)w.s=z;else if(z<w.s)w.s=Math.max(z,w.s-dt*1.9);else w.s=Math.min(z,w.s+dt);
    const e=w.s>=1?1:w.s*(1+.45*Math.sin(w.s*Math.PI)),r=w.r*e||.001,at=1+.035*Math.sin(t*.6+w.ph);if(w.s<=0)continue;A.makeRotationY(w.dr);A.scale(V.set(r*at,r*.84/at,r*at));A.setPosition(X(w.x)+Math.sin(t*.16+w.ph)*13,20+w.h+Math.sin(t*.45+w.ph)*4+(w.fest?16:0)+(1-w.s)*50,Z(w.y));m.setMatrixAt(i++,A)}m.count=i;if(m.children[0])m.children[0].count=i;m.visible=i>0;m.instanceMatrix.needsUpdate=true})}}}
-window.Welt={wolkenform,WM,X,Z,ZS,BODEN,hoehe,boden,STEGE,MAUER,VOLL,bau(sz){const w=wasser();sz.add(w);for(let k=0;k<5;k++)sz.add(inselNetz(k));const K=kai();sz.add(kueste(1),kueste(-1),K.mauer,K.strand,K.gruen,...K.stege,schmuck(),baeume(1),baeume(-1));
+window.Welt={wolkenform,WM,X,Z,ZS,BODEN,hoehe,boden,STEGE,MAUER,VOLL,bau(sz){const w=wasser();sz.add(w);for(const q of C.STROM)sz.add(strich(q,w.userData.u));for(let k=0;k<5;k++)sz.add(inselNetz(k));const K=kai();sz.add(kueste(1),kueste(-1),K.mauer,K.strand,K.gruen,...K.stege,schmuck(),baeume(1),baeume(-1));
  boden(C.fresh());const g=new T.PlaneGeometry(BX1-BX0,(BY1-C.KAI)*ZS);g.rotateX(-Math.PI/2);const BK=new T.MeshToonMaterial({map:BT,gradientMap:M.stufen,transparent:true,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:900}),b=new T.Mesh(g,BK);b.position.set(X((BX0+BX1)/2),BODEN+.6,(Z(C.KAI)+Z(BY1))/2);b.receiveShadow=true;sz.add(b);
  const wo=wolken();sz.add(...wo.MS);if(!KREIDE){const wr=M.wrack();wr.position.set(X(880),-4,Z(607));wr.rotation.set(.22,.35,.1);wr.scale.setScalar(1.15);const ru=M.ruine();ru.position.set(X(380),insel(4,400,285)-2,Z(285));ru.scale.setScalar(1.35);sz.add(wr,ru)}return{wasser:w,wolken:wo,kai:K,LM,WM}}};
 })();
