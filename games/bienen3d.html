@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bienenhof 3D Probe</title>
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<script>window.SPIEL='bienen'</script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script src="../lib/three.min.js"></script>
+<!-- ?v bei jeder Änderung an diesen drei Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
+<script src="bienen3d-core.js?v=1"></script><script src="bienen3d-modelle.js?v=1"></script><script src="bienen3d-welt.js?v=1"></script>
+<style>
+/* Bienenhof als echte 3D-Szene. Regeln aus bienen3d-core.js, eigener Spielstand, hat mit games/bienen.html nichts zu tun.
+   Fenster und Knöpfe sind dieselben wie in hafen3d.html, damit beide Spiele gleich aussehen */
+html{background:#9fd488;position:fixed;inset:0;overflow:hidden}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#9fd488;color:#fffaf0;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:Spielschrift,serif}
+/* Menüs wie gezeichnet: cremeweiß, dunkelblaue Kontur, harter Schatten */
+:root{--lin:#2b2a63;--creme:#fffaf0;--sonne:#ffc93c}
+html[data-skin=bienen]{--k-face:var(--creme);--k-ink:var(--lin);--k-ts:none;--k-sh:inset 0 0 0 3px var(--lin),0 4px 0 var(--lin);--k-sh-down:inset 0 0 0 3px var(--lin),0 1px 0 var(--lin)}
+#buehne{position:absolute;inset:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+header.bar{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px 8px;pointer-events:none}
+header.bar .btn{pointer-events:auto;min-height:44px;height:44px;min-width:46px}
+#hab{flex:1;display:flex;justify-content:center;gap:clamp(12px,4.2vw,30px);font-weight:800;font-size:clamp(17px,4.3vw,21px);text-shadow:2px 0 var(--lin),-2px 0 var(--lin),0 2px var(--lin),0 -2px var(--lin),1.5px 1.5px var(--lin),-1.5px 1.5px var(--lin),1.5px -1.5px var(--lin),-1.5px -1.5px var(--lin),0 4px var(--lin);white-space:nowrap}
+#hab span{display:inline-flex;align-items:center;gap:4px}#hab img{height:28px;width:27px;flex:none;object-fit:contain}
+#hab .pop img{animation:pop .35s ease-out}@keyframes pop{40%{transform:scale(1.28)}}
+/* Auswahl beim Bauen: eine Wolke über dem offenen Meer, Bauplätze, Häuser und Leuchtturm bleiben frei */
+#wahl{position:absolute;left:50%;width:min(372px,100vw - 16px);transform:translateX(-50%);z-index:4;box-sizing:border-box;padding:26px 26px 30px;color:var(--lin);text-align:center;animation:auf .26s cubic-bezier(.3,1.6,.6,1)}
+#anfang{position:absolute;left:50%;top:calc(66px + env(safe-area-inset-top));width:min(372px,100vw - 16px);transform:translateX(-50%);z-index:6;box-sizing:border-box;padding:30px 30px 34px;color:var(--lin);text-align:center;animation:auf .3s cubic-bezier(.3,1.6,.6,1)}#anfang[hidden]{display:none}
+#anfang h2{margin:0;font-size:23px;font-weight:800}#anfang p{margin:2px 0 10px;font-size:17px;font-weight:600;line-height:1.3}#anfang img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border:3px solid var(--lin);border-radius:18px;box-sizing:border-box;margin-bottom:14px}
+#wahl[hidden]{display:none}@keyframes auf{from{opacity:0;transform:translateX(-50%) scale(.86)}}
+#wolke,#anfang svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
+#reihe{display:flex;justify-content:center}
+#reihe button{flex:1 1 0;max-width:92px;min-width:0;height:68px;border:0;padding:0 0 8px;background:none;position:relative;opacity:.4;transition:transform .18s cubic-bezier(.3,1.8,.6,1)}
+#reihe button.geht,#reihe button.an{opacity:1}#reihe button.an{transform:translateY(-4px) scale(1.2)}
+#reihe button.an::after{content:"";position:absolute;left:50%;bottom:1px;width:22px;height:5px;margin-left:-11px;border-radius:3px;background:var(--sonne);box-shadow:0 0 0 1.6px var(--lin)}
+#reihe.bild button::after{display:none}#reihe.bild button{transform:none;height:84px}#reihe img{width:100%;height:100%;object-fit:contain}
+#was{font-size:21px;font-weight:800;margin-top:4px}#wie{font-size:16px;font-weight:600;margin:0 0 10px}
+/* Beim Ausbau: links, was es jetzt bringt, rechts, was es danach bringt */
+#mehr{margin:0 0 14px}#mehr[hidden],#wie[hidden],#tun[hidden]{display:none}#mehr p{margin:0;font-size:16px;font-weight:600}#mehr .vgl+p,#mehr p+p{margin-top:8px}
+.vgl{display:flex;justify-content:center;align-items:center;gap:14px;min-height:46px;font-weight:800;font-size:21px}.vgl span{display:inline-flex;align-items:center;gap:4px}.vgl img{width:30px;height:30px;object-fit:contain}
+.vgl .pf{width:34px;height:26px;flex:none;position:static;overflow:visible;z-index:0}.vgl .dann{font-size:29px;color:#2f8a4e}.vgl .dann img{width:40px;height:40px}
+.vgl.boot{align-items:flex-end;font-size:15px}.vgl.boot span{flex-direction:column;gap:0}.vgl.boot img{width:74px;height:58px}.vgl.boot .dann{font-size:18px}.vgl.boot .dann img{width:112px;height:86px}.vgl.boot .pf{margin-bottom:38px}
+.vgl .see{gap:1px}.vgl .see img{width:27px;height:27px}.vgl .see.dann img{width:42px;height:42px}
+#tun,#los{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 20px;border:3px solid var(--lin);border-radius:999px;font:800 18px Spielschrift,serif;color:var(--lin);background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%);box-shadow:0 5px 0 var(--lin)}
+#tun:active,#los:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lin)}#tun:disabled{opacity:1;background:#e9e4f6;box-shadow:none;border-style:solid;border-color:#a9a3cf}
+#tun span,#ziel span{display:inline-flex;align-items:center;gap:3px}#tun img{width:28px;height:26px;object-fit:contain}#tun .fehlt{color:#c8322b}
+/* Nächstes Ziel: was gebaut wird und was dafür noch fehlt */
+#ziel{white-space:nowrap;position:absolute;left:8px;top:calc(64px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:7px;min-height:46px;padding:0 13px 0 4px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 16px Spielschrift,serif;box-shadow:0 4px 0 var(--lin)}
+#ziel[hidden]{display:none}#ziel>img{width:44px;height:44px;object-fit:contain;margin:-6px 0 -2px}#ziel span img{width:21px;height:21px;object-fit:contain}
+#ziel.bereit{background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%);animation:puls 1s ease-in-out infinite}@keyframes puls{50%{transform:scale(1.07)}}
+/* Startbild: der eigene Hafen als Bühne, nur Schriftzug und Knöpfe darüber */
+#start{position:absolute;inset:0;z-index:7;pointer-events:none;text-align:center;color:var(--creme);transition:opacity .35s}#start[hidden]{display:none}
+#start h1{position:absolute;left:0;right:0;top:calc(76px + env(safe-area-inset-top));margin:0;font-size:min(13.2vw,10.5vh,84px);line-height:.95;font-weight:800;color:#ffd95e;-webkit-text-stroke:.2em var(--lin);paint-order:stroke fill;text-shadow:0 .09em 0 var(--lin);hyphens:manual;transform:rotate(-2deg);animation:auf2 .5s cubic-bezier(.3,1.6,.6,1)}@keyframes auf2{from{transform:rotate(-2deg) scale(.7);opacity:0}}
+#sw,#sf{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}#sw[hidden],#sf[hidden]{display:none}
+#start button{pointer-events:auto;min-height:52px;padding:0 26px;border:3px solid var(--lin);border-radius:999px;font:800 19px Spielschrift,serif;color:var(--lin);background:var(--creme);box-shadow:0 5px 0 var(--lin)}#start #weiter,#start #nein{min-height:60px;padding:0 34px;font-size:23px;background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%)}#start button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lin)}
+#sf p{margin:0 0 4px;font-size:21px;font-weight:800;line-height:1.3;text-shadow:2px 0 var(--lin),-2px 0 var(--lin),0 2px var(--lin),0 -2px var(--lin),1.5px 1.5px var(--lin),-1.5px 1.5px var(--lin),1.5px -1.5px var(--lin),-1.5px -1.5px var(--lin),0 4px var(--lin)}
+body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#flug,#tipp,#wahl,#leute){visibility:hidden!important}
+/* Honigregal */
+#kb{position:absolute;right:8px;top:calc(64px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:4px;min-height:46px;padding:0 12px 0 6px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 16px Spielschrift,serif;box-shadow:0 4px 0 var(--lin)}#kb[hidden]{display:none}#kb svg{width:27px;height:36px;margin:-4px 0}#kb.pop svg{animation:pop .5s ease-out}
+.puls{animation:puls 1s ease-in-out infinite!important}
+#regal{position:absolute;inset:0;z-index:2;overflow:hidden auto;background:#f0c98a;color:var(--lin);touch-action:pan-y;padding:calc(12px + env(safe-area-inset-top)) 10px 30px;box-sizing:border-box}#regal[hidden]{display:none}
+body:has(#regal:not([hidden])) :is(#hab,#ziel,#kb,#flug,#tipp,#wahl,#leute){visibility:hidden!important}
+#regal h2{margin:8px 60px 18px;text-align:center;font-size:25px;font-weight:800;line-height:1.1}
+#brett{display:grid;grid-template-columns:repeat(3,1fr);max-width:560px;margin:0 auto;row-gap:16px}
+#brett>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;font-weight:700;font-size:14px;line-height:1.15;min-height:132px}#brett svg{width:58px;height:78px;display:block}
+#brett .bo{align-self:stretch;height:12px;margin-top:-1px;background:#c98c4e;border:3px solid var(--lin);border-width:3px 0;box-shadow:0 5px 0 #a86f38}#brett>div:nth-child(3n+1) .bo{border-left-width:3px;border-radius:7px 0 0 7px}#brett>div:nth-child(3n) .bo{border-right-width:3px;border-radius:0 7px 7px 0}
+#brett span{min-height:40px;margin-top:9px;display:flex;align-items:center;justify-content:center;gap:1px;hyphens:auto}#brett span img{width:32px;height:32px;object-fit:contain}
+/* Was die Kunden wollen */
+#leute{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}#leute div{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;min-width:46px;padding:2px 4px 1px;box-sizing:border-box;border:2.5px solid var(--lin);border-radius:15px;background:var(--creme);color:var(--lin);font-weight:800;font-size:14px;line-height:1.1;white-space:nowrap}
+#leute div::after{content:"";position:absolute;left:50%;bottom:-8px;width:9px;height:9px;margin-left:-6px;background:var(--creme);border:solid var(--lin);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}#leute i{display:flex;justify-content:center}#leute img{width:26px;height:26px;object-fit:contain}#leute i img+img{margin-left:-8px}#leute .will{background:#ffe99a}#leute .will::after{background:#ffe99a}
+/* Rosa erklärt. Gezeigt wird mit dem Pfeil in der Szene oder mit einem pulsierenden Knopf */
+#tipp{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 28px);box-sizing:border-box;min-height:64px;padding:8px 18px 8px 8px;border:3px solid var(--lin);border-radius:22px;background:var(--creme);color:var(--lin);font-weight:700;font-size:17px;line-height:1.3;box-shadow:0 4px 0 var(--lin);animation:auf .26s cubic-bezier(.3,1.6,.6,1)}#tipp[hidden]{display:none}#tipp img{width:52px;height:52px;object-fit:contain;flex:none}
+/* Beim Malen: die Ladung in ihrer Reihenfolge und was sie einbringt */
+#fang{position:absolute;left:0;top:0;z-index:5;pointer-events:none;display:flex;align-items:center;gap:2px;min-height:40px;padding:0 12px 0 8px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 17px Spielschrift,serif;white-space:nowrap}
+#fang[hidden]{display:none}#fang i{width:7px;height:7px;margin:0 3px;border-radius:50%;background:#bdb8dc}#fang img{object-fit:contain;margin:-4px -1px}#fang b{margin-left:7px;display:inline-flex;align-items:center;gap:2px}
+#flug{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}#flug>*{position:absolute;left:0;top:0;will-change:transform}#flug img{width:34px;height:34px;object-fit:contain}
+#flug b{font-size:27px;font-weight:800;color:#ffe27a;text-shadow:2px 0 var(--lin),-2px 0 var(--lin),0 2px var(--lin),0 -2px var(--lin),1.5px 1.5px var(--lin),-1.5px 1.5px var(--lin),1.5px -1.5px var(--lin),-1.5px -1.5px var(--lin),0 4px var(--lin);white-space:nowrap}
+#lade{position:absolute;inset:0;z-index:2;background:#9fd488;transition:opacity .6s;pointer-events:none;display:grid;place-items:center}#lade.weg{opacity:0}#lade img{width:130px;animation:wieg 1.6s ease-in-out infinite alternate}@keyframes wieg{from{transform:translateY(6px) rotate(-5deg)}to{transform:translateY(-6px) rotate(5deg)}}
+/* Kein weißer Tippkreis: gezeigt wird mit Zeichen aus dem Spiel (Plus, goldener Pfeil, gemalter Weg, wippende Anzeige) */
+.co-dot{display:none!important}.wink{animation:puls 1s ease-in-out infinite}
+#fang .k{padding:0 0 0 6px;font-weight:800}#fang img{width:25px;height:25px}
+.vgl .see{flex-wrap:wrap;justify-content:center}
+@media(max-width:380px){#hab{font-size:18px}}@media(max-height:620px){#wahl{padding:18px 24px 22px}#anfang{top:16px;padding:20px 28px 24px}#anfang img{aspect-ratio:2/1}#reihe button{height:52px}}
+</style>
+</head>
+<body>
+<main id="buehne"><canvas id="cv"></canvas><div id="leute"></div><div id="lade"><img src="../art/bienen3d/biene.webp" alt=""></div>
+<header class="bar"><button class="btn" id="back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i></button>
+<div id="hab"><span id="ht"><img src="../art/bienen3d/taler.webp" alt="Taler"><b>0</b></span></div>
+<button class="btn" id="snd"></button></header>
+<button id="kb" hidden aria-label="Honigregal"></button><section id="regal" hidden><h2>Honigregal</h2><div id="brett"></div></section>
+<button id="ziel" hidden></button><div id="fang" hidden></div><div id="tipp" hidden><img src="../art/bienen3d/rosa.webp" alt="Rosa"><span></span></div>
+<section id="wahl" hidden><svg id="wolke" aria-hidden="true"></svg><div id="reihe"></div><div id="was"></div><div id="wie"></div><div id="mehr"></div><button id="tun"></button></section>
+<section id="start" hidden><h1>Bienenhof</h1><div id="sw"><button id="weiter">Weiterspielen</button><button id="vorn">Neues Spiel</button></div><div id="sf" hidden><p>Willst du von vorn anfangen?<br>Dein Tal ist dann weg.</p><button id="ja">Von vorn anfangen</button><button id="nein">Tal behalten</button></div></section>
+<section id="anfang" hidden><svg id="wolke2" aria-hidden="true"></svg><h2>Hallo, ich bin Rosa!</h2><p>Bring das Tal zum Blühen<br>und hol das Dorf zurück.</p><img src="../art/bienen3d/ziel.webp" alt="Das blühende Tal mit Dorf"><button id="los">Los geht’s</button></section>
+<div id="flug"></div>
+</main>
+<script src="bienen3d.js?v=1"></script>
+</body>
+</html>
