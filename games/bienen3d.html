@@ -13,7 +13,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen fünf Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="bienen3d-core.js?v=9"></script><script>
+<script src="bienen3d-core.js?v=10"></script><script>
 // Der Spielstand kommt vor dem Tal, denn er bestimmt, was schon frei ist
 (()=>{const ALT='spielkiste.bienen3d',C=BienenCore;let K=ALT;
 // Jedes Profil der Spielkiste hat seinen eigenen Hof. Der Stand aus der Zeit vor der Startseite geht an das Profil, das zuerst spielt
@@ -21,7 +21,7 @@ try{const p=JSON.parse(localStorage.getItem('spielkiste.profile'));if(p)K+='.'+p
 if(K!==ALT){const o=localStorage.getItem(ALT);if(o){if(!localStorage.getItem(K))localStorage.setItem(K,o);localStorage.removeItem(ALT)}}
 window.STANDKEY=K;if(location.hash.includes('neu')){localStorage.removeItem(K);history.replaceState(null,'',location.pathname+location.search+location.hash.replace(/-?neu/,'').replace(/^#-?$/,''))}
 let o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}window.STAND=C.laden(o)})()
-</script><script src="bienen3d-modelle.js?v=9"></script><script src="bienen3d-welt.js?v=9"></script><script src="bienen3d-karte.js?v=9"></script><script src="bienen3d-baum.js?v=9"></script>
+</script><script src="bienen3d-modelle.js?v=10"></script><script src="bienen3d-welt.js?v=10"></script><script src="bienen3d-karte.js?v=10"></script><script src="bienen3d-baum.js?v=10"></script>
 <style>
 /* Bienenhof als echte 3D-Szene. Regeln aus bienen3d-core.js, eigener Spielstand, hat mit games/bienen.html nichts zu tun.
    Knöpfe und Wolken sind dieselben wie in hafen3d.html, gespielt wird aber ganz anders: Gleiches zusammenschieben, den Rest machen die Bienen */
@@ -56,7 +56,7 @@ header.bar .btn{pointer-events:auto;min-height:44px;height:44px;min-width:46px}
 #sw,#sf{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}#sw[hidden],#sf[hidden]{display:none}
 #start button{pointer-events:auto;min-height:52px;padding:0 26px;border:3px solid var(--lin);border-radius:999px;font:800 19px Spielschrift,serif;color:var(--lin);background:var(--creme);box-shadow:0 5px 0 var(--lin)}#start #weiter,#start #nein{min-height:60px;padding:0 34px;font-size:23px;background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%)}#start button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lin)}
 #sf p{margin:0 0 4px;font-size:21px;font-weight:800;line-height:1.3;text-shadow:2px 0 var(--lin),-2px 0 var(--lin),0 2px var(--lin),0 -2px var(--lin),1.5px 1.5px var(--lin),-1.5px 1.5px var(--lin),1.5px -1.5px var(--lin),-1.5px -1.5px var(--lin),0 4px var(--lin)}
-body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#bk,#flug,#tipp,#wahl,#beet){visibility:hidden!important}
+body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#bk,#rand,#flug,#tipp,#wahl,#beet){visibility:hidden!important}
 /* Blumen, die schon geblüht haben. Die nächste steht als Schatten da */
 .schatten{filter:brightness(0) opacity(.42)}
 #kb{position:absolute;right:8px;top:calc(62px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:4px;height:46px;padding:0 12px 0 6px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 16px Spielschrift,serif;box-shadow:0 4px 0 var(--lin)}#kb[hidden]{display:none}#kb img{width:36px;height:36px;object-fit:contain}
@@ -65,8 +65,10 @@ body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#bk,#flug,#tipp,#wahl,#beet){v
 /* Honigbaum-Knopf rechts, pulsiert, wenn ein Ast wachsen kann */
 #bk{position:absolute;right:8px;top:calc(118px + env(safe-area-inset-top));z-index:3;width:58px;height:58px;padding:0;border:3px solid var(--lin);border-radius:20px;background:var(--creme);box-shadow:0 4px 0 var(--lin)}#bk[hidden]{display:none}#bk img{width:50px;height:50px;object-fit:contain;display:block;margin:0 auto}#bk.puls{background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%)}
 /* Ausblick aufs Land und auf den Honigbaum: Schilder an ihrem Platz */
-#buehne[data-sicht] :is(#ziel,#kb,#bk,#flug,#tipp,#beet){visibility:hidden!important}
-#schilder{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}#schilder[hidden]{display:none}#schilder button{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:3px;min-height:36px;padding:2px 13px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 16px Spielschrift,serif;box-shadow:0 3px 0 var(--lin);white-space:nowrap}#schilder img{width:22px;height:22px;margin-left:-6px}#schilder .hier,#schilder .kann{background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%)}#schilder .zu{background:#cfdcd4;color:#4c5a7a}#schilder .teuer{color:#6a6788}[data-sicht=baum] #schilder button{font-size:14px;min-height:30px;padding:1px 10px}
+#buehne[data-sicht] :is(#ziel,#kb,#bk,#rand,#flug,#tipp,#beet){visibility:hidden!important}
+#schilder{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}#schilder[hidden]{display:none}#schilder button{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:3px;min-height:36px;padding:2px 13px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 16px Spielschrift,serif;box-shadow:0 3px 0 var(--lin);white-space:nowrap}#schilder img{width:22px;height:22px;margin-left:-6px}#schilder .hier,#schilder .kann{background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%)}#schilder .zu{background:#cfdcd4;color:#4c5a7a}#schilder .teuer{color:#6a6788}[data-sicht=baum] #schilder button{font-size:16px;min-height:42px;padding:2px 13px}
+/* Führt zu etwas, das im Hof wartet und gerade nicht im Bild ist */
+#rand{position:absolute;bottom:calc(112px + env(safe-area-inset-bottom));z-index:3;width:58px;height:58px;padding:0;border:3px solid var(--lin);border-radius:50%;background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%);box-shadow:0 4px 0 var(--lin);animation:puls 1s ease-in-out infinite}#rand[hidden]{display:none}#rand img{width:46px;height:46px;object-fit:contain;display:block;margin:0 auto}
 /* Unten drei Knöpfe: Blume, Stock, Wiese */
 #beet{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:center;padding:0 8px calc(14px + env(safe-area-inset-bottom));pointer-events:none}#beet.zu{visibility:hidden}
 #karten{display:flex;gap:10px}#karten button{pointer-events:auto;touch-action:none;width:112px;height:88px;padding:4px 2px 5px;border:3px solid var(--lin);border-radius:24px;color:var(--lin);background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%);box-shadow:0 5px 0 var(--lin);font:800 17px/1 Spielschrift,serif}#karten button[hidden]{display:none}#karten button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lin)}
@@ -84,7 +86,7 @@ body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#bk,#flug,#tipp,#wahl,#beet){v
 <main id="buehne"><canvas id="cv"></canvas><div id="lade"><img src="../art/bienen3d/biene.webp" alt=""></div>
 <header class="bar"><button class="btn" id="back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i></button><div id="hab" role="img"></div><button class="btn" id="snd"></button></header>
 <button id="ziel"></button><button id="kb" aria-label="Deine Blumen"></button>
-<button id="bk" hidden aria-label="Honigbaum"><img src="../art/bienen3d/baum.webp" alt=""></button><div id="schilder" hidden></div>
+<button id="bk" hidden aria-label="Honigbaum"><img src="../art/bienen3d/baum.webp" alt=""></button><button id="rand" hidden aria-label="Im Hof wartet etwas"></button><div id="schilder" hidden></div>
 <div id="tipp" hidden><img src="../art/bienen3d/rosa.webp" alt="Rosa"><span></span></div>
 <div id="beet"><div id="karten"></div></div>
 <section id="wahl" hidden><svg id="wolke" aria-hidden="true"></svg><div id="inhalt"></div></section>
@@ -92,6 +94,6 @@ body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#bk,#flug,#tipp,#wahl,#beet){v
 <section id="anfang" hidden><svg id="wolke2" aria-hidden="true"></svg><h2>Hallo, ich bin Rosa!</h2><p>Schieb Gleiches zusammen,<br>den Rest machen die Bienen.</p><img src="../art/bienen3d/ziel.webp" alt="Das blühende Tal"><button id="los">Los geht’s</button></section>
 <div id="flug"></div>
 </main>
-<script src="bienen3d.js?v=9"></script>
+<script src="bienen3d.js?v=10"></script>
 </body>
 </html>
