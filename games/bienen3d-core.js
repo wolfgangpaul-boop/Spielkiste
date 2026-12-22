@@ -63,11 +63,30 @@ const gib=(s,n)=>{s.t+=n;s.life=(s.life||0)+n};
 // So viel ist in einem Gebiet alles wert: Einnahmen und Preise wachsen gemeinsam, spätere Gebiete dauern länger
 const MASS=[1,2e4,4e8,8e12,1.6e17],ZEIT=[1,150,1500,8000,40000];
 // weit 0 bis 1: Der Anfang eines Gebiets geht flott, erst sein Ende dauert
-// Das erste Tal bleibt flott. Danach dehnt sich jedes Gebiet zu seinem Ende hin, damit die sechs Täler zusammen gut einen Monat bei einer Stunde am Tag tragen (Zehnerpotenzen je Tal und Gebiet, abgestimmt mit plan/bienen-tests/schieben/dehnen.js)
-const DEHN=[[0,0,0,0,0],[4.81,4.81,4.81,4.81,4.81],[4.88,4.88,4.88,4.88,4.88],[6.25,6.25,6.25,6.25,6.25],[7.31,7.31,7.31,7.31,7.31],[7.88,7.88,7.88,7.88,7.88],[7.19,7.19,7.19,7.19,7.19],[7.44,7.44,7.44,7.44,7.44]],dehn=(s,g)=>s.alt===s.tal?0:DEHN[Math.min(s.tal,DEHN.length)-1][g];
-const mass=(s,weit,g=s.g)=>MASS[g]*Math.pow(ZEIT[g],weit)*Math.pow(3.4,Math.min(s.tal,8)-1)*Math.pow(4.4,Math.max(0,s.tal-8))*Math.pow(10,dehn(s,g)*Math.pow(weit,.3));
+// Das erste Tal bleibt flott und dauert gut eine Stunde. Danach dehnt sich jedes Gebiet zu seinem Ende hin, damit die sechs Täler zusammen gut einen Monat bei einer Stunde am Tag tragen (Zehnerpotenzen je Tal und Gebiet, abgestimmt mit plan/bienen-tests/schieben/dehnen.js)
+const DEHN=[[1.6,1.6,1.6,1.6,1.6],[4.81,4.81,4.81,4.81,4.81],[4.88,4.88,4.88,4.88,4.88],[6.94,6.94,6.94,6.94,6.94],[7.81,7.81,7.81,7.81,7.81],[8.19,8.19,8.19,8.19,8.19],[7.38,7.38,7.38,7.38,7.38],[7.88,7.88,7.88,7.88,7.88]],dehn=(s,g)=>s.alt===s.tal?0:DEHN[Math.min(s.tal,DEHN.length)-1][g];
+const mass=(s,weit,g=s.g)=>MASS[g]*Math.pow(ZEIT[g],weit)*Math.pow(3.4,Math.min(s.tal,8)-1)*Math.pow(4.4,Math.max(0,s.tal-8))*Math.pow(10,dehn(s,g)*Math.pow(weit,s.tal<2&&!g?1:.3));// Die ersten Minuten bleiben so flott wie immer, erst gegen Ende der Imkerei wird gestreckt
+// ---------- Schmetterlinge: Ab und zu landet einer auf einem Beet. Angetippt kommt er in die Sammlung. Je Gebiet drei häufige, zwei seltene und ein goldener ----------
+const FALTER=[['zitronen','Zitronenfalter'],['weissling','Kohlweißling'],['fuchsf','Kleiner Fuchs'],['pfau','Tagpfauenauge'],['admiral','Admiral'],['sonnenf','Sonnenfalter'],
+ ['brett','Waldbrettspiel'],['cfalter','C-Falter'],['kaiser','Kaisermantel'],['trauer','Trauermantel'],['schiller','Schillerfalter'],['laubgold','Laubgoldfalter'],
+ ['distelf','Distelfalter'],['schach','Schachbrett'],['blaeuling','Bläuling'],['schwalbe','Schwalbenschwanz'],['feuerf','Feuerfalter'],['kornf','Korngoldfalter'],
+ ['aurora','Aurorafalter'],['ochsen','Ochsenauge'],['landk','Landkärtchen'],['segel','Segelfalter'],['schwaermer','Weinschwärmer'],['traubenf','Traubengoldfalter'],
+ ['mohren','Mohrenfalter'],['gelbling','Alpengelbling'],['silberb','Silberbläuling'],['apollo','Apollofalter'],['eisv','Eisvogel'],['gipfelf','Gipfelgoldfalter']].map(([id,n],i)=>({id,n,g:Math.floor(i/6),r:[0,0,0,1,1,2][i%6]}));
+const falterDa=s=>FALTER.filter(f=>s.falt&&s.falt[f.id]).length,falterSatz=(s,g)=>FALTER.every(f=>f.g!==g||s.falt&&s.falt[f.id]),falterBonus=s=>1+falterDa(s)*.02+[0,1,2,3,4].filter(g=>falterSatz(s,g)).length*.1;
+// Welcher kommt: Seltene sind selten, noch unbekannte etwas häufiger. sel = nur seltene oder goldene (aus dem Korb)
+function falterWahl(s,R=Math.random,sel){const L=FALTER.filter(f=>f.g===s.g&&(!sel||f.r)).map(f=>[f,[10,2.6,.7][f.r]*(s.falt[f.id]?1:2.4)]);let x=R()*L.reduce((a,q)=>a+q[1],0);for(const[f,w]of L)if((x-=w)<=0)return f;return L[0][0]}
+function fangen(s,f){const neu=!s.falt[f.id];s.falt[f.id]=(s.falt[f.id]||0)+1;const t=Math.max(5,Math.round(jeSek(s)*[15,40,120][f.r]*(neu?2:1)));gib(s,t);return{f,neu,t,satz:neu&&falterSatz(s,f.g)}}
+// ---------- Der Überraschungskorb: Jedes Zusammenschieben legt etwas hinein. Voll wartet er, bis man ihn öffnet, höchstens drei auf Vorrat ----------
+const korbZ=s=>[4,9,14,18,20][s.kz]||24,KORB=[['regen',34],['taler',20],['blume',20],['turbo',14],['falter',12]];
+function korbPlus(s,n=1){if(s.kr>=3)return;if((s.kn+=n)>=korbZ(s)){s.kn=0;s.kr++;s.kz++}}
+function korbAuf(s,w,R=Math.random){if(!s.kr)return null;s.kr--;const F=frei(s),kann={regen:F.length>=4,taler:1,blume:F.length>0&&s.best>3,turbo:1,falter:s.tips&&s.schub>14};
+ const L=KORB.filter(([k])=>kann[k]&&k!==s.kl);let x=R()*L.reduce((a,q)=>a+q[1],0),art=L[0][0];if(s.ko||!kann.regen)for(const[k,g]of L)if((x-=g)<=0){art=k;break}s.ko=(s.ko||0)+1;s.kl=art;
+ const o={art};if(art==='regen'){o.L=[];for(let n=Math.min(10,F.length);n--;){const i=nah(s,K.stock);if(i==null)break;s.feld[i]={b:saat(s)};o.L.push(i)}}
+ else if(art==='blume'){const i=nah(s,K.stock);s.feld[i]={b:Math.max(saat(s),s.best-1)};o.i=i}
+ else if(art==='taler'){o.t=Math.max(20,Math.round((jeSek(s)+neben(s))*60));gib(s,o.t)}
+ else if(art==='turbo')w.turbo=Math.max(w.turbo,25);else Object.assign(o,fangen(s,falterWahl(s,R,1)));return o}
 // ---------- Rosas Wünsche: kleine Ziele nebenbei. Man schiebt sowieso zusammen, irgendwann ist der Wunsch erfüllt ----------
-function wunsch(s){if(s.auf<2&&s.tal<2)return null;const a=saat(s);if(!s.bitte||s.bitte.l<=a){const k=1+(s.schub+(s.bitten||0)*5)%3,l=Math.min(STUFEN,s.best,a+k);if(l<=a)return s.bitte=null;s.bitte={l,n:0,z:[8,5,3][l-a-1]}}return s.bitte}
+function wunsch(s){if(s.auf<2&&s.tal<2&&s.best<5)return null;const a=saat(s);if(!s.bitte||s.bitte.l<=a){const k=1+(s.schub+(s.bitten||0)*5)%3,l=Math.min(STUFEN,s.best,a+k);if(l<=a)return s.bitte=null;s.bitte={l,n:0,z:[8,5,3][l-a-1]}}return s.bitte}
 const wunschWert=s=>Math.max(60,Math.round(jeSek(s)*75));
 // ---------- Goldwaben: Wer neu anfängt, bekommt sie für alles Land, das offen war. Sie fließen in Ausbaupfade, die immer weitergehen. Baum, Album und Bauwerk bleiben ----------
 const PFADE=[{id:'honig',n:'Süßer Honig',t:'Alle Stöcke bringen für immer zusätzliche Taler.',w:l=>'×'+Math.pow(1.1,l).toLocaleString('de-DE',{maximumFractionDigits:l<9?2:l<24?1:0}),c:1,q:1.185},
@@ -115,13 +134,15 @@ const LAND=[0,60,350,1500,5000,14000,35000,80000,180000],TOR=600000;
 // Das besuchte Gebiet liegt offen im Stand, die anderen warten in hoefe und verdienen mit ihrer letzten Leistung (r) weiter
 const HF=['feld','land','nb','ns','best','bs'];
 function hof(){const feld=FELD.map(()=>0);STUECK[0].forEach(i=>feld[i]=1);feld[K.stock]={s:1};let L=STUECK[0].filter(i=>i!==K.stock&&FELD[i].y>=FELD[K.stock].y);if(L.length<2)L=STUECK[0].filter(i=>i!==K.stock);feld[L[0]]={b:1};feld[L[1]]={b:1};return{feld,land:1,nb:0,ns:0,best:1,bs:1}}
-function fresh(){ort(1,0);return Object.assign({v:6,t:0,tal:1,g:0,auf:1,hoefe:[],baum:{},gold:{},album:{},wu:0,wa:0,wg:0,pf:{},krone:0},hof(),{schub:0,wind:0,ei:0,eit:0,tips:{},at:Date.now()})}
+function fresh(){ort(1,0);return Object.assign({v:6,t:0,tal:1,g:0,auf:1,hoefe:[],baum:{},gold:{},album:{},wu:0,wa:0,wg:0,pf:{},krone:0,falt:{},kn:0,kr:0,kz:0},hof(),{schub:0,wind:0,ei:0,eit:0,tips:{},at:Date.now()})}
 // Ältere Stände behalten alles. Früher gab es fünf Stöcke statt acht, darum rückt jeder an die Stelle, an der er gleich viel wert ist
 const NEU8=[0,1,3,4,6,8];
 function laden(o){if(!o||!o.feld||![3,4,5,6].includes(o.v))return fresh();const s=Object.assign(fresh(),o);if(o.v===3){s.auf=o.gebiet?2:1;delete s.gebiet}
  if(o.v<5){s.v=5;for(const h of[s,...s.hoefe])if(h){h.feld=h.feld.map(f=>f&&f.s?{s:NEU8[f.s]||8}:f);h.bs=NEU8[h.bs]||8;h.ns=Math.round(h.ns*Math.log(1.9)/Math.log(SP))}}
  // Das Album beginnt mit allem, was schon einmal gewachsen ist. Wer mitten in einem späteren Tal steht, spielt es im alten Tempo zu Ende
- if(o.v<6){s.v=6;if(s.tal>1)s.alt=s.tal;for(let g=0;g<GEBIETE.length;g++){const h=g===s.g?s:s.hoefe[g],P=Object.keys(GEBIETE[g].ding),b=s.tal>1?P.length:h?h.best:0,n=h?h.bs:s.tal>1?4:0;P.slice(0,b).forEach(k=>s.album[k]=1);for(let l=1;l<=n;l++)s.album[STOCKB[g]+l]=1}}ort(s.tal,s.g);if(s.lb==null&&s.tal>1)s.lb=bonus(s);return nachtragen(s)}
+ if(o.v<6){s.v=6;if(s.tal>1)s.alt=s.tal;for(let g=0;g<GEBIETE.length;g++){const h=g===s.g?s:s.hoefe[g],P=Object.keys(GEBIETE[g].ding),b=s.tal>1?P.length:h?h.best:0,n=h?h.bs:s.tal>1?4:0;P.slice(0,b).forEach(k=>s.album[k]=1);for(let l=1;l<=n;l++)s.album[STOCKB[g]+l]=1}}ort(s.tal,s.g);if(s.lb==null&&s.tal>1)s.lb=bonus(s);
+ // Wer sein erstes Tal schon vor dem Überraschungskorb begonnen hat, spielt es zu den alten Preisen zu Ende
+ if(o.kn==null&&s.tal<2&&s.schub>20)s.alt=1;return nachtragen(s)}
 function reise(s,g){if(g===s.g||g>=s.auf||g>=GEBIETE.length)return false;const h={r:jeSek(s)};for(const k of HF)h[k]=s[k];s.hoefe[s.g]=h;s.g=g;s.bitte=null;ort(s.tal,g);const n=s.hoefe[g]||anfang(s);for(const k of HF)s[k]=n[k];s.hoefe[g]=null;s.ei=s.eit=0;return true}
 // Ist auf der Bergalm alles frei, führt der Weg in ein neues Tal
 const voll=s=>s.g===GEBIETE.length-1&&s.land>=STUECK.length,reif=s=>voll(s)&&(!hatW(s)||s.wu>=ETAPPEN);
@@ -132,7 +153,7 @@ const SMAX=8,SP=1.3,STOECKE=8,takt=s=>7*(hat(s,'flink')?.6:1)*(hat(s,'flink2')?.
 const wertB=l=>.3*Math.pow(2.2,l-1),wertS=l=>Math.pow(1.6,l-1);
 const liste=(s,k)=>s.feld.map((f,i)=>f&&f[k]?i:-1).filter(i=>i>=0);
 const bluete=s=>s.feld.reduce((g,f)=>g+(f&&f.b?wertB(f.b):0),0),kraft=s=>s.feld.reduce((g,f)=>g+(f&&f.s?wertS(f.s):0),0);
-const bonus=s=>['holz','markt','keller','gipfel'].reduce((g,k)=>g*(hat(s,k)?2:1),1)*Math.pow(3,s.krone)*Math.pow(1.1,pfad(s,'honig'))*(1+alleSterne(s)*.03)*(1+s.wu*.1)*(1+Object.keys(s.gold).length*.25)*7/takt(s);
+const bonus=s=>['holz','markt','keller','gipfel'].reduce((g,k)=>g*(hat(s,k)?2:1),1)*Math.pow(3,s.krone)*Math.pow(1.1,pfad(s,'honig'))*(1+alleSterne(s)*.03)*falterBonus(s)*(1+s.wu*.1)*(1+Object.keys(s.gold).length*.25)*7/takt(s);
 const jeSek=s=>bluete(s)*Math.pow(kraft(s),.6)*bonus(s)*MASS[s.g];
 const neben=s=>s.hoefe.reduce((g,h)=>g+(h?h.r:0),0);
 // Was ein volles Glas bringt
@@ -146,7 +167,7 @@ const rabatt=s=>Math.pow(.94,pfad(s,'land'));
 const preisB=s=>Math.round(4*Math.pow(2.15,Math.max(1,s.best-4)-1)*Math.pow(1.045,s.nb)*mass(s,(s.best-1)/(STUFEN-1))),preisS=s=>Math.round(50*Math.pow(SP,s.ns)*mass(s,Math.min(1,s.ns/34))),preisL=s=>s.land<STUECK.length?LAND[s.land]*rabatt(s)*(hilft(s,'igel')?.5/hilft(s,'igel'):1)*(s.g&&s.land>6?.3:1)*mass(s,s.land/9):s.g===GEBIETE.length-1&&hatW(s)?s.wu>=ETAPPEN?0:null:s.auf===s.g+1?TOR*(s.g?.1:1)*rabatt(s)*mass(s,1):null;
 // Stände von früher kennen life noch nicht: Taler in der Hand und alles, was sicher schon bezahlt ist, zusammenrechnen. Für frühere Täler zählen Land und Tore
 function nachtragen(s){if(s.life!=null)return s;let g=s.t;const alt=s.alt||0,X=STUECK.length;
- for(let t=1;t<=s.tal;t++){const jetzt=t===s.tal,q={tal:t,alt:t<=alt?t:0};for(let k=0;k<(jetzt?s.auf:GEBIETE.length);k++){const h=jetzt?(k===s.g?s:s.hoefe[k])||{land:1,nb:0,ns:0,best:1}:{land:X,nb:0,ns:0,best:1},m=w=>mass(q,Math.min(1,w),k);
+ for(let t=1;t<=s.tal;t++){const jetzt=t===s.tal,q={tal:t,alt:t<=Math.max(1,alt)?t:0};for(let k=0;k<(jetzt?s.auf:GEBIETE.length);k++){const h=jetzt?(k===s.g?s:s.hoefe[k])||{land:1,nb:0,ns:0,best:1}:{land:X,nb:0,ns:0,best:1},m=w=>mass(q,Math.min(1,w),k);
   for(let l=1;l<h.land;l++)g+=LAND[l]*(k&&l>6?.3:1)*m(l/9);if(!jetzt||k<s.auf-1)g+=TOR*(k?.1:1)*m(1);
   for(let n=0;n<h.ns;n++)g+=50*Math.pow(SP,n)*m(n/34);
   for(let n=0;n<h.nb;n++){const b=1+(h.best-1)*n/h.nb;g+=4*Math.pow(2.15,Math.max(1,b-4)-1)*Math.pow(1.045,n)*m((b-1)/11)}}}
@@ -169,16 +190,17 @@ const preisG=(s,a)=>{const i=BAUM.filter(b=>b.g===a.g).indexOf(a);return Math.ro
 function vergolde(s,id){const a=BAUM.find(a=>a.id===id);if(!a||!goldBar(s,a)||s.t<preisG(s,a))return false;s.t-=preisG(s,a);s.gold[id]=1;return true}
 const gleich=(a,b)=>!!(a&&b&&(a.b&&a.b===b.b&&a.b<STUFEN||a.s&&a.s===b.s&&a.s<SMAX));
 // a auf b schieben: Gleiches verschmilzt, auf ein freies Feld zieht es um, sonst tauschen beide den Platz
-function schieb(s,a,b){const f=s.feld,x=f[a],y=f[b];if(a===b||!x||x===1||!y)return null;if(gleich(x,y)){f[a]=1;const k=x.b?'b':'s';f[b]={[k]:x[k]+1};const neu=k==='b'?f[b].b>s.best:f[b].s>s.bs;if(k==='b')s.best=Math.max(s.best,f[b].b);else s.bs=Math.max(s.bs,f[b].s);s.schub++;const id=k==='b'?Object.keys(dinge(s.tal,s.g))[f[b].b-1]:STOCKB[s.g]+f[b].s,st0=sterne(s,id);s.album[id]=(s.album[id]||0)+1;if(f[b][k]===2){const e=k==='b'?Object.keys(dinge(s.tal,s.g))[0]:STOCKB[s.g]+1;s.album[e]=(s.album[e]||0)+1}const st=sterne(s,id);
+function schieb(s,a,b){const f=s.feld,x=f[a],y=f[b];if(a===b||!x||x===1||!y)return null;if(gleich(x,y)){f[a]=1;const k=x.b?'b':'s';f[b]={[k]:x[k]+1};// Glücksblüte: ab und zu springt ein Beet gleich zwei Stufen weiter, aber nie über das hinaus, was man schon kennt
+ const gl=k==='b'&&s.schub>9&&f[b].b<s.best&&Math.random()<.07?1:0;f[b][k]+=gl;const neu=k==='b'?f[b].b>s.best:f[b].s>s.bs;if(k==='b')s.best=Math.max(s.best,f[b].b);else s.bs=Math.max(s.bs,f[b].s);s.schub++;const id=k==='b'?Object.keys(dinge(s.tal,s.g))[f[b].b-1]:STOCKB[s.g]+f[b].s,st0=sterne(s,id);s.album[id]=(s.album[id]||0)+1;if(f[b][k]===2){const e=k==='b'?Object.keys(dinge(s.tal,s.g))[0]:STOCKB[s.g]+1;s.album[e]=(s.album[e]||0)+1}const st=sterne(s,id);
  // Bringt der Laden schon schönere Blumen, blühen die alten Beete mit auf. So bleibt nie eine Blume ohne Zwilling zurück
- const mit=[];if(neu)f.forEach((q,i)=>{if(q&&q.b<saat(s)){f[i]={b:saat(s)};mit.push(i)}else if(q&&q.s<saatS(s)){f[i]={s:saatS(s)};mit.push(i)}});let dank=0;const w=k==='b'?wunsch(s):null;if(w&&w.l===f[b].b&&++w.n>=w.z){dank=wunschWert(s);gib(s,dank);s.bitten=(s.bitten||0)+1;s.bitte=null}return{art:'neu',dank,k,l:f[b][k],erst:neu,mit,id,stern:st>st0?st:0}}f[b]=x;f[a]=y;return{art:'zug'}}
+ const mit=[];if(neu)f.forEach((q,i)=>{if(q&&q.b<saat(s)){f[i]={b:saat(s)};mit.push(i)}else if(q&&q.s<saatS(s)){f[i]={s:saatS(s)};mit.push(i)}});let dank=0;const w=k==='b'?wunsch(s):null;if(w&&w.l===f[b].b&&++w.n>=w.z){dank=wunschWert(s);gib(s,dank);s.bitten=(s.bitten||0)+1;s.bitte=null;korbPlus(s,5)}korbPlus(s);return{art:'neu',gl,dank,k,l:f[b][k],erst:neu,mit,id,stern:st>st0?st:0}}f[b]=x;f[a]=y;return{art:'zug'}}
 // Liegt neben einem frisch verschmolzenen Beet schon das gleiche, springt es von allein hinein. Je länger die Kette, desto mehr Taler
 const kette=(s,i)=>s.feld[i]&&s.feld[i].b?NB[i].find(j=>gleich(s.feld[j],s.feld[i]))??-1:-1,ketteWert=(s,n)=>Math.max(1,Math.round(jeSek(s)*2*n*n));
 // Der nächste Zwilling zu Feld i, sonst irgendein Paar
 const zwilling=(s,i)=>s.feld.map((f,j)=>j!==i&&gleich(f,s.feld[i])?j:-1).filter(j=>j>=0).sort((a,b)=>Math.hypot(FELD[a].x-FELD[i].x,FELD[a].y-FELD[i].y)-Math.hypot(FELD[b].x-FELD[i].x,FELD[b].y-FELD[i].y))[0]??-1;
 function paar(s){for(let i=0;i<N;i++)if(s.feld[i]&&s.feld[i]!==1){const j=zwilling(s,i);if(j>=0)return[i,j]}return null}
 // ---------- Laufendes Spiel: voll[i] 0 bis 1, danach wartet der Stock kurz und verkauft selbst ----------
-const WARTE=5,welt=()=>({voll:{},ev:[],ord:0,fern:0,gold:40,hum:0,has:35,gesch:0,turbo:0,glas:0,hand:0,han:20});
+const WARTE=5,welt=()=>({voll:{},ev:[],ord:0,fern:0,gold:40,hum:0,has:35,fal:55,falter:null,gesch:0,turbo:0,glas:0,hand:0,han:20});
 function tick(s,w,dt){const n=takt(s),wart=hat(s,'rosa')?.8:WARTE;if(w.turbo>0)w.turbo-=dt;const tf=w.turbo>0?4:1;for(const i of liste(s,'s')){const v=(w.voll[i]||0)+dt/n*tf;w.voll[i]=v;if(v>=1+wart/n)verkauf(s,w,i,hat(s,'rosa')?2:0)}
  // Die Hummel hebt alle 20 Sekunden das kleinste Beet, das keinen Zwilling hat, um eine Stufe
  if(hilft(s,'hummel')&&(w.hum+=dt)>20/hilft(s,'hummel')){w.hum=0;const i=liste(s,'b').filter(i=>s.feld[i].b<s.best&&zwilling(s,i)<0).sort((a,b)=>s.feld[a].b-s.feld[b].b)[0];if(i!=null){s.feld[i]={b:s.feld[i].b+1};w.ev.push({e:'hummel',i})}}
@@ -190,6 +212,8 @@ function tick(s,w,dt){const n=takt(s),wart=hat(s,'rosa')?.8:WARTE;if(w.turbo>0)w
  if((s.wind+=dt)>(hat(s,'wind')?6:14)){s.wind=0;const i=nah(s,K.stock);if(i!=null&&frei(s).length>1){s.feld[i]={b:saat(s)};w.ev.push({e:'wind',i})}}
  if(hat(s,'ordnung')&&(w.ord+=dt)>5){w.ord=0;const p=paar(s);if(p)w.ev.push({e:'ordnung',p})}
  if(hat(s,'gold')&&(w.gold-=dt)<0){w.gold=hat(s,'schwarm')?45:90;w.ev.push({e:'gold'})}
+ // Ein Schmetterling kommt vorbei und bleibt eine Weile sitzen. Der nächste kommt bestimmt
+ if(w.falter){if((w.falter.t-=dt)<0){w.falter=null;w.fal=0}}else if(s.schub>11&&(w.fal+=dt)>95){w.fal=0;w.falter={f:falterWahl(s),t:26}}
  // Auf dem Hof findet sich ab und zu etwas zum Antippen, nie mehr als FUND.n auf einmal
  const fu=FUND[s.g];if(fu&&s.ei<fu.n&&(s.eit+=dt)>fu.t){s.eit=0;s.ei++;w.ev.push({e:'ei'})}
  // Die anderen Gebiete schicken alle 20 Sekunden ihren Wagen
@@ -210,6 +234,6 @@ const goldWert=s=>Math.round((jeSek(s)+neben(s))*40);
 function weg(s,sek){const t=sek<30?0:Math.round((jeSek(s)+neben(s))*(.5+.5*hilft(s,'eule'))*(1+.1*pfad(s,'nacht'))*Math.min(sek,hat(s,'nacht')?28800:14400));gib(s,t);const fu=FUND[s.g];if(fu)s.ei=Math.min(fu.n,s.ei+Math.floor(sek/fu.t));return t}
 // Sterne für den gemeinsamen Rang auf der Startseite: je Pflanze und Stock höchstens drei, wie bei einem Level. Das bloße Entdecken zählt noch nicht, sonst liefe der Bienenhof den Levelspielen davon
 const rangSterne=s=>{const o={};for(const k in s.album){const n=Math.min(3,sterne(s,k)-1);if(n>0)o[k]=n}return o};
-const api={gib,rangSterne,bonus,PFADE,pfad,preisP,kaufP,waben,neuAnfang,lohnt,weit,wunsch,wunschWert,DEHN,dinge,TALP,WUNDER,ETAPPEN,hatW,wunder,preisW,kaufW,goldBar,preisG,vergolde,STERNE,sterne,alleSterne,voll,kette,ketteWert,regnen,losfahren,ernten,TALE,talArt,hilft,auspacken,FUND,reif,eiWert,eiNehmen,GEBIETE,GEBAUT,get STUFEN(){return STUFEN},STOCKN,saatS,BAUM,B,H,FELD,N,SMAX,STOECKE,get K(){return K},get STUECK(){return STUECK},ort,takt,fresh,laden,reise,neuesTal,hat,liste,jeSek,neben,glas,frei,saat,preisB,preisS,preisL,preisA,kaufB,kaufS,kaufL,kaufA,gleich,schieb,zwilling,paar,welt,tick,verkauf,goldWert,weg};
+const api={FALTER,falterDa,falterSatz,falterWahl,fangen,korbZ,korbAuf,gib,rangSterne,bonus,PFADE,pfad,preisP,kaufP,waben,neuAnfang,lohnt,weit,wunsch,wunschWert,DEHN,dinge,TALP,WUNDER,ETAPPEN,hatW,wunder,preisW,kaufW,goldBar,preisG,vergolde,STERNE,sterne,alleSterne,voll,kette,ketteWert,regnen,losfahren,ernten,TALE,talArt,hilft,auspacken,FUND,reif,eiWert,eiNehmen,GEBIETE,GEBAUT,get STUFEN(){return STUFEN},STOCKN,saatS,BAUM,B,H,FELD,N,SMAX,STOECKE,get K(){return K},get STUECK(){return STUECK},ort,takt,fresh,laden,reise,neuesTal,hat,liste,jeSek,neben,glas,frei,saat,preisB,preisS,preisL,preisA,kaufB,kaufS,kaufL,kaufA,gleich,schieb,zwilling,paar,welt,tick,verkauf,goldWert,weg};
 if(typeof module!=='undefined')module.exports=api;else root.BienenCore=api;
 })(this);

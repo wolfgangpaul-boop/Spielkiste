@@ -333,6 +333,12 @@ const GAMES=[
  {id:'wortgarten',name:'Wortgarten',unit:n=>n+' Level',
   text:'Fahre mit dem Finger über die Blüten und bilde Wörter, bis das Beet voll ist.',
   art:''},
+ {id:'wortschatz',name:'Wortschatz',unit:n=>n+' Level',cat:'denken',
+  text:'Schau dir die Bilder an und finde das Wort, das zu allen passt.',
+  art:''},
+ {id:'zahlen',name:'Zahlenschatz',cat:'denken',unit:n=>n+' Level',
+  text:'Finde Zahlenpaare, löse die Edelsteine aus der Wand und öffne die Truhe.',
+  art:''},
  {id:'park',name:'Pfotenpark',unit:n=>n+' Level',cat:'ruhe',
   text:'Tausche Früchte zu Dreierreihen und bau mit den Herzen einen Tierpark auf.',
   art:''},
@@ -342,11 +348,14 @@ const GAMES=[
  {id:'bienen3d',name:'Bienenhof',unit:taler,
   text:'Pflanz Blumen, schieb gleiche Bienenstöcke zusammen und mach das Tal bunt.',
   art:''},
+ {id:'happs',name:'Happs',unit:n=>n+' Level',
+  text:'Zieh das hungrige Loch zu den Sachen. Je mehr es frisst, desto größer wird es.',
+  art:''},
 ];
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
 const $=id=>document.getElementById(id),list=$('list');let play=null;
 // Trennstellen für lange Spielnamen: lieber sauber umbrechen als abschneiden (DESIGN.md: Text bleibt im Feld)
-const HY={Pfotenpark:'Pfoten&shy;park',Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
+const HY={Pfotenpark:'Pfoten&shy;park',Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten',Wortschatz:'Wort&shy;schatz',Zahlenschatz:'Zahlen&shy;schatz',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const gone=new Set(LS.get('spielkiste.gone',[]));
@@ -382,10 +391,10 @@ function podium(g){if(g.ohneListe)return'';const rows=Object.values(profiles).ma
  return`<span class="podium"><em>${esc(g.name)}</em>${rows.map((r,i)=>`<span class="pr"><i class="m${i}">${i+1}</i>${av(r.p)}<b>${esc(r.p.name)}</b><span>${esc(g.unit(r.s))}</span></span>`).join('')}</span>`}
 // Reihenfolge der Startseite: Ähnliches nebeneinander (Geschick, Knobeln, Gemütlich), Spiele in Arbeit am Ende. Die Regal-Überschriften sind vorbereitet, Wolfgang wollte sie (noch) nicht. Neue Spiele: im GAMES-Eintrag cat:'denken'|'geschick'|'ruhe' setzen.
 const GROUPS=[{id:'geschick',name:'Geschick',sub:'Zielen, treffen, flink sein'},{id:'denken',name:'Knobeln',sub:'In Ruhe nachdenken'},{id:'ruhe',name:'Gemütlich',sub:'Malen, puzzeln, aufbauen'}];
-const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe'};
+const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',happs:'geschick'};
 // Reihenfolge im Regal: Bekanntes und Leichtes zuerst. Spiele in Arbeit (WIP) stehen hinten im Regal, bleiben aber spielbar. ohneListe = noch keine Bestenliste.
-const ORDER=['bloecke','steine','perlen','flipper','igel','laternen','sudoku','wortgarten','farben','pfeile','murmeln','puzzle','malen','hafen3d','bienen3d','park'];
-const WIP=new Set(['hafen3d','bienen3d','park']);
+const ORDER=['bloecke','steine','perlen','flipper','igel','laternen','sudoku','wortgarten','farben','pfeile','murmeln','puzzle','malen','wortschatz','zahlen','happs','park','hafen3d','bienen3d'];
+const WIP=new Set(['wortschatz','zahlen','happs','park','hafen3d','bienen3d']);
 // Ohne Eintrag: am Namen erkennen, sonst Gemütlich, damit kein Spiel verschwindet.
 const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball/i.test(g.name+g.id)?'geschick':'ruhe');
 const rankOf=g=>(WIP.has(g.id)?100:0)+(ORDER.includes(g.id)?ORDER.indexOf(g.id):50);
