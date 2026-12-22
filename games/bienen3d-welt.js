@@ -42,8 +42,8 @@ function wege(g,PP,b){const dicht=PP.map(P=>{const o=[];for(let i=1;i<P.length;i
   if(R()<.3){const q=(R()-.5)*b*.8;g.fillStyle=R()<.5?'#f7ecd0':'#b99f6c';g.beginPath();g.ellipse(x+nx*q,y+ny*q,2+R()*3.4,1.6+R()*2,R()*3,0,7);g.fill()}
   if(R()<.5){const q=(R()<.5?-1:1)*b*(.46+R()*.24),u=x+nx*q,v=y+ny*q;halm(g,u,v,R()<.5?'#6fae48':'#8cc056')}}))}
 const halm=(g,x,y,f)=>{g.strokeStyle=f;g.lineWidth=2.6;g.lineCap='round';g.beginPath();for(const q of[-4,0,4]){g.moveTo(x+q*.5,y);g.lineTo(x+q*1.5,y-9+Math.abs(q)*.5)}g.stroke()};
-// Farben der drei Böden: trockene Sonnenwiese, saftiges Ufer, schattiger Waldgrund. frei und bepflanzt
-const TON={sonne:['#c6d466','#a3bd4e'],bach:['#74cb86','#54ad6c'],wald:['#64a24b','#4d8a3e']};
+// Offene Wiese, je nach Lage etwas trockener oder satter, und die Erde der Beete
+const TON={sonne:['#b4dc68','#8a9a48'],bach:['#9fd76a','#7f9a4c'],wald:['#93cd5e','#74904a']},BUNT=['#ffb3d1','#ffe04a','#e577b4','#7f9dff','#bd8df0','#f3eaff','#ff7a62','#fff3f7','#ffb545','#9af0ea'];
 // Zwei feste Lagen werden einmal gemalt: unten der Wiesengrund, oben Halme, Ufer und Wege. Beim Setzen wird nur dazwischen neu gemalt, das geht ohne Stocken
 const lage=()=>{const c=document.createElement('canvas');c.width=TW*TK;c.height=TH*TK;const g=c.getContext('2d');g.setTransform(TK,0,0,TK,-TX*TK,-TY*TK);return[c,g]};let UNTEN,OBEN;
 function lagen(){const x0=TX+90,x1=TX+TW-90,y0=TY+70,y1=TY+TH-70,rx=()=>x0+R()*(x1-x0),ry=()=>y0+R()*(y1-y0);same=77;let g;[UNTEN,g]=lage();
@@ -63,8 +63,10 @@ function boden(s){const neu=!BC;let g;if(neu){lagen();[BC]=lage();BT=new T.Canva
  const E=C.FELD.map((f,i)=>({f,i})).filter(({i})=>C.K.art[i]!=='bach');
  for(const{f,i}of E)if(!s.feld[i]){g.fillStyle='rgba(78,146,58,.55)';klecks(g,f.x,f.y,84,78,i*1.7)}
  for(const[r,a]of[[110,.16],[105,.32],[100,.48],[95,.64],[90,.8],[85,1]])for(const{f,i}of E)if(s.feld[i]){g.fillStyle='#'+CO.set('#7fbf55').lerp(C2.set(TON[C.K.boden[i]][0]),a).getHexString();klecks(g,f.x,f.y,r,r*.93,i*1.7)}
- // Beete: gleiche Nachbarn wachsen zu einer Fläche zusammen
- for(const[w,a]of[[1,.55],[.84,.8]]){g.globalAlpha=a;for(const{f,i}of E)if(C.ist(s,i)){const t=TON[C.K.boden[i]][1];for(const j of C.NB[i])if(j>i&&s.feld[j]===s.feld[i])strichZug(g,[[f.x,f.y],[C.FELD[j].x,C.FELD[j].y]],84*w,t);g.fillStyle=t;klecks(g,f.x,f.y+3,72*w,65*w,i*2.3)}}g.globalAlpha=1;
+ // Mit jeder neuen Blume wird die offene Wiese bunter: kleine Streublumen in allen Farben, die schon geblüht haben
+ for(const{f,i}of E)if(s.feld[i]){let q=i*733+5;const R=()=>(q=q*16807%2147483647)/2147483647;R();for(let k=0,n=4+s.best*5;k<n;k++){const a=R()*6.3,r=Math.sqrt(R())*88,x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r*.9,c=BUNT[Math.floor(R()*s.best)];g.fillStyle=c;for(let m=0;m<4;m++){g.beginPath();g.arc(x+[-3,3,0,0][m],y+[0,0,-3,3][m],2.7,0,7);g.fill()}g.fillStyle='#fff6c9';g.beginPath();g.arc(x,y,1.8,0,7);g.fill()}}
+ // Beete, jedes für sich
+ for(const[w,a]of[[1,.55],[.84,.8]]){g.globalAlpha=a;for(const{f,i}of E)if(s.feld[i]&&s.feld[i].b){g.fillStyle=TON[C.K.boden[i]][1];klecks(g,f.x,f.y+3,72*w,65*w,i*2.3)}}g.globalAlpha=1;
  g.setTransform(1,0,0,1,0,0);if(neu)g.drawImage(OBEN,0,0);else{const q=[(FX-TX)*TK,(FY-TY)*TK,FW*TK,FH*TK];g.drawImage(OBEN,...q,...q)}g.restore();
  BT.needsUpdate=true}
 // ---------- Bach ----------
@@ -80,7 +82,7 @@ function bach(u){const P=[],U=[],I=[],b=BB+24;let l=0;BL.forEach((p,i)=>{const a
 const TM=new T.Matrix4(),QU=new T.Quaternion(),EU=new T.Euler(),V=new T.Vector3(),S=new T.Vector3(),WALD=[];
 const besetzt=(x,y)=>amWeg(x,y,62)||[[HOF,125],[FORST,150],[TOR,80],[WEISER,50]].some(([p,d])=>Math.hypot(x-p[0],y-p[1])<d);
 function wald(seite){same=seite?97:31;const L=[],alt=WALD.flatMap(m=>m.userData.L),ok=(x,y,d)=>L.concat(alt).every(p=>Math.hypot(p[0]-x,p[1]-y)>d)&&bachAb(x,y)>95&&!besetzt(x,y)&&(x<-478||x>520||y<-640||y>830);
- if(!seite)C.K.art.forEach((a,i)=>a==='baum'&&L.push([C.FELD[i].x,C.FELD[i].y+6,2.5])),L.push([-430,905,1.3],[-338,968,1.1],[-352,868,.9],[-110,935,1.2],[20,890,1],[90,985,1.4],[-20,1030,1.2],[420,925,1.2],[470,1010,1.4],[180,900,.9],[-230,1040,1.3],[-520,1040,1.4]);
+ if(!seite)C.K.art.forEach((a,i)=>a==='baum'&&L.push([C.FELD[i].x,C.FELD[i].y+6,1.9])),L.push([-430,905,1.3],[-338,968,1.1],[-352,868,.9],[-110,935,1.2],[20,890,1],[90,985,1.4],[-20,1030,1.2],[420,925,1.2],[470,1010,1.4],[180,900,.9],[-230,1040,1.3],[-520,1040,1.4]);
  for(let i=0;i<3200&&L.length<(seite?130:190);i++){const oben=i%2,x=seite?(i%4<2?-1:1)*(760+R()*760):oben?(R()-.5)*1500:(i%4?1:-1)*(505+R()*280),y=seite?-1100+R()*2100:oben?-665-Math.pow(R(),.8)*560:-650+R()*1600;const k=y<-640?1.2+R()*.5:1+R()*.6;if(ok(x,y,y<-640?66:78))L.push([x,y,k])}
  const m=new T.InstancedMesh(M.baumGeo(),M.mat,L.length);m.userData.L=L;L.forEach(([x,y,k],i)=>{EU.set(0,R()*6.3,0);TM.compose(V.set(x,hoehe(x,y)-3,y),QU.setFromEuler(EU),S.set(k*1.35,k*(1.25+R()*.25),k*1.35));m.setMatrixAt(i,TM);m.setColorAt(i,CO.set(0xffffff))});m.castShadow=true;m.frustumCulled=false;WALD.push(m);return m}
 // Farbe aller Bäume: h = Herbst 0-1, f = Frühling 0-1

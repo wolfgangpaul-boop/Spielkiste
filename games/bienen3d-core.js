@@ -1,42 +1,13 @@
 // Bienenhof in 3D: Regeln ohne Bild und Ton. Läuft im Browser (BienenCore) und in Node (Rechenspieler).
-// Ein Tal aus sechseckigen Feldern. Man setzt Blumen und Bienenstöcke, die Bienen fliegen von allein zu den Feldern direkt neben ihrem Stock.
-// Gespielt wird in Ruhe, ohne Uhr: drei Pflanzungen, dann ernten die Bienen und die nächste Jahreszeit beginnt. Nach dem Herbst kommt der Winter.
-// Honig: jede blühende Blume neben einem Stock gibt einen Tropfen, an ihrem Lieblingsplatz zwei. Ab drei Tropfen wird es eine Sorte:
-// eine Blumenart gibt sortenreinen Honig, genau zwei Arten eine eigene Sorte, mehr Arten Blütenhonig.
-// Kreuzen: Liegt im Winter ein freies Feld zwischen zwei passenden Blumen, wächst dort im Frühling eine neue.
-// Jede neue Honigsorte macht ein zugewachsenes Feld frei, eine große Jahresernte bringt ein neues Bienenvolk.
+// Ein ruhiges Aufbauspiel mit einem Handgriff: Zwei gleiche Beete zusammengeschoben ergeben die nächste, schönere Blume,
+// zwei gleiche Bienenstöcke einen größeren. Die Bienen sammeln von allein, volle Stöcke verkaufen ihren Honig selbst.
+// Wer einen vollen Stock antippt, bekommt das Doppelte. Nichts kann falsch sein, nichts geht verloren.
 (function(root){
 'use strict';
-const ZEIT=['Frühling','Sommer','Herbst'];
-// zeit: blüht im Frühling, Sommer, Herbst. aus: Eltern
-const BLUMEN={
- raps:{n:'Raps',h:'Rapshonig',zeit:[1,0,0],mag:'sonne'},
- klee:{n:'Klee',h:'Kleehonig',zeit:[0,1,0],mag:'bach'},
- heide:{n:'Heide',h:'Heidehonig',zeit:[0,0,1],mag:'wald'},
- korn:{n:'Kornblume',h:'Kornblumenhonig',zeit:[1,1,0],mag:'sonne',aus:['raps','klee']},
- lav:{n:'Lavendel',h:'Lavendelhonig',zeit:[0,1,1],mag:'sonne',aus:['klee','heide']},
- krokus:{n:'Krokus',h:'Krokushonig',zeit:[1,0,1],mag:'wald',aus:['raps','heide']},
- mohn:{n:'Mohn',h:'Mohnhonig',zeit:[1,1,0],mag:'wald',aus:['korn','lav']},
- apfel:{n:'Apfelbaum',h:'Apfelblütenhonig',zeit:[1,1,0],mag:'bach',aus:['korn','krokus']},
- sonne:{n:'Sonnenblume',h:'Sonnenblumenhonig',zeit:[0,1,1],mag:'bach',aus:['lav','krokus']},
- stern:{n:'Sternblume',h:'Sternenhonig',zeit:[1,1,1],mag:'alle',aus:['apfel','sonne']}};
-const ART=Object.keys(BLUMEN),START=['raps','klee','heide'];
-const BODEN={bach:'am Bach',sonne:'in der Sonne',wald:'unter alten Bäumen',alle:'überall'};
-const NAMEN={'raps+korn':'Feldhonig','raps+krokus':'Osterhonig','raps+mohn':'Morgenhonig','raps+apfel':'Maihonig','korn+krokus':'Tauhonig','korn+mohn':'Wiesenhonig','korn+apfel':'Gartenhonig','krokus+mohn':'Feenhonig','krokus+apfel':'Knospenhonig','mohn+apfel':'Rosenhonig',
- 'klee+korn':'Bauernhonig','klee+lav':'Abendhonig','klee+mohn':'Sommerhonig','klee+apfel':'Bachhonig','klee+sonne':'Ferienhonig','korn+lav':'Nachthonig','korn+sonne':'Erntehonig','lav+mohn':'Traumhonig','lav+apfel':'Königshonig','lav+sonne':'Südhonig','mohn+sonne':'Feuerhonig','apfel+sonne':'Festhonig',
- 'heide+lav':'Dämmerhonig','heide+krokus':'Waldhonig','heide+sonne':'Goldhonig','krokus+lav':'Nebelhonig','krokus+sonne':'Laternenhonig'};
-const ord=(a,b)=>ART.indexOf(a)-ART.indexOf(b),paar=(a,b)=>[a,b].sort(ord).join('+');
-// alle Paare, die zur selben Zeit blühen. Die Sternblume passt zu allem und ändert keine Sorte
-const PAAR={};for(let i=0;i<9;i++)for(let j=i+1;j<9;j++){const a=ART[i],b=ART[j];if([0,1,2].some(t=>BLUMEN[a].zeit[t]&&BLUMEN[b].zeit[t]))PAAR[a+'+'+b]=NAMEN[a+'+'+b]||NAMEN[b+'+'+a]}
-const SORTEN=[...ART,...Object.keys(PAAR)],sname=k=>k==='bunt'?'Blütenhonig':PAAR[k]||BLUMEN[k].h;
+// Die Blumen in ihrer Reihenfolge, jede entsteht aus zwei Beeten der vorigen
+const BLUMEN={klee:'Klee',raps:'Raps',heide:'Heide',korn:'Kornblume',lav:'Lavendel',krokus:'Krokus',mohn:'Mohn',apfel:'Apfelbaum',sonne:'Sonnenblume',stern:'Sternblume'},ART=Object.keys(BLUMEN);
 // ---------- Das Land: fünf Gebiete in einem Tal, eines nach dem anderen ----------
-// Spielbar ist bisher die Imkerei. Jedes weitere Gebiet bekommt eigene Felder und eine eigene Regel und hilft den anderen
-const GEBIETE=[
- {id:'imkerei',n:'Imkerei',was:'Blumen und Bienen'},
- {id:'wald',n:'Wald',was:'Holz und Waldhonig'},
- {id:'hof',n:'Bauernhof',was:'Obst, Felder und Tiere'},
- {id:'wein',n:'Weinberg',was:'Reben am Südhang'},
- {id:'alm',n:'Bergalm',was:'Kräuter und Käse'}];
+const GEBIETE=[{id:'imkerei',n:'Imkerei'},{id:'wald',n:'Wald'},{id:'hof',n:'Bauernhof'},{id:'wein',n:'Weinberg'},{id:'alm',n:'Bergalm'}];
 // ---------- Das Tal: Reihen mit abwechselnd sechs und fünf Feldern ----------
 const B=150,H=130,REIHEN=9,FELD=[];for(let r=0;r<REIHEN;r++)for(let c=0;c<6-r%2;c++)FELD.push({r,c,x:(c-2.5+r%2*.5)*B,y:(r-4)*H});
 const N=FELD.length,NB=FELD.map(a=>FELD.map((b,i)=>i).filter(i=>{const d=Math.hypot(a.x-FELD[i].x,a.y-FELD[i].y);return d>1&&d<B*1.1}));
@@ -57,32 +28,44 @@ function karte(nr){let q=nr*7919+13;const R=()=>(q=q*16807%2147483647)/214748364
   for(const j of FELD.map((_,j)=>j).filter(j=>boden[j]&&!offen[j]&&NB[j].some(k=>offen[k]&&k!==best)).sort((a,b)=>Math.abs(FELD[a].x-FELD[best].x)+FELD[a].y*-.2-Math.abs(FELD[b].x-FELD[best].x)+FELD[b].y*.2))if(n<11){offen[j]=1;n++}
   return{nr,art,boden,lauf,stock:best,offen}}
  return karte(nr+1000)}
-let K=karte(1);const nimmKarte=nr=>api.K=K=karte(nr);
-// ---------- Spielstand ----------
-// feld[i]: 0 zugewachsen, 1 frei, 'stock' oder eine Blume
-const SAAT=3,VOLL=3,AB=3,ZIEL=[12,26,45,70,100];// Jahresernte für das nächste Bienenvolk, die letzte öffnet den Wald
-function fresh(nr){nr=nr||1;nimmKarte(nr);return{v:2,nr,feld:FELD.map((_,i)=>K.art[i]?0:i===K.stock?'stock':K.offen[i]),jahr:1,zeit:0,saat:SAAT,kennt:START.slice(),entd:{},rode:0,volk:0,gebiet:0,zi:0,best:0,honig:{},ernte:0,tips:{},at:Date.now()}}
-const ist=(s,i)=>typeof s.feld[i]==='string'&&s.feld[i]!=='stock';
-const liebt=(i,b)=>BLUMEN[b].mag==='alle'||BLUMEN[b].mag===K.boden[i];
-const stoecke=s=>s.feld.map((f,i)=>f==='stock'?i:-1).filter(i=>i>=0);
-// Was ein Stock in einer Jahreszeit sammelt: Tropfen n, Sorte k (null unter drei Tropfen), Quellen q
-function honig(s,i,t){const q=[],z={};let n=0;for(const j of NB[i])if(ist(s,j)&&BLUMEN[s.feld[j]].zeit[t]){const b=s.feld[j],m=liebt(j,b)?2:1;n+=m;q.push([j,m]);if(b!=='stern')z[b]=1}const A=Object.keys(z);return{n,q,k:n<AB?null:A.length>2?'bunt':A.length?A.sort(ord).join('+'):'stern'}}
-const jahr=(s,i)=>[0,1,2].map(t=>honig(s,i,t));
-// Aussicht aufs ganze Jahr, wenn alles so bleibt
-const aussicht=s=>stoecke(s).reduce((g,i)=>{const J=jahr(s,i);return g+J.reduce((a,h)=>a+h.n,0)+(J.every(h=>h.n)?VOLL:0)},0);
-// Mögliche Kreuzungen: [Feld, Blume]. Nur die erste geht im nächsten Frühling auf, damit höchstens eine neue Blume im Jahr dazukommt
-function kreuz(s){const o=[],w=new Set;for(const b of ART){const a=BLUMEN[b].aus;if(!a||s.kennt.includes(b)||!a.every(x=>s.kennt.includes(x)))continue;const i=s.feld.findIndex((f,i)=>f===1&&!w.has(i)&&a.every(x=>NB[i].some(j=>s.feld[j]===x)));if(i>=0){w.add(i);o.push([i,b])}}return o}
-// ---------- Züge ----------
-const darf=(s,i,was)=>{const f=s.feld[i];if(was==='rode')return s.rode>0&&f===0&&!K.art[i]&&NB[i].some(j=>s.feld[j]||K.art[j]==='bach'&&NB[j].some(k=>s.feld[k]));if(!f||f==='stock')return false;if(was==='schaufel')return ist(s,i);if(was==='stock')return s.volk>0&&f===1;return s.saat>0&&f!==was&&s.kennt.includes(was)};
-function setz(s,i,was){if(!darf(s,i,was))return false;if(was==='rode'){s.rode--;s.feld[i]=1}else if(was==='schaufel')s.feld[i]=1;else if(was==='stock'){s.volk--;s.feld[i]='stock'}else{s.saat--;s.feld[i]=was}return true}
-// Einen Stock versetzen kostet eine Pflanzung
-function versetz(s,a,b){if(s.feld[a]!=='stock'||s.feld[b]!==1||s.saat<1)return false;s.saat--;s.feld[a]=1;s.feld[b]='stock';if(s.honig[a]){s.honig[b]=s.honig[a];delete s.honig[a]}return true}
-// Die Bienen ernten, dann wechselt die Jahreszeit. Nach dem Herbst steht zeit auf 3: Winter
-function ernte(s){const t=s.zeit,o=[];for(const i of stoecke(s)){const h=honig(s,i,t),J=s.honig[i]=s.honig[i]||[];J[t]=h.n;s.ernte+=h.n;const e={i,n:h.n,k:h.k,q:h.q};if(h.k&&h.k!=='bunt'){if(!s.entd[h.k]){s.entd[h.k]=1;e.neu=1;if(offenes(s)>s.rode)s.rode++}}if(t===2&&J[0]&&J[1]&&J[2]){e.voll=VOLL;s.ernte+=VOLL}o.push(e)}s.zeit++;s.saat=SAAT;return o}
-const offenes=s=>s.feld.filter((f,i)=>f===0&&!K.art[i]).length;
-// Winter: Ernte zählen, Bienenvölker vergeben
-function winter(s){const e={n:s.ernte,rekord:s.ernte>s.best&&s.jahr>1,volk:0,ziel:ZIEL[s.zi]};s.best=Math.max(s.best,s.ernte);while(s.zi<ZIEL.length&&s.ernte>=ZIEL[s.zi]){s.zi++;if(s.zi<ZIEL.length){s.volk++;e.volk++}else{e.fertig=1;s.gebiet=1}}return e}
-function fruehling(s){const n=kreuz(s).slice(0,1);for(const[i,b]of n){s.feld[i]=b;s.kennt.push(b)}s.zeit=0;s.jahr++;s.saat=SAAT;s.ernte=0;s.honig={};return n}
-const api={GEBIETE,ZEIT,BLUMEN,ART,START,BODEN,PAAR,SORTEN,sname,paar,B,H,REIHEN,FELD,N,NB,K,karte,nimmKarte,SAAT,VOLL,AB,ZIEL,fresh,ist,liebt,stoecke,honig,jahr,aussicht,kreuz,darf,setz,versetz,ernte,winter,fruehling,offenes};
+const K=karte(1);
+// Das Tal wächst Stück für Stück: je vier Felder, vom ersten Stock aus nach außen
+const STUECK=(()=>{const st=FELD[K.stock],frei=FELD.map((_,i)=>i).filter(i=>!K.art[i]).sort((a,b)=>Math.hypot(FELD[a].x-st.x,(FELD[a].y-st.y)*1.1)-Math.hypot(FELD[b].x-st.x,(FELD[b].y-st.y)*1.1)),o=[frei.slice(0,9)];for(let i=9;i<frei.length;i+=4)o.push(frei.slice(i,i+4));return o})();
+const LAND=[0,60,350,1500,5000,14000,35000,80000],WALD=250000;
+// ---------- Spielstand: feld[i] ist 0 (zugewachsen), 1 (frei), {b:Stufe} Beet oder {s:Stufe} Bienenstock ----------
+function fresh(){const feld=FELD.map(()=>0);STUECK[0].forEach(i=>feld[i]=1);feld[K.stock]={s:1};const[a,b]=STUECK[0].filter(i=>i!==K.stock&&FELD[i].y>=FELD[K.stock].y);feld[a]={b:1};feld[b]={b:1};return{v:3,t:0,feld,land:1,nb:0,ns:0,best:1,bs:1,schub:0,wind:0,gebiet:0,tips:{},at:Date.now()}}
+const TAKT=7,SMAX=5;// Sekunden, bis ein Stock voll ist
+const wertB=l=>.3*Math.pow(2.2,l-1),wertS=l=>Math.pow(2.15,l-1);
+const liste=(s,k)=>s.feld.map((f,i)=>f&&f[k]?i:-1).filter(i=>i>=0);
+const bluete=s=>s.feld.reduce((g,f)=>g+(f&&f.b?wertB(f.b):0),0),kraft=s=>s.feld.reduce((g,f)=>g+(f&&f.s?wertS(f.s):0),0);
+const jeSek=s=>bluete(s)*Math.pow(kraft(s),.6);
+// Was ein voller Stock bringt
+const glas=(s,i)=>jeSek(s)*TAKT*wertS(s.feld[i].s)/kraft(s);
+const frei=s=>s.feld.map((f,i)=>f===1?i:-1).filter(i=>i>=0);
+// Die gekaufte Blume wächst mit, damit man nie hundertmal Klee schieben muss
+const saat=s=>Math.max(1,s.best-4);
+const preisB=s=>Math.round(4*Math.pow(2.15,saat(s)-1)*Math.pow(1.045,s.nb)),preisS=s=>Math.round(50*Math.pow(1.9,s.ns)),preisL=s=>s.land<STUECK.length?LAND[s.land]:s.gebiet?null:WALD;
+const nah=(s,i)=>frei(s).sort((a,b)=>Math.hypot(FELD[a].x-FELD[i].x,FELD[a].y-FELD[i].y)-Math.hypot(FELD[b].x-FELD[i].x,FELD[b].y-FELD[i].y))[0];
+function kaufB(s){const i=nah(s,K.stock),c=preisB(s);if(i==null||s.t<c)return-1;s.t-=c;s.nb++;s.feld[i]={b:saat(s)};return i}
+function kaufS(s){const i=nah(s,K.stock),c=preisS(s);if(i==null||s.t<c)return-1;s.t-=c;s.ns++;s.feld[i]={s:1};return i}
+// Das nächste Stück Wiese, zuletzt der Wald
+function kaufL(s){const c=preisL(s);if(c==null||s.t<c)return null;s.t-=c;if(s.land>=STUECK.length){s.gebiet=1;return[]}const L=STUECK[s.land++];for(const i of L)s.feld[i]=1;return L}
+const gleich=(a,b)=>!!(a&&b&&(a.b&&a.b===b.b&&a.b<ART.length||a.s&&a.s===b.s&&a.s<SMAX));
+// a auf b schieben: Gleiches verschmilzt, auf ein freies Feld zieht es um, sonst tauschen beide den Platz
+function schieb(s,a,b){const f=s.feld,x=f[a],y=f[b];if(a===b||!x||x===1||!y)return null;if(gleich(x,y)){f[a]=1;const k=x.b?'b':'s';f[b]={[k]:x[k]+1};const neu=k==='b'?f[b].b>s.best:f[b].s>s.bs;if(k==='b')s.best=Math.max(s.best,f[b].b);else s.bs=Math.max(s.bs,f[b].s);s.schub++;
+ // Bringt der Laden schon schönere Blumen, blühen die alten Beete mit auf. So bleibt nie eine Blume ohne Zwilling zurück
+ const mit=[];if(neu)f.forEach((q,i)=>{if(q&&q.b<saat(s)){f[i]={b:saat(s)};mit.push(i)}});return{art:'neu',k,l:f[b][k],erst:neu,mit}}f[b]=x;f[a]=y;return{art:'zug'}}
+// Der nächste Zwilling zu Feld i, sonst irgendein Paar
+const zwilling=(s,i)=>s.feld.map((f,j)=>j!==i&&gleich(f,s.feld[i])?j:-1).filter(j=>j>=0).sort((a,b)=>Math.hypot(FELD[a].x-FELD[i].x,FELD[a].y-FELD[i].y)-Math.hypot(FELD[b].x-FELD[i].x,FELD[b].y-FELD[i].y))[0]??-1;
+function paar(s){for(let i=0;i<N;i++)if(s.feld[i]&&s.feld[i]!==1){const j=zwilling(s,i);if(j>=0)return[i,j]}return null}
+// ---------- Laufendes Spiel: voll[i] 0 bis 1, danach wartet der Stock kurz und verkauft selbst ----------
+const WARTE=5;const welt=()=>({voll:{},ev:[]});
+function tick(s,w,dt){for(const i of liste(s,'s')){const v=(w.voll[i]||0)+dt/TAKT;w.voll[i]=v;if(v>=1+WARTE/TAKT)verkauf(s,w,i,0)}
+ // Der Wind trägt ab und zu ein geschenktes Beet herbei, solange Platz ist
+ if((s.wind+=dt)>14){s.wind=0;const i=nah(s,K.stock);if(i!=null&&frei(s).length>1){s.feld[i]={b:saat(s)};w.ev.push({e:'wind',i})}}}
+function verkauf(s,w,i,hand){if((w.voll[i]||0)<1)return 0;w.voll[i]=0;const t=Math.max(1,Math.round(glas(s,i)*(hand?2:1)));s.t+=t;w.ev.push({e:'honig',i,t,hand});return t}
+// Während man weg ist, läuft der Honig weiter: höchstens vier Stunden
+function weg(s,sek){const t=sek<30?0:Math.round(jeSek(s)*.5*Math.min(sek,14400));s.t+=t;return t}
+const api={BLUMEN,ART,GEBIETE,B,H,FELD,N,K,STUECK,LAND,WALD,TAKT,SMAX,fresh,liste,jeSek,glas,frei,saat,preisB,preisS,preisL,kaufB,kaufS,kaufL,gleich,schieb,zwilling,paar,welt,tick,verkauf,weg};
 if(typeof module!=='undefined')module.exports=api;else root.BienenCore=api;
 })(this);
