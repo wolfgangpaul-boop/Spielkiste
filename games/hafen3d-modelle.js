@@ -151,6 +151,7 @@ function hummer(b,x,y,z,s){b.kugel(8*s,HUM,x,y,z,{sx:1.5,sy:.62,sz:.8,n:12,v:.2}
 const D={
  hummer:()=>{const b=new Bau();hummerkorb(b);return b},hummerbild:()=>{const b=new Bau();hummer(b,0,8,0,1.6);return b},
  kiste:()=>{const b=new Bau();b.box(38,30,32,F.holzh,0,-5,0,{r:2.5,ry:.2});for(const y of[-3,17])b.box(40,5,34,F.holz,0,y,0,{r:1.2,ry:.2});b.box(8,32,35,F.rot,0,-5,0,{r:1,ry:.2});b.box(41,32.5,7,F.rot,0,-5,0,{r:1,ry:.2});for(const q of[-1,1])b.add(new T.TorusGeometry(6.5,2.4,7,12),F.rot,q*6.5,30,0,{ry:.2+q*.5,rz:q*.5});return b},
+ bluete:()=>{const b=new Bau();for(let i=0;i<5;i++){const a=i*1.2566;b.kugel(4.6,F.lila,Math.cos(a)*5,0,Math.sin(a)*5,{sx:1.25,sy:.35,sz:.8,ry:-a,n:8,v:0})}b.kugel(2.8,F.gold,0,1.4,0,{sy:.6,n:7,v:0});return b},
  karte:()=>{const b=new Bau();b.box(50,36,2.4,0xf3dfb0,0,0,0,{r:1});for(const q of[-1,1])b.zyl(4,4,42,0xe3c88c,q*25,-3,1,{n:12});const L=[[-15,8],[-8,13],[-1,11],[6,17]];for(const[x,y]of L)b.box(4,2.4,1.4,F.rot,x,y,1.4,{r:.4});for(const q of[-1,1])b.box(9,2.6,1.4,F.rot,14,24,1.5,{rz:q*.78,r:.4});b.kugel(6,F.laub,-13,26,1,{sz:.25,sx:1.4,n:9});return b},
  stueck:()=>{const b=new Bau(),s=new T.Shape();[[-18,2],[-9,-2],[2,1],[17,-1],[14,9],[18,20],[15,31],[4,28],[-7,32],[-17,29],[-14,18]].forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));b.add(new T.ExtrudeGeometry(s,{depth:3,bevelEnabled:false}),0xf3dfb0,0,0,0);for(const[x,y]of[[-9,8],[-3,13],[4,16]])b.box(5,2.8,1.4,F.rot,x,y,3.4,{rz:.4,r:.4});return b},
  hering:()=>fisch('hering'),thun:()=>fisch('thun'),gold:()=>fisch('gold'),
