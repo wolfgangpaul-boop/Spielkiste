@@ -24,7 +24,7 @@ const FARB={A:[0x93d158,0x88cd72,0x9ad468,0xeed283,0xf4fafd,0x70c45e],B:[0x84c64
 const lin=l=>l.map(h=>{const c=new T.Color(h);return new T.Vector3(c.r,c.g,c.b)});
 const WASSER=`vec3 wasserF(vec2 p,float d,float t){float n=texture2D(uN,p*.006+vec2(t*.012,t*.008)).r,m=texture2D(uN,p*.011-vec2(t*.013,-t*.006)).g;vec3 c=mix(vec3(.13,.62,.74),vec3(.06,.46,.65),smoothstep(-8.,-22.,d+(n-.5)*8.));c=mix(c,vec3(.32,.8,.84),smoothstep(-9.,-3.,d+(n-.5)*6.));c+=vec3(.2,.24,.22)*smoothstep(.58,.63,n)*smoothstep(.5,.6,m);float w=d+1.6*sin(t*1.3+p.x*.05+p.y*.04)+(n-.5)*4.;return mix(c,vec3(.95,1.,.98),smoothstep(-2.6,-1.6,w));}`;
 let uN=null;
-function bodenMat(){const u={uF:{value:feld()},uN:uN,uT:zeit,uA:{value:lin(FARB.A)},uB:{value:lin(FARB.B)},uP:{value:lin(FARB.P)}},m=new T.MeshLambertMaterial({color:0xffffff});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vB;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=(modelMatrix*vec4(position,1.)).xz;');
+function bodenMat(){const u=bodenMat.u={uF:{value:feld()},uN:uN,uT:zeit,uA:{value:lin(FARB.A)},uB:{value:lin(FARB.B)},uP:{value:lin(FARB.P)}},m=new T.MeshLambertMaterial({color:0xffffff});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vB;').replace('#include <begin_vertex>','#include <begin_vertex>\nvB=(modelMatrix*vec4(position,1.)).xz;');
  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 varying vec2 vB;uniform sampler2D uF,uN;uniform vec3 uA[6],uB[6],uP[6];uniform float uT;
 ${WASSER}`).replace('#include <color_fragment>',`
@@ -195,5 +195,5 @@ class Welt{constructor(cv){this.cv=cv;const r=this.r=new T.WebGLRenderer({canvas
  guete(s){this.stufe=s;this.groesse(this.W,this.H,this.o1,this.o2)}}
 Welt.v=new T.Vector3();Teile.o=new T.Object3D();Teile.c=new T.Color();
 const abprall=u=>{const n=7.5625,d=2.75;if(u<1/d)return n*u*u;if(u<2/d)return n*(u-=1.5/d)*u+.75;if(u<2.5/d)return n*(u-=2.25/d)*u+.9375;return n*(u-=2.625/d)*u+.984375};
-window.ParkWelt=Welt;ParkWelt.POS=POS;ParkWelt.HEIM=HEIM;ParkWelt.ort=ort;ParkWelt.Tier=Tier;
+window.ParkWelt=Welt;ParkWelt.POS=POS;ParkWelt.HEIM=HEIM;ParkWelt.ort=ort;ParkWelt.Tier=Tier;ParkWelt.boden=bodenMat;
 })();
