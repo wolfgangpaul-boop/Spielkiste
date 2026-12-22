@@ -13,7 +13,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="bienen3d-core.js?v=16"></script><script>
+<script src="bienen3d-core.js?v=17"></script><script>
 // Der Spielstand kommt vor dem Tal, denn er bestimmt, was schon frei ist
 (()=>{const ALT='spielkiste.bienen3d',C=BienenCore;let K=ALT;
 // Jedes Profil der Spielkiste hat seinen eigenen Hof. Der Stand aus der Zeit vor der Startseite geht an das Profil, das zuerst spielt
@@ -21,7 +21,7 @@ try{const p=JSON.parse(localStorage.getItem('spielkiste.profile'));if(p)K+='.'+p
 if(K!==ALT){const o=localStorage.getItem(ALT);if(o){if(!localStorage.getItem(K))localStorage.setItem(K,o);localStorage.removeItem(ALT)}}
 window.STANDKEY=K;if(location.hash.includes('neu')){localStorage.removeItem(K);history.replaceState(null,'',location.pathname+location.search+location.hash.replace(/-?neu/,'').replace(/^#-?$/,''))}
 let o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}window.STAND=C.laden(o)})()
-</script><script src="bienen3d-modelle.js?v=16"></script><script src="bienen3d-wunder.js?v=16"></script><script src="bienen3d-welt.js?v=16"></script><script src="bienen3d-karte.js?v=16"></script><script src="bienen3d-baum.js?v=16"></script>
+</script><script src="bienen3d-modelle.js?v=17"></script><script src="bienen3d-wunder.js?v=17"></script><script src="bienen3d-welt.js?v=17"></script><script src="bienen3d-karte.js?v=17"></script><script src="bienen3d-baum.js?v=17"></script>
 <style>
 /* Bienenhof als echte 3D-Szene. Regeln aus bienen3d-core.js, eigener Spielstand, hat mit games/bienen.html nichts zu tun.
    Knöpfe und Wolken sind dieselben wie in hafen3d.html, gespielt wird aber ganz anders: Gleiches zusammenschieben, den Rest machen die Bienen */
@@ -91,13 +91,18 @@ body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#bk,#wb,#wunsch,#rand,#korb,#f
 #tipp{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 28px);box-sizing:border-box;min-height:64px;padding:8px 18px 8px 8px;border:3px solid var(--lin);border-radius:22px;background:var(--creme);color:var(--lin);font-weight:700;font-size:17px;line-height:1.3;box-shadow:0 4px 0 var(--lin);animation:auf .26s cubic-bezier(.3,1.6,.6,1)}#tipp[hidden]{display:none}#tipp img{width:52px;height:52px;object-fit:contain;flex:none}
 #flug{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}#flug>*{position:absolute;left:0;top:0;will-change:transform}#flug img{width:34px;height:34px;object-fit:contain}#flug b img{width:58px;height:58px;vertical-align:middle;margin-right:4px}
 #flug b{z-index:2;font-size:27px;font-weight:800;color:#ffe27a;text-shadow:2px 0 var(--lin),-2px 0 var(--lin),0 2px var(--lin),0 -2px var(--lin),1.5px 1.5px var(--lin),-1.5px 1.5px var(--lin),1.5px -1.5px var(--lin),-1.5px -1.5px var(--lin),0 4px var(--lin);white-space:nowrap}
-#lade{position:absolute;inset:0;z-index:2;background:#9fd488;transition:opacity .6s;pointer-events:none;display:grid;place-items:center}#lade.weg{opacity:0}#lade img{width:130px;animation:wieg 1.6s ease-in-out infinite alternate}@keyframes wieg{from{transform:translateY(6px) rotate(-5deg)}to{transform:translateY(-6px) rotate(5deg)}}
+/* Ladebild: eine Biene trägt Honig über die Wiese. Bewegt wird nur mit transform, das läuft auch weiter, während die Szene gebaut wird */
+#lade{position:absolute;inset:0;z-index:2;overflow:hidden;background:linear-gradient(#a9dcf2,#d9f0d8 52%,#a6d870 66%,#7cc04f);transition:opacity .6s;pointer-events:none}#lade.weg{opacity:0}
+#lade .flug{position:absolute;left:50%;top:43%;width:min(56vw,34vh,270px);aspect-ratio:1;translate:-50% -50%;animation:wieg 1.5s ease-in-out infinite alternate}#lade .bild{position:absolute;inset:0;overflow:hidden}#lade .bild img{display:block;width:400%;height:100%;animation:schlag .2s steps(4) infinite}
+#lade .wiese{position:absolute;left:50%;bottom:0;translate:-50% 27%;width:max(108%,1000px);height:auto;display:block}
+body:has(#lade:not(.weg)) #buehne>:not(#lade,#cv){visibility:hidden!important}
+#lade.weg *{animation-play-state:paused!important}@keyframes wieg{from{transform:translateY(9px) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}@keyframes schlag{to{transform:translateX(-100%)}}
 @media(max-width:380px){#karten button{width:106px}}
 @media(max-height:700px){#korb{bottom:calc(100px + env(safe-area-inset-bottom))}#karten button{height:78px}#karten .b{height:40px}#karten .b img{height:44px}#anfang{padding:20px 28px 24px}#anfang img{aspect-ratio:2/1}}
 </style>
 </head>
 <body>
-<main id="buehne"><canvas id="cv"></canvas><div id="lade"><img src="../art/bienen3d/biene.webp" alt=""></div>
+<main id="buehne"><canvas id="cv"></canvas><div id="lade"><img class="wiese" src="../art/bienen3d/ladewiese.webp" alt=""><div class="flug"><div class="bild"><img src="../art/bienen3d/ladebiene.webp" alt=""></div></div></div>
 <header class="bar"><button class="btn" id="back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i></button><div id="hab" role="img"></div><button class="btn" id="snd"></button></header>
 <button id="ziel"></button><button id="kb" aria-label="Deine Blumen"></button>
 <button id="bk" hidden aria-label="Honigbaum"><img src="../art/bienen3d/baum.webp" alt=""></button><button id="wb" hidden aria-label="Das große Bauwerk"></button><button id="wabe" hidden></button><button id="wunsch" hidden aria-label="Rosas Wunsch"></button><button id="rand" hidden aria-label="Im Hof wartet etwas"></button><button id="korb" hidden></button><div id="schilder" hidden></div>
@@ -105,9 +110,9 @@ body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#bk,#wb,#wunsch,#rand,#korb,#f
 <div id="beet"><div id="karten"></div></div>
 <section id="wahl" hidden><svg id="wolke" aria-hidden="true"></svg><div id="inhalt"></div></section>
 <section id="start" hidden><h1>Bienenhof</h1><div id="sw"><button id="weiter">Weiterspielen</button><button id="vorn">Neues Spiel</button></div><div id="sf" hidden><p>Willst du von vorn anfangen?<br>Dein jetziges Tal ist dann weg.</p><button id="ja">Von vorn anfangen</button><button id="nein">Tal behalten</button></div></section>
-<section id="anfang" hidden><svg id="wolke2" aria-hidden="true"></svg><h2>Hallo, ich bin Rosa!</h2><p>Schieb Gleiches zusammen,<br>den Rest machen die Bienen.</p><img src="../art/bienen3d/ziel.webp?v=16" alt="Das blühende Tal"><button id="los">Los geht’s</button></section>
+<section id="anfang" hidden><svg id="wolke2" aria-hidden="true"></svg><h2>Hallo, ich bin Rosa!</h2><p>Schieb Gleiches zusammen,<br>den Rest machen die Bienen.</p><img src="../art/bienen3d/ziel.webp?v=17" alt="Das blühende Tal"><button id="los">Los geht’s</button></section>
 <div id="flug"></div>
 </main>
-<script src="bienen3d.js?v=16"></script>
+<script src="bienen3d.js?v=17"></script>
 </body>
 </html>

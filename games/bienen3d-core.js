@@ -76,9 +76,12 @@ const falterDa=s=>FALTER.filter(f=>s.falt&&s.falt[f.id]).length,falterSatz=(s,g)
 // Welcher kommt: Seltene sind selten, noch unbekannte etwas häufiger. sel = nur seltene oder goldene (aus dem Korb)
 function falterWahl(s,R=Math.random,sel){const L=FALTER.filter(f=>f.g===s.g&&(!sel||f.r)).map(f=>[f,[10,2.6,.7][f.r]*(s.falt[f.id]?1:2.4)]);let x=R()*L.reduce((a,q)=>a+q[1],0);for(const[f,w]of L)if((x-=w)<=0)return f;return L[0][0]}
 function fangen(s,f){const neu=!s.falt[f.id];s.falt[f.id]=(s.falt[f.id]||0)+1;const t=Math.max(5,Math.round(jeSek(s)*[15,40,120][f.r]*(neu?2:1)));gib(s,t);return{f,neu,t,satz:neu&&falterSatz(s,f.g)}}
+// ---------- Neues kommt einzeln: Korb, Honigbaum, Falter und Rosas Wünsche tauchen der Reihe nach auf, dazwischen liegt mindestens eine Minute ----------
+const NEUES=[['korb',s=>s.schub>2],['baum',s=>s.t>=preisA(s,BAUM[0])||s.baum.flink],['falter',s=>s.schub>11],['wunsch',s=>s.best>4||s.auf>1]],PAUSE=60;
+function neues(s,w,dt){s.sp=(s.sp||0)+dt;if(s.da.t!=null&&s.sp-s.da.t<PAUSE)return;const n=NEUES.find(([k,f])=>!s.da[k]&&f(s));if(n){s.da[n[0]]=1;s.da.t=s.sp;if(n[0]==='falter')w.fal=90}}
 // ---------- Der Überraschungskorb: Jedes Zusammenschieben legt etwas hinein. Voll wartet er, bis man ihn öffnet, höchstens drei auf Vorrat ----------
 const korbZ=s=>[4,9,14,18,20][s.kz]||24,KORB=[['regen',34],['taler',20],['blume',20],['turbo',14],['falter',12]];
-function korbPlus(s,n=1){if(s.kr>=3)return;if((s.kn+=n)>=korbZ(s)){s.kn=0;s.kr++;s.kz++}}
+function korbPlus(s,n=1){if(s.kr>=3||!s.da.korb)return;if((s.kn+=n)>=korbZ(s)){s.kn=0;s.kr++;s.kz++}}
 function korbAuf(s,w,R=Math.random){if(!s.kr)return null;s.kr--;const F=frei(s),kann={regen:F.length>=4,taler:1,blume:F.length>0&&s.best>3,turbo:1,falter:s.tips&&s.schub>14};
  const L=KORB.filter(([k])=>kann[k]&&k!==s.kl);let x=R()*L.reduce((a,q)=>a+q[1],0),art=L[0][0];if(s.ko||!kann.regen)for(const[k,g]of L)if((x-=g)<=0){art=k;break}s.ko=(s.ko||0)+1;s.kl=art;
  const o={art};if(art==='regen'){o.L=[];for(let n=Math.min(10,F.length);n--;){const i=nah(s,K.stock);if(i==null)break;s.feld[i]={b:saat(s)};o.L.push(i)}}
@@ -86,7 +89,7 @@ function korbAuf(s,w,R=Math.random){if(!s.kr)return null;s.kr--;const F=frei(s),
  else if(art==='taler'){o.t=Math.max(20,Math.round((jeSek(s)+neben(s))*60));gib(s,o.t)}
  else if(art==='turbo')w.turbo=Math.max(w.turbo,25);else Object.assign(o,fangen(s,falterWahl(s,R,1)));return o}
 // ---------- Rosas Wünsche: kleine Ziele nebenbei. Man schiebt sowieso zusammen, irgendwann ist der Wunsch erfüllt ----------
-function wunsch(s){if(s.auf<2&&s.tal<2&&s.best<5)return null;const a=saat(s);if(!s.bitte||s.bitte.l<=a){const k=1+(s.schub+(s.bitten||0)*5)%3,l=Math.min(STUFEN,s.best,a+k);if(l<=a)return s.bitte=null;s.bitte={l,n:0,z:[8,5,3][l-a-1]}}return s.bitte}
+function wunsch(s){if(!s.da.wunsch||s.auf<2&&s.tal<2&&s.best<5)return null;const a=saat(s);if(!s.bitte||s.bitte.l<=a){const k=1+(s.schub+(s.bitten||0)*5)%3,l=Math.min(STUFEN,s.best,a+k);if(l<=a)return s.bitte=null;s.bitte={l,n:0,z:[8,5,3][l-a-1]}}return s.bitte}
 const wunschWert=s=>Math.max(60,Math.round(jeSek(s)*75));
 // ---------- Goldwaben: Wer neu anfängt, bekommt sie für alles Land, das offen war. Sie fließen in Ausbaupfade, die immer weitergehen. Baum, Album und Bauwerk bleiben ----------
 const PFADE=[{id:'honig',n:'Süßer Honig',t:'Alle Stöcke bringen für immer zusätzliche Taler.',w:l=>'×'+Math.pow(1.1,l).toLocaleString('de-DE',{maximumFractionDigits:l<9?2:l<24?1:0}),c:1,q:1.185},
@@ -134,13 +137,14 @@ const LAND=[0,60,350,1500,5000,14000,35000,80000,180000],TOR=600000;
 // Das besuchte Gebiet liegt offen im Stand, die anderen warten in hoefe und verdienen mit ihrer letzten Leistung (r) weiter
 const HF=['feld','land','nb','ns','best','bs'];
 function hof(){const feld=FELD.map(()=>0);STUECK[0].forEach(i=>feld[i]=1);feld[K.stock]={s:1};let L=STUECK[0].filter(i=>i!==K.stock&&FELD[i].y>=FELD[K.stock].y);if(L.length<2)L=STUECK[0].filter(i=>i!==K.stock);feld[L[0]]={b:1};feld[L[1]]={b:1};return{feld,land:1,nb:0,ns:0,best:1,bs:1}}
-function fresh(){ort(1,0);return Object.assign({v:6,t:0,tal:1,g:0,auf:1,hoefe:[],baum:{},gold:{},album:{},wu:0,wa:0,wg:0,pf:{},krone:0,falt:{},kn:0,kr:0,kz:0},hof(),{schub:0,wind:0,ei:0,eit:0,tips:{},at:Date.now()})}
+function fresh(){ort(1,0);return Object.assign({v:6,t:0,tal:1,g:0,auf:1,hoefe:[],baum:{},gold:{},album:{},wu:0,wa:0,wg:0,pf:{},krone:0,falt:{},da:{},sp:0,kn:0,kr:0,kz:0},hof(),{schub:0,wind:0,ei:0,eit:0,tips:{},at:Date.now()})}
 // Ältere Stände behalten alles. Früher gab es fünf Stöcke statt acht, darum rückt jeder an die Stelle, an der er gleich viel wert ist
 const NEU8=[0,1,3,4,6,8];
 function laden(o){if(!o||!o.feld||![3,4,5,6].includes(o.v))return fresh();const s=Object.assign(fresh(),o);if(o.v===3){s.auf=o.gebiet?2:1;delete s.gebiet}
  if(o.v<5){s.v=5;for(const h of[s,...s.hoefe])if(h){h.feld=h.feld.map(f=>f&&f.s?{s:NEU8[f.s]||8}:f);h.bs=NEU8[h.bs]||8;h.ns=Math.round(h.ns*Math.log(1.9)/Math.log(SP))}}
  // Das Album beginnt mit allem, was schon einmal gewachsen ist. Wer mitten in einem späteren Tal steht, spielt es im alten Tempo zu Ende
  if(o.v<6){s.v=6;if(s.tal>1)s.alt=s.tal;for(let g=0;g<GEBIETE.length;g++){const h=g===s.g?s:s.hoefe[g],P=Object.keys(GEBIETE[g].ding),b=s.tal>1?P.length:h?h.best:0,n=h?h.bs:s.tal>1?4:0;P.slice(0,b).forEach(k=>s.album[k]=1);for(let l=1;l<=n;l++)s.album[STOCKB[g]+l]=1}}ort(s.tal,s.g);if(s.lb==null&&s.tal>1)s.lb=bonus(s);
+ if(!o.da&&s.schub>20)s.da={korb:1,baum:1,falter:1,wunsch:1};
  // Wer sein erstes Tal schon vor dem Überraschungskorb begonnen hat, spielt es zu den alten Preisen zu Ende
  if(o.kn==null&&s.tal<2&&s.schub>20)s.alt=1;return nachtragen(s)}
 function reise(s,g){if(g===s.g||g>=s.auf||g>=GEBIETE.length)return false;const h={r:jeSek(s)};for(const k of HF)h[k]=s[k];s.hoefe[s.g]=h;s.g=g;s.bitte=null;ort(s.tal,g);const n=s.hoefe[g]||anfang(s);for(const k of HF)s[k]=n[k];s.hoefe[g]=null;s.ei=s.eit=0;return true}
@@ -212,8 +216,9 @@ function tick(s,w,dt){const n=takt(s),wart=hat(s,'rosa')?.8:WARTE;if(w.turbo>0)w
  if((s.wind+=dt)>(hat(s,'wind')?6:14)){s.wind=0;const i=nah(s,K.stock);if(i!=null&&frei(s).length>1){s.feld[i]={b:saat(s)};w.ev.push({e:'wind',i})}}
  if(hat(s,'ordnung')&&(w.ord+=dt)>5){w.ord=0;const p=paar(s);if(p)w.ev.push({e:'ordnung',p})}
  if(hat(s,'gold')&&(w.gold-=dt)<0){w.gold=hat(s,'schwarm')?45:90;w.ev.push({e:'gold'})}
+ neues(s,w,dt);
  // Ein Schmetterling kommt vorbei und bleibt eine Weile sitzen. Der nächste kommt bestimmt
- if(w.falter){if((w.falter.t-=dt)<0){w.falter=null;w.fal=0}}else if(s.schub>11&&(w.fal+=dt)>95){w.fal=0;w.falter={f:falterWahl(s),t:26}}
+ if(w.falter){if((w.falter.t-=dt)<0){w.falter=null;w.fal=0}}else if(s.da.falter&&(w.fal+=dt)>95){w.fal=0;w.falter={f:falterWahl(s),t:26}}
  // Auf dem Hof findet sich ab und zu etwas zum Antippen, nie mehr als FUND.n auf einmal
  const fu=FUND[s.g];if(fu&&s.ei<fu.n&&(s.eit+=dt)>fu.t){s.eit=0;s.ei++;w.ev.push({e:'ei'})}
  // Die anderen Gebiete schicken alle 20 Sekunden ihren Wagen
