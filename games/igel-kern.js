@@ -295,12 +295,14 @@ function level(n){
  if(n<=ALT){w=Math.floor((n-1)/10);sc=w;LEVELS[n-1](b);if(EX[n]!==undefined)OUT[EX[n]](b,...EXM[w])}
  else if(n<=MAIN){sc=Math.floor((n-1)/10);w=sc-6;runde2(b,PLAN[n-ALT-1])}
  else{ // Bonus: jedes Level aus Bau, Vorposten und Baustoffen neu gemischt, Gegend wechselt alle 20 Level
-  const r=rng(n*6151+7),q=Math.floor(r()*60);sc=Math.floor((n-MAIN-1)/20)%12;w=sc%6;
+  const r=rng(n*6151+7),k=n-MAIN-1,misch=(z,seed)=>{const a=[...Array(z).keys()],m=rng(seed);for(let i=z-1;i>0;i--){const j=Math.floor(m()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  // jeder Bau kommt in 60 Leveln einmal, jeder Vorposten in 18
+  const q=misch(60,Math.floor(k/60)*37+11)[k%60];sc=Math.floor((n-MAIN-1)/20)%12;w=sc%6;
   const f=q<48?q+11:'n'+(q-48),schwer=f===23||f===28||f===40||f===51||f===56||f===60||f==='n11'; // hohe Bauten auf Bunkern: Steinaufsätze würden den Bunker zerdrücken; Eishöhlen wären mit Stein nicht zu knacken
-  let o=Math.floor(r()*OUT.length);if(o===6&&f==='n10')o=9; // Thronsaal vor dem Steinlager ist kaum zu schaffen
+  let o=misch(OUT.length,Math.floor(k/OUT.length)*53+3)[k%OUT.length];if(o===6&&f==='n10')o=9; // Thronsaal vor dem Steinlager ist kaum zu schaffen
   runde2(b,[f,o,1+Math.floor(r()*5),schwer?'o':'oeshw'[Math.floor(r()*5)]])}
  L.n=n;L.w=w;L.sc=sc;L.par=PAR[n]||Math.max(3,Math.round(L.rac.length*.7));
- const cnt=Math.max(L.par+1,HED[n]||L.par+3);
+ const cnt=Math.max(L.par+1,HED[n]||L.par+4);
  // Igelreihe: vorgegebener Anfang, danach gemischt aus den Igeln der Welt; der Neue der Welt kommt früh
  const kinds=WORLDS[sc].hedges,r=rng(n*7919+13),M={i:'igel',d:'drei',s:'stachel',k:'kastanie',p:'puste'},pre=(L.order||'').split('').map(c=>M[c]);
  L.hedges=[];for(let i=0;i<cnt;i++)L.hedges.push(pre[i]||(i===0?kinds[sc===1?1:0]:kinds[Math.floor(r()*kinds.length)]));
