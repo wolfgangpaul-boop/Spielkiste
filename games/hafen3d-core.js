@@ -54,27 +54,27 @@ const ARBEIT={saege:{k:'holz',O:BAUM,zeit:3.6,ab:1.6,wuchs:20},stein:{k:'stein',
 // ---------- Küsten ----------
 const kopie=o=>JSON.parse(JSON.stringify(o)),STUECKE=5;// so viele Kartenstücke zeigen den Weg zur nächsten Küste
 const KUESTEN=[null,
- {n:'Fischerhafen',f:1,z:1.7,m:1,edel:'thun',raeu:{n:'Räucherei',ein:'eine Räucherei',was:'Damit fängst du auch Thunfisch. Geräuchert bringt er viele Taler.'},INS:kopie(INS),ORT:{hering:[290,830,800,1210],barsch:[520,790,800,1120],thun:[430,440,740,680],perle:[110,430,330,680],truhe:[560,150,960,480]},
+ {n:'Fischerhafen',f:1,z:1.85,m:1,edel:'thun',raeu:{n:'Räucherei',ein:'eine Räucherei',was:'Damit fängst du auch Thunfisch. Geräuchert bringt er viele Taler.'},INS:kopie(INS),ORT:{hering:[290,830,800,1210],barsch:[520,790,800,1120],thun:[430,440,740,680],perle:[110,430,330,680],truhe:[560,150,960,480]},
   MENGE:{hering:[4,4,4,4,4],barsch:[0,3,3,3,4],thun:[0,0,3,3,4],perle:[0,0,0,3,3],truhe:[0,0,0,0,1]},ANFANG:[['hering',405,1160],['hering',505,1115],['hering',605,1080],['hering',560,985]],STROM:[],RINNE:[[430,1240],[480,1110],[490,990],[505,860],[560,720],[505,860],[430,960],[380,820],[310,700]]},
- {n:'Klippenhafen',f:2.4,z:2.8,m:1.5,edel:'hummer',raeu:{n:'Hummerküche',ein:'eine Hummerküche',was:'Damit fängst du auch Hummer. Gekocht bringen sie viele Taler.'},RINNE:[[430,1240],[480,1090],[490,930],[400,800],[340,720],[400,800],[490,930],[600,800],[660,700]],INS:[[212,892,186,96],[905,898,178,84],[885,1172,180,84],[775,640,112,52],[330,400,216,98]],
+ {n:'Klippenhafen',f:2.4,z:3,m:1.5,edel:'hummer',raeu:{n:'Hummerküche',ein:'eine Hummerküche',was:'Damit fängst du auch Hummer. Gekocht bringen sie viele Taler.'},RINNE:[[430,1240],[480,1090],[490,930],[400,800],[340,720],[400,800],[490,930],[600,800],[660,700]],INS:[[212,892,186,96],[905,898,178,84],[885,1172,180,84],[775,640,112,52],[330,400,216,98]],
   STROM:[{b:62,P:[[1160,1030],[960,1034],[800,1022],[660,984],[540,1002],[420,1052],[270,1092],[-60,1090]]},{b:62,P:[[470,900],[500,800],[560,690],[600,560],[625,420],[640,200],[640,40]]}],
   ORT:{hering:[250,1000,790,1215],barsch:[540,820,740,1080],hummer:[130,530,450,800],perle:[650,440,985,800],truhe:[560,150,1040,560]},
   MENGE:{hering:[4,4,4,4,4],barsch:[0,3,3,3,4],hummer:[0,0,3,3,4],perle:[0,0,0,3,3],truhe:[0,0,0,0,1]},
   ANFANG:[['hering',405,1165],['hering',500,1150],['hering',600,1140],['hering',690,1120]]},
  // Nebelbänke: P = Mitte und Ausdehnung, B = Leuchtboje am Rand, ab = Leuchtturmstufe, ab der die Boje schwimmt. Heringe liegen immer frei
- {n:'Nebelinsel',f:6,z:2.5,m:2,edel:'bernstein',raeu:{n:'Schleiferei',ein:'eine Schleiferei',was:'Damit findest du auch Bernstein. Geschliffen bringt er viele Taler.'},RINNE:[[430,1240],[470,1120],[430,970],[400,860],[440,700],[520,560]],INS:[[186,975,164,80],[912,800,176,88],[885,1172,180,84],[290,622,120,54],[770,318,232,100]],STROM:[],
+ {n:'Nebelinsel',f:6,z:2.7,m:2,edel:'bernstein',raeu:{n:'Schleiferei',ein:'eine Schleiferei',was:'Damit findest du auch Bernstein. Geschliffen bringt er viele Taler.'},RINNE:[[430,1240],[470,1120],[430,970],[400,860],[440,700],[520,560]],INS:[[186,975,164,80],[912,800,176,88],[885,1172,180,84],[290,622,120,54],[770,318,232,100]],STROM:[],
   NEBEL:[{P:[585,775,122,76],B:[560,892],ab:1},{P:[165,790,128,66],B:[345,868],ab:2},{P:[840,565,165,84],B:[655,618],ab:3},{P:[330,360,165,112],B:[425,508],ab:4}],
   ORT:{hering:[290,1000,800,1215],barsch:[490,700,690,830],bernstein:[60,735,275,850],perle:[700,500,985,640],truhe:[200,280,470,440]},
   MENGE:{hering:[4,4,4,4,4],barsch:[0,3,3,3,4],bernstein:[0,0,3,3,3],perle:[0,0,0,3,3],truhe:[0,0,0,0,1]},
   ANFANG:[['hering',405,1165],['hering',505,1120],['hering',605,1085],['hering',560,990]]},
  // Zugefrorene See: Nördlich von EIS.y liegt Eis bis auf die Löcher (Mitte und Ausdehnung). Boote brechen sich durch
- {n:'Winterhafen',f:11,z:2.4,m:2.4,edel:'krabbe',raeu:{n:'Krabbenküche',ein:'eine Krabbenküche',was:'Damit fängst du auch Königskrabben. Gekocht bringen sie viele Taler.'},RINNE:[[430,1240],[470,1130],[600,1000],[740,850],[850,730],[740,850],[600,1000],[470,1130],[410,1010],[340,890]],INS:[[130,985,124,66],[945,905,150,86],[885,1172,180,84],[545,585,112,50],[760,315,232,100]],STROM:[],
+ {n:'Winterhafen',f:11,z:2.6,m:2.4,edel:'krabbe',raeu:{n:'Krabbenküche',ein:'eine Krabbenküche',was:'Damit fängst du auch Königskrabben. Gekocht bringen sie viele Taler.'},RINNE:[[430,1240],[470,1130],[600,1000],[740,850],[850,730],[740,850],[600,1000],[470,1130],[410,1010],[340,890]],INS:[[130,985,124,66],[945,905,150,86],[885,1172,180,84],[545,585,112,50],[760,315,232,100]],STROM:[],
   EIS:{y:1000,L:[[560,790,122,76],[245,775,130,78],[915,640,126,74],[330,420,135,82]]},
   ORT:{hering:[290,1040,800,1215],barsch:[490,745,630,835],krabbe:[165,730,325,820],perle:[835,600,990,680],truhe:[250,375,410,465]},
   MENGE:{hering:[4,4,4,4,4],barsch:[0,3,3,3,3],krabbe:[0,0,3,3,3],perle:[0,0,0,3,3],truhe:[0,0,0,0,1]},
   ANFANG:[['hering',405,1165],['hering',505,1120],['hering',605,1085],['hering',560,1190]]},
  // Gewitter ziehen auf zwei Bahnen W über die Wracks WR (Nummern der Inseln) und spülen dort Silber hoch
- {n:'Sturmküste',f:13,z:1.9,m:2.8,edel:'silber',raeu:{n:'Silberschmiede',ein:'eine Silberschmiede',was:'Hier werden aus Silber Kannen und Leuchter. Die verkaufst du teurer.'},RINNE:[[430,1240],[480,1110],[470,980],[470,850],[540,740],[470,850],[430,1020],[280,960],[120,860],[130,720]],INS:[[285,830,104,46],[955,900,150,88],[885,1172,180,84],[655,590,112,50],[330,330,226,98]],STROM:[],
+ {n:'Sturmküste',f:13,z:2.2,m:2.8,edel:'silber',raeu:{n:'Silberschmiede',ein:'eine Silberschmiede',was:'Hier werden aus Silber Kannen und Leuchter. Die verkaufst du teurer.'},RINNE:[[430,1240],[480,1110],[470,980],[470,850],[540,740],[470,850],[430,1020],[280,960],[120,860],[130,720]],INS:[[285,830,104,46],[955,900,150,88],[885,1172,180,84],[655,590,112,50],[330,330,226,98]],STROM:[],
   STURM:{WR:[0,3],W:[[[-170,930],[60,880],[290,800],[480,690],[660,580],[900,500],[1290,470]],[[1290,640],[960,600],[660,560],[460,680],[280,800],[60,820],[-170,800]]]},
   ORT:{hering:[290,1010,800,1215],barsch:[500,830,720,980],silber:[180,800,780,700],perle:[60,560,230,720],truhe:[600,300,900,450]},
   MENGE:{hering:[4,4,4,4,4],barsch:[0,3,3,3,4],silber:[0,3,4,5,6],perle:[0,0,0,3,3],truhe:[0,0,0,0,1]},
@@ -86,7 +86,7 @@ const sx=x=>W-x,SP={INS:v=>v.map((p,i)=>i===2?p:[sx(p[0]),...p.slice(1)]),ORT:v=
  NEBEL:v=>v.map(b=>Object.assign({},b,{P:[sx(b.P[0]),...b.P.slice(1)],B:[sx(b.B[0]),b.B[1]]})),EIS:v=>({y:v.y,L:v.L.map(p=>[sx(p[0]),...p.slice(1)])}),STURM:v=>({WR:v.WR,W:v.W.map(P=>P.map(p=>[sx(p[0]),p[1]]))}),
  STROM:v=>v.length?[{b:58,P:[[-60,1040],[144,1040],[304,1026],[444,1000],[564,1010],[684,1034],[834,1040],[1160,1050]]},{b:v[1].b,P:v[1].P.map(p=>[sx(p[0]),p[1]])}]:v};
 const spiegel=K=>{const o=Object.assign({},K,{sp:1});for(const k in SP)if(K[k])o[k]=SP[k](K[k]);return o};
-{const G=KUESTEN.map(K=>K&&spiegel(K)),ART=[2,1,4,3,5,1,3,2,5,4],LI=['tag','abend','nacht','morgen'];for(let k=NAH+1;k<=FERNE;k++){const n=k-NAH-1,a=ART[n%10],sp=n%10<5?1:Math.floor(n/10)%2,B=sp?G[a]:KUESTEN[a],q=Math.pow(1.35,n+1);KUESTEN.push(Object.assign({},B,{n:FN[n%20]+(n<20?'':' '+(Math.floor(n/20)+1)),art:a,licht:LI[(n+1)%4],q,z:2.2,f:B.f*q*[0,2.6,1.7,1.25,1.05,1][a]*(1.6+.12*(n+1)),m:B.m*[0,2,1.6,1.4,1.2,1.1][a]}))}}
+{const G=KUESTEN.map(K=>K&&spiegel(K)),ART=[2,1,4,3,5,1,3,2,5,4],LI=['tag','abend','nacht','morgen'];for(let k=NAH+1;k<=FERNE;k++){const n=k-NAH-1,a=ART[n%10],sp=n%10<5?1:Math.floor(n/10)%2,B=sp?G[a]:KUESTEN[a],q=Math.pow(1.35,n+1);KUESTEN.push(Object.assign({},B,{n:FN[n%20]+(n<20?'':' '+(Math.floor(n/20)+1)),art:a,licht:LI[(n+1)%4],q,z:2.6,f:B.f*q*[0,2.6,1.7,1.25,1.05,1][a]*(1.6+.12*(n+1)),m:B.m*[0,2,1.6,1.4,1.2,1.1][a]}))}}
 let SPIEGEL=false,KU=1,NR=1,Q=1,BANK=[];// BANK: Nebelbänke der Küste. an = Sekunden, die ihre Boje noch leuchtet, vor = der gerade gemalte Weg zündet sie an
 const setz=(o,n)=>{for(const k in o)delete o[k];Object.assign(o,kopie(n))},rund=v=>v>=1000?Math.round(v/100)*100:v>=200?Math.round(v/10)*10:Math.round(v);
 // f = Faktor für Taler, m = Faktor für Holz und Stein: Beides wächst mit der Küste, die Leute arbeiten überall gleich schnell
@@ -159,12 +159,18 @@ function fahrbar(P){const Q=[P[0]];for(let i=1;i<P.length;i++){const s=pfad(Q[Q.
 // ---------- Spielstand ----------
 const fresh=()=>({v:1,kueste:1,haefen:{},karte:0,t:12,h:0,s:0,turm:0,plots:[null,null,{id:'wohn',l:1,eig:1},null,null,null,null,null],boote:[{}],rate:[0,0,0],zeit:0,at:Date.now()});
 const stufe=(s,id)=>s.plots.reduce((m,p)=>p&&p.id===id?Math.max(m,p.l):m,0);
-const wert=(s,id)=>HAUS[id].v[stufe(s,id)];
-const cap=(s,i)=>BOOTE[i].cap+wert(s,'lager');
-const leute=s=>s.plots.reduce((a,p)=>a+(p&&p.id==='wohn'?HAUS.wohn.v[p.l]:0),0);
+// Späte Ausbauten gehen in Schritten: Jeder kostet einen Teil und bringt sofort seinen Teil. a = fertige Schritte bis zur nächsten Stufe
+const WSCHRITTE=4,teileVon=p=>p&&p.l<HAUS[p.id].c.length?p.l>3?6:p.l>2?4:1:1;
+const jeSchritt=(c,n)=>c&&n>1?c.map(v=>v?Math.max(1,rund(v/n)):0):c;
+const weiter=p=>{const a=(p.a||0)+1,q=Object.assign({},p);if(a<teileVon(p))q.a=a;else{q.l++;delete q.a}return q};
+const kosten=(s,i,id)=>i==='t'?TURM.c[s.turm]:i==='w'?jeSchritt(WERK.c[s.werk||0],WSCHRITTE):s.plots[i]?jeSchritt(HAUS[s.plots[i].id].c[s.plots[i].l],teileVon(s.plots[i])):HAUS[id].c[0];
+const hv=p=>{const v=HAUS[p.id].v;return p.a?v[p.l]+(v[p.l+1]-v[p.l])*p.a/teileVon(p):v[p.l]};
+const wert=(s,id)=>{let m=HAUS[id].v[0];for(const p of s.plots)if(p&&p.id===id)m=Math.max(m,hv(p));return m};
+const cap=(s,i)=>BOOTE[i].cap+Math.floor(wert(s,'lager')+i*.25+.001);
+const leute=s=>s.plots.reduce((a,p)=>a+(p&&p.id==='wohn'?Math.floor(hv(p)):0),0);
 // Fietes eigene Hütte (eig) bringt keine Miete. Erst Häuser, in die andere Leute ziehen, zahlen: jedes für sich alle TAKT Sekunden
 const TAKT=6,
-zins=(s,i)=>{const p=s.plots[i];return p&&p.id==='wohn'&&!(p.eig&&p.l<2)?HAUS.wohn.v[p.l]*MIETE*(1+.5*s.turm)*kraft(s,'miete')*Q:0};
+zins=(s,i)=>{const p=s.plots[i];return p&&p.id==='wohn'&&!(p.eig&&p.l<2)?hv(p)*MIETE*(1+.5*s.turm)*kraft(s,'miete')*Q:0};
 const miete=s=>s.plots.reduce((a,_,i)=>a+zins(s,i),0);
 // Alle je verdienten Taler zählen für die Bestenliste (life), Ausgeben ändert daran nichts
 const taler=(s,g)=>{s.t+=g;s.life=(s.life||0)+g};
@@ -178,11 +184,11 @@ const freier=s=>{const i=REIHE.find(i=>!s.plots[i]&&offen(s,i)&&!fest(i));return
 const platzFuer=(s,id)=>{if(DORF.FEST[id]==null)return freier(s);const i=DORF.FEST[id];return!s.plots[i]&&offen(s,i)?i:-1};
 // Wie viel von einer Sorte gleichzeitig im Meer ist. Erst muss das Haus stehen, das sie braucht
 const menge=(s,k)=>DORF.TOR[k]&&!stufe(s,DORF.TOR[k])?0:MENGE[k][s.turm];
-const leuteIn=(s,id)=>Math.min(3,stufe(s,id)),jeMinute=(s,id)=>leuteIn(s,id)*HAUS[id].v[stufe(s,id)]*JE_MIN;
+const leuteIn=(s,id)=>Math.min(3,stufe(s,id)),jeMinute=(s,id)=>leuteIn(s,id)*wert(s,id)*JE_MIN;
 // Was ein Ausbau bringt: Überschrift, Wert jetzt und Wert danach (ohne nächste Stufe nur jetzt). Gerechnet wird mit den echten Regeln
 const ganz=p=>p.l>=HAUS[p.id].c.length;// höchste Stufe erreicht
-function nutzen(s,i){if(i==='w')return{t:(s.werk||0)<5?'Dafür bekommst du':'Fertig! Du bekamst dafür',b:'stern',a:(s.werk||0)<5?WSTERN[s.werk||0]:werkSterne(5),n:null};
- const p=i==='t'?null:s.plots[i],voll=p?ganz(p):s.turm>=4,n=voll?null:Object.assign({},s,p?{plots:s.plots.map((q,j)=>j===i?Object.assign({},q,{l:q.l+1}):q)}:{turm:s.turm+1});
+function nutzen(s,i){if(i==='w')return{t:(s.werk||0)<5?'Dafür bekommst du':'Fertig! Du bekamst dafür',b:'stern',a:(s.werk||0)<5?1:werkSterne(5),n:null};
+ const p=i==='t'?null:s.plots[i],voll=p?ganz(p):s.turm>=4,n=voll?null:Object.assign({},s,p?{plots:s.plots.map((q,j)=>j===i?weiter(q):q)}:{turm:s.turm+1});
  const o=(t,b,f)=>({t,b,a:f(s),n:n&&f(n)}),min=f=>s=>Math.round(f(s)*60),edel=KUESTEN[KU].edel;
  if(!p){const da=s=>Object.keys(MENGE).filter(k=>menge(s,k));return{da:da(s),neu:n?da(n).filter(k=>!menge(s,k)):[],m:miete(s)?o('Miete pro Minute','taler',min(miete)):null}}
  switch(p.id){case'stein':return o('Steine pro Minute','block',s=>Math.round(jeMinute(s,'stein')));case'saege':return o('Holz pro Minute','bretter',s=>Math.round(jeMinute(s,'saege')));case'markt':return o('Ein Hering bringt','taler',s=>lohn(s,'hering')[0]);case'wohn':return o('Miete pro Minute','taler',min(s=>zins(s,i)));
@@ -194,11 +200,11 @@ const zahl=(s,c)=>{s.t-=c[0];s.h-=c[1];s.s-=c[2]};
 // Es bleibt für jedes Haus, das es nur einmal gibt, ein Platz frei
 const wahl=(s,i)=>{const f=i==null?null:fest(i);if(f)return stufe(s,f)?[]:[f];
  const L=Object.keys(HAUS).filter(id=>!HAUS[id].viele&&!stufe(s,id)&&(i==null||DORF.FEST[id]==null)),n=L.filter(id=>DORF.FEST[id]==null).length;if(s.plots.filter((p,j)=>!p&&!fest(j)).length>n)L.push('wohn');return L};
-function bau(s,i,id){const p=s.plots[i],l=p?p.l:0;id=p?p.id:id;if(!p&&(!offen(s,i)||!wahl(s,i).includes(id)))return false;const c=HAUS[id].c[l];if(!kann(s,c))return false;zahl(s,c);s.plots[i]=Object.assign({},p,{id,l:l+1});
+function bau(s,i,id){const p=s.plots[i],l=p?p.l:0;id=p?p.id:id;if(!p&&(!offen(s,i)||!wahl(s,i).includes(id)))return false;const c=kosten(s,i,id);if(!kann(s,c))return false;zahl(s,c);s.plots[i]=p?weiter(p):{id,l:1};
  while(s.boote.length<1+stufe(s,'werft'))s.boote.push(NR>NAH?{kap:1}:{});return true}
 function heuer(s,i){const b=s.boote[i],c=KAPITAEN[i].c;if(!b||b.kap||!kann(s,c))return false;zahl(s,c);b.kap=1;return true}
 function bauTurm(s){const c=TURM.c[s.turm];if(!kann(s,c))return false;zahl(s,c);s.turm++;return true}
-function bauWerk(s){const c=WERK.c[s.werk||0];if(s.turm<4||!kann(s,c))return false;zahl(s,c);s.werk=(s.werk||0)+1;return true}
+function bauWerk(s){if(s.turm<4||(s.werk||0)>4)return false;const c=kosten(s,'w');if(!kann(s,c))return false;zahl(s,c);s.wa=(s.wa||0)+1;if(s.wa>=WSCHRITTE){s.wa=0;s.werk=(s.werk||0)+1}return true}
 function lohn(s,k){const g=lohn0(s,k),b=kraft(s,'netz')*Q,f=kraft(s,'fleiss'),z=v=>k==='kiste'?v:Math.round(v*f*10)/10;return[Math.round(g[0]*b),z(g[1]),z(g[2])]}
 function lohn0(s,k){if(SELTEN[k])return[Math.round(110*wert(s,'markt')*wert(s,'raeu')*[0,1,2,3.4,6,7.6][KU]),0,0];switch(k){case'hering':return[Math.round(5*wert(s,'markt')),0,0];case'barsch':return[Math.round(9*wert(s,'markt')),0,0];case'thun':return[Math.round(16*wert(s,'markt')*wert(s,'raeu')),0,0];
  case'hummer':return[Math.round(30*wert(s,'markt')*wert(s,'raeu')),0,0];
@@ -207,7 +213,7 @@ function lohn0(s,k){if(SELTEN[k])return[Math.round(110*wert(s,'markt')*wert(s,'r
  case'krabbe':return[Math.round(92*wert(s,'markt')*wert(s,'raeu')),0,0];
  case'silber':return[Math.round(120*wert(s,'markt')*wert(s,'raeu')),0,0];
  case'perle':return[45*(1+s.turm*.5),0,0];case'truhe':return[260*(s.turm-1),0,0];case'gold':return[Math.round(25*Math.pow(2,s.turm)*wert(s,'markt')),0,0];
- case'holz':return[0,HAUS.saege.v[Math.max(1,stufe(s,'saege'))],0];case'stein':return[0,0,HAUS.stein.v[Math.max(1,stufe(s,'stein'))]]}}
+ case'holz':return[0,Math.max(HAUS.saege.v[1],wert(s,'saege')),0];case'stein':return[0,0,Math.max(HAUS.stein.v[1],wert(s,'stein'))]}}
 // Ladung auswerten: Liegen zwei Gleiche hintereinander, zählen beide doppelt, ab drei Gleichen zählt jedes dreifach. Gold gehört nicht zur Ladung und stört keine Kette
 const KETTE=3;
 function ertrag(s,fr,auto){const g=[0,0,0],n=fr.map(()=>1);if(!auto){let k=null,L=[];const zu=()=>{for(const i of L)n[i]=Math.min(KETTE,L.length)};fr.forEach((f,i)=>{if(LEICHT(f))return;if(f!==k){zu();L=[];k=f}L.push(i)});zu()}fr.forEach((f,i)=>lohn(s,f).forEach((v,j)=>g[j]+=v*n[i]));return{g,n}}
@@ -216,15 +222,22 @@ const FISCHE=[null,['Regenbogenfisch','Mondfisch','Clownfisch','Kugelfisch','Gol
 const SELTEN={};for(let a=1;a<=5;a++)FISCHE[a].forEach((n,i)=>SELTEN['s'+a+i]={n,a,i});
 const STERN=[1,3,10],sterne=s=>Object.values(s.buch||{}).reduce((a,n)=>a+STERN.filter(q=>n>=q).length+Math.max(0,Math.floor((n-10)/15)),0);
 // ---------- Ausbaupfade: Sterne aus dem Fischbuch und von den Wahrzeichen lassen sich für immer einsetzen, in allen Häfen. Jeder Pfad geht endlos weiter ----------
-const WSTERN=[1,1,2,2,4],PFADE={netz:{n:'Fangnetze',was:'Fang bringt',p:10},miete:{n:'Gute Stube',was:'Miete bringt',p:15},segel:{n:'Große Segel',was:'Boote sind schneller',p:6},handel:{n:'Handschlag',was:'Handelsschiffe zahlen',p:20},fleiss:{n:'Scharfe Äxte',was:'Holz und Stein bringen',p:12},nacht:{n:'Nachtwache',was:'Wenn du weg bist',p:25}};
-const werkSterne=n=>WSTERN.slice(0,n||0).reduce((a,v)=>a+v,0),verdient=s=>sterne(s)+werkSterne(s.werk)+Object.values(s.haefen||{}).reduce((a,h)=>a+werkSterne(h.werk),0);
+const PFADE={netz:{n:'Fangnetze',was:'Fang bringt',p:10},miete:{n:'Gute Stube',was:'Miete bringt',p:15},segel:{n:'Große Segel',was:'Boote sind schneller',p:6},handel:{n:'Handschlag',was:'Handelsschiffe zahlen',p:20},fleiss:{n:'Scharfe Äxte',was:'Holz und Stein bringen',p:12},nacht:{n:'Nachtwache',was:'Wenn du weg bist',p:25}};
+const werkSterne=(n,a)=>(n||0)*WSCHRITTE+(a||0),verdient=s=>sterne(s)+werkSterne(s.werk,s.wa)+Object.values(s.haefen||{}).reduce((a,h)=>a+werkSterne(h.werk,h.wa),0);
 const pfad_=(s,k)=>(s.pfad||{})[k]||0,frei_=s=>verdient(s)-Object.values(s.pfad||{}).reduce((a,l)=>a+l*(l+1)/2,0),kraft=(s,k)=>1+PFADE[k].p/100*pfad_(s,k);
 const kannPfad=s=>{const f=frei_(s);return Object.keys(PFADE).some(k=>f>pfad_(s,k))};
 function pfadBau(s,k){const c=pfad_(s,k)+1;if(!PFADE[k]||frei_(s)<c)return false;s.pfad=Object.assign({},s.pfad,{[k]:c});return true}
 const ladung=fr=>fr.reduce((a,k)=>a+(LEICHT(k)?0:1),0);
 // Nächstes Ziel: ein roter Faden, von dem man jederzeit abweichen darf
-function ziel(s){for(const f of DORF.FADEN){const id=f.slice(0,-1),l=+f.slice(-1);if(id==='t'){if(s.turm<l)return{id,i:'t',l,c:TURM.c[l-1]};continue}if(id==='w'){if((s.werk||0)<l&&s.turm>3)return{id,i:'w',l,c:WERK.c[l-1]};continue}if(id==='k'){const b=s.boote[l-1];if(b&&!b.kap)return{id,i:'b'+(l-1),l:1,c:KAPITAEN[l-1].c};continue}if(stufe(s,id)>=l)continue;let i=s.plots.findIndex(p=>p&&p.id===id&&p.l===l-1);if(i<0)i=platzFuer(s,id);if(i>=0)return{id,i,l,c:HAUS[id].c[l-1]}}
- let b=null;s.plots.forEach((p,i)=>{if(p&&!ganz(p)){const c=HAUS[p.id].c[p.l];if(!b||c[0]<b.c[0])b={id:p.id,i,l:p.l+1,c}}else if(!p&&offen(s,i)&&!fest(i)&&(!b||b.c[0]>50))b={id:'wohn',i,l:1,c:HAUS.wohn.c[0]}});return b}
+// Bei den Schritten später Ausbauten wechseln sich die nächsten drei Vorhaben ab, damit nicht viermal dasselbe dran ist
+function ziel(s){const L=[];for(const f of DORF.FADEN){const id=f.slice(0,-1),l=+f.slice(-1);let z=null;
+  if(id==='t'){if(s.turm<l)z={id,i:'t',l,c:kosten(s,'t')}}
+  else if(id==='w'){if((s.werk||0)<l&&s.turm>3&&!L.some(q=>q.id==='w'))z={id,i:'w',l,c:kosten(s,'w'),a:(s.wa||0)/WSCHRITTE}}
+  else if(id==='k'){const b=s.boote[l-1];if(b&&!b.kap)z={id,i:'b'+(l-1),l:1,c:KAPITAEN[l-1].c}}
+  else if(stufe(s,id)<l){let i=s.plots.findIndex(p=>p&&p.id===id&&p.l===l-1);if(i<0)i=platzFuer(s,id);if(i>=0)z={id,i,l,c:kosten(s,i,id),a:l>3?(s.plots[i].a||0)/teileVon(s.plots[i]):null}}
+  if(!z)continue;if(z.a==null){if(!L.length)return z;break}L.push(z);if(L.length>2)break}
+ if(L.length)return L.reduce((a,b)=>b.a<a.a?b:a);
+ let b=null;s.plots.forEach((p,i)=>{if(p&&!ganz(p)){const c=kosten(s,i);if(!b||c[0]<b.c[0])b={id:p.id,i,l:p.l+1,c}}else if(!p&&offen(s,i)&&!fest(i)&&(!b||b.c[0]>50))b={id:'wohn',i,l:1,c:HAUS.wohn.c[0]}});return b}
 // ---------- Laufendes Spiel (nicht gespeichert): Dinge im Meer und fahrende Boote ----------
 function welt(s,rnd){rnd=rnd||Math.random;const w={rnd,z:0,dinge:[],ort:{},nach:{},boote:[],gold:50,ev:[],arb:[],baum:BAUM.map(()=>1),fels:FELS.map(()=>BROCKEN),rutsch:FELS.map(()=>0)};
  if(!s.fahrten&&!s.turm)for(const[k,x,y]of ANFANG)w.dinge.push({k,x,y,da:1});else for(const k in MENGE)if(k==='silber')silber(s,w,STURM.WR[0],3);else for(let i=0;i<menge(s,k);i++)neues(s,w,k);
@@ -305,7 +318,7 @@ function liefere(s,fr,auto){const q=s.schiff;if(!q||!q.will)return null;const n=
 // Mehr darf es nicht sein, sonst kauft der erste Morgen die ganze Stadt
 function weg(s,sek){sek=Math.min(sek,(4+2*stufe(s,'lager'))*3600);if(sek<90)return null;const g=s.rate.map((r,j)=>Math.floor((r+(j?0:miete(s)))*(.01+.0035*kapitaene(s))*kraft(s,'nacht')*sek));g.forEach((x,j)=>{if(j===0)taler(s,x);else if(j===1)s.h+=x;else s.s+=x});return g[0]+g[1]+g[2]?g:null}
 // ---------- Mehrere Häfen: jeder mit eigener Kasse und eigener Stadt ----------
-const HF=['dorf','t','h','s','turm','plots','boote','rate','sum','fahrten','gefahren','schiff','schiffe','karte','werk','darf','da'];
+const HF=['dorf','t','h','s','turm','plots','boote','rate','sum','fahrten','gefahren','schiff','schiffe','karte','werk','wa','darf','da'];
 const neueKueste=s=>!!KUESTEN[s.kueste+1]&&!(s.haefen&&s.haefen[s.kueste+1]);// ist die nächste Küste noch unentdeckt?
 // Erst mit fertigem Wahrzeichen geht die Reise weiter. darf: Wer die Karte schon vor den Wahrzeichen beisammen hatte, darf sofort
 const bereit=s=>s.turm===4&&((s.werk||0)>4||!!s.darf)&&(s.karte||0)>=STUECKE&&neueKueste(s);
@@ -314,7 +327,7 @@ const nachschub=s=>Object.values(s.haefen||{}).reduce((a,h)=>a+summe(h)/24,0);
 function segle(s,k){if(k===s.kueste||!KUESTEN[k]||!s.haefen[k]&&!(k===s.kueste+1&&bereit(s)))return false;const a={at:Date.now()},n=s.haefen[k]||Object.assign(fresh(),{t:Math.round(25*(KUESTEN[k].q?KUESTEN[KUESTEN[k].art].f*KUESTEN[k].q:KUESTEN[k].f)*(k>NAH?4:1)),h:k>NAH?12:4,boote:[{kap:1}]});HF.forEach(f=>{a[f]=s[f];s[f]=n[f]});s.haefen[s.kueste]=a;delete s.haefen[k];s.kueste=k;kueste(k);anpassen(s);s.at=n.at||Date.now();delete s.nebel;return true}
 // Vorschau beim Malen: was sammelt das Boot auf diesem Weg ein, in dieser Reihenfolge
 function vorschau(s,w,i,P){const c=cap(s,i),o=[],F=teile(P.length>1?P:[P[0],P[0]],8),gem=new Set();let n=ladung(w.boote[i].fr);for(const b of BANK)b.vor=0;if(EIS){for(const p of EIS.P)p.vor=0;for(const p of F){const q=scholle(...p);if(q)q.vor=1}}for(const p of F){for(const b of BANK)if(bojeDa(s,b)&&dist(p[0],p[1],...b.B)<BOJE)b.vor=1;for(const d of w.dinge)if(!gem.has(d)&&zeig(s,d)&&dist(p[0],p[1],d.x,d.y)<FANG(d.k)&&(n<c||LEICHT(d.k))){gem.add(d);o.push(d);if(!LEICHT(d.k))n++}}return o}
-const api={LICHTART:'tag',SPIEGEL:false,get NR(){return NR},NAH,WERK,WERKE,bauWerk,ganz,WSTERN,PFADE,pfadStufe:pfad_,sterneFrei:frei_,verdient,kraft,pfadBau,kannPfad,sterne,STERN,FISCHE,SELTEN,FEST:DORF.FEST,BAUM,FELS,BROCKEN,ARBEIT,TEMPO,menge,fest,platzFuer,anpassen,nachtragen,BANK,BRENNT,zuBank,bojeDa,licht,KUESTEN,STUECKE,get KU(){return KU},kueste,STROM,strom,abtrieb,neueKueste,bereit,nachschub,segle,LEICHT,W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,JE_TAG,heute,lohnSchiff,ANKER,KAPITAEN,nutzen,REIHE,offen,freier,kapitaene,heuer,ertrag,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,muehe,EIS:null,STURM:null,STURMR,sturmOrt,imSturm,scholle,zu,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,zins,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
+const api={LICHTART:'tag',SPIEGEL:false,get NR(){return NR},NAH,WERK,WERKE,bauWerk,ganz,WSCHRITTE,teileVon,kosten,PFADE,pfadStufe:pfad_,sterneFrei:frei_,verdient,kraft,pfadBau,kannPfad,sterne,STERN,FISCHE,SELTEN,FEST:DORF.FEST,BAUM,FELS,BROCKEN,ARBEIT,TEMPO,menge,fest,platzFuer,anpassen,nachtragen,BANK,BRENNT,zuBank,bojeDa,licht,KUESTEN,STUECKE,get KU(){return KU},kueste,STROM,strom,abtrieb,neueKueste,bereit,nachschub,segle,LEICHT,W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,JE_TAG,heute,lohnSchiff,ANKER,KAPITAEN,nutzen,REIHE,offen,freier,kapitaene,heuer,ertrag,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,muehe,EIS:null,STURM:null,STURMR,sturmOrt,imSturm,scholle,zu,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,zins,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
 kueste(1);
 if(typeof module!=='undefined')module.exports=api;else root.ProbeCore=api;
 })(this);
