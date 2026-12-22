@@ -73,7 +73,7 @@ class Spiel{
   for(const a of start.akt||[]){const p=a.stein===undefined?this.p[a.i]:null;if(p&&p.k!=='n'&&p.k!=='e'&&!weg.has(a.i)&&!this.ranke[a.i]){p.aus=true;weg.set(a.i,a.t||0)}q.push({t:0,...a})}
   for(const a of start.treffer||[])treffer(a.i,a.t||0,'z');
   while(q.length){q.sort((a,b)=>a.t-b.t);const a=q.shift(),x=a.i%w,y=a.i/w|0,src='a'+gen++,t=a.t;
-   const zeile=yy=>{if(yy<0||yy>=h)return;ev.fx.push({k:'h',i:yy*w+x,t});for(let c=0;c<w;c++)treffer(yy*w+c,t+Math.abs(c-x)*.04,src)},spalte=xx=>{if(xx<0||xx>=w)return;ev.fx.push({k:'v',i:y*w+xx,t});for(let r=0;r<h;r++)treffer(r*w+xx,t+Math.abs(r-y)*.04,src)};
+   const zeile=yy=>{if(yy<0||yy>=h)return;ev.fx.push({k:'h',i:yy*w+x,t});for(let c=0;c<w;c++)treffer(yy*w+c,t+Math.abs(c-x)*.055,src)},spalte=xx=>{if(xx<0||xx>=w)return;ev.fx.push({k:'v',i:y*w+xx,t});for(let r=0;r<h;r++)treffer(r*w+xx,t+Math.abs(r-y)*.055,src)};
    const kreis=(r,ecke)=>{ev.fx.push({k:'b',i:a.i,t,r});for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++)if(inn(x+dx,y+dy)&&!(ecke&&Math.abs(dx)===r&&Math.abs(dy)===r))treffer((y+dy)*w+x+dx,t+.05+Math.hypot(dx,dy)*.03,src)};
    const flug=mit=>{const j=zielFeld();if(j<0)return;ev.fx.push({k:'l',i:a.i,j,t,mit});if(mit)q.push({k:mit,i:j,t:t+.55,stein:1});else q.push({k:'stich',i:j,t:t+.55})};
    if(a.k==='h')zeile(y);else if(a.k==='v')spalte(x);else if(a.k==='b')kreis(2,true);
