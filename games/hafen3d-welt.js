@@ -84,12 +84,13 @@ function* bodenT(s){const k=2048/BB,g=BV.getContext('2d');g.setTransform(k,0,0,k
  auf.forEach((o,i)=>{if(!o)return;const[x,y]=C.PLOTS[i],v=i<4?1590:1756,q=Math.sign(x-557);L.push({P:[[557,v-6],[557+(x-557)*.3,(v+y+44)/2+4],[x-q*46,y+44],[x-q*6,y+26],[x,y+4]],r:r*.92})});
  if(auf.some((o,i)=>o&&i>3))L.push({P:[[557,1586],[549,1660],[556,1756]],r});
  // Wege hinaus: zu den Feldern links, zur Weide rechts, nach vorn aus dem Bild
- const HIN=[{P:[[212,1600],[120,1622],[10,1600],[-120,1604],[-300,1570]],r:Math.min(r,21)*.85}];if(auf[3])HIN.push({P:[[890,1606],[985,1650],[1090,1628],[1200,1600],[1400,1612]],r:Math.min(r,21)*.85});if(voll||auf[5]||auf[6])L.push({P:[[556,1752],[548,1800],[566,1880]],r:r*.95});
+ const HIN=[{P:[[212,1600],[120,1622],[10,1600],[-120,1604],[-300,1570]],r:Math.min(r,21)*.85}];if(auf[3])HIN.push({P:C.D?[[890,1600],[985,1604],[1090,1590],[1200,1596],[1400,1612]]:[[890,1606],[985,1650],[1090,1628],[1200,1600],[1400,1612]],r:Math.min(r,21)*.85});if(voll||auf[5]||auf[6])L.push({P:[[556,1752],[548,1800],[566,1880]],r:r*.95});
  if(ganz)L.push({x:557,y:1592,a:98,b:48});
  s.plots.forEach((p,i)=>{if(p&&p.l>1)HO.push({x:C.PLOTS[i][0],y:C.PLOTS[i][1]-26,a:p.l>2?112:102,b:p.l>2?76:68})});
  if(kies)HO.push({x0:24,y0:C.KAI-30,x1:1080,y1:ganz?1398:1372});
  const x0=-260,y0=C.KAI,x1=1364,y1=1880,N=yield*W3.feldT([...L,...HO,...HIN],x0,y0,x1,y1),PF=stein||HO.length?yield*W3.feldT(stein?[...L,...HO]:HO,x0,y0,x1,y1):null;
  yield*W3.maleT(g,k,N,PF,{kies,R,nass:(x,y)=>y<strand(x)+2,aus:(x,y,b)=>(b>1?glatt(strand(x)-34,strand(x)+4,y):1)*glatt(x0+6,x0+150,x)*glatt(x1-6,x1-150,x),F:KREIDE?{steine:['#efe6dc','#e2d8d2','#f7f0e6','#d8cdd0','#e9ddd4','#ddd2dc'],fuge:'#b3a3a0',erde:'#eed5ac',tritt:'#f9e8c8',rand:'#cdab7c'}:MOOR?{steine:['#d3ccd9','#c3bbcd','#e0dae2','#b7aec4','#ccc4d3','#beb6c9'],fuge:'#8f86a0',erde:'#d9c3a6',tritt:'#eadcc4',rand:'#a98f7c',saum:'#4c9470',gras:['#4a9b72','#69b98a','#3d8762'],kies:['#f1eaf0','#a79db4','#cfc6d4','#948aa6']}:{}});
+ if(C.D){for(const[x,y]of C.BAUM){g.fillStyle='rgba(70,132,62,.42)';W3.fleck(g,x,y,38,21,x)}g.fillStyle='#cfae7c';W3.fleck(g,934,1716,86,58,3);g.fillStyle='#dcc296';W3.fleck(g,930,1714,76,49,3);for(let i=0;i<46;i++){const x=860+R()*140,y=1668+R()*92;g.fillStyle=R()<.5?'#f0e6d2':'#a99f92';g.beginPath();g.ellipse(x,y,2+R()*4,1.6+R()*2.4,0,0,7);g.fill()}}
  // Freie Bauplätze: festgetretene Erde
  s.plots.forEach((p,i)=>{if(p||!auf[i])return;const[x,y]=C.PLOTS[i];g.fillStyle='rgba(95,165,68,.55)';W3.fleck(g,x,y-38,76,50,i);g.fillStyle='#c99d5e';W3.fleck(g,x,y-38,72,46,i);g.fillStyle='#ecc98a';W3.fleck(g,x,y-39,68,42,i);g.fillStyle='#dfb876';for(const[u,v,q]of[[-40,-58,9],[22,-30,12],[46,-64,7],[-18,-14,8],[4,-66,6],[-48,-28,5]]){g.beginPath();g.ellipse(x+u,y+v,q,q*.5,0,0,7);g.fill()}});
  // Ränder weich in die Hügel übergehen lassen
