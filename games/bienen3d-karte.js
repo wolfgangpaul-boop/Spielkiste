@@ -25,10 +25,10 @@ function landbild(){const W=1024,H=1024,c=document.createElement('canvas');c.wid
  fleck(...wa,190,120,'#5fa554',3);fleck(...wa,150,90,'#4d9049',4);
  fleck(...ho,175,112,'#b9d667',5);[['#e9c95a','#d9b344'],['#8fc95a','#74b046'],['#c98c55','#b0733f']].forEach(([a,b],k)=>{const x=ho[0]-20+k*62,y=ho[1]+52;g.save();g.translate(x,y);g.rotate(-.12);g.fillStyle=a;g.fillRect(-28,-30,56,62);g.fillStyle=b;for(let i=0;i<5;i++)g.fillRect(-28+i*12,-30,5,62);g.restore()});
  fleck(...we,175,108,'#a8d65e',6);fleck(...we,140,80,'#c0b066',7);fleck(al[0],al[1]+20,240,110,'#a5d98c',8);fleck(al[0],al[1]-150,420,120,'#c3ccd8',9);
- const FL=kurve([[60,-760],[95,-430],[30,-250],[20,-110],[-20,90],[40,270],[10,420],[90,560],[130,760]]);zug(FL,58,'#d9bd80');zug(FL,46,'#f0dca6');zug(FL,34,'#fffaf0');zug(FL,28,'#3fbdd8');zug(FL.map(p=>({x:p.x-5,z:p.z})),8,'#8fe6ea');
+ const FL=kurve([[60,-760],[95,-430],[30,-250],[20,-110],[-20,90],[40,270],[10,420],[90,560],[130,760],[135,900],[135,1300]]);zug(FL,58,'#d9bd80');zug(FL,46,'#f0dca6');zug(FL,34,'#fffaf0');zug(FL,28,'#3fbdd8');zug(FL.map(p=>({x:p.x-5,z:p.z})),8,'#8fe6ea');
  const WE=kurve([[im[0]+40,im[1]+50],[20,370],[150,300],[wa[0]-70,wa[1]+60],[70,140],[-60,80],[ho[0]+70,ho[1]+20],[-40,-70],[80,-140],[we[0]-70,we[1]+50],[70,-290],[-20,-370],[al[0]+30,al[1]+50]]);
  zug(WE,25,'#93b956');zug(WE,19,'#dcc084');zug(WE,12,'#ecd6a4');
- g.setTransform(1,0,0,1,0,0);g.strokeStyle='#7fbf55';g.lineWidth=6;g.strokeRect(0,0,W,H);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return{t,WE,FL}}
+ g.setTransform(1,0,0,1,0,0);g.strokeStyle='#7fbf55';g.lineWidth=6;g.beginPath();g.moveTo(0,H);g.lineTo(0,0);g.lineTo(W,0);g.lineTo(W,H);g.stroke();/* unten läuft der Fluss aus dem Bild */const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return{t,WE,FL}}
 function land(kleid){const sz=new T.Scene();sz.background=new T.Color(ST.luft||0xbfe0c4);sz.fog=new T.Fog(ST.luft||0xbfe0c4,3400,5600);licht(sz,760,900,0);same=5;const{t,WE,FL}=landbild();
  // Das Bild deckt die Mitte, nach außen läuft sein grüner Rand weiter bis in den Dunst
  const g=new T.PlaneGeometry(5200,4200,150,120);g.rotateX(-Math.PI/2);g.translate(0,0,-800);const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){p.setY(i,hoch(p.getX(i),p.getZ(i)));uv.setXY(i,(p.getX(i)+750)/1500,1-(p.getZ(i)+1050)/1900)}g.computeVertexNormals();const bo=new T.Mesh(g,new T.MeshLambertMaterial({map:t,color:new T.Color(...ST.ton),emissive:ST.schnee?0x9fb4c8:0}));bo.receiveShadow=true;sz.add(bo);
