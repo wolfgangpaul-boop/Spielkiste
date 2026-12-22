@@ -369,7 +369,7 @@ const ZEICHEN={
  quelle:b=>{b.zyl(15,19,28,F.holz,0,-22,0,{n:14});for(const y of[-17,-3])b.zyl(17+y*.1+3,17+y*.1+3,3.4,F.dunkel,0,y,0,{n:14});b.zyl(17,17,2,0x4fc0dc,0,4.6,0,{n:14,v:0});b.add(new T.TorusGeometry(17,1.8,6,16,Math.PI),F.dunkel,0,6,0)},
  krone:b=>{b.zyl(20,22,16,F.gold,0,-16,0,{n:16});for(let i=0;i<8;i++){const a=i*Math.PI/4;b.add(new T.ConeGeometry(6.4,20,5),F.gold,Math.cos(a)*20,8,Math.sin(a)*20);b.kugel(3.4,i%2?F.rosa:0x8fd0e8,Math.cos(a)*20,19,Math.sin(a)*20,{n:7})}}};
 // Honigglas über den Stöcken: Deckel und Innenleben getrennt, damit es sich füllen kann. Boden auf y = 0
-const deckelB=b=>{b.zyl(11,11,7,F.gold,0,27,0,{n:16});b.zyl(12.2,12.2,2.6,0xffb01f,0,27,0,{n:16,v:0})};
+const deckelB=b=>{b.zyl(17.6,17.6,8.4,0xe5483a,0,31,0,{n:20,v:0});b.zyl(18.4,18.4,2.6,0xffb7a6,0,31,0,{n:20,v:0})};
 const mk=f=>(...a)=>{const b=new Bau();f(b,...a);return b.fertig()};
 const nurG=f=>{const b=new Bau();f(b);return T.mergeGeometries(b.l)};
 const bau=(id,l)=>{const b=new Bau();if(id==='tor')tor(b,l);else if(id==='forst')forsthaus(b);else if(id==='haus'){wohn(b,l);for(const g of[...b.l,...b.g]){g.scale(1,1.14,.86);g.computeVertexNormals()}}else if(id==='scheune')scheune(b);else if(id==='weingut')weingut(b);else if(id==='huette')huette(b);else{HOF[id][l-1](b);const h=gleichGross(b),G=b.fertig();G.userData.h=h;return G}return b.fertig()};
