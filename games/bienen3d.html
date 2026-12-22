@@ -13,7 +13,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="bienen3d-core.js?v=13"></script><script>
+<script src="bienen3d-core.js?v=14"></script><script>
 // Der Spielstand kommt vor dem Tal, denn er bestimmt, was schon frei ist
 (()=>{const ALT='spielkiste.bienen3d',C=BienenCore;let K=ALT;
 // Jedes Profil der Spielkiste hat seinen eigenen Hof. Der Stand aus der Zeit vor der Startseite geht an das Profil, das zuerst spielt
@@ -21,7 +21,7 @@ try{const p=JSON.parse(localStorage.getItem('spielkiste.profile'));if(p)K+='.'+p
 if(K!==ALT){const o=localStorage.getItem(ALT);if(o){if(!localStorage.getItem(K))localStorage.setItem(K,o);localStorage.removeItem(ALT)}}
 window.STANDKEY=K;if(location.hash.includes('neu')){localStorage.removeItem(K);history.replaceState(null,'',location.pathname+location.search+location.hash.replace(/-?neu/,'').replace(/^#-?$/,''))}
 let o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}window.STAND=C.laden(o)})()
-</script><script src="bienen3d-modelle.js?v=13"></script><script src="bienen3d-wunder.js?v=13"></script><script src="bienen3d-welt.js?v=13"></script><script src="bienen3d-karte.js?v=13"></script><script src="bienen3d-baum.js?v=13"></script>
+</script><script src="bienen3d-modelle.js?v=14"></script><script src="bienen3d-wunder.js?v=14"></script><script src="bienen3d-welt.js?v=14"></script><script src="bienen3d-karte.js?v=14"></script><script src="bienen3d-baum.js?v=14"></script>
 <style>
 /* Bienenhof als echte 3D-Szene. Regeln aus bienen3d-core.js, eigener Spielstand, hat mit games/bienen.html nichts zu tun.
    Knöpfe und Wolken sind dieselben wie in hafen3d.html, gespielt wird aber ganz anders: Gleiches zusammenschieben, den Rest machen die Bienen */
@@ -98,9 +98,9 @@ body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#bk,#wb,#wunsch,#rand,#flug,#t
 <div id="beet"><div id="karten"></div></div>
 <section id="wahl" hidden><svg id="wolke" aria-hidden="true"></svg><div id="inhalt"></div></section>
 <section id="start" hidden><h1>Bienenhof</h1><div id="sw"><button id="weiter">Weiterspielen</button><button id="vorn">Neues Spiel</button></div><div id="sf" hidden><p>Willst du von vorn anfangen?<br>Dein jetziges Tal ist dann weg.</p><button id="ja">Von vorn anfangen</button><button id="nein">Tal behalten</button></div></section>
-<section id="anfang" hidden><svg id="wolke2" aria-hidden="true"></svg><h2>Hallo, ich bin Rosa!</h2><p>Schieb Gleiches zusammen,<br>den Rest machen die Bienen.</p><img src="../art/bienen3d/ziel.webp?v=13" alt="Das blühende Tal"><button id="los">Los geht’s</button></section>
+<section id="anfang" hidden><svg id="wolke2" aria-hidden="true"></svg><h2>Hallo, ich bin Rosa!</h2><p>Schieb Gleiches zusammen,<br>den Rest machen die Bienen.</p><img src="../art/bienen3d/ziel.webp?v=14" alt="Das blühende Tal"><button id="los">Los geht’s</button></section>
 <div id="flug"></div>
 </main>
-<script src="bienen3d.js?v=13"></script>
+<script src="bienen3d.js?v=14"></script>
 </body>
 </html>
