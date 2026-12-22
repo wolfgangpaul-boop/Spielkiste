@@ -2,7 +2,7 @@
 // Koordinaten wie in bienen3d-core.js: x nach rechts, y nach vorn (in der Szene z), Mitte des Tals ist 0,0.
 (function(){
 'use strict';
-const T=THREE,C=BienenCore,M=BM,F=M.F,WALDG=window.STAND.g===1,GRUND=WALDG?'#66ab58':'#7fbf55',BB=42,HOF=[-290,712],TOR=[318,-690],FORST=[120,-850],WEISER=[352,690];
+const T=THREE,C=BienenCore,M=BM,F=M.F,WALDG=window.STAND.g===1,ACKER=window.STAND.g===2,GRUND=WALDG?'#66ab58':ACKER?'#97c257':'#7fbf55',BB=42,HOF=[-290,712],TOR=[318,-690],FORST=[120,-850],WEISER=[352,690];
 const glatt=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};
 const zz=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
 const rausch=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=glatt(0,1,x-i),v=glatt(0,1,y-j);return(zz(i,j)*(1-u)+zz(i+1,j)*u)*(1-v)+(zz(i,j+1)*(1-u)+zz(i+1,j+1)*u)*v};
@@ -43,7 +43,7 @@ function wege(g,PP,b){const dicht=PP.map(P=>{const o=[];for(let i=1;i<P.length;i
   if(R()<.5){const q=(R()<.5?-1:1)*b*(.46+R()*.24),u=x+nx*q,v=y+ny*q;halm(g,u,v,R()<.5?'#6fae48':'#8cc056')}}))}
 const halm=(g,x,y,f)=>{g.strokeStyle=f;g.lineWidth=2.6;g.lineCap='round';g.beginPath();for(const q of[-4,0,4]){g.moveTo(x+q*.5,y);g.lineTo(x+q*1.5,y-9+Math.abs(q)*.5)}g.stroke()};
 // Offene Wiese, je nach Lage etwas trockener oder satter, und die Erde der Beete
-const TON=WALDG?{sonne:['#86c46a','#75683f'],bach:['#79bd72','#6d6a42'],wald:['#6fb163','#655f3c']}:{sonne:['#b4dc68','#8a9a48'],bach:['#9fd76a','#7f9a4c'],wald:['#93cd5e','#74904a']},BUNT=WALDG?['#d8f08a','#b9e06d','#ff8a7a','#fff3dd','#a9baff','#8f9cf5','#f5a5dc','#f0f3a0','#b5dcc0','#ffd267']:['#ffb3d1','#ffe04a','#e577b4','#7f9dff','#bd8df0','#f3eaff','#ff7a62','#fff3f7','#ffb545','#9af0ea'];
+const TON=WALDG?{sonne:['#86c46a','#75683f'],bach:['#79bd72','#6d6a42'],wald:['#6fb163','#655f3c']}:ACKER?{sonne:['#cbd972','#8f6238'],bach:['#b2d568','#7f5a38'],wald:['#a9cf62','#7a5736']}:{sonne:['#b4dc68','#8a9a48'],bach:['#9fd76a','#7f9a4c'],wald:['#93cd5e','#74904a']},BUNT=WALDG?['#d8f08a','#b9e06d','#ff8a7a','#fff3dd','#a9baff','#8f9cf5','#f5a5dc','#f0f3a0','#b5dcc0','#ffd267']:ACKER?['#f2ffc0','#ffb066','#ffe27a','#ff7a62','#cfa0ea','#fff0a0','#8fd36a','#fff6b0','#ff8fa6','#ffc04a']:['#ffb3d1','#ffe04a','#e577b4','#7f9dff','#bd8df0','#f3eaff','#ff7a62','#fff3f7','#ffb545','#9af0ea'];
 // Zwei feste Lagen werden einmal gemalt: unten der Wiesengrund, oben Halme, Ufer und Wege. Beim Setzen wird nur dazwischen neu gemalt, das geht ohne Stocken
 const lage=()=>{const c=document.createElement('canvas');c.width=TW*TK;c.height=TH*TK;const g=c.getContext('2d');g.setTransform(TK,0,0,TK,-TX*TK,-TY*TK);return[c,g]};let UNTEN,OBEN;
 function lagen(){const x0=TX+90,x1=TX+TW-90,y0=TY+70,y1=TY+TH-70,rx=()=>x0+R()*(x1-x0),ry=()=>y0+R()*(y1-y0);same=77;let g;[UNTEN,g]=lage();
@@ -51,11 +51,18 @@ function lagen(){const x0=TX+90,x1=TX+TW-90,y0=TY+70,y1=TY+TH-70,rx=()=>x0+R()*(
  
  for(let i=0;i<26;i++){const x=rx(),y=ry();g.fillStyle=WALDG?i%2?'rgba(126,186,104,.5)':'rgba(74,138,82,.42)':i%2?'rgba(150,208,96,.55)':'rgba(104,178,74,.42)';klecks(g,x,y,90+R()*120,50+R()*60,i)}
  for(let i=0;i<230;i++){const x=rx(),y=ry(),r=16+R()*44;g.fillStyle=R()<.5?WALDG?'rgba(134,194,108,.45)':'rgba(156,214,104,.5)':WALDG?'rgba(78,142,80,.36)':'rgba(98,172,72,.34)';g.beginPath();g.ellipse(x,y,r,r*.6,0,0,7);g.fill()}
+ ackerMalen(g);
  [OBEN,g]=lage();
- for(let i=0;i<1500;i++){const x=rx(),y=ry();if(Math.abs(x)<520&&Math.abs(y)<640&&i%3===0)continue;if(i%4)halm(g,x,y,R()<.5?'rgba(84,160,64,.75)':'rgba(170,218,108,.8)');else{g.fillStyle=['#fffaf0','#ffc0d0','#ffe27a'][Math.floor(R()*3)];for(const[u,v]of[[0,0],[8,3],[-6,5]]){g.beginPath();g.arc(x+u,y+v,2.6,0,7);g.fill()}}}
+ for(let i=0;i<1500;i++){const x=rx(),y=ry();if(imAcker(x,y,0))continue;if(Math.abs(x)<520&&Math.abs(y)<640&&i%3===0)continue;if(i%4)halm(g,x,y,R()<.5?'rgba(84,160,64,.75)':'rgba(170,218,108,.8)');else{g.fillStyle=['#fffaf0','#ffc0d0','#ffe27a'][Math.floor(R()*3)];for(const[u,v]of[[0,0],[8,3],[-6,5]]){g.beginPath();g.arc(x+u,y+v,2.6,0,7);g.fill()}}}
  // Ufer: Sand, mal breiter, mal schmaler
  for(const[f,w,sd]of[['#6fb84c',BB+32,1],['#d9bd80',BB+22,2],['#f0dca6',BB+15,3]]){g.fillStyle=f;BL.forEach((p,i)=>{const q=BL[i+1]||p,n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/9)||1;for(let k=0;k<n;k++){const x=p[0]+(q[0]-p[0])*k/n,y=p[1]+(q[1]-p[1])*k/n,r=w+(rausch(x*.03+sd,sd*7)-.5)*18;g.beginPath();g.arc(x,y+(rausch(x*.02,sd)-.5)*12,r,0,7);g.fill()}})}
  g.fillStyle='#c2ab66';klecks(g,-250,775,150,52,2);g.fillStyle='#e6cc94';klecks(g,-250,775,140,45,2);wege(g,PFAD,58);}
+// Rund um den Bauernhof liegen bestellte Äcker: Mitte, halbe Breite, halbe Tiefe, Drehung, zwei Erdtöne, was darauf wächst
+const AECKER=ACKER?[[-235,985,245,118,-.05,'#d9b04a','#c49a3c','weizen'],[-330,-850,235,112,.05,'#a06c40','#8a5a34','kohl'],[-20,1245,290,92,.03,'#a06c40','#8a5a34','salat'],[740,820,190,190,.1,'#d9b04a','#c49a3c','weizen'],[-780,250,190,260,-.04,'#d9b04a','#c49a3c','weizen'],[800,-150,200,260,.05,'#a06c40','#8a5a34','kohl']]:[];
+const imAcker=(x,y,r)=>AECKER.some(([a,b,w,h,d])=>{const u=x-a,v=y-b,c=Math.cos(d),s=Math.sin(d);return Math.abs(u*c+v*s)<w+r&&Math.abs(v*c-u*s)<h+r});
+function ackerMalen(g){for(const[x,y,w,h,d,c1,c2]of AECKER){const form=(m,sd)=>{g.beginPath();for(let i=0;i<=90;i++){const a=i/90*Math.PI*2,c=Math.cos(a),s=Math.sin(a),k=Math.pow(Math.pow(Math.abs(c),5)+Math.pow(Math.abs(s),5),-.2)*(1+.025*Math.sin(a*5+sd)+.018*Math.sin(a*11+sd));g.lineTo(c*k*(w+m),s*k*(h+m))}g.closePath()};g.save();g.translate(x,y);g.rotate(d);g.fillStyle='rgba(126,178,74,.8)';form(16,x);g.fill();g.fillStyle='#b9b562';form(7,x+1);g.fill();g.fillStyle=c1;form(0,x+2);g.fill();g.clip();g.lineWidth=11;g.strokeStyle=c2;for(let v=-h;v<h+20;v+=27){g.beginPath();for(let u=-w-20;u<=w+20;u+=14)g.lineTo(u,v+Math.sin(u*.02+v)*3);g.stroke()}g.restore()}}
+function saaten(){const gr=new T.Group();for(const art of['weizen','kohl','salat']){const L=[];for(const[x,y,w,h,d,,,k]of AECKER)if(k===art&&(Math.abs(x)<500||innerWidth>innerHeight*.8)){const weit=art==='weizen'?46:56,c=Math.cos(d),s=Math.sin(d);for(let v=-h+24;v<=h-14;v+=art==='weizen'?37:54)for(let u=-w+26;u<=w-22;u+=weit){const a=u+(R()-.5)*10,b=v+(R()-.5)*6;L.push([x+a*c-b*s,y+a*s+b*c,(art==='weizen'?1.05:1)*(.9+R()*.25)])}}
+ {const m=new T.InstancedMesh(M.saatGeo(art),M.mat,L.length);L.forEach(([x,y,k],i)=>{EU.set(0,i*2.4,0);TM.compose(V.set(x,hoehe(x,y)-1,y),QU.setFromEuler(EU),S.set(k,k,k));m.setMatrixAt(i,TM)});m.receiveShadow=true;m.frustumCulled=false;m.userData.ohne=1;gr.add(m)}}return gr}
 const FX=-500,FY=-640,FW=1000,FH=1280;
 function boden(s){const neu=!BC;let g;if(neu){lagen();[BC]=lage();BT=new T.CanvasTexture(BC);BT.colorSpace=T.SRGBColorSpace;BT.anisotropy=4}g=BC.getContext('2d');g.save();
  if(neu)g.setTransform(1,0,0,1,0,0),g.drawImage(UNTEN,0,0);else{g.beginPath();g.rect(FX,FY,FW,FH);g.clip();g.setTransform(1,0,0,1,0,0);const q=[(FX-TX)*TK,(FY-TY)*TK,FW*TK,FH*TK];g.drawImage(UNTEN,...q,...q)}g.setTransform(TK,0,0,TK,-TX*TK,-TY*TK);
@@ -80,10 +87,10 @@ function bach(u){const P=[],U=[],I=[],b=BB+24;let l=0;BL.forEach((p,i)=>{const a
  const o=new T.Mesh(g,m);o.receiveShadow=true;o.frustumCulled=false;return o}
 // ---------- Wald: eine Baumform, viele Bäume, jeder mit eigener Herbstfarbe ----------
 const TM=new T.Matrix4(),QU=new T.Quaternion(),EU=new T.Euler(),V=new T.Vector3(),S=new T.Vector3(),WALD=[];
-const besetzt=(x,y)=>amWeg(x,y,62)||[[HOF,125],[FORST,150],[TOR,80],[WEISER,50]].some(([p,d])=>Math.hypot(x-p[0],y-p[1])<d);
+const besetzt=(x,y)=>amWeg(x,y,62)||imAcker(x,y,42)||[[HOF,125],[FORST,150],[TOR,80],[WEISER,50]].some(([p,d])=>Math.hypot(x-p[0],y-p[1])<d);
 function wald(seite){same=seite?97:31;const L=[],alt=WALD.flatMap(m=>m.userData.L),ok=(x,y,d)=>L.concat(alt).every(p=>Math.hypot(p[0]-x,p[1]-y)>d)&&bachAb(x,y)>95&&!besetzt(x,y)&&(x<-478||x>520||y<-640||y>830);
- if(!seite)C.K.art.forEach((a,i)=>a==='baum'&&L.push([C.FELD[i].x,C.FELD[i].y+6,1.9])),L.push([-430,905,1.3],[-338,968,1.1],[-352,868,.9],[-110,935,1.2],[20,890,1],[90,985,1.4],[-20,1030,1.2],[420,925,1.2],[470,1010,1.4],[180,900,.9],[-230,1040,1.3],[-520,1040,1.4]);
- for(let i=0;i<3200&&L.length<(seite?130:190);i++){const oben=i%2,x=seite?(i%4<2?-1:1)*(760+R()*760):oben?(R()-.5)*1500:(i%4?1:-1)*(505+R()*280),y=seite?-1100+R()*2100:oben?-665-Math.pow(R(),.8)*560:-650+R()*1600;const k=y<-640?1.2+R()*.5:1+R()*.6;if(ok(x,y,y<-640?66:78))L.push([x,y,k])}
+ if(!seite)C.K.art.forEach((a,i)=>a==='baum'&&L.push([C.FELD[i].x,C.FELD[i].y+6,1.9])),L.push([-430,905,1.3],[-338,968,1.1],[-352,868,.9],[-110,935,1.2],[20,890,1],[90,985,1.4],[-20,1030,1.2],[420,925,1.2],[470,1010,1.4],[180,900,.9],[-230,1040,1.3],[-520,1040,1.4]);if(ACKER)for(let i=L.length;i--;)if(imAcker(L[i][0],L[i][1],42))L.splice(i,1);
+ for(let i=0;i<3200&&L.length<(ACKER?seite?60:95:seite?130:190);i++){const oben=i%2,x=seite?(i%4<2?-1:1)*(760+R()*760):oben?(R()-.5)*1500:(i%4?1:-1)*(505+R()*280),y=seite?-1100+R()*2100:oben?-665-Math.pow(R(),.8)*560:-650+R()*1600;const k=y<-640?1.2+R()*.5:1+R()*.6;if(ok(x,y,ACKER?92:y<-640?66:78))L.push([x,y,k])}
  // Im Wald sind die meisten Bäume Tannen
  const gr=new T.Group();for(const[geo,LL]of WALDG?[[M.tanneGeo(),L.filter((_,i)=>i>2&&i%4)],[M.baumGeo(),L.filter((_,i)=>i<3||i%4===0)]]:[[M.baumGeo(),L]]){const m=new T.InstancedMesh(geo,M.mat,LL.length);m.userData.L=LL;LL.forEach(([x,y,k],i)=>{EU.set(0,R()*6.3,0);TM.compose(V.set(x,hoehe(x,y)-3,y),QU.setFromEuler(EU),S.set(k*1.35,k*(1.25+R()*.25),k*1.35));m.setMatrixAt(i,TM)});m.castShadow=true;m.frustumCulled=false;WALD.push(m);gr.add(m)}return gr}
 // Was in so einem Tal eben steht und liegt. Alles klein und am Rand, nichts davon lässt sich antippen
@@ -105,7 +112,8 @@ function schmuck(){const b=new M.Bau();same=19;const S=(x,y,f,ry)=>{const n=b.l.
  S(-168,712,b=>{b.box(54,16,24,F.holz,0,0,0,{r:3});b.box(46,3,16,0x4fc0dc,0,14.5,0,{r:1,v:0});b.box(7,34,7,F.holzd,-30,0,-4,{r:2});b.box(16,4,4,F.steind,-22,27,-4,{r:1})},.12);
  S(-500,-250,b=>{b.add(new T.CylinderGeometry(9,11,74,10),F.holz,0,8,0,{rz:Math.PI/2});b.kugel(8,F.laub,14,16,4,{n:7,sy:.5});gras(b,6)},.5);
  for(const[x,y,l,r]of[[-330,-640,200,.03],[-60,-650,210,-.04],[160,-652,150,.02],[170,628,190,-.06],[-90,640,170,.05]])S(x,y,b=>M.zaun(b,0,0,l,0),r);
+ if(ACKER){S(-415,640,b=>{M.ballenB(b,-20,0,0,16,32,.2);M.ballenB(b,20,0,6,16,32,-.1);M.ballenB(b,0,29,3,16,32,.05)});S(455,-600,b=>M.ballenB(b,0,0,0,17,34,.6));S(60,836,b=>M.traktor(b),.35);S(505,505,b=>M.ballenB(b,0,0,0,17,34,-.4));for(const[x,y,l,r]of[[-250,850,430,-.05],[-330,-722,400,.05]])S(x,y,b=>M.zaun(b,0,0,l,0),-r)}
  S(...WEISER,b=>{b.box(8,78,8,F.holzd,0,0,0,{r:2});for(const[y,q,c]of[[60,1,F.holzh],[45,-1,F.holzh],[30,1,F.holz]]){b.box(44,11,5,c,q*13,y,5,{r:1.4,ry:q*-.2});b.add(new T.ConeGeometry(7.6,10,4),c,q*39,y+5.5,5-q*0,{rz:-q*Math.PI/2,sz:.4,v:0})}gras(b,6);stein(b,-12,6,8)},-.1);
  return b.fertig()}
-window.Tal={HOF,TOR,FORST,WEISER,hoehe,boden,kurve,wald,jz,bau(s,sz){boden(s);const u={value:0};sz.add(gelaende(),bach(u),wald(),schmuck());return{uT:u}}};
+window.Tal={HOF,TOR,FORST,WEISER,hoehe,boden,kurve,wald,jz,bau(s,sz){boden(s);const u={value:0};sz.add(gelaende(),bach(u),wald(),schmuck());if(ACKER)sz.add(saaten());return{uT:u}}};
 })();
