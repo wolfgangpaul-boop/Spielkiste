@@ -8,10 +8,18 @@
 // ding = die Reihe der Beete, je zwei gleiche ergeben das nächste. GEBAUT = so viele Gebiete sind spielbar
 const GEBIETE=[
  {id:'imkerei',a:'Die',n:'Imkerei',ding:{klee:'Klee',raps:'Raps',heide:'Heide',korn:'Kornblume',lav:'Lavendel',krokus:'Krokus',mohn:'Mohn',apfel:'Apfelbaum',sonne:'Sonnenblume',stern:'Sternblume'}},
- {id:'wald',a:'Der',n:'Wald',ding:{moos:'Moos',farn:'Farn',erdbeer:'Walderdbeere',pilz:'Fliegenpilz',glocke:'Glockenblume',heidel:'Heidelbeere',finger:'Fingerhut',birke:'Birke',tanne:'Tanne',eiche:'Goldeiche'}},
- {id:'hof',a:'Der',n:'Bauernhof',ding:{salat:'Salat',moehre:'Möhren',weizen:'Weizen',tomate:'Tomaten',kohl:'Rotkohl',mais:'Mais',melone:'Melonen',birne:'Birnbaum',kirsche:'Kirschbaum',riese:'Riesenkürbis'}},
- {id:'wein',a:'Der',n:'Weinberg',ding:{thymian:'Thymian',ringel:'Ringelblume',rose:'Rose',arti:'Artischocke',feige:'Feigenbaum',olive:'Olivenbaum',zitrone:'Zitronenbaum',weiss:'Weiße Trauben',blau:'Blaue Trauben',goldt:'Goldtrauben'}},
- {id:'alm',a:'Die',n:'Bergalm',ding:{zahn:'Löwenzahn',enzian:'Enzian',alpen:'Alpenrose',distel:'Silberdistel',glocken:'Schneeglöckchen',preisel:'Preiselbeere',edel:'Edelweiß',laerche:'Lärche',zirbe:'Zirbe',kristall:'Kristallblume'}}],GEBAUT=5,STUFEN=10;
+ {id:'wald',a:'Der',n:'Wald',ding:{moos:'Moos',farn:'Farn',erdbeer:'Walderdbeere',pilz:'Fliegenpilz',glocke:'Glockenblume',heidel:'Heidelbeere',finger:'Fingerhut',birke:'Birke',tanne:'Tanne',eiche:'Goldeiche',leucht:'Leuchtpilz',zauber:'Zauberbaum'}},
+ {id:'hof',a:'Der',n:'Bauernhof',ding:{salat:'Salat',moehre:'Möhren',weizen:'Weizen',tomate:'Tomaten',kohl:'Rotkohl',mais:'Mais',melone:'Melonen',birne:'Birnbaum',kirsche:'Kirschbaum',riese:'Riesenkürbis',bunt:'Buntmais',goldapfel:'Goldapfel'}},
+ {id:'wein',a:'Der',n:'Weinberg',ding:{thymian:'Thymian',ringel:'Ringelblume',rose:'Rose',arti:'Artischocke',feige:'Feigenbaum',olive:'Olivenbaum',zitrone:'Zitronenbaum',weiss:'Weiße Trauben',blau:'Blaue Trauben',goldt:'Goldtrauben',granat:'Granatapfel',blauregen:'Blauregen'}},
+ {id:'alm',a:'Die',n:'Bergalm',ding:{zahn:'Löwenzahn',enzian:'Enzian',alpen:'Alpenrose',distel:'Silberdistel',glocken:'Schneeglöckchen',preisel:'Preiselbeere',edel:'Edelweiß',laerche:'Lärche',zirbe:'Zirbe',kristall:'Kristallblume',eisrose:'Eisrose',polar:'Polarstern'}}],GEBAUT=5;
+// Je Gebiet acht Bienenstöcke, jeder mit eigenem Namen und eigener Form, alle etwa gleich groß
+const STOCKN=[['Strohkorb','Holzkiste','Bunter Kasten','Bienenhäuschen','Doppelhaus','Blütenpavillon','Bienenturm','Honigschloss'],
+ ['Baumstumpf','Moosstamm','Pilzhaus','Zapfenhaus','Eichelhaus','Eulenbaum','Baumhaus','Goldpilz'],
+ ['Strohballen','Strohhaus','Rote Scheune','Bauwagen','Kürbishaus','Taubenhaus','Silo','Windmühle'],
+ ['Tonkrug','Weinfass','Fasshaus','Korbflasche','Doppelfass','Traubenhaus','Rankenturm','Goldkelch'],
+ ['Milchkanne','Holzbottich','Almhütte','Käserad','Kuhglocke','Schneehaus','Glockenturm','Gipfelschloss']];
+// So viele Beete hat das Gebiet, das gerade offen liegt
+let STUFEN=10;
 // ---------- Der Honigbaum: je Gebiet drei Äste, die für immer und überall gelten. c = Preis im Maß des Gebiets ----------
 const BAUM=[
  {id:'flink',g:0,c:900,n:'Flinke Bienen',t:'Die Gläser füllen sich viel schneller.'},
@@ -65,24 +73,26 @@ function karte(nr){let q=nr*7919+13;const R=()=>(q=q*16807%2147483647)/214748364
 let K,STUECK;
 // Das Tal wächst Stück für Stück: je vier Felder, vom ersten Stock aus nach außen. Immer neun Stücke, das letzte nimmt den Rest
 function stuecke(){const st=FELD[K.stock],frei=FELD.map((_,i)=>i).filter(i=>!K.art[i]).sort((a,b)=>Math.hypot(FELD[a].x-st.x,(FELD[a].y-st.y)*1.1)-Math.hypot(FELD[b].x-st.x,(FELD[b].y-st.y)*1.1)),o=[frei.slice(0,9)];for(let i=9;i<frei.length;i+=4)o.length<9?o.push(frei.slice(i,i+4)):o[8].push(...frei.slice(i,i+4));return o}
-const ort=(tal,g)=>{K=karte(((tal-1)*5+g)%8+1);STUECK=stuecke()};ort(1,0);
+const ort=(tal,g)=>{STUFEN=Object.keys(GEBIETE[g].ding).length;K=karte(((tal-1)*5+g)%8+1);STUECK=stuecke()};ort(1,0);
 // Ab dem zweiten Gebiet sind die letzten Stücke und das Tor günstiger, sonst wartet man dort lange, ohne dass etwas Neues kommt
 const LAND=[0,60,350,1500,5000,14000,35000,80000,180000],TOR=600000;
 // ---------- Spielstand: feld[i] ist 0 (zugewachsen), 1 (frei), {b:Stufe} Beet oder {s:Stufe} Bienenstock ----------
 // Das besuchte Gebiet liegt offen im Stand, die anderen warten in hoefe und verdienen mit ihrer letzten Leistung (r) weiter
 const HF=['feld','land','nb','ns','best','bs'];
 function hof(){const feld=FELD.map(()=>0);STUECK[0].forEach(i=>feld[i]=1);feld[K.stock]={s:1};let L=STUECK[0].filter(i=>i!==K.stock&&FELD[i].y>=FELD[K.stock].y);if(L.length<2)L=STUECK[0].filter(i=>i!==K.stock);feld[L[0]]={b:1};feld[L[1]]={b:1};return{feld,land:1,nb:0,ns:0,best:1,bs:1}}
-function fresh(){ort(1,0);return Object.assign({v:4,t:0,tal:1,g:0,auf:1,hoefe:[],baum:{},krone:0},hof(),{schub:0,wind:0,ei:0,eit:0,tips:{},at:Date.now()})}
-// Stände der Fassung mit nur einem Gebiet behalten alles, der Wald steht dann offen
-function laden(o){if(!o||!o.feld||o.v!==3&&o.v!==4)return fresh();const s=Object.assign(fresh(),o);if(o.v===3){s.v=4;s.auf=o.gebiet?2:1;delete s.gebiet}ort(s.tal,s.g);return s}
+function fresh(){ort(1,0);return Object.assign({v:5,t:0,tal:1,g:0,auf:1,hoefe:[],baum:{},krone:0},hof(),{schub:0,wind:0,ei:0,eit:0,tips:{},at:Date.now()})}
+// Ältere Stände behalten alles. Früher gab es fünf Stöcke statt acht, darum rückt jeder an die Stelle, an der er gleich viel wert ist
+const NEU8=[0,1,3,4,6,8];
+function laden(o){if(!o||!o.feld||![3,4,5].includes(o.v))return fresh();const s=Object.assign(fresh(),o);if(o.v===3){s.auf=o.gebiet?2:1;delete s.gebiet}
+ if(o.v<5){s.v=5;for(const h of[s,...s.hoefe])if(h){h.feld=h.feld.map(f=>f&&f.s?{s:NEU8[f.s]||8}:f);h.bs=NEU8[h.bs]||8;h.ns=Math.round(h.ns*Math.log(1.9)/Math.log(SP))}}ort(s.tal,s.g);return s}
 function reise(s,g){if(g===s.g||g>=s.auf||g>=GEBIETE.length)return false;const h={r:jeSek(s)};for(const k of HF)h[k]=s[k];s.hoefe[s.g]=h;s.g=g;ort(s.tal,g);const n=s.hoefe[g]||hof();for(const k of HF)s[k]=n[k];s.hoefe[g]=null;s.ei=s.eit=0;return true}
 // Ist auf der Bergalm alles frei, führt der Weg in ein neues Tal
 const reif=s=>s.g===GEBIETE.length-1&&s.land>=STUECK.length;
 // Ein neues Tal: Land und Taler beginnen neu, der Baum bleibt, und jede Krone verdreifacht für immer alle Einnahmen
 function neuesTal(s){if(!reif(s)||s.t<preisL(s))return false;s.krone++;s.tal++;s.t=0;s.auf=1;s.hoefe=[];s.g=0;ort(s.tal,0);s.ei=s.eit=0;Object.assign(s,hof());return true}
 // Höchstens acht Stöcke, sonst stünde das Land irgendwann voller Stöcke, die niemand mehr zusammenschieben kann
-const SMAX=5,STOECKE=8,takt=s=>7*(hat(s,'flink')?.6:1)*(hat(s,'flink2')?.7:1);// Sekunden, bis ein Glas voll ist
-const wertB=l=>.3*Math.pow(2.2,l-1),wertS=l=>Math.pow(2.15,l-1);
+const SMAX=8,SP=1.3,STOECKE=8,takt=s=>7*(hat(s,'flink')?.6:1)*(hat(s,'flink2')?.7:1);// Sekunden, bis ein Glas voll ist
+const wertB=l=>.3*Math.pow(2.2,l-1),wertS=l=>Math.pow(1.6,l-1);
 const liste=(s,k)=>s.feld.map((f,i)=>f&&f[k]?i:-1).filter(i=>i>=0);
 const bluete=s=>s.feld.reduce((g,f)=>g+(f&&f.b?wertB(f.b):0),0),kraft=s=>s.feld.reduce((g,f)=>g+(f&&f.s?wertS(f.s):0),0);
 const bonus=s=>['holz','markt','keller','gipfel'].reduce((g,k)=>g*(hat(s,k)?2:1),1)*Math.pow(3,s.krone)*7/takt(s);
@@ -93,10 +103,12 @@ const glas=(s,i)=>jeSek(s)*takt(s)*wertS(s.feld[i].s)/kraft(s);
 const frei=s=>s.feld.map((f,i)=>f===1?i:-1).filter(i=>i>=0);
 // Das gekaufte Beet wächst mit, damit man nie hundertmal Klee schieben muss
 const saat=s=>Math.min(STUFEN-2,Math.max(1,s.best-4)+(s.best>2?(hat(s,'duenger')?1:0)+(hat(s,'quelle')?1:0):0));
-const preisB=s=>Math.round(4*Math.pow(2.15,Math.max(1,s.best-4)-1)*Math.pow(1.045,s.nb)*mass(s,(s.best-1)/9)),preisS=s=>Math.round(50*Math.pow(1.9,s.ns)*mass(s,Math.min(1,s.ns/14))),preisL=s=>s.land<STUECK.length?LAND[s.land]*(hilft(s,'igel')?.5:1)*(s.g&&s.land>6?.3:1)*mass(s,s.land/9):s.auf===s.g+1?TOR*(s.g?.1:1)*mass(s,1):null;
+// Auch gekaufte Stöcke wachsen mit
+const saatS=s=>Math.max(1,s.bs-2);
+const preisB=s=>Math.round(4*Math.pow(2.15,Math.max(1,s.best-4)-1)*Math.pow(1.045,s.nb)*mass(s,(s.best-1)/(STUFEN-1))),preisS=s=>Math.round(50*Math.pow(SP,s.ns)*mass(s,Math.min(1,s.ns/34))),preisL=s=>s.land<STUECK.length?LAND[s.land]*(hilft(s,'igel')?.5:1)*(s.g&&s.land>6?.3:1)*mass(s,s.land/9):s.auf===s.g+1?TOR*(s.g?.1:1)*mass(s,1):null;
 const nah=(s,i)=>frei(s).sort((a,b)=>Math.hypot(FELD[a].x-FELD[i].x,FELD[a].y-FELD[i].y)-Math.hypot(FELD[b].x-FELD[i].x,FELD[b].y-FELD[i].y))[0];
 function kaufB(s){const c=preisB(s),o=[];if(!frei(s).length||s.t<c)return o;s.t-=c;s.nb++;for(let k=hat(s,'saat')?2:1;k--;){const i=nah(s,K.stock);if(i!=null){s.feld[i]={b:saat(s)};o.push(i)}}return o}
-function kaufS(s){const i=nah(s,K.stock),c=preisS(s);if(i==null||s.t<c||liste(s,'s').length>=STOECKE)return-1;s.t-=c;s.ns++;s.feld[i]={s:1};return i}
+function kaufS(s){const i=nah(s,K.stock),c=preisS(s);if(i==null||s.t<c||liste(s,'s').length>=STOECKE)return-1;s.t-=c;s.ns++;s.feld[i]={s:saatS(s)};return i}
 // Das nächste Stück Land, zuletzt das Tor zum nächsten Gebiet
 function kaufL(s){const c=preisL(s);if(c==null||s.t<c||reif(s))return null;s.t-=c;if(s.land>=STUECK.length){s.auf++;return[]}const L=STUECK[s.land++];for(const i of L)s.feld[i]=1;return L}
 const preisA=(s,a)=>Math.round(a.c*MASS[a.g]*Math.pow(ZEIT[a.g],[.4,.7,.95][BAUM.filter(b=>b.g===a.g).indexOf(a)]));
@@ -105,7 +117,7 @@ const gleich=(a,b)=>!!(a&&b&&(a.b&&a.b===b.b&&a.b<STUFEN||a.s&&a.s===b.s&&a.s<SM
 // a auf b schieben: Gleiches verschmilzt, auf ein freies Feld zieht es um, sonst tauschen beide den Platz
 function schieb(s,a,b){const f=s.feld,x=f[a],y=f[b];if(a===b||!x||x===1||!y)return null;if(gleich(x,y)){f[a]=1;const k=x.b?'b':'s';f[b]={[k]:x[k]+1};const neu=k==='b'?f[b].b>s.best:f[b].s>s.bs;if(k==='b')s.best=Math.max(s.best,f[b].b);else s.bs=Math.max(s.bs,f[b].s);s.schub++;
  // Bringt der Laden schon schönere Blumen, blühen die alten Beete mit auf. So bleibt nie eine Blume ohne Zwilling zurück
- const mit=[];if(neu)f.forEach((q,i)=>{if(q&&q.b<saat(s)){f[i]={b:saat(s)};mit.push(i)}});return{art:'neu',k,l:f[b][k],erst:neu,mit}}f[b]=x;f[a]=y;return{art:'zug'}}
+ const mit=[];if(neu)f.forEach((q,i)=>{if(q&&q.b<saat(s)){f[i]={b:saat(s)};mit.push(i)}else if(q&&q.s<saatS(s)){f[i]={s:saatS(s)};mit.push(i)}});return{art:'neu',k,l:f[b][k],erst:neu,mit}}f[b]=x;f[a]=y;return{art:'zug'}}
 // Liegt neben einem frisch verschmolzenen Beet schon das gleiche, springt es von allein hinein. Je länger die Kette, desto mehr Taler
 const kette=(s,i)=>s.feld[i]&&s.feld[i].b?NB[i].find(j=>gleich(s.feld[j],s.feld[i]))??-1:-1,ketteWert=(s,n)=>Math.max(1,Math.round(jeSek(s)*2*n*n));
 // Der nächste Zwilling zu Feld i, sonst irgendein Paar
@@ -142,6 +154,6 @@ const TRITTE=6;function eiNehmen(s){if(!s.ei)return 0;let t=eiWert(s);if(s.g===3
 const goldWert=s=>Math.round((jeSek(s)+neben(s))*40);
 // Während man weg ist, läuft der Honig weiter: höchstens vier Stunden, mit langen Nächten acht
 function weg(s,sek){const t=sek<30?0:Math.round((jeSek(s)+neben(s))*(hilft(s,'eule')?1:.5)*Math.min(sek,hat(s,'nacht')?28800:14400));s.t+=t;const fu=FUND[s.g];if(fu)s.ei=Math.min(fu.n,s.ei+Math.floor(sek/fu.t));return t}
-const api={kette,ketteWert,regnen,losfahren,ernten,TALE,talArt,hilft,auspacken,FUND,reif,eiWert,eiNehmen,GEBIETE,GEBAUT,STUFEN,BAUM,B,H,FELD,N,SMAX,STOECKE,get K(){return K},get STUECK(){return STUECK},ort,takt,fresh,laden,reise,neuesTal,hat,liste,jeSek,neben,glas,frei,saat,preisB,preisS,preisL,preisA,kaufB,kaufS,kaufL,kaufA,gleich,schieb,zwilling,paar,welt,tick,verkauf,goldWert,weg};
+const api={kette,ketteWert,regnen,losfahren,ernten,TALE,talArt,hilft,auspacken,FUND,reif,eiWert,eiNehmen,GEBIETE,GEBAUT,get STUFEN(){return STUFEN},STOCKN,saatS,BAUM,B,H,FELD,N,SMAX,STOECKE,get K(){return K},get STUECK(){return STUECK},ort,takt,fresh,laden,reise,neuesTal,hat,liste,jeSek,neben,glas,frei,saat,preisB,preisS,preisL,preisA,kaufB,kaufS,kaufL,kaufA,gleich,schieb,zwilling,paar,welt,tick,verkauf,goldWert,weg};
 if(typeof module!=='undefined')module.exports=api;else root.BienenCore=api;
 })(this);
