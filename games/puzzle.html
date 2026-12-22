@@ -153,7 +153,9 @@ const CATS=[
  {name:'Gemütlich',m:[['kueche','Weihnachtsbäckerei'],['stube','Gute Stube'],['blumenladen','Blumenladen'],['weihnachtsmarkt','Weihnachtsmarkt'],['winterwald','Winterwald'],['kuerbis','Herbsternte'],['kaffeetafel','Kaffeetafel'],['sternennacht','Sternennacht']]}];
 // Zusätzliche Gruppe nur fürs freie Puzzle (und Endlos-Level): prächtige, fotonahe Landschaften. Die Level 1–48 bleiben bei CATS.
 const TRAUM={name:'Traumlandschaften',m:[['seealpen','Alpensee im Morgenlicht'],['kueste','Steilküste'],['dolomiten','Dolomiten'],['herbstsee','Indian Summer'],['island','Island'],['mohnfeld','Mohnfeld'],['highlands','Schottische Highlands'],['kirschsee','Kirschblüte am See']]};
-const SHOW=[TRAUM,...CATS];
+// Weitere Motive für die Endlos-Level und das freie Puzzle. Neue Bilder einfach hier anhängen (und in READY): sie kommen im Endlosspiel dazu.
+const EXTRA={name:'Neue Bilder',m:[['imkerwiese','Imkerwiese'],['weinberge','Weinberge'],['kapelle','Kapelle im Lavendel'],['obsthof','Obsthof'],['fischerdorf','Fischerdorf'],['bootssteg','Bootssteg am Abend'],['tropenhafen','Tropenhafen'],['winterhafen','Winterhafen'],['riffinsel','Riffinsel'],['rotturm','Rot-weißer Leuchtturm'],['tauchgang','Versunkenes Schiff'],['apfelbluete','Apfelblüte'],['seeufer','Am Seeufer'],['sonnenblumen','Weg durch die Sonnenblumen'],['goldwald','Goldener Waldweg'],['kanal','Kanal in Venedig'],['atelier','Winter im Atelier'],['galerie','Gemäldegalerie'],['rosenbogen','Rosenbogen'],['gartenbank','Gartenbank'],['kirschgarten','Kirschgarten'],['gewaechshaus','Gewächshaus am Abend']]};
+const SHOW=[TRAUM,EXTRA,...CATS];
 const MOTIFS=SHOW.flatMap(c=>c.m);
 // Stufen der Levelkarte: je acht Level, die Teilezahl steigt von 16 bis 144.
 const WORLDS=[{name:'Erste Puzzles',color:'#4f9a3a'},{name:'Schon geübt',color:'#2f86c9'},{name:'Knobelzeit',color:'#d4783a'},{name:'Für Kenner',color:'#8a5a2b'},{name:'Profis',color:'#b0466e'},{name:'Meisterpuzzle',color:'#5b4fb0'}];
@@ -167,14 +169,38 @@ const GRID=[[4,4],[5,4],[5,5],[6,5],[6,6],[6,6],[7,6],[7,7],
 const FREE=[[4,4],[6,6],[8,8],[10,10],[12,12]];
 const MAIN=GRID.length;
 // Bilder, die schon gemalt sind (die übrigen kommen nach und nach; bis dahin springt ein fertiges ein)
-const READY=new Set('garten bauernhof obstgarten baeckerei fenster huehner bienen markt leuchtturm hafen alpen herbstwald wasserfall fjord nordlicht oase reisterrassen japangarten bergsee riff strand muehle schwaene segeln venedig alpendorf tulpen lavendel ballone burg toskana dampflok fuechse pinguine vogelhaus schmetterlinge winterwald eichhoernchen weihnachtsmarkt blumenladen sternennacht kaffeetafel kueche stube pferde igel rehe kuerbis seealpen kueste dolomiten herbstsee island mohnfeld highlands kirschsee'.split(' '));
+const READY=new Set('garten bauernhof obstgarten baeckerei fenster huehner bienen markt leuchtturm hafen alpen herbstwald wasserfall fjord nordlicht oase reisterrassen japangarten bergsee riff strand muehle schwaene segeln venedig alpendorf tulpen lavendel ballone burg toskana dampflok fuechse pinguine vogelhaus schmetterlinge winterwald eichhoernchen weihnachtsmarkt blumenladen sternennacht kaffeetafel kueche stube pferde igel rehe kuerbis seealpen kueste dolomiten herbstsee island mohnfeld highlands kirschsee'.split(' ').concat(EXTRA.m.map(m=>m[0])));
 const RL=MOTIFS.filter(m=>READY.has(m[0]));
 // Motiv eines Levels: reihum aus den Themen
-function levelMotif(n){if(n>MAIN&&n%3===0){const t=TRAUM.m.filter(m=>READY.has(m[0]));if(t.length)return t[(n/3|0)%t.length]}const k=(n-1)%(CATS.length*8),c=k%CATS.length,i=Math.floor(k/CATS.length)%8;let m=CATS[c].m[i];if(!READY.has(m[0]))m=RL[(n*5)%RL.length];return m}
+function levelMotif(n){const k=(n-1)%(CATS.length*8),c=k%CATS.length,i=Math.floor(k/CATS.length)%8;let m=CATS[c].m[i];if(!READY.has(m[0]))m=RL[(n*5)%RL.length];return m}
+// Endlos-Level: zuerst alle Bilder, die in den 48 Leveln nicht vorkamen. Danach alle Bilder immer neu gemischt, jedes Mal anders:
+// als Ausschnitt, gespiegelt, im Abendlicht, im Mondlicht oder wie ein altes Foto. Die Teilezahl wechselt von Level zu Level.
+const rnd=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const misch=(l,seed)=>{const a=l.slice(),r=rnd(seed);for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const EGRID=[[8,8],[10,10],[11,11],[9,9],[12,11],[12,12],[10,9],[11,10],[12,12],[13,12]],DUNKEL=new Set('nordlicht sternennacht winterhafen gewaechshaus galerie weihnachtsmarkt atelier'.split(' '));
+const NEUE=[...EXTRA.m,...TRAUM.m],LICHT=['ausschnitt','spiegel','abend','ausschnitt','mond','alt'];
+function endlos(n){const q=n-MAIN-1,g=EGRID[q%10];if(q<NEUE.length)return{m:misch(NEUE,17)[q],g};
+ const k=q-NEUE.length,c=k/RL.length|0,o=k%RL.length,m=misch(RL,c*101+7)[o];
+ // je Bild und Runde eine andere Ansicht; ein Farbton kommt nie zweimal nacheinander
+ const sicht=u=>u<0?'':LICHT[(RL.indexOf(misch(RL,c*101+7)[u])*5+c)%6];let v=sicht(o);if(/abend|mond|alt/.test(v)&&v===sicht(o-1)||v==='mond'&&DUNKEL.has(m[0]))v='ausschnitt';
+ return{m,g,v}}
+const ZUSATZ={ausschnitt:'Ausschnitt',abend:'im Abendlicht',mond:'im Mondlicht',alt:'wie früher'};
 function levelInfo(n){
- const m=levelMotif(n),g=n<=MAIN?GRID[n-1]:[[11,11],[12,11],[12,12]][n%3];
- return{mode:'level',n,seed:n,id:m[0],name:m[1],cols:g[0],rows:g[1],world:Math.min(WORLDS.length,Math.ceil(n/8))};
-}
+ const world=Math.min(WORLDS.length,Math.ceil(n/8)),mk=(m,g,v)=>({mode:'level',n,seed:n,id:m[0],name:m[1]+(ZUSATZ[v]?(v==='ausschnitt'?', ':' ')+ZUSATZ[v]:''),cols:g[0],rows:g[1],v,world});
+ if(n<=MAIN)return mk(levelMotif(n),GRID[n-1]);
+ // ein Endlos-Level, das vor der neuen Mischung begonnen wurde, bleibt, wie es war
+ const c=save.cur;if(c&&c.n===n&&!c.e&&((c.done||[]).length||(c.loose||[]).length)&&motif(c.id)&&/^\d+x\d+$/.test(c.g))return{...mk(motif(c.id),c.g.split('x').map(Number)),alt:1};
+ const e=endlos(n);return mk(e.m,e.g,e.v)}
+// Ansicht eines Bildes für die Endlos-Level
+function ansicht(im,inf){const v=inf.v;if(!v)return im;const S=im.naturalWidth||960,c=document.createElement('canvas');c.width=c.height=960;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+ const r=rnd(inf.n*37+5);let k=1,a=0,b=0;if(v==='ausschnitt'){k=.62+r()*.12;a=r()*(1-k);b=r()*(1-k)}
+ if(v==='spiegel'||v==='ausschnitt'&&r()<.5){x.translate(960,0);x.scale(-1,1)}
+ x.drawImage(im,a*S,b*S,k*S,k*S,0,0,960,960);x.setTransform(1,0,0,1,0,0);
+ const f=(op,col,al)=>{x.globalCompositeOperation=op;x.globalAlpha=al;x.fillStyle=col;x.fillRect(0,0,960,960)};
+ if(v==='abend'){const g=x.createLinearGradient(0,0,0,960);g.addColorStop(0,'#ff9a6a');g.addColorStop(1,'#ffd9a0');f('multiply',g,.8);f('soft-light','#ffb24a',.5)}
+ if(v==='mond'){f('color','#5a78d8',.62);f('multiply','#8f9ff0',.75);f('soft-light','#cfe0ff',.35)}
+ if(v==='alt'){f('color','#a8835a',.86);f('soft-light','#f2dcb0',.45)}
+ return c}
 function freeInfo(id,k){const m=motif(id)||RL[0],g=FREE[k]||FREE[1];let h=0;for(const ch of m[0])h=h*31+ch.charCodeAt(0)|0;
  return{mode:'free',n:0,seed:(h>>>0)%100000+k*7+500000,id:m[0],name:m[1],cols:g[0],rows:g[1],k,world:0}}
 
@@ -495,7 +521,7 @@ function place(p){
  if(!tray.length&&!loose.length&&!won&&!place.w){place.w=1;setTimeout(()=>{place.w=0;win()},350)}
 }
 function saveState(){const st={n:level,id:info.id,k:info.k,g:info.cols+'x'+info.rows,done:P.filter(q=>q.st==='placed').map(q=>q.i),
-  loose:loose.map(i=>[i,+P[i].lx.toFixed(4),+P[i].ly.toFixed(4)]),grp:[...new Set(loose.map(i=>P[i].grp).filter(Boolean))].map(a=>a.map(q=>q.i)),hints};if(mode==='free')save.free=st;else save.cur=st;keep()}
+  loose:loose.map(i=>[i,+P[i].lx.toFixed(4),+P[i].ly.toFixed(4)]),grp:[...new Set(loose.map(i=>P[i].grp).filter(Boolean))].map(a=>a.map(q=>q.i)),hints};if(!info.alt)st.e=1;if(mode==='free')save.free=st;else save.cur=st;keep()}
 let winTo=0,neu=false;
 function win(){
  if(won)return;won=true;winT=0;Etappe.sieg();renderDone();
@@ -548,10 +574,10 @@ function begin(inf,cur){
  loose=[];
  if(cur){for(const i of cur.done||[])if(P[i])P[i].st='placed';for(const[i,lx,ly]of cur.loose||[])if(P[i]&&P[i].st==='tray'){P[i].st='loose';P[i].lx=lx;P[i].ly=ly;loose.push(i)}for(const a of cur.grp||[]){const m=a.map(i=>P[i]).filter(q=>q&&q.st==='loose');if(m.length>1)for(const q of m)q.grp=m}
   tray=tray.filter(i=>P[i].st==='tray');hints=cur.hints||0}
- else{const st={n:level,id:inf.id,k:inf.k,g:inf.cols+'x'+inf.rows,done:[],hints:0};if(mode==='free')save.free=st;else save.cur=st}
+ else{const st={n:level,id:inf.id,k:inf.k,g:inf.cols+'x'+inf.rows,done:[],hints:0,e:1};if(mode==='free')save.free=st;else save.cur=st}
  placed=P.length-tray.length-loose.length;keep();
  img=null;ui();const tok=inf;
- const im=new Image();im.onload=()=>{if(info!==tok)return;img=im;layout();
+ const im=new Image();im.onload=()=>{if(info!==tok)return;img=ansicht(im,inf);layout();
   // Teile starten an ihrem Platz im Bild und fliegen dann in die Ablage
   for(const p of P){p.dx=bx+p.c*pw;p.dy=by+p.r*ph;p.dk=1}
   for(const i of loose){const p=P[i];p.dx=bx+p.lx*bw;p.dy=by+p.ly*bh;p.dk=1}
