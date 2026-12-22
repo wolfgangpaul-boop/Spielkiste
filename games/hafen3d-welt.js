@@ -1,0 +1,97 @@
+// Hafen in 3D: Bucht, Wasser, Inseln, Stadtboden und Nebelwolken. Karte wie in hafenprobe-core.js (x nach rechts, y nach vorn).
+(function(){
+'use strict';
+const T=THREE,C=ProbeCore,M=Modelle,F=M.F,ZS=1.36,BODEN=12;
+const X=x=>x-552,Z=y=>(y-1000)*ZS;
+const glatt=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};
+const zz=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
+const rausch=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=glatt(0,1,x-i),v=glatt(0,1,y-j);return(zz(i,j)*(1-u)+zz(i+1,j)*u)*(1-v)+(zz(i,j+1)*(1-u)+zz(i+1,j+1)*u)*v};
+let same=11;const R=()=>(same=same*16807%2147483647)/2147483647;
+// ---------- Höhen ----------
+const ART=['sand','klippe','fels','riff','burg'];
+const rand=(k,a)=>.87+.05*Math.sin(a*3+k*2)+.035*Math.sin(a*5+k*4.1)+.02*Math.sin(a*9+k);
+const profil=(k,q,a)=>{switch(ART[k]){case'sand':return 17*(1-q*q)-1;case'klippe':{const n=rausch(Math.cos(a)*3+9,Math.sin(a)*3+9)*.16;return 7*glatt(1.02,.93,q)+80*glatt(.92-n*.4,.78-n,q)+48*glatt(.56-n,.44-n,q)+6*(1-q)-2}
+ case'fels':return 6*glatt(1.02,.92,q)+26*glatt(.93,.76,q)-1;case'riff':return 11*glatt(1.02,.6,q)-1;default:return 6*glatt(1.02,.93,q)+34*glatt(.9,.72,q)+4*(1-q)-1}};
+function insel(k,x,y){const[a,b,c,d]=C.INS[k],w=Math.atan2((y-b)/d,(x-a)/c),q=Math.hypot((x-a)/c,(y-b)/d)/rand(k,w);return q<1.15?profil(k,Math.min(q,1.02),w)-(q>1?(q-1)*60:0):-20}
+const ufer=(y,s)=>s>0?1190+34*Math.sin(y*.006+1)+20*Math.sin(y*.015)+(y<900?(900-y)*.32:0):-86-30*Math.sin(y*.007)-18*Math.sin(y*.017+2)-(y<800?(800-y)*.38:0);
+function land(x,y){const d=Math.max(x-ufer(y,1),ufer(y,-1)-x);let h=-22;if(d>-60){const e=Math.max(0,d);h=glatt(-30,26,d)*27-15+glatt(20,260,e)*(70+60*rausch(x*.006,y*.006))+glatt(240,800,e)*140*rausch(x*.004+5,y*.004);}
+ const k=d>0?glatt(C.KAI-190,C.KAI,y):y>C.KAI?1:0;if(k){const r=glatt(130,420,Math.max(x-1060,44-x))*(70+50*rausch(x*.006,y*.006));h+=(BODEN+r-h)*k}return h}
+const hoehe=(x,y)=>{let h=land(x,y);for(let k=0;k<5;k++)h=Math.max(h,insel(k,x,y));return h};
+// ---------- Gelände ----------
+const SAND=new T.Color(0xf7dfa6),NASS=new T.Color(0xe2bd80),GRAS=new T.Color(0x8ccb58),GRASD=new T.Color(0x78bd4e),FELS=new T.Color(0xb3a99f),FELSD=new T.Color(0x857a78),c=new T.Color();
+function farbe(h,ny,x,y,k){const n=rausch(x*.03,y*.03);if(h<3)c.copy(NASS).lerp(SAND,glatt(-2,3,h));else if(ny<.72&&k!=='sand'){c.copy(FELSD).lerp(FELS,glatt(0,70,h)*.7+.3*((Math.floor(h/13+n)%2)?1:.2))}else if(h<9||k==='sand'&&h<12.5||k==='riff')c.copy(k==='riff'?FELS:SAND);else c.copy(GRASD).lerp(GRAS,n);c.multiplyScalar(.95+.1*n);return c}
+const LM=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});
+function faerben(g,k){g.computeVertexNormals();const p=g.attributes.position,n=g.attributes.normal,f=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){farbe(p.getY(i),n.getY(i),p.getX(i)+552,p.getZ(i)/ZS+1000,k);c.toArray(f,i*3)}g.setAttribute('color',new T.BufferAttribute(f,3));const m=new T.Mesh(g,LM);m.receiveShadow=true;return m}
+function inselNetz(k){const[a,b,cx,d]=C.INS[k],nr=ART[k]==='klippe'?26:16,ns=ART[k]==='klippe'?84:60,P=[],I=[];for(let r=0;r<=nr;r++)for(let s=0;s<=ns;s++){const q=Math.pow(r/nr,.72)*1.1,w=s/ns*Math.PI*2,e=q*rand(k,w),x=a+Math.cos(w)*cx*e,y=b+Math.sin(w)*d*e;P.push(X(x),insel(k,x,y),Z(y));if(r<nr&&s<ns){const i=r*(ns+1)+s,j=i+ns+1;I.push(i,i+1,j,j,i+1,j+1)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);const m=faerben(g,ART[k]);m.castShadow=ART[k]==='klippe'||ART[k]==='fels';return m}
+function kueste(s){const P=[],I=[],Y=[],xs=[];for(let i=0;i<=34;i++)xs.push(s>0?1075+Math.pow(i/34,1.35)*1500:29-Math.pow(i/34,1.35)*1500);for(let y=-420;y<2300;y+=36)Y.push(y);Y.push(C.KAI+1,C.KAI-1);Y.sort((a,b)=>a-b);const n=xs.length;
+ Y.forEach((y,j)=>xs.forEach((x,i)=>{P.push(X(x),land(x,y),Z(y));if(j<Y.length-1&&i<n-1){const a=j*n+i,b=a+n;if(s>0)I.push(a,b,a+1,b,b+1,a+1);else I.push(a,a+1,b,b,a+1,b+1)}}));const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);return faerben(g,'')}
+// ---------- Wasser: Farbe nach Abstand zum Ufer, Schaumlinien, Glitzern, Schatten ----------
+const WX=-900,WY=-700,WW=2900,WH=2100,WNX=290,WNY=210;
+function abstand(){const n=WNX*WNY,D=new Float32Array(n).fill(999),s=WW/WNX;for(let j=0;j<WNY;j++)for(let i=0;i<WNX;i++)if(hoehe(WX+(i+.5)*s,WY+(j+.5)*s)>0)D[j*WNX+i]=0;
+ const f=(i,j,a,b,w)=>{const x=i+a,y=j+b;if(x>=0&&y>=0&&x<WNX&&y<WNY)D[j*WNX+i]=Math.min(D[j*WNX+i],D[y*WNX+x]+w)};
+ for(let j=0;j<WNY;j++)for(let i=0;i<WNX;i++){f(i,j,-1,0,1);f(i,j,0,-1,1);f(i,j,-1,-1,1.41);f(i,j,1,-1,1.41)}for(let j=WNY;j--;)for(let i=WNX;i--;){f(i,j,1,0,1);f(i,j,0,1,1);f(i,j,1,1,1.41);f(i,j,-1,1,1.41)}
+ const d=new Uint8Array(n*4);for(let i=0;i<n;i++){d[i*4]=Math.min(255,D[i]*s);d[i*4+3]=255}const t=new T.DataTexture(d,WNX,WNY,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t}
+function wellen(){const n=128,d=new Uint8Array(n*n*4),P=[];for(let i=0;i<26;i++)P.push([R()*n,R()*n]);for(let j=0;j<n;j++)for(let i=0;i<n;i++){let a=1e9,b=1e9;for(const[x,y]of P){let u=Math.abs(x-i),v=Math.abs(y-j);u=Math.min(u,n-u);v=Math.min(v,n-v);const q=u*u+v*v;if(q<a){b=a;a=q}else if(q<b)b=q}const e=Math.sqrt(b)-Math.sqrt(a),k=(j*n+i)*4;d[k]=255*glatt(3.4,.4,e);d[k+1]=Math.min(255,Math.sqrt(a)*14);d[k+3]=255}const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.wrapS=t.wrapT=1000;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t}
+function wasser(){const u={uT:{value:0},uD:{value:abstand()},uW:{value:wellen()}},m=new T.MeshLambertMaterial({color:0xffffff});
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vK;').replace('#include <begin_vertex>',`#include <begin_vertex>\nvK=vec2(position.x+552.,position.z/${ZS}+1000.);`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vK;uniform float uT;uniform sampler2D uD,uW;').replace('#include <color_fragment>',`
+  vec2 q=(vK-vec2(${WX}.,${WY}.))/vec2(${WW}.,${WH}.);float d=texture2D(uD,clamp(q,.003,.997)).r*255.;
+  vec2 p=vK*vec2(.0034,.0044);vec4 a=texture2D(uW,p+vec2(uT*.010,uT*.006)),b=texture2D(uW,p*1.7+vec2(-uT*.012,uT*.009)+a.g*.06);
+  float w=d+(a.g-.4)*14.+sin(vK.x*.02+uT*.7)*2.;
+  vec3 k=mix(vec3(.36,.84,.80),vec3(.10,.62,.74),smoothstep(6.,62.,w));k=mix(k,vec3(.035,.40,.62),smoothstep(55.,190.,w));k=mix(k,vec3(.025,.31,.55),smoothstep(700.,-100.,vK.y)*smoothstep(120.,230.,w));
+  float li=a.r*b.r;k+=vec3(.55,.75,.72)*li*mix(.42,.17,smoothstep(20.,150.,w));k+=vec3(.05,.1,.1)*a.r*.5;
+  float ph=fract(w/34.-uT*.13);float s1=smoothstep(.0,.06,ph)*smoothstep(.26,.10,ph)*smoothstep(48.,14.,w)*smoothstep(.12,.5,b.g+.25*sin(vK.x*.05));
+  float s0=smoothstep(8.5+2.*sin(uT*1.1+vK.x*.03),4.,w);k=mix(k,vec3(1.,.99,.95),clamp(s0+s1*.75,0.,1.));
+  diffuseColor.rgb=k;`)};
+ const g=new T.PlaneGeometry(5200,4600*ZS);g.rotateX(-Math.PI/2);g.translate(0,0,Z(200));const o=new T.Mesh(g,m);o.receiveShadow=true;o.userData.u=u;return o}
+// ---------- Stadtboden: Sand, der mit den Häusern zu Pflaster wird ----------
+const BX0=-60,BX1=1164,BY1=1960;let BC,BT;
+function boden(s){const k=1024/(BX1-BX0),H=Math.round((BY1-C.KAI)*k);if(!BC){BC=document.createElement('canvas');BC.width=1024;BC.height=H;BT=new T.CanvasTexture(BC);BT.colorSpace=T.SRGBColorSpace;BT.anisotropy=4}
+ const g=BC.getContext('2d');same=77;g.setTransform(k,0,0,k,-BX0*k,-C.KAI*k);g.fillStyle='#86c755';g.fillRect(BX0,C.KAI,BX1-BX0,BY1-C.KAI);
+ for(let i=0;i<150;i++){const x=BX0+R()*1224,y=C.KAI+90+R()*540,r=14+R()*34;g.fillStyle=R()<.5?'rgba(150,212,98,.35)':'rgba(98,176,74,.28)';g.beginPath();g.ellipse(x,y,r,r*.6,0,0,7);g.fill()}
+ for(let i=0;i<240;i++){const x=BX0+R()*1224,y=C.KAI+95+R()*530;g.strokeStyle='rgba(74,152,62,.7)';g.lineWidth=2.2;g.lineCap='round';g.beginPath();for(const q of[-4,0,4]){g.moveTo(x+q*.5,y);g.lineTo(x+q*1.3,y-7+Math.abs(q)*.5)}g.stroke()}
+ for(let i=0;i<90;i++){const x=BX0+R()*1224,y=C.KAI+95+R()*530;g.fillStyle=['#fffaf0','#ff9db0','#ffd45e'][Math.floor(R()*3)];for(const[u,v]of[[0,0],[7,3],[-5,5]]){g.beginPath();g.arc(x+u,y+v,2.6,0,7);g.fill()}}
+ const we=(P,b,f)=>{g.strokeStyle=f;g.lineWidth=b;g.lineCap=g.lineJoin='round';g.beginPath();P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()};
+ const W=[[[70,1590],[330,1594],[560,1587],[1034,1592]],[[108,1400],[104,1590],[110,1742]],[[555,1400],[559,1590]],[[1000,1400],[1004,1590],[998,1742]],[[333,1590],[330,1742]],[[775,1590],[779,1742]],[[108,1742],[440,1746],[1000,1741]]];
+ for(const p of W)we(p,46,'#d9bf7e');for(const p of W)we(p,39,'#f5dda6');
+ // Strandstreifen am Kai und Sandwege
+ g.fillStyle='#f5dda6';g.beginPath();g.moveTo(BX0,C.KAI-9);for(let x=BX0;x<=BX1;x+=12)g.lineTo(x,1424+6*Math.sin(x*.021)+4*Math.sin(x*.05));g.lineTo(BX1,C.KAI-9);g.fill();
+ for(let i=0;i<200;i++){const x=BX0+R()*1224,y=C.KAI+R()*82;g.fillStyle=R()<.5?'rgba(255,246,214,.7)':'rgba(222,184,120,.45)';g.beginPath();g.ellipse(x,y,3+R()*8,2+R()*3,0,0,7);g.fill()}
+ // Pflaster rund um ausgebaute Häuser und auf den Wegen der wachsenden Stadt
+ const L=[],su=C.summe(s);s.plots.forEach((p,i)=>{if(p&&p.l>1)L.push([C.PLOTS[i][0],C.PLOTS[i][1]-30,p.l>2?168:135])});const wege=su>7,ganz=su>16;
+ const BE=[[333,1484],[775,1484],[555,1668]],da=(x,y)=>!BE.some(([a,b])=>Math.hypot(x-a,(y-b)*1.2)<34)&&(ganz&&x>46&&x<1058&&y<1772||wege&&(Math.abs(y-1392)<30||Math.abs(y-1590)<24&&x>80&&x<1030)||su>4&&y<1372&&x>40&&x<1064||L.some(([a,b,r])=>Math.hypot(x-a,(y-b)*1.15)<r*(.92+.08*Math.sin(x*.09+y*.13))));
+ const T1=['#ead9bb','#e0cda9','#f1e3c8','#d9c5a2','#e8d2ac'];for(let j=0,y=C.KAI+4;y<1790;y+=20,j++)for(let x=-40+(j%2)*14;x<1160;x+=28){const b=25+R()*0;if(!da(x+13,y+9)){R();R();continue}g.fillStyle='#bfa67f';g.beginPath();g.roundRect(x-1.5,y-1.5,29,21.5,6);g.fill();g.fillStyle=T1[Math.floor(R()*5)];g.beginPath();g.roundRect(x+.5,y+.5,b,17,5.5);g.fill();if(R()<.4){g.fillStyle='rgba(255,255,255,.3)';g.fillRect(x+5,y+3,b-12,2.6)}}
+ // Freie Bauplätze
+ s.plots.forEach((p,i)=>{if(p)return;const[x,y]=C.PLOTS[i];g.fillStyle='#eccb8c';g.beginPath();g.roundRect(x-72,y-84,144,92,18);g.fill();g.strokeStyle='#fff6df';g.lineWidth=5;g.setLineDash([16,12]);g.stroke();g.setLineDash([])});
+ // Ränder weich in die Hügel übergehen lassen
+ g.globalCompositeOperation='destination-out';for(const[x0,x1]of[[BX0,30],[BX1,1074]]){const q=g.createLinearGradient(x0,0,x1,0);q.addColorStop(0,'#000');q.addColorStop(.2,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(Math.min(x0,x1),C.KAI+20,90,640)}const q=g.createLinearGradient(0,BY1,0,1850);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(BX0,1850,BX1-BX0,120);g.globalCompositeOperation='source-over';
+ BT.needsUpdate=true}
+function kai(){const b=new M.Bau();same=5;// Kaimauer aus runden Steinen, Holzbohlen als Kante
+ for(let i=0,x=-128;x<1218;i++){const w=46+R()*22;b.box(w-2,17,20,i%3?F.stein:F.steind,X(x+w/2),-6,Z(C.KAI)-3,{r:4});x+=w}for(let x=-128;x<1218;x+=64)b.box(62.5,5,17,x%128?F.holzh:F.reet,X(x+32),10.5,Z(C.KAI)-4,{r:1.6});
+ for(const x of[220,380,540,700,845]){b.zyl(6,5,11,F.dunkel,X(x),14,Z(C.KAI)+2,{n:10});b.kugel(6.6,F.dunkel,X(x),26,Z(C.KAI)+2,{n:10,sy:.6})}
+ for(const[x0,x1,y0]of C.STEG){const a=x0+16,e=x1-16,n=Math.round((C.KAI-y0-12)*ZS/13);for(let i=0;i<n;i++)b.box(e-a,4.5,11.8,i%3?F.holzh:F.holz,X((a+e)/2)+(R()-.5)*3,10,Z(y0+14)+i*13,{r:1.4});for(let i=0;i<3;i++)for(const x of[a+2,e-2]){const z=Z(y0+18)+i*(C.KAI-y0-20)*ZS/2.2;b.zyl(4.6,4.6,36,F.holzd,X(x),-14,z,{n:9});b.zyl(5.4,5.4,4,F.weiss,X(x),20,z,{n:9})}}
+ const T0=(x,y,f)=>{const n=b.l.length,m=b.g.length;f(b);for(const g of[...b.l.slice(n),...b.g.slice(m)])g.translate(X(x),BODEN,Z(y))};
+ for(const x of[136,470,640,968])T0(x,1364,b=>M.laterne(b,0,0,46));T0(216,1300,b=>M.kiste(b,0,-14,14));T0(538,1290,b=>{M.fass(b,-8,0,.9);M.fass(b,9,6,.9)});T0(876,1300,b=>{M.kiste(b,-8,0,15);M.kiste(b,9,4,12)});
+ for(const[x,y,bl]of[[42,1470,F.rosa],[1062,1470,F.lila],[40,1660,F.weiss],[1066,1650,F.rosa],[330,1800,F.lila],[560,1806,F.rosa],[790,1800,F.weiss]])T0(x,y,b=>M.busch(b,0,0,15,bl));
+ for(const[x,y]of[[333,1484],[775,1484],[555,1668]])T0(x,y,b=>{M.baum(b,0,0,.92);M.busch(b,-14,14,7,F.rosa);M.busch(b,15,12,7,F.weiss)});
+ T0(1040,1375,b=>{b.box(40,4,14,F.holzh,0,11,0,{r:1.2});b.box(40,13,3.4,F.holzh,0,17,-7,{r:1.2});for(const q of[-15,15])b.box(4,12,12,F.dunkel,q,0,0,{r:1})});
+ const g=b.fertig();return g}
+function baeume(s){const b=new M.Bau();same=s>0?31:47;let n=0;for(let i=0;i<400&&n<46;i++){const y=60+R()*2000,x=s>0?1120+R()*900:-20-R()*900,h=land(x,y);if(h<18||h>150||y>C.KAI&&Math.max(x-1060,44-x)<60)continue;n++;const a=b.l.length;M.baum(b,0,0,.85+R()*.7);for(const g of b.l.slice(a))g.translate(X(x),h-3,Z(y))}return b.fertig()}
+function schmuck(){const b=new M.Bau();same=19;const S=(k,x,y,f)=>{const n=b.l.length;f(b);for(const g of b.l.slice(n))g.translate(X(x),insel(k,x,y)-1,Z(y))};
+ // Felsbrocken an den Inselrändern
+ [[1,22,30],[2,11,17],[3,11,17],[4,12,18],[0,4,11]].forEach(([k,n,r])=>{const[a,q,c1,d]=C.INS[k];for(let i=0;i<n;i++){const w=i/n*6.283+R()*.3,e=rand(k,w)*(.93+R()*.07),x=a+Math.cos(w)*c1*e,y=q+Math.sin(w)*d*e,s=r*(.45+R()*.6);b.add(new T.IcosahedronGeometry(s,2),i%3?F.steind:F.stein,X(x),s*.1,Z(y),{sx:1+R()*.5,sy:.75+R()*.35,sz:.9+R()*.3,ry:R()*3,v:.35})}});
+ for(let i=0;i<9;i++){const w=i*.7,x=885+Math.cos(w)*(90+i*9),y=850+Math.sin(w)*(34+i*3);S(1,x,y,b=>M.baum(b,0,0,.95+R()*.4))}for(const[x,y]of[[760,880],[960,905],[1010,840],[850,905]])S(1,x,y,b=>M.busch(b,0,0,13,F.weiss));
+ for(const[x,y]of[[795,1185],[968,1165],[950,1205]])S(2,x,y,b=>M.busch(b,0,0,12,F.rosa));
+ S(0,190,1010,b=>{b.zyl(2,2,44,F.weiss,0,0,0,{n:8});b.add(new T.ConeGeometry(30,14,12),F.rot,0,46,0,{v:.1});b.box(22,3,42,F.blau,34,4,8,{r:1,ry:.4})});S(0,270,1015,b=>M.busch(b,0,0,13));S(0,110,1025,b=>M.busch(b,0,0,11,F.rosa));S(0,235,1045,b=>{b.add(new T.CylinderGeometry(4,5,46,9),F.holzh,0,7,0,{rz:1.5,ry:.5})});
+ for(const[x,y]of[[250,290],[560,300],[330,350],[520,350]])S(4,x,y,b=>M.baum(b,0,0,1.05));return b.fertig()}
+// ---------- Nebel: runde Wolken, die vor dem Leuchtturmlicht zurückweichen ----------
+function wolken(){const KU=[[0,0,0,1],[.72,-.12,.2,.66],[-.7,-.1,.26,.7],[.1,.34,-.34,.74],[-.3,.02,.68,.58],[.42,.1,.62,.5]].map(([x,y,z,q])=>{const g=new T.IcosahedronGeometry(q,q>.7?2:1);g.translate(x,y,z);g.deleteAttribute('uv');return g}),g=T.mergeGeometries(KU),p=g.attributes.position,f=new Float32Array(p.count*3),u=new T.Color(0x7f9bd6),m0=new T.Color(0xd9e2fb),o=new T.Color(0xffffff);for(let i=0;i<p.count;i++){const y=p.getY(i);c.copy(u).lerp(m0,glatt(-.7,.15,y)).lerp(o,glatt(.1,.75,y));c.toArray(f,i*3)}g.setAttribute('color',new T.BufferAttribute(f,3));
+ const L=[];same=3;for(let y=-330;y<1290;y+=112)for(let x=-620+((y/112|0)%2)*74;x<1760;x+=148){const a=x+(R()-.5)*54,b=y+(R()-.5)*40,fest=b<30,d=Math.hypot(a-C.LICHT[0],b-C.LICHT[1]);if(d<330||land(a,b)>40&&!fest)continue;L.push({x:a,y:b,r:(fest?88:66)+R()*40,dr:(R()-.5)*1.6,fest,d,ph:R()*6.3,s:null})}
+ const m=new T.InstancedMesh(g,new T.MeshLambertMaterial({vertexColors:true,emissive:0x1c2236}),L.length);m.frustumCulled=false;const A=new T.Matrix4(),V=new T.Vector3();
+ m.userData={L,setz(sicht,t,dt){for(let i=0;i<L.length;i++){const w=L[i],z=w.fest&&sicht>1600?1:w.fest||w.d>sicht+w.r*.9?1:0;if(w.s==null)w.s=z;else if(z<w.s)w.s=Math.max(z,w.s-dt*2.2);else w.s=Math.min(z,w.s+dt);
+   const e=w.s>=1?1:w.s*(1+.9*Math.sin(w.s*Math.PI)*.5),r=w.r*e*(1+.04*Math.sin(t*.6+w.ph));A.makeRotationY(w.dr);A.scale(V.set(r||.001,r*.8||.001,r||.001));A.setPosition(X(w.x)+Math.sin(t*.16+w.ph)*13,24+Math.sin(t*.45+w.ph)*5+(w.fest?16:0)+(1-w.s)*40,Z(w.y));m.setMatrixAt(i,A)}m.instanceMatrix.needsUpdate=true}};return m}
+window.Welt={X,Z,ZS,BODEN,hoehe,boden,bau(sz){const w=wasser();sz.add(w);for(let k=0;k<5;k++)sz.add(inselNetz(k));sz.add(kueste(1),kueste(-1),kai(),schmuck(),baeume(1),baeume(-1));
+ boden(C.fresh());const g=new T.PlaneGeometry(BX1-BX0,(BY1-C.KAI)*ZS);g.rotateX(-Math.PI/2);const b=new T.Mesh(g,new T.MeshStandardMaterial({map:BT,roughness:.92,transparent:true}));b.position.set(X((BX0+BX1)/2),BODEN+.6,(Z(C.KAI)+Z(BY1))/2);b.receiveShadow=true;sz.add(b);
+ const wr=M.wrack();wr.position.set(X(880),-4,Z(607));wr.rotation.set(.22,.35,.1);wr.scale.setScalar(1.15);const ru=M.ruine();ru.position.set(X(380),insel(4,400,285)-2,Z(285));ru.scale.setScalar(1.35);const wo=wolken();sz.add(wr,ru,wo);return{wasser:w,wolken:wo}}};
+})();
