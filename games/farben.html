@@ -770,7 +770,7 @@ function openFree(onClose){
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');GameStart.show()}; // Menü = Startbildschirm des Spiels
 addEventListener('resize',()=>T&&layout());
-// Gezeichnete, geprägte Symbole für die Holzknöpfe (keine SVG-Linien, keine Emojis)
+// Gezeichnete, geprägte Symbole für die Glasknöpfe (keine SVG-Linien, keine Emojis)
 function icon(name){
  const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.scale(S/48,S/48);
  const shape=(col,fill2)=>{x.strokeStyle=x.fillStyle=col;x.lineCap='round';x.lineJoin='round';x.lineWidth=6.5;x.beginPath();
@@ -787,9 +787,9 @@ function icon(name){
     x.lineWidth=4.5;if(name==='sound'){x.beginPath();x.arc(26,24,8,-.8,.8);x.stroke();x.beginPath();x.arc(26,24,15,-.8,.8);x.stroke()}
     else{x.beginPath();x.moveTo(31,17);x.lineTo(43,31);x.moveTo(43,17);x.lineTo(31,31);x.stroke()}}}
  };
- x.save();x.translate(0,2.2);x.globalAlpha=.55;shape('#ffffff');x.restore();
- const gr=x.createLinearGradient(0,4,0,44);gr.addColorStop(0,'#4a3a34');gr.addColorStop(1,'#2c201c');
- shape(gr,'#fff3da');
+ x.save();x.translate(0,2.2);x.globalAlpha=.45;shape('#000000');x.restore();
+ const gr=x.createLinearGradient(0,4,0,44);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#f0ece4');
+ shape(gr,'#23404a');
  return c.toDataURL();
 }
 document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url(${icon(e.dataset.i)})`);

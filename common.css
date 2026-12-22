@@ -397,7 +397,7 @@ html.quer,html.quer body{overflow:hidden}
    Platz und Bedeutung der Knöpfe sind überall gleich, Material und Farbe kommen aus dem Spiel. Gemalte Flächen liegen als
    border-image über dem ganzen Knopf: Ecken bleiben scharf, nur die Mitte dehnt sich.
    --k-grund liegt darunter, sonst blitzt an den Nahtstellen der neun Teile die Szene durch. --lm-bar/--lm-ink: Kopf der Levelkarte. */
-html:is([data-skin=zahlen],[data-skin=wortschatz],[data-skin=sudoku],[data-skin=farben],[data-skin=steine]){--k-face:var(--k-grund);--k-border:1px solid transparent;--k-sh:none;--k-sh-down:none}
+html:is([data-skin=zahlen],[data-skin=wortschatz],[data-skin=sudoku],[data-skin=steine]){--k-face:var(--k-grund);--k-border:1px solid transparent;--k-sh:none;--k-sh-down:none}
 /* Zahlenschatz: Steinplatte wie die Zahlen in der Höhle */
 html[data-skin=zahlen]{--k-grund:#d3c0a0;--k-ink:#33251a;--k-ts:0 1px 0 rgba(255,250,235,.7);--lm-bar:#33241a;--lm-ink:#f6e3bd}
 html[data-skin=zahlen] footer.bar :is(#nach,#neu):not(.auf){background:var(--k-grund);box-shadow:none;border:1px solid transparent;color:var(--k-ink);text-shadow:var(--k-ts)}
@@ -408,9 +408,6 @@ html[data-skin=wortschatz] .bar .btn:not(#bh):not(#bd){border-image:url(art/wort
 /* Sudoku: helles Täfelchen im Honigholzrahmen wie das Spielbrett; die Zahlentasten bleiben ganz aus Holz */
 html[data-skin=sudoku]{--k-grund:#ffecc5;--k-ink:#4a2608;--k-ts:none;--lm-bar:#465c68;--lm-ink:#fff4de}
 html[data-skin=sudoku] :is(.bar .btn:not(#bh):not(#bd),footer.bar .tb:not(.on)){border-image:url(art/sudoku/rahmen.webp) 60 fill/13px;filter:drop-shadow(0 3px 3px rgba(20,10,4,.45))}
-/* Farbröhrchen: Metallschild mit Kupferrand wie das Schloss an den Röhrchen */
-html[data-skin=farben]{--k-grund:#bdb8b2;--k-ink:#33241d;--k-ts:0 1px 0 rgba(255,255,255,.65);--lm-bar:#0d3b3b;--lm-ink:#fff0d8}
-html[data-skin=farben] :is(.bar .btn:not(#bh):not(#bd),footer.bar .tb){border-image:url(art/farben/teile/plakette.webp) 44 fill/15px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
 /* Steinschlag: genietete Stahlplatte wie die Stahlsteine, passt in alle vier Welten */
 html[data-skin=steine]{--k-grund:#b9b5b3;--k-ink:#15181c;--k-ts:0 1px 0 rgba(255,255,255,.55);--lm-bar:#3a4048;--lm-ink:#f1f3f5}
 html[data-skin=steine] .bar .btn:not(#bh):not(#bd){border-image:url(assets/steine/teile/stahl-hell.webp) 38 40 44 40 fill/15px 16px 17px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
@@ -466,3 +463,36 @@ html[data-skin=wortgarten] footer.bar .tb{border-radius:22px 9px}
  html[data-skin=wortgarten] .bar .btn:has(>.ar) .ar{width:21px;height:21px}}
 /* Kugelwirbel: runde Taster wie am Automaten */
 html[data-skin=flipper] .rpbtn{border-radius:50%}
+
+/* Laternenfest: Knöpfe sind Papierlaternen mit Reifen, Deckel und Boden */
+html[data-skin=laternen]{--k-face:repeating-linear-gradient(transparent 0 7px,rgba(130,45,8,.2) 7px 8px),radial-gradient(ellipse 62% 75% at 50% 55%,#ffe19a,#ffb14e 58%,#ee8a35);--k-ink:#331003;--k-ts:0 0 5px rgba(255,235,180,.8);--k-border:1px solid #b4561c;--k-r:44px/50%;
+ --k-sh:inset 7px 0 9px -4px rgba(170,60,10,.5),inset -7px 0 9px -4px rgba(170,60,10,.5),0 0 16px rgba(255,160,70,.42);--k-sh-down:inset 7px 0 9px -4px rgba(170,60,10,.5),inset -7px 0 9px -4px rgba(170,60,10,.5),0 0 28px rgba(255,190,100,.85)}
+html[data-skin=laternen] .bar .btn{position:relative}
+html[data-skin=laternen] .bar .btn::before,html[data-skin=laternen] .bar .btn::after{content:'';position:absolute;left:50%;width:min(44%,64px);height:6px;transform:translateX(-50%);background:linear-gradient(90deg,#4e2c14,#a36a35 45%,#4e2c14);pointer-events:none}
+html[data-skin=laternen] .bar .btn::before{top:-4px;border-radius:3px 3px 1px 1px}
+html[data-skin=laternen] .bar .btn::after{bottom:-4px;border-radius:1px 1px 3px 3px}
+/* Murmelbahn: Ahornscheiben im Messingring wie die Weichen der Bahn */
+html[data-skin=murmeln]{--k-grund:#e9cfa2;--k-face:var(--k-grund);--k-ink:#3b2008;--k-ts:0 1px 0 rgba(255,245,220,.7);--k-border:1px solid transparent;--k-r:27px;--k-sh:none;--k-sh-down:none}
+html[data-skin=murmeln] :is(.bar .btn:not(#bh):not(#bd),footer.bar .tb:not(.on)){border-image:url(art/murmeln/knopf.webp) 118 fill/26px;border-radius:27px;filter:drop-shadow(0 3px 3px rgba(20,8,0,.5))}
+@media not ((min-width:900px) and (min-aspect-ratio:5/4)){html[data-skin=murmeln] footer.bar{gap:18px}html[data-skin=murmeln] footer.bar .tb{flex:0 0 60px;width:60px;min-height:60px;height:60px;border-radius:50%}html[data-skin=murmeln] footer.bar .tb:not(.on){border-image-width:30px}}
+/* Igelschleuder: Bretter vom Bau der Waschbären, Zurück und Ton als Baumscheibe */
+html[data-skin=igel]{--k-grund:#dfb77c;--k-face:var(--k-grund);--k-ink:#2a1606;--k-ts:0 1px 0 rgba(255,240,210,.6);--k-border:1px solid transparent;--k-r:12px;--k-sh:none;--k-sh-down:none}
+html[data-skin=igel] .bar .btn:not(#bh):not(#bd){border-image:url(art/igel/knopf-brett.webp) 20 fill/11px;filter:drop-shadow(0 3px 3px rgba(40,20,5,.5))}
+@media not ((min-width:900px) and (min-aspect-ratio:5/4)){html[data-skin=igel] .bar .btn:not(#bh):not(#bd):is(:has(>.ar),.sndbtn){background:url(art/igel/knopf-scheibe.webp) center/100% 100% no-repeat!important;border:0!important;border-image:none;border-radius:50%!important;width:56px;min-width:56px!important;height:56px;min-height:56px;padding:0}}
+/* Blockregen: Knöpfe sind Spielsteine, jeder in einer anderen Farbe */
+html[data-skin=bloecke]{--k-grund:#6340b4;--k-stein:url(art/bloecke/teile/knopf-lila.webp);--k-face:var(--k-grund);--k-ink:#fff;--k-ts:0 1px 2px rgba(0,0,0,.5);--k-border:1px solid transparent;--k-r:8px;--k-sh:none;--k-sh-down:none}
+html[data-skin=bloecke] .bar .btn:not(#bh):not(#bd){border-image:var(--k-stein) 44 fill/11px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+html[data-skin=bloecke] .bar .sndbtn{--k-grund:#2857ab;--k-stein:url(art/bloecke/teile/knopf-blau.webp)}
+html[data-skin=bloecke] .bar #lvbtn{--k-grund:#186b58;--k-stein:url(art/bloecke/teile/knopf-gruen.webp)}
+/* Farbröhrchen: Laborgläser, jedes mit einer anderen Farbe gefüllt */
+html[data-skin=farben]{--fl:#1f5fae;--fd:#17427f;--k-ink:#fff;--k-ts:0 1px 2px rgba(0,0,0,.55);--k-border:2px solid rgba(225,240,245,.78);--k-r:9px 9px 24px 24px;--lm-bar:#0d3b3b;--lm-ink:#fff0d8;
+ --k-face:#1f5fae;
+ --k-sh:0 -2px 0 1px rgba(235,246,250,.55),0 5px 10px rgba(0,0,0,.35);--k-sh-down:0 -2px 0 1px rgba(235,246,250,.55),0 2px 5px rgba(0,0,0,.35)}
+html[data-skin=farben] :is(.bar .btn:not(#bh):not(#bd),footer.bar .tb){background:linear-gradient(90deg,transparent 5px,rgba(255,255,255,.42) 5px 8px,transparent 9px),linear-gradient(rgba(215,235,240,.34) 0 8px,rgba(255,255,255,.6) 8px 10px,var(--fl) 10px,var(--fd))}
+html[data-skin=farben] footer.bar .tb{border-radius:9px 9px 24px 24px;padding-top:9px}
+html[data-skin=farben] .bar :is(#lvbtn,#undo){--fl:#7a45ad;--fd:#55297f}
+html[data-skin=farben] .bar #hint{--fl:#944a09;--fd:#6e3404}
+html[data-skin=farben] .bar #add{--fl:#1d6a34;--fd:#114a22}
+html[data-skin=farben] .bar #restart{--fl:#b5303a;--fd:#7f1c26}
+@media(max-width:699px){html[data-skin=laternen] .bar .sndbtn{width:56px;min-width:56px;padding:0}}
+@media(max-width:380px){html[data-skin=farben] footer.bar .tb{border-radius:8px 8px 17px 17px;padding-bottom:8px}}
