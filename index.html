@@ -300,11 +300,17 @@ const GAMES=[
  {id:'hafen',name:'Leuchtturmhafen',unit:n=>(n<1e6?Math.floor(n).toLocaleString('de-DE'):(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mio.')+' Taler',
   text:'Deine Boote fischen und bergen Treibgut. Baue den Hafen aus, er arbeitet auch weiter, wenn das Spiel zu ist.',
   art:''},
+ {id:'hafen3d',name:'Hafen 3D',ohneListe:1,
+  text:'Fahr mit Fiete zum Fischen und mach aus dem Strand eine Hafenstadt.',
+  art:''},
+ {id:'bienen3d',name:'Bienenhof 3D',ohneListe:1,
+  text:'Pflanz Blumen, schieb gleiche Bienenstöcke zusammen und mach das Tal bunt.',
+  art:''},
 ];
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
 const $=id=>document.getElementById(id),list=$('list');let play=null;
 // Trennstellen für lange Spielnamen: lieber sauber umbrechen als abschneiden (DESIGN.md: Text bleibt im Feld)
-const HY={Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
+const HY={Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof','Bienenhof 3D':'Bienen&shy;hof 3D',Wortgarten:'Wort&shy;garten',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const gone=new Set(LS.get('spielkiste.gone',[]));
@@ -327,18 +333,20 @@ function progress(g){
  const p=profiles[me];if(!p)return 'Neu';const s=LS.get(`spielkiste.${g.id}.${me}`,null);
  if(g.id==='flipper'||g.id==='bloecke'){const b=Math.max(rank(s),scoreOf(p,g.id));return b?'Rekord: '+b.toLocaleString('de-DE'):'Neu'}
  if(g.id==='bienen')return s&&s.level?'Hofstufe '+s.level:'Neu';
+ if(g.id==='hafen3d')return s&&(s.fahrten||s.kueste>1)?['Fischerhafen','Klippenhafen','Nebelinsel'][s.kueste-1]:'Neu';
+ if(g.id==='bienen3d')return s&&s.schub?(s.tal>1?s.tal+'. Tal':['Imkerei','Wald','Bauernhof','Weinberg','Bergalm'][s.g]||'Imkerei'):'Neu';
  if(g.id==='hafen')return s&&(s.total>0||s.life>0||(s.boats&&s.boats.ruder))?'Hafenstufe '+(s.lv||s.light||1):'Neu';
  return s&&s.level?'Level '+s.level:'Neu';
 }
 // Kleines Siegertreppchen auf der Bestenlisten-Kachel (am PC sichtbar): die drei Besten im zuletzt gespielten Spiel
-function podium(g){const rows=Object.values(profiles).map(p=>({p,s:scoreOf(p,g.id)})).filter(r=>r.s).sort((a,b)=>b.s-a.s).slice(0,3);if(!rows.length)return'';
+function podium(g){if(g.ohneListe)return'';const rows=Object.values(profiles).map(p=>({p,s:scoreOf(p,g.id)})).filter(r=>r.s).sort((a,b)=>b.s-a.s).slice(0,3);if(!rows.length)return'';
  return`<span class="podium"><em>${esc(g.name)}</em>${rows.map((r,i)=>`<span class="pr"><i class="m${i}">${i+1}</i>${av(r.p)}<b>${esc(r.p.name)}</b><span>${esc(g.unit(r.s))}</span></span>`).join('')}</span>`}
 // Reihenfolge der Startseite: Ähnliches nebeneinander (Geschick, Knobeln, Gemütlich), Spiele in Arbeit am Ende. Die Regal-Überschriften sind vorbereitet, Wolfgang wollte sie (noch) nicht. Neue Spiele: im GAMES-Eintrag cat:'denken'|'geschick'|'ruhe' setzen.
 const GROUPS=[{id:'geschick',name:'Geschick',sub:'Zielen, treffen, flink sein'},{id:'denken',name:'Knobeln',sub:'In Ruhe nachdenken'},{id:'ruhe',name:'Gemütlich',sub:'Malen, puzzeln, aufbauen'}];
-const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',bienen:'ruhe',hafen:'ruhe'};
-// Reihenfolge im Regal: Bekanntes und Leichtes zuerst. Spiele in Arbeit (WIP) stehen hinten im Regal, bleiben aber spielbar.
-const ORDER=['bloecke','steine','perlen','flipper','igel','laternen','sudoku','wortgarten','farben','pfeile','murmeln','puzzle','malen','bienen','hafen'];
-const WIP=new Set(['bienen','hafen']);
+const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',bienen:'ruhe',hafen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe'};
+// Reihenfolge im Regal: Bekanntes und Leichtes zuerst. Spiele in Arbeit (WIP) stehen hinten im Regal, bleiben aber spielbar. ohneListe = noch keine Bestenliste.
+const ORDER=['bloecke','steine','perlen','flipper','igel','laternen','sudoku','wortgarten','farben','pfeile','murmeln','puzzle','malen','hafen3d','bienen3d','bienen','hafen'];
+const WIP=new Set(['hafen3d','bienen3d','bienen','hafen']);
 // Ohne Eintrag: am Namen erkennen, sonst Gemütlich, damit kein Spiel verschwindet.
 const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball/i.test(g.name+g.id)?'geschick':'ruhe');
 const rankOf=g=>(WIP.has(g.id)?100:0)+(ORDER.includes(g.id)?ORDER.indexOf(g.id):50);
@@ -409,7 +417,7 @@ const BMODES=[{id:'klassisch',name:'Klassisch'},{id:'zen',name:'Zen',v:p=>(pr(p)
 const pr=p=>(p.progress&&p.progress.bloecke)||{};
 function drawBoard(){
  const g=GAMES.find(x=>x.id===tab);
- $('tabs').innerHTML=GROUPS.flatMap(gr=>inGroup(gr.id)).sort((a,b)=>WIP.has(a.id)-WIP.has(b.id)).map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" role="tab" aria-selected="${x.id===tab}" aria-label="${x.name}" title="${x.name}"><img src="art/${x.id}.webp" alt=""></button>`).join('');
+ $('tabs').innerHTML=GROUPS.flatMap(gr=>inGroup(gr.id)).filter(g=>!g.ohneListe).sort((a,b)=>WIP.has(a.id)-WIP.has(b.id)).map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" role="tab" aria-selected="${x.id===tab}" aria-label="${x.name}" title="${x.name}"><img src="art/${x.id}.webp" alt=""></button>`).join('');
  $('gname').textContent=g.name;
  const M=g.id==='bloecke'?BMODES.find(m=>m.id===bmode)||BMODES[0]:null;$('bmodes').hidden=!M;
  if(M)$('bmodes').innerHTML=BMODES.map(m=>`<button data-m="${m.id}" class="${m===M?'on':''}">${m.name}</button>`).join('');if(M){const on=$('bmodes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}

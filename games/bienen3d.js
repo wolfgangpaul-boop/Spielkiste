@@ -4,7 +4,7 @@ document.documentElement.classList.remove('pcwide');document.documentElement.dat
 const T3=THREE,C=BienenCore,M=BM,F=M.F,{hoehe}=Tal,$=id=>document.getElementById(id),cv=$('cv'),A='../art/bienen3d/',s=window.STAND;
 // Was im besuchten Gebiet wächst und wie die Stöcke dort aussehen
 const DING=C.GEBIETE[s.g].ding,ART=Object.keys(DING),STOCK=['stock','klotz'][s.g]||'stock';
-const KEY='spielkiste.bienen3d',TEST=location.hash.includes('test'),HALT=location.hash.includes('halt'),ss=sessionStorage;
+const KEY=window.STANDKEY,GUETE='spielkiste.bienen3d.stufe',TEST=location.hash.includes('test'),HALT=location.hash.includes('halt'),ss=sessionStorage;
 const gleich=!!ss.getItem('b3d');ss.removeItem('b3d');let fort=0,T=0,start=!gleich&&s.schub>0&&!HALT;
 const store=()=>{if(fort)return;s.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 // ---------- Szene: eine Sonne für alles ----------
@@ -19,9 +19,9 @@ const TC=new T3.MeshToonMaterial({color:0xffffff,emissive:0x222222,gradientMap:M
 const linie=()=>st<3;
 function kleid(o){const L=[];o.traverse(q=>q.isMesh&&!q.userData.kontur&&!q.userData.ohne&&L.push(q));for(const q of L){const k=q.children.find(c=>c.userData.kontur),m=KONT.get(q.material);if(linie()&&m&&!k){M.kante(q.geometry);let c;if(q.isInstancedMesh){c=new T3.InstancedMesh(q.geometry,m,1);c.instanceMatrix=q.instanceMatrix;c.instanceColor=q.instanceColor;c.count=q.count}else{let g=q.geometry;if(q.userData.kn!=null){if(!q.userData.kn)continue;g=new T3.BufferGeometry();for(const a in q.geometry.attributes)g.setAttribute(a,q.geometry.attributes[a]);g.setDrawRange(0,q.userData.kn);g.boundingSphere=q.geometry.boundingSphere}c=new T3.Mesh(g,m)}c.frustumCulled=q.frustumCulled;c.userData.kontur=1;q.add(c)}else if(k)k.visible=linie()}return o}
 // ---------- Tempo: läuft das Gerät nicht flüssig, sinken Auflösung und Schatten stufenweise ----------
-const STUFEN=[[2,2048,2],[1.6,1536,2],[1.25,1024,3],[1,1024,4]];let st=/Android/.test(navigator.userAgent)?1:0;try{const o=JSON.parse(localStorage.getItem(KEY+'.stufe'));if(o&&Date.now()-o.t<12096e5)st=Math.max(st,Math.min(3,o.st))}catch(e){}
+const STUFEN=[[2,2048,2],[1.6,1536,2],[1.25,1024,3],[1,1024,4]];let st=/Android/.test(navigator.userAgent)?1:0;try{const o=JSON.parse(localStorage.getItem(GUETE));if(o&&Date.now()-o.t<12096e5)st=Math.max(st,Math.min(3,o.st))}catch(e){}
 let VW=1,VH=1,offen=null;const guete=()=>{const g=STUFEN[st];M.strich.value.set(2.7/VW,2.7/VH).multiplyScalar(VW>900?1.05:.95);rd.setPixelRatio(Math.min(g[0],devicePixelRatio||1));rd.setSize(VW,VH,false);if(sonne.shadow.mapSize.x!==g[1]){sonne.shadow.mapSize.set(g[1],g[1]);if(sonne.shadow.map){sonne.shadow.map.dispose();sonne.shadow.map=null}}rd.shadowMap.needsUpdate=true};
-let mess=0,mz=0,warm=0;function tempo(ms){if(HALT||ms>250)return;if(++warm<60)return;mess+=ms;if(++mz<100)return;const d=mess/mz;mess=mz=0;if(d>25&&st<3){st++;warm=0;try{localStorage.setItem(KEY+'.stufe',JSON.stringify({st,t:Date.now()}))}catch(e){}guete();if(st===3)kleid(sz)}}
+let mess=0,mz=0,warm=0;function tempo(ms){if(HALT||ms>250)return;if(++warm<60)return;mess+=ms;if(++mz<100)return;const d=mess/mz;mess=mz=0;if(d>25&&st<3){st++;warm=0;try{localStorage.setItem(GUETE,JSON.stringify({st,t:Date.now()}))}catch(e){}guete();if(st===3)kleid(sz)}}
 
 // ---------- Kamera: zeigt, was schon offen ist, und geht mit dem Tal auf. Bei vollem Tal ist alles bis zum Waldtor im Bild ----------
 const NEIG=52*Math.PI/180;let ruhe=0;const kam={x:0,z:0,d:3000,zx:0,zz:0,zd:3000,auf:1},v3=new T3.Vector3();
@@ -215,7 +215,7 @@ function zeichne(){takt++;const e=kam.auf*kam.auf*kam.auf;kamera(kam.d*(1+e*.4),
 function lauf(t){if(fort)return;requestAnimationFrame(lauf);const ms=t-last,dt=Math.min(.1,ms/1000||0);last=t;if(document.hidden)return;schritt(dt);zeichne();tempo(ms)}
 addEventListener('resize',layout);document.addEventListener('visibilitychange',()=>{warm=mess=mz=0;if(document.hidden)store();else{last=performance.now();heim((Date.now()-s.at)/1e3)}});addEventListener('pagehide',store);
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();store()});cv.addEventListener('webglcontextrestored',()=>location.reload());
-$('back').onclick=()=>{if(sicht&&!(offen&&offen.fest)){Sound.play('tap');if(offen)zu();else sichtZu();return}if(!start&&s.schub>0&&!(offen&&offen.fest)){Sound.play('tap');startZeig();return}store();location.href='../index.html'};Sound.button($('snd'));
+$('back').onclick=()=>{if(sicht&&!(offen&&offen.fest)){Sound.play('tap');if(offen)zu();else sichtZu();return}if(!start&&s.schub>0&&!(offen&&offen.fest)){Sound.play('tap');startZeig();return}store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};Sound.button($('snd'));
 if(HALT)kam.auf=0;else kam.auf=start?0:s.tips.los?.45:1;if(start){ruhe=1;$('start').hidden=false}
 heim((Date.now()-s.at)/1e3);stoecke();wege();leisten();layout();if(VW>VH*.8){sz.add(Tal.wald(1));Object.assign(sonne.shadow.camera,{left:-1700,right:1700});sonne.shadow.camera.updateProjectionMatrix()}kleid(sz);schritt(0);zeichne();requestAnimationFrame(()=>$('lade').classList.add('weg'));
 if(TEST)window.__b={C,M,s,rd,sz,cam,schritt,zeichne,px,kauf,schieben,sichtAuf,sichtZu,wahl,reisen,torAuf,BILDER,welt:lauf0,heim,goldOrt,get sicht(){return sicht},get offen(){return offen},get stufe(){return st},setz(o){Object.assign(s,JSON.parse(JSON.stringify(o)));tz=s.t;tippWeg();stoecke();for(const i in HA)HA[i].neu=null;wege();Tal.boden(s);leisten();blick(1)}};
