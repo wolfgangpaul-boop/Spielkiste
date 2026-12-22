@@ -175,8 +175,19 @@ html.android #list{padding-bottom:max(30px,calc(14px + env(safe-area-inset-botto
 @media (max-height:560px) and (orientation:landscape){body{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,440px)!important}.it{gap:10px}.it .pic{width:52px;height:52px}.buy{width:100px}header.bar{padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:10px}header.bar .ttl b{font-size:21px}.tabs{padding:8px 8px 6px}.tabs button{min-height:46px;font-size:15px}#mapbtn{min-height:48px}#mapbtn,.sea .top .btn{background:var(--k-face);color:var(--k-ink);text-shadow:var(--k-ts);box-shadow:var(--k-sh);font-weight:800}
 #mapbtn:active,.sea .top .btn:active{transform:translateY(3px);box-shadow:var(--k-sh-down)}
 #mapbtn img{width:36px;height:36px}}
+/* Handy: ganzer Hafen im Blick, Leisten und Karten flach */
+@media (max-width:699px) and (orientation:portrait){
+header.bar{padding-bottom:6px}header.bar .btn{min-width:46px!important;width:46px;height:44px;min-height:44px!important;padding:0!important}
+header.bar .ttl b{font-size:21px;line-height:1.1}header.bar .ttl span{font-size:14px;line-height:1.15}
+#ziel{top:calc(56px + env(safe-area-inset-top));min-height:44px;padding:3px 12px 3px 4px;border-radius:14px}#ziel .nx{width:52px;height:36px;border-radius:11px}#ziel .nl{font-size:15px}#ziel .nl em{font-size:14px}#ziel .sg{margin-top:3px}#ziel .sg i{height:7px}
+#turmbtn{width:52px;height:52px;left:8px;bottom:8px}#turmbtn img{inset:6px;width:40px;height:40px}#turmbtn span{font-size:14px;line-height:20px}
+#mapbtn{right:8px;bottom:8px;min-height:0;width:50px;height:50px;padding:5px;justify-content:center;font-size:0!important;overflow:visible;gap:0}#mapbtn img{width:40px;height:40px}
+#mal{right:68px;bottom:11px;min-width:50px;font-size:16px;padding:0 8px}
+#panel{height:min(47vh,430px);border-radius:20px 20px 0 0}.tabs{padding:8px 8px 4px;gap:5px}.tabs button{min-height:44px;font-size:15.5px;border-radius:13px}
+.it{gap:10px;padding:6px 2px}.it .pic{width:50px;height:50px;border-radius:13px}.it .tx{line-height:1.2}.it .tx b{font-size:16px}.it .tx em{margin-top:0}.buy{width:96px;min-height:48px;border-radius:13px;font-size:14px}.buy strong{font-size:16px}.bar2{height:8px;margin-top:4px}.it .lw{margin-top:3px}.card{padding:9px 12px}.card h3{font-size:17px}.boni span{padding:3px 10px}
+}
 /* Tipps enden, sobald man es macht */
-.co-tip button,.co-tip small,.co-tip br{display:none!important}.co-tip{padding:12px 18px!important;width:max-content!important;max-width:calc(100vw - 28px)}
+.co-tip button,.co-tip small,.co-tip br{display:none!important}.co-tip{padding:12px 18px!important;pointer-events:none;width:max-content!important;max-width:calc(100vw - 28px)}
 body:has(.sea:not([hidden])) :is(.co-tip,.co-dot),body:has(#win:not([hidden])) :is(.co-tip,.co-dot){opacity:0}
 </style>
 </head>
@@ -242,18 +253,19 @@ const PLOTS={raeu:{f:'bau-raeu',x:485,y:705,w:230,box:[370,450,230,255]},werft:{
 const ROWS={
  A:{y:288,xs:[330,560,790],L:175,inY:318,outY:318,exit:[[1040,318],[1040,250],[1040,165],[1040,112]],horizon:112},
  B:{y:462,xs:[430,690,950,1210],L:190,inY:482,outY:506,exit:[[1700,0]]},
- C:{y:896,xs:[260,600,940,1280],L:250,inY:918,outY:944,exit:[[1760,0]]}};
+ C:{y:896,xs:[260,600,940,1280],L:250,inY:930,outY:962,exit:[[1760,0]]}};
 // welche Bootsart an welchen Plätzen liegt
 const BERTH={ruder:['C',[1,0]],kahn:['C',[2,3]],kutter:['B',[1,0]],taucher:['B',[2,3]],hochsee:['A',[1,0]],hummer:['A',[2]],lotse:['A',[2]],eis:['A',[2]]};// zuerst die Plätze, die man am Handy sieht
 const MARKT=[205,650],LAGER=[770,690];
 const IW=1536,IH=1024;
 
 // ---------- Bühne ----------
-let W=0,H=0,dpr=1,view={s:1,ox:0,oy:0},panX=null;
+let HOCH=false,W=0,H=0,dpr=1,view={k:1,s:1,ox:0,oy:0},panX=null;
 function layout(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;dpr=Perf.dpr(2);cv.width=bgc.width=kaiC.width=vornC.width=Math.round(W*dpr);cv.height=bgc.height=kaiC.height=vornC.height=Math.round(H*dpr);
- const sc=Math.max(W/IW,H/IH),iw=IW*sc,ih=IH*sc;const minX=W-iw;
+ // Am Handy ist der ganze Hafen auf einmal zu sehen; über dem Bild geht der Himmel weiter
+ HOCH=W<700&&H<W*1.25&&innerHeight>innerWidth;const sc=HOCH?W/IW:Math.max(W/IW,H/IH),iw=IW*sc,ih=IH*sc;const minX=W-iw;
  if(panX===null)panX=W<H*1.3?.3:.5;// im Hochformat etwas nach links: Markt, Lager und die meisten Boote
- view={s:sc,ox:Math.round(minX*panX),oy:Math.round(Math.min(0,H-ih)),minX};dirty=true}
+ view={s:sc,ox:Math.round(minX*panX),oy:Math.round(HOCH?H-ih:Math.min(0,H-ih)),minX,k:HOCH?1.3:1};dirty=true}
 const P=(x,y)=>[view.ox+x*view.s,view.oy+y*view.s];
 const Ui=(px,py)=>[(px-view.ox)/view.s,(py-view.oy)/view.s];
 addEventListener('resize',layout);
@@ -319,7 +331,7 @@ let zB=0,zBt=-9;const zielB=()=>{if(T-zBt>1||!zB){const z=$('ziel').getBoundingC
 const SPP={2:[[455,585,128],[1085,585,128],[1240,385,112]],3:[[330,196,120],[640,176,104],[960,190,132]],4:[[455,570,150],[1100,575,150],[1240,372,130]]};
 const spS=[{},{},{}];// je Platz: gerade laufende Bewegung (a = seit wann, k = Risse im Eis)
 function spDraw(t,dt,back){const k=KD();if(!C.spOn(s)||(k===3&&!spHigh())!==back)return;const now=Date.now();if(!s.sp)C.spInit(s,now);
- SPQ(k).forEach(([ux,uy,L0],i)=>{const q=spS[i],on=C.spReady(s,i,now),[x,y0]=P(ux,uy),L=L0*view.s,y=y0+Math.sin(t*1.8+i*2)*L*.035;if(q.a!=null&&(q.a+=dt)>2.4)q.a=null;
+ SPQ(k).forEach(([ux,uy,L0],i)=>{const q=spS[i],on=C.spReady(s,i,now),[x,y0]=P(ux,uy),L=L0*view.s*view.k,y=y0+Math.sin(t*1.8+i*2)*L*.035;if(q.a!=null&&(q.a+=dt)>2.4)q.a=null;
   const pic=(n,w,al,dx,dy,rot,flt)=>{const sp=img(ART2+'sp-'+n+'.webp');if(!sp)return;const h=w*sp.naturalHeight/sp.naturalWidth;g.save();g.globalAlpha=al;if(flt)g.filter=flt;g.translate(x+(dx||0),y+(dy||0));g.rotate(rot||0);g.drawImage(sp,-w/2,-h*.72,w,h);g.restore()};
   const glow=(a,c)=>{const gl=g.createRadialGradient(x,y,0,x,y,L*1.1);gl.addColorStop(0,`rgba(${c},${a})`);gl.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gl;g.beginPath();g.arc(x,y,L*1.1,0,7);g.fill()};
   const wave=()=>{g.strokeStyle='rgba(240,250,255,.55)';g.lineWidth=Math.max(1,L*.03);const u=(t*.5+i*.3)%1;g.globalAlpha=1-u;g.beginPath();g.ellipse(x,y+L*.1,L*(.5+u*.3),L*(.13+u*.08),0,0,7);g.stroke();g.globalAlpha=1};
@@ -396,7 +408,7 @@ function drawFoam(dt){g.save();g.lineCap='round';
 
 // ---------- Zeichnen ----------
 function boatScale(b,y){const R=ROWS[b.row];if(!R.horizon||y>=R.y)return 1;return .28+.72*Math.max(0,(y-R.horizon)/(R.y-R.horizon))}
-function drawBoat(b,t){const p=boatPos(b);if(!p)return;const R=ROWS[b.row],sc=boatScale(b,p.y),L0=R.L*b.B.sz/.95*sc,L=L0*view.s,[x,y0]=P(p.x,p.y);
+function drawBoat(b,t){const p=boatPos(b);if(!p)return;const R=ROWS[b.row],sc=boatScale(b,p.y),L0=R.L*b.B.sz/.95*sc,L=L0*view.s*view.k,[x,y0]=P(p.x,p.y);
  if(p.vx)b.face=p.vx;const moving=b.st==='out'||b.st==='in';let alpha=1;
  if(R.horizon&&p.y<R.horizon+50)alpha=Math.max(0,(p.y-R.horizon)/50);
  if(p.x>IW+20)alpha=0;
@@ -434,6 +446,8 @@ function drawSparks(dt){g.save();g.globalCompositeOperation='lighter';sparks=spa
 let fadeIn={};
 function drawBg(){const im=img(BASE());if(!im){g.fillStyle='#2f6b8f';g.fillRect(0,0,W,H);return}
  g.drawImage(im,view.ox,view.oy,IW*view.s,IH*view.s);
+ if(view.oy>0){const q=document.createElement('canvas');q.width=16;q.height=1;const c=q.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(im,0,0,im.naturalWidth,4,0,0,16,1);g.imageSmoothingQuality='high';g.drawImage(q,0,0,16,1,-W/30,0,W*1.066,view.oy+1);
+  const d=g.createLinearGradient(0,0,0,view.oy);d.addColorStop(0,'rgba(24,34,66,.55)');d.addColorStop(1,'rgba(24,34,66,0)');g.fillStyle=d;g.fillRect(0,0,W,view.oy)}
 }
 function drawLayers(){const k=kaiC.getContext('2d'),v=vornC.getContext('2d'),g1=g;
  g=k;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);const ki=img(KAI());if(ki)g.drawImage(ki,view.ox,view.oy,IW*view.s,IH*view.s);
@@ -812,7 +826,7 @@ function sail(){const p=C.sail(s);if(p===null)return;s.boats.ruder=1;s.mileSeen=
 // ---------- Leiste oben: nächste Küste ----------
 let zSig='';
 function zielUpd(){const lv=s.lv,sl=C.sailLv(s),can=C.canLevel(s),sail=lv>=sl&&C.pearlsFor(s)>0,nk=C.kind({coast:s.coast+1}),n=sl-1,sig=nk+'|'+lv;
- if(sig!==zSig){zSig=sig;$('zimg').src=coastImg(nk)+'.webp';const u=Math.min(1,(lv-1)/n);$('zimg').style.filter=u>=1?'none':`blur(${(2.5*(1-u)).toFixed(1)}px) brightness(${(.8+.2*u).toFixed(2)}) saturate(${(.6+.4*u).toFixed(2)})`}
+ if(sig!==zSig){zSig=sig;$('zimg').src=coastImg(nk)+'.webp';const u=Math.min(1,(lv-1)/n);$('zimg').style.filter=`brightness(${(.8+.2*u).toFixed(2)})`}
  $('zn').textContent=coastName(s.coast+1);$('ziel').classList.toggle('gold',can||sail);
  let f=0,tx='';if(can)tx='Hafen ausbauen';else if(sail)tx='Los!';else{const nx=lv+1,nt=C.needTaler(s,nx),ns=C.LEVEL.stars[nx],ft=Math.min(1,Math.log10(1+s.taler)/Math.log10(1+nt)),fs=ns?Math.min(1,s.stars/ns):1;f=Math.max(.03,(ft+fs)/2);
   tx=s.taler>=nt?`${STAR} ${Math.min(s.stars,ns)} / ${ns}`:(s.stars<ns?`${STAR} ${s.stars} / ${ns}  `:'')+`<i class="coin"></i>${fmt(nt)}`}
@@ -866,16 +880,16 @@ Sound.button($('snd'));
 Sound.song({bpm:84,mel:[67,0,69,71,72,0,71,69,67,0,64,0,62,0,64,67,69,0,67,64,62,0,60,0,62,64,67,0,64,62,60,0],bass:[48,43,45,40,41,43,48,43]});
 img(BASE());img(KAI());img(VORN());img(ART2+'karte.webp');img(ART2+'wrack-unten.webp');img(ART2+'taucher.webp');img(ART2+'gruende.webp');for(const k in LIVE_IMG)img(LIVE_IMG[k].src);for(const B of C.fleet(s)){img(BOAT(B.id,false));img(BOAT(B.id,true))}img(ART2+'sp-stein.webp');img(ART+'treib-kiste.webp');for(const id in PLOTS)img(ART2+PLOTS[id].f+'.webp');
 layout();syncBoats();for(const b of vis){b.st='dock';b.t=rnd(0,3);b.dur=3.2}render();requestAnimationFrame(frame);
-function begin(){started=true;last=0;const sec=(Date.now()-s.t)/1000;if(sec>2&&income()>0)away(sec);s.t=Date.now();delete s.migr;C.spInit(s,Date.now());coach()}
+function begin(){started=true;last=0;const sec=(Date.now()-s.t)/1000;if(sec>2&&income()>0)away(sec);s.t=Date.now();delete s.migr;if(!s.tg){s.tg=1;if(!s.turm.n&&s.turm.st<4)s.turm.st=4}/* erster Turmausbau geht sofort */C.spInit(s,Date.now());coach()}
 const at=sel=>()=>{const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 function coach(){if(!window.Coach)return;if(!$('win').hidden){setTimeout(coach,600);return}
  if(!Coach.seen('hafen2'))Coach.run('hafen2',[
   {id:'buy',at:at('.buy[data-id=ruder]'),text:'Kaufe ein Ruderboot.'}])}
 setInterval(()=>{if(!window.Coach||Coach.active()||!Coach.seen('hafen2')||!$('win').hidden||!started)return;
  if(drift&&drift.t>1&&!Coach.seen('hafen-gold')){Coach.run('hafen-gold',[{id:'gold',at:()=>{if(!drift)return null;const [x,y]=P(drift.x,drift.y),r=cv.getBoundingClientRect();return{x:r.left+x,y:r.top+y}},text:'Tippe das Treibgut an.'}]);return}
- if(s.orders.some(o=>o)&&C.cnt(s,'ruder')>=3&&!Coach.seen('hafen-auftrag')){Coach.run('hafen-auftrag',[{id:'tab-auftrag',at:()=>{const e=document.querySelector('.tabs [data-t=auftrag]').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+e.height/2}},text:'Hier gibt es Sterne.'}]);return}
- if(anyFund()&&!Coach.seen('hafen-karte')){Coach.run('hafen-karte',[{id:'map',at:at('#mapbtn'),text:'Tippe auf die Seekarte.'}]);return}
- if(C.canTurm(s)&&!Coach.seen('hafen-turm')){Coach.run('hafen-turm',[{id:'turm',at:at('#turmbtn'),text:'Baue den Leuchtturm.'}]);return}
+ if(s.orders.some(o=>o)&&C.cnt(s,'ruder')>=3&&!Coach.seen('hafen-auftrag')){Coach.run('hafen-auftrag',[{id:'tab-auftrag',at:()=>{const e=document.querySelector('.tabs [data-t=auftrag]').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+e.height/2}},tip:'bild',text:'Hier gibt es Sterne.'}]);return}
+ if(C.canTurm(s)&&!Coach.seen('hafen-turm')){Coach.run('hafen-turm',[{id:'turm',at:at('#turmbtn'),tip:'bild',text:'Baue den Leuchtturm.'}]);return}
+ if(anyFund()&&!Coach.seen('hafen-karte')){Coach.run('hafen-karte',[{id:'map',at:at('#mapbtn'),tip:'bild',text:'Tippe auf die Seekarte.'}]);return}
  {const k=KD();if(C.spOn(s)&&s.sp&&!Coach.seen('hafen-sp'+k)){const i=[0,1,2].findIndex(i=>{const q=SPQ(k)[i],x=P(q[0],q[1])[0];return C.spReady(s,i,Date.now())&&x>30&&x<W-30});if(i>=0)Coach.run('hafen-sp'+k,[{id:'sp'+k,at:()=>{const q=SPQ(k)[i],[x,y]=P(q[0],q[1]-20),r=cv.getBoundingClientRect();return{x:r.left+x,y:r.top+y}},text:['Tippe den Korb an.','Tippe das Schiff an.','Tippe das Eis an.'][k-2]}])}}},1500);
 setInterval(()=>{if(started)store()},8000);
 if(TEST)begin();else GameStart.open({title:'Leuchtturmhafen',icon:'../art/hafen.webp',label:()=>({t:s.total>0||s.life>0||started?'Weiterspielen':'Spielen',sub:'Hafenstufe '+s.lv+(s.coast>1?', '+coastName(s.coast):'')}),play:begin,resume:()=>{store()}});

@@ -45,7 +45,7 @@ const awayH=l=>Math.min(24,4+(l||0));
 const TURM=[{n:'Fundament',p:'Doppelt so viel Treibgut'},{n:'Untere Stockwerke',p:'3 Stunden länger offline'},{n:'Hoher Turm',p:'Aufträge: +1 Baustein'},{n:'Laternenhaus',p:'Funde eine Stunde früher'},{n:'Leuchtturminsel',p:'Ein Viertel mehr Perlen'}];
 const TURM_N=25,TURM_PV=.12;
 const turmN=s=>(s.turm&&s.turm.n)||0,turmEt=s=>Math.floor(turmN(s)/5);
-const turmCost=s=>{const n=turmN(s);return Math.round(4+n*2.2+n*n*.12)};
+const turmCost=s=>{const n=turmN(s);return n<5?2:Math.round(4+n*2.2+n*n*.12)};
 const canTurm=s=>turmN(s)<TURM_N&&s.turm.st>=turmCost(s);
 function turmBuild(s){if(!canTurm(s))return false;s.turm.st-=turmCost(s);s.turm.n++;return true}
 const addStones=(s,n)=>{s.turm=s.turm||{n:0,st:0};s.turm.st+=n;return n};
@@ -68,7 +68,7 @@ const SETS=[
 const FINDS=[];SETS.forEach(s=>s.items.forEach(([id,name])=>FINDS.push({id,name,set:s.id})));
 
 function fresh(keep){return{v:2,taler:20,total:0,boats:{},ground:{},b:{},lv:1,stars:0,pend:{},caught:{fisch:0,berge:0},
- orders:[null,null,null],ordT:[45,100,160],finds:keep?keep.finds:[],coast:keep?keep.coast:1,pearls:keep?keep.pearls:0,best:keep?keep.best:0,life:keep?keep.life||0:0,turm:keep&&keep.turm?keep.turm:{n:0,st:0},sp:null,bo:0,exp:null,t:Date.now(),seed:keep?keep.seed:7}}
+ orders:[null,null,null],ordT:[45,100,160],finds:keep?keep.finds:[],coast:keep?keep.coast:1,pearls:keep?keep.pearls:0,best:keep?keep.best:0,life:keep?keep.life||0:0,turm:keep&&keep.turm?keep.turm:{n:0,st:4},sp:null,bo:0,exp:null,t:Date.now(),seed:keep?keep.seed:7}}
 const cnt=(s,id)=>s.boats[id]||0;
 // verdientes Geld: total zählt je Küste (für Perlen), life über alle Küsten (Bestenliste)
 function add(s,x){s.taler+=x;s.total+=x;s.life=(s.life||0)+x}
@@ -117,9 +117,10 @@ const needTaler=(s,lv)=>LEVEL.taler[lv]*coastMul(s);
 const canLevel=s=>s.lv<LEVEL.max&&s.taler>=needTaler(s,s.lv+1)&&s.stars>=LEVEL.stars[s.lv+1];
 function levelUp(s){if(!canLevel(s))return false;s.taler-=needTaler(s,s.lv+1);s.lv++;return true}
 // Weitersegeln: ab Hafenstufe 7. Perlen nach verdientem Geld dieser Küste
-const pearlsFor=s=>Math.max(0,Math.floor(K.pf*Math.log10(Math.max(1,s.total/(1e6*coastMul(s))))*(turmEt(s)>=5?1.25:1)));
+const pearlsFor=s=>Math.max((s.coast||1)===1&&s.lv>=3?3:0,Math.floor(K.pf*Math.log10(Math.max(1,s.total/(1e6*coastMul(s))))*(turmEt(s)>=5?1.25:1)));
 // Weitersegeln: an der ersten Küste ab Hafenstufe 5, an jeder weiteren eine Stufe später
-const sailLv=s=>Math.min(LEVEL.max,4+(s.coast||1));
+// die erste Fahrt geht schon ab Stufe 3, damit man früh eine neue Küste sieht
+const sailLv=s=>(s.coast||1)===1?3:Math.min(LEVEL.max,4+s.coast);
 const canSail=s=>s.lv>=sailLv(s)&&pearlsFor(s)>0;
 function sail(s){if(!canSail(s))return null;const p=pearlsFor(s);const keep={finds:s.finds,coast:s.coast+1,pearls:s.pearls+p,best:Math.max(s.best,s.total),life:s.life,seed:s.seed,turm:s.turm};
  const n=fresh(keep);Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,n);return p}
