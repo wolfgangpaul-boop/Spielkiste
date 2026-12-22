@@ -16,7 +16,11 @@
 <script src="hafen3d-core.js?v=256"></script><script src="hafen3d-modelle.js?v=256"></script>
 <script>
 /* Spielstand vor der Szene laden: die Küste bestimmt Inseln, Strömungen und Hausfarben. #klippen und #nebel sind eigene Proben direkt an der zweiten und dritten Küste */
-window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen')?2:h.includes('nebel')?3:0,KEY='spielkiste.hafen3d'+['','','.klippen','.nebel'][kl];if(h.includes('neu')){localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname+location.search+h.replace(/-?neu/,'').replace(/^#-?$/,''))}
+window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen')?2:h.includes('nebel')?3:0,ALT='spielkiste.hafen3d',KEY=ALT+(kl?['.klippen','.nebel'][kl-2]:ich());
+ // Jedes Profil der Spielkiste hat seinen eigenen Hafen. Der Stand aus der Zeit vor der Startseite geht an das Profil, das zuerst spielt
+ function ich(){try{const p=JSON.parse(localStorage.getItem('spielkiste.profile'));return p?'.'+p:''}catch(e){return''}}
+ if(!kl&&KEY!==ALT){const o=localStorage.getItem(ALT);if(o){if(!localStorage.getItem(KEY))localStorage.setItem(KEY,o);localStorage.removeItem(ALT)}}
+ if(h.includes('neu')){localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname+location.search+h.replace(/-?neu/,'').replace(/^#-?$/,''))}
  let s=null;try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)s=Object.assign(C.fresh(),o)}catch(e){}
  const ss=sessionStorage,vorn=ss.getItem('h3d')==='vorn';
  if(!s){s=C.fresh();if(kl&&!vorn){const p=(id,l)=>({id,l}),voll=()=>Object.assign(s,{turm:4,karte:C.STUECKE,schiffe:5,fahrten:60,gefahren:4,rate:[4,.5,.3],dorf:1,plots:[p('raeu',3),p('lager',3),p('markt',3),p('werft',3),p('saege',3),p('wohn',3),p('wohn',2),p('stein',3)],boote:[{kap:1},{kap:1},{kap:1},{kap:1}],tips:{ziel:1,weg:1,miete:1,kap:1,oben:1,kette:1,heuer:1,turm:1,bau:1,holz:1,stein:1,stueck:1,karte:1}});for(let k=2;k<=kl;k++){voll();C.segle(s,k)}
@@ -416,7 +420,7 @@ function lauf(t){if(fort)return;requestAnimationFrame(lauf);const ms=t-last,dt=M
 addEventListener('resize',layout);document.addEventListener('visibilitychange',()=>{warm=mess=mz=0;if(document.hidden){s.at=Date.now();store()}else{const z=C.weg(s,(Date.now()-s.at)/1000);if(z)heim(z);s.at=Date.now();last=performance.now()}});addEventListener('pagehide',store);
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();store()});cv.addEventListener('webglcontextrestored',()=>location.reload());
 function heim(z){setTimeout(()=>{const a={x:VW/2,y:VH*.52};ruf('Willkommen zurück',a,2600);z.forEach((v,j)=>v&&fliegt(['taler','bretter','block'][j],{x:VW*(.35+j*.15),y:a.y+40},['ht','hh','hs'][j],8,500))},900)}
-$('back').onclick=()=>{if(!$('karte').hidden){karteZu();return}if(!start&&s.fahrten){Sound.play('tap');startZeig();return}store();location.href='../index.html'};Sound.button($('snd'));
+$('back').onclick=()=>{if(!$('karte').hidden){karteZu();return}if(!start&&s.fahrten){Sound.play('tap');startZeig();return}store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};Sound.button($('snd'));
 if(HALT||s.zeit>20)kam.auf=HALT?0:start?0:.45;if(start){ruhe=1;$('start').hidden=false}
 layout();stellen();leute();helfer();kleid(sz);stadt();Welt.boden(s);kopf();w.boote.forEach(b=>{bootNetz(b.i).da=0});schritt(0);zeichne();requestAnimationFrame(()=>$('lade').classList.add('weg'));if(zuhause)heim(zuhause);
 if(TEST)window.__p={C,get s(){return s},get w(){return w},rd,sz,cam,get schiffNetz(){return HS_},schritt,zeichne,px,layout,auswahl,nimm,zu,get zug(){return zug},get stufe(){return st},startZeig,get ruhe(){return ruhe},karteAuf,karteZu,reise,setz(o){Object.assign(s,o);s.nebel=C.NEBEL[s.turm];while(s.boote.length<1+C.stufe(s,'werft'))s.boote.push({});w=C.welt(s);stellen();stadt();Welt.boden(s);leute();for(const o of AR.values())sz.remove(o);AR.clear();helfer();layout()}};
