@@ -163,7 +163,7 @@ const D={
  bretter:()=>{const b=new Bau();for(let j=0;j<3;j++)for(let i=0;i<3;i++)b.box(58,8,13,(i+j)%2?F.holzh:F.reet,0,j*8.6,(i-1)*13.6,{r:1.6});for(const x of[-15,15])b.box(5,28,43,F.weiss,x,-.6,0,{r:1.5});return b},
  block:()=>{const b=new Bau();b.box(46,28,32,F.stein,0,0,0,{r:5});return b},
  
- boot:()=>{const b=new Bau();b.add(new T.ConeGeometry(13,17,4),F.gold,0,0,0,{rx:Math.PI,ry:Math.PI/4,v:.1});return b},
+ boot:()=>{const b=new Bau();const s=new T.Shape();[[0,-13],[17,5],[7,5],[7,23],[-7,23],[-7,5],[-17,5]].forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));b.add(new T.ExtrudeGeometry(s,{depth:7,bevelEnabled:true,bevelSize:1.6,bevelThickness:1.6,bevelSegments:2}),F.gold,0,0,-3.5,{v:.12});return b},
  plus:()=>{const b=new Bau();b.box(13,42,11,F.gold,0,-21,0,{r:4,v:.1});b.box(42,13,11.6,F.gold,0,-6.5,0,{r:4,v:.1});return b}};
 // Fisch aus einem Stück: Bug bei +x, dunkler Rücken, heller Bauch, Schwanz und Flossen als dünne Flächen. L = Länge
 const ARTEN={hering:{r:0x2c5f9c,s:0xd6eef9,b:0xffffff,f:0x3f7fb8,L:25,h:.21,d:.15,st:.8},thun:{r:0x1f3f8f,s:0x4f86d6,b:0xeaf3ff,f:0xffc93c,L:40,h:.27,d:.2,sichel:1},gold:{r:0xf08a1d,s:0xffc93c,b:0xfff3c4,f:0xff9d2e,L:32,h:.27,d:.18}};
