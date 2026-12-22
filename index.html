@@ -107,12 +107,13 @@ body.playing{overflow:hidden}
 /* Bestenliste: helles Papierfenster, nur dunkle Schrift auf hellem Grund (Regeln in DESIGN.md), Spiele als Bildsymbole. */
 #board .box{width:min(460px,100%);padding:22px 16px calc(18px + env(safe-area-inset-bottom))}
 #board h2{font-size:clamp(30px,9vw,38px)}
-.gpick{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px;margin:14px 0 6px}
-.gpick button{flex:0 0 calc((100% - 32px)/5);max-width:66px;aspect-ratio:1;padding:0;border:0;border-radius:16px;background:none;position:relative;transition:transform .15s}
+.gpick{display:flex;flex-wrap:wrap;justify-content:center;gap:11px 8px;margin:14px 0 8px}
+/* sechs je Reihe, damit das letzte Spiel nicht allein steht */
+.gpick button{flex:0 0 calc((100% - 40.5px)/6);max-width:66px;aspect-ratio:1;padding:0;border:0;border-radius:16px;background:none;position:relative;transition:transform .15s}
 .gpick button img{display:block;width:100%;height:100%;border-radius:15px;box-shadow:0 2px 5px rgba(80,50,10,.25)}
 .gpick button:not(.on) img{filter:saturate(.8) brightness(.96)}
 .gpick button.on{transform:scale(1.06)}
-.gpick button.on::after{content:'';position:absolute;inset:-5px;border-radius:20px;box-shadow:0 0 0 3px #a8701a,0 4px 12px rgba(160,100,20,.35);pointer-events:none}
+.gpick button.on::after{content:'';position:absolute;inset:-2px;border-radius:17px;box-shadow:0 0 0 3px #a8701a,0 4px 12px rgba(160,100,20,.35);pointer-events:none}
 .bmodes{display:flex;flex-wrap:nowrap;gap:5px;margin:-4px -4px 10px;padding:2px 4px 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.bmodes::-webkit-scrollbar{display:none}.bmodes>:first-child{margin-left:auto}.bmodes>:last-child{margin-right:auto}.bmodes[hidden]{display:none}.bmodes button{flex:none;min-height:38px;padding:0 12px;white-space:nowrap;border:0;border-radius:999px;background:#f4e9d2;color:#5a3a18;font:700 15px var(--font);box-shadow:inset 0 0 0 1px rgba(150,110,50,.3)}.bmodes button.on{background:linear-gradient(#fbe39a,#e4ad48);color:#3e2408;box-shadow:inset 0 0 0 1px rgba(150,95,20,.5),0 2px 0 #a86f1c}
 .gname{font-weight:800;font-size:22px;color:#4a2c12;margin:6px 0 12px;line-height:1.2}
 ol.rank{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px;text-align:left}
@@ -131,8 +132,8 @@ ol.rank .sc.none{color:#6b5038;font-weight:600}
 #bnote{font-size:15px;margin:0 0 12px;color:#6b5038}
 ol.rank .av{width:40px;height:40px;font-size:18px}
 #board .box{display:flex;flex-direction:column;overflow:hidden}#board .box>*{flex:none}#board ol.rank{flex:0 1 auto;min-height:60px;overflow:auto;padding:2px}#board #bclose{align-self:center}
-@media(max-height:680px){#board .box{padding-top:16px}#board h2{font-size:28px;margin-bottom:0}.gpick{margin:8px 0 2px;gap:8px 6px}.gpick button{max-width:50px}.gname{font-size:19px;margin:2px 0 8px}ol.rank{gap:6px}ol.rank li{padding:6px 12px 6px 6px}#bnote{margin-bottom:8px}}
-@media(max-width:360px){#board .box{padding:18px 12px}.gpick{gap:8px 6px}.gpick button{flex-basis:calc((100% - 24px)/5)}ol.rank li{grid-template-columns:32px 36px minmax(0,1fr);gap:8px}ol.rank .av{width:36px;height:36px}ol.rank .nm{font-size:18px}}
+@media(max-height:680px){#board .box{padding-top:16px}#board h2{font-size:28px;margin-bottom:0}.gpick{margin:8px 0 6px;gap:9px 8px}.gpick button{max-width:50px}.gname{font-size:19px;margin:2px 0 8px}ol.rank{gap:6px}ol.rank li{padding:6px 12px 6px 6px}#bnote{margin-bottom:8px}}
+@media(max-width:360px){#board .box{padding:18px 12px}ol.rank li{grid-template-columns:32px 36px minmax(0,1fr);gap:8px}ol.rank .av{width:36px;height:36px}ol.rank .nm{font-size:18px}}
 .note{font-size:15px;color:var(--muted);margin:0 0 14px}
 
 /* Edler Look: warme Nacht statt Bonbonfarben, feine Goldlinien, Buchschrift für Überschriften (wie in den Spielen). */
@@ -275,7 +276,9 @@ html.xmas .tage .tile:not(.ok) span.z{color:#fff4de}
 {
 // Neue Spiele: Datei in games/ anlegen und hier einen Eintrag ergänzen.
 // Große Beträge kurz: 12.340 Taler, 1,2 Mio. Taler
-const taler=n=>{const k=n<1e6?0:Math.min(5,Math.floor(Math.log10(n)/3));return(k?(n/10**(3*k)).toLocaleString('de-DE',{maximumFractionDigits:1})+' '+['','','Mio.','Mrd.','Bio.','Brd.'][k]:Math.floor(n).toLocaleString('de-DE'))+' Taler'};
+// Zahlnamen wie im Bienenhof, der sehr große Beträge erreicht
+const TS=['','','Mio.','Mrd.','Bio.','Brd.','Trio.','Trd.','Quad.','Qrd.','Quin.','Qnd.','Sext.','Sxd.','Sept.','Spd.','Okt.','Okd.','Non.','Nod.','Dez.','Dzd.'];
+const taler=n=>{const k=n<1e6?0:Math.min(TS.length-1,Math.floor(Math.log10(n)/3));return(k?(n/10**(3*k)).toLocaleString('de-DE',{maximumFractionDigits:1})+' '+TS[k]:Math.floor(n).toLocaleString('de-DE'))+' Taler'};
 const GAMES=[
  {id:'pfeile',name:'Pfeilwege',unit:n=>n+' Level',
   text:'Tippe die Pfeile an, damit sie herausfliegen. Aber nur, wenn ihr Weg frei ist!',
@@ -333,7 +336,7 @@ const GAMES=[
  {id:'hafen3d',name:'Leuchtturmhafen',unit:taler,
   text:'Fahr mit Fiete zum Fischen und mach aus dem Strand eine Hafenstadt.',
   art:''},
- {id:'bienen3d',name:'Bienenhof',ohneListe:1,
+ {id:'bienen3d',name:'Bienenhof',unit:taler,
   text:'Pflanz Blumen, schieb gleiche Bienenstöcke zusammen und mach das Tal bunt.',
   art:''},
 ];
@@ -415,7 +418,10 @@ let stand=null;
 const merkStand=()=>{stand=profiles[me]?{id:me,n:sterneVon(me,profiles[me])}:null};
 function pruefRang(){const p=profiles[me];if(!p||!stand||stand.id!==me){merkStand();return}
  const n=sterneVon(me,p),a=Rang.rang(stand.n),b=Rang.rang(n);if(b.r>a.r)melden(`${muenze(b,'mini')}<span>Rang ${b.r} erreicht</span>`,[659,784,988,1319]);stand.n=n}
-function sieg(spiel,istTag){const p=profiles[me];p.progress=p.progress||{};const t=tagStand(p),{neu,alle}=Rang.melde(t,spiel,istTag);p.progress._tag=t;p.t=Date.now();saveLocal();push(me);
+function sieg(spiel,istTag){const p=profiles[me];p.progress=p.progress||{};const t=tagStand(p);
+ // Nur speichern, wenn heute noch eine passende Aufgabe offen ist: Der Bienenhof meldet jedes geerntete Glas
+ if(!Rang.aufgaben(t.d).some((a,i)=>a.id===spiel&&t.n[i]<a.z)){pruefRang();return}
+ const {neu,alle}=Rang.melde(t,spiel,istTag);p.progress._tag=t;p.t=Date.now();saveLocal();push(me);
  for(const a of neu)melden(`<span class="coin mini s3"><i class="ic ic-check"></i></span><span>Aufgabe geschafft</span><span class="plus">+${Rang.JE} ${stern}</span>`,[784,1047]);
  if(alle)melden(`<span class="coin mini s3"><i class="ic ic-check"></i></span><span>Alle drei für heute</span><span class="plus">+${Rang.ALLE} ${stern}</span>`,[784,988,1175,1568]);
  pruefRang()}
@@ -535,6 +541,8 @@ addEventListener('message',e=>{
  if(d&&d.t==='spielkiste:sieg'){if(play&&e.source===play.contentWindow&&profiles[me])sieg(play.dataset.id,d.tag);return}
  if(d&&d.t==='spielkiste:save'&&profiles[me]&&GAMES.some(g=>g.id===d.game)){
   const p=profiles[me];p.progress=p.progress||{};p.scores=p.scores||{};
+  // Neues Spiel oder zweites Gerät im Bienenhof: einmal gesammelte Sterne bleiben
+  if(d.game==='bienen3d'&&d.save){const a=(p.progress.bienen3d||{}).stars||{},n=d.save.stars=d.save.stars||{};for(const k in a)n[k]=Math.max(+a[k]||0,n[k]||0)}
   p.progress[d.game]=d.save;p.scores[d.game]=Math.max(scoreOf(p,d.game),+d.score||0);p.t=Date.now();
   saveLocal();push(me);pruefRang();
  }
