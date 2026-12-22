@@ -56,17 +56,17 @@ function boden(s){const k=1024/(BX1-BX0),H=Math.round((BY1-C.KAI)*k);if(!BC){BC=
  for(let i=0;i<240;i++){const x=BX0+R()*1224,y=C.KAI+95+R()*530;g.strokeStyle='rgba(74,152,62,.7)';g.lineWidth=2.2;g.lineCap='round';g.beginPath();for(const q of[-4,0,4]){g.moveTo(x+q*.5,y);g.lineTo(x+q*1.3,y-7+Math.abs(q)*.5)}g.stroke()}
  for(let i=0;i<90;i++){const x=BX0+R()*1224,y=C.KAI+95+R()*530;g.fillStyle=['#fffaf0','#ff9db0','#ffd45e'][Math.floor(R()*3)];for(const[u,v]of[[0,0],[7,3],[-5,5]]){g.beginPath();g.arc(x+u,y+v,2.6,0,7);g.fill()}}
  const we=(P,b,f)=>{g.strokeStyle=f;g.lineWidth=b;g.lineCap=g.lineJoin='round';g.beginPath();P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()};
- const W=[[[70,1590],[330,1594],[560,1587],[1034,1592]],[[108,1400],[104,1590],[110,1742]],[[555,1400],[559,1590]],[[1000,1400],[1004,1590],[998,1742]],[[333,1590],[330,1742]],[[775,1590],[779,1742]],[[108,1742],[440,1746],[1000,1741]]];
+ const W=[[[70,1590],[330,1594],[560,1587],[1034,1592]],[[108,1400],[104,1590],[106,1760]],[[555,1400],[559,1590],[555,1760]],[[1000,1400],[1004,1590],[1002,1760]],[[104,1760],[440,1764],[1004,1759]]];
  for(const p of W)we(p,46,'#d9bf7e');for(const p of W)we(p,39,'#f5dda6');
  // Strandstreifen am Kai und Sandwege
  g.fillStyle='#f5dda6';g.beginPath();g.moveTo(BX0,C.KAI-9);for(let x=BX0;x<=BX1;x+=12)g.lineTo(x,1424+6*Math.sin(x*.021)+4*Math.sin(x*.05));g.lineTo(BX1,C.KAI-9);g.fill();
  for(let i=0;i<200;i++){const x=BX0+R()*1224,y=C.KAI+R()*82;g.fillStyle=R()<.5?'rgba(255,246,214,.7)':'rgba(222,184,120,.45)';g.beginPath();g.ellipse(x,y,3+R()*8,2+R()*3,0,0,7);g.fill()}
  // Pflaster rund um ausgebaute Häuser und auf den Wegen der wachsenden Stadt
  const L=[],su=C.summe(s);s.plots.forEach((p,i)=>{if(p&&p.l>1)L.push([C.PLOTS[i][0],C.PLOTS[i][1]-30,p.l>2?168:135])});const wege=su>7,ganz=su>16;
- const BE=[[333,1484],[775,1484],[555,1668]],da=(x,y)=>!BE.some(([a,b])=>Math.hypot(x-a,(y-b)*1.2)<34)&&(ganz&&x>46&&x<1058&&y<1772||wege&&(Math.abs(y-1392)<30||Math.abs(y-1590)<24&&x>80&&x<1030)||su>4&&y<1372&&x>40&&x<1064||L.some(([a,b,r])=>Math.hypot(x-a,(y-b)*1.15)<r*(.92+.08*Math.sin(x*.09+y*.13))));
+ const BE=[[333,1484],[775,1484]],da=(x,y)=>!BE.some(([a,b])=>Math.hypot(x-a,(y-b)*1.2)<34)&&(ganz&&x>46&&x<1058&&y<1772||wege&&(Math.abs(y-1392)<30||Math.abs(y-1590)<24&&x>80&&x<1030)||su>4&&y<1372&&x>40&&x<1064||L.some(([a,b,r])=>Math.hypot(x-a,(y-b)*1.15)<r*(.92+.08*Math.sin(x*.09+y*.13))));
  const T1=['#ead9bb','#e0cda9','#f1e3c8','#d9c5a2','#e8d2ac'];for(let j=0,y=C.KAI+4;y<1790;y+=20,j++)for(let x=-40+(j%2)*14;x<1160;x+=28){const b=25+R()*0;if(!da(x+13,y+9)){R();R();continue}g.fillStyle='#bfa67f';g.beginPath();g.roundRect(x-1.5,y-1.5,29,21.5,6);g.fill();g.fillStyle=T1[Math.floor(R()*5)];g.beginPath();g.roundRect(x+.5,y+.5,b,17,5.5);g.fill();if(R()<.4){g.fillStyle='rgba(255,255,255,.3)';g.fillRect(x+5,y+3,b-12,2.6)}}
  // Freie Bauplätze
- s.plots.forEach((p,i)=>{if(p)return;const[x,y]=C.PLOTS[i];g.fillStyle='#eccb8c';g.beginPath();g.roundRect(x-72,y-84,144,92,18);g.fill();g.strokeStyle='#fff6df';g.lineWidth=5;g.setLineDash([16,12]);g.stroke();g.setLineDash([])});
+ s.plots.forEach((p,i)=>{if(p)return;const[x,y]=C.PLOTS[i];g.fillStyle='#eccb8c';g.beginPath();g.roundRect(x-72,y-84,144,92,26);g.fill();g.fillStyle='#e2bd7b';for(const[u,v,q]of[[-40,-58,9],[22,-30,12],[46,-64,7],[-18,-14,8]]){g.beginPath();g.ellipse(x+u,y+v,q,q*.5,0,0,7);g.fill()}});
  // Ränder weich in die Hügel übergehen lassen
  g.globalCompositeOperation='destination-out';for(const[x0,x1]of[[BX0,30],[BX1,1074]]){const q=g.createLinearGradient(x0,0,x1,0);q.addColorStop(0,'#000');q.addColorStop(.2,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(Math.min(x0,x1),C.KAI+20,90,640)}const q=g.createLinearGradient(0,BY1,0,1850);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(BX0,1850,BX1-BX0,120);g.globalCompositeOperation='source-over';
  BT.needsUpdate=true}
@@ -77,7 +77,7 @@ function kai(){const b=new M.Bau();same=5;// Kaimauer aus runden Steinen, Holzbo
  const T0=(x,y,f)=>{const n=b.l.length,m=b.g.length;f(b);for(const g of[...b.l.slice(n),...b.g.slice(m)])g.translate(X(x),BODEN,Z(y))};
  for(const x of[136,470,640,968])T0(x,1364,b=>M.laterne(b,0,0,46));T0(216,1300,b=>M.kiste(b,0,-14,14));T0(538,1290,b=>{M.fass(b,-8,0,.9);M.fass(b,9,6,.9)});T0(876,1300,b=>{M.kiste(b,-8,0,15);M.kiste(b,9,4,12)});
  for(const[x,y,bl]of[[42,1470,F.rosa],[1062,1470,F.lila],[40,1660,F.weiss],[1066,1650,F.rosa],[330,1800,F.lila],[560,1806,F.rosa],[790,1800,F.weiss]])T0(x,y,b=>M.busch(b,0,0,15,bl));
- for(const[x,y]of[[333,1484],[775,1484],[555,1668]])T0(x,y,b=>{M.baum(b,0,0,.92);M.busch(b,-14,14,7,F.rosa);M.busch(b,15,12,7,F.weiss)});
+ for(const[x,y]of[[333,1484],[775,1484]])T0(x,y,b=>{M.baum(b,0,0,.92);M.busch(b,-14,14,7,F.rosa);M.busch(b,15,12,7,F.weiss)});
  T0(1040,1375,b=>{b.box(40,4,14,F.holzh,0,11,0,{r:1.2});b.box(40,13,3.4,F.holzh,0,17,-7,{r:1.2});for(const q of[-15,15])b.box(4,12,12,F.dunkel,q,0,0,{r:1})});
  const g=b.fertig();return g}
 function baeume(s){const b=new M.Bau();same=s>0?31:47;let n=0;for(let i=0;i<400&&n<46;i++){const y=60+R()*2000,x=s>0?1120+R()*900:-20-R()*900,h=land(x,y);if(h<18||h>150||y>C.KAI&&Math.max(x-1060,44-x)<60)continue;n++;const a=b.l.length;M.baum(b,0,0,.85+R()*.7);for(const g of b.l.slice(a))g.translate(X(x),h-3,Z(y))}return b.fertig()}
@@ -104,6 +104,6 @@ function wolken(){const G=[5,23,61].map(sd=>wolkenform(sd,6)),L=[[],[],[]];same=
  return{MS,setz(sicht,t,dt){MS.forEach((m,k)=>{let i=0;for(const w of L[k]){const z=w.fest&&sicht>1600||w.d>sicht+w.r*.66||w.fest?1:0;if(w.s==null)w.s=z;else if(z<w.s)w.s=Math.max(z,w.s-dt*1.9);else w.s=Math.min(z,w.s+dt);
    const e=w.s>=1?1:w.s*(1+.45*Math.sin(w.s*Math.PI)),r=w.r*e||.001,at=1+.035*Math.sin(t*.6+w.ph);if(w.s<=0)continue;A.makeRotationY(w.dr);A.scale(V.set(r*at,r*.84/at,r*at));A.setPosition(X(w.x)+Math.sin(t*.16+w.ph)*13,20+w.h+Math.sin(t*.45+w.ph)*4+(w.fest?16:0)+(1-w.s)*50,Z(w.y));m.setMatrixAt(i++,A)}m.count=i;if(m.children[0])m.children[0].count=i;m.visible=i>0;m.instanceMatrix.needsUpdate=true})}}}
 window.Welt={X,Z,ZS,BODEN,hoehe,boden,bau(sz){const w=wasser();sz.add(w);for(let k=0;k<5;k++)sz.add(inselNetz(k));sz.add(kueste(1),kueste(-1),kai(),schmuck(),baeume(1),baeume(-1));
- boden(C.fresh());const g=new T.PlaneGeometry(BX1-BX0,(BY1-C.KAI)*ZS);g.rotateX(-Math.PI/2);const BW=new T.MeshStandardMaterial({map:BT,roughness:.92,transparent:true}),BK=new T.MeshToonMaterial({map:BT,gradientMap:M.stufen,transparent:true}),b=new T.Mesh(g,BW);b.position.set(X((BX0+BX1)/2),BODEN+.6,(Z(C.KAI)+Z(BY1))/2);b.receiveShadow=true;sz.add(b);
+ boden(C.fresh());const g=new T.PlaneGeometry(BX1-BX0,(BY1-C.KAI)*ZS);g.rotateX(-Math.PI/2);const BW=new T.MeshStandardMaterial({map:BT,roughness:.92,transparent:true,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:900}),BK=new T.MeshToonMaterial({map:BT,gradientMap:M.stufen,transparent:true,polygonOffset:true,polygonOffsetFactor:1.5,polygonOffsetUnits:900}),b=new T.Mesh(g,BW);b.position.set(X((BX0+BX1)/2),BODEN+.6,(Z(C.KAI)+Z(BY1))/2);b.receiveShadow=true;sz.add(b);
  const wr=M.wrack();wr.position.set(X(880),-4,Z(607));wr.rotation.set(.22,.35,.1);wr.scale.setScalar(1.15);const ru=M.ruine();ru.position.set(X(380),insel(4,400,285)-2,Z(285));ru.scale.setScalar(1.35);const wo=wolken();sz.add(wr,ru,...wo.MS);return{wasser:w,wolken:wo,paare:[[LW,LC],[BW,BK],[WM.weich,WM.comic]]}}};
 })();
