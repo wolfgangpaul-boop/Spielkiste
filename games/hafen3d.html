@@ -13,21 +13,21 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen drei Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="hafen3d-core.js?v=254"></script><script src="hafen3d-modelle.js?v=254"></script>
+<script src="hafen3d-core.js?v=256"></script><script src="hafen3d-modelle.js?v=256"></script>
 <script>
 /* Spielstand vor der Szene laden: die Küste bestimmt Inseln, Strömungen und Hausfarben. #klippen und #nebel sind eigene Proben direkt an der zweiten und dritten Küste */
 window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen')?2:h.includes('nebel')?3:0,KEY='spielkiste.hafen3d'+['','','.klippen','.nebel'][kl];if(h.includes('neu')){localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname+location.search+h.replace(/-?neu/,'').replace(/^#-?$/,''))}
  let s=null;try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)s=Object.assign(C.fresh(),o)}catch(e){}
  const ss=sessionStorage,vorn=ss.getItem('h3d')==='vorn';
- if(!s){s=C.fresh();if(kl&&!vorn){const p=(id,l)=>({id,l}),voll=()=>Object.assign(s,{turm:4,karte:C.STUECKE,schiffe:5,fahrten:60,gefahren:4,rate:[4,.5,.3],plots:[p('saege',3),p('markt',3),p('wohn',3),p('lager',3),p('wohn',2),p('werft',3),p('raeu',3),p('wohn',2)],boote:[{kap:1},{kap:1},{kap:1},{kap:1}],tips:{ziel:1,weg:1,miete:1,kap:1,oben:1,kette:1,heuer:1,turm:1,bau:1,holz:1,stein:1,stueck:1,karte:1}});for(let k=2;k<=kl;k++){voll();C.segle(s,k)}
+ if(!s){s=C.fresh();if(kl&&!vorn){const p=(id,l)=>({id,l}),voll=()=>Object.assign(s,{turm:4,karte:C.STUECKE,schiffe:5,fahrten:60,gefahren:4,rate:[4,.5,.3],dorf:1,plots:[p('raeu',3),p('lager',3),p('markt',3),p('werft',3),p('saege',3),p('wohn',3),p('wohn',2),p('stein',3)],boote:[{kap:1},{kap:1},{kap:1},{kap:1}],tips:{ziel:1,weg:1,miete:1,kap:1,oben:1,kette:1,heuer:1,turm:1,bau:1,holz:1,stein:1,stueck:1,karte:1}});for(let k=2;k<=kl;k++){voll();C.segle(s,k)}
   // Die Nebelprobe beginnt mit Leuchtfeuer, damit die erste Boje gleich zu sehen ist
-  if(kl===3){s.turm=1;s.fahrten=5;s.gefahren=1;s.t=300;s.h=40;s.plots[0]=p('saege',1);s.plots[1]=p('markt',1)}}}
+  if(kl===3){s.turm=1;s.fahrten=5;s.gefahren=1;s.t=300;s.h=40;s.plots[4]=p('saege',1);s.plots[2]=p('markt',1);s.boote[0].kap=1}}}
  // Wer noch nie gefahren ist, bekommt Fietes Einführung bei jedem Öffnen wieder
  if(!s.fahrten&&s.tips)for(const k of['ziel','weg','strom'])if(k!=='ziel'||s.kueste===1)delete s.tips[k];
  // nach einer Reise oder einem Neubeginn geht es ohne Startbild weiter
  const gleich=!!ss.getItem('h3d');ss.removeItem('h3d');C.kueste(s.kueste);C.anpassen(s);Modelle.palette(s.kueste);return{s,KEY,start:!gleich&&!!s.fahrten}})();
 </script>
-<script src="weg3d.js?v=254"></script><script src="hafen3d-welt.js?v=254"></script><script src="hafen3d-beiwerk.js?v=254"></script>
+<script src="weg3d.js?v=256"></script><script src="hafen3d-welt.js?v=256"></script><script src="hafen3d-beiwerk.js?v=256"></script>
 <style>
 /* Hafen als echte 3D-Szene. Regeln aus hafen3d-core.js, eigener Spielstand, hat mit games/hafen.html nichts zu tun */
 html{background:#7fc4d6;position:fixed;inset:0;overflow:hidden}
@@ -98,8 +98,8 @@ body:has(#karte:not([hidden])) :is(#hab,#ziel,#best,#kb,#flug,.co-tip,.co-dot,#w
 .co-dot{display:none!important}.wink{animation:puls 1s ease-in-out infinite}
 .co-tip button,.co-tip small,.co-tip br{display:none!important}.co-tip{background-color:var(--creme)!important;color:var(--lin)!important;border:3px solid var(--lin)!important;box-shadow:0 4px 0 var(--lin)!important;border-radius:22px!important;padding:11px 18px 11px 66px!important;min-height:64px;background-image:url(../art/hafen3d/fiete.webp)!important;background-size:52px!important;background-position:8px 50%!important;background-repeat:no-repeat!important;text-align:left!important;display:flex!important;align-items:center;pointer-events:none;width:max-content!important;max-width:calc(100vw - 28px)}
 @media(max-width:380px){#hab{font-size:16px;gap:10px}#hab img{height:24px;width:23px}}@media(max-height:620px){#wahl{padding:18px 24px 22px}#anfang{top:16px;padding:20px 28px 24px}#anfang img{aspect-ratio:2/1}#reihe button{height:52px}}
-/* Im Dorf arbeiten die Leute unten im Bild: Fiete spricht oben über den Wolken, damit Wald und Steinbruch frei bleiben */
-html[data-dorf] .co-tip{top:calc(122px + env(safe-area-inset-top))!important;bottom:auto!important}html[data-dorf] body:has(#best:not([hidden])) .co-tip{top:calc(178px + env(safe-area-inset-top))!important}
+/* Die Leute arbeiten unten im Bild: Fiete spricht oben über den Wolken, damit Wald und Steinbruch frei bleiben */
+html .co-tip{top:calc(122px + env(safe-area-inset-top))!important;bottom:auto!important}body:has(#best:not([hidden])) .co-tip{top:calc(178px + env(safe-area-inset-top))!important}
 /* Fliegende Beute und Zahlen bleiben hinter dem Baufenster */
 #wahl,#anfang,#karte,#start{z-index:7!important}.co-tip,#wie{text-wrap:balance}
 </style>
@@ -118,7 +118,7 @@ html[data-dorf] .co-tip{top:calc(122px + env(safe-area-inset-top))!important;bot
 </main>
 <script>
 {
-document.documentElement.classList.remove('pcwide');document.documentElement.dataset.skin='hafen';if(ProbeCore.D)document.documentElement.dataset.dorf='';
+document.documentElement.classList.remove('pcwide');document.documentElement.dataset.skin='hafen';
 const T3=THREE,C=ProbeCore,M=Modelle,{X,Z,ZS,BODEN}=Welt,$=id=>document.getElementById(id),cv=$('cv'),A='../art/hafen3d/';
 const KEY=START.KEY,TEST=location.hash.includes('test'),HALT=location.hash.includes('halt'),KU=C.KU;let s=START.s,fort=0,T=0,start=START.start&&!HALT;
 // Bild eines Hauses in den Farben dieser Küste
@@ -195,7 +195,7 @@ function handel(dt){const h=w.schiff,o=HS_;o.visible=!!h;if(!h)return;const ry=-
 // ---------- Häuser und Leuchtturm: fallen beim Bauen vom Himmel und federn nach ----------
 const HA=[],geistM=M.mat.clone();geistM.transparent=true;geistM.opacity=.62;const geistG=M.glut.clone();geistG.transparent=true;geistG.opacity=.62;let turm=null,geistN=null;
 const weg=o=>{if(!o)return;sz.remove(o);o.traverse(q=>q.isMesh&&q.geometry.dispose())};
-const DREH=C.D?[.24,.05,-.09,-.27,.12,-.06,.1,-.16]:[.24,.05,-.09,-.27,.17,-.06,.1,-.2],hs=i=>C.fest(i)?.88:1.13,ort=i=>i==='t'?[X(885),Welt.hoehe(885,1168)-2,Z(1168)]:[X(C.PLOTS[i][0]),BODEN,Z(C.PLOTS[i][1]-40)];
+const DREH=[.24,.05,-.09,-.27,.12,-.06,.1,-.16],hs=i=>C.fest(i)?.88:1.13,ort=i=>i==='t'?[X(885),Welt.hoehe(885,1168)-2,Z(1168)]:[X(C.PLOTS[i][0]),BODEN,Z(C.PLOTS[i][1]-40)];
 function stellen(neu){s.plots.forEach((p,i)=>{const k=p?p.id+p.l:'';if(HA[i]&&HA[i].k===k||!HA[i]&&!k)return;weg(HA[i]);HA[i]=null;if(!p)return;const o=HA[i]=M.haus(p.id,p.l);o.k=k;o.position.set(...ort(i));o.rotation.y=DREH[i];o.scale.setScalar(hs(i));if(neu===i)o.neu=T;sz.add(kleid(o))});
  if(!turm||turm.k!==s.turm){weg(turm);turm=M.turm(s.turm);turm.k=s.turm;turm.position.set(...ort('t'));turm.rotation.y=-.18;if(neu==='t')turm.neu=T;sz.add(kleid(turm))}}
 // Was mit der Stadt dazukommt: Stege und Kaimauer steigen aus dem Wasser, Wildnis weicht freien Plätzen
@@ -218,12 +218,12 @@ const kegel=(()=>{const n=18,P=[],F=[],I=[];for(let j=0;j<=6;j++)for(let i=0;i<=
 function licht(){kegel.forEach((m,j)=>{m.visible=!!turm&&(turm.neu==null||T-turm.neu>.3)&&(strahl>0?!j:s.turm>1);if(!m.visible)return;m.position.set(turm.position.x,turm.position.y+turm.userData.licht,turm.position.z);const R=strahl>0?s.nebel*1.15:300+s.turm*70;m.rotation.y=strahl>0?-.25+(1-strahl)*(Math.PI+.5):T*.45+j*Math.PI;m.scale.set(R,1,R*(strahl>0?1.5:1));m.material.opacity=strahl>0?.95:.34})}
 // ---------- Bewohner und Möwen ----------
 const SX=[104,333,555,775,965],SY=[1366,1590,1762],PP=[],MO=[];
-function leute(){const n=Math.min(C.D?st>1?4:8:14,Math.max(1,C.leute(s)-1)+Math.floor(C.summe(s)/(C.D?5:3)));while(PP.length<n){const i=PP.length,p={i:Math.floor(zu01()*5),j:zu01()<.6||!Welt.VOLL(s)?0:2,z:null,w:zu01()*3,v:24+zu01()*14,o:M.person(i%8),a:0};if(p.j)p.i=1+p.i%3;p.x=SX[p.i];p.y=SY[p.j];p.o.scale.setScalar(1.2);sz.add(kleid(p.o));PP.push(p)}}
+function leute(){const n=Math.min(st>1?4:8,Math.max(1,C.leute(s)-1)+Math.floor(C.summe(s)/5));while(PP.length<n){const i=PP.length,p={i:Math.floor(zu01()*5),j:zu01()<.6||!Welt.VOLL(s)?0:2,z:null,w:zu01()*3,v:24+zu01()*14,o:M.person(i%8),a:0};if(p.j)p.i=1+p.i%3;p.x=SX[p.i];p.y=SY[p.j];p.o.scale.setScalar(1.2);sz.add(kleid(p.o));PP.push(p)}}
 function laufen(dt){for(const p of PP){if(p.hops!=null&&T-p.hops>.7)p.hops=null;if(p.w>0)p.w-=dt;else{if(!p.z){const o=[],q=p.i===2,l=p.j===2?1:0;if(p.j!==1){if(p.i>l)o.push([p.i-1,p.j]);if(p.i<4-l)o.push([p.i+1,p.j])}if(q){if(p.j)o.push([p.i,p.j-1]);if(p.j<2&&(p.j<1||Welt.VOLL(s)))o.push([p.i,p.j+1])}[p.i,p.j]=o[Math.floor(zu01()*o.length)];p.z=[SX[p.i]+spr(9),SY[p.j]+spr(6)]}
    const dx=p.z[0]-p.x,dy=p.z[1]-p.y,d=Math.hypot(dx,dy*ZS),r=p.v*dt;p.ziel=Math.atan2(dx,dy*ZS);if(d<=r){p.x=p.z[0];p.y=p.z[1];p.z=null;if(zu01()<.35){p.w=1+zu01()*4;p.ziel=spr(.7)}}else{p.x+=dx/d*r;p.y+=dy/d*r}}
   let da=(p.ziel||0)-p.a;da=Math.atan2(Math.sin(da),Math.cos(da));p.a+=da*Math.min(1,dt*8);const g=p.w>0?0:1,h=p.hops!=null?Math.abs(Math.sin((T-p.hops)/.7*Math.PI*2))*22:0;p.o.position.set(X(p.x),BODEN+1+Math.abs(Math.sin(T*8+p.v))*3.4*g+h,Z(p.y));p.o.rotation.set(0,p.a,Math.sin(T*8+p.v)*.09*g)}}
 // ---------- Dorf: Wald, Holzfäller, Steinhauer, Träger und die Leute in den Häusern ----------
-const WALD=C.D?[new Schar(M.fischGeo('fichte'),M.mat,16,{sch:1}),new Schar(M.fischGeo('laub'),M.mat,16,{sch:1}),new Schar(M.fischGeo('stumpf'),M.mat,16)]:null,FG=1.18,BR=C.D?new Schar(M.fischGeo('brocken'),M.mat,C.FELS.length*C.BROCKEN+3,{sch:1}):null;
+const WALD=[new Schar(M.fischGeo('fichte'),M.mat,16,{sch:1}),new Schar(M.fischGeo('laub'),M.mat,16,{sch:1}),new Schar(M.fischGeo('stumpf'),M.mat,16)],FG=1.18,BR=new Schar(M.fischGeo('brocken'),M.mat,C.FELS.length*C.BROCKEN+3,{sch:1});
 // Bäume am Rand, die niemand fällt: der Wald geht links aus dem Bild hinaus
 const RAND=[[64,1662],[44,1706],[70,1742],[28,1766],[74,1788],[8,1672],[36,1636]];
 function wald(){if(!WALD)return;for(const q of WALD)q.an();const baum=(x,y,i,g,rz,wa)=>WALD[(i*7+3)%5<3?0:1].setz(X(x),BODEN,Z(y),(.92+(i*37%10)*.026)*g,0,i*1.7,(rz||0)+(wa||0)+Math.sin(T*.9+x*.02)*.012);
@@ -233,7 +233,7 @@ function wald(){if(!WALD)return;for(const q of WALD)q.an();const baum=(x,y,i,g,r
  RAND.forEach(([x,y],i)=>baum(x,y,i+11,1.05));for(const q of WALD)q.aus()}
 // Der Bruch: An jeder Stelle liegt ein Stapel Brocken. Der oberste wackelt unter der Hacke, bricht heraus und wird weggetragen
 const LAGE=[[-13,-5,0],[12,-6,0],[-1,6,0],[-7,-3,15],[7,-2,15]];
-function bruch(){if(!BR)return;BR.an();C.FELS.forEach(([x,y],i)=>{const a=w.arb.find(a=>a.id==='stein'&&a.o===i&&(a.st==='werk'||a.st==='pause')),n=w.fels[i],f=T-((BR.neu||[])[i]==null?-9:BR.neu[i]);
+function bruch(){BR.an();C.FELS.forEach(([x,y],i)=>{const a=w.arb.find(a=>a.id==='stein'&&a.o===i&&(a.st==='werk'||a.st==='pause')),n=w.fels[i],f=T-((BR.neu||[])[i]==null?-9:BR.neu[i]);
   for(let j=0;j<n+(a&&a.st==='pause'?1:0);j++){const[u,v,h]=LAGE[j%5],ab=j===n,m=j===n-1&&a&&a.st==='werk';let px_=X(x)+u,py=BODEN+h,pz=Z(y)+v,rx=0,rz=0,g=1;
    if(f<1.2){const q=Math.max(0,1-Math.max(0,f-j*.09)/.6);py+=75*q*q;pz-=34*q;rx=q*3;rz=q*2}
    if(m){const k=1-a.t/C.ARBEIT.stein.zeit,z=Math.max(0,Math.sin(T*7+1));rz=(a.x<x?1:-1)*k*.22+Math.sin(T*42)*.05*z;py+=k*2}
@@ -248,12 +248,12 @@ function figurZeig(o,x,y,a,geht,tut,last,gr){let d=a-o.r;d=Math.atan2(Math.sin(d
 const AR=new Map(),HE=[],TR=[];let figNr=0;const neuFig=(art,j)=>{const o=figur(art,j);o.id_=figNr++;return o};
 // Weg zwischen einem Haus und dem Steg über die Straßen der Stadt
 const strasse=(i,bx)=>{const[x,y]=C.PLOTS[i],v=i<4?1592:1758;return[[x,y+6],[x,v],[557,v],[557,1368],[bx,1368],[bx,1346]]};
-function traeger(bx){const i=C.D.FEST&&s.plots.findIndex(p=>p&&p.id==='markt');if(i==null||i<0||!C.D)return;let t=TR.find(t=>!t.an);if(!t){if(TR.length>=(st>1?1:3))return;TR.push(t={o:neuFig('traeger',TR.length)})}Object.assign(t,{an:1,P:strasse(i,bx),k:0,um:1,t:0,x:C.PLOTS[i][0],y:C.PLOTS[i][1]+6,a:0,last:null,gr:0,i})}
+function traeger(bx){const i=s.plots.findIndex(p=>p&&p.id==='markt');if(i<0)return;let t=TR.find(t=>!t.an);if(!t){if(TR.length>=(st>1?1:3))return;TR.push(t={o:neuFig('traeger',TR.length)})}Object.assign(t,{an:1,P:strasse(i,bx),k:0,um:1,t:0,x:C.PLOTS[i][0],y:C.PLOTS[i][1]+6,a:0,last:null,gr:0,i})}
 // In jedem Haus arbeitet jemand: Stellen neben und vor dem Haus, zwischen denen Sachen hin- und hergetragen werden
 const STELLE={markt:[[-34,26],[30,28],[-70,16]],werft:[[-26,30],[34,28],[0,34]],raeu:[[-30,24],[66,14],[20,30]],lager:[[-44,20],[8,24],[60,24]]};
 function helfer(){for(const o of HE)o.da=0;s.plots.forEach((p,i)=>{if(!p||!STELLE[p.id])return;const n=st>1?1:p.l>2?2:1;for(let j=0;j<n;j++){let h=HE.find(h=>h.i===i&&h.j===j&&h.id===p.id);if(!h)HE.push(h={i,j,id:p.id,o:neuFig(p.id,j),z:j,t:2,x:C.PLOTS[i][0]+STELLE[p.id][j][0],y:C.PLOTS[i][1]+STELLE[p.id][j][1],a:0});h.da=1}});for(const h of HE)h.o.visible=!!h.da}
 const gehe=(q,x,y,v)=>{const dx=x-q.x,dy=y-q.y,d=Math.hypot(dx,dy*ZS),l=v*DT;if(d<=l){q.x=x;q.y=y;return true}q.a=Math.atan2(dx,dy*ZS);q.x+=dx/d*l;q.y+=dy/d*l;return false};
-function dorf(){if(!C.D)return;wald();bruch();
+function dorf(){wald();bruch();
  for(const a of w.arb){let o=AR.get(a);if(!o){AR.set(a,o=neuFig(a.id==='saege'?'holz':'stein',a.j));o.auf=T}const tut=a.st==='werk';figurZeig(o,a.x,a.y,a.a,a.st==='hin'||a.st==='heim',tut,a.last,Math.min(1,(T-o.auf)*2.5));
   if(tut&&DT){const n=Math.floor((T*3.5+o.id_*.65)/Math.PI);if(n!==o.schlag){o.schlag=n;const[bx,by]=C.ARBEIT[a.id].O[a.o],hz=a.id==='saege';wurf(hz?4:8,()=>({x:X(bx)+spr(6),y:BODEN+(hz?14:20),z:Z(by)+10,vx:spr(70),vy:50+zu01()*60,vz:20+zu01()*40,g:260,r:hz?2.6:3.2,c:hz?0xe6bb7c:0xe0d7c8,L:.6}))}}
 }
@@ -296,7 +296,7 @@ function wege(){punkte.an();w.boote.forEach((b,i)=>{if(b.st==='faehrt'&&!(zug&&z
 // Fiete zeigt die erste Fahrt vor: derselbe Weg, der beim Malen entsteht, wächst vom Boot durch die Fische
 let probe=null;function vormalen(){const k=tippt(),b=w.boote[0];if(k!=='weg'&&k!=='strom'||zug||b.st!=='liegt')return;probe=probe||C.teile(C.fahrbar([[b.x,b.y],...(KU===2?[[405,1165],[500,1150],[600,1140]]:[[405,1160],[505,1115],[605,1080]])]),12);const u=Math.min(1,(T%3.4)/2.3),P=probe.slice(0,Math.max(2,Math.ceil(probe.length*u*u*(3-2*u)))),e=P[P.length-1];strecke(P,0,FARBE[0],6.5,0);punkte.setz(X(e[0]),3,Z(e[1]),12,0,0,0,FARBE[0],3)}
 // Ein pulsierendes Plus, wo man gerade bauen kann: beim nächsten Ziel, auf einem freien Platz und an Häusern, die wachsen können
-function marken(){const P=zeichen.plus;P.an();if(!zug&&wahl===null&&!strahl){const pu=1+.17*Math.sin(T*4.6),g=(x,y,z,k)=>P.setz(x,y,z,k*pu,-.62,0,0),z=C.ziel(s),zi=z&&C.kann(s,z.c)?z.i:-1,kauf=i=>i>=0&&C.wahl(s,i).some(id=>C.kann(s,C.HAUS[id].c[0])),fr=s.plots[zi]===null?zi:C.freier(s),frei=kauf(fr)?fr:-1;w.boote.forEach((b,i)=>{if(b.st==='liegt'&&s.fahrten&&!s.boote[i].kap&&!(C.D&&!i)&&s.gefahren>i&&C.kann(s,C.KAPITAEN[i].c))g(X(b.x)+40,34,Z(b.y)+4,.72)});s.plots.forEach((p,i)=>{const[x,y,q]=ort(i);if(p){if(C.kann(s,C.HAUS[p.id].c[p.l]))g(x+58,y+66,q+62,.72)}else if(i===frei)g(x,y+30,q+6,1.05)});if(C.kann(s,C.TURM.c[s.turm])){const[x,y,q]=ort('t');g(x+58,y+60,q+44,1)}}P.aus()}
+function marken(){const P=zeichen.plus;P.an();if(!zug&&wahl===null&&!strahl){const pu=1+.17*Math.sin(T*4.6),g=(x,y,z,k)=>P.setz(x,y,z,k*pu,-.62,0,0),z=C.ziel(s),zi=z&&C.kann(s,z.c)?z.i:-1,kauf=i=>i>=0&&C.wahl(s,i).some(id=>C.kann(s,C.HAUS[id].c[0])),fr=s.plots[zi]===null?zi:C.freier(s),frei=kauf(fr)?fr:-1;w.boote.forEach((b,i)=>{if(b.st==='liegt'&&s.fahrten&&!s.boote[i].kap&&i&&s.gefahren>i&&C.kann(s,C.KAPITAEN[i].c))g(X(b.x)+40,34,Z(b.y)+4,.72)});s.plots.forEach((p,i)=>{const[x,y,q]=ort(i);if(p){if(C.kann(s,C.HAUS[p.id].c[p.l]))g(x+58,y+66,q+62,.72)}else if(i===frei)g(x,y+30,q+6,1.05)});if(C.kann(s,C.TURM.c[s.turm])){const[x,y,q]=ort('t');g(x+58,y+60,q+44,1)}}P.aus()}
 function rauch(dt){for(let i=0;i<8;i++){const p=s.plots[i];if(!p||p.id!=='raeu'&&p.id!=='wohn'||geistN&&geistN.i===i)continue;const o=HA[i];if(!o)continue;o.ra=(o.ra||0)+dt;if(o.ra<(p.id==='raeu'?.34:.9))continue;o.ra=0;const l=p.l,q=o.position,x=p.id==='raeu'?(l>2?[-38,0,38][Math.floor(zu01()*3)]:[88,106][l-1]*.2):[28,104*.32,-138*.32][l-1],y=p.id==='raeu'?[115,128,150][l-1]:[80,100,130][l-1];wurf(1,()=>({x:q.x+x*hs(i),y:q.y+y*hs(i),z:q.z-6,vx:12+zu01()*8,vy:32,vz:-5,r:p.id==='raeu'?14:9,c:0xf6efe8,L:2.2,wachs:1}))}}
 // ---------- Nächstes Ziel und Ladung beim Malen ----------
 const DREI=['taler','bretter','block'];let zk='';const reif=()=>C.bereit(s)&&!!C.KUESTEN[s.kueste+1];
@@ -310,7 +310,7 @@ function fangZeig(e){const f=$('fang');if(!zug){f.hidden=true;return}const K=[..
  f.hidden=false;const W=f.offsetWidth;f.style.transform=`translate(${Math.max(6,Math.min(VW-W-6,e.clientX-W/2))}px,${Math.max(60,e.clientY-96)}px)`}
 // ---------- Kopfzeile und fliegende Beute ----------
 const HAB={ht:-1,hh:-1,hs:-1};
-function kopf(){for(const[id,v]of[['ht',s.t],['hh',s.h],['hs',s.s]]){const n=Math.floor(v);if(n===HAB[id])continue;const e=$(id);if(HAB[id]>=0&&(n>HAB[id]+2||id!=='ht'&&n>HAB[id])){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}HAB[id]=n;e.lastElementChild.textContent=fmt(n)}zielZeig();bestZeig();const kn=C.neueKueste(s)?(s.karte||0)+'/'+C.STUECKE:'';$('kb').hidden=!(s.karte||Object.keys(s.haefen).length)||wahl!==null;if($('kn').textContent!==kn)$('kn').textContent=kn;$('hh').style.visibility=s.h||(C.D?C.stufe(s,'saege'):C.summe(s))?'':'hidden';$('hs').style.visibility=s.s||(C.D?C.stufe(s,'stein'):s.turm)?'':'hidden'}
+function kopf(){for(const[id,v]of[['ht',s.t],['hh',s.h],['hs',s.s]]){const n=Math.floor(v);if(n===HAB[id])continue;const e=$(id);if(HAB[id]>=0&&(n>HAB[id]+2||id!=='ht'&&n>HAB[id])){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}HAB[id]=n;e.lastElementChild.textContent=fmt(n)}zielZeig();bestZeig();const kn=C.neueKueste(s)?(s.karte||0)+'/'+C.STUECKE:'';$('kb').hidden=!(s.karte||Object.keys(s.haefen).length)||wahl!==null;if($('kn').textContent!==kn)$('kn').textContent=kn;$('hh').style.visibility=s.h||C.stufe(s,'saege')?'':'hidden';$('hs').style.visibility=s.s||C.stufe(s,'stein')?'':'hidden'}
 const bogen=(e,a,b,h,ms,v,s1)=>{$('flug').append(e);const K=[];for(let i=0;i<=8;i++){const u=i/8,q=u*u*(3-2*u);K.push({transform:`translate(${a.x+(b.x-a.x)*q-17}px,${a.y+(b.y-a.y)*q-17-Math.sin(u*Math.PI)*h}px) scale(${1+(s1-1)*u})`})}e.style.transform='translate(-99px,-99px)';e.animate(K,{duration:ms,delay:v,fill:'backwards'}).onfinish=()=>e.remove()};
 function fliegt(b,a,ziel,n,v){const r=$(ziel).firstElementChild.getBoundingClientRect(),z={x:r.left+r.width/2,y:r.top+r.height/2};for(let i=0;i<Math.min(n,8);i++){const e=new Image();e.src=A+b+'.webp';bogen(e,{x:a.x+(i%3-1)*18,y:a.y+(i%2)*10},z,60,760,v+i*65,.8)}}
 // Zweifach und dreifach: jedes Mal ein höherer Ton und eine größere Zahl
@@ -330,7 +330,7 @@ const PFEIL=`<img class="pf" src="${A}pfeilr.webp" alt="danach">`,symb=k=>`<img 
 function vergleich(o){const z=o.boot?(j,c)=>`<span class="${c}"><img src="${A}boot${j+1}.webp" alt="">${C.BOOTE[j].n}</span>`:(v,c)=>`<span class="${c}">${fmt(v)}<img src="${A+o.b}.webp" alt=""></span>`,neu=o.n!=null;return`<p>${o.t}</p><div class="vgl${o.boot?' boot':''}">${z(o.a,neu?'':'dann')}${neu?PFEIL+z(o.n,'dann'):''}</div>`}
 function mehrZeig(i){const o=C.nutzen(s,i),e=$('mehr');$('wie').hidden=true;e.hidden=false;e.innerHTML=i==='t'?`<p>Im Meer findest du</p><div class="vgl"><span class="see">${o.da.map(symb).join('')}</span>${o.neu.length?PFEIL+`<span class="see dann">${o.neu.map(symb).join('')}</span>`:''}</div>`+(o.m?vergleich(o.m):''):vergleich(o)}
 function nimm(id,ton){if(ton)Sound.play('tap');const i=wahl,p=i==='t'?null:s.plots[i];geist={i,id};geistZeig();const H=bau(id,i),l=id==='t'?s.turm:p?p.l:0;
- $('was').textContent=H.n;$('wie').textContent=id==='k'?(C.D?'Fährt allein raus und fischt.':'Fährt deinen letzten Weg allein.'):id==='t'?'Sein Licht vertreibt den Nebel.':H.was;if(l&&(id!=='t'||s.turm))mehrZeig(i);else{$('mehr').hidden=true;$('wie').hidden=false}geist.c=id==='k'?H.c:H.c[l];knopf(true);platz()}
+ $('was').textContent=H.n;$('wie').textContent=id==='k'?'Fährt allein raus und fischt.':id==='t'?'Sein Licht vertreibt den Nebel.':H.was;if(l&&(id!=='t'||s.turm))mehrZeig(i);else{$('mehr').hidden=true;$('wie').hidden=false}geist.c=id==='k'?H.c:H.c[l];knopf(true);platz()}
 let kz='';function knopf(neu){if(!geist)return;const ok=C.kann(s,geist.c),z=preis(geist.c)+ok;if(z===kz&&!neu)return;kz=z;$('tun').disabled=!ok;$('tun').innerHTML=(ok?geist.id==='k'?'<b>Anheuern</b>':'<b>Bauen</b>':'')+preis(geist.c);for(const e of $('reihe').children){e.classList.toggle('an',e.dataset.id===geist.id);const H=C.HAUS[e.dataset.id];e.classList.toggle('geht',!H||C.kann(s,H.c[s.plots[wahl]?s.plots[wahl].l:0]))}}
 $('tun').onclick=()=>{const i=wahl,id=geist&&geist.id;if(!id||(id==='t'?!C.bauTurm(s):id==='k'?!C.heuer(s,+i[1]):!C.bau(s,i,id)))return;zu();if(id==='k'){const j=+i[1],b=w.boote[j];BO[j].stups=T;konfetti(X(b.x),60,Z(b.y),26);Sound.play('win');store();kopf();return}stellen(i);for(const p of PP)if(zu01()<.7)p.hops=T+zu01()*.3;
  if(id==='t'){strahl=1;layout();Sound.play('win')}else{Sound.play('ding');s.boote.forEach((_,j)=>{if(!w.boote[j]){C.bootNeu(s,w,j);akt=j}});Welt.boden(s,true);stadt(1);leute();helfer()}store();kopf()};
@@ -338,7 +338,7 @@ $('tun').onclick=()=>{const i=wahl,id=geist&&geist.id;if(!id||(id==='t'?!C.bauTu
 let tip=null;const nah=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
 const turmDa=e=>{const[x,y,z]=ort('t'),h=[84,120,120,195,260][s.turm],a=px(885,1168,y),b=px(885,1168,y+h);return Math.abs(e.x-a.x)<Math.max(34,Math.abs(px(945,1168,y).x-a.x))&&e.y<a.y+22&&e.y>b.y-12};
 cv.addEventListener('pointerdown',e=>{if(start||zug||e.button>0)return;const q={x:e.clientX,y:e.clientY},p=karte(q.x,q.y);tip={id:e.pointerId,p,px:q.x,py:q.y};
- let bi=-1,bd=Math.max(44,px(640,1300).x-px(552,1300).x);w.boote.forEach((b,i)=>{const d=nah(px(b.x,b.y,14),q);if(d<bd){bd=d;bi=i}});tip.boot=bi;if(bi<0&&p[1]<C.KAI-30&&!turmDa(q)&&C.hell(s,...p)&&C.frei(...p)){let f=w.boote.findIndex(b=>b.st==='liegt'&&!s.boote[b.i].kap);if(f<0)f=w.boote.findIndex(b=>b.st==='liegt');if(f<0&&C.D){let m=1e9;w.boote.forEach((b,i)=>{const d=b.auto?C.dist(b.x,b.y,...p):1e9;if(d<m){m=d;f=i}})}tip.see=f>=0?f:null}
+ let bi=-1,bd=Math.max(44,px(640,1300).x-px(552,1300).x);w.boote.forEach((b,i)=>{const d=nah(px(b.x,b.y,14),q);if(d<bd){bd=d;bi=i}});tip.boot=bi;if(bi<0&&p[1]<C.KAI-30&&!turmDa(q)&&C.hell(s,...p)&&C.frei(...p)){let f=w.boote.findIndex(b=>b.st==='liegt'&&!s.boote[b.i].kap);if(f<0)f=w.boote.findIndex(b=>b.st==='liegt');if(f<0){let m=1e9;w.boote.forEach((b,i)=>{const d=b.auto?C.dist(b.x,b.y,...p):1e9;if(d<m){m=d;f=i}})}tip.see=f>=0?f:null}
  try{cv.setPointerCapture(e.pointerId)}catch(x){}});
 cv.addEventListener('pointermove',e=>{if(!tip||e.pointerId!==tip.id)return;const p=karte(e.clientX,e.clientY);
  if(!zug){if(Math.hypot(e.clientX-tip.px,e.clientY-tip.py)<9)return;const i=tip.boot>=0?tip.boot:tip.see;if(i==null)return;zu();akt=i;const b=w.boote[i];zug={i,P:[[b.x,b.y]],roh:[],L:0,vor:[],n:0};if(BO[i])BO[i].stups=T;Sound.play('pop',{rate:.8})}
@@ -347,7 +347,7 @@ function malpunkt(p){const z=zug,q=C.schieb(...C.abtrieb(p[0],p[1]),s),l=z.P[z.P
 function ende(e){if(!tip||e.pointerId!==tip.id)return;const t=tip;tip=null;if(zug){const z=zug;zug=null;for(const b of C.BANK)b.vor=0;fangZeig();if(z.L>110&&e.type==='pointerup'){C.schick(s,w,z.i,z.P.slice(1));s.gefahren=Math.max(s.gefahren||0,z.i+1);Coach.did('weg');store()}return}
  if(e.type!=='pointerup')return;const q={x:e.clientX,y:e.clientY};if(turmDa(q)){auswahl('t');return}
  let best=-1,bd=1e9;for(let i=0;i<8;i++){if(!C.offen(s,i))continue;const[x,y]=C.PLOTS[i],a=px(x-98,y+12,BODEN),b=px(x+98,y-60,s.plots[i]?95:20);if(q.x>a.x&&q.x<b.x&&q.y<a.y&&q.y>b.y){const d=nah(q,px(x,y-40,BODEN+30));if(d<bd){bd=d;best=i}}}
- if(best>=0){if(wahl===best)zu();else auswahl(best);return}if(wahl!==null){zu();return}if(t.boot>=0){akt=t.boot;if(w.boote[akt].st==='liegt'&&!s.boote[akt].kap&&s.fahrten>1&&!(C.D&&!akt)){auswahl('b'+akt);return}BO[akt].stups=T;Sound.play('tap');return}
+ if(best>=0){if(wahl===best)zu();else auswahl(best);return}if(wahl!==null){zu();return}if(t.boot>=0){akt=t.boot;if(w.boote[akt].st==='liegt'&&!s.boote[akt].kap&&s.fahrten>1&&akt){auswahl('b'+akt);return}BO[akt].stups=T;Sound.play('tap');return}
  for(const p of PP)if(nah(px(p.x,p.y,30),q)<26){p.hops=T;Sound.play('pop',{rate:1.4});return}if(t.p[1]<C.KAI&&C.frei(...t.p)&&C.hell(s,...t.p)){spritz(X(t.p[0]),Z(t.p[1]),9,1);Sound.play('pop',{rate:.7})}}
 cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
 // ---------- Ablauf ----------
@@ -369,7 +369,7 @@ function anleitung(){if(start||ruhe>.05||Coach.active()||zug||kam.auf>0||wahl!==
  if(!s.fahrten&&KU===2){const a=px(b.x,b.y),c=px(505,1150);sag('strom','weg',da,'Hier zieht es dein Boot zur Seite. Halt ein bisschen dagegen.',[c.x-a.x,c.y-a.y]);return}
  if(!s.fahrten){if(!t.ziel){t.ziel=1;$('anfang').hidden=false;wolke($('anfang').offsetWidth,$('anfang').offsetHeight,'wolke2');return}const a=px(b.x,b.y),c=px(505,1115);sag('weg','weg',da,'Zieh mein Boot zu den Fischen.',[c.x-a.x,c.y-a.y]);return}
  const mh=s.plots.findIndex((_,i)=>C.zins(s,i)>0);if(mh>=0&&sag('miete','zeit',()=>px(C.PLOTS[mh][0],C.PLOTS[mh][1]-40,60),'Wir haben Nachbarn! Sie zahlen Miete.',0,9))return;
- const kp=w.boote.find(b=>s.boote[b.i].kap);if(kp&&sag('kap','weg',()=>px(kp.x,kp.y,14),C.D?'Ab jetzt fahr ich auch allein raus.':'Der Kapitän fährt jetzt allein.',0,10))return;
+ const kp=w.boote.find(b=>s.boote[b.i].kap);if(kp&&sag('kap','weg',()=>px(kp.x,kp.y,14),'Ab jetzt fahr ich auch allein raus.',0,10))return;
  if(C.summe(s)>1&&sag('oben','zeit',()=>{const r=$('ziel').getBoundingClientRect();return r.width?{x:r.left+26,y:r.top+24}:null},'Das bauen wir als Nächstes.',0,8))return;
  if(w.schiff&&w.schiff.st==='liegt'&&sag('schiff','weg',()=>{const r=$('best').getBoundingClientRect();return r.width?{x:r.left+26,y:r.top+22}:null},'Das Schiff will Ware kaufen. Oben steht, welche.',0,12))return;
  if(s.schiff&&s.schiff.nr>=C.JE_TAG&&!s.schiff.will&&!w.schiff&&sag('morgen','zeit',()=>null,'Heute kommt kein Schiff mehr. Morgen wieder.',0,9))return;
@@ -380,12 +380,12 @@ function anleitung(){if(start||ruhe>.05||Coach.active()||zug||kam.auf>0||wahl!==
  if(C.BANK.length&&!C.BANK[0].an&&C.bojeDa(s,C.BANK[0])&&sag('boje','boje',()=>px(C.BANK[0].B[0],C.BANK[0].B[1],70),'Fahr an der Boje vorbei, dann geht der Nebel weg.'))return;
  if(da1('kiste')()&&sag('kiste','weg',da1('kiste'),'Dein anderer Hafen schickt dir was. Hol die Kiste.',0,14))return;
  if(s.tips.kap&&s.fahrten>1&&sag('kette','weg',()=>px(b.x,b.y,14),'Drei gleiche Fische hintereinander zählen dreifach.',0,12))return;
- if(C.D&&z&&C.summe(s)===1&&z.id==='saege'&&C.kann(s,z.c)&&sag('bau','bauen',()=>px(C.PLOTS[z.i][0],C.PLOTS[z.i][1]-40,30),'Jetzt brauchen wir Holz. Tipp auf das Plus.'))return;
+ if(z&&C.summe(s)===1&&z.id==='saege'&&C.kann(s,z.c)&&sag('bau','bauen',()=>px(C.PLOTS[z.i][0],C.PLOTS[z.i][1]-40,30),'Jetzt brauchen wir Holz. Tipp auf das Plus.'))return;
  if(b.st!=='liegt'||!z)return;
- if(C.kann(s,z.c)){if(z.id==='k'){const q=w.boote[+z.i[1]];sag('heuer','bauen',()=>q.st!=='liegt'?null:px(q.x,q.y,14),C.D?'Das neue Boot braucht einen Kapitän. Tipp drauf.':'Mein Boot braucht einen Kapitän. Tipp drauf.')}
-  else if(C.summe(s)+s.turm<3){const o=ort(z.i);if(z.i==='t')sag('turm','turm',()=>px(885,1168,o[1]+20),'Tipp auf die Insel. Mit Licht geht der Nebel weg.');else sag('bau','bauen',()=>px(C.PLOTS[z.i][0],C.PLOTS[z.i][1]-40,30),`Das reicht für ${C.D?C.HAUS[z.id].ein:'ein '+bau(z.id,z.i).n}. Tipp auf das Plus.`)}return}
+ if(C.kann(s,z.c)){if(z.id==='k'){const q=w.boote[+z.i[1]];sag('heuer','bauen',()=>q.st!=='liegt'?null:px(q.x,q.y,14),'Das neue Boot braucht einen Kapitän. Tipp drauf.')}
+  else if(C.summe(s)+s.turm<3){const o=ort(z.i);if(z.i==='t')sag('turm','turm',()=>px(885,1168,o[1]+20),'Tipp auf die Insel. Mit Licht geht der Nebel weg.');else sag('bau','bauen',()=>px(C.PLOTS[z.i][0],C.PLOTS[z.i][1]-40,30),`Das reicht für ${C.HAUS[z.id].ein}. Tipp auf das Plus.`)}return}
  const wo=k=>()=>{const d=w.dinge.find(d=>d.k===k&&C.zeig(s,d));return d?px(d.x,d.y,8):null};
- if(C.D)return;if(s.h<z.c[1])sag('holz','weg',wo('holz'),'Wir brauchen Holz. Da draußen treibt welches.');else if(s.turm&&s.s<z.c[2])sag('stein','weg',wo('stein'),'Wir brauchen Steine. Da draußen liegen welche.')}
+}
 $('los').onclick=()=>{Sound.play('tap');$('anfang').hidden=true;BO[0].stups=T;anleitung()};
 // ---------- Seekarte: Küsten unter Wolken, jedes Kartenstück nimmt eine Wolke weg ----------
 const ORTE=[[27,81],[71,63.5],[29,46.5],[71,30],[31,14.5]],NAMEN=['Fischerhafen','Klippenhafen','Nebelinsel','Winterhafen','Sturmküste'],WO=[[-21,-7],[19,-12],[-4,11],[22,10],[-24,9]];

@@ -52,8 +52,8 @@ const NEBEN={
  raeu:(b,l)=>{trocken(b,0,-6,40,.08);scheite(b,-4,16,l>1?4:3,.1);if(l>2)M.fass(b,22,18,.85)}};
 // Platz für das Beiwerk je Bauplatz, neben dem Haus und nie auf einem Weg
 const ORTE=[[104,1552],[327,1536],[783,1536],[992,1566],[116,1716],[342,1704],[800,1712],[1012,1744]];
-// Im Dorf sind die Ecken vorn Wald und Steinbruch, dort rücken die Sachen zur Seite
-if(C.D){ORTE[4]=null;ORTE[5]=[374,1778];ORTE[6]=[776,1782];ORTE[7]=null}
+// Vorn an den Ecken sind Wald und Steinbruch, dort rücken die Sachen zur Seite
+ORTE[4]=null;ORTE[5]=[374,1778];ORTE[6]=[776,1782];ORTE[7]=null;
 function stadt(s){const b=new M.Bau(),X=Welt.X,Z=Welt.Z,su=C.summe(s),kai=Welt.MAUER(s),an=(x,y,f,k)=>{const n=b.l.length;f(b);k=k||1.38;for(const g of b.l.slice(n)){g.scale(k,k,k);g.translate(X(x),12,Z(y))}};
  s.plots.forEach((p,i)=>{if(!p||!ORTE[i])return;if(p.eig&&p.l<2)an(...ORTE[i],b=>{netz(b,0,-8,36,-.1);korb(b,-10,14,.4);boje(b,12,14,F.rot);boje(b,20,4,F.gold)});else an(...ORTE[i],b=>NEBEN[p.id](b,p.l))});
  // Am Wasser: erst Strandgut, später Arbeitsgerät am Kai
@@ -64,9 +64,9 @@ function stadt(s){const b=new M.Bau(),X=Welt.X,Z=Welt.Z,su=C.summe(s),kai=Welt.M
  if(su>16)an(334,1634,b=>brunnen(b,0,0));
  return b.fertig()}
 // Der Fels, in dem die Steinhauer arbeiten: abgetreppte Bänke, davor Schutt. Die Brocken selbst zeichnet hafen3d.html, weil sie weniger werden
-function fels(b){const X=Welt.X,Z=Welt.Z,A=[F.stein,F.steind,0xc4b9aa,0xb8ab9c];let i=0;
+function fels(b){const X=Welt.X,Z=Welt.Z,A=[F.bruch,F.bruchd,F.bruch,F.bruchd];let i=0;
  // unten breiter als oben, mit Gras auf den Kuppen und einer angeschnittenen hellen Wand zur Arbeitsseite
- const turm=(x,y,r,h,n,gr)=>{const c=A[i++%4];b.add(new T.CylinderGeometry(.74,1,1,n),c,X(x),10+h/2,Z(y),{sx:r,sy:h,sz:r*.92,ry:i*1.1,v:.42});b.add(new T.CylinderGeometry(.6,.76,1,n),gr?F.laub:0xe4dbcc,X(x),10+h+(gr?4:5),Z(y),{sx:r,sy:gr?9:11,sz:r*.92,ry:i*1.1,v:.2})};
+ const turm=(x,y,r,h,n,gr)=>{const c=A[i++%4];b.add(new T.CylinderGeometry(.74,1,1,n),c,X(x),10+h/2,Z(y),{sx:r,sy:h,sz:r*.92,ry:i*1.1,v:.42});b.add(new T.CylinderGeometry(.6,.76,1,n),gr?F.laub:F.bruchh,X(x),10+h+(gr?4:5),Z(y),{sx:r,sy:gr?9:11,sz:r*.92,ry:i*1.1,v:.2})};
  for(const q of[[1000,1652,40,52,8],[1048,1656,46,84,9,1],[1102,1672,44,66,8,1],[1012,1692,34,40,7],[1060,1704,46,68,9,1],[1110,1722,38,48,8],[1016,1738,33,30,7],[1064,1752,40,46,8,1],[1020,1776,26,20,7]])turm(...q);
  for(const[x,y]of C.FELS){for(const[u,v,g]of[[24,9,4.5],[-19,14,3.4],[9,17,3]])b.add(new T.IcosahedronGeometry(g,0),A[i++%4],X(x+u),12.5,Z(y)+v,{sy:.8,ry:x+u})}
  const n=b.l.length;M.busch(b,0,0,14,F.lila);for(const g of b.l.slice(n))g.translate(X(1048),100,Z(1656));const m=b.l.length;M.busch(b,0,0,13);gras(b,20,8,12);for(const g of b.l.slice(m))g.translate(X(968),12,Z(1790))}
@@ -74,7 +74,7 @@ function fels(b){const X=Welt.X,Z=Welt.Z,A=[F.stein,F.steind,0xc4b9aa,0xb8ab9c];
 function umland(){const b=new M.Bau(),X=Welt.X,Z=Welt.Z,an=(x,y,f)=>{const n=b.l.length;f(b);for(const g of b.l.slice(n)){g.scale(1.15,1.15,1.15);g.translate(X(x),12,Z(y))}};
  an(40,1476,b=>{M.busch(b,0,0,16,F.rosa);gras(b,22,12,12)});an(1072,1470,b=>{M.busch(b,0,0,14,F.lila);M.baum(b,18,-26,1.1)});
  an(330,1488,b=>{M.baum(b,0,0,.95);M.busch(b,-15,14,7,F.rosa);gras(b,16,14,9)});an(778,1482,b=>{M.baum(b,0,0,.86);bluete(b,-16,16,F.weiss);M.busch(b,16,12,7)});
- if(!C.D)an(250,1822,b=>{zaun(b,0,0,150,.05);M.busch(b,-60,-10,12,F.weiss);gras(b,20,8,12)});an(745,1826,b=>{zaun(b,0,0,130,-.06);bluete(b,-30,-10,F.rosa);M.busch(b,56,-8,14,F.rosa)});an(420,1836,b=>M.busch(b,0,0,15,F.lila));if(!C.D)an(960,1830,b=>{M.baum(b,0,0,1.1);gras(b,-26,6,12)});else fels(b);
+ an(745,1826,b=>{zaun(b,0,0,130,-.06);bluete(b,-30,-10,F.rosa);M.busch(b,56,-8,14,F.rosa)});an(420,1836,b=>M.busch(b,0,0,15,F.lila));fels(b);
  // links ein Acker mit Vogelscheuche, dahinter Obstbäume
  an(-110,1700,b=>{for(let j=0;j<5;j++){b.box(150,3,10,0x9a6a44,0,-1,-52+j*26,{r:1.2});for(let i=0;i<11;i++){const u=-66+i*13.2;j%2?b.kugel(4.6,0x8fd06a,u,4.6,-52+j*26,{n:7,v:.35}):b.add(new T.ConeGeometry(3,13,5),0xe3bd55,u,7.5,-52+j*26,{rz:(i%3-1)*.1,v:.3})}}scheuche(b,8,-14);zaun(b,0,76,164,0);zaun(b,-88,0,146,PI/2)});
  for(const[x,y]of[[-60,1500],[-130,1486],[-200,1505],[-95,1545],[-172,1552]])an(x,y,b=>{M.baum(b,0,0,.95);for(let i=0;i<5;i++)b.kugel(2.6,F.rot,Math.cos(i*1.7)*15,28+(i*7)%16,Math.sin(i*1.7)*10+10,{n:6,v:0})});
@@ -82,5 +82,5 @@ function umland(){const b=new M.Bau(),X=Welt.X,Z=Welt.Z,an=(x,y,f)=>{const n=b.l
  an(1230,1716,b=>{schaf(b,-44,-20,.5,1.2);schaf(b,-4,16,2.6,1.1);schaf(b,30,-34,-.3,1.2);schaf(b,48,22,3.4,1);heu(b,-30,48,.5);heu(b,70,-46,1.2);zaun(b,0,86,190,0);zaun(b,-96,24,120,PI/2);zaun(b,0,-86,190,0)});
  for(const[x,y,q]of[[1150,1500,1.2],[1215,1470,1],[1290,1520,1.3],[1130,1580,.9]])an(x,y,b=>M.baum(b,0,0,q));
  return b.fertig()}
-window.Beiwerk={wild:i=>{const b=new M.Bau();if(C.D&&i===7){gras(b,-30,6,13);stein(b,-6,4,11);stein(b,14,12,7);M.busch(b,34,-6,13,F.weiss);bluete(b,-10,24,F.gold)}else if(C.D&&i===4)gras(b,0,0,10);else WILD[i](b);return b.fertig()},stadt,umland};
+window.Beiwerk={wild:i=>{const b=new M.Bau();if(i===7){gras(b,-30,6,13);stein(b,-6,4,11);stein(b,14,12,7);M.busch(b,34,-6,13,F.weiss);bluete(b,-10,24,F.gold)}else if(i===4)gras(b,0,0,10);else WILD[i](b);return b.fertig()},stadt,umland};
 })();

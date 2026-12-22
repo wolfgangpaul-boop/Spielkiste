@@ -3,11 +3,11 @@
 (function(){
 'use strict';
 const T=THREE;
-const F={putz:0xffefd2,weiss:0xfffaf0,rot:0xdd5140,streif:0xdd5140,rotd:0xb83c35,dach:0xe9743a,dachd:0xcf5c2e,blau:0x3d86b8,blaud:0x2f6c9c,holz:0xb87a45,holzh:0xd9a263,holzd:0x7f5030,stein:0xd3cabb,steind:0xa9a197,gruen:0x3f8f6b,gold:0xffc93c,glas:0xffe08a,reet:0xd8ad5c,ziegel:0xc9603f,dunkel:0x4a3a38,rosa:0xff9db0,lila:0xa98be0,laub:0x67b84a,laubd:0x4b9a40,haut:0xf4c39a,fisch:0x9fc3dc,fischh:0xeaf5fb,thun:0x3f74b5};
+const F={putz:0xffefd2,weiss:0xfffaf0,rot:0xdd5140,streif:0xdd5140,rotd:0xb83c35,dach:0xe9743a,dachd:0xcf5c2e,blau:0x3d86b8,blaud:0x2f6c9c,holz:0xb87a45,holzh:0xd9a263,holzd:0x7f5030,stein:0xd3cabb,steind:0xa9a197,gruen:0x3f8f6b,gold:0xffc93c,glas:0xffe08a,reet:0xd8ad5c,ziegel:0xc9603f,dunkel:0x4a3a38,rosa:0xff9db0,lila:0xa98be0,laub:0x67b84a,laubd:0x4b9a40,haut:0xf4c39a,bruch:0xd3cabb,bruchd:0xa9a197,bruchh:0xe9e0d2,fisch:0x9fc3dc,fischh:0xeaf5fb,thun:0x3f74b5};
 // Jede Küste hat ihre eigenen Hausfarben: Kreideküste mit Schiefer, Heide und blau gestreiftem Turm
-const PALETTE={2:{streif:0x3d6fb8,putz:0xf4efe6,dach:0x5f6fa8,dachd:0x4c5a90,reet:0xc7a9d8,ziegel:0x9a8f9c,gruen:0x4a86a8},
+const PALETTE={2:{bruch:0xeee8da,bruchd:0xd3cabd,bruchh:0xfffaf0,streif:0x3d6fb8,putz:0xf4efe6,dach:0x5f6fa8,dachd:0x4c5a90,reet:0xc7a9d8,ziegel:0x9a8f9c,gruen:0x4a86a8},
  // Nebelinsel: violetter Fels, Moosdächer, Tannen, Leuchtturm in Bernstein
- 3:{streif:0xe2902c,putz:0xefeaf0,dach:0x4f9480,dachd:0x3b7568,reet:0xa7a868,ziegel:0x8f6f86,gruen:0x8a66a8,stein:0xc6c0d2,steind:0x938ba8,laub:0x4fa277,laubd:0x36795f,tanne:1}};
+ 3:{bruch:0xc0b8d0,bruchd:0x9188a8,bruchh:0xdcd5e8,streif:0xe2902c,putz:0xefeaf0,dach:0x4f9480,dachd:0x3b7568,reet:0xa7a868,ziegel:0x8f6f86,gruen:0x8a66a8,stein:0xc6c0d2,steind:0x938ba8,laub:0x4fa277,laubd:0x36795f,tanne:1}};
 // Comic-Look: drei Lichtstufen, farbige Konturen
 const stufen=(()=>{const v=[70,70,70,70,165,165,255,255],d=new Uint8Array(32);v.forEach((x,i)=>d.set([x,x,x,255],i*4));const t=new T.DataTexture(d,8,1,T.RGBAFormat);t.needsUpdate=true;return t})();
 const mat=new T.MeshToonMaterial({vertexColors:true,gradientMap:stufen});
@@ -171,9 +171,9 @@ const D={
  karte:()=>{const b=new Bau();b.box(50,36,2.4,0xf3dfb0,0,0,0,{r:1});for(const q of[-1,1])b.zyl(4,4,42,0xe3c88c,q*25,-3,1,{n:12});const L=[[-15,8],[-8,13],[-1,11],[6,17]];for(const[x,y]of L)b.box(4,2.4,1.4,F.rot,x,y,1.4,{r:.4});for(const q of[-1,1])b.box(9,2.6,1.4,F.rot,14,24,1.5,{rz:q*.78,r:.4});b.kugel(6,F.laub,-13,26,1,{sz:.25,sx:1.4,n:9});return b},
  stueck:()=>{const b=new Bau(),s=new T.Shape();[[-18,2],[-9,-2],[2,1],[17,-1],[14,9],[18,20],[15,31],[4,28],[-7,32],[-17,29],[-14,18]].forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));b.add(new T.ExtrudeGeometry(s,{depth:3,bevelEnabled:false}),0xf3dfb0,0,0,0);for(const[x,y]of[[-9,8],[-3,13],[4,16]])b.box(5,2.8,1.4,F.rot,x,y,3.4,{rz:.4,r:.4});return b},
  // Wald im Dorf: Baum, Stumpf und der Stamm, den der Holzfäller heimträgt
- fichte:()=>{const b=new Bau();b.zyl(4.6,3.6,16,F.holzd,0,0,0,{n:7});[[22,30,11],[17.5,27,27],[12,24,42]].forEach(([r,h,y],i)=>b.add(new T.ConeGeometry(r,h,10),[0x3f8a4c,0x4b9a4a,0x5fae50][i],0,y+h/2,0,{ry:i*.5,v:.34}));return b},
+ fichte:()=>{const b=new Bau();b.zyl(4.6,3.6,16,F.holzd,0,0,0,{n:7});[[22,30,11],[17.5,27,27],[12,24,42]].forEach(([r,h,y],i)=>b.add(new T.ConeGeometry(r,h,10),(F.tanne?[F.laubd,F.laub,F.laubd]:[0x3f8a4c,0x4b9a4a,0x5fae50])[i],0,y+h/2,0,{ry:i*.5,v:.34}));return b},
  laub:()=>{const b=new Bau();baum(b,0,0,1.02);return b},
- brocken:()=>{const b=new Bau();b.add(new T.CylinderGeometry(9.5,12,15,6),F.stein,0,7.5,0,{sz:.88,v:.3});b.add(new T.CylinderGeometry(7.4,9.6,3.4,6),0xe9e0d2,0,16,0,{sz:.88,v:.15});return b},
+ brocken:()=>{const b=new Bau();b.add(new T.CylinderGeometry(9.5,12,15,6),F.bruch,0,7.5,0,{sz:.88,v:.3});b.add(new T.CylinderGeometry(7.4,9.6,3.4,6),F.bruchh,0,16,0,{sz:.88,v:.15});return b},
  stumpf:()=>{const b=new Bau();b.zyl(7.5,5.6,8,F.holz,0,0,0,{n:9});b.zyl(4.8,4.8,1,F.holzh,0,8,0,{n:9,v:0});return b},
  hering:()=>fisch('hering'),barsch:()=>fisch('barsch'),thun:()=>fisch('thun'),gold:()=>fisch('gold'),
  holz:()=>{const b=new Bau();stamm(b,0,5,-9,66,9,{ry:.35});stamm(b,6,4,12,58,8,{ry:.2});b.kugel(5,F.laub,-14,13,-4,{n:7});return b},
