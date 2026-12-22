@@ -172,7 +172,7 @@ class Spiel{
   else if(art==='grosskreis')A.push({i:this.bestes('b3'),k:'gross',stein:1});
   else if(art==='kreuz')A.push({i:this.bestes('b1'),k:'kreuz3',stein:1});
   else if(art==='farbe')A.push({i:mitte,k:'r',stein:1});
-  else{const neu=zuf(art==='bomben'?3:4,i=>this.p[i].k==='n');ev={t:'wird',z:neu.map((i,k)=>{const p=this.p[i];this.zaehl(p.c);p.k=art==='bomben'?'b':k%2?'h':'v';p.c=-1;return{i,id:p.id,k:p.k,t:k*.12}}),ziel:{...this.ziel}};return[ev]}
+  else{const bo=art.startsWith('bomben'),neu=zuf(+art.slice(-1)||(bo?3:4),i=>this.p[i].k==='n');ev={t:'wird',z:neu.map((i,k)=>{const p=this.p[i];this.zaehl(p.c);p.k=bo?'b':k%2?'h':'v';p.c=-1;return{i,id:p.id,k:p.k,t:k*.12}}),ziel:{...this.ziel}};return[ev]}
   ev=[this.welle({akt:A})];this.nach(ev);this.pruefMischen(ev);return ev}
  // Nach dem Sieg: übrige Züge werden zu Raketen und Kugeln und gehen hoch
  feuerwerk(n){const ev=[],l=[];for(let i=0;i<this.n;i++)if(this.frei(i)&&this.p[i].k==='n')l.push([this.rng(),i]);l.sort((a,b)=>a[0]-b[0]);const z=l.slice(0,n).map(([,i],k)=>{const p=this.p[i];p.k=k%4===3?'b':k%2?'h':'v';p.c=-1;return{i,id:p.id,k:p.k,t:k*.09}});
@@ -189,8 +189,85 @@ function bewerte(S,a,b){const s=S.klon();s.rng=()=>.5;let v=0;const k0=S.p[a].k,
  if(k0!=='n'&&k0!=='e')v-=SW[k0]*1.1;if(a!==b&&k1!=='n'&&k1!=='e')v-=SW[k1]*.6;return v+(a/S.n)*.4}
 function besterZug(S,schlamp=0){let b=null,bv=-1e9;for(const z of S.zuegeAlle()){const v=bewerte(S,z[0],z[1])*(1-schlamp*S.rng());if(v>bv){bv=v;b=z}}return b}
 // Spielt ein Level bis zum Ziel; liefert die gebrauchten Züge (höchstens max)
-function probelauf(L,rng,max=60,schlamp=.45){const S=new Spiel({...L,zuege:max},rng);while(S.zuege>0&&!S.gewonnen){const z=besterZug(S,schlamp);if(!z)return max+1;S.zug(z[0],z[1])}return S.gewonnen?max-S.zuege:max+1}
+// team: Tiere, die mitspielen: [{c Frucht, need Ladung, art Kraft}]
+function probelauf(L,rng,max=60,schlamp=.45,team=[]){const S=new Spiel({...L,zuege:max},rng),T=team.map(t=>({...t,v:t.need*.15})),lade=ev=>{for(const e of ev)if(e.t==='weg')for(const s of e.steine)if(s.k==='n')for(const t of T)if(t.c===s.c)t.v++};
+ while(S.zuege>0&&!S.gewonnen){const h=T.find(t=>t.v>=t.need);if(h){h.v=0;S.helfer(h.art);continue}const z=besterZug(S,schlamp);if(!z)return max+1;lade(S.zug(z[0],z[1]))}return S.gewonnen?max-S.zuege:max+1}
 
-const Kern={Spiel,rngVon,besterZug,probelauf,HP};
+// ---------- Level ----------
+// Jedes Level entsteht aus seiner Nummer: Form des Felds, Hindernisse, Ziele. Die Zugzahl steht in park-tabelle.js,
+// ausgerechnet mit dem Rechenspieler (Projektdateien spielkiste/plan/park-tests/tabelle.js).
+const FORMEN={
+ voll:()=>0,
+ ecken:(x,y,w,h)=>(x===0||x===w-1)&&(y===0||y===h-1),
+ rund:(x,y,w,h)=>Math.min(x,w-1-x)+Math.min(y,h-1-y)<2,
+ taille:(x,y,w,h)=>(x===0||x===w-1)&&Math.abs(y-(h-1)/2)<=1,
+ fenster:(x,y,w,h)=>Math.abs(x-(w-1)/2)<=.5&&Math.abs(y-(h-1)/2)<=.5,
+ augen:(x,y,w,h)=>y===(h>>1)-1&&(x===1||x===w-2),
+ kelch:(x,y,w,h)=>y>=h-2&&Math.min(x,w-1-x)<y-(h-3),
+ giebel:(x,y,w)=>y<2&&Math.min(x,w-1-x)<2-y,
+ kreuz:(x,y,w,h)=>Math.min(x,w-1-x)<2&&Math.min(y,h-1-y)<2,
+ kerben:(x,y,w,h)=>(x===0||x===w-1)&&y%3===1,
+ boden:(x,y,w,h)=>y===h-1&&Math.abs(x-(w-1)/2)<=1,
+ krone:(x,y,w)=>y===0&&x%2===1};
+const MUSTER={ // Reihenfolge, in der Felder belegt werden (kleine Werte zuerst), immer spiegelgleich
+ unten:(x,y,w,h)=>-y*10+Math.abs(x-(w-1)/2),
+ mitte:(x,y,w,h)=>Math.hypot(x-(w-1)/2,(y-(h-1)/2)*1.05),
+ rand:(x,y,w,h)=>Math.min(x,w-1-x)*10-y*.1,
+ saeulen:(x,y,w,h)=>(Math.min(x,w-1-x)%2?0:100)-y,
+ schach:(x,y,w,h)=>((x+y)%2?100:0)+Math.abs(y-h*.6),
+ ring:(x,y,w,h)=>Math.abs(Math.max(Math.abs(x-(w-1)/2)*1.15,Math.abs(y-(h-1)/2))-2.4),
+ streifen:(x,y,w,h)=>(y%3===1?0:100)-y*.5,
+ winkel:(x,y,w,h)=>Math.abs(h-2-y-Math.min(x,w-1-x))};
+const AB={laub:3,kiste:8,nuss:12,ranke:21,kiste2:26,honig:41,knospe:50,stein:61,eis:81};
+const NEU={3:'laub',4:'laub',8:'kiste',9:'kiste',12:'nuss',13:'nuss',21:'ranke',22:'ranke',26:'kiste2',41:'honig',42:'honig',50:'knospe',51:'knospe',61:'stein',62:'stein',81:'eis',82:'eis'};
+const ZEICHEN={kiste:'k',kiste2:'K',stein:'s',eis:'e',honig:'h',knospe:'b',ranke:'r',laub:'l'};
+function thema(n){if(NEU[n])return NEU[n];const r=rngVon(n*7919+13),l=Object.keys(AB).filter(k=>AB[k]<=n);if(n<8)return n<3||n%2?'':'laub';if(r()<.14)return'';return l[(n*5+(n/l.length|0)*3)%l.length]}
+function bau(n,extra=0,wahl={}){
+ const r=rngVon(n*104729+extra*31+7),pick=l=>l[r()*l.length|0],wo=Math.min(5,(n-1)/20|0);
+ const w=wahl.w||(n<6?6:n<30?7:pick([7,7,8])),h=wahl.h||(n<6?7:n<20?8:pick([8,8,9]));
+ const fl=n<=2?['voll']:n<8?['voll','ecken']:n<20?['voll','ecken','rund','taille','boden']:Object.keys(FORMEN),form=FORMEN[wahl.form||pick(fl)];
+ const f=Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>form(x,y,w,h)?'#':'.'));
+ const farben=[0,1,2,3,4,5],nf=wahl.farben||(n<=6?4:n>60&&r()<.12?6:r()<.12?4:5);while(farben.length>nf)farben.splice(r()*farben.length|0,1);
+ const ziele={},t1=wahl.thema!==undefined?wahl.thema:thema(n),haupt=[];if(t1)haupt.push(t1);
+ // zweites Hindernis ab Level 16, ein drittes ab Level 70
+ const auf=Object.keys(AB).filter(k=>AB[k]<n-2&&k!==t1&&!(k[0]==='k'&&t1[0]==='k'&&t1!=='knospe'&&k!=='knospe'));if(!wahl.rein){if(t1&&auf.length&&n>=16&&!NEU[n]&&r()<.62)haupt.push(auf.splice(r()*auf.length|0,1)[0]);if(auf.length&&n>=70&&r()<.3)haupt.push(auf.splice(r()*auf.length|0,1)[0])}
+ const lege=(k,anz,ms)=>{const m=MUSTER[ms||pick(Object.keys(MUSTER))],l=[];for(let y=0;y<h;y++)for(let x=0;x<=(w-1)/2;x++)l.push([m(x,y,w,h)+r()*.3,x,y]);l.sort((a,b)=>a[0]-b[0]);let z=0;
+  for(const[,x,y]of l){if(z>=anz)break;const xs=x===w-1-x?[x]:[x,w-1-x];if(k!=='laub'&&k!=='ranke'&&y<2)continue;for(const X of xs){const c=f[y][X];if(k==='laub'){if(c==='.'){f[y][X]='l';z++}else if(c==='r'){f[y][X]='R';z++}}else if(k==='ranke'){if(c==='.'){f[y][X]='r';z++}else if(c==='l'){f[y][X]='R';z++}}else if(c==='.'){f[y][X]=ZEICHEN[k];z++}}}};
+ const st=Math.min(1,n/90),viel=haupt.length>1?.7:1;
+ for(const k of haupt){
+  if(k==='laub'){const v=(n<8?8:14+st*14+r()*8)*viel;lege('laub',v);if(n>30&&r()<.4)for(const z of f)for(let x=0;x<=(w-1)/2;x++)if(z[x]==='l'&&z[w-1-x]==='l'&&r()<.4)z[x]=z[w-1-x]='L';ziele.laub=true}
+  else if(k==='nuss')ziele.nuss=n<16?2:2+(r()*(2+st*2)|0);
+  else if(k==='kiste'||k==='kiste2'){lege(k,(n<12?6:8+st*6+r()*5)*viel);ziele.kiste=true}
+  else if(k==='ranke'){lege(k,(6+st*6+r()*5)*viel);ziele.ranke=true}
+  else if(k==='honig'){lege(k,(4+st*3+r()*4)*viel,pick(['unten','mitte','rand']));ziele.honig=true}
+  else if(k==='knospe'){lege(k,2+(r()*3|0)*2,pick(['schach','ring','winkel','rand']));ziele.knospe=true}
+  else if(k==='stein'){lege(k,(3+r()*4)*viel,pick(['unten','winkel','mitte','saeulen']));ziele.stein=true}
+  else if(k==='eis'){lege(k,(8+r()*8)*viel,pick(['streifen','unten','ring','mitte']));ziele.eis=true}}
+ // Früchte sammeln: allein im Mittelpunkt oder als Beigabe
+ const nz=!t1?(n===1?1:n<8?2:2+(r()*2|0)):n>=20?1:haupt.length>1?(r()<.4?1:0):(r()<.7?1:0);
+ const fr=farben.slice();for(let k=0;k<nz&&Object.keys(ziele).length<4;k++){const c=fr.splice(r()*fr.length|0,1)[0];ziele['f'+c]=n===1?14:Math.round((t1?14:22/Math.sqrt(nz)+4)+st*8+r()*8)}
+ if(n===1){farben.length=4;delete ziele.laub}
+ return{w,h,feld:f.map(z=>z.join('')),farben,ziele}}
+const zielzuege=n=>n<6?7+n:n%10===0?26:n%5===0?24:18+(n*7%6);
+// Früchteziele strecken oder kürzen
+const mal=(L,k)=>{const z={...L.ziele};for(const q in z)if(q[0]==='f')z[q]=Math.max(8,Math.round(z[q]*k));return{...L,ziele:z}};
+// Zugzahl aus vielen Probespielen. q = Anteil der Probespiele, die es schaffen sollen
+// Mit welchen Tieren man ungefähr bei diesem Level ankommt
+const teamFuer=(n,L)=>{const a=n<3?[]:n<18?['reihe']:n<45?['reihe','hummeln']:n<100?['reihe','hummeln','kreis']:['reihen','schwarm','grosskreis'];return a.map((art,k)=>({art,c:L.farben[k%L.farben.length],need:n<18?25:n<45?23:n<100?21:17}))};
+function messe(L,n,q,spiele,max=50,team=[]){const rng=rngVon(n*31+5),l=[];for(let i=0;i<spiele;i++)l.push(probelauf(L,rng,max,.45,team));l.sort((a,b)=>a-b);const Q=p=>l[Math.min(l.length-1,Math.floor(p*l.length))];return{zuege:Q(q),s3:Q(.3),s2:Q(.6),mitte:Q(.5)}}
+const anteil=n=>n<=10?.97:n%10===0?.55:n%5===0?.7:.84;
+const T=()=>(typeof self!=='undefined'&&self.PARK_TABELLE)||null,FEST=400;
+const spiegel=L=>({...L,feld:L.feld.map(z=>[...z].reverse().join(''))});
+function level(n){
+ // Nach Level 400 kommen die Level 101 bis 400 wieder: gespiegelt und mit anderen Früchten
+ const rund=n>FEST?Math.floor((n-FEST-1)/300)+1:0,m=rund?101+(n-FEST-1)%300:n,t=T()[m-1];let L=mal(bau(m,t[4]||0),(t[3]||100)/100);
+ if(rund){const v=(rund*(1+m%5))%6,f=c=>(+c+v)%6,z={};for(const k in L.ziele)z[k[0]==='f'?'f'+f(k[1]):k]=L.ziele[k];L={...L,farben:L.farben.map(f),ziele:z};if(rund%2)L=spiegel(L)}
+ L.n=n;L.zuege=t[0];L.rest3=t[1];L.rest2=t[2];L.schwer=n%10===0?2:n%5===0?1:0;if(n<=6){L.rest3=Math.max(3,L.rest3-6);L.rest2=Math.max(1,L.rest3-3)}return L}
+// Tagesrätsel und Freies Spiel: Zugzahl gleich im Gerät ausrechnen (rund 0,2 Sekunden)
+function frisch(n,wahl={},q=.8,spiele=24){let L=bau(n,0,wahl),tm=teamFuer(60,L),e=messe(L,n,q,spiele,45,tm);
+ for(let v=0;v<4&&(e.zuege>36||e.zuege<10);v++){L=e.zuege>36?mal(bau(n,v+1,wahl),.7):mal(L,1.6);e=messe(L,n+v,q,spiele,45,tm)}
+ L.n=n;L.zuege=Math.min(40,Math.max(10,e.zuege+1));L.rest3=Math.max(1,L.zuege-e.s3);L.rest2=Math.max(0,L.zuege-e.s2);if(L.rest3<=L.rest2)L.rest3=L.rest2+1;L.schwer=0;return L}
+
+const Kern={Spiel,rngVon,besterZug,probelauf,HP,bau,mal,messe,teamFuer,anteil,zielzuege,level,frisch,NEU,AB,FORMEN};
 if(typeof module!=='undefined'&&module.exports)module.exports=Kern;else root.ParkKern=Kern;
 })(typeof self!=='undefined'?self:this);
