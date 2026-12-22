@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pfeilwege</title>
-<meta name="claude:search" content="Ein Pfeil-Rätsel im Holzkasten: Farbige, gebogene Pfeile liegen in einem Bild aus Rillen. Tippt man einen Pfeil an, gleitet er hinaus, aber nur, wenn der Weg frei ist. Sind alle Pfeile weg, ist das Bild entdeckt. 36 handgebaute Bildlevel in drei Welten mit Levelkarte und Sternen, danach Bonuslevel.">
+<meta name="claude:search" content="Ein Pfeil-Rätsel im Holzkasten: Farbige, gebogene Pfeile liegen in einem Bild aus Rillen. Tippt man einen Pfeil an, gleitet er hinaus, aber nur, wenn der Weg frei ist. Sind alle Pfeile weg, ist das Bild entdeckt. 60 handgebaute Bildlevel in fünf Welten mit Levelkarte und Sternen, danach endlos Bonuslevel mit wechselnden Motiven und Brettarten.">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
@@ -181,6 +181,170 @@ const SHAPES=[
  ['Burg',`#.#...#.#|###...###|#.#.#.#.#|#########|###.#.###|#########|###...###|###...###`,12],
  ['Regenbogen',`...#####...|.#########.|###.....###|##..###..##|#..#...#..#|#.#.....#.#|#.#.....#.#|#.#.....#.#`,12],
 ];
+// Vorrat für die Bonuslevel: Name|Breite|Zeilen als Bitmuster zur Basis 36. Umrisse aus der Schrift Noto Emoji (SIL Open Font License).
+const MORE=`Mammut|20|4zy8,b8g0,b8g0,b8hs,b8io,b8j4,b8j4,mh2w,mh2w,b8jc,59mm,avwb,b8jc,b1tk,596g,c6w,c6w,b28
+Giraffe|20|vls,188w,2rk0,5lhc,mgao,mfi8,mfi8,5kow,1e68,1edc,p9c,p9s,pa0,pa0,pa4,pa4,pa3,pa7,pa5,p9o,p9o,p9o,p9o,340
+Langhals|20|2ghs,59mo,b280,mark,mark,jny8,jny8,l2io,aj9c,avwg,5m3g,5m8u,2t47,1ek7,1ekf,1eke,1ekc,2t40,5ko0,1bs0
+Dino|20|avwg,mark,mdy4,b6zj,b8i7,b8jj,b8jj,pa6,2t4g,2t40,2gg0,69s,69s,1j4,340,cm8,dc
+Kamel|20|2mtc,5lgw,b8jc,mh2w,mh2w,mfi4,2rjw,2t4u,5m9q,5m9q,2t4u,2t4v,1ekf,cn0,2d8,5j0,67w,4k8
+Känguru|20|188w,1beo,2pz4,5hhc,maqo,mh2o,b8j4,pa0,cn0,cm6,5wv,6f,dc,cg,ow,74
+Eichhörnchen|20|270g,2rk0,5kp0,b6zj,b70f,b872,mh18,mh30,mh32,5m9q,b8ji,b8ji,5m9q,23um,1ekc,2t4o,cjk
+Hahn|20|npc,1ds0,2rk0,2pz4,b5h8,mfpa,mfwf,b85b,b85b,mh32,b8ji,b8jg,b8jg,5m94,5m80,2t34,1egw,p34,2p6o,5af4,2dc,c8w
+Henne|20|1xc,cm8,cm8,1ejk,2t34,2t34,2t40,2t4g,b8jc,mh30,mh30,5m9q,2t4u,2t4u,1eke,1ekf,1ekf,1ekf,iyg,2io
+Schwan|20|2ghs,5fy8,b5ds,b5ds,b5ds,kw74,2mtc,5a00,apks,b8jj,mh33,mh33,mh33,mh32,mh32,b8jg,5m9c,1eio
+Wildente|20|buo,1e68,2sqo,mgw0,mgow,1e68,ow0,oi6,1ejz,2t4v,2t4v,2t4v,2t4v,2t4u,2t4u,1ekc,p9s,328,2kg,b9c,a2o,1ds
+Adler|20|23uo,47pc,avwg,mayn,mbjz,mcce,mfi4,mh30,b8jg,b8jc,5m9c,5m8w,47og,p8g,p6o,p6o,p9c,2t40,2pxc,f0g,sg
+Uhu|17|iz0,1cym,1eke,pa4,pa4,1eke,1eke,1eke,1eke,1eke,1eke,2t4v,2t4v,2t4v,2t4v,1eke,pa4,pa4,cmw,cmw,cmw,cmw,cmw
+Papagei|20|2pz4,5kow,5lhc,b85c,mgow,mgow,mgow,b85c,5m2o,b8g0,b8g0,b8hs,5m80,5m8w,5m8w,2t4g,1ek8,pa7,cn3,mjg,2sqo,64g
+Flamingo|20|npc,b7r4,mgao,mgao,bx1c,npc,1c68,2rjs,2t4s,2t4s,2t4u,2t4v,2t4v,1ekf,5j2,rk,s0,qo,2rk,54w,54w,e8,2rk,2dc
+Pinguin|17|1j4,p9c,1ek0,2t4g,1ek0,cmo,cmo,pa0,pa0,1ekc,1ekc,1eke,1eke,1eke,1eke,1eke,1eke,1ekf,pa7,cn3,6bj,35r,35c,640,68
+Taube|20|av,1fa7,dqkf,j08v,b5dq,9x4u,b8jg,b8jc,b8jc,2t4g,2t4g,2t4o,1ekc,1ek8,pa0,cmo,dc,5c
+Fledermaus|20|6dc,1a40,2t4o,5m9o,b8ji,b8ji,mh33,mh33,mh33,g5il,2yo,16o,0
+Pferd|20|23uo,5fy8,b6yo,b6yo,mgao,mh28,mh2o,l2ig,1ekc,5m9o,b8jj,9tys,9sdc,9qdc,1c5c,ni8,2yo
+Schwein|20|3,cmn,5m9r,b8ji,b8jg,b8jg,b8ji,mh32,mh30,mh30,mh30,b8jc,5m9k,2t2w,2md4,2m0w,29ds
+Ziege|19|4qo,br4,av4,ow0,1e68,b85q,5m9a,5m9q,5m9q,b8ji,b8ji,b8jj,b8jj,5m9r,2t4v,2ghr,cn3,6bj,6b3,6bj,6bj,6b3,6ao,34w,dc
+Kuh|20|iyo,1ds0,5lhc,b8jg,mh32,mh33,b8jj,1ekf,cn3,cn3,6bj,6bh,35o,35k,35k,33s,ow
+Reh|18|1eo0,2h6o,2o74,5hhc,5m8w,5m80,2t34,2t1c,5m2o,5lvk,2t4u,1ekf,1ekf,1ekf,pa6,pa6,pa6,cn2,cn2,cn2,cji,p66,oz3,p2n,p32,2tq
+Hund|20|p8g,b8io,mh28,mh28,mh28,mh28,mh28,b8hs,5m8w,2t4g,2t4v,2t4v,2t4u,2t4s,2t4o,1ek8,1ek8,1ego,1ego,2t0w,2ps0,fls
+Pudel|20|ohs,1e6m,1e73,1e73,mgbj,mgbi,mgoo,mh2w,cn3s,2t4o,2t4o,2t4o,2t4g,2t4o,2t30,1eik,p4s,p3s,1edk,1edc,ni8,k5c
+Kater|20|dts,kcg,1edc,1edc,1egw,2t1o,mh0e,mgzz,b8g7,2t4f,1ekf,pa6,pa0,pa0,pa0,cmo,cmo,cfk,cfk,p2o,5m8
+Tiger|20|2pz4,5j40,5j40,b6yo,mh28,mh2o,mh2w,b8jc,2t4v,1ekf,2t4v,5m9q,58ts,4jjk,ogw,mao
+Gorilla|19|1beo,2rk0,2scg,5lhc,5lvk,5m2o,b8g0,b8hs,b8io,b8jc,b8jg,b8ji,5m9q,5m9q,b8ji,b8ji,avwe,avwf,apdr,533z,533z,533z,5y6
+Nashorn|20|cnk,m4c,pa6,cn3y,gutb,jny7,mh33,mh33,mh33,mh33,mh33,avvj,cn3,ckf,cjy,1hc
+Nilpferd|20|jr4,1ek0,2t4o,5m9o,5m9r,5m9r,b8ji,mh32,mh32,mh32,b8ji,5kou,avw,ni8,16o
+Mäuschen|20|mio,1egw,1egw,1eio,1eio,2t1c,5m8w,mh2w,mh2w,b8jg,pa4,cn0,cn0,cn2,cn3,cmz,c0z,se,35o,1kw
+Kaninchen|20|b28,buo,ooo,ovs,pa0,pa0,p9s,p9s,1ejk,2t1c,2sxs,5m2o,mh1c,gusg,5m9q,2t4v,2t4v,2t4v,1ekf,1eke,1ek8,1ek0,1ek0,iww
+Biber|20|5fy8,b6yo,b6yo,mgao,mgow,mgw0,mgzk,mgzk,mh1j,mh33,b8jj,b8ji,b8jc,b8io,5m80,5m68,b8cg,3hmo,9hc
+Stinktier|20|e0,1ks,35q,35r,35r,6bj,353,347,32a,cjk,p6o,p8g,9txc,b8hs,mh1c,mh1c,mgzk,mglc,b79c,2pz4,2pz4,1xj4
+Schlange|20|ohs,1e68,2sxs,2sxs,2sxs,b8cg,3i80,ow0,ow0,1ds0,1eio,2t40,2t4g,2t4j,2t4v,2t4v,1eke,pa0,69s
+Eidechse|20|23uo,59mo,b280,b280,b3eo,b85c,b668,5lvk,5lvw,2t26,9tz0,l2ig,mh28,1r6o,6ao,6ao,c80,c8m,b93,1rz,3j,3j,1q
+Blauwal|20|8,o,3c,6w,70,u,b866,mh0f,mh33,mh33,b8jj,b8jj,5m9q,2t4u,2t4v,b8jj,b8ji,69s
+Forelle|20|2dc,2yo,cjk,1eio,2t40,5m8x,b8j7,mh32,mh32,b8ji,b8jb,5m8x,2t34,clc
+Kugelfisch|20|1kw,ef4,p40,5m8w,5m9k,b8ji,b8jj,b8jj,b8ji,b8jg,b8jc,5m8w,5m8w,1eio,p6o,2dc,0
+Hummer|20|4cr0,al26,axq6,m69r,m69r,m69r,m7gf,lusf,am8u,538c,2mrc,p9c,2ggo,p9c,1ek0,p9c,clc,680,clc,p9c,p9c,clc
+Falter|20|5c,j7k,nwn,1zz,18f,lt33,mccf,b8ji,b8ji,5m9q,5m9k,2t4o,pa4,cn0,pa4,pa4,cmo,5xc
+Raupe|20|1534,npc,5kow,b5ds,mdxc,mfi8,mfi8,b6yo,5kow,5kow,5kow,5kow,5kow,5lhc,2t34,5m9k,2t4u,1ekf,1ekf,cn3,3y7,hq
+Ameise|20|8feo,1kw0,1kw0,1kw0,5fy8,mark,me48,mh30,mh32,b8ji,5m9r,1ekf,11xb,xrz,5i0v,efy,13sw,1kw
+Biene|20|12o0,ka1s,4h6g,1o1o,2pz0,b8jg,mh30,mh2w,mh30,mh33,b8ji,b8ji,5m9q,2t4s,5m9o,p9s,3k0,3k0
+Spinne|20|1ds,340,69s,1880,p9c,cmo,2a60,p8m,cmw,2t3g,4kbq,3icw,fps,cqw,cso,1s,1s
+Skorpion|20|340,6ao,6b4,cmo,5ps,5ww,2d4,2cw,pa0,1ek6,6bg,5fxy,b8ji,mh32,mh33,ly1r,m5vj,m4n3,b2f2,ajcs,23y0
+Bär|19|2hwc,5m9q,b8jj,b8jj,5m9q,5m9q,5m9q,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,5m9q,2t4s,1ek8,cm8
+Hasenkopf|19|m7k,1d6g,2rr0,2rr0,2rr0,2rr0,2sqk,2sqk,1e60,1ek8,p9s,p9s,p9s,1ek8,1ek8,2t4s,5m9q,5m9q,5m9q,b8jj,2t4s,2t4s,1ek8,cm8
+Fuchs|20|11yo,2mwo,2q60,2ry0,2t4o,2t4o,2t4o,2t4o,2t4o,5m9o,5m9o,b8ji,mh33,mh33,b8ji,2t4o,p9c,680
+Frosch|20|2mwo,5jb0,b8ji,b8ji,b8ji,b8ji,b8ji,mh33,mh33,mh33,mh33,mh33,b8ji,b8ji,5m9o,1ek0,clc
+Mäusekopf|20|59oc,b5ku,me4f,mfwf,mh33,mh33,mh33,b8ji,2t4o,2t4o,5m9o,5m9o,5m9o,2t4o,5m9o,1ek0,p9c,680
+Kaktus|20|e8,2yo,680,69s,clk,1r6k,53b2,b27z,mapq,mapq,b266,b27z,mari,b27w,b8jg,5m9k,5m68,1eio,cjk,680,69s,328,2yo
+Fichte|20|16o,2yo,2yo,680,cm8,1ek0,1ek0,p9c,p9s,2t4o,5m9q,5m9q,5m9o,2t4o,5m9o,mh33,mh33,b8ji,1ek0,16o,2yo,2yo
+Linde|20|680,p9c,1ek0,1ek8,5m9o,b8ji,mh32,mh33,mh33,mh33,mh33,b8jj,b8ji,5m9o,5m9k,1ejk,340,328,2yo,2yo,328,2yo
+Kokospalme|20|1ds,2yo,660,6bg,6bi,5m9o,b8j4,mh2w,mh32,mh33,2t4v,5m9r,b8in,b8hv,b84g,ai1s,93hc,9uo,9v4,ds,ds,s0,s0,ds
+Tulpe|18|1gw,pa0,pa0,1ekc,1ekc,1ekc,1ekc,1ekc,1ekc,1ekc,1ekc,pa4,pa4,cmw,1kvm,5crz,5jbz,2slb,2t4u,1eke,pa4,cmw,35c,1k0,1j4
+Rose|17|6a8,cn0,1eke,1ekf,2t4v,2t4v,2t4v,1ekf,1eke,pa6,pa4,1ekc,1ekc,pa4,pa4,cn0,cmw,6b4,cmo,b1s,b0w,khs,rk,qo,cg
+Sonnenblume|20|16o,2yo,1ek0,1ek0,2t4o,b8ji,b8ji,5m9o,5m9o,b8ji,mh33,b8ji,5m9o,b8ji,b8ji,2t4o,1ek0,1ek0,2yo,1cn4,1ek0,1ek0,p9c,2ps,sg
+Glücksklee|19|nw0,ovk,1ek8,5m9q,b8jj,b8jj,b8jj,b8jj,5m9q,2t4s,5m9q,b8jj,b8jj,b8jj,5m9q,2t4s,2t4s,1dko,je8,e8,lc,74,ao,3k
+Ahornblatt|20|16o,2yo,680,680,clc,clc,clc,mh33,mh33,mh33,b8ji,b8ji,b8ji,5m9o,5m9o,mh33,b8ji,2t4o,atc,0,16o,16o
+Mais|20|bh8,pa4,6bg,6bg,cn0,pa4,1ek8,1eke,2t4s,5m9k,5m9o,b8ji,b8jg,b8io,b8g0,b8cg,b85c,mgao,mdxc,8feo
+Fliegenpilz|20|cjk,1ek0,2t4o,5m9o,b8ji,b8ji,mh33,mh33,mh33,mh33,mh33,b8ji,5m9k,p9c,p8g,p9c,p9c,1ejk,p9c,p9c,cjk
+Ananas|15|2t4,1gw,kj7,cn2,6bg,6bg,pa7,cn2,6bg,cn2,6bg,35k,6bg,cn2,cn2,pa7,pa7,pa7,pa7,pa7,pa7,pa7,cn2,6bg,35k,1kg
+Birne|19|16o,16o,16o,1ds,328,69s,clc,cm8,cm8,p9s,p9s,1ek8,2t4s,5m9q,5m9q,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,5m9q,5m9q,2t4s,1ek8,cm8
+Kirschen|19|6ao,pa0,1ek8,b8io,b8hs,2sxs,1ds0,1edc,p6o,p8g,clc,cm8,cmw,1ekc,2t4u,5m9r,b8jj,b8jj,b8jj,b8jj,b8ji,5m9o,2su0,1czk
+Möhre|20|3c,e4,e6,e6,e7,73,35q,6bg,cjs,p6o,1egw,1edc,2scg,5kow,b280,lrsw,jny8
+Keule|20|47pc,4wzk,avwg,m4g0,mark,b280,5j40,1ds0,p6o,cmo,cmw,6bg,6bi,6bj,6bj,35r,35r,35r,1ku,se,6w
+Pizzastück|19|e4,35q,cn2,pa6,1ekc,2t4s,5m9o,5m9o,b8jg,b8ji,b8ji,b8ji,5m9q,pa6,cn3,6bj,35r,1kv,sf,sf,sf,db,av
+Softeis|15|qo,1k0,ds,e0,1ko,35k,35k,35o,6bi,cn2,cn2,cn2,pa7,pa7,pa7,cn2,cn2,6bg,6bg,35k,35k,35k,35k,35k,35k,1kg
+Eisbecher|19|328,6ao,cm8,cmo,cmo,cmo,1ek8,2t4s,5m9q,b8jj,b8jj,b8jj,b8jj,b8jj,5m9q,5m9q,2t4s,p9s,69s,1ds,cm8,p9s,p9s,p9s,69s
+Torte|19|0,9k0,9y8,9y8,e8,9k0,9y8,cm8,1ek8,2t4s,5m9q,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,5m9q,5m9q,1ek8,cm8
+Lutscher|20|ow0,2sxs,5m68,b8hs,b8io,mh28,mh28,mh28,mh28,mh28,mh28,b8hs,5m80,5m8w,1egg,b3s,s,e,7,2
+Bonbon|20|0,11xc,5fy8,b5ds,b6kg,mgzk,5m80,1eio,p9c,p9c,cmo,cn0,6bj,1dq,72,3g,1c,0
+Teekanne|20|16o,1ds,69s,a6lj,m4fb,mh32,mh32,mh32,mh32,b8jg,5m9k,1ek0,p9c,clc,680
+Weinglas|13|s8,1ks,1ks,35q,35q,35q,6bj,6bj,6bj,6bj,6bj,6bj,6bj,35q,1ks,s8,68,68,68,68,68,1ks,35q,35q,1ku,s8
+Cocktail|16|pa8,1czk,ow3,p3j,owg,p9s,pa0,pa0,35k,6bc,6bg,6bg,cn0,cn0,cn2,cn2,cn0,6bg,35k,1kg,cg,cg,cg,35c,35k,35c
+Schloss|20|16o,2yo,2ys,537q,35ok,4kb0,a6ku,avvi,m4f3,mh33,mh33,mh33,mh33,mh32,mh32,mh32,mh32,mh32,mh32,mh32
+Kirche|20|16o,2yo,16o,16o,2yo,2yo,680,clc,clc,clc,clc,clc,clc,p9c,1ek0,5m9o,5m9o,mh33,mh33,mh33,mh33,mh33,mh33,mh33,mh33
+Eiffelturm|17|74,74,74,74,74,ow,ow,ow,ow,ow,ow,1j4,6b4,34w,1j4,1j4,34w,34w,34w,6b4,6b4,cmw,p30,nr0,1bfi,2pzz
+Zelt|20|ow0,1ejk,1ejk,2t40,2t4g,5m9c,5m9k,b8jc,b8jg,mh30,mh33,mh33,2t4v,cg0
+Riesenrad|20|2yo,680,2t4o,5m9o,5m9o,5m9o,5m9o,5m9o,mh33,mh33,mh33,mh33,5m9o,2t4o,2t4o,2t4o,2t4o,p9c,1ek0,1ek0,2t4o
+Karussell|20|5ngg,ax34,mby8,mby8,mf40,mf40,mf40,mh28,9tz0,2t4s,2t4u,2t4u,5m9j,b8jg,b3lo,jp6k,8gm6,8glq,16q,16o
+Dampflok|20|1egw,1egw,2t1c,2t1c,2rr4,18fz,124f,124f,124f,1ekf,2t4v,2t4v,1ekf,1ekf,2t4v,5m9r,5m9r,aj9a,lrda
+Auto|20|34w,cmo,pa0,1eke,5m9r,b8jj,mh33,mh33,mh33,mh33,b8jj,2mv0,2gig
+Traktor|20|s8,1ks,7wc,7wc,9h8,cn0,2t4s,5m9q,5m9r,5m9q,b8ji,mh33,mh33,b8ji,5g1o,2gjg
+Lastwagen|20|1kv,1kv,1kv,1kv,2t4v,2t4v,5m9r,b8jj,mh33,mh33,mh33,mh33,mh33,mgzi,2mws,11y0
+Motorrad|20|2rk0,32zk,4hc0,p8g,p8g,p9c,5m9o,b8ji,mh33,mfi7,mepr,mewv,b33y,59oc
+Roller|20|1kw,2dc,npc,ow0,ohs,b28,m4g,1bfc,1c70,2nlo,2n7i,5gce,b5ry,b8jj,mh33,mh32,mari,m4ji,ajb0
+Hubschrauber|20|4qo,mh2o,2irk,64j,cg7,clq,1eke,2t4u,5m9q,b8g6,b8g6,b8cg,2scg,ohs,ow0,5m68
+Flugzeug|20|f,ajvj,mgzj,5m9r,2t4u,pa4,6bg,35k,35q,6bi,cn0,pa4,mgsc,b7ss,5j5o,2pzy,5j4u,4tu6,9hi,35w
+Mondrakete|20|u,3j,73,sf,1ku,35q,6bg,6bg,1ek8,5m9c,b8io,mh1c,9tvk,1edc,5m2o,5m2o,ayv4,ap6o,1gxs,2dc
+Segler|20|ao,ow,1hc,328,69s,clc,cm8,p9c,1ejk,1ek0,2t4g,2t4g,5m9k,5m9k,b8jg,b8jg,9ukg,p8g,mh1c,mh33,b8jj,5m9q
+Dampfer|20|2rk,2u8,2uo,2uo,1ek0,2t4s,2t4s,2t4s,2t4s,2t4u,5m9q,b8ji,mh32,mh33,mh33,mh33,b8jj,b8ji,5m9q
+Schiffsanker|20|2yo,680,680,680,680,2yo,16o,680,clc,clc,2yo,jqx3,l5hr,lusf,lusf,lusf,5m9o,5m9o,2t4o,p9c,680
+Luftballon|17|340,cmo,pa0,1ekc,1ekc,2t4u,2t4u,2t4u,2t4u,2t4u,2t4u,2t4u,1eke,1eke,pa6,pa4,cn0,6bc,35c,s0,6o,ds,68,2u,3j,37
+Schleife|20|aja6,mav3,mh33,mh33,mh33,mh33,mh33,mh33,b8ji,5m9o,2ry0,5l30,5jb0,b5ku,18c0,j1c,j1c,0
+Christbaum|20|e8,16o,2yo,2yo,2yo,69s,p9c,1ek0,1ek0,p9s,2t4o,5m9q,5m9q,5m9o,2t4o,b8ji,mh33,mh33,5m9o,1ek0,2yo,2yo
+Kürbis|20|5j4,5xc,5xc,clc,1ek0,5m9o,b8ji,b8ji,mh33,mh33,mh33,mh33,mh33,mh33,mh33,b8ji,b8ji,5m9o,1ek0,clc
+Zylinder|20|p9c,2t4o,2t4o,2t4o,2t4o,1ek0,1ek0,1ek0,1ek0,1ek0,b8ji,mh33,mh33,mh33,b8ji,5m9o,p9c
+Königskrone|20|j1c,91pi,loj3,loj3,91eu,aj8u,5m9o,5m9o,5m9o,b8ji,b8ji,5m9o,2t4o,2t4o,2t4o,2t4o,2t4o,p9c
+Kleid|20|mgw,1c5c,1c5c,og0,p8g,p8g,p8g,p6o,p6o,p8g,p8g,1ejk,1ejk,2t4g,2t4g,5m9k,5m9k,b8jg,b8ji,b8jj,mh33,mh32,b8jg,p9c,64g
+Hemd|20|p9c,1ek0,5m9o,b8ji,mh33,mh33,b8ji,5m9o,1ek0,1ek0,1ek0,1ek0,1ek0,1ek0,1ek0,1ek0,1ek0,clc
+Socken|20|1e68,1e68,ow0,ozi,ozi,ozi,ozi,ozi,1e9q,2su6,2su6,5lz3,b7y7,mebj,mb5r,m58e,ltdk,499s,1k0,1j4,ow
+Handschuhe|20|1beo,5j40,b5ds,mdxc,mghk,mgho,b7y7,b85b,b7r3,5lha,5lha,5l32,2qd8,e4,e4,e4,3c
+Stöckelschuh|20|2ghs,5fy8,b5ds,b6yo,mfi8,mgao,mgao,mgow,mgw0,b8cg,b8g0,b8g0,b8hs,b8io,b8j4,a6m4,a6m6,a6m7,6bj,35r,se
+Stiefel|19|5lhc,5m2o,5m68,5m68,5m68,5m2o,5m2o,5m2o,5m2o,5m2o,5m2o,5m2o,5m2o,5m2o,5m68,b8g0,b8hs,b8io,b8j4,b8ji,b8jj,b8jj,b8jj,2jnj,1ku,e0
+Handtasche|19|1ds,328,69s,69s,69s,2t4s,5m9q,5m9q,5m9q,5m9q,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,5m9q
+Schirm|20|16o,2yo,p9c,2t4o,5m9o,b8ji,b8ji,mh33,mh33,mh33,bsrl,16o,16o,16o,16o,16o,ao0,c8w,c8w,5j4
+Ring|18|6ao,cmo,cmo,cmo,6ao,6ao,cmo,pa0,1ekc,2t4u,2t4u,5m9r,5m9r,5m9r,5m9r,5m9r,5m9r,2t4u,2t4u,1ekc,pa0,cmo,340
+Edelstein|20|clc,1ek0,2t4o,5m9o,b8ji,b8ji,mh33,b8ji,5m9o,2t4o,1ek0,p9c,clc,680,2yo,2yo,16o
+Glöckchen|20|2yo,2yo,2yo,2yo,clc,p9c,1ek0,1ek0,1ek0,2t4o,2t4o,2t4o,2t4o,5m9o,5m9o,b8ji,mh33,mh33,b8ji,2t4o
+E-Gitarre|20|6,v,1r,1o,3c,4ww,9ts,a68,p6o,p34,2sqo,5m0w,b8hs,mgzk,mgow,mgao,b7r4,5kow,2rk0,1beo
+Geige|20|e,u,1q,1o,3c,dc,69v,cjr,p72,2t1o,5m70,mgxk,mgxc,mgdc,mggw,b7wg,5kzk,2qo0,74
+Trompete|20|6,7,f,s,70,la,se,35q,1ku,35o,mh2w,mh2o,mh28,b8io,b5ds,5j40,2pz4,1beo,9hc
+Saxofon|20|34,6w,6w,e6,cv,b64j,mg8w,mgzk,mgzk,b8cg,b8cg,b8cg,b85c,b85c,b7r4,b7r4,b7r4,5kow,2pz4
+Trommel|20|5m9u,8feu,2t50,47po,2t4o,2t4o,b8ji,b8ji,mh33,mh33,mh33,b8ji,b8ji,b8ji,b8ji,mh33,mh33,mh33,b8ji,5m9o,p9c
+Note|20|f,1kv,1ekf,1ekf,1ekf,1ekb,1czn,11xf,11xf,11xf,11xf,11xf,11xf,11xf,11xf,11xr,11z3,59of,avy7,m4hq,m4hq,m4g0,aj9c
+Schachfigur|17|1j4,34w,6b4,6b4,6b4,6b4,6b4,6b4,6b4,6b4,34w,34w,34w,34w,34w,cmw,cmw,pa4,1eke,1eke,1eke,2t4v,2t4v,2t4v,1eke,cmw
+Puzzleteil|20|2dc,5z0,chq,pa6,pa6,6bg,2708,53aw,b8jc,mh30,b8ji,5m9r,2t4u,2t24,2syg,5m68,b8io,b8io,az0g,5b40,lc
+Teddy|20|npc,p9s,1ek8,pa0,pa0,p9s,1ek0,p9s,p9s,p9s,2t4o,2t4o,5m9o,5m9o,5m9o,5m9o,b8ji,mh33,mh33,mh33,b5ku,5g1o
+Pokal|20|clc,5m9o,mh33,mh33,mh33,mh33,b8ji,5m9o,2t4o,p9c,23u0,2ji0,2yo,2yo,680,clc,clc,p9c,p9c
+Medaille|17|2su7,1egu,1eke,pa4,cn0,cmw,6b4,6b4,6bg,6bg,6bg,35c,1k0,6bc,cn0,cn2,pa6,pa7,pa7,pa7,pa7,pa6,cn2,6bg,35k,1k0
+Schlittschuh|20|2rk,p34,1edc,2sxs,2sxs,5m68,5m2o,5m68,b8hs,b8io,b8j4,b8jc,b8ji,5m9r,5m9r,5m9r,2t4u,mh33,b8jj
+Goldschlüssel|20|ds,1ks,35q,35q,6bj,6bj,6bj,6bj,6bj,cn2,pa6,1ekc,2t4g,5lvk,b7r4,mdxc,mdxc,m4g0,m4g0,lrsw
+Vorhängeschloss|16|1k0,35c,6bc,6bc,6bc,6bc,6bc,6bc,cn0,pa6,1ekf,1ekf,1ekf,1ekf,1ekf,1ekf,1ekf,1ekf,1ekf,1ekf,1ekf,pa6,6bc
+Hammer|20|2yo,cg0,ohs,1czk,1ds0,5lhc,mgow,mgw0,luv4,aksg,1fc0,ds,e0,6w,3g,1q,v,f,e
+Axt|20|5j4,ohs,2sqo,mgow,mgw0,mgw0,mgzk,b8g0,b3r4,5b6o,2h9s,e0,70,3g,3i,1q,1r,v,v,f
+Schraubenschlüssel|20|2mtc,5j40,2rk0,ohs,hjb4,l1q8,mgao,b7r4,b85c,2sxs,680,340,1k0,s0,s8,e4,72,3j,1r,v,e
+Schere|20|59oc,b2bi,me4f,me4f,me4f,me4f,b8ji,5m9o,2t4o,680,680,680,clc,clc,clc,o2o,o2o,1blc,18c0,18c0,co0
+Zahnrad|20|2yo,2yo,26u0,5m9o,5m9o,2t4o,2t4o,2t4o,mh33,mh33,mh33,mh33,2t4o,2t4o,2t4o,5m9o,5m9o,26u0,2yo,2yo
+Magnet|20|6bj,pa7,2t4v,5m9r,b8jj,b8jj,mfi8,mark,mark,mark,mark,mark,mgao,b8jj,b8jj,5m9r,2t4v,pa7,6bj
+Glühbirne|17|34w,cmw,pa4,1eke,1eke,2t4v,2t4v,2t4v,2t4v,2t4v,2t4v,1eke,pa4,pa4,cmw,cmw,cmw,cmw,cmw,6b4,6b4,6b4,34w,1j4,ow
+Kerzenlicht|11|w,2o,34,6o,6w,e0,e0,6w,34,s8,1ku,1kv,1kv,1ku,1kv,1kv,1kv,1ku,1ku,se,se,se,se,se,se,e4
+Taschenlampe|20|m4g,2rk0,5lhc,b7r4,b85c,mgow,mgw0,mgzk,b8hs,5m8w,2t4g,cmw,6bg,35o,1ku,sf,e7,3j,1q,s
+Wecker|18|189o,2qpq,2qm6,2t4u,23ui,pa0,1ekc,2t4u,2t4u,5m9r,5m9r,5m9r,5m9r,5m9r,5m9r,2t4u,2t4u,1ekc,pa0,cmw,m3c
+Sanduhr|16|pa6,1ekf,1ekf,1ekf,pa6,pa6,pa6,pa6,cn0,cn0,6bc,1k0,1k0,6bc,cn0,cn0,pa6,pa6,pa6,pa6,1ekf,1ekf,1ekf,cn0
+Telefon|20|p9c,2t4o,b8ji,mh33,mh33,mh33,mh33,b8ji,2t4o,2t4o,2t4o,2t4o,2t4o,2t4o,2t4o,2t4o,2t4o
+Bleistift|20|2ghs,5j40,b6yo,mgao,mgao,b85c,5m2o,5m68,2t34,p9c,cmo,6bc,35o,1ks,se,e6,73,1r,7
+Besen|20|7,7,f,u,s,1o,3c,6o,ds,1k0,34w,6ao,cm8,p8g,2t34,mgzk,b8g0,5m68,2sxs,cg0
+Badewanne|20|34,s8,1ko,1js,b14,a8o,abc,14qg,2t4s,mh32,mh32,b8jj,b8jj,5m9q,5m9q,5m9q,2t4u,2t4s,1ekc,23v0
+Stuhl|17|1j4,1eio,2t34,2t34,2t34,2t34,2t34,2sxs,p34,cg0,cm8,pa4,1eke,1ekf,1ekf,1ekf,pa6,fs6,dvq,dvq,dvq,dvq,dty,dty,16q,16o
+Brunnen|20|beo,p9c,p9c,p9c,1ek0,1ek0,1ek0,1ek0,2t4o,1ek0,p9s,p9c,p9c,p9c,5m9o,b8ji,mh33,mh33,mh33,b8ji,5m9o,1ek0,clc
+Wolke|20|qo,35c,6bc,cmw,1ekc,2t4s,2t4s,b8ji,mh33,mh33,mh33,b8ji,cmw,dc
+Blitz|20|c,s,1o,6w,ds,s0,1k0,340,clc,p6o,1ekf,2t4v,b8ji,mh30,mh2w,6ao,69s,cjk,cg0,ow0,1ds0,1beo,2mtc,2ghs,23uo
+Schneeflocke|20|16o,2yo,clc,clc,2mrc,m7gf,m7gf,mdtr,b8ji,mh33,clc,clc,mh33,b8ji,mdtr,m7gf,m7gf,2mrc,clc,clc,2yo,16o
+Schneemännchen|20|680,69s,69s,69s,680,p9c,p9c,p9c,1ek0,1ek0,1ek0,1ek0,1ek0,eqxx,kd7r,5m9o,2t4o,5m9o,5m9o,5m9o,5m9o,2t4o,2t4o,1ek0,p9c,680
+Flamme|19|2yo,1hc,1j4,1k0,1k0,1k0,34w,vkw,2a5c,59ls,59ls,b8io,b8ja,b8ji,b8jj,b8jj,b8jj,b8jj,5m9r,5m9q,5m9q,2t4s,1ek8,p9s,69s
+Tropfen|17|74,ow,ow,1j4,1j4,34w,6b4,6b4,cmw,pa4,pa4,1eke,1eke,1eke,2t4v,2t4v,2t4v,2t4v,2t4v,2t4v,2t4v,1eke,1eke,pa4,cmw,34w
+Mondsichel|20|w,1k,s,u,u,v,v,v,1r,1r,3j,3j,b8xq,jpj2,b8jg,5m9o,2t4o,1ejk,cjk
+Goldstern|20|16o,16o,2yo,2yo,680,680,b8ji,mh33,mh33,5m9o,2t4o,1ek0,1ek0,1ek0,1ek0,1ek0,1ddc,2q60,11yo
+Vulkan|20|68,ao,74,1blc,16zc,2vpc,9sag,2a2w,1ekg,51c,1r5w,23tw,1ejo,1ek0,2t4o,2t4o,5m9o,b8ji,b8ji,mh33,b8ji,1ek0
+Gespenst|20|1k0,6bc,cn0,pa6,pa6,1ekf,1ekf,2t4v,b8jj,mh33,mh33,mh32,mh32,2t4u,1ekc,1ekc,pa0,cn0,6bi,35q,s8
+Hand|19|2rk,5xc,p6o,1eio,1eio,b8hs,b8hs,b8hs,b8hs,b8hs,b8in,b8jj,b8jj,b8ji,b8jg,b8jc,b8jc,b8j4,b8j4,b8j4,5m8w,5m80,2t1c,p34
+Daumen hoch|20|ow,qo,qo,1j4,1j4,1j4,340,cn0,pa6,1eke,mh32,mh33,mh33,mh33,mh33,mh33,mh33,mh33,mh32,mh30,cn0,35k
+Fußspuren|20|1z40,7pc0,5rsw,5fy8,5j40,b5ns,b65m,b62q,b5o8,b2f0,b2f2,5g5a,5jb2,2q66,2q2m,j26,3g,70,6w,6w,34
+Kreuz As|20|2yo,clc,clc,p9c,p9c,p9c,p9c,2t4o,5m9o,b8ji,mh33,mh33,mh33,mh33,b8ji,b8ji,2t4o,680,p9c,1ek0,1ek0
+Pik As|20|16o,2yo,680,clc,p9c,1ek0,2t4o,5m9o,5m9o,b8ji,b8ji,mh33,mh33,mh33,mh33,b8ji,b8ji,2t4o,clc,1ek0,2t4o,2t4o
+Feder|20|avwg,mfi8,mgow,mgw0,b8g0,b8io,b8j4,5m9c,2t4o,1ekc,cn2,cn3,6bj,35r,1kv,sf,e6,1q,2,3,1
+Taschenkrebs|20|beo,o2o,1ek0,2t4o,2ry0,2q60,2ibc,2mrc,2ooo,b8ji,70tu,b8ji,jny3,5m9o,70tu,8fei,4kb0,2w3o
+Mikroskop|20|cg,dc,dc,1j4,340,69s,69s,clc,cmo,p9s,pa0,1ed4,ccc,by4,4xvg,2gos,mws,53b0,2jnc,2a64,mh33,mh33,mh33
+Matroschka|20|2yo,680,clc,clc,clc,clc,clc,clc,2t4o,b8ji,b8ji,mh33,mh33,mh33,mh33,b8ji,b8ji,5m9o,5m9o,2t4o,1ek0,p9c,680
+Schild|19|e8,328,p9s,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,b8jj,5m9q,5m9q,5m9q,5m9q,2t4s,2t4s,1ek8,1ek8,p9s,cm8,69s,1ds
+Schwerter|20|8feu,aja6,avy6,5g1o,5jb0,2ry0,1ek0,p9c,clc,680,clc,4wz0,5m9o,2ry0,2q60,5jb0,m38f,l2j3,8feu`.split('\n').map(t=>{const[n,w,z]=t.split('|');return[n,z.split(',').map(v=>parseInt(v,36).toString(2).padStart(+w,'0').replace(/0/g,'.').replace(/1/g,'#')).join('|')]});
 const WORLDS=[
  {name:'Erste Schritte',from:1,to:12,c:'#2fa38f',bg:'../art/pfeile/welt1.webp'},
  {name:'Tierfreunde',from:13,to:24,c:'#e0802a',bg:'../art/pfeile/welt2.webp'},
@@ -210,23 +374,45 @@ function fitMask(mo,W,H){
  return{mask:{w:W,h:H,c},motif};
 }
 // Motiv vergrößern: Das Brett hat die Form des Motivs (statt eines vollen Rechtecks), nur größer.
-function shapeMask(mo,W,H){const sc=Math.min(W/mo.w,H/mo.h),w=Math.max(mo.w,Math.round(mo.w*sc)),h=Math.max(mo.h,Math.round(mo.h*sc)),c=new Uint8Array(w*h);
+function shapeMask(mo,W,H){const sc=Math.min(W/mo.w,H/mo.h),w=Math.max(4,Math.round(mo.w*sc)),h=Math.max(4,Math.round(mo.h*sc)),c=new Uint8Array(w*h);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const sx=Math.min(mo.w-1,Math.floor((x+.5)*mo.w/w)),sy=Math.min(mo.h-1,Math.floor((y+.5)*mo.h/h));c[y*w+x]=mo.c[sy*mo.w+sx]}
  return{w,h,c}}
 // Tagesrätsel: jeden Tag ein neues großes Brett, für alle in der Familie gleich
 const DAY0=Date.UTC(2026,0,1),today=()=>{const d=new Date();return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-DAY0)/864e5)},DAILY=1e5,FREE=2e5,isDaily=n=>n>=DAILY&&n<FREE,isFree=n=>n>=FREE;
 // Freies Spiel: Größe, Motiv, Herzen und Besonderheiten selbst wählen (save.fp), Bretter zählen nicht für die Level
 const FSIZE=[60,130,220,330];let fcfg={size:1,motif:-1,hearts:0,extra:0};
+// Bonuslevel (ab 61) gehen nie aus: zuerst alle neuen Motive, danach alle Motive immer neu gemischt und zum Teil gespiegelt.
+// Dazu wechselt die Brettart, damit zwei Level nebeneinander sich nie gleich spielen. a = Felder, l = längster Pfeil, s = Schlösser, r = Rutschpfeile.
+const ALLE=[...SHAPES.slice(12),...MORE];
+const ART={normal:{a:300,l:12,s:4,r:3},klein:{a:150,l:9,s:3,r:3},kurz:{a:230,l:4,s:3,r:1},lang:{a:330,l:24,s:2,r:2},schloss:{a:270,l:10,s:8,r:0,t:'Viele Schlösser'},rutsch:{a:240,l:10,s:1,r:5,t:'Viele Rutschpfeile'},voll:{a:320,l:12,s:4,r:2,t:'Volles Brett'},leicht:{a:120,l:8,s:1,r:1},riesig:{a:420,l:14,s:5,r:3,t:'Riesenbrett'}};
+const mische=(k,seed)=>shuffle([...Array(k).keys()],rng(seed));
+const mischAlt={},vorrat=q=>{const neu=q<MORE.length,k=q-MORE.length,c=neu?-1:k/ALLE.length|0,o=mischAlt[c]=mischAlt[c]||(neu?mische(MORE.length,41):mische(ALLE.length,c*131+77));return neu?MORE[o[q]]:ALLE[o[k%ALLE.length]]};
+const masse=m=>{const z=m.split('|');return[z[0].length,z.length,m.split('#').length-1]};
+function bonus(n){const q=n-SHAPES.length-1,z=q/10|0,p=q%10;
+ // je zehn Level jede Art einmal, nach dem Riesenbrett zum Verschnaufen ein leichtes
+ const mitte=['normal','klein','kurz','lang','schloss','rutsch','voll','normal'],art=p===0?'leicht':p===9?'riesig':mitte[mische(8,z*97+5)[p-1]];
+ // das Riesenbrett bekommt das Motiv, das in seiner Zehnergruppe am meisten Platz füllt
+ let i=q;const gr=u=>{const[w,h,f]=masse(vorrat(u)[1]),k=Math.min(20/w,28/h);return f*k*k};
+ let b=z*10;for(let u=b;u<z*10+10;u++)if(gr(u)>gr(b))b=u;if(p===9)i=b;else if(q===b)i=z*10+9;
+ const sh=vorrat(i);
+ return{art,name:sh[0],form:sh[1],spiegel:q>=MORE.length&&rng(n*53+9)()<.5}}
+function bonusDef(n){const b=bonus(n),A=ART[b.art],mo=parse(b.form);
+ if(b.spiegel){const c=new Uint8Array(mo.w*mo.h);for(let y=0;y<mo.h;y++)for(let x=0;x<mo.w;x++)c[y*mo.w+x]=mo.c[y*mo.w+mo.w-1-x];mo.c=c}
+ const f=mo.c.reduce((a,v)=>a+v,0),o={name:b.name,pic:mo,maxLen:A.l,seed:n*7919+13,locks:A.s,slides:A.r,art:b.art};
+ if(b.art==='voll'){const v=mo.h/mo.w,W=Math.max(14,Math.min(18,Math.round(Math.sqrt(A.a/Math.max(1,Math.min(1.5,v)))))),H=Math.round(A.a/W),m=fitMask(mo,W,H);return{...o,mask:m.mask,motif:m.motif}}
+ const sc=Math.sqrt(A.a/f),mk=shapeMask(mo,Math.min(20,Math.round(mo.w*sc)),Math.min(28,Math.round(mo.h*sc)));
+ return{...o,mask:mk,motif:mk.c}}
 function levelDef(n){
- if(isFree(n)){const f=fcfg,r=rng(n*31+7),i=f.motif>=0&&f.motif<SHAPES.length?f.motif:12+(r()*(SHAPES.length-12)|0),[name,m]=SHAPES[i],mo=parse(m),
+ if(isFree(n)){const f=fcfg,r=rng(n*31+7),[name,m]=f.motif>=0&&f.motif<SHAPES.length?SHAPES[f.motif]:ALLE[r()*ALLE.length|0],mo=parse(m),
   fl=mo.c.reduce((a,v)=>a+v,0),sc=Math.sqrt(FSIZE[f.size]/fl),mk=shapeMask(mo,Math.min(20,Math.round(mo.w*sc)),Math.min(28,Math.round(mo.h*sc)));
   return{name,mask:mk,motif:mk.c,pic:mo,maxLen:[6,8,10,12][f.size],seed:n*7919+13,locks:f.extra>=1?[1,2,3,4][f.size]:0,slides:f.extra>=2?[1,1,2,3][f.size]:0}}
- if(isDaily(n)){const r=rng(n*31+7),[name,m]=SHAPES[12+(r()*(SHAPES.length-12)|0)],mo=parse(m),mk=shapeMask(mo,13,18);return{name,mask:mk,motif:mk.c,pic:mo,maxLen:10,seed:n*7919+13,locks:2,slides:1}}
- const[name,m,ml]=n<=SHAPES.length?SHAPES[n-1]:SHAPES[12+(n-SHAPES.length-1)%(SHAPES.length-12)],mo=parse(m),seed=n*7919+13;
+ if(isDaily(n)){const r=rng(n*31+7),[name,m]=ALLE[r()*ALLE.length|0],mo=parse(m),mk=shapeMask(mo,13,18);return{name,mask:mk,motif:mk.c,pic:mo,maxLen:10,seed:n*7919+13,locks:2,slides:1}}
+ if(n>SHAPES.length)return bonusDef(n);
+ const[name,m,ml]=SHAPES[n-1],mo=parse(m),seed=n*7919+13;
  // Welt 1: Motive wachsen schon ab Level 4 auf bis zu 1,8-fache Größe, damit es nicht zu leicht bleibt
  if(n<=12){const k=n<=3?1:1+(n-3)/9*.8,mk=k>1?shapeMask(mo,Math.round(mo.w*k),Math.round(mo.h*k)):mo;return{name,mask:mk,motif:mk.c,pic:mo,maxLen:ml+(n>3?2:0),seed}}
  // ab Welt 2: Motiv so groß skalieren, dass die gefüllte Fläche mit jedem Level wächst (Welt 2 ~110 Felder, ab Level 60 ~330), höchstens 20×28
- const T=n<=60?110+(n-13)/47*220:330,f=mo.c.reduce((a,v)=>a+v,0),sc=Math.sqrt(T/f),
+ const T=110+(n-13)/47*220,f=mo.c.reduce((a,v)=>a+v,0),sc=Math.sqrt(T/f),
   W=Math.min(20,Math.round(mo.w*sc)),H=Math.min(28,Math.round(mo.h*sc));
  const mk=shapeMask(mo,W,H);
  return{name,mask:mk,motif:mk.c,pic:mo,maxLen:n<=24?8:n<=36?10:12,seed,locks:n<19?1:n<25?2:n<37?3:4,slides:n<25?0:n<37?1:n<49?2:3};
@@ -299,7 +485,7 @@ function gen(n){
  const def=levelDef(n),k=isFree(n)?[.3,.6,.85,1][fcfg.size]:isDaily(n)?1:Math.min(1,Math.max(0,(n-3)/30));
  // Schwierigkeit steigt: längere Abhängigkeitsketten, weniger sofort freie Pfeile
  def.depth=(n<=2?.5:1.5)+k*5;def.freeW=(n<=2?0:.5)+k*2.5;def.many=k*.6;def.long=k*.7;const all=[];
- for(let t=0,T=n<=6?30:Math.min(300,40+n*6);t<T;t++)all.push(genOnce(def,rng(def.seed+t*1013)));
+ for(let t=0,T=n<=6?30:Math.round(Math.min(300,40+n*6,60000/def.mask.c.reduce((a,v)=>a+v,0)));t<T;t++)all.push(genOnce(def,rng(def.seed+t*1013)));
  all.sort((a,b)=>a.score-b.score);
  // Rutschpfeile brauchen ein passendes Brett: die besten Bretter der Reihe nach versuchen
  const ns=def.slides||0,T1=performance.now();let pick=null;
@@ -376,7 +562,7 @@ function arrowSVG(a,i){
   `<path class="sn" d="${p}" stroke-dasharray="${sn} ${gap}" stroke-dashoffset="${-12}" transform="translate(-3 -5)"/><g class="he" data-o="0,0" transform="${a.base}"><path class="hshine" d="M2 -20 L26 -7"/></g>${a.key||a.lock!=null?(()=>{const[tx,ty]=a.cells[0],X=tx*U+U/2,Y=ty*U+U/2;return a.key?`<g class="bdg key" transform="translate(${X} ${Y})"><g class="bi"><circle r="27" fill="#ffd54a" stroke="#a8670a" stroke-width="5"/><circle cx="-8" cy="0" r="9" fill="none" stroke="#7a4300" stroke-width="6"/><path d="M1 0 H17 M12 0 V8 M17 0 V7" stroke="#7a4300" stroke-width="6" stroke-linecap="round" fill="none"/></g></g>`:`<g class="bdg lock" transform="translate(${X} ${Y})"><g class="bi"><circle r="27" fill="#fff4de" stroke="#7a4300" stroke-width="5"/><path class="shk" d="M-9 -3 V-10 A9 9 0 0 1 9 -10 V-3" fill="none" stroke="#7a4300" stroke-width="6"/><rect x="-14" y="-4" width="28" height="20" rx="5" fill="#e2a21c" stroke="#7a4300" stroke-width="4"/><circle cy="5" r="3.5" fill="#7a4300"/></g></g>`})():''}${a.slide?(()=>{const[tx,ty]=a.cells[0];return`<g class="bdg sl" transform="translate(${tx*U+U/2} ${ty*U+U/2}) rotate(${ANG[a.d]})"><circle r="36" fill="#4fb3ff" stroke="#fff" stroke-width="6"/><path d="M-18 -14 L-4 0 L-18 14 M2 -14 L16 0 L2 14" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`})():''}</g></g>`;
 }
 // Das gemalte Bild der Welt liegt auch im Level hinter dem Brett (Freies Spiel und Tagesrätsel wechseln durch alle Welten)
-function sceneFor(n){Scene.set(isFree(n)||isDaily(n)?WORLDS[n%WORLDS.length].bg:worldOf(n).bg)}
+function sceneFor(n){Scene.set(isFree(n)||isDaily(n)?WORLDS[n%WORLDS.length].bg:n>SHAPES.length?WORLDS[WORLDS.length-1-((n-SHAPES.length-1)/20|0)%WORLDS.length].bg:worldOf(n).bg)}
 // Gemaltes Holzbrett (art/pfeile/brett.webp) mit eingefrästen Mulden: einmal auf eine Leinwand gemalt und als ein einziges Bild
 // ins Brett gelegt, statt zwei Rechtecke je Feld. Bis es fertig ist (und falls das Bild fehlt), steht das gezeichnete Brett da.
 const BRETT=new Image();let trayURL='';BRETT.onload=()=>{if(L)paintTray()};BRETT.src='../art/pfeile/brett.webp';
@@ -629,7 +815,7 @@ function openMap(celebrate){
   title:'Levelkarte',
   worlds:worldList(),
   stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)||isFree(level)?save.level||1:level+(celebrate?1:0)),totalStars:SHAPES.length*3,
-  special:n=>{const solved=save.stars[n]>0,d=solved?levelDef(n):null,pic=solved?{pic:picColor(d.pic),picName:d.name}:{};return n<=SHAPES.length&&n%12===0?{kind:'end',label:'Weltende',...pic}:n===25?{kind:'key',label:'Schlösser',...pic}:n===13?{kind:'key',badge:'⤢',label:'Große Bretter',...pic}:solved?{...pic,kind:'pic'}:null},
+  special:n=>{const solved=save.stars[n]>0,d=solved?levelDef(n):null,pic=solved?{pic:picColor(d.pic),picName:d.name}:{};return n<=SHAPES.length&&n%12===0?{kind:'end',label:'Weltende',...pic}:n===25?{kind:'key',label:'Schlösser',...pic}:n===13?{kind:'key',badge:'⤢',label:'Große Bretter',...pic}:n>SHAPES.length&&ART[bonus(n).art].t?{kind:bonus(n).art==='riesig'?'end':'key',label:ART[bonus(n).art].t,...pic}:solved?{...pic,kind:'pic'}:null},
   daily:{title:'Tagesrätsel',text:ds?'★'.repeat(ds)+' geschafft':'Heute noch offen',done:!!ds,onClick:()=>go(DAILY+today())},
   celebrate,free:{text:isFree(level)?'Gerade dabei':'Selbst einstellen',onClick:()=>openFree()},
   onPick:n=>go(n)
