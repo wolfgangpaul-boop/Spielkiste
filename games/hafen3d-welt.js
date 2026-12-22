@@ -19,7 +19,7 @@ function land(x,y){const d=Math.max(x-ufer(y,1),ufer(y,-1)-x);let h=-22;if(d>-60
  
  // Kreideküste: steile Wand direkt am Wasser, darüber Heide
  if(KREIDE&&d>-60){const n=rausch(x*.02,y*.02)*22;h=glatt(-20,4,d+n*.4)*22-15+glatt(4,30,d-n)*74+glatt(46,66,d-n*1.6)*46+glatt(66,700,e2(d))*(60+90*rausch(x*.005,y*.005))}
- const k=d>0?glatt(C.KAI-190,C.KAI,y):y>C.KAI?1:0;if(k){const r=glatt(130,420,Math.max(x-1060,44-x))*(70+50*rausch(x*.006,y*.006));h+=(BODEN+r-h)*k}return h}
+ const k=d>0?glatt(C.KAI-190,C.KAI,y):y>C.KAI?1:0;if(k){const a=Math.max(x-1060,44-x),r=glatt(430,760,a)*(70+50*rausch(x*.006,y*.006));h+=(BODEN+r-(y>C.KAI?2.7*glatt(420,330,a):0)-h)*k}return h}
 const hoehe=(x,y)=>{let h=land(x,y);for(let k=0;k<5;k++)h=Math.max(h,insel(k,x,y));return h};
 // ---------- Gelände ----------
 const SAND=new T.Color(0xf7dfa6),NASS=new T.Color(0xe2bd80),GRAS=new T.Color(0x8ccb58),GRASD=new T.Color(0x78bd4e),FELS=new T.Color(0xb3a99f),FELSD=new T.Color(0x857a78),HEIDE=new T.Color(0xb79ad6),c=new T.Color();
@@ -64,20 +64,20 @@ function wasser(){const u={uT:{value:0},uD:{value:abstand()},uW:{value:wellen()}
 // ---------- Die Stadt wächst: erst Strand und ein Steg, dann Kaimauer, zweiter und dritter Steg ----------
 const STEGE=s=>[0,C.summe(s)>3?1:9,C.summe(s)>8?2:9],MAUER=s=>C.summe(s)>4,VOLL=s=>C.REIHE.every(i=>C.offen(s,i));
 // ---------- Stadtboden: Sand, der mit den Häusern zu Pflaster wird ----------
-const BX0=-60,BX1=1164,BY1=1960;let BC,BT;
-function boden(s){const k=1024/(BX1-BX0),H=Math.round((BY1-C.KAI)*k);if(!BC){BC=document.createElement('canvas');BC.width=1024;BC.height=H;BT=new T.CanvasTexture(BC);BT.colorSpace=T.SRGBColorSpace;BT.anisotropy=4}
+const BX0=-400,BX1=1504,BB=BX1-BX0,BY1=1960;let BC,BT;
+function boden(s){const k=2048/BB,H=Math.round((BY1-C.KAI)*k);if(!BC){BC=document.createElement('canvas');BC.width=2048;BC.height=H;BT=new T.CanvasTexture(BC);BT.colorSpace=T.SRGBColorSpace;BT.anisotropy=4}
  const g=BC.getContext('2d');same=77;g.setTransform(k,0,0,k,-BX0*k,-C.KAI*k);g.fillStyle='#86c755';g.fillRect(BX0,C.KAI,BX1-BX0,BY1-C.KAI);
- for(let i=0;i<150;i++){const x=BX0+R()*1224,y=C.KAI+90+R()*540,r=14+R()*34;g.fillStyle=R()<.5?'rgba(150,212,98,.35)':'rgba(98,176,74,.28)';g.beginPath();g.ellipse(x,y,r,r*.6,0,0,7);g.fill()}
- for(let i=0;i<240;i++){const x=BX0+R()*1224,y=C.KAI+95+R()*530;g.strokeStyle='rgba(74,152,62,.7)';g.lineWidth=2.2;g.lineCap='round';g.beginPath();for(const q of[-4,0,4]){g.moveTo(x+q*.5,y);g.lineTo(x+q*1.3,y-7+Math.abs(q)*.5)}g.stroke()}
- for(let i=0;i<90;i++){const x=BX0+R()*1224,y=C.KAI+95+R()*530;g.fillStyle=['#fffaf0','#ff9db0','#ffd45e'][Math.floor(R()*3)];for(const[u,v]of[[0,0],[7,3],[-5,5]]){g.beginPath();g.arc(x+u,y+v,2.6,0,7);g.fill()}}
+ for(let i=0;i<235;i++){const x=BX0+R()*BB,y=C.KAI+90+R()*540,r=14+R()*34;g.fillStyle=R()<.5?'rgba(150,212,98,.35)':'rgba(98,176,74,.28)';g.beginPath();g.ellipse(x,y,r,r*.6,0,0,7);g.fill()}
+ for(let i=0;i<370;i++){const x=BX0+R()*BB,y=C.KAI+95+R()*530;g.strokeStyle='rgba(74,152,62,.7)';g.lineWidth=2.2;g.lineCap='round';g.beginPath();for(const q of[-4,0,4]){g.moveTo(x+q*.5,y);g.lineTo(x+q*1.3,y-7+Math.abs(q)*.5)}g.stroke()}
+ for(let i=0;i<140;i++){const x=BX0+R()*BB,y=C.KAI+95+R()*530;g.fillStyle=['#fffaf0','#ff9db0','#ffd45e'][Math.floor(R()*3)];for(const[u,v]of[[0,0],[7,3],[-5,5]]){g.beginPath();g.arc(x+u,y+v,2.6,0,7);g.fill()}}
  const we=(P,b,f)=>{g.strokeStyle=f;g.lineWidth=b;g.lineCap=g.lineJoin='round';g.beginPath();P.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()};
  // Trampelpfade zu den freien Plätzen, erst die fertige Stadt hat das ganze Wegenetz
  const voll=VOLL(s),W=voll?[[[70,1590],[330,1594],[560,1587],[1034,1592]],[[108,1400],[104,1590],[106,1760]],[[1000,1400],[1004,1590],[1002,1760]],[[104,1760],[440,1764],[1004,1759]]]:[],auf=C.PLOTS.map((_,i)=>C.offen(s,i));W.push([[555,1400],[559,1590]]);
  if(!voll)auf.forEach((o,i)=>{if(o)W.push(i<4?[[558,1590],[(558+C.PLOTS[i][0])/2,1595],[C.PLOTS[i][0],1586],[C.PLOTS[i][0],1552]]:[[556,1758],[(556+C.PLOTS[i][0])/2,1764],[C.PLOTS[i][0],1754],[C.PLOTS[i][0],1712]])});if(auf[4]||auf[5]||auf[6]||auf[7])W.push([[559,1590],[555,1760]]);
  for(const p of W)we(p,46,'#d9bf7e');for(const p of W)we(p,39,'#f5dda6');
  // Strandstreifen am Kai und Sandwege
- g.fillStyle='#f5dda6';g.beginPath();g.moveTo(BX0,C.KAI-9);for(let x=BX0;x<=BX1;x+=12)g.lineTo(x,(MAUER(s)?1424:1438)+6*Math.sin(x*.021)+4*Math.sin(x*.05));g.lineTo(BX1,C.KAI-9);g.fill();
- for(let i=0;i<200;i++){const x=BX0+R()*1224,y=C.KAI+R()*82;g.fillStyle=R()<.5?'rgba(255,246,214,.7)':'rgba(222,184,120,.45)';g.beginPath();g.ellipse(x,y,3+R()*8,2+R()*3,0,0,7);g.fill()}
+ g.fillStyle='#f5dda6';g.beginPath();g.moveTo(BX0,C.KAI-9);for(let x=BX0;x<=BX1;x+=12)g.lineTo(x,C.KAI-9+((MAUER(s)?1424:1438)-C.KAI+9+6*Math.sin(x*.021)+4*Math.sin(x*.05))*glatt(188,40,Math.max(x-1060,44-x)));g.lineTo(BX1,C.KAI-9);g.fill();
+ for(let i=0;i<200;i++){const x=-60+R()*1224,y=C.KAI+R()*82;g.fillStyle=R()<.5?'rgba(255,246,214,.7)':'rgba(222,184,120,.45)';g.beginPath();g.ellipse(x,y,3+R()*8,2+R()*3,0,0,7);g.fill()}
  // Pflaster rund um ausgebaute Häuser und auf den Wegen der wachsenden Stadt
  const L=[],su=C.summe(s);s.plots.forEach((p,i)=>{if(p&&p.l>1)L.push([C.PLOTS[i][0],C.PLOTS[i][1]-30,p.l>2?168:135])});const wege=su>8&&voll,ganz=su>16&&voll;
  const BE=[[333,1484],[775,1484]],da=(x,y)=>!BE.some(([a,b])=>Math.hypot(x-a,(y-b)*1.2)<34)&&(ganz&&x>46&&x<1058&&y<1772||wege&&(Math.abs(y-1392)<30||Math.abs(y-1590)<24&&x>80&&x<1030)||MAUER(s)&&y<1372&&x>40&&x<1064||L.some(([a,b,r])=>Math.hypot(x-a,(y-b)*1.15)<r*(.92+.08*Math.sin(x*.09+y*.13))));
@@ -85,7 +85,7 @@ function boden(s){const k=1024/(BX1-BX0),H=Math.round((BY1-C.KAI)*k);if(!BC){BC=
  // Freie Bauplätze
  s.plots.forEach((p,i)=>{if(p||!auf[i])return;const[x,y]=C.PLOTS[i];g.fillStyle='#eccb8c';g.beginPath();g.roundRect(x-72,y-84,144,92,26);g.fill();g.fillStyle='#e2bd7b';for(const[u,v,q]of[[-40,-58,9],[22,-30,12],[46,-64,7],[-18,-14,8]]){g.beginPath();g.ellipse(x+u,y+v,q,q*.5,0,0,7);g.fill()}});
  // Ränder weich in die Hügel übergehen lassen
- g.globalCompositeOperation='destination-out';for(const[x0,x1]of[[BX0,30],[BX1,1074]]){const q=g.createLinearGradient(x0,0,x1,0);q.addColorStop(0,'#000');q.addColorStop(.2,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(Math.min(x0,x1),C.KAI+20,90,640)}const q=g.createLinearGradient(0,BY1,0,1850);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(BX0,1850,BX1-BX0,120);g.globalCompositeOperation='source-over';
+ g.globalCompositeOperation='destination-out';for(const[x0,x1]of[[BX0,BX0+190],[BX1,BX1-190]]){const q=g.createLinearGradient(x0,0,x1,0);q.addColorStop(0,'#000');q.addColorStop(.2,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(Math.min(x0,x1),C.KAI-9,190,640)}const q=g.createLinearGradient(0,BY1,0,1850);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(BX0,1850,BB,120);g.globalCompositeOperation='source-over';
  BT.needsUpdate=true}
 function kai(){let b=new M.Bau();same=5;const teile={stege:[]};// Kaimauer aus runden Steinen, Holzbohlen als Kante
  for(let i=0,x=-128;x<1218;i++){const w=46+R()*22;b.box(w-2,17,20,i%3?F.stein:F.steind,X(x+w/2),-6,Z(C.KAI)-3,{r:4});x+=w}for(let x=-128;x<1218;x+=64)b.box(62.5,5,17,x%128?F.holzh:F.reet,X(x+32),10.5,Z(C.KAI)-4,{r:1.6});
@@ -93,6 +93,8 @@ function kai(){let b=new M.Bau();same=5;const teile={stege:[]};// Kaimauer aus r
  const T0=(x,y,f)=>{const n=b.l.length,m=b.g.length;f(b);for(const g of[...b.l.slice(n),...b.g.slice(m)])g.translate(X(x),BODEN,Z(y))};
  for(const x of[136,470,640,968])T0(x,1364,b=>M.laterne(b,0,0,46));
  T0(1040,1375,b=>{b.box(40,4,14,F.holzh,0,11,0,{r:1.2});b.box(40,13,3.4,F.holzh,0,17,-7,{r:1.2});for(const q of[-15,15])b.box(4,12,12,F.dunkel,q,0,0,{r:1})});
+ // Büsche und Felsen am Ende der Kaimauer, damit sie nicht einfach im Gras aufhört
+ for(const q of[-1,1])T0(q<0?-132:1222,C.KAI+6,b=>{M.busch(b,q*6,8,19,F.weiss);M.busch(b,q*26,-14,15);M.busch(b,q*-14,22,12,F.rosa);b.add(new T.IcosahedronGeometry(15,1),F.steind,q*4,2,-20,{sy:.8})});
  teile.mauer=b.fertig();
  C.STEG.forEach(([x0,x1,y0],k)=>{b=new M.Bau();const a=x0+16,e=x1-16,n=Math.round((C.KAI-y0-12)*ZS/13);for(let i=0;i<n;i++)b.box(e-a,4.5,11.8,i%3?F.holzh:F.holz,X((a+e)/2)+(R()-.5)*3,10,Z(y0+14)+i*13,{r:1.4});for(let i=0;i<3;i++)for(const x of[a+2,e-2]){const z=Z(y0+18)+i*(C.KAI-y0-20)*ZS/2.2;b.zyl(4.6,4.6,36,F.holzd,X(x),-14,z,{n:9});b.zyl(5.4,5.4,4,F.weiss,X(x),20,z,{n:9})}
   [()=>T0(216,1300,b=>M.kiste(b,0,-14,14)),()=>T0(538,1290,b=>{M.fass(b,-8,0,.9);M.fass(b,9,6,.9)}),()=>T0(876,1300,b=>{M.kiste(b,-8,0,15);M.kiste(b,9,4,12)})][k]();teile.stege.push(b.fertig())});b=new M.Bau();
