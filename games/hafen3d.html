@@ -29,16 +29,18 @@ header.bar .btn{pointer-events:auto;min-height:44px;height:44px;min-width:46px}
 #hab .pop img{animation:pop .35s ease-out}@keyframes pop{40%{transform:scale(1.28)}}
 /* Auswahl beim Bauen: eine Wolke über dem offenen Meer, Bauplätze, Häuser und Leuchtturm bleiben frei */
 #wahl{position:absolute;left:50%;width:min(372px,100vw - 16px);transform:translateX(-50%);z-index:4;box-sizing:border-box;padding:26px 26px 30px;color:var(--lin);text-align:center;animation:auf .26s cubic-bezier(.3,1.6,.6,1)}
+#anfang{position:absolute;left:50%;top:calc(66px + env(safe-area-inset-top));width:min(372px,100vw - 16px);transform:translateX(-50%);z-index:6;box-sizing:border-box;padding:30px 30px 34px;color:var(--lin);text-align:center;animation:auf .3s cubic-bezier(.3,1.6,.6,1)}#anfang[hidden]{display:none}
+#anfang h2{margin:0;font-size:23px;font-weight:800}#anfang p{margin:2px 0 10px;font-size:17px;font-weight:600;line-height:1.3}#anfang img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border:3px solid var(--lin);border-radius:18px;box-sizing:border-box;margin-bottom:14px}
 #wahl[hidden]{display:none}@keyframes auf{from{opacity:0;transform:translateX(-50%) scale(.86)}}
-#wahl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
+#wahl svg,#anfang svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1;pointer-events:none}
 #reihe{display:flex;justify-content:center}
 #reihe button{flex:1 1 0;max-width:92px;min-width:0;height:68px;border:0;padding:0 0 8px;background:none;position:relative;opacity:.4;transition:transform .18s cubic-bezier(.3,1.8,.6,1)}
 #reihe button.geht,#reihe button.an{opacity:1}#reihe button.an{transform:translateY(-4px) scale(1.2)}
 #reihe button.an::after{content:"";position:absolute;left:50%;bottom:1px;width:22px;height:5px;margin-left:-11px;border-radius:3px;background:var(--sonne);box-shadow:0 0 0 1.6px var(--lin)}
 #reihe.bild button::after{display:none}#reihe.bild button{transform:none;height:84px}#reihe img{width:100%;height:100%;object-fit:contain}
 #was{font-size:21px;font-weight:800;margin-top:4px}#wie{font-size:16px;font-weight:600;margin:0 0 10px}
-#tun{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 20px;border:3px solid var(--lin);border-radius:999px;font:800 18px Spielschrift,serif;color:var(--lin);background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%);box-shadow:0 5px 0 var(--lin)}
-#tun:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lin)}#tun:disabled{opacity:1;background:#e9e4f6;box-shadow:none;border-style:solid;border-color:#a9a3cf}
+#tun,#los{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 20px;border:3px solid var(--lin);border-radius:999px;font:800 18px Spielschrift,serif;color:var(--lin);background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%);box-shadow:0 5px 0 var(--lin)}
+#tun:active,#los:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lin)}#tun:disabled{opacity:1;background:#e9e4f6;box-shadow:none;border-style:solid;border-color:#a9a3cf}
 #tun span,#ziel span{display:inline-flex;align-items:center;gap:3px}#tun img{width:28px;height:26px;object-fit:contain}#tun .fehlt{color:#c8322b}
 /* Nächstes Ziel: was gebaut wird und was dafür noch fehlt */
 #ziel{white-space:nowrap;position:absolute;left:8px;top:calc(64px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:7px;min-height:46px;padding:0 13px 0 4px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 16px Spielschrift,serif;box-shadow:0 4px 0 var(--lin)}
@@ -50,8 +52,8 @@ header.bar .btn{pointer-events:auto;min-height:44px;height:44px;min-width:46px}
 #flug{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}#flug>*{position:absolute;left:0;top:0;will-change:transform}#flug img{width:34px;height:34px;object-fit:contain}
 #flug b{font-size:27px;font-weight:800;color:#ffe27a;text-shadow:2px 0 var(--lin),-2px 0 var(--lin),0 2px var(--lin),0 -2px var(--lin),1.5px 1.5px var(--lin),-1.5px 1.5px var(--lin),1.5px -1.5px var(--lin),-1.5px -1.5px var(--lin),0 4px var(--lin);white-space:nowrap}
 #lade{position:absolute;inset:0;z-index:2;background:#7fc4d6;transition:opacity .6s;pointer-events:none;display:grid;place-items:center}#lade.weg{opacity:0}#lade img{width:120px;animation:wieg 1.6s ease-in-out infinite alternate}@keyframes wieg{from{transform:translateY(6px) rotate(-5deg)}to{transform:translateY(-6px) rotate(5deg)}}
-.co-tip button,.co-tip small,.co-tip br{display:none!important}.co-tip{background:var(--creme)!important;color:var(--lin)!important;border:3px solid var(--lin)!important;box-shadow:0 4px 0 var(--lin)!important;border-radius:22px!important;padding:11px 18px!important;pointer-events:none;width:max-content!important;max-width:calc(100vw - 28px)}
-@media(max-width:380px){#hab{font-size:16px;gap:10px}#hab img{height:24px;width:23px}}@media(max-height:620px){#wahl{padding:18px 24px 22px}#reihe button{height:52px}}
+.co-tip button,.co-tip small,.co-tip br{display:none!important}.co-tip{background-color:var(--creme)!important;color:var(--lin)!important;border:3px solid var(--lin)!important;box-shadow:0 4px 0 var(--lin)!important;border-radius:22px!important;padding:11px 18px 11px 66px!important;min-height:64px;background-image:url(../art/hafen3d/fiete.webp)!important;background-size:52px!important;background-position:8px 50%!important;background-repeat:no-repeat!important;text-align:left!important;display:flex!important;align-items:center;pointer-events:none;width:max-content!important;max-width:calc(100vw - 28px)}
+@media(max-width:380px){#hab{font-size:16px;gap:10px}#hab img{height:24px;width:23px}}@media(max-height:620px){#wahl{padding:18px 24px 22px}#anfang{top:16px;padding:20px 28px 24px}#anfang img{aspect-ratio:2/1}#reihe button{height:52px}}
 </style>
 </head>
 <body>
@@ -61,6 +63,7 @@ header.bar .btn{pointer-events:auto;min-height:44px;height:44px;min-width:46px}
 <button class="btn" id="snd"></button></header>
 <button id="ziel" hidden></button><div id="fang" hidden></div>
 <section id="wahl" hidden><svg id="wolke" aria-hidden="true"></svg><div id="reihe"></div><div id="was"></div><div id="wie"></div><button id="tun"></button></section>
+<section id="anfang" hidden><svg id="wolke2" aria-hidden="true"></svg><h2>Moin, ich bin Fiete!</h2><p>Hilf mir, aus diesem Strand<br>eine Hafenstadt zu machen.</p><img src="../art/hafen3d/ziel.webp" alt="Die fertige Hafenstadt"><button id="los">Los geht’s</button></section>
 <div id="flug"></div>
 </main>
 <script>
@@ -70,6 +73,8 @@ const T3=THREE,C=ProbeCore,M=Modelle,{X,Z,ZS,BODEN}=Welt,$=id=>document.getEleme
 const KEY='spielkiste.hafen3d',TEST=location.hash.includes('test'),HALT=location.hash.includes('halt');
 if(location.hash.includes('neu'))localStorage.removeItem(KEY);
 let s=C.fresh();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)s=Object.assign(C.fresh(),o)}catch(e){}
+// ältere Stände: die erste Hütte gehört Fiete und zahlt nichts
+if(!s.tips&&s.plots[2]&&s.plots[2].id==='wohn'&&s.plots[2].l===1)s.plots[2].eig=1;
 const zuhause=C.weg(s,(Date.now()-s.at)/1000);
 const store=()=>{s.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s,(k,v)=>k==='nebel'?undefined:v))}catch(e){}};
 let w=C.welt(s);s.nebel=C.NEBEL[s.turm];
@@ -82,10 +87,10 @@ const sonne=new T3.DirectionalLight(0xffeccb,3.05);sonne.position.set(X(552)-900
 sz.add(sonne,sonne.target,new T3.HemisphereLight(0xd4e8ff,0xe0bf96,1.75));
 const welt=Welt.bau(sz);
 // ---------- Comic-Look: farbige Konturen um alle Teile ----------
-const TC=new T3.MeshToonMaterial({color:0xffffff,emissive:0x222222,gradientMap:M.stufen}),kF=M.konturMat({f:0x1d4a78,d:.45,m:.45}),KONT=new Map([[M.mat,M.konturMat()],[welt.LM,M.konturMat({d:.38,m:.2})],[welt.WM,M.konturMat({f:0x6f82cc,m:.8})],[TC,M.konturMat({vc:false,f:0x8d7f9c,m:.55,d:.5})]]);
+const TC=new T3.MeshToonMaterial({color:0xffffff,emissive:0x222222,gradientMap:M.stufen}),KONT=new Map([[M.mat,M.konturMat()],[welt.LM,M.konturMat({d:.38,m:.2})],[welt.WM,M.konturMat({f:0x6f82cc,m:.8})],[TC,M.konturMat({vc:false,f:0x8d7f9c,m:.55,d:.5})]]);
 const linie=()=>st<3;
 // gibt einem Teil (oder der ganzen Szene) seine Kontur, auf der langsamsten Stufe ohne
-function kleid(o){const L=[];o.traverse(q=>q.isMesh&&!q.userData.kontur&&L.push(q));for(const q of L){const k=q.children.find(c=>c.userData.kontur),m=q.userData.fisch?kF:KONT.get(q.material);if(linie()&&m&&!k){M.kante(q.geometry);let c;if(q.isInstancedMesh){c=new T3.InstancedMesh(q.geometry,m,1);c.instanceMatrix=q.instanceMatrix;c.instanceColor=q.instanceColor;c.count=q.count}else{let g=q.geometry;if(q.userData.kn!=null){if(!q.userData.kn)continue;g=new T3.BufferGeometry();for(const a in q.geometry.attributes)g.setAttribute(a,q.geometry.attributes[a]);g.setDrawRange(0,q.userData.kn);g.boundingSphere=q.geometry.boundingSphere}c=new T3.Mesh(g,m)}c.frustumCulled=q.frustumCulled;c.userData.kontur=1;q.add(c)}else if(k)k.visible=linie()}return o}
+function kleid(o){const L=[];o.traverse(q=>q.isMesh&&!q.userData.kontur&&L.push(q));for(const q of L){const k=q.children.find(c=>c.userData.kontur),m=KONT.get(q.material);if(linie()&&m&&!k){M.kante(q.geometry);let c;if(q.isInstancedMesh){c=new T3.InstancedMesh(q.geometry,m,1);c.instanceMatrix=q.instanceMatrix;c.instanceColor=q.instanceColor;c.count=q.count}else{let g=q.geometry;if(q.userData.kn!=null){if(!q.userData.kn)continue;g=new T3.BufferGeometry();for(const a in q.geometry.attributes)g.setAttribute(a,q.geometry.attributes[a]);g.setDrawRange(0,q.userData.kn);g.boundingSphere=q.geometry.boundingSphere}c=new T3.Mesh(g,m)}c.frustumCulled=q.frustumCulled;c.userData.kontur=1;q.add(c)}else if(k)k.visible=linie()}return o}
 // ---------- Tempo: läuft das Gerät nicht flüssig, sinken Auflösung und Schatten stufenweise ----------
 const STUFEN=[[2,2048,2],[1.6,1536,2],[1.25,1024,3],[1,1024,4]];let wahl=null;let st=/Android/.test(navigator.userAgent)?1:0;try{const o=JSON.parse(localStorage.getItem('spielkiste.hafen3d.stufe'));if(o&&Date.now()-o.t<12096e5)st=Math.max(st,Math.min(3,o.st))}catch(e){}
 let VW=1,VH=1;const guete=()=>{const g=STUFEN[st];M.strich.value.set(2.7/VW,2.7/VH).multiplyScalar(VW>900?1.05:.95);rd.setPixelRatio(Math.min(g[0],devicePixelRatio||1));rd.setSize(VW,VH,false);if(sonne.shadow.mapSize.x!==g[1]){sonne.shadow.mapSize.set(g[1],g[1]);if(sonne.shadow.map){sonne.shadow.map.dispose();sonne.shadow.map=null}}rd.shadowMap.needsUpdate=true};
@@ -98,8 +103,8 @@ function layout(){VW=innerWidth;VH=innerHeight;cam.aspect=VW/VH;cam.updateProjec
  const OBEN=[640,560,420,330,185],zf=d=>{let a=-1800,b=1800;for(let i=0;i<24;i++){const m=(a+b)/2;kamera(d,m);if(px(552,1800).y>VH)a=m;else b=m}return b};let a=900,b=9000;for(let i=0;i<22;i++){const d=(a+b)/2,z=zf(d);kamera(d,z);const br=px(1020,1560).x<=VW&&px(84,1560).x>=0,ho=px(552,OBEN[s.turm]).y>=0;if(br&&ho)b=d;else a=d}kam.zd=b;kam.zz=zf(b);if(!strahl){kam.d=b;kam.z=kam.zz}kamera(b,kam.zz);
  cam.near=Math.max(100,b*.35);cam.far=b*2+5000;sz.fog.near=b*1.25;sz.fog.far=b*2.1+900;cam.updateProjectionMatrix();unten=px(552,985).y;kamera(kam.d,kam.z);if(wahl!==null)platz()}
 // Die Menüwolke: Ballen rund um den Inhalt, erst Kontur, dann Schattenton, dann Creme etwas höher
-function wolke(W,H){const K=[];let q=W*7+H;const z=()=>(q=q*16807%2147483647)/2147483647,nx=Math.round(W/58),ny=Math.max(2,Math.round(H/58));for(let i=0;i<=nx;i++)for(const u of[0,1])K.push([24+(W-48)*i/nx,u?H-24:24,(i===0||i===nx?25:29)+z()*6]);for(let j=1;j<ny;j++)for(const u of[0,1])K.push([u?W-24:24,24+(H-48)*j/ny,27+z()*7]);
- const F=d=>K.map(([x,y,r])=>`<circle cx="${x.toFixed(1)}" cy="${(y-d).toFixed(1)}" r="${r.toFixed(1)}"/>`).join('')+`<rect x="24" y="${24-d}" width="${W-48}" height="${H-48}"/>`;$('wolke').innerHTML=`<clipPath id="wk">${F(0)}</clipPath><g fill="#2b2a63" stroke="#2b2a63" stroke-width="7">${F(0)}</g><g fill="#d9d0f3">${F(0)}</g><g fill="#fffaf0" clip-path="url(#wk)">${F(7)}</g>`}
+function wolke(W,H,id){id=id||'wolke';const K=[];let q=W*7+H;const z=()=>(q=q*16807%2147483647)/2147483647,nx=Math.round(W/58),ny=Math.max(2,Math.round(H/58));for(let i=0;i<=nx;i++)for(const u of[0,1])K.push([24+(W-48)*i/nx,u?H-24:24,(i===0||i===nx?25:29)+z()*6]);for(let j=1;j<ny;j++)for(const u of[0,1])K.push([u?W-24:24,24+(H-48)*j/ny,27+z()*7]);
+ const F=d=>K.map(([x,y,r])=>`<circle cx="${x.toFixed(1)}" cy="${(y-d).toFixed(1)}" r="${r.toFixed(1)}"/>`).join('')+`<rect x="24" y="${24-d}" width="${W-48}" height="${H-48}"/>`;$(id).innerHTML=`<clipPath id="k${id}">${F(0)}</clipPath><g fill="#2b2a63" stroke="#2b2a63" stroke-width="7">${F(0)}</g><g fill="#d9d0f3">${F(0)}</g><g fill="#fffaf0" clip-path="url(#k${id})">${F(7)}</g>`}
 // Auswahl über dem offenen Meer, auf kurzen Schirmen so weit nach unten, dass die Kopfzeile frei bleibt
 let unten=0;const platz=()=>{const e=$('wahl');wolke(e.offsetWidth,e.offsetHeight);e.style.bottom=(VH-Math.max(unten,56+e.offsetHeight))+'px'};
 const ray=new T3.Raycaster(),eb=new T3.Plane(new T3.Vector3(0,1,0),0),v2=new T3.Vector2();
@@ -109,10 +114,10 @@ const MX=new T3.Matrix4(),QU=new T3.Quaternion(),EU=new T3.Euler(),SC=new T3.Vec
 class Schar{constructor(geo,mat,n,o){o=o||{};this.m=new T3.InstancedMesh(geo,mat,n);this.m.frustumCulled=false;this.m.castShadow=!!o.sch;this.m.renderOrder=o.ord||0;this.n=n;this.i=0;if(o.col)this.m.setColorAt(0,CO.set(0xffffff));this.m.count=0;sz.add(this.m)}
  an(){this.i=0}setz(x,y,z,s,rx,ry,rz,c,sy,szz){if(this.i>=this.n)return;EU.set(rx||0,ry||0,rz||0,'YXZ');MX.compose(v3.set(x,y,z),QU.setFromEuler(EU),SC.set(s,sy==null?s:sy,szz==null?s:szz));this.m.setMatrixAt(this.i,MX);if(c!=null)this.m.setColorAt(this.i,c.isColor?c:CO.set(c));this.i++}
  aus(){this.m.count=this.i;const k=this.m.children[0];if(k){k.count=this.i;k.instanceColor=this.m.instanceColor}this.m.visible=this.i>0;this.m.instanceMatrix.needsUpdate=true;if(this.m.instanceColor)this.m.instanceColor.needsUpdate=true}}
-const SF={};for(const[k,n]of[['hering',96],['thun',28],['gold',8],['holz',8],['stein',10],['perle',8],['truhe',4]])SF[k]=new Schar(M.fischGeo(k),M.mat,n,{sch:k!=='hering'&&k!=='thun'});for(const k of['hering','thun'])SF[k].m.userData.fisch=1;
+const FI=['hering','thun','gold'],SF={};for(const[k,n]of[['hering',96],['thun',28],['gold',8],['holz',8],['stein',10],['perle',8],['truhe',4]])SF[k]=new Schar(M.fischGeo(k),FI.includes(k)?M.fischMat:M.mat,n,{sch:!FI.includes(k),ord:FI.includes(k)?2:0});const SPR={};for(const k of FI)SPR[k]=new Schar(M.fischGeo(k),M.mat,6,{sch:1});
 const hell=o=>new T3.MeshBasicMaterial(Object.assign({color:0xffffff},o)),sternG=(()=>{const f=new T3.Shape();for(let i=0;i<8;i++){const a=i*Math.PI/4,r=i%2?.2:1;f[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)}return new T3.ShapeGeometry(f)})();const scheibe=new T3.PlaneGeometry(2,2),weich=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'#fff');q.addColorStop(.6,'rgba(255,255,255,.8)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new T3.CanvasTexture(c)})();scheibe.rotateX(-Math.PI/2);
-const funkeln=new Schar(sternG,hell({side:T3.DoubleSide}),130,{col:1}),punkte=new Schar(new T3.CylinderGeometry(1,1.1,.5,14),hell(),900,{col:1}),spur=new Schar(scheibe,hell({map:weich,transparent:true,opacity:.36,depthWrite:false}),190,{col:1,ord:1}),teil=new Schar(new T3.IcosahedronGeometry(1,2),TC,260,{col:1,sch:1}),zeichen={plus:new Schar(M.fischGeo('plus'),M.mat,10,{sch:1}),boot:new Schar(M.fischGeo('boot'),M.mat,4)};
-const ALS={hering:'fisch',thun:'fisch',gold:'taler',holz:'bretter',stein:'block',perle:'perle',truhe:'truhe'};
+const funkeln=new Schar(sternG,hell({side:T3.DoubleSide}),130,{col:1}),punkte=new Schar(new T3.CylinderGeometry(1,1.1,.5,14),hell(),900,{col:1}),spur=new Schar(scheibe,hell({map:weich,transparent:true,opacity:.36,depthWrite:false}),190,{col:1,ord:1}),teil=new Schar(new T3.IcosahedronGeometry(1,2),TC,260,{col:1,sch:1}),tief=new Schar(scheibe,hell({map:weich,transparent:true,opacity:.3,depthWrite:false}),60,{col:1,ord:1}),zeichen={plus:new Schar(M.fischGeo('plus'),M.mat,10,{sch:1}),boot:new Schar(M.fischGeo('boot'),M.mat,4)};
+const ALS={hering:'fisch',thun:'thun',gold:'taler',holz:'bretter',stein:'block',perle:'perle',truhe:'truhe'};
 // Teilchen: Staub, Spritzer, Rauch, Konfetti
 const TE=[];const wurf=(n,f)=>{for(let i=0;i<n&&TE.length<250;i++)TE.push(Object.assign({t:0,vx:0,vy:0,vz:0,g:0,r:6,c:0xffffff,L:1},f(i)))};
 const zu01=()=>Math.random(),spr=a=>(zu01()-.5)*2*a;
@@ -167,15 +172,17 @@ function moewen(){MO.forEach((o,i)=>{const a=T*(.24+.05*i)*(i%2?1:-1)+i*2,k=Math
 // ---------- Was im Wasser liegt ----------
 const FARBE=[0xffd45e,0x8fe0ff,0xff9c84,0xa5f0a0];let geist=null,zug=null,akt=0;
 const FORM=[[16,-4],[-4,19],[-20,-14],[-30,5],[-35,-26],[-26,33]];
-function dinge(){for(const k in SF)SF[k].an();funkeln.an();const vor=zug?zug.vor:null;w.dinge.forEach((d,n)=>{if(!C.zeig(s,d))return;const an=vor&&vor.includes(d),al=d.neu?Math.min(1,(w.z-d.neu)/.6):1,gr=al*(an?1.22+.08*Math.sin(T*9):1)*(al<1?1+.3*Math.sin(al*Math.PI):1),x=X(d.x),z=Z(d.y),k=d.k,S=SF[k];
+function dinge(){for(const k in SF)SF[k].an();for(const k of FI)SPR[k].an();tief.an();M.tauch.uT.value=T;funkeln.an();const vor=zug?zug.vor:null;w.dinge.forEach((d,n)=>{if(!C.zeig(s,d))return;const an=vor&&vor.includes(d),al=d.neu?Math.min(1,(w.z-d.neu)/.6):1,gr=al*(an?1.22+.08*Math.sin(T*9):1)*(al<1?1+.3*Math.sin(al*Math.PI):1),x=X(d.x),z=Z(d.y),k=d.k,S=SF[k];
   // Schwarm: alle schwimmen nebeneinander in dieselbe Richtung und ziehen gemeinsam einen Bogen
   if(k==='hering'||k==='thun'||k==='gold'){const gt=k==='thun',m=k==='hering'?3:gt?2:4,ri=n%2?1:-1,a=ri*T*(gt?.3:.36)+n*1.7,g0=gt?1.25:1;for(let i=0;i<m;i++){const[u,v]=FORM[i],e=a+ri*u*.012,B=gt?22:20,H=gt?15:13,dx=-B*Math.sin(e)*ri,dz=H*Math.cos(e)*ri,l=Math.hypot(dx,dz)||1,q=v*g0+Math.sin(T*1.3+i*2)*1.5,p=u*g0,sp=(T*.17+n*.37+i*.29)%1,hu=sp<.12?Math.sin(sp/.12*Math.PI):0,st=sp<.12?Math.cos(sp/.12*Math.PI)*.9:0;
-   S.setz(x+B*Math.cos(e)+(dx*p-dz*q)/l,-1.5+hu*(gt?42:32),z+H*Math.sin(e)+(dz*p+dx*q)/l,(k==='hering'?2.15:gt?1.75:2)*gr*(.88+.08*((i*3+n)%4)),0,-Math.atan2(dz,dx)+Math.sin(T*7+i*2+n)*.14,st)}}
-  else{const b=k==='stein'?0:Math.sin(T*1.5+n)*2.4,r=k==='stein'?0:Math.sin(T*1.2+n)*.09;S.setz(x,(k==='holz'?-3:k==='stein'?-1:k==='perle'?2:-5)+b+(an?Math.abs(Math.sin(T*6+n))*12:0),z,{holz:1.02,stein:.95,perle:1.12,truhe:1}[k]*gr,0,(n%5-2)*.22,r)}
+   const wx=x+B*Math.cos(e)+(dx*p-dz*q)/l,wz=z+H*Math.sin(e)+(dz*p+dx*q)/l,gs=(k==='hering'?2.05:gt?1.5:1.6)*gr*(.9+.08*((i*3+n)%4)),ry=-Math.atan2(dz,dx)+Math.sin(T*2.2+i*2+n)*.1;
+   // Meist unter der Oberfläche mit weichem Schatten in der Tiefe, ab und zu ein Sprung
+   if(hu>.16)SPR[k].setz(wx,hu*(gt?44:34)-8,wz,gs,0,ry,st);else{S.setz(wx,-9,wz,gs,0,ry,0);tief.setz(wx+7,.7,wz+15,gs*(gt?22:14),0,ry,0,0x0b4f86,1,gs*(gt?9:6))}}}
+  else{const b=k==='stein'?0:Math.sin(T*1.5+n)*2.4,r=k==='stein'?0:Math.sin(T*1.2+n)*.09;S.setz(x,(k==='holz'?4.5:k==='stein'?-1:k==='perle'?2:-1)+b*(k==='holz'?.5:1)+(an?Math.abs(Math.sin(T*6+n))*12:0),z,{holz:1.02,stein:.95,perle:1.12,truhe:1}[k]*gr,0,(n%5-2)*.22,k==='holz'?r*.3:r)}
   // Glitzern statt Ringe: Gold und Truhen funkeln ständig, anderes ab und zu, der gemalte Weg lässt alles aufblitzen
   const reich=k==='gold'?4:k==='truhe'||k==='perle'?2:1,mal=an?4:reich;for(let i=0;i<mal;i++){const f=(T*(an?1.1:.42)+n*.37+i/mal)%1,u=f/(an||k==='gold'?.6:.3);if(u>=1)continue;const q=Math.floor(T*(an?1.1:.42)+n*.37+i/mal),wx=Math.sin(q*12.9+n*7.1+i*3)*(an?36:26),wz=Math.sin(q*7.7+n*3.3+i*5)*22;funkeln.setz(x+wx,26+u*10,z+wz,Math.sin(u*Math.PI)*(an?15:k==='gold'?14:10.5),-.78,0,u*.9,an?FARBE[zug.i]:k==='gold'||k==='truhe'?0xffe88a:0xffffff)}});
  zeichen.boot.an();for(const b of w.boote)if(b.st==='liegt'&&b.i>=(s.fahrten?s.gefahren||1:0)&&!zug)zeichen.boot.setz(X(b.x),[78,150,128,118][b.i]+Math.abs(Math.sin(T*3))*14,Z(b.y),1.15,0,T*1.6,0);zeichen.boot.aus();
- for(const k in SF)SF[k].aus();funkeln.aus()}
+ for(const k in SF)SF[k].aus();for(const k of FI)SPR[k].aus();tief.aus();funkeln.aus()}
 // Wege als wandernde Punkte
 function strecke(P,ab,f,r,gleit){let rest=26-(gleit?T*34%26:0),l=[P[0][0],P[0][1]];for(let i=1;i<P.length;i++){const a=l,b=P[i],d=Math.hypot(b[0]-a[0],(b[1]-a[1])*ZS);let t=rest;while(t<d){punkte.setz(X(a[0]+(b[0]-a[0])*t/d),3,Z(a[1]+(b[1]-a[1])*t/d),r,0,0,0,f,2);t+=26}rest=t-d;l=b}}
 function wege(){punkte.an();w.boote.forEach((b,i)=>{if(b.st==='faehrt'&&!(zug&&zug.i===i)){const P=b.P.slice(b.p+1,b.sam);if(P.length>1)strecke(P,0,FARBE[i],4.4,0)}});if(zug&&zug.P.length>1){strecke(zug.P,0,FARBE[zug.i],8,1);const e=zug.P[zug.P.length-1];punkte.setz(X(e[0]),3,Z(e[1]),zug.voll?20+Math.sin(T*14)*3:14,0,0,0,zug.voll?0xff6a50:0xfffaf0,3);}punkte.aus()}
@@ -193,7 +200,7 @@ const HAB={ht:-1,hh:-1,hs:-1};
 function kopf(){for(const[id,v]of[['ht',s.t],['hh',s.h],['hs',s.s]]){const n=Math.floor(v);if(n===HAB[id])continue;const e=$(id);if(HAB[id]>=0&&(n>HAB[id]+2||id!=='ht'&&n>HAB[id])){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}HAB[id]=n;e.lastElementChild.textContent=fmt(n)}zielZeig();$('hh').style.visibility=s.h||C.summe(s)?'':'hidden';$('hs').style.visibility=s.s||s.turm?'':'hidden'}
 const bogen=(e,a,b,h,ms,v,s1)=>{$('flug').append(e);const K=[];for(let i=0;i<=8;i++){const u=i/8,q=u*u*(3-2*u);K.push({transform:`translate(${a.x+(b.x-a.x)*q-17}px,${a.y+(b.y-a.y)*q-17-Math.sin(u*Math.PI)*h}px) scale(${1+(s1-1)*u})`})}e.style.transform='translate(-99px,-99px)';e.animate(K,{duration:ms,delay:v,fill:'backwards'}).onfinish=()=>e.remove()};
 function fliegt(b,a,ziel,n,v){const r=$(ziel).firstElementChild.getBoundingClientRect(),z={x:r.left+r.width/2,y:r.top+r.height/2};for(let i=0;i<Math.min(n,8);i++){const e=new Image();e.src=A+b+'.webp';bogen(e,{x:a.x+(i%3-1)*18,y:a.y+(i%2)*10},z,60,760,v+i*65,.8)}}
-function ruf(txt,a,ms){const e=document.createElement('b');e.textContent=txt;$('flug').append(e);const x=Math.max(10+e.offsetWidth/2,Math.min(VW-10-e.offsetWidth/2,a.x)),t=(y,k)=>`translate(${x}px,${a.y+y}px) translate(-50%,-50%) scale(${k})`;e.animate([{transform:t(0,.4),opacity:0},{transform:t(-16,1.2),opacity:1,offset:.16},{transform:t(-22,1),opacity:1,offset:.3},{transform:t(-34,1),opacity:1,offset:.75},{transform:t(-52,.95),opacity:0}],{duration:ms||1500}).onfinish=()=>e.remove()}
+function ruf(txt,a,ms,gr){const e=document.createElement('b');if(gr)e.style.fontSize=gr+'px';e.textContent=txt;$('flug').append(e);const x=Math.max(10+e.offsetWidth/2,Math.min(VW-10-e.offsetWidth/2,a.x)),t=(y,k)=>`translate(${x}px,${a.y+y}px) translate(-50%,-50%) scale(${k})`;e.animate([{transform:t(0,.4),opacity:0},{transform:t(-16,1.2),opacity:1,offset:.16},{transform:t(-22,1),opacity:1,offset:.3},{transform:t(-34,1),opacity:1,offset:.75},{transform:t(-52,.95),opacity:0}],{duration:ms||1500}).onfinish=()=>e.remove()}
 // ---------- Bauen ----------
 const preis=c=>[['taler',c[0],s.t],['bretter',c[1],s.h],['block',c[2],s.s]].filter(p=>p[1]).map(p=>`<span class="${p[2]>=p[1]?'':'fehlt'}"><img src="${A+p[0]}.webp" alt="">${fmt(p[1])}</span>`).join('');
 function zu(){wahl=null;geist=null;geistZeig();$('wahl').hidden=true}
@@ -224,18 +231,24 @@ function ende(e){if(!tip||e.pointerId!==tip.id)return;const t=tip;tip=null;if(zu
  for(const p of PP)if(nah(px(p.x,p.y,30),q)<26){p.hops=T;Sound.play('pop',{rate:1.4});return}if(t.p[1]<C.KAI&&C.frei(...t.p)&&C.hell(s,...t.p)){spritz(X(t.p[0]),Z(t.p[1]),9,1);Sound.play('pop',{rate:.7})}}
 cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
 // ---------- Ablauf ----------
-function ereignisse(){for(const v of w.ev){const b=w.boote[v.i];if(v.e==='nimm'){spritz(X(v.x),Z(v.y),12,1.1);if(!document.hidden){const e=new Image();e.src=A+ALS[v.k]+'.webp';bogen(e,px(v.x,v.y,10),px(b.x,b.y,24),46,430,0,.7)}if(v.m>1&&!document.hidden){const a=px(v.x,v.y,40);ruf('×'+v.m,{x:a.x,y:a.y-14},900)}if(!b.auto)Sound.play(v.k==='gold'?'ding':'pop',{rate:.85+(v.m||1)*.17})}
+function ereignisse(){for(const v of w.ev){const b=v.i!=null&&w.boote[v.i];if(v.e==='nimm'){spritz(X(v.x),Z(v.y),12,1.1);if(!document.hidden){const e=new Image();e.src=A+ALS[v.k]+'.webp';bogen(e,px(v.x,v.y,10),px(b.x,b.y,24),46,430,0,.7)}if(v.m>1&&!document.hidden){const a=px(v.x,v.y,40);ruf('×'+v.m,{x:a.x,y:a.y-14},900)}if(!b.auto)Sound.play(v.k==='gold'?'ding':'pop',{rate:.85+(v.m||1)*.17})}
   else if(v.e==='lade'){const a=px(b.x,b.y,20);BO[v.i]&&(BO[v.i].stups=T);if(v.g[0]){fliegt('taler',a,'ht',Math.ceil(v.fr.filter(k=>k!=='holz'&&k!=='stein').length),80);ruf('+'+fmt(v.g[0]),{x:a.x,y:a.y-30})}if(v.g[1])fliegt('bretter',a,'hh',v.g[1],220);if(v.g[2])fliegt('block',a,'hs',v.g[2],360);for(const p of PP)if(p.j===0&&zu01()<.4)p.hops=T;if(!b.auto)Sound.play('bump')}
+  else if(v.e==='miete'){if(!document.hidden){const[x,y]=C.PLOTS[v.p],a=px(x,y-40,140);fliegt('taler',a,'ht',1,260);ruf('+'+fmt(v.g),{x:a.x,y:a.y},1200,19)}}
   else if(v.e==='los'&&!v.auto)Sound.play('launch',{rate:1.1})}w.ev.length=0}
-function anleitung(){if(Coach.active()||zug||kam.auf>0||wahl!==null)return;const b=w.boote[0],z=C.ziel(s),da=()=>zug||wahl!==null||b.st!=='liegt'?null:px(b.x,b.y,14);
- if(!s.fahrten){if(!Coach.seen('h4-weg')){const a=px(b.x,b.y),c=px(505,1115);Coach.run('h4-weg',[{id:'weg',at:da,move:[c.x-a.x,c.y-a.y],tip:'foot',text:'Zieh das Boot mit dem Finger durch die Fische.'}])}return}
- if(b.st!=='liegt')return;
- if(!Coach.seen('h4-kette')){Coach.run('h4-kette',[{id:'weg',at:da,tip:'foot',text:'Gleiches hintereinander zählt erst doppelt, dann dreifach.'}]);return}
- if(!z)return;const kp=w.boote.find(b=>s.boote[b.i].kap);if(kp&&!Coach.seen('h4-kap')){const t0=T;Coach.run('h4-kap',[{id:'weg',at:()=>T-t0>10?(Coach.did('weg'),null):zug||wahl!==null?null:px(kp.x,kp.y,14),tip:'foot',text:'Der Kapitän fährt allein. Doppelt und dreifach zählt es nur, wenn du selbst malst.'}]);return}
- const n=z.i==='t'?'ein Leuchtfeuer':'ein '+bau(z.id,z.i).n;
- if(C.kann(s,z.c)){if(z.id==='k'){if(!Coach.seen('h4-heuer')){const b=w.boote[+z.i[1]];Coach.run('h4-heuer',[{id:'bauen',at:()=>wahl!==null||zug||b.st!=='liegt'?null:px(b.x,b.y,14),tip:'foot',text:'Tippe auf dein Boot und stelle einen Kapitän ein.'}])}}else if(C.summe(s)+s.turm<3){const o=ort(z.i);Coach.run(z.i==='t'?'h4-turm':'h4-bau',[{id:z.i==='t'?'turm':'bauen',at:()=>wahl!==null||zug?null:z.i==='t'?px(885,1168,o[1]+20):px(C.PLOTS[z.i][0],C.PLOTS[z.i][1]-40,30),tip:'foot',text:`Tippe auf das Plus und baue ${n}.`}])}return}
- if(s.h<z.c[1])holtip('h4-holz','holz','Zum Bauen brauchst du Holz. Fahre zu den Baumstämmen.');else if(s.turm&&s.s<z.c[2])holtip('h4-stein','stein','Jetzt brauchst du Steine. Sie liegen bei den Klippen.')}
-function holtip(key,k,text){if(Coach.seen(key))return;const o=()=>w.dinge.find(d=>d.k===k&&C.zeig(s,d));Coach.run(key,[{id:'weg',at:()=>{const d=o();return zug||wahl!==null||!d?null:px(d.x,d.y,8)},tip:'foot',text}])}
+// Fiete, der Fischer im Ruderboot, führt durch die ersten Minuten. Was er schon gesagt hat, steht im Spielstand, ein Neustart erzählt es wieder
+const sag=(k,id,at,text,move,dauer)=>{if((s.tips=s.tips||{})[k])return false;s.tips[k]=1;const t0=T;Coach.run('h3d-'+k,[{id,move,tip:'foot',text,at:()=>{if(dauer&&T-t0>dauer){Coach.did(id);return null}return zug||wahl!==null?null:at()}}],true);return true};
+function anleitung(){if(Coach.active()||zug||kam.auf>0||wahl!==null||!$('anfang').hidden)return;const t=s.tips=s.tips||{},b=w.boote[0],z=C.ziel(s),da=()=>b.st!=='liegt'?null:px(b.x,b.y,14);
+ if(!s.fahrten){if(!t.ziel){t.ziel=1;$('anfang').hidden=false;wolke($('anfang').offsetWidth,$('anfang').offsetHeight,'wolke2');return}const a=px(b.x,b.y),c=px(505,1115);sag('weg','weg',da,'Zieh mein Boot mit dem Finger durch die Fische.',[c.x-a.x,c.y-a.y]);return}
+ const mh=s.plots.findIndex((_,i)=>C.zins(s,i)>0);if(mh>=0&&sag('miete','zeit',()=>px(C.PLOTS[mh][0],C.PLOTS[mh][1]-40,60),'Hier wohnen jetzt Leute. Sie zahlen dir Miete.',0,9))return;
+ const kp=w.boote.find(b=>s.boote[b.i].kap);if(kp&&sag('kap','weg',()=>px(kp.x,kp.y,14),'Der Kapitän fährt allein. Doppelt und dreifach zählt es nur, wenn du selbst malst.',0,10))return;
+ if(C.summe(s)>1&&sag('oben','zeit',()=>{const r=$('ziel').getBoundingClientRect();return r.width?{x:r.left+26,y:r.top+24}:null},'Hier oben steht immer, was wir als Nächstes bauen.',0,8))return;
+ if(b.st!=='liegt'||!z)return;
+ if(sag('kette','weg',da,'Gleiches hintereinander zählt erst doppelt, dann dreifach.'))return;
+ if(C.kann(s,z.c)){if(z.id==='k'){const q=w.boote[+z.i[1]];sag('heuer','bauen',()=>q.st!=='liegt'?null:px(q.x,q.y,14),'Tippe auf mein Boot. Ein Kapitän kann es für dich fahren.')}
+  else if(C.summe(s)+s.turm<3){const o=ort(z.i);if(z.i==='t')sag('turm','turm',()=>px(885,1168,o[1]+20),'Tippe auf die Insel. Das Leuchtfeuer vertreibt den Nebel.');else sag('bau','bauen',()=>px(C.PLOTS[z.i][0],C.PLOTS[z.i][1]-40,30),`Das reicht für ein ${bau(z.id,z.i).n}. Tippe auf das Plus.`)}return}
+ const wo=k=>()=>{const d=w.dinge.find(d=>d.k===k&&C.zeig(s,d));return d?px(d.x,d.y,8):null};
+ if(s.h<z.c[1])sag('holz','weg',wo('holz'),'Zum Bauen brauchen wir Holz. Fahr zu den Baumstämmen.');else if(s.turm&&s.s<z.c[2])sag('stein','weg',wo('stein'),'Jetzt brauchen wir Steine. Sie liegen bei den Klippen.')}
+$('los').onclick=()=>{Sound.play('tap');$('anfang').hidden=true;BO[0].stups=T;anleitung()};
 let last=0,takt=0,sek=0,nt=0;
 function schritt(dt){T+=dt;w.halt=!!zug;C.tick(s,w,dt);ereignisse();laufen(dt);if(strahl>0){strahl=Math.max(0,strahl-dt/3.6);s.nebel+=(C.NEBEL[s.turm]-s.nebel)*Math.min(1,dt*1.3);if(!strahl)s.nebel=C.NEBEL[s.turm]}
  boote(dt);teilchen(dt);rauch(dt);welt.wolken.setz(s.nebel,T,dt);if(kam.auf>0)kam.auf=Math.max(0,kam.auf-dt/2.4);kam.schub*=Math.exp(-dt*5);if(kam.d!==kam.zd){const k=Math.min(1,dt*1.6);kam.d+=(kam.zd-kam.d)*k;kam.z+=(kam.zz-kam.z)*k;if(Math.abs(kam.d-kam.zd)<1){kam.d=kam.zd;kam.z=kam.zz}}if((sek+=dt)>1){sek=0;knopf();anleitung();if(++nt%8===0)store()}}
