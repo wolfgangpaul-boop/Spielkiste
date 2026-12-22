@@ -29,36 +29,23 @@ main{flex:1;position:relative;z-index:1;min-height:0}
 @keyframes hopp{40%{transform:scale(1.35)}}
 
 /* ---------- Park ---------- */
-#reihe{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-#reihe::-webkit-scrollbar{display:none}
-.geb{flex:none;position:relative;width:100%;height:100%;scroll-snap-align:center;display:grid;place-items:center}
-.bild{position:relative;overflow:visible}
-.bild>.b0,.bild>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;
- -webkit-mask:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
-.bild.schmal>.b0,.bild.schmal>canvas{-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent),linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
-.geb.zu .b0{filter:brightness(.5) saturate(.6)}
-.tier{position:absolute;padding:0;border:0;background:none;transform:translate(-50%,-100%);filter:drop-shadow(0 5px 4px rgba(20,30,5,.4))}
-.tier img{display:block;width:100%;transform-origin:50% 100%;animation:atm 3.2s ease-in-out infinite}
-.tier.gross img{filter:drop-shadow(0 0 5px rgba(255,214,90,.9))}
-.tier.baby img{animation:hops 2.6s ease-in-out infinite}
-.tier.dreh img{scale:-1 1}
-@keyframes atm{50%{transform:scale(1.025,.975)}}
-@keyframes hops{0%,60%,100%{transform:none}70%{transform:scale(1.08,.9)}82%{transform:translateY(-12%) scale(.96,1.05)}92%{transform:scale(1.05,.94)}}
-.tier.neu{animation:einzug .9s cubic-bezier(.3,1.5,.5,1) backwards}
-@keyframes einzug{from{transform:translate(-50%,-100%) scale(0)}}
-.tier.freu img{animation:freu .7s ease}
-@keyframes freu{20%{transform:scale(1.12,.85)}50%{transform:translateY(-16%) scale(.95,1.08)}80%{transform:scale(1.08,.92)}}
+#welt{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:0;transition:opacity .5s}#welt.da{opacity:1}
+body.imspiel #welt{display:none}
+body.impark::before,body.impark::after{content:'';position:fixed;left:0;right:0;z-index:1;pointer-events:none}
+body.impark::before{top:0;height:calc(120px + env(safe-area-inset-top));background:linear-gradient(rgba(12,24,8,.74),rgba(12,24,8,.5) 45%,transparent)}
+body.impark::after{bottom:0;height:calc(210px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(12,24,8,.62) 45%,rgba(12,24,8,.86))}
+#park{touch-action:none;z-index:2}
+#schilder{position:absolute;inset:0;pointer-events:none}#schilder button{pointer-events:auto}
+body.bauzeit #pfuss{pointer-events:none;opacity:0}#pfuss{transition:opacity .3s}
 .platz{position:absolute;transform:translate(-50%,-50%);min-height:54px;border:0;padding:6px 16px 6px 7px;border-radius:30px;display:flex;align-items:center;gap:7px;text-align:left;font:700 15px/1.1 var(--disp);color:#fff6e2;background:rgba(24,26,12,.72);box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap}
 .platz em{display:flex;align-items:center;gap:4px;font:800 19px/1 var(--disp);margin-top:2px}
 .platz .hm{width:36px;height:36px}.platz .hz{width:21px;height:21px}
 .platz.geht{color:#4a2a08;background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);box-shadow:0 4px 0 #9a6a1c,0 8px 18px rgba(0,0,0,.45);animation:lock 1.6s ease-in-out infinite}
 @keyframes lock{50%{transform:translate(-50%,-50%) scale(1.09)}}
 .platz:active{filter:brightness(1.08)}
-.zut{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:86%;text-align:center;font-weight:700;font-size:19px;line-height:1.3;text-shadow:0 2px 6px #000}
+.zut{position:absolute;color:#3a3020;transform:translate(-50%,-50%);width:min(86vw,420px);text-align:center;font-weight:700;font-size:19px;line-height:1.3;text-shadow:0 0 8px #fff,0 0 3px #fff}
 .zut img{display:block;width:84px;margin:0 auto 10px}
 .zut{text-wrap:balance}
-#punkte{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;gap:9px;pointer-events:none;z-index:2}
-#punkte i{width:9px;height:9px;border-radius:50%;background:#fff6e2;opacity:.4;box-shadow:0 1px 3px #000}#punkte i.an{opacity:1;transform:scale(1.25)}
 #pfuss{flex-direction:column;gap:4px;padding-top:8px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 #los{border:0;min-width:min(270px,82vw);min-height:64px;padding:6px 28px;border-radius:999px;font:800 25px/1.1 var(--disp);color:#4a2a08;background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);box-shadow:0 4px 0 #9a6a1c,0 10px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.7)}
 #los:active{transform:translateY(3px)}
@@ -134,14 +121,11 @@ html.pcwide body.impark>header.bar .sndbtn,.sndbtn{width:52px!important;min-widt
 .balk span{position:absolute;inset:0;display:grid;place-items:center;font:700 15px/1 var(--disp);color:#3e2a16}
 .balk i{display:block;height:100%;border-radius:9px;background:linear-gradient(#ffb0a0,#e2604a);transition:width .4s}
 .box .btn .hz{width:24px;height:24px;vertical-align:-5px;margin:0 2px}
-#neu .gr{height:min(260px,36vh);display:block;margin:0 auto}
+#neu .gr{height:min(260px,36vh);display:block;margin:0 auto 6px;border-radius:14px}
 @media(max-width:350px){.box h2{font-size:28px}#aus .row .btn:not(.big){flex:1 1 40%;min-width:0;padding:0 4px;font-size:15px;white-space:nowrap}.zut{font-size:17px;width:94%}#pfuss .gs-weg b{font-size:14px!important}header.bar{gap:6px;padding-left:10px;padding-right:10px}.ttl span{font-size:15px}}
 @media(max-width:380px){.ttl b{font-size:19px}#zl{gap:4px;padding-left:9px}#ziele{gap:9px;padding:6px 10px}.zi{width:48px}.zi img{width:40px;height:40px}#zug{min-width:58px}.hf{width:62px;height:62px}#hilf{gap:7px}#zumpark{width:62px}#pfuss .gs-weg b{font-size:15px}}
 @media(max-height:620px){#tier .gr{height:96px}#tier .box{padding-top:18px;padding-bottom:18px}#zug b{font-size:28px}.zi img{width:36px;height:36px}#sfuss{min-height:80px}#los{min-height:56px;font-size:22px}#pfuss .gs-weg{min-height:54px}}
 @media (min-width:900px) and (min-aspect-ratio:5/4){
- .geb{width:auto;padding:0 14px}
- #reihe{scroll-snap-type:none;scrollbar-width:auto}
- #punkte{display:none}
  html.pcwide body>footer.bar #zumpark{width:100%;max-width:200px;flex-direction:row;gap:12px;justify-content:center;font-size:18px}#zumpark img{flex:none;width:38px;height:38px}
  #hilf{flex-direction:column;align-items:center;flex:none;gap:18px}.hf{width:104px;height:104px}.hf em{width:38px;height:38px}
  #ziele{padding:10px 26px;gap:22px}.zi{width:70px;font-size:24px}.zi img{width:58px;height:58px}#zug b{font-size:42px}#zl{gap:18px}
@@ -158,9 +142,9 @@ html.pcwide body.impark>main{margin:0;width:100%}
 </style>
 </head>
 <body class="impark">
-<div id="fern"></div>
+<div id="fern"></div><canvas id="welt"></canvas>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="t1">Pfotenpark</b><span id="t2"></span></div><button class="btn sndbtn" id="snd" aria-label="Ton"></button></header>
-<main id="park"><div id="reihe"></div><div id="punkte"></div><div id="herz"><img src="../art/park/herz.webp" alt="Herzen"><span id="hz">0</span></div></main>
+<main id="park"><div id="schilder"></div><div id="herz"><img src="../art/park/herz.webp" alt="Herzen"><span id="hz">0</span></div></main>
 <main id="spiel" hidden><div id="ziele"><div id="zug"><b></b><small>Züge</small><div id="zst"><i class="ic ic-star"></i><i class="ic ic-star"></i><i class="ic ic-star"></i></div></div><div id="zl"></div></div><canvas id="cv"></canvas><div id="ruf"></div><img id="sprung" alt=""></main>
 <footer class="bar" id="pfuss"><button id="los"></button><div class="gs-wege"><button class="gs-weg" id="wkarte"><img src="../art/park/karte.webp" alt=""><b>Karte</b></button><button class="gs-weg" id="wtiere"><img src="../art/park/futter.webp" alt=""><b>Tiere</b></button><button class="gs-weg" id="wtag"><img src="../art/park/tag.webp" alt=""><b>Tagesrätsel</b></button><button class="gs-weg" id="wfrei"><img src="../art/park/wuerfel.webp" alt=""><b>Freies Spiel</b></button></div></footer>
 <footer class="bar" id="sfuss" hidden><button class="tb" id="zumpark"><img src="../art/park/tor.webp" alt="">Park</button><div id="hilf"></div></footer>
@@ -170,6 +154,6 @@ html.pcwide body.impark>main{margin:0;width:100%}
 <section id="tiere" hidden><header class="bar"><button class="btn" id="tzu"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Deine Tiere</b></div><div class="hz"><img src="../art/park/herz.webp" alt="Herzen"><span id="hz2"></span></div></header><div id="troll"><h3>Diese Tiere helfen dir im Level</h3><div id="tteams"></div><h3></h3><div id="tliste"></div></div></section>
 <div class="overlay" id="tier" hidden><div class="box"><img class="gr" alt=""><h2></h2><div class="st"></div><div class="balk"><i></i><span></span></div><p></p><div class="row"><button class="btn big" id="tfut"></button><button class="btn" id="tteam">Ins Team</button><button class="btn" id="tback">Zurück</button></div></div></div>
 <div class="overlay" id="neu" hidden><div class="box"><img class="gr" alt=""><h2></h2><p></p><div class="row"><button class="btn big" id="nzu">Weiter</button></div></div></div>
-<script src="park-fx.js?v=1"></script><script src="park.js?v=3"></script>
+<script src="../lib/three.min.js"></script><script src="park-modelle.js?v=1"></script><script src="park-bauten.js?v=1"></script><script src="park-welt.js?v=1"></script><script src="park-fx.js?v=1"></script><script src="park.js?v=4"></script>
 </body>
 </html>
