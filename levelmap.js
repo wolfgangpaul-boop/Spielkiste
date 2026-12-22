@@ -76,7 +76,9 @@ function kapitel(ws,max){const out=[];for(const w of ws){if(w.to<1e8){out.push({
 // ---------- Weg durch die Welt im Siegerfenster ----------
 // Etappe.show({box, worlds, level, stars, first}): Balken unter der Überschrift füllt sich mit jedem geschafften Level,
 // rechts wartet das Bild der nächsten Welt. first = Level zum ersten Mal geschafft. Ohne Angaben: Balken weg (freies Spiel, Tagesrätsel).
-const Etappe={hide(box){box.querySelector('.etp')?.remove()},
+// Etappe.sieg(tag): einmal je Sieg, auch im freien Spiel; die Startseite zählt damit die Tagesaufgaben (tag = es war das Tagesrätsel).
+const Etappe={sieg(tag){if(parent!==window)parent.postMessage({t:'spielkiste:sieg',tag:!!tag},'*')},
+ hide(box){box.querySelector('.etp')?.remove()},
  show({box,worlds,level,stars,first}){Etappe.hide(box);
   const ws=kapitel(worlds,level+1),i=ws.findIndex(w=>level>=w.from&&level<=w.to);if(i<0)return;
   const w=ws[i],next=ws[i+1],all=w.to-w.from+1;let done=0;for(let n=w.from;n<=w.to;n++)if(stars(n)>0)done++;

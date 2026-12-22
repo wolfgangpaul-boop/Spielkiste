@@ -455,7 +455,7 @@ function loseBall(){
   $('ostars').hidden=true;$('overh').textContent='Spiel vorbei';$('overtext').textContent=`${fmt(score)} Punkte`+(rec?' · Neuer Rekord!':'');Etappe.hide($('over'));$('again').textContent='Nochmal';setTimeout(()=>{if(state==='over')$('over').hidden=false},700)}
 }
 function levelWon(){
- if(state!=='play')return;state='won';slowmo=0;
+ if(state!=='play')return;state='won';slowmo=0;Etappe.sieg();
  const stars=lost===0?3:lost===1?2:1,bonus=100*lives+150*stars,neu=!isFree(level)&&!save.done[level];score+=bonus;
  const rec=!isFree(level)&&score>save.best&&save.best>0;if(!isFree(level)){if(score>save.best)save.best=score;save.done[level]=1;save.stars[level]=Math.max(save.stars[level]||0,stars);save.max=Math.max(save.max,level+1);save.level=save.max;store()}hud();
  for(let i=0;i<90;i++)parts.push({x:Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*60,vy:60+Math.random()*90,t:4,m:4,c:Object.values(CLR)[i%8],s:6+Math.random()*4,r:Math.random()*6,vr:(Math.random()-.5)*8,k:'conf'});

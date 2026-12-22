@@ -357,7 +357,7 @@ function finale(n=12){const cols=[0,1,2,3,4,5].filter(k=>COLS[k]);for(let i=0;i<
 function finish(){
  const ok=popped>=L.goal;
  if(ok){
-  fails=0;const two=L.goal+Math.ceil((L.lan-L.goal)/2),three=Math.min(L.lan,Math.max(two+1,Math.ceil(L.lan*.9))),perfect=popped>=L.lan,st=popped>=three?3:popped>=two?2:1;
+  Etappe.sieg();fails=0;const two=L.goal+Math.ceil((L.lan-L.goal)/2),three=Math.min(L.lan,Math.max(two+1,Math.ceil(L.lan*.9))),perfect=popped>=L.lan,st=popped>=three?3:popped>=two?2:1;
   const neu=!isFree(level)&&!save.stars[level];if(!isFree(level)){save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max}store();
   Sound.play('win');if(perfect||st===3){finale(perfect?12:5);texts.push({x:W/2,y:H*.32,t:0,s:perfect?'Perfekt!':'Sehr gut!',c:'#f3d48a',big:1,life:3.4})}
   setTimeout(()=>{$('wint').textContent=perfect?'Alle Laternen!':st===3?'Sehr gut!':st===2?'Wunderschön!':'Geschafft!';if(isFree(level))Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu});

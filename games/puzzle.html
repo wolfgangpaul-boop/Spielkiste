@@ -498,7 +498,7 @@ function saveState(){const st={n:level,id:info.id,k:info.k,g:info.cols+'x'+info.
   loose:loose.map(i=>[i,+P[i].lx.toFixed(4),+P[i].ly.toFixed(4)]),grp:[...new Set(loose.map(i=>P[i].grp).filter(Boolean))].map(a=>a.map(q=>q.i)),hints};if(mode==='free')save.free=st;else save.cur=st;keep()}
 let winTo=0,neu=false;
 function win(){
- if(won)return;won=true;winT=0;renderDone();
+ if(won)return;won=true;winT=0;Etappe.sieg();renderDone();
  save.album=save.album||{};if(!isOwn(info.id))save.album[info.id]=1;
  const s=hints===0?3:hints<=2?2:1,free=mode==='free';
  if(free)save.free=null;else{neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=save.max;save.cur=null}

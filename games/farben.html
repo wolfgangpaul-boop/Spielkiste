@@ -690,7 +690,7 @@ function starsFor(){
  let s=moves<=par+slack?3:moves<=Math.round(par*1.5)+2?2:1;
  if(added||hinted)s=Math.min(s,2);return s;
 }
-function win(){
+function win(){Etappe.sieg();
  const s=starsFor(),neu=!isFree(level)&&!save.done[level];Etappe.hide($('win'));
  if(!isFree(level)){save.done[level]=Math.max(save.done[level]||0,s);save.max=Math.max(save.max,level+1);save.level=save.max;store()}
  // Konfetti

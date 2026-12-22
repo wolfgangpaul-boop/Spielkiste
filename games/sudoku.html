@@ -488,7 +488,7 @@ function finish(){
  if(!slow)cells.forEach((e,i)=>{const d=Math.floor(i/N)+i%N;setTimeout(()=>{e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')},d*55)});
  Sound.play('win');setTimeout(()=>{confetti();win()},slow?300:Math.min(1500,(2*N-1)*55+500));
 }
-function win(){gsWon=true;Etappe.hide($('win'));
+function win(){gsWon=true;Etappe.sieg(isDaily(level));Etappe.hide($('win'));
  const st=starsFor();save.cur=null;
  const sh=()=>[...$('wst').children].forEach((s,k)=>{s.className=k<st?'on':'';s.style.animationDelay=(250+k*260)+'ms';s.classList.add('show');if(k<st)setTimeout(()=>Sound.play('ding'),250+k*260)});
  if(isFree(level)){save.fcur=null;save.freeWins=(save.freeWins||0)+1;store();$('wint').textContent='Gelöst!';$('wworld').innerHTML='';$('next').textContent='Weiter';sh();$('win').hidden=false;return}

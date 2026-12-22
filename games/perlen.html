@@ -298,7 +298,7 @@ function bonusStep(){
   if(q.s>=T.len){q.done=true;const[hx,hy]=T.s[T.s.length-1];rings.push({x:hx,y:hy,r:10,t:30,T:30,c:'#fff3a0',w:8});burst(hx,hy,'#ffd23f',24,5)}}
  const run=bonus.filter(q=>!q.done).length;if(frame%4===0&&run){bonus.pts+=10*run;score+=10*run;hud()}
  if(frame%10===0)Sound.play('tap');
- if(!run){say('Pfad-Bonus +'+bonus.pts,W/2,H*.5,true);state='won';winT=0;setTimeout(()=>end(true),900)}
+ if(!run){say('Pfad-Bonus +'+bonus.pts,W/2,H*.5,true);state='won';winT=0;Etappe.sieg();setTimeout(()=>end(true),900)}
 }
 function insert(ch,i){
  const B=ch.balls,T=ch.T,b=B[i],[x,y]=at(T,b.s),[x2,y2]=at(T,b.s+4),tx=x2-x,ty=y2-y,ahead=(shot.x-x)*tx+(shot.y-y)*ty>0;

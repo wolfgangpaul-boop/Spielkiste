@@ -240,7 +240,7 @@ const gravity=l=>Math.max(.04,.85*Math.pow(.84,l-1)); // Sekunden pro Reihe
 const speed=()=>mode==='zen'?gravity(Math.min(level,4)):mode==='sprint'?gravity(2):gravity(level);
 function hud(){const L=$('lvl');if(mode==='sprint')L.textContent=Math.min(lines,SPRINT_N)+' von '+SPRINT_N+' Reihen';else if(mode==='daily')L.textContent='Noch '+Math.max(0,Math.ceil(DAILY_T-clock))+' s';else if(mode==='zen')L.textContent='Endlos';else if(mode==='tasks'&&tdef)L.textContent=dailyRun?'Aufgabe des Tages':'Aufgabe '+task;else L.textContent=(mode==='free'?'Frei · Level ':'Level ')+level}
 function gameOver(){finish('topout')}
-function finish(why){if(state==='over')return;state='over';overT=0;cur=null;Sound.stop();Sound.play(why==='topout'?'lose':'win');$('pause').hidden=true;
+function finish(why){if(state==='over')return;state='over';if(parent!==window)parent.postMessage({t:'spielkiste:sieg'},'*');overT=0;cur=null;Sound.stop();Sound.play(why==='topout'?'lose':'win');$('pause').hidden=true;
  let rec=false,head='Spiel vorbei',extra='';
  if(mode==='marathon'){rec=score>save.best;if(rec)save.best=score}
  else if(mode==='zen'){rec=score>(save.zen||0);if(rec)save.zen=score;head='Schön gespielt!'}
