@@ -2,7 +2,7 @@
 // Regeln und Level stehen in park-kern.js, hier sind Bild, Ton, Park und Fenster.
 (()=>{
 'use strict';
-const FXP=ParkFX,$=id=>document.getElementById(id),A='../art/park/',K=ParkKern,ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FXP=ParkFX,$=id=>document.getElementById(id),A='../art/pfoten/',K=ParkKern,ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KEY='spielkiste.park.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
 let save={level:1,max:1,stars:{},daily:{},herz:0,bau:{},t:{},team:[],f:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s}}catch(e){}
@@ -59,7 +59,7 @@ const zeigHerz=()=>{$('hz').textContent=$('hz2').textContent=save.herz};
 const huepf=e=>{e.classList.remove('hopp');void e.offsetWidth;e.classList.add('hopp')};
 
 // ==================== PARK ====================
-let ansicht='park',gebiet=0,baut=null,welt=null,fernBild='';
+let ansicht='park',gebiet=0,baut=null,welt=null;
 const WELTB=a=>'welt'+(a+1);
 // Ohne 3D (kein WebGL) bleibt der Park ein gemaltes Bild mit denselben Knöpfen
 const FLACH={stand:null,flach:true,vz:0,setze(s){this.stand=s;this.bild()},bild(){$('fern').style.backgroundImage=`url(${A}park${gebiet+1}${fertig(gebiet)?'':'v'}.webp)`},zuGebiet(a){gebiet=a;this.bild()},blick(){},platz(a,k){const b=GEB[a].b[k];return{x:b[1]*innerWidth,y:b[2]*innerHeight,da:true}},baue(a,k,fn){setTimeout(fn,ruhig?1:500)},einzug(id,fn){setTimeout(fn,1)},wolkenWeg(fn){setTimeout(fn,1)},zurueck(){},get gebiet(){return gebiet}};
@@ -88,9 +88,10 @@ function titel(){if(ansicht!=='park')return;const f=gebaut(gebiet).length,n=GEB[
  P.addEventListener('pointerup',hoch);P.addEventListener('pointercancel',hoch);
  P.addEventListener('wheel',e=>{if(!frei())return;e.preventDefault();if(e.ctrlKey)welt.lupe(e.deltaY>0?1.06:.94);else{welt.auto=1;welt.zz=Math.max(welt.grenze[1],Math.min(welt.grenze[0],welt.zz+e.deltaY*.7))}},{passive:false});
  addEventListener('keydown',e=>{if(ansicht!=='park'||!frei()||document.querySelector('.overlay:not([hidden])'))return;const d=e.key==='ArrowUp'?-120:e.key==='ArrowDown'?120:0;if(d){welt.auto=1;welt.zz=Math.max(welt.grenze[1],Math.min(welt.grenze[0],welt.zz+d))}})}
-// Unscharfes Standbild des Parks als Hintergrund für Level und Tierliste
-function standbild(){if(welt.flach||!$('welt').classList.contains('da')){fernBild=`url(${A}fern${gebiet+1}.webp)`;return}try{welt.bild(.001);const c=document.createElement('canvas'),x=c.getContext('2d');c.width=30;c.height=Math.round(30*innerHeight/innerWidth)||60;x.imageSmoothingQuality='high';x.drawImage($('welt'),0,0,c.width,c.height);const d=document.createElement('canvas');d.width=c.width*6;d.height=c.height*6;const y=d.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(c,0,0,d.width,d.height);fernBild=`url(${d.toDataURL('image/jpeg',.8)})`}catch(e){fernBild=`url(${A}fern${gebiet+1}.webp)`}}
-function hintergrund(){if(!fernBild)standbild();$('fern').style.backgroundImage=fernBild}
+// Hintergrund für Level und Tierliste: eine Lichtung aus dem Gebiet, zu dem der Level gehört
+const quer=()=>innerWidth>innerHeight?'q':'h',lichtung=a=>`url(${A}licht-${quer()}${a+1}.webp)`;
+const levelGebiet=n=>istLevel(n)?((n-1)/20|0)%6:jetzt();
+function hintergrund(){$('fern').style.backgroundImage=lichtung(levelGebiet(level))}
 
 function baue(a,k,knopf){if(baut||gebaut(a).includes(k))return;const[n,x,y,preis,id]=GEB[a].b[k];
  if(save.herz<preis){Sound.play('bump');hinweis('Dafür brauchst du noch '+(preis-save.herz)+(preis-save.herz===1?' Herz.':' Herzen.'),$('los'));return}
@@ -112,7 +113,7 @@ function ersteTipps(){if(ansicht!=='park')return;
  else if(billig()<=save.herz)setTimeout(()=>{if(ansicht==='park'&&!baut)Coach.run('park-bau',[{id:'bau',at:()=>{const b=$('schilder').querySelector('.platz.geht');return b&&b.style.visibility!=='hidden'?mitte(b):null},text:'Mit Herzen baust du den Park auf. Tippe auf den Hammer.'}])},700)}
 
 // ---------- Tiere ----------
-function zeigTiere(){if(ansicht==='park'&&$('tiere').hidden)standbild();const L=$('tliste'),M=$('tteams');L.textContent=M.textContent='';$('tiere').style.backgroundImage=fernBild;zeigHerz();
+function zeigTiere(){const L=$('tliste'),M=$('tteams');L.textContent=M.textContent='';$('tiere').style.backgroundImage=lichtung(jetzt());zeigHerz();
  const auf=id=>()=>{Sound.play('tap');zeigTier(id)};
  for(const id of team()){const b=document.createElement('button');b.innerHTML=`<span class="hf"><span><img src="${A}3-${id}.webp" alt=""></span><em style="background-image:url(${A}f${TIER[id].f}.webp)"></em></span>`;b.append(TIER[id].n);b.onclick=auf(id);M.append(b)}
  for(const id of IDS){const b=document.createElement('button'),T=TIER[id],d=da(id);if(!d)b.className='fern';b.innerHTML=`<img src="${A}3-${id}.webp" alt=""><span></span><small></small>`;b.querySelector('span').textContent=d?T.n:'';b.querySelector('small').textContent=d?'Stufe '+stufe(id):silben(GEB.find(g=>g.b.some(x=>x[4]===id)).name);if(d)b.onclick=auf(id);else b.disabled=true;L.append(b)}
@@ -138,24 +139,25 @@ let V=new Map(),VB=[],VL=[],VR=[],teile=[],fluege=[],strahlen=[],plan=[],zs={},w
 const warte=s=>new Promise(r=>plan.push({t:uhr+s,fn:r})),nach=(s,fn)=>plan.push({t:uhr+s,fn});
 const PX=i=>X0+(i%S.w+.5)*C,PY=i=>Y0+((i/S.w|0)+.5)*C;
 function masseS(){const M=$('spiel');W=M.clientWidth;H=M.clientHeight;if(!W||!S)return;dpr=Perf.dpr(2.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
- const oben=$('ziele').offsetTop+$('ziele').offsetHeight+10,h=H-oben-10;C=Math.floor(Math.min((W-26)/S.w,h/S.h,84));X0=Math.round((W-C*S.w)/2);Y0=Math.round(oben+(h-C*S.h)*.42);
+ const oben=$('ziele').offsetTop+$('ziele').offsetHeight+24,h=H-oben-18;C=Math.floor(Math.min((W-30)/S.w,h/S.h,84));X0=Math.round((W-C*S.w)/2);Y0=Math.round(oben+(h-C*S.h)*.42);
  // Spielbrett einmal zeichnen: heller Holzrand, dunkle weiche Felder
  brett=document.createElement('canvas');brett.width=cv.width;brett.height=cv.height;const b=brett.getContext('2d');b.scale(dpr,dpr);
  const form=(r,rr)=>{b.beginPath();for(let i=0;i<S.n;i++)if(S.da[i])b.roundRect(X0+i%S.w*C-r,Y0+(i/S.w|0)*C-r,C+2*r,C+2*r,rr);for(let i=0;i<S.n;i++)if(S.da[i]){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C;if(i%S.w<S.w-1&&S.da[i+1])b.rect(x+C/2,y-r,C,C+2*r);if(i+S.w<S.n&&S.da[i+S.w])b.rect(x-r,y+C/2,C+2*r,C)}b.fill()};
- b.save();b.shadowColor='rgba(0,0,0,.55)';b.shadowBlur=18*dpr;b.shadowOffsetY=7*dpr;b.fillStyle='#7a5128';form(7,13);b.restore();
- const v=b.createLinearGradient(0,Y0,0,Y0+C*S.h);v.addColorStop(0,'#f0cd8d');v.addColorStop(1,'#bf8744');b.fillStyle=v;form(6,12);b.fillStyle='#8a5b2c';form(2,8);b.fillStyle='#4b5c2c';form(0,6);
- for(let i=0;i<S.n;i++)if(S.da[i]){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C,q=b.createLinearGradient(0,y,0,y+C),d=(i%S.w+(i/S.w|0))%2;q.addColorStop(0,d?'#7c8f4a':'#8a9d56');q.addColorStop(1,d?'#6b7e3d':'#788c48');b.fillStyle=q;b.beginPath();b.roundRect(x+1,y+1,C-2,C-2,C*.17);b.fill()}
+ // Beet im Park: Holzrahmen mit Kontur, die Felder in der Wegfarbe des Gebiets
+ const[f1,f2,f3]=[['#f6e2b6','#edd29b','#cfa968'],['#f7e8c6','#eed9a9','#cdb07a'],['#f3e8d4','#e6d6bb','#bfa988'],['#f8dca8','#eec684','#c99250'],['#eaf4fb','#d3e4ef','#93b0c6'],['#f0d9b0','#e2c391','#b8905a']][levelGebiet(level)];
+ b.fillStyle='rgba(30,40,10,.28)';b.save();b.translate(3,9);form(11,15);b.restore();b.fillStyle='#4a2c1c';form(12,16);b.save();b.translate(0,3);b.fillStyle='#9a6238';form(9,13);b.restore();b.fillStyle='#e6b97c';form(9,13);b.save();b.translate(0,1.5);b.fillStyle='#d39a5c';form(6.5,11);b.restore();b.fillStyle='#4a2c1c';form(4,8);b.fillStyle=f3;form(1.5,6);
+ for(let i=0;i<S.n;i++)if(S.da[i]){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C,d=(i%S.w+(i/S.w|0))%2;b.fillStyle=d?f1:f2;b.beginPath();b.roundRect(x+1,y+1,C-2,C-2,C*.16);b.fill();b.fillStyle='rgba(255,255,255,.4)';b.beginPath();b.roundRect(x+1,y+1,C-2,C*.2,[C*.16,C*.16,0,0]);b.fill();b.fillStyle=d?f1:f2;b.beginPath();b.roundRect(x+1,y+3,C-2,C*.25,[C*.16,C*.16,0,0]);b.fill()}
  // Lücken mitten im Feld bekommen einen Holzblock; Lücken am Rand bleiben offen
  const aussen=new Set(),q=[];const rein=(x,y)=>{const i=y*S.w+x;if(x>=0&&y>=0&&x<S.w&&y<S.h&&!S.da[i]&&!aussen.has(i)){aussen.add(i);q.push([x,y])}};
  for(let x=0;x<S.w;x++){rein(x,0);rein(x,S.h-1)}for(let y=0;y<S.h;y++){rein(0,y);rein(S.w-1,y)}while(q.length){const[x,y]=q.pop();rein(x+1,y);rein(x-1,y);rein(x,y+1);rein(x,y-1)}
- const holz=IMG.holz;for(let i=0;i<S.n;i++)if(!S.da[i]&&!aussen.has(i)){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C;b.fillStyle='#4b5c2c';b.fillRect(x-1,y-1,C+2,C+2);if(holz.naturalWidth)b.drawImage(holz,x,y,C,C);else holz.onload=masseS}}
+ const holz=IMG.holz;for(let i=0;i<S.n;i++)if(!S.da[i]&&!aussen.has(i)){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C;b.fillStyle=f3;b.fillRect(x-1,y-1,C+2,C+2);if(holz.naturalWidth)b.drawImage(holz,x,y,C,C);else holz.onload=masseS}}
 
 function lade(n,o={}){lauf++;plan=[];teile=[];fluege=[];strahlen=[];V=new Map();level=n;busy=false;ende=false;puffer=null;wahl=-1;tip=null;still=0;tempo=1;hilft=false;dazu=false;wackel=0;ketteN=0;stupser=0;bremse=0;knaller=[];hitze=0;FXP.leer();
  L=istTag(n)?K.frisch(500000+n-TAG,{},.75):istLevel(n)?K.level(n):K.frisch(n,o.wahl||frei(),[.96,.8,.55][(save.fp||{}).sch??1]);
  bonus=istLevel(n)&&(save.f[n]||0)>=2?Math.min(8,((save.f[n]||0)-1)*2):0;S=new K.Spiel({...L,zuege:L.zuege+bonus},K.rngVon(Date.now()%1e9+n));zs={...S.ziel};
  for(let i=0;i<S.n;i++)if(S.p[i]){const p=S.p[i];V.set(p.id,{id:p.id,c:p.c,k:p.k,x:i%S.w,y:i/S.w|0,s:1,a:1,rein:uhr+.1+(S.h-(i/S.w|0))*.045+(i%S.w)*.02})}
  VB=S.bl.map(b=>b&&{...b,max:b.hp,z:0});VL=S.laub.slice();VR=S.ranke.slice();
- if(ansicht==='park')standbild();ansicht='spiel';document.body.className='imspiel';$('park').hidden=$('pfuss').hidden=true;$('spiel').hidden=$('sfuss').hidden=false;$('herz').hidden=true;$('win').hidden=$('aus').hidden=true;Coach.stop();
+ ansicht='spiel';document.body.className='imspiel';$('park').hidden=$('pfuss').hidden=true;$('spiel').hidden=$('sfuss').hidden=false;$('herz').hidden=true;$('win').hidden=$('aus').hidden=true;Coach.stop();
  $('t1').textContent=istTag(n)?'Tagesrätsel':istLevel(n)?'Level '+n:'Freies Spiel';$('t2').textContent=L.schwer===2?'Schweres Level':L.schwer?'Kniffliges Level':istLevel(n)&&n>FESTE?'Großer Park':istLevel(n)?GEB[(n-1)/20|0].name:'';
  zieleBauen();helferBauen();hintergrund();if(istLevel(n)){save.level=n;store()}masseS();starte();
  nach(.9,()=>{const t=lauf;tippsImLevel(t)})}
