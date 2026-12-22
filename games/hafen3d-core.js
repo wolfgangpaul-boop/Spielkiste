@@ -1,0 +1,115 @@
+// Hafen in 3D: Regeln und Wege ohne Bild und Ton. Läuft im Browser (ProbeCore) und in Node (Rechenspieler).
+// Jede Fahrt wird neu gemalt. Im Meer liegt nur wenig, was eingesammelt ist, ist weg, Neues taucht woanders auf.
+// Gleiches direkt hintereinander zählt immer mehr (Kette), der Laderaum ist knapp. Dadurch kommt es auf den Weg an.
+(function(root){
+'use strict';
+const W=1104,H=1860,KAI=1335;
+// Hindernisse: Inseln als Ellipsen [x,y,rx,ry], Stege als Rechtecke [x0,x1,y0]
+const INS=[[200,1020,200,84],[885,860,305,142],[885,1172,180,84],[885,607,122,56],[405,300,232,104]];
+const STEG=[[170,262,1228],[502,572,1228],[830,922,1238]];
+const TIEF=1284,RUMPF=15;// so nah kommen Boote an die Kaimauer, so viel Abstand brauchen sie von Land und Stegen
+const PLATZ=[[312,1272],[430,1266],[646,1262],[756,1254]];// Liegeplätze der vier Boote
+const LICHT=[590,1340],NEBEL=[430,690,830,960,1700];// so weit reicht die Sicht je Leuchtturmstufe
+const BOOTE=[{n:'Ruderboot',cap:4,v:105,weit:800,L:132},{n:'Segelkutter',cap:5,v:135,weit:1200,L:150},{n:'Fischkutter',cap:7,v:165,weit:1700,L:165},{n:'Dampfkutter',cap:9,v:195,weit:2400,L:185}];
+// Bauplätze: Mitte und Unterkante
+const PLOTS=[[223,1545],[443,1545],[667,1545],[878,1545],[215,1708],[446,1708],[680,1708],[902,1708]];
+const HAUS={
+ saege:{n:'Sägewerk',c:[[20,3,0],[600,45,18],[6000,200,90]],v:[1,2,3,5],t:v=>`Jeder Stamm gibt ${v} Holz`},
+ markt:{n:'Fischmarkt',c:[[70,9,0],[800,50,28],[7500,200,100]],v:[1,1.6,2.4,3.5],t:v=>`Ein Hering bringt ${Math.round(5*v)} Taler`},
+ wohn:{n:'Wohnhaus',viele:1,c:[[160,18,6],[950,60,36],[7000,210,110]],v:[0,2,4,7],t:v=>`${v} Bewohner zahlen Miete`},
+ lager:{n:'Lagerhaus',c:[[120,16,0],[1200,75,44],[9000,240,125]],v:[0,2,4,7],t:v=>`Jedes Boot trägt ${v} mehr`},
+ werft:{n:'Werft',c:[[260,30,12],[2200,110,75],[15000,330,180]],v:[0,1,2,3],t:v=>`Neues Boot: ${BOOTE[v].n}`},
+ raeu:{n:'Räucherei',c:[[420,40,22],[2600,110,90],[12000,280,150]],v:[1,2,3,5],t:v=>`Thunfisch bringt ${v}-mal so viel`}};
+const TURM={n:'Leuchtturm',c:[[40,8,0],[380,36,14],[2500,105,75],[13000,290,180]]};
+const MIETE=.3;
+// Wo etwas auftaucht: [x0,y0,x1,y1]. Wie viel davon gleichzeitig da ist, je Leuchtturmstufe
+const ORT={hering:[290,830,800,1210],holz:[290,840,720,1190],stein:[560,980,700,1100],thun:[430,480,730,760],perle:[130,480,340,770],truhe:[420,160,960,730]};
+const MENGE={hering:[4,4,4,4,5],holz:[3,3,3,3,4],stein:[0,3,3,3,4],thun:[0,0,3,3,5],perle:[0,0,2,3,3],truhe:[0,0,0,1,2]};
+const ANFANG=[['hering',405,1160],['hering',505,1115],['hering',605,1080],['holz',470,1000],['holz',560,960],['holz',640,985],['hering',360,960]];
+const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
+const sicht=s=>s.nebel==null?NEBEL[s.turm]:s.nebel;
+const hell=(s,x,y,r)=>dist(x,y,LICHT[0],LICHT[1])<sicht(s)-(r||0);
+// ---------- Wasser und Wege ----------
+function frei(x,y){if(x<34||x>W-34||y<70||y>TIEF)return false;
+ for(const[a,b,c,d]of INS){const u=(x-a)/(c+RUMPF),v=(y-b)/(d+RUMPF);if(u*u+v*v<1)return false}
+ for(const[a,b,c]of STEG)if(x>a-RUMPF&&x<b+RUMPF&&y>c-RUMPF)return false;return true}
+// Punkt ins nächste freie Wasser schieben, bei s auch aus dem Nebel
+function schieb(x,y,s){for(let i=0;i<5;i++){
+  if(s){const R=sicht(s)-30,d=dist(x,y,...LICHT);if(d>R){x=LICHT[0]+(x-LICHT[0])*R/d;y=LICHT[1]+(y-LICHT[1])*R/d}}
+  x=Math.max(36,Math.min(W-36,x));y=Math.max(72,Math.min(TIEF-1,y));
+  for(const[a,b,c0,d0]of INS){const c=c0+RUMPF,d=d0+RUMPF;let u=(x-a)/c,v=(y-b)/d,q=Math.hypot(u,v);if(q<1.02){if(q<.01){u=0;v=1;q=1}x=a+u/q*1.04*c;y=b+v/q*1.04*d}}
+  for(const[a0,b0,c0]of STEG){const a=a0-RUMPF,b=b0+RUMPF,c=c0-RUMPF;if(x>a-2&&x<b+2&&y>c-2){const l=x-a,r=b-x,o=y-c;if(o<Math.min(l,r))y=c-4;else x=l<r?a-4:b+4}}
+  if(frei(x,y))break}return[x,y]}
+function klar(a,b){const n=Math.ceil(dist(...a,...b)/10);for(let i=1;i<n;i++)if(!frei(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true}
+const Z=24,GX=Math.ceil(W/Z),GY=Math.ceil(KAI/Z);let GR=null;
+function netz(){if(GR)return GR;GR=new Uint8Array(GX*GY);for(let j=0;j<GY;j++)for(let i=0;i<GX;i++)GR[j*GX+i]=frei((i+.5)*Z,(j+.5)*Z)?1:0;return GR}
+function naechst(p){const g=netz();let b=-1,bd=1e9;const ci=p[0]/Z-.5,cj=p[1]/Z-.5;for(let j=Math.max(0,Math.floor(cj)-4);j<Math.min(GY,cj+5);j++)for(let i=Math.max(0,Math.floor(ci)-4);i<Math.min(GX,ci+5);i++)if(g[j*GX+i]){const d=Math.hypot(i-ci,j-cj);if(d<bd){bd=d;b=j*GX+i}}return b}
+// kürzester Weg im Wasser von a nach b, danach geglättet
+function pfad(a,b){if(klar(a,b))return[a,b];const g=netz(),A=naechst(a),B=naechst(b);if(A<0||B<0)return[a,b];
+ const D=new Float32Array(GX*GY).fill(1e9),V=new Int32Array(GX*GY).fill(-1),bi=B%GX,bj=(B/GX)|0,q=[[0,A]];D[A]=0;
+ while(q.length){let m=0;for(let i=1;i<q.length;i++)if(q[i][0]<q[m][0])m=i;const c=q.splice(m,1)[0][1];if(c===B)break;const ci=c%GX,cj=(c/GX)|0;
+  for(let dj=-1;dj<2;dj++)for(let di=-1;di<2;di++){if(!di&&!dj)continue;const i=ci+di,j=cj+dj;if(i<0||j<0||i>=GX||j>=GY)continue;const n=j*GX+i;if(!g[n]||di&&dj&&(!g[cj*GX+i]||!g[j*GX+ci]))continue;
+   const d=D[c]+(di&&dj?1.414:1);if(d<D[n]-1e-4){D[n]=d;V[n]=c;q.push([d+Math.hypot(i-bi,j-bj),n])}}}
+ const P=[b];for(let c=B;c>=0;c=V[c])P.push([(c%GX+.5)*Z,((c/GX|0)+.5)*Z]);P.push(a);P.reverse();
+ const o=[P[0]];let i=0;while(i<P.length-1){let j=P.length-1;while(j>i+1&&!klar(P[i],P[j]))j--;o.push(P[j]);i=j}return o}
+const laenge=P=>{let l=0;for(let i=1;i<P.length;i++)l+=dist(...P[i-1],...P[i]);return l};
+function teile(P,st){const o=[P[0].slice(0,2)];let r=0;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=dist(...a,...b);let t=st-r;while(t<l){o.push([a[0]+(b[0]-a[0])*t/l,a[1]+(b[1]-a[1])*t/l]);t+=st}r=l-(t-st)}const e=P[P.length-1];if(dist(...o[o.length-1],...e)>1)o.push(e.slice(0,2));return o}
+function glatt(P,n){for(;n--;){const o=[P[0]];for(let i=1;i<P.length-1;i++)o.push([(P[i-1][0]+2*P[i][0]+P[i+1][0])/4,(P[i-1][1]+2*P[i][1]+P[i+1][1])/4]);o.push(P[P.length-1]);P=o}return P}
+// aus Fingerpunkten eine fahrbare Strecke machen
+function fahrbar(P){const Q=[P[0]];for(let i=1;i<P.length;i++){const s=pfad(Q[Q.length-1],P[i]);for(let j=1;j<s.length;j++)Q.push(s[j])}return glatt(teile(Q,14),5).map((p,i,A)=>i&&i<A.length-1?schieb(p[0],p[1]):p)}
+// ---------- Spielstand ----------
+const fresh=()=>({v:1,t:12,h:0,s:0,turm:0,plots:[null,null,null,null,null,null,null,null],boote:[{}],rate:[0,0,0],zeit:0,at:Date.now()});
+const stufe=(s,id)=>s.plots.reduce((m,p)=>p&&p.id===id?Math.max(m,p.l):m,0);
+const wert=(s,id)=>HAUS[id].v[stufe(s,id)];
+const cap=(s,i)=>BOOTE[i].cap+wert(s,'lager');
+const leute=s=>s.plots.reduce((a,p)=>a+(p&&p.id==='wohn'?HAUS.wohn.v[p.l]:0),0);
+const miete=s=>leute(s)*MIETE*(1+.5*s.turm);
+const summe=s=>s.plots.reduce((a,p)=>a+(p?p.l:0),0);
+const kann=(s,c)=>!!c&&s.t>=c[0]&&s.h>=c[1]&&s.s>=c[2];
+const zahl=(s,c)=>{s.t-=c[0];s.h-=c[1];s.s-=c[2]};
+const wahl=s=>Object.keys(HAUS).filter(id=>HAUS[id].viele||!stufe(s,id));
+function bau(s,i,id){const p=s.plots[i],l=p?p.l:0;id=p?p.id:id;if(!p&&!wahl(s).includes(id))return false;const c=HAUS[id].c[l];if(!kann(s,c))return false;zahl(s,c);s.plots[i]={id,l:l+1};
+ while(s.boote.length<1+stufe(s,'werft'))s.boote.push({});return true}
+function bauTurm(s){const c=TURM.c[s.turm];if(!kann(s,c))return false;zahl(s,c);s.turm++;return true}
+function lohn(s,k){switch(k){case'hering':return[Math.round(5*wert(s,'markt')),0,0];case'thun':return[Math.round(16*wert(s,'markt')*wert(s,'raeu')),0,0];
+ case'perle':return[45*(1+s.turm*.5),0,0];case'truhe':return[260*(s.turm-1),0,0];case'gold':return[Math.round(25*Math.pow(2,s.turm)*wert(s,'markt')),0,0];
+ case'holz':return[0,wert(s,'saege'),0];case'stein':return[0,0,1+(s.turm>2?1:0)+(s.turm>3?1:0)]}}
+// Ladung auswerten: Gleiches hintereinander zählt erst einfach, dann doppelt, dann dreifach. Gold gehört nicht zur Ladung und stört keine Kette
+const KETTE=3;
+function ertrag(s,fr){const g=[0,0,0],n=[];let k=null,z=0;for(const f of fr){const l=lohn(s,f);let m=1;if(f!=='gold'){z=f===k?Math.min(KETTE,z+1):1;k=f;m=z}n.push(m);for(let j=0;j<3;j++)g[j]+=l[j]*m}return{g,n}}
+const ladung=fr=>fr.reduce((a,k)=>a+(k!=='gold'?1:0),0);
+// Nächstes Ziel: ein roter Faden, von dem man jederzeit abweichen darf
+const FADEN=['saege1','t1','markt1','lager1','t2','werft1','wohn1','saege2','raeu1','markt2','t3','lager2','werft2','wohn2','raeu2','saege3','t4','markt3','werft3','raeu3','lager3','wohn3'];
+function ziel(s){for(const f of FADEN){const id=f.slice(0,-1),l=+f.slice(-1);if(id==='t'){if(s.turm<l)return{id,i:'t',l,c:TURM.c[l-1]};continue}if(stufe(s,id)>=l)continue;let i=s.plots.findIndex(p=>p&&p.id===id&&p.l===l-1);if(i<0)i=s.plots.indexOf(null);if(i>=0)return{id,i,l,c:HAUS[id].c[l-1]}}
+ let b=null;s.plots.forEach((p,i)=>{if(p&&p.l<3){const c=HAUS[p.id].c[p.l];if(!b||c[0]<b.c[0])b={id:p.id,i,l:p.l+1,c}}else if(!p&&(!b||b.c[0]>50))b={id:'wohn',i,l:1,c:HAUS.wohn.c[0]}});return b}
+// ---------- Laufendes Spiel (nicht gespeichert): Dinge im Meer und fahrende Boote ----------
+function welt(s,rnd){rnd=rnd||Math.random;const w={rnd,z:0,dinge:[],nach:{},boote:[],gold:50,ev:[]};
+ if(!s.fahrten&&!s.turm)for(const[k,x,y]of ANFANG)w.dinge.push({k,x,y,da:1});else for(const k in MENGE)for(let i=0;i<MENGE[k][s.turm];i++)neues(s,w,k);
+ s.boote.forEach((b,i)=>bootNeu(s,w,i));return w}
+// Etwas Neues taucht auf: im hellen, freien Wasser und mit Abstand zu allem anderen
+function neues(s,w,k){const[a,b,c,d]=ORT[k];let best=null,bw=0;for(let i=0;i<26;i++){const x=a+w.rnd()*(c-a),y=b+w.rnd()*(d-b);if(!frei(x,y)||!hell(s,x,y,60)||y>1160&&STEG.some(q=>x>q[0]-40&&x<q[1]+40))continue;let q=1e9;for(const o of w.dinge)if(o.da)q=Math.min(q,dist(x,y,o.x,o.y));for(const o of w.boote)if(o)q=Math.min(q,dist(x,y,o.x,o.y)+20);if(q>bw){bw=q;best=[x,y]}}
+ if(!best||bw<62)return false;w.dinge.push({k,x:best[0],y:best[1],da:1,neu:w.z});return true}
+function bootNeu(s,w,i){const b={i,x:PLATZ[i][0],y:PLATZ[i][1],a:-Math.PI/2,st:'liegt',t:0,fr:[],P:null,p:0};w.boote[i]=b;return b}
+const zeig=(s,d)=>d.da&&hell(s,d.x,d.y,36);
+// Neue Fahrt: Hinweg sammelt genau das, was die Vorschau zeigt. Der Heimweg geht von allein und zügig, ohne zu sammeln
+function schick(s,w,i,pts){const b=w.boote[i],Q=pts.map(p=>schieb(p[0],p[1],s)),A=fahrbar([[b.x,b.y],...Q]);b.P=A.concat(fahrbar([A[A.length-1],PLATZ[i]]).slice(1));b.sam=A.length;b.p=0;b.st='faehrt';s.fahrten=(s.fahrten||0)+1;w.ev.push({e:'los',i})}
+function wasser(w,s){for(let i=0;i<40;i++){const x=200+w.rnd()*690,y=140+w.rnd()*1080;if(frei(x,y)&&hell(s,x,y,90)&&w.dinge.every(d=>dist(x,y,d.x,d.y)>70))return[x,y]}return[500,1150]}
+const FANG=k=>k==='stein'||k==='truhe'?56:46;
+function tick(s,w,dt){w.z+=dt;s.zeit+=dt;s.t+=miete(s)*dt;
+ w.dinge=w.dinge.filter(d=>d.da);for(const k in MENGE){const n=w.dinge.reduce((a,d)=>a+(d.k===k?1:0),0);if(n>=MENGE[k][s.turm])w.nach[k]=0;else if((w.nach[k]=(w.nach[k]||0)+dt)>(k==='truhe'?50:k==='perle'?9:3.2)){w.nach[k]=0;neues(s,w,k)}}
+ const gd=w.dinge.find(d=>d.k==='gold');if(gd){gd.rest-=dt;if(gd.rest<=0)gd.da=0}else if((w.gold-=dt)<=0&&s.fahrten>4){const[x,y]=wasser(w,s);w.dinge.push({k:'gold',x,y,da:1,rest:24,neu:w.z});w.gold=75+w.rnd()*50;w.ev.push({e:'gold'})}
+ for(const b of w.boote){const B=BOOTE[b.i];if(b.st==='liegt'){let d=-Math.PI/2-b.a;d=Math.atan2(Math.sin(d),Math.cos(d));b.a+=d*Math.min(1,dt*3);continue}
+  let r=B.v*dt*(b.p>=b.sam?1.6:1);while(r>0&&b.p<b.P.length-1){const q=b.P[b.p+1],d=dist(b.x,b.y,...q);if(d<=r){b.x=q[0];b.y=q[1];b.p++;r-=d}else{b.x+=(q[0]-b.x)*r/d;b.y+=(q[1]-b.y)*r/d;r=0}}
+  const n=b.P[Math.min(b.P.length-1,b.p+3)];if(dist(b.x,b.y,...n)>4)b.ziel=Math.atan2(n[1]-b.y,n[0]-b.x);
+  let da=(b.ziel||0)-b.a;da=Math.atan2(Math.sin(da),Math.cos(da));b.a+=da*Math.min(1,dt*6);
+  if(b.p<b.sam)for(const d of w.dinge)if(d.da&&(ladung(b.fr)<cap(s,b.i)||d.k==='gold')&&dist(b.x,b.y,d.x,d.y)<FANG(d.k)&&hell(s,d.x,d.y,20)){d.da=0;b.fr.push(d.k);w.ev.push({e:'nimm',i:b.i,k:d.k,x:d.x,y:d.y,m:ertrag(s,b.fr).n.pop()})}
+  if(b.p>=b.P.length-1){const{g}=ertrag(s,b.fr);s.t+=g[0];s.h+=g[1];s.s+=g[2];if(b.fr.length)w.ev.push({e:'lade',i:b.i,fr:b.fr,g});s.sum=(s.sum||[0,0,0]).map((v,j)=>v+g[j]);b.fr=[];b.st='liegt'}}
+ // Ertrag je Sekunde merken (für die Zeit ohne Spieler)
+ w.mess=(w.mess||0)+dt;if(w.mess>=60){const x=s.sum||[0,0,0];s.rate=s.rate.map((v,j)=>v?v*.6+.4*x[j]/w.mess:x[j]/w.mess);s.sum=[0,0,0];w.mess=0}}
+// Zeit ohne Spieler: Miete und ein kleiner Teil des Fangs, bis zu vier Stunden, mit Lagerhaus länger
+function weg(s,sek){sek=Math.min(sek,(4+2*stufe(s,'lager'))*3600);if(sek<90)return null;const g=s.rate.map((r,j)=>Math.floor((r*.08+(j?0:miete(s)))*sek));g.forEach((x,j)=>{if(j===0)s.t+=x;else if(j===1)s.h+=x;else s.s+=x});return g[0]+g[1]+g[2]?g:null}
+// Vorschau beim Malen: was sammelt das Boot auf diesem Weg ein, in dieser Reihenfolge
+function vorschau(s,w,i,P){const c=cap(s,i),o=[],F=teile(P.length>1?P:[P[0],P[0]],8),gem=new Set();let n=0;for(const p of F)for(const d of w.dinge)if(!gem.has(d)&&zeig(s,d)&&dist(p[0],p[1],d.x,d.y)<FANG(d.k)&&(n<c||d.k==='gold')){gem.add(d);o.push(d);if(d.k!=='gold')n++}return o}
+const api={W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,ertrag,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
+if(typeof module!=='undefined')module.exports=api;else root.ProbeCore=api;
+})(this);
