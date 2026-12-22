@@ -67,11 +67,11 @@ const schneien=(b,ab)=>{if(!F.schnee)return b;for(const g of b.l){if(g.userData.
 const steinsockel=(b,w,d,h)=>b.box(w+6,h||8,d+6,F.steind,0,0,0,{r:3});
 const H={
 markt(b,l){const w=[108,128,160][l-1],h=[42,60,66][l-1],d=[64,72,80][l-1];
- if(l===1){for(const x of[-1,1])for(const z of[-1,1])b.box(7,h,7,F.holz,x*w*.42,0,z*d*.4,{r:2});b.box(w*.9,h*.9,6,F.holzh,0,0,-d*.4);dach(b,w*.9,d*.8,26,F.holz,0,h,0,{n:4,giebel:F.holzh});markise(b,0,h-4,d*.38,w*.92,24,F.blau);b.box(w*.72,18,24,F.holzh,0,0,d*.34);fischkiste(b,-22,d*.34+0);b.l.slice(-6).forEach(g=>g.translate(0,18,0));fischkiste(b,14,d*.34);b.l.slice(-6).forEach(g=>g.translate(0,18,0));fass(b,w*.5,d*.45);return}
+ if(l===1){for(const x of[-1,1])for(const z of[-1,1])b.box(7,h,7,F.holz,x*w*.42,0,z*d*.4,{r:2});b.box(w*.9,h*.9,6,F.holzh,0,0,-d*.4);dach(b,w*.9,d*.8,26,F.holz,0,h,0,{n:4,giebel:F.holzh});markise(b,0,h-4,d*.38,w*.92,24,F.blau);b.box(w*.72,18,24,F.holzh,0,0,d*.34);fischkiste(b,-22,d*.34+0);b.l.slice(-6).forEach(g=>g.translate(0,18,0));fischkiste(b,14,d*.34);b.l.slice(-6).forEach(g=>g.translate(0,18,0));fischschild(b,0,h+13,d*.36,1);fass(b,w*.5,d*.45);return}
  steinsockel(b,w,d);b.box(w,h,d,l>2?F.putz:F.putz,0,6,0);dach(b,w,d,l>2?46:40,F.blau,0,h+4,0,{n:6});
  const z=d/2;markise(b,-w*.29,h*.72,z,w*.36,24,F.blau);markise(b,w*.29,h*.72,z,w*.36,24,F.blau);fenster(b,-w*.29,16,z,w*.24,20);fenster(b,w*.29,16,z,w*.24,20);tuer(b,0,z,l>2?26:20,36,F.blaud);
  fischkiste(b,-w*.32,z+20);fischkiste(b,w*.3,z+20);
- if(l===2){kamin(b,w*.33,h+18,-6,34);b.box(30,24,30,F.putz,0,h+12,14,{r:2});giebeldach(b,34,36,18,F.blau,0,h+34,14,{n:3,ue:4});fenster(b,0,h+16,29,12,12)}
+ if(l===2){kamin(b,w*.33,h+18,-6,34);fischschild(b,0,h+21,d*.42,1.1)}
  else{b.box(58,h+44,18,F.rot,0,0,z-6);giebeldach(b,58,22,30,F.blau,0,h+44,z-6,{n:3,ue:5,giebel:F.rot});fenster(b,0,h+2,z+3,26,24);b.kugel(9,F.fischh,-3,h+42,z+6,{sx:1.6,sy:.8,sz:.4});b.add(new T.ConeGeometry(7,10,4),F.fischh,14,h+42,z+6,{rz:Math.PI/2,sz:.4});b.kugel(5,F.gold,0,h+82,z-6);tuer(b,0,z+4,28,38,F.blaud);laterne(b,-40,z+14,40);laterne(b,40,z+14,40);for(const s of[-1,1]){fenster(b,s*w*.36,h-14,z,14,12)}}},
 saege(b,l){const w=[104,128,140][l-1],d=[60,72,76][l-1],h=[40,48,54][l-1];
  for(const x of[-1,l>1?0:-1,1])for(const z of[-1,1])b.box(8,h,8,F.holz,x*w*.44,0,z*d*.42,{r:2});dach(b,w,d,l>1?34:28,l>1?F.gruen:F.holzd,0,h,0,{n:5,giebel:F.holzh});if(l>1)b.box(w*.42,h,d*.86,F.holzh,-w*.25,0,-2);b.box(w*.9,h*.96,5,F.holzh,0,0,-d*.42);
@@ -211,6 +211,8 @@ const D={
  plus:()=>{const b=new Bau();b.box(13,42,11,F.gold,0,-21,0,{r:4,v:.1});b.box(42,13,11.6,F.gold,0,-6.5,0,{r:4,v:.1});return b}};
 // Fisch aus einem Stück: Bug bei +x, dunkler Rücken, heller Bauch, Schwanz und Flossen als dünne Flächen. L = Länge
 const ARTEN={hering:{r:0x2c5f9c,s:0xd6eef9,b:0xffffff,f:0x3f7fb8,L:25,h:.21,d:.15,st:.8},barsch:{r:0xc8352c,s:0xf4694c,b:0xffe3d2,f:0xffa23a,L:29,h:.31,d:.18,st:.5},thun:{r:0x1f3f8f,s:0x4f86d6,b:0xeaf3ff,f:0xffc93c,L:40,h:.27,d:.2,sichel:1},gold:{r:0xf08a1d,s:0xffc93c,b:0xfff3c4,f:0xff9d2e,L:32,h:.27,d:.18}};
+// Schild mit Fisch, zum Betrachter geneigt: daran erkennt man den Markt auch klein und von oben
+function fischschild(b,x,y,z,s){const n=b.l.length;for(const q of[-19,19])b.box(4.5*s,24*s,4.5*s,F.holzd,q*s,-20*s,-3*s,{r:1});b.box(62*s,33*s,6*s,F.blaud,0,-16.5*s,0,{r:5*s});b.box(56*s,27*s,7*s,F.rot,0,-13.5*s,.6*s,{r:4*s});b.kugel(10*s,F.fischh||F.blau,-4*s,0,4*s,{sx:1.65,sy:.92,sz:.4,n:14,v:0});b.add(new T.ConeGeometry(9*s,13*s,4),F.fischh||F.blau,16*s,0,4*s,{rz:Math.PI/2,sz:.4,v:0});b.kugel(1.9*s,F.dunkel,-13*s,2*s,8*s,{n:7,v:0});b.l.slice(n).forEach(g=>{g.rotateX(-.5);g.translate(x,y,z)})}
 function fisch(art,k){const A=ARTEN[art],L=A.L*(k||1),b=new Bau(),n=18,m=12,P=[],I=[],K=[],R=new T.Color(A.r),S=new T.Color(A.s),B=new T.Color(A.b),q=new T.Color();
  const dick=t=>Math.pow(Math.sin(Math.PI*Math.pow(t,.72)),.8)*(1-.12*t)+.1*(1-t)*t+.13*t*t;// 0 = Maul, 1 = Schwanzwurzel
  for(let i=0;i<=n;i++){const t=i/n,g=dick(t);for(let j=0;j<=m;j++){const a=j/m*Math.PI*2,y=Math.cos(a),z=Math.sin(a);P.push(L*(.5-.8*t),y*g*A.h*L*(y>0?1:.86),z*g*A.d*L);const u=y+.12*Math.sin(t*9);q.copy(u>(A.st||.42)?R:u>-.25?S:B);if(t<.06)q.copy(S);K.push(q.r,q.g,q.b);if(i<n&&j<m){const e=i*(m+1)+j,f=e+m+1;I.push(e,f,e+1,f,f+1,e+1)}}}

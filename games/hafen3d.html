@@ -13,7 +13,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen drei Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="hafen3d-core.js?v=258"></script><script src="hafen3d-modelle.js?v=258"></script>
+<script src="hafen3d-core.js?v=259"></script><script src="hafen3d-modelle.js?v=259"></script>
 <script>
 /* Spielstand vor der Szene laden: die Küste bestimmt Inseln, Strömungen und Hausfarben. #klippen, #nebel, #winter und #sturm sind eigene Proben direkt an der zweiten bis fünften Küste */
 window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen')?2:h.includes('nebel')?3:h.includes('winter')?4:h.includes('sturm')?5:0,ALT='spielkiste.hafen3d',KEY=ALT+(kl?['.klippen','.nebel','.winter','.sturm'][kl-2]:ich());
@@ -31,7 +31,7 @@ window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen')?2:
  // nach einer Reise oder einem Neubeginn geht es ohne Startbild weiter
  const gleich=!!ss.getItem('h3d');ss.removeItem('h3d');C.kueste(s.kueste);C.anpassen(s);Modelle.palette(s.kueste);return{s,KEY,start:!gleich&&!!s.fahrten}})();
 </script>
-<script src="weg3d.js?v=258"></script><script src="hafen3d-welt.js?v=258"></script><script src="hafen3d-beiwerk.js?v=258"></script>
+<script src="weg3d.js?v=259"></script><script src="hafen3d-welt.js?v=259"></script><script src="hafen3d-beiwerk.js?v=259"></script>
 <style>
 /* Hafen als echte 3D-Szene. Regeln aus hafen3d-core.js, eigener Spielstand, hat mit games/hafen.html nichts zu tun */
 html{background:#7fc4d6;position:fixed;inset:0;overflow:hidden}
@@ -69,11 +69,11 @@ header.bar .btn{pointer-events:auto;min-height:44px;height:44px;min-width:46px}
 #tun:active,#los:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lin)}#tun:disabled{opacity:1;background:#e9e4f6;box-shadow:none;border-style:solid;border-color:#a9a3cf}
 #tun span,#ziel span{white-space:nowrap;display:inline-flex;align-items:center;gap:3px}#tun img{width:28px;height:26px;object-fit:contain}#tun .fehlt{color:#c8322b}
 /* Nächstes Ziel: was gebaut wird und was dafür noch fehlt */
-#ziel{white-space:nowrap;position:absolute;left:8px;top:calc(64px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:7px;min-height:46px;padding:0 13px 0 4px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 16px Spielschrift,serif;box-shadow:0 4px 0 var(--lin)}
-#ziel[hidden]{display:none}#ziel>img{width:44px;height:44px;object-fit:contain;margin:-6px 0 -2px}#ziel span img{width:21px;height:21px;object-fit:contain}
+#ziel{white-space:nowrap;position:absolute;left:8px;top:calc(64px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:7px;min-height:48px;padding:0 15px 0 5px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 16px Spielschrift,serif;box-shadow:0 4px 0 var(--lin)}
+#ziel[hidden]{display:none}#ziel div{text-align:left}#ziel b{display:block;font-weight:800;font-size:16px;line-height:19px}#ziel p{display:flex;align-items:center;gap:5px;margin:0;font-size:15px;font-weight:700;line-height:21px}#ziel>img{width:44px;height:44px;object-fit:contain;margin:-6px 0 -2px}#ziel span img{width:21px;height:21px;object-fit:contain}
 #ziel.bereit{background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%);animation:puls 1s ease-in-out infinite}@keyframes puls{50%{transform:scale(1.07)}}
 /* Bestellung des Handelsschiffs unter dem nächsten Ziel */
-#best{position:absolute;left:8px;top:calc(121px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:9px;min-height:42px;padding:0 13px 0 4px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 15px Spielschrift,serif;white-space:nowrap;box-shadow:0 4px 0 var(--lin);pointer-events:none}
+#best{position:absolute;left:8px;top:calc(125px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:9px;min-height:42px;padding:0 13px 0 4px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 15px Spielschrift,serif;white-space:nowrap;box-shadow:0 4px 0 var(--lin);pointer-events:none}
 #best[hidden]{display:none}#best.oben{top:calc(64px + env(safe-area-inset-top))}#best>img{width:44px;height:44px;object-fit:contain;margin:-8px 0 -2px}#best span{display:inline-flex;align-items:center;gap:2px}#best span img{width:23px;height:23px;object-fit:contain}#best .da{color:#2f8a4e}#best .pop img{animation:pop .4s ease-out}
 /* Startbild: der eigene Hafen als Bühne, nur Schriftzug und Knöpfe darüber */
 #start{position:absolute;inset:0;z-index:7;pointer-events:none;text-align:center;color:var(--creme);transition:opacity .35s}#start[hidden]{display:none}
@@ -103,7 +103,7 @@ body:has(#karte:not([hidden])) :is(#hab,#ziel,#best,#kb,#flug,.co-tip,.co-dot,#w
 .co-tip button,.co-tip small,.co-tip br{display:none!important}.co-tip{background-color:var(--creme)!important;color:var(--lin)!important;border:3px solid var(--lin)!important;box-shadow:0 4px 0 var(--lin)!important;border-radius:22px!important;padding:11px 18px 11px 66px!important;min-height:64px;background-image:url(../art/hafen3d/fiete.webp)!important;background-size:52px!important;background-position:8px 50%!important;background-repeat:no-repeat!important;text-align:left!important;display:flex!important;align-items:center;pointer-events:none;width:max-content!important;max-width:calc(100vw - 28px)}
 @media(max-width:420px){#wahl{padding-left:16px;padding-right:16px}#tun{gap:9px;padding:0 14px;font-size:17px}#tun img{width:25px}}@media(max-width:380px){#tun{gap:7px;padding:0 11px;font-size:16px}#tun img{width:21px}#hab{font-size:16px;gap:10px}#hab img{height:24px;width:23px}}@media(max-height:620px){#wahl{padding:18px 24px 22px}#anfang{top:16px;padding:20px 28px 24px}#anfang img{aspect-ratio:2/1}#reihe button{height:52px}}
 /* Die Leute arbeiten unten im Bild: Fiete spricht oben über den Wolken, damit Wald und Steinbruch frei bleiben */
-html .co-tip{top:calc(122px + env(safe-area-inset-top))!important;bottom:auto!important}body:has(#best:not([hidden])) .co-tip{top:calc(178px + env(safe-area-inset-top))!important}
+html .co-tip{top:calc(126px + env(safe-area-inset-top))!important;bottom:auto!important}body:has(#best:not([hidden])) .co-tip{top:calc(182px + env(safe-area-inset-top))!important}
 /* Fliegende Beute und Zahlen bleiben hinter dem Baufenster */
 #wahl,#anfang,#karte,#start{z-index:7!important}.co-tip,#wie{text-wrap:balance}
 </style>
@@ -308,7 +308,7 @@ function rauch(dt){for(let i=0;i<8;i++){const p=s.plots[i];if(!p||p.id!=='raeu'&
 // ---------- Nächstes Ziel und Ladung beim Malen ----------
 const DREI=['taler','bretter','block'];let zk='';const reif=()=>C.bereit(s)&&!!C.KUESTEN[s.kueste+1];
 function zielZeig(){const z=C.ziel(s),e=$('ziel'),h=[s.t,s.h,s.s];if(reif()){e.hidden=wahl!==null;if(zk!=='reif'){zk='reif';e.classList.add('bereit');e.innerHTML=`<img src="${A}karte.webp" alt="">Neue Küste`}return}e.hidden=!z||wahl!==null||!s.fahrten;if(!z)return;const ok=C.kann(s,z.c),k=z.id+z.l+ok+z.c.map((c,j)=>ok?'':Math.max(0,Math.ceil(c-h[j])));if(k===zk)return;zk=k;const n=bau(z.id,z.i).n;e.classList.toggle('bereit',ok);e.setAttribute('aria-label',n);
- e.innerHTML=`<img src="${hb(z.i==='t'?'turm'+z.l:z.id==='k'?'kapitaen'+(+z.i[1]+1):z.id+z.l)}" alt="">`+(ok?n:'noch'+z.c.map((c,j)=>c>h[j]?`<span>${fmt(Math.ceil(c-h[j]))}<img src="${A+DREI[j]}.webp" alt=""></span>`:'').join(''))}
+ e.innerHTML=`<img src="${hb(z.i==='t'?'turm'+z.l:z.id==='k'?'kapitaen'+(+z.i[1]+1):z.id+z.l)}" alt="">`+`<div><b>${n}</b><p>`+(ok?z.id==='k'?'einstellen':z.l>1?'ausbauen':'bauen':'noch'+z.c.map((c,j)=>c>h[j]?`<span>${fmt(Math.ceil(c-h[j]))}<img src="${A+DREI[j]}.webp" alt=""></span>`:'').join(''))+'</p></div>'}
 // Was das Handelsschiff noch haben will
 let bk='';function bestZeig(){const q=s.schiff,e=$('best'),an=!!(q&&q.will&&w.schiff&&w.schiff.st==='liegt'&&wahl===null);e.hidden=!an;if(!an)return;e.classList.toggle('oben',$('ziel').hidden);const K=Object.keys(q.will),k=K.map(x=>x+(q.hat[x]||0)+'/'+q.will[x]).join();if(k===bk)return;bk=k;
  e.innerHTML=`<img src="${A}schiff.webp" alt="Handelsschiff">`+K.map(x=>{const h=q.hat[x]||0,v=h>=q.will[x];return`<span data-k="${x}" class="${v?'da':''}"><img src="${A+(ALS[x]==='bretter'?'stamm':ALS[x])}.webp" alt="">${v?'fertig':h+'/'+q.will[x]}</span>`}).join('')}
@@ -380,7 +380,7 @@ function anleitung(){if(start||ruhe>.05||Coach.active()||zug||kam.auf>0||wahl!==
  if(!s.fahrten){if(!t.ziel){t.ziel=1;$('anfang').hidden=false;wolke($('anfang').offsetWidth,$('anfang').offsetHeight,'wolke2');return}const a=px(b.x,b.y),c=px(505,1115);sag('weg','weg',da,'Zieh mein Boot zu den Fischen.',[c.x-a.x,c.y-a.y]);return}
  const mh=s.plots.findIndex((_,i)=>C.zins(s,i)>0);if(mh>=0&&sag('miete','zeit',()=>px(C.PLOTS[mh][0],C.PLOTS[mh][1]-40,60),'Wir haben Nachbarn! Sie zahlen Miete.',0,9))return;
  const kp=w.boote.find(b=>s.boote[b.i].kap);if(kp&&sag('kap','weg',()=>px(kp.x,kp.y,14),'Ab jetzt fahr ich auch allein raus.',0,10))return;
- if(C.summe(s)>1&&sag('oben','zeit',()=>{const r=$('ziel').getBoundingClientRect();return r.width?{x:r.left+26,y:r.top+24}:null},'Das bauen wir als Nächstes.',0,8))return;
+ {const z=C.ziel(s);if(z&&C.HAUS[z.id]&&z.l===1&&C.summe(s)>1&&sag('oben','zeit',()=>{const r=$('ziel').getBoundingClientRect();return r.width?{x:r.left+26,y:r.top+24}:null},`Als Nächstes bauen wir ${C.HAUS[z.id].ein}.`,0,8))return}
  if(w.schiff&&w.schiff.st==='liegt'&&sag('schiff','weg',()=>{const r=$('best').getBoundingClientRect();return r.width?{x:r.left+26,y:r.top+22}:null},'Das Schiff will Ware kaufen. Oben steht, welche.',0,12))return;
  if(s.schiff&&s.schiff.nr>=C.JE_TAG&&!s.schiff.will&&!w.schiff&&sag('morgen','zeit',()=>null,'Heute kommt kein Schiff mehr. Morgen wieder.',0,9))return;
  const kb=()=>{const r=$('kb').getBoundingClientRect();return r.width?{x:r.left+22,y:r.top+24}:null},da1=k=>()=>{const d=w.dinge.find(d=>d.k===k&&C.zeig(s,d));return d?px(d.x,d.y,8):null};

@@ -36,12 +36,12 @@ const DORF={
  TOR:{barsch:'markt',thun:'raeu',hummer:'raeu',bernstein:'raeu',krabbe:'raeu',silber:'markt',perle:'werft'},// Sorte und das Haus, das sie braucht
  HAUS:{
   saege:{n:'Holzfällerhütte',ein:'eine Holzfällerhütte',c:[[25,0,0],[380,16,4],[9000,80,40]],v:[0,2,3,4],was:'Der Holzfäller holt Holz aus dem Wald.'},
-  markt:{n:'Fischmarkt',ein:'einen Fischmarkt',c:[[40,2,0],[900,24,12],[12000,95,50]],v:[1,1.6,2.4,3.5],was:'Hier verkaufst du Fisch für Taler.'},
+  markt:{n:'Fischmarkt',ein:'einen Fischmarkt',c:[[40,2,0],[900,24,12],[12000,95,50]],v:[1,1.6,2.4,3.5],was:'Hier verkaufst du deinen Fisch teurer.'},
   stein:{n:'Steinbruch',ein:'einen Steinbruch',c:[[90,6,0],[700,26,8],[9500,85,40]],v:[0,1,2,3],was:'Hier wird Stein abgebaut.'},
   wohn:{n:'Wohnhaus',ein:'ein Wohnhaus',viele:1,c:[[170,9,3],[1000,30,16],[13000,95,50]],v:[0,2,4,7],was:'Hier ziehen Leute ein und zahlen Miete.'},
   lager:{n:'Lagerhaus',ein:'ein Lagerhaus',c:[[170,9,2],[1500,36,20],[16000,110,60]],v:[0,2,4,7],was:'Deine Boote können mehr laden.'},
   werft:{n:'Werft',ein:'eine Werft',c:[[320,14,6],[3200,50,32],[24000,140,80]],v:[0,1,2,3],was:'Baut dir ein neues Boot.'},
-  raeu:{n:'Räucherei',ein:'eine Räucherei',c:[[550,18,10],[4200,52,38],[20000,125,70]],v:[1,2,3,5],was:'Geräucherter Thunfisch bringt viele Taler.'}},
+  raeu:{n:'Räucherei',ein:'eine Räucherei',c:[[550,18,10],[4200,52,38],[20000,125,70]],v:[1,2,3,5],was:'Damit fängst du auch Thunfisch. Geräuchert bringt er viele Taler.'}},
  TURM:[[70,4,0],[520,16,6],[4200,48,32],[22000,130,75]],KAP:[[0,0,0],[450,0,0],[3000,0,0],[11000,0,0]],
  FADEN:['saege1','markt1','t1','stein1','lager1','saege2','t2','werft1','k2','raeu1','stein2','markt2','wohn2','t3','lager2','werft2','k3','raeu2','saege3','stein3','t4','markt3','werft3','k4','raeu3','lager3','wohn3']};
 // Arbeitsplätze: Bäume im Wald links vorn, Stellen am Fels rechts vorn. Zeiten in Sekunden, tempo = Schritte je Sekunde
@@ -50,27 +50,27 @@ const ARBEIT={saege:{k:'holz',O:BAUM,zeit:3.6,ab:1.6,wuchs:20},stein:{k:'stein',
 // ---------- Küsten ----------
 const kopie=o=>JSON.parse(JSON.stringify(o)),STUECKE=5;// so viele Kartenstücke zeigen den Weg zur nächsten Küste
 const KUESTEN=[null,
- {n:'Fischerhafen',f:1,m:1,edel:'thun',raeu:{n:'Räucherei',ein:'eine Räucherei',was:'Geräucherter Thunfisch bringt viele Taler.'},INS:kopie(INS),ORT:{hering:[290,830,800,1210],barsch:[520,790,800,1120],thun:[430,440,740,680],perle:[110,430,330,680],truhe:[560,150,960,480]},
+ {n:'Fischerhafen',f:1,m:1,edel:'thun',raeu:{n:'Räucherei',ein:'eine Räucherei',was:'Damit fängst du auch Thunfisch. Geräuchert bringt er viele Taler.'},INS:kopie(INS),ORT:{hering:[290,830,800,1210],barsch:[520,790,800,1120],thun:[430,440,740,680],perle:[110,430,330,680],truhe:[560,150,960,480]},
   MENGE:{hering:[4,4,4,4,4],barsch:[0,3,3,3,4],thun:[0,0,3,3,4],perle:[0,0,0,3,3],truhe:[0,0,0,0,1]},ANFANG:[['hering',405,1160],['hering',505,1115],['hering',605,1080],['hering',560,985]],STROM:[],RINNE:[[430,1240],[480,1110],[490,990],[505,860],[560,720],[505,860],[430,960],[380,820],[310,700]]},
- {n:'Klippenhafen',f:2.4,m:1.5,edel:'hummer',raeu:{n:'Hummerküche',ein:'eine Hummerküche',was:'Gekochter Hummer bringt viele Taler.'},RINNE:[[430,1240],[480,1090],[490,930],[400,800],[340,720],[400,800],[490,930],[600,800],[660,700]],INS:[[212,892,186,96],[905,898,178,84],[885,1172,180,84],[775,640,112,52],[330,400,216,98]],
+ {n:'Klippenhafen',f:2.4,m:1.5,edel:'hummer',raeu:{n:'Hummerküche',ein:'eine Hummerküche',was:'Damit fängst du auch Hummer. Gekocht bringen sie viele Taler.'},RINNE:[[430,1240],[480,1090],[490,930],[400,800],[340,720],[400,800],[490,930],[600,800],[660,700]],INS:[[212,892,186,96],[905,898,178,84],[885,1172,180,84],[775,640,112,52],[330,400,216,98]],
   STROM:[{b:62,P:[[1160,1030],[960,1034],[800,1022],[660,984],[540,1002],[420,1052],[270,1092],[-60,1090]]},{b:62,P:[[470,900],[500,800],[560,690],[600,560],[625,420],[640,200],[640,40]]}],
   ORT:{hering:[250,1000,790,1215],barsch:[540,820,740,1080],hummer:[130,530,450,800],perle:[650,440,985,800],truhe:[560,150,1040,560]},
   MENGE:{hering:[4,4,4,4,4],barsch:[0,3,3,3,4],hummer:[0,0,3,3,4],perle:[0,0,0,3,3],truhe:[0,0,0,0,1]},
   ANFANG:[['hering',405,1165],['hering',500,1150],['hering',600,1140],['hering',690,1120]]},
  // Nebelbänke: P = Mitte und Ausdehnung, B = Leuchtboje am Rand, ab = Leuchtturmstufe, ab der die Boje schwimmt. Heringe liegen immer frei
- {n:'Nebelinsel',f:6,m:2,edel:'bernstein',raeu:{n:'Schleiferei',ein:'eine Schleiferei',was:'Geschliffener Bernstein bringt viele Taler.'},RINNE:[[430,1240],[470,1120],[430,970],[400,860],[440,700],[520,560]],INS:[[186,975,164,80],[912,800,176,88],[885,1172,180,84],[290,622,120,54],[770,318,232,100]],STROM:[],
+ {n:'Nebelinsel',f:6,m:2,edel:'bernstein',raeu:{n:'Schleiferei',ein:'eine Schleiferei',was:'Damit findest du auch Bernstein. Geschliffen bringt er viele Taler.'},RINNE:[[430,1240],[470,1120],[430,970],[400,860],[440,700],[520,560]],INS:[[186,975,164,80],[912,800,176,88],[885,1172,180,84],[290,622,120,54],[770,318,232,100]],STROM:[],
   NEBEL:[{P:[585,775,122,76],B:[560,892],ab:1},{P:[165,790,128,66],B:[345,868],ab:2},{P:[840,565,165,84],B:[655,618],ab:3},{P:[330,360,165,112],B:[425,508],ab:4}],
   ORT:{hering:[290,1000,800,1215],barsch:[490,700,690,830],bernstein:[60,735,275,850],perle:[700,500,985,640],truhe:[200,280,470,440]},
   MENGE:{hering:[4,4,4,4,4],barsch:[0,3,3,3,4],bernstein:[0,0,3,3,3],perle:[0,0,0,3,3],truhe:[0,0,0,0,1]},
   ANFANG:[['hering',405,1165],['hering',505,1120],['hering',605,1085],['hering',560,990]]},
  // Zugefrorene See: Nördlich von EIS.y liegt Eis bis auf die Löcher (Mitte und Ausdehnung). Boote brechen sich durch
- {n:'Winterhafen',f:11,m:2.4,edel:'krabbe',raeu:{n:'Krabbenküche',ein:'eine Krabbenküche',was:'Gekochte Königskrabben bringen viele Taler.'},RINNE:[[430,1240],[470,1130],[600,1000],[740,850],[850,730],[740,850],[600,1000],[470,1130],[410,1010],[340,890]],INS:[[130,985,124,66],[945,905,150,86],[885,1172,180,84],[545,585,112,50],[760,315,232,100]],STROM:[],
+ {n:'Winterhafen',f:11,m:2.4,edel:'krabbe',raeu:{n:'Krabbenküche',ein:'eine Krabbenküche',was:'Damit fängst du auch Königskrabben. Gekocht bringen sie viele Taler.'},RINNE:[[430,1240],[470,1130],[600,1000],[740,850],[850,730],[740,850],[600,1000],[470,1130],[410,1010],[340,890]],INS:[[130,985,124,66],[945,905,150,86],[885,1172,180,84],[545,585,112,50],[760,315,232,100]],STROM:[],
   EIS:{y:1000,L:[[560,790,122,76],[245,775,130,78],[915,640,126,74],[330,420,135,82]]},
   ORT:{hering:[290,1040,800,1215],barsch:[490,745,630,835],krabbe:[165,730,325,820],perle:[835,600,990,680],truhe:[250,375,410,465]},
   MENGE:{hering:[4,4,4,4,4],barsch:[0,3,3,3,3],krabbe:[0,0,3,3,3],perle:[0,0,0,3,3],truhe:[0,0,0,0,1]},
   ANFANG:[['hering',405,1165],['hering',505,1120],['hering',605,1085],['hering',560,1190]]},
  // Gewitter ziehen auf zwei Bahnen W über die Wracks WR (Nummern der Inseln) und spülen dort Silber hoch
- {n:'Sturmküste',f:13,m:2.8,edel:'silber',raeu:{n:'Silberschmiede',ein:'eine Silberschmiede',was:'Kannen und Leuchter aus Silber bringen viele Taler.'},RINNE:[[430,1240],[480,1110],[470,980],[470,850],[540,740],[470,850],[430,1020],[280,960],[120,860],[130,720]],INS:[[285,830,104,46],[955,900,150,88],[885,1172,180,84],[655,590,112,50],[330,330,226,98]],STROM:[],
+ {n:'Sturmküste',f:13,m:2.8,edel:'silber',raeu:{n:'Silberschmiede',ein:'eine Silberschmiede',was:'Hier werden aus Silber Kannen und Leuchter. Die verkaufst du teurer.'},RINNE:[[430,1240],[480,1110],[470,980],[470,850],[540,740],[470,850],[430,1020],[280,960],[120,860],[130,720]],INS:[[285,830,104,46],[955,900,150,88],[885,1172,180,84],[655,590,112,50],[330,330,226,98]],STROM:[],
   STURM:{WR:[0,3],W:[[[-170,930],[60,880],[290,800],[480,690],[660,580],[900,500],[1290,470]],[[1290,640],[960,600],[660,560],[460,680],[280,800],[60,820],[-170,800]]]},
   ORT:{hering:[290,1010,800,1215],barsch:[500,830,720,980],silber:[180,800,780,700],perle:[60,560,230,720],truhe:[600,300,900,450]},
   MENGE:{hering:[4,4,4,4,4],barsch:[0,3,3,3,4],silber:[0,3,4,5,6],perle:[0,0,0,3,3],truhe:[0,0,0,0,1]},
