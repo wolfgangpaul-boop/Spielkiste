@@ -28,7 +28,7 @@ const lastT={}; // gleicher Klang kurz hintereinander: leiser, damit nichts häm
 const raw={},buf={};
 
 function dec(n){const a=raw[n];if(!a||buf[n])return;delete raw[n];try{ctx.decodeAudioData(a,b=>{buf[n]=b},()=>{})}catch(e){}}
-const GAME=(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
+const GAME=window.SPIEL||(location.pathname.match(/games\/(\w+)\.html/)||[])[1]; // window.SPIEL: Probefassungen leihen sich Klang und Musik des Originals
 // Am PC (breiter Bildschirm) legen die Spiele ihre Leisten links und rechts neben das Spielfeld; der Flipper regelt das selbst.
 if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');

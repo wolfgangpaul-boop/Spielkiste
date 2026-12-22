@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Hafen Probe</title>
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<script>window.SPIEL='hafen'</script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script src="hafenprobe-core.js"></script>
+<script src="wasser-gl.js"></script>
+<style>
+/* Spielbare Probe der neuen Spielweise. Eigener Spielstand, hat mit games/hafen.html nichts zu tun */
+html{background:#0e2438;position:fixed;inset:0;overflow:hidden}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;background:#0e2438;color:#fff4de;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:Spielschrift,serif}
+html[data-skin=hafen]{--k-face:linear-gradient(#f3dcae,#dcb980 55%,#c79f63);--k-ink:#2a1606;--k-ts:0 1px 0 rgba(255,240,210,.55);--k-sh:inset 0 2px 0 rgba(255,245,220,.6),inset 0 -3px 0 rgba(90,50,15,.3),0 4px 0 #6e4a22,0 6px 10px rgba(0,0,0,.3);--k-sh-down:inset 0 2px 0 rgba(255,245,220,.45),0 1px 0 #6e4a22}
+#rand{position:absolute;inset:0;background:url(../art/hafen3/bucht.webp) center/cover;filter:blur(18px) brightness(.55)}
+#buehne{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);overflow:hidden}
+#gl,#cv,#nebel{position:absolute;inset:0;width:100%;height:100%}#cv{touch-action:none}#nebel{pointer-events:none}
+header.bar{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) 8px 14px;background:linear-gradient(rgba(8,20,32,.62),rgba(8,20,32,0));pointer-events:none}
+header.bar .btn{pointer-events:auto;min-height:44px;height:44px;min-width:46px}
+#hab{flex:1;display:flex;justify-content:center;gap:clamp(9px,2.6vw,26px);font-weight:800;font-size:clamp(17px,4.4vw,20px);text-shadow:0 1px 4px rgba(0,0,0,.85);white-space:nowrap}
+#hab span{display:inline-flex;align-items:center;gap:5px}#hab img{height:24px;width:26px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+#hab .pop{animation:pop .35s ease-out}@keyframes pop{40%{transform:scale(1.25)}}
+/* Auswahl beim Bauen: schwebt über dem offenen Wasser, Bauplätze, Häuser und Leuchtturm bleiben frei */
+#wahl{position:absolute;left:0;right:0;z-index:4;padding:16px 6px 18px;background:linear-gradient(rgba(8,24,38,0),rgba(8,24,38,.8) 22%,rgba(8,24,38,.8) 78%,rgba(8,24,38,0));text-align:center;animation:auf .2s ease-out}
+#wahl[hidden]{display:none}@keyframes auf{from{opacity:0;transform:translateY(8px)}}
+#reihe{display:flex;justify-content:center;gap:2px}
+#reihe button{flex:1 1 0;max-width:92px;min-width:0;height:72px;border:0;padding:4px 2px;background:none;border-radius:16px;position:relative;opacity:.62}
+#reihe button.geht{opacity:1}#reihe button.an{opacity:1}#reihe button.an::after{content:"";position:absolute;left:50%;bottom:0;width:34px;height:3px;margin-left:-17px;border-radius:2px;background:#f2c24e}
+#reihe img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+#was{font-size:19px;font-weight:800;margin-top:6px;text-shadow:0 1px 4px #000}#wie{font-size:16px;font-weight:600;margin:1px 0 9px;text-shadow:0 1px 4px #000}
+#tun{display:inline-flex;align-items:center;gap:14px;min-height:50px;padding:0 20px;border:0;border-radius:999px;font:800 18px Spielschrift,serif;color:#4a2a08;background:linear-gradient(#fbe39a,#ecb04a);box-shadow:0 3px 0 #a86f1c,0 8px 16px rgba(0,0,0,.35)}
+#tun:active{transform:translateY(2px)}#tun:disabled{opacity:1;color:#e9dcc2;background:rgba(255,240,210,.14);box-shadow:none}
+#tun span{display:inline-flex;align-items:center;gap:4px}#tun img{width:22px;height:22px;object-fit:contain}#tun .fehlt{color:#ffb59a}
+.co-tip button,.co-tip small,.co-tip br{display:none!important}.co-tip{padding:12px 18px!important;pointer-events:none;width:max-content!important;max-width:calc(100vw - 28px)}
+@media(max-width:360px){#hab{font-size:17px;gap:9px}#hab img{height:20px;width:22px}#reihe button{height:60px}}
+</style>
+</head>
+<body>
+<div id="rand"></div>
+<main id="buehne"><canvas id="gl"></canvas><canvas id="nebel"></canvas><canvas id="cv"></canvas>
+<header class="bar"><button class="btn" id="back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i></button>
+<div id="hab"><span id="ht"><img src="../art/hafen3/taler.webp" alt="Taler"><b>0</b></span><span id="hh"><img src="../art/hafen3/bretter.webp" alt="Holz"><b>0</b></span><span id="hs"><img src="../art/hafen3/block.webp" alt="Stein"><b>0</b></span></div>
+<button class="btn" id="snd"></button></header>
+<section id="wahl" hidden><div id="reihe"></div><div id="was"></div><div id="wie"></div><button id="tun"></button></section>
+</main>
+<script>
+{
+document.documentElement.classList.remove('pcwide');document.documentElement.dataset.skin='hafen';
+const C=ProbeCore,$=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),nb=$('nebel'),nx=nb.getContext('2d'),A='../art/hafen3/';
+const KEY='spielkiste.hafenprobe',TEST=location.hash.includes('test');
+if(location.hash.includes('neu'))localStorage.removeItem(KEY);
+let s=C.fresh();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)s=Object.assign(C.fresh(),o)}catch(e){}
+let zuhause=C.weg(s,(Date.now()-s.at)/1000);
+const store=()=>{s.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(s,(k,v)=>k==='nebel'?undefined:v))}catch(e){}};
+let w=C.welt(s);
+const fmt=n=>{n=Math.floor(n);return n<1e5?n.toLocaleString('de-DE'):n<1e6?Math.floor(n/1e3)+' Tsd.':(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mio.'};
+// ---------- Bilder ----------
+const IMG={};const img=n=>{let i=IMG[n];if(!i){i=IMG[n]=new Image();i.onload=()=>{if(n==='bucht'||n==='stadt')boden()};i.src=A+n+'.webp'}return i.complete&&i.naturalWidth?i:null};
+['bucht','stadt','hering','holz','stein','thun','perle','truhe','gold','wal','turm1','turm2','turm3','turm4','taler','bretter','block','fisch'].forEach(img);
+for(let i=0;i<4;i++)for(const d of 'sou')img('b'+i+d);for(let i=0;i<8;i++)img('p'+i);for(const h in C.HAUS)for(let l=1;l<4;l++)img(h+l);
+// ---------- Bühne ----------
+let VW=0,VH=0,D=1,K=1,OX=0,OY=0;
+function layout(){const w0=innerWidth,h0=innerHeight;K=Math.max(h0/C.H,Math.min(w0,h0*.72)/C.W);VW=Math.min(w0,Math.ceil(C.W*K));VH=h0;$('buehne').style.width=VW+'px';OX=(VW-C.W*K)/2;OY=VH-C.H*K;
+ D=window.Perf?Perf.dpr(2.5):Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(VW*D);cv.height=Math.round(VH*D);nb.width=Math.ceil(C.W/4);nb.height=Math.ceil(C.H/4);
+ nb.style.cssText=`inset:auto;left:${OX}px;top:${OY}px;width:${C.W*K}px;height:${C.H*K}px`;
+ const wa=$('wahl');wa.style.top='';wa.style.bottom=(VH-(OY+890*K))+'px'}
+const auf=(x,y)=>[OX+x*K,OY+y*K],welt=(px,py)=>[(px-OX)/K,(py-OY)/K];
+// ---------- Boden: gemalte Bucht, um ausgebaute Häuser herum wird aus Sand Schritt für Schritt Stadt ----------
+const bo=document.createElement('canvas');bo.width=C.W;bo.height=C.H;Object.defineProperty(bo,'naturalWidth',{get:()=>bo.width});Object.defineProperty(bo,'naturalHeight',{get:()=>bo.height});
+const st=document.createElement('canvas');st.width=C.W;st.height=660;let WG=null,mask=null;
+function pflaster(){const L=[];s.plots.forEach((p,i)=>{if(p&&p.l>1)L.push([C.PLOTS[i][0],C.PLOTS[i][1]-70,p.l>2?230:165])});const we=C.stufe(s,'werft'),su=C.summe(s);
+ if(we>1||su>11)for(let x=100;x<1100;x+=150)L.push([x,1320,150]);if(su>17)for(let x=0;x<1200;x+=170)for(let y=1430;y<1900;y+=140)L.push([x,y,200]);return L}
+function boden(){const a=img('bucht'),b=img('stadt');if(!a)return;const x=bo.getContext('2d');x.drawImage(a,0,0);const L=pflaster();
+ if(b&&L.length){const q=st.getContext('2d');q.globalCompositeOperation='source-over';q.clearRect(0,0,st.width,st.height);for(const[cx,cy,r]of L){const G=q.createRadialGradient(cx,cy-1200,r*.55,cx,cy-1200,r);G.addColorStop(0,'#000');G.addColorStop(1,'rgba(0,0,0,0)');q.fillStyle=G;q.fillRect(cx-r,cy-1200-r,r*2,r*2)}q.globalCompositeOperation='source-in';q.drawImage(b,0,0);x.drawImage(st,0,1200)}
+ if(!mask){const W=276,H=465,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(a,0,0,W,H);const d=q.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){const v=p[i+2]>p[i]+14&&p[i+1]>p[i]-6&&i/4/W<342?255:0;p[i]=p[i+1]=p[i+2]=v;p[i+3]=255}q.putImageData(d,0,0);mask=document.createElement('canvas');mask.width=W;mask.height=H;const m=mask.getContext('2d');m.filter='blur(2px)';m.drawImage(c,0,0)}
+ if(WG===null&&window.WasserGL){WG=WasserGL($('gl'));if(!WG.ok)WG=false}
+ if(WG)WG.setImage(bo,{mask});else{const c=$('gl');c.width=C.W;c.height=C.H;const q=c.getContext('2d');if(q){q.drawImage(bo,0,0);c.style.cssText=`inset:auto;left:${OX}px;top:${OY}px;width:${C.W*K}px;height:${C.H*K}px`}}}
+// ---------- Nebel ----------
+// nahtlos kachelbare Wolken aus vier Lagen weichem Rauschen
+const RAU=(()=>{const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),d=x.createImageData(n,n);let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,V=new Float32Array(n*n);
+ for(const[z,a]of[[4,.5],[8,.27],[16,.15],[32,.08]]){const G=Array.from({length:z*z},R),e=u=>u*u*(3-2*u);for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=i*z/n,v=j*z/n,I=u|0,J=v|0,f=e(u-I),h=e(v-J),I1=(I+1)%z,J1=(J+1)%z;V[j*n+i]+=a*((G[J*z+I]*(1-f)+G[J*z+I1]*f)*(1-h)+(G[J1*z+I]*(1-f)+G[J1*z+I1]*f)*h)}}
+ for(let i=0;i<n*n;i++){d.data[i*4]=255;d.data[i*4+1]=246;d.data[i*4+2]=238;d.data[i*4+3]=Math.max(0,Math.min(1,(V[i]-.34)*2.6))*150}x.putImageData(d,0,0);return c})();
+s.nebel=C.NEBEL[s.turm];let nt=0,G0;
+function nebel(t){const W=nb.width,H=nb.height,x=nx,R=s.nebel/4,cx=C.LICHT[0]/4,cy=C.LICHT[1]/4;x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,W,H);if(s.nebel>=1690)return;
+ G0=x.createLinearGradient(0,0,0,H*.74);G0.addColorStop(0,'rgba(140,152,188,.86)');G0.addColorStop(.55,'rgba(196,190,206,.84)');G0.addColorStop(1,'rgba(240,216,198,.85)');x.fillStyle=G0;x.fillRect(0,0,W,H*.74);
+ for(const[v,q,al]of[[3.2,1,1],[-2.1,1.7,.8]]){x.globalAlpha=al;const n=256*q,ox=((t*v)%n+n)%n;for(let X=-ox;X<W;X+=n)for(let Y=-60*q;Y<H*.74;Y+=n)x.drawImage(RAU,X,Y,n,n)}
+ x.globalAlpha=1;x.globalCompositeOperation='destination-out';let G=x.createRadialGradient(cx,cy,Math.max(1,R-26),cx,cy,R+4);G.addColorStop(0,'#000');G.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=G;x.fillRect(0,0,W,H);
+ for(let i=0;i<34;i++){const a=Math.PI*(1+i/33)+Math.sin(t*.13+i)*.03,r=R-6+Math.sin(i*2.7+t*.35)*9,q=20+7*Math.sin(i*1.9+t*.22),X=cx+Math.cos(a)*r,Y=cy+Math.sin(a)*r;if(X<-30||X>W+30||Y<-30)continue;G=x.createRadialGradient(X,Y,0,X,Y,q);G.addColorStop(0,'rgba(0,0,0,.85)');G.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=G;x.fillRect(X-q,Y-q,2*q,2*q)}
+ G=x.createLinearGradient(0,H*.68,0,H*.74);G.addColorStop(0,'rgba(0,0,0,0)');G.addColorStop(1,'#000');x.fillStyle=G;x.fillRect(0,H*.68,W,H)}
+// ---------- Bewohner ----------
+const SX=[105,333,555,775,1000],SY=[1398,1566,1742],PP=[];
+function leute(){const n=Math.min(16,1+C.leute(s)+Math.floor(C.summe(s)/3));while(PP.length<n)PP.push({f:PP.length%8,i:Math.floor(Math.random()*5),j:Math.floor(Math.random()*3),x:0,y:0,r:1,z:null,w:Math.random()*3,v:20+Math.random()*12});for(const p of PP)if(!p.z&&!p.x){p.x=SX[p.i];p.y=SY[p.j]}}
+function laufen(dt){for(const p of PP){if(p.w>0){p.w-=dt;continue}if(!p.z){const o=[];if(p.i)o.push([p.i-1,p.j]);if(p.i<4)o.push([p.i+1,p.j]);if(p.j)o.push([p.i,p.j-1]);if(p.j<2)o.push([p.i,p.j+1]);[p.i,p.j]=o[Math.floor(Math.random()*o.length)];p.z=[SX[p.i]+(Math.random()-.5)*16,SY[p.j]+(Math.random()-.5)*10]}
+  const d=C.dist(p.x,p.y,...p.z),r=p.v*dt;if(d<=r){p.x=p.z[0];p.y=p.z[1];p.z=null;if(Math.random()<.35)p.w=1+Math.random()*4}else{const a=(p.z[0]-p.x)/d;p.x+=a*r;p.y+=(p.z[1]-p.y)/d*r;if(Math.abs(a)>.3)p.r=a<0?-1:1}}}
+// ---------- Malen ----------
+const FARBE=['#ffe1a6','#9fd2ff','#ffab95','#a8e6b4'],FX=[],SPUR=[];let T=0,wahl=null,geist=null,zug=null,akt=0,strahl=0;
+const bild=(n,x,y,wd,dreh,fl,anker)=>{const m=img(n);if(!m)return;const h=wd*m.naturalHeight/m.naturalWidth;g.save();g.translate(x,y);if(dreh)g.rotate(dreh);if(fl)g.scale(-1,1);g.drawImage(m,-wd/2,anker==='u'?-h:-h/2,wd,h);g.restore()};
+const GR={hering:92,holz:78,stein:74,thun:104,perle:62,truhe:74,gold:104};
+const HW={markt:[150,190,214],werft:[156,196,216],raeu:[142,184,214],lager:[156,190,206],saege:[156,196,214],wohn:[160,182,214]},TH=[0,150,140,215,262];
+function linie(P,f,al,br,strich){if(!P||P.length<2)return;g.save();g.globalAlpha=al;g.lineJoin=g.lineCap='round';g.beginPath();g.moveTo(...P[0]);for(let i=1;i<P.length;i++)g.lineTo(...P[i]);if(strich)g.setLineDash(strich);g.lineDashOffset=-T*22;g.strokeStyle='rgba(6,20,34,.55)';g.lineWidth=br+5;g.stroke();g.strokeStyle=f;g.lineWidth=br;g.stroke();g.restore()}
+function schein(x,y,r,al,f){const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,`rgba(${f||'255,214,130'},${al})`);G.addColorStop(1,`rgba(${f||'255,214,130'},0)`);g.fillStyle=G;g.fillRect(x-r,y-r,2*r,2*r)}
+function haus(i){const p=s.plots[i],[x,y]=C.PLOTS[i],ge=geist&&geist.i===i;if(!p&&!ge)return;const id=ge?geist.id:p.id,l=ge?(p?p.l+1:1):p.l,b=s.neu&&s.neu.i===i?Math.min(1,(T-s.neu.t)/.45):1,wd=HW[id][l-1]*(ge?1:b<1?.6+.4*b+.18*Math.sin(b*Math.PI):1);
+ g.save();g.fillStyle='rgba(30,16,4,.28)';g.beginPath();g.ellipse(x+6,y-10,wd*.5,wd*.1,0,0,7);g.fill();if(ge)g.globalAlpha=.72+.16*Math.sin(T*4);bild(id+l,x,y,wd,0,0,'u');g.restore();
+ if(!ge&&id==='raeu')for(let k=0;k<(l>2?3:1);k++)for(let q=0;q<4;q++){const u=(T*.22+q/4+k*.13)%1,cx=x+(l===1?wd*.12:l===2?wd*.13:(k-1)*wd*.18);g.fillStyle=`rgba(236,228,220,${.34*(1-u)})`;g.beginPath();g.arc(cx+u*26+Math.sin(T+q*2)*4,y-(l===1?168:l===2?192:176)-u*80,7+u*18,0,7);g.fill()}}
+function boot(b){const B=C.BOOTE[b.i],a=b.a,c=Math.cos(a),L=B.L,sei=Math.abs(c)>.55;b.sei=b.sei==null?sei:Math.abs(c)>(b.sei?.48:.62);const wi=Math.sin(T*2+b.i)*.03,hub=Math.sin(T*1.7+b.i*2)*2.5;
+ g.fillStyle='rgba(4,18,32,.32)';g.beginPath();g.ellipse(b.x,b.y+L*.13,b.sei?L*.46:L*.2,L*.1,0,0,7);g.fill();
+ const d=b.st==='liegt'?'o':b.sei?'s':Math.sin(a)<0?'o':'u',wd=d==='s'?L:b.i?L*.47:L*.8;bild('b'+b.i+d,b.x,b.y+L*.2+hub-(d==='s'?0:L*.02),wd,wi,d==='s'&&c<0,'u');
+ const fr=b.fr;if(fr.length){const n=Math.min(fr.length,5),gr=30;for(let q=0;q<n;q++)bild({hering:'fisch',thun:'fisch',holz:'bretter',stein:'block'}[fr[fr.length-1-q]]||fr[fr.length-1-q],b.x+(q-(n-1)/2)*20,b.y+L*.24+hub+(q%2)*4,gr)}}
+function pfeil(x,y,plus){const h=Math.sin(T*3+x)*5;schein(x,y+h,34,.4);g.fillStyle='#f6c04a';g.strokeStyle='#5a3208';g.lineWidth=4;g.beginPath();g.arc(x,y+h,19,0,7);g.fill();g.stroke();g.strokeStyle='#4a2608';g.lineWidth=5.5;g.lineCap='round';g.lineJoin='round';g.beginPath();if(plus){g.moveTo(x-9,y+h);g.lineTo(x+9,y+h);g.moveTo(x,y+h-9);g.lineTo(x,y+h+9)}else{g.moveTo(x,y+h+9);g.lineTo(x,y+h-9);g.moveTo(x-8,y+h-1);g.lineTo(x,y+h-9);g.lineTo(x+8,y+h-1)}g.stroke()}
+function malen(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(D*K,0,0,D*K,OX*D,OY*D);
+ // Kielwasser
+ for(const q of SPUR){const u=(T-q.t)/2.6;g.fillStyle=`rgba(226,240,250,${.2*(1-u)})`;g.beginPath();g.ellipse(q.x,q.y,6+u*20,3+u*9,0,0,7);g.fill()}
+ // Strecken
+ w.boote.forEach((b,i)=>{if(b.st==='faehrt'&&!(zug&&zug.i===i))linie(b.P.slice(b.p),FARBE[i],i===akt?.62:.3,4,[3,15])});
+ // Was im Wasser liegt
+ const vor=zug?zug.vor:null;for(const d of w.dinge){if(!C.zeig(s,d))continue;const an=vor&&vor.includes(d),al=d.neu?Math.min(1,(w.z-d.neu)/.8):1,sw=Math.sin(T*1.3+d.x)*4,wd=GR[d.k]*(an?1.18:1)*(.7+.3*al);
+  g.save();g.globalAlpha=al*(d.k==='hering'||d.k==='thun'?.9:1);if(an||d.k==='gold')schein(d.x,d.y,72,an?.75:.45+.2*Math.sin(T*4));if(d.k==='truhe'||d.k==='holz'){g.fillStyle='rgba(4,18,32,.35)';g.beginPath();g.ellipse(d.x,d.y+wd*.26,wd*.5,wd*.16,0,0,7);g.fill()}
+  bild(d.k,d.x+sw,d.y+Math.cos(T*1.1+d.y)*3,wd,Math.sin(T*.8+d.x)*.05);g.restore()}
+ // Wal weit draußen, nur zum Anschauen
+ const wu=(T%95)/9;if(s.turm>2&&wu<1){g.save();g.globalAlpha=Math.sin(wu*Math.PI)*.85;bild('wal',650-wu*120,470+wu*70,170);g.restore()}
+ // Leuchtturm
+ const ty=1158;if(s.turm||geist&&geist.i==='t'){const l=geist&&geist.i==='t'?s.turm+1:s.turm,h=TH[l],m=img('turm'+l);if(m){g.save();if(geist&&geist.i==='t')g.globalAlpha=.75+.15*Math.sin(T*4);const f=s.neu&&s.neu.i==='t'?Math.min(1,(T-s.neu.t)/.5):1;g.fillStyle='rgba(20,14,6,.3)';g.beginPath();g.ellipse(890,ty-4,h*.24,12,0,0,7);g.fill();bild('turm'+l,885,ty,h*m.naturalWidth/m.naturalHeight*(.7+.3*f),0,0,'u');g.restore();
+  g.save();g.globalCompositeOperation='lighter';const ly=ty-h*(l===1?.78:l===2?.62:.84);schein(885,ly,70+strahl*120,.5+.1*Math.sin(T*5)+strahl*.3);if(l>1||strahl>0){const a=strahl>0?-Math.PI*(.05+.95*(1-strahl)):T*.35,R=s.nebel*(strahl>0?1:.55);for(const o of strahl>0?[0]:[0,Math.PI]){const G=g.createRadialGradient(885,ly,10,885,ly,R);G.addColorStop(0,`rgba(255,226,150,${strahl>0?.55:.2})`);G.addColorStop(1,'rgba(255,220,140,0)');g.fillStyle=G;g.beginPath();g.moveTo(885,ly);g.arc(885,ly,R,a+o-.13,a+o+.13);g.closePath();g.fill()}}g.restore()}}
+ // Boote, von hinten nach vorn
+ for(const b of w.boote.slice().sort((a,b)=>a.y-b.y)){if(b.st==='liegt'&&!s.boote[b.i].weg&&!zug){const r=62+Math.sin(T*3)*7;g.strokeStyle='rgba(255,226,150,.85)';g.lineWidth=4;g.beginPath();g.ellipse(b.x,b.y,r,r*.72,0,0,7);g.stroke()}boot(b)}
+ // Dorf: Häuser und Bewohner nach Tiefe
+ const O=[];C.PLOTS.forEach((p,i)=>O.push([p[1]-14,()=>haus(i)]));for(const p of PP)O.push([p.y,()=>{const m=img('p'+p.f);if(!m)return;const h=60,b=p.w>0?0:Math.abs(Math.sin(T*7+p.f))*2.5;g.fillStyle='rgba(30,16,4,.25)';g.beginPath();g.ellipse(p.x,p.y,15,5,0,0,7);g.fill();bild('p'+p.f,p.x,p.y-b,h*m.naturalWidth/m.naturalHeight,p.w>0?0:Math.sin(T*7+p.f)*.04,p.r<0,'u')}]);O.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());
+ // Wo man gerade bauen kann
+ if(!zug&&wahl===null){let frei=0;const neu=C.wahl(s).some(id=>C.kann(s,C.HAUS[id].c[0]));s.plots.forEach((p,i)=>{const[x,y]=C.PLOTS[i];if(p){if(C.kann(s,C.HAUS[p.id].c[p.l]))pfeil(x+HW[p.id][p.l-1]*.36,y-26)}else if(neu&&!frei++)pfeil(x,y-62,1)});if(C.kann(s,C.TURM.c[s.turm]))pfeil(s.turm?940:885,s.turm?1130:1128,!s.turm)}
+ // gemalter Weg
+ if(zug){linie(zug.P,FARBE[zug.i],1,8);const e=zug.P[zug.P.length-1];if(zug.P.length>1){const c=C.cap(s,zug.i),n=Math.min(c,14),v=zug.vor.filter(d=>d.k!=='gold'),bw=Math.min(50,C.W*.8/n),x0=Math.max(70,Math.min(C.W-70-bw*(n-1),e[0]-bw*(n-1)/2)),y0=Math.max(230,e[1]-120);
+   g.fillStyle='rgba(8,24,38,.6)';g.beginPath();g.roundRect(x0-28,y0-26,bw*(n-1)+56,52,26);g.fill();
+   for(let q=0;q<n;q++){if(v[q])bild({hering:'fisch',thun:'fisch',holz:'bretter',stein:'block'}[v[q].k]||v[q].k,x0+q*bw,y0,v[q].k==='thun'?54:44);else{g.fillStyle='rgba(255,240,210,.35)';g.beginPath();g.arc(x0+q*bw,y0,6,0,7);g.fill()}}
+   if(zug.voll){g.strokeStyle=FARBE[zug.i];g.lineWidth=5;g.beginPath();g.arc(...e,24,0,7);g.stroke()}}}
+ // Fliegende Belohnungen
+ for(const f of FX){const u=Math.max(0,(T-f.t)/f.d);if(T<f.t)continue;const e=u*u*(3-2*u);if(f.b)bild(f.b,f.x+(f.zx-f.x)*e,f.y+(f.zy-f.y)*e-Math.sin(u*Math.PI)*70,f.w*(1-.35*u));else{g.globalAlpha=Math.min(1,(1-u)*2.2);g.font='800 38px Spielschrift,serif';g.textAlign='center';g.lineWidth=7;g.lineJoin='round';g.strokeStyle='rgba(30,14,0,.75)';g.strokeText(f.txt,f.x,f.y-u*70);g.fillStyle='#ffe9a8';g.fillText(f.txt,f.x,f.y-u*70);g.globalAlpha=1}}}
+// ---------- Kopfzeile ----------
+const HAB={ht:-1,hh:-1,hs:-1};
+function kopf(){for(const[id,v]of[['ht',s.t],['hh',s.h],['hs',s.s]]){const n=Math.floor(v);if(n===HAB[id])continue;const e=$(id);if(HAB[id]>=0&&(n>HAB[id]+2||id!=='ht'&&n>HAB[id])){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}HAB[id]=n;e.lastElementChild.textContent=fmt(n)}$('hh').style.visibility=s.h||C.summe(s)?'':'hidden';$('hs').style.visibility=s.s||s.turm?'':'hidden'}
+function fliegt(b,x,y,ziel,n,t0){const r=$(ziel).getBoundingClientRect(),q=$('buehne').getBoundingClientRect(),[zx,zy]=welt(r.left-q.left+14,r.top-q.top+r.height/2);for(let i=0;i<Math.min(n,8);i++)FX.push({b,x:x+(i%3-1)*22,y,zx,zy,w:40,t:T+t0+i*.07,d:.8})}
+// ---------- Bauen ----------
+const preis=c=>[['taler',c[0],s.t],['bretter',c[1],s.h],['block',c[2],s.s]].filter(p=>p[1]).map(p=>`<span class="${p[2]>=p[1]?'':'fehlt'}"><img src="${A+p[0]}.webp" alt="">${fmt(p[1])}</span>`).join('');
+function zu(){wahl=null;geist=null;$('wahl').hidden=true}
+function auswahl(i){wahl=i;Sound.play('tap');const p=i==='t'?null:s.plots[i];let L;if(i==='t')L=s.turm<4?[['t','turm'+(s.turm+1)]]:[];else if(p)L=p.l<3?[[p.id,p.id+(p.l+1)]]:[];else L=C.wahl(s).map(id=>[id,id+1]);
+ if(!L.length){zu();return}$('reihe').innerHTML='';$('reihe').hidden=L.length===1;for(const[id,b]of L){const e=document.createElement('button');e.innerHTML=`<img src="${A+b}.webp" alt="${id==='t'?C.TURM.n:C.HAUS[id].n}">`;e.dataset.id=id;e.onclick=()=>nimm(id,1);$('reihe').append(e)}
+ const erst=L.find(([id])=>id==='t'||C.kann(s,C.HAUS[id].c[p?p.l:0]))||L[0];$('wahl').hidden=false;nimm(erst[0])}
+function nimm(id,ton){if(ton)Sound.play('tap');const i=wahl,p=i==='t'?null:s.plots[i];geist={i,id};const H=id==='t'?C.TURM:C.HAUS[id],l=id==='t'?s.turm:p?p.l:0;
+ $('was').textContent=H.n;$('wie').textContent=id==='t'?(s.turm===3?'Vertreibt den letzten Nebel':'Sein Licht vertreibt den Nebel'):H.t(H.v[l+1]);geist.c=H.c[l];knopf(true)}
+let kz='';function knopf(neu){if(!geist)return;const ok=C.kann(s,geist.c),z=preis(geist.c)+ok;if(z===kz&&!neu)return;kz=z;$('tun').disabled=!ok;$('tun').innerHTML=(ok?'<b>Bauen</b>':'')+preis(geist.c);for(const e of $('reihe').children){e.classList.toggle('an',e.dataset.id===geist.id);const H=C.HAUS[e.dataset.id];e.classList.toggle('geht',!H||C.kann(s,H.c[s.plots[wahl]?s.plots[wahl].l:0]))}}
+$('tun').onclick=()=>{const i=wahl,id=geist&&geist.id;if(id==='t'?!C.bauTurm(s):!C.bau(s,i,id))return;zu();Coach.did('bauen');Coach.did('turm');s.neu={i,t:T};const[x,y]=i==='t'?[885,1120]:C.PLOTS[i];for(let q=0;q<14;q++)FX.push({b:q%2?'bretter':'taler',x,y:y-40,zx:x+Math.cos(q)*150,zy:y-60+Math.sin(q)*90,w:26,t:T,d:.6});
+ if(id==='t'){strahl=1;Sound.play('win')}else{Sound.play('ding');s.boote.forEach((_,j)=>{if(!w.boote[j]){C.bootNeu(s,w,j);akt=j;w.boote[j].y=C.KAI-14}});boden();leute()}store();kopf()};
+// ---------- Finger: Boot ziehen malt den Weg, Tippen baut ----------
+let tip=null;
+cv.addEventListener('pointerdown',e=>{if(zug||e.button>0)return;const r=cv.getBoundingClientRect(),p=welt(e.clientX-r.left,e.clientY-r.top);tip={id:e.pointerId,p,px:e.clientX,py:e.clientY};
+ let bi=-1,bd=Math.max(95,40/K);w.boote.forEach((b,i)=>{const d=C.dist(b.x,b.y,...p);if(d<bd){bd=d;bi=i}});tip.boot=bi;if(bi<0&&p[1]<C.KAI-30&&!turmDa(p)&&C.hell(s,...p)&&C.frei(...p)){const f=s.boote.findIndex(b=>!b.weg);tip.see=f>=0?f:akt}
+ try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+const turmDa=p=>Math.abs(p[0]-885)<130&&p[1]>1170-(TH[s.turm]||90)&&p[1]<1245;
+cv.addEventListener('pointermove',e=>{if(!tip||e.pointerId!==tip.id)return;const r=cv.getBoundingClientRect(),p=welt(e.clientX-r.left,e.clientY-r.top);
+ if(!zug){if(Math.hypot(e.clientX-tip.px,e.clientY-tip.py)<9)return;const i=tip.boot>=0?tip.boot:tip.see;if(i==null)return;zu();akt=i;const b=w.boote[i];zug={i,P:[[b.x,b.y]],roh:[],L:0,vor:[],n:0};if(tip.boot<0)zug.roh.push(C.schieb(...tip.p,s));Sound.play('pop',{rate:.8})}
+ malpunkt(p)});
+function malpunkt(p){const z=zug,q=C.schieb(p[0],p[1],s),l=z.P[z.P.length-1],d=C.dist(...l,...q);if(d<13)return;const weg=C.pfad(l,q),L=C.laenge(weg);if(z.L+L>C.BOOTE[z.i].weit){z.voll=1;return}z.voll=0;z.L+=L;for(let i=1;i<weg.length;i++)z.P.push(weg[i]);z.roh.push(q);z.vor=C.vorschau(s,w,z.i,z.P);if(z.vor.length>z.n)Sound.play('pop',{rate:1+z.vor.length*.07});z.n=z.vor.length}
+function ende(e){if(!tip||e.pointerId!==tip.id)return;const t=tip;tip=null;if(zug){const z=zug;zug=null;if(z.L>110&&e.type==='pointerup'){C.schick(s,w,z.i,z.P.slice(1));Coach.did('weg');store()}return}
+ if(e.type!=='pointerup')return;const p=t.p;if(turmDa(p)){auswahl('t');return}for(let i=0;i<8;i++){const[x,y]=C.PLOTS[i],h=s.plots[i]?150:112;if(Math.abs(p[0]-x)<104&&p[1]>y-h&&p[1]<y+22){if(wahl===i)zu();else auswahl(i);return}}if(wahl!==null){zu();return}if(t.boot>=0){akt=t.boot;Sound.play('tap')}}
+cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+// ---------- Ablauf ----------
+function ereignisse(){for(const v of w.ev){const b=w.boote[v.i];if(v.e==='nimm'){FX.push({b:{hering:'fisch',thun:'fisch',holz:'bretter',stein:'block',gold:'taler'}[v.k]||v.k,x:v.x,y:v.y,zx:b.x,zy:b.y,w:44,t:T,d:.45});Sound.play(v.k==='gold'?'ding':'pop',{rate:.9+b.fr.length*.05})}
+  else if(v.e==='lade'){const m=C.HAUS;let tx=[];if(v.g[0]){fliegt('taler',b.x,b.y,'ht',Math.ceil(v.fr.filter(k=>k!=='holz'&&k!=='stein').length),.1);tx.push('+'+fmt(v.g[0]))}if(v.g[1])fliegt('bretter',b.x,b.y,'hh',v.g[1],.25);if(v.g[2])fliegt('block',b.x,b.y,'hs',v.g[2],.4);if(tx.length)FX.push({txt:tx[0],x:b.x,y:b.y-60,t:T,d:1.5});Sound.play('bump')}
+  else if(v.e==='los')Sound.play('launch',{rate:1.1})}w.ev.length=0}
+function anleitung(){if(Coach.active()||zug)return;const px=(x,y)=>{const r=$('buehne').getBoundingClientRect(),a=auf(x,y);return{x:r.left+a[0],y:r.top+a[1]}};
+ if(!s.boote[0].weg){if(!Coach.seen('hp-weg'))Coach.run('hp-weg',[{id:'weg',at:()=>zug?null:px(300,1300),move:[250*K,-215*K],tip:'foot',text:'Zieh das Boot mit dem Finger durch die Fische.'}]);return}
+ if(wahl!==null)return;if(!C.summe(s)&&C.kann(s,C.HAUS.saege.c[0]))Coach.run('hp-bau',[{id:'bauen',at:()=>wahl!==null?null:px(C.PLOTS[0][0],C.PLOTS[0][1]-62),tip:'foot',text:'Tippe auf einen Platz und baue etwas.'}]);
+ else if(!s.turm&&s.t>=25&&s.h<(C.summe(s)?4:2)&&(s.arm=(s.arm||0)+1)>12)holtip('hp-holz','holz','Male einen Weg zu den Baumstämmen. Zum Bauen brauchst du Holz.');
+ else if(s.turm===1&&s.t>=150&&!s.s&&s.h>=12)holtip('hp-stein','stein','Hol Steine von den Klippen. Damit wird der Leuchtturm höher.');
+ else if(!s.turm&&C.summe(s)&&C.kann(s,C.TURM.c[0]))Coach.run('hp-turm',[{id:'turm',at:()=>wahl!==null?null:px(885,1128),tip:'foot',text:'Baue auf dem Felsen ein Leuchtfeuer.'}])}
+function holtip(key,k,text){if(Coach.seen(key))return;const ort=()=>w.dinge.find(d=>d.k===k&&C.zeig(s,d));Coach.run(key,[{id:'weg',at:()=>{const d=ort();if(zug||wahl!==null||!d)return null;const r=$('buehne').getBoundingClientRect(),a=auf(d.x,d.y);return{x:r.left+a[0],y:r.top+a[1]}},tip:'foot',text}])}
+let last=0,takt=0,sek=0,spur=0;
+function schritt(dt){T+=dt;C.tick(s,w,dt);ereignisse();laufen(dt);if(strahl>0){strahl=Math.max(0,strahl-dt/3.4);s.nebel+=(C.NEBEL[s.turm]-s.nebel)*Math.min(1,dt*1.5);if(!strahl)s.nebel=C.NEBEL[s.turm]}
+ for(let i=FX.length;i--;)if(T>FX[i].t+FX[i].d)FX.splice(i,1);if((spur+=dt)>.16){spur=0;for(const b of w.boote)if(b.st==='faehrt')SPUR.push({x:b.x-Math.cos(b.a)*26,y:b.y+10-Math.sin(b.a)*16,t:T})}while(SPUR.length&&T-SPUR[0].t>2.6)SPUR.shift();
+ if((sek+=dt)>1){sek=0;knopf();anleitung();if(++nt%8===0)store()}}
+function zeichne(){takt++;if(WG&&takt%2)WG.draw(T,VW,VH,Math.min(D,1.5),true);if(takt%4===1||strahl>0&&takt%2)nebel(T);malen();kopf()}
+function lauf(t){requestAnimationFrame(lauf);const dt=Math.min(.1,(t-last)/1000||0);last=t;if(document.hidden)return;schritt(dt);zeichne()}
+addEventListener('resize',()=>{layout();if(WG===false)boden()});document.addEventListener('visibilitychange',()=>{if(document.hidden){s.at=Date.now();store()}else{const z=C.weg(s,(Date.now()-s.at)/1000);if(z)heim(z);s.at=Date.now();last=performance.now()}});addEventListener('pagehide',store);
+function heim(z){FX.push({txt:'Willkommen zurück',x:552,y:1130,t:T+.4,d:3});z.forEach((v,j)=>v&&fliegt(['taler','bretter','block'][j],[400,552,700][j],1180,['ht','hh','hs'][j],8,.6))}
+$('back').onclick=()=>{store();location.href='../index.html'};Sound.button($('snd'));
+layout();leute();boden();kopf();if(zuhause)heim(zuhause);
+if(TEST)window.__p={C,get s(){return s},get w(){return w},schritt,zeichne,auf,layout,boden,leute,auswahl,zu,get zug(){return zug},setz(o){Object.assign(s,o);s.nebel=C.NEBEL[s.turm];while(s.boote.length<1+C.stufe(s,'werft'))s.boote.push({});w=C.welt(s);boden();leute()}};
+if(!location.hash.includes('halt'))requestAnimationFrame(lauf);
+}
+</script>
+</body>
+</html>
