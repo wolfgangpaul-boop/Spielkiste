@@ -133,7 +133,7 @@ const HOLZ=[[430,.07,.5],[1010,.045,.3],[1720,.025,.14]];
 const MAT={
  stein:{t:[[310,.05,.5],[740,.035,.32],[1480,.02,.16]],a:[1500,.05,.5]},
  stahl:{t:[[820,.16,.26],[1930,.22,.16],[3270,.15,.09],[4610,.09,.05]],a:[3200,.02,.3]},
- schild:{t:[[1250,.12,.24],[2870,.14,.12],[4300,.08,.05]],a:[3600,.015,.22]},
+ glas:{t:[[1680,.13,.2],[3010,.11,.1],[540,.06,.2,.05],[760,.07,.16,.11]],a:[4200,.01,.14]},
  papier:{t:[],a:[2600,.13,.55],a2:[4200,.07,.3,.07]},
  samt:{t:[[185,.09,.6],[2350,.12,.07,.05],[3520,.09,.04,.05]],a:[600,.05,.3]},
  holz:{t:HOLZ,a:[1900,.018,.3]},
@@ -145,7 +145,7 @@ const MAT={
  laterne:{t:[[660,.2,.22],[990,.24,.12,.03]],a:[900,.12,.2]},
  stein8:{t:[[392,.07,.36],[588,.08,.26,.03]],a:[1600,.012,.2]}
 };
-const KNOPF={zahlen:['stein','ruck'],steine:['stahl','klapper'],farben:['schild','schaukel'],malen:['papier','blatt'],wortschatz:['samt','sink'],sudoku:['rahmen','kipp'],puzzle:['puzzle','klick'],
+const KNOPF={zahlen:['stein','ruck'],steine:['stahl','klapper'],farben:['glas','schaukel'],malen:['papier','blatt'],wortschatz:['samt','sink'],sudoku:['rahmen','kipp'],puzzle:['puzzle','klick'],
  wortgarten:['blatt','wieg'],perlen:['perle','roll'],flipper:['taster','blitz'],pfeile:['holz','schub'],igel:['holz','kipp'],murmeln:['holz','kipp'],laternen:['laterne','schweb'],bloecke:['stein8','quetsch']};
 const WEG={ // eigene Eigenschaften scale/rotate/translate, damit sie sich mit vorhandenem CSS nicht beißen
  ruck:[{translate:'0 0'},{translate:'-1.5px 3px'},{translate:'1.5px 3px'},{translate:'-1px 2px'},{translate:'0 0'}],
