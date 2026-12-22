@@ -5,7 +5,7 @@
 const V='spielkiste-v98';
 const MEDIA='spielkiste-media'; // Bilder, Musik, Geräusche: bleiben über Versionen hinweg erhalten
 const SHELL=['./','index.html','common.css','fonts/literata.woff2','sound.js','hochkant.js','levelmap.js','config.js','manifest.json','icon-180.png','icon-192.png','art-kiste.webp','art/weihnacht-kopf.webp',
- ...['pfeile','farben','flipper','steine','bloecke','perlen','puzzle','murmeln','laternen'].map(g=>'art/'+g+'.webp')];
+ ...['pfeile','farben','flipper','steine','bloecke','perlen','puzzle','murmeln','laternen'].map(g=>'art/kachel/'+g+'.webp')];
 const isMedia=u=>/\.(webp|png|jpe?g|m4a|mp3|ogg|woff2?)$/i.test(u.pathname);
 
 self.addEventListener('install',e=>{
