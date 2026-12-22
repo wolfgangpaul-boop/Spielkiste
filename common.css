@@ -321,3 +321,57 @@ html.quer,html.quer body{overflow:hidden}
 .hk-phone:after{content:"";position:absolute;left:50%;bottom:5px;width:12px;height:4px;margin-left:-6px;border-radius:2px;background:var(--sun)}
 @keyframes hkdreh{0%,20%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
 @media (prefers-reduced-motion:reduce){.hk-phone{animation:none}}
+/* ---------- Leichte Menüs: das gemalte Bild trägt, Dinge stehen frei. Eine Fläche bekommt nur der Hauptknopf
+   und die gerade gewählte Antwort. Alles andere trennt sich durch Abstand, nicht durch Kästen (DESIGN.md 5a) ---------- */
+.ic-karte{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 20.5c7 0 1.5-8 7-8s4-5.5 1-6.5'/%3E%3Ccircle cx='4' cy='20' r='1.6' fill='%23000'/%3E%3Cpath d='M17 13V3l5 2.5-5 2.5'/%3E%3C/svg%3E")}
+.ic-sonne{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.3'/%3E%3Cpath d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/%3E%3C/svg%3E")}
+.ic-regler{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 6.5h8M17 6.5h4M3 17.5h3M12 17.5h9'/%3E%3Ccircle cx='14' cy='6.5' r='2.8'/%3E%3Ccircle cx='9' cy='17.5' r='2.8'/%3E%3C/svg%3E")}
+/* Startbildschirm: Weltbild klar sichtbar, unten ein Hauptknopf und eine Reihe Wege */
+.gs-bild{background:linear-gradient(rgba(12,10,28,.45),rgba(12,10,28,.12) 24%,rgba(12,10,28,.3) 52%,rgba(12,10,28,.84) 82%,rgba(12,10,28,.92)),var(--gs-bg) center/cover no-repeat #14122a;-webkit-backdrop-filter:none;backdrop-filter:none}
+.gs-in{justify-content:flex-start;gap:0;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+.gs h2{margin:0 0 auto;text-shadow:0 2px 3px rgba(0,0,0,.5),0 4px 26px rgba(0,0,0,.65)}
+.gs-ic{width:132px;height:132px;border-radius:34px;margin:auto 0 16px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.gs-card.gs-play{width:auto;min-width:min(290px,100%);max-width:100%;margin:0 auto;min-height:68px;padding:8px 30px 8px 10px;border-radius:999px;background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;box-shadow:0 3px 0 #a86f1c,0 10px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.7)}
+.gs-play .gs-tx b{font-size:23px}
+.gs-list{margin-top:16px}
+.gs-weg.gs-free{margin-top:0}
+.gs-wege{display:flex;justify-content:center;width:100%;margin-top:18px}
+.gs-weg{flex:1 1 0;max-width:140px;min-height:72px;padding:8px 2px;border:0;background:none;color:#fff4de;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-shadow:0 1px 4px rgba(0,0,0,.8);animation:gsin .4s .08s ease-out backwards}
+.gs-weg .ic{width:27px;height:27px;background:#f3cf7e}
+.gs-weg b{font:700 17px/1.15 var(--disp);white-space:nowrap}
+.gs-weg:active{transform:scale(.95)}
+.gs-weg.done .ic{background:#a9dd8d}
+@media(max-width:360px){.gs-weg b{font-size:15px}}
+@media(max-height:620px){.gs h2{margin-top:auto}}
+/* Auswahlblatt: je Frage eine Zeile Worte, nur die Antwort ist gefüllt */
+.lm-fp{background:linear-gradient(#fffaf0,#f6ead2)}
+.lm-fp .lm-head.bar,html.scene .lm-fp .lm-head.bar{background:none!important;box-shadow:none!important}
+.lm-fp .lm-title{text-shadow:none}
+.fp-intro{margin:2px 2px 6px;text-align:center}
+.fp-g{padding:14px 0 12px}
+.fp-g+.fp-g{border-top:1px solid rgba(122,78,12,.16)}
+.fp-g h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 2px 6px;font-size:18px}
+.fp-g h3 small{font:600 16px/1.2 var(--disp);color:#6b5038;text-align:right}
+.fp-ch{gap:2px 4px;margin:0 -6px}
+.fp-ch button,.fp-ch:has(> button:nth-child(4):last-child) button{flex:1 1 auto;min-width:52px;min-height:46px;padding:4px 10px;border-radius:999px;background:none;box-shadow:none;color:#5a3a1a}
+.fp-ch button b{font-weight:700;font-size:17px;white-space:nowrap}
+.fp-g .fp-ch button[aria-pressed="true"]{background:#5b3216!important;color:#fff8ea!important;box-shadow:none}
+.fp-ch.um button{flex:0 1 auto!important}
+.fp-pics button{box-shadow:none;border-radius:14px}
+.fp-pics button[aria-pressed="true"]{outline:3px solid #a8701a;outline-offset:2px;box-shadow:none}
+.fp-foot{background:linear-gradient(rgba(246,234,210,0),#f6ead2 34%)}
+.fp-go{width:min(100%,290px);min-height:60px;border-radius:999px;background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;box-shadow:0 3px 0 #a86f1c,0 8px 18px rgba(120,70,10,.25),inset 0 1px 0 rgba(255,255,255,.7)}
+@media(max-width:360px){.fp-ch button,.fp-ch:has(> button:nth-child(4):last-child) button{min-width:44px;padding:4px 9px}.fp-ch button b{font-size:16px}}
+/* Levelkarte: Kopf aus Papier, Weltnamen stehen frei auf dem Bild */
+.lm-head.bar,html.scene .lm-head.bar{background:#fff6e4!important;box-shadow:0 4px 14px rgba(60,30,5,.18)!important}
+.lm-title{text-shadow:none}
+.lm-total{background:none;box-shadow:none;color:#6b3f08;padding:6px 4px}.lm-total .ic{color:#d99a1c}
+.lm-daily,.lm-daily.done,.fp-res .fp-map{background:none;box-shadow:none;color:#4a2610;border-radius:0;margin-top:0}
+.lm-daily:not(.fp-resume,.fp-map) b::before{content:"";display:inline-block;width:24px;height:24px;margin-right:10px;vertical-align:-5px;background:#b87a1c;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.3'/%3E%3Cpath d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/%3E%3C/svg%3E")}
+.lm-world:first-child{margin-top:0}
+.lm-banner{background:none;box-shadow:none;border-radius:0;text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 14px rgba(0,0,0,.6)}
+.lm-world::before{background:linear-gradient(rgba(10,8,20,.62),rgba(10,8,20,.32) 70px,rgba(10,8,20,0) 130px)}
+.lm-banner i{height:5px;background:rgba(0,0,0,.4)}
+/* Fenster: ruhiges Papier ohne eingesetzten Rahmen */
+.box{box-shadow:0 26px 60px rgba(0,0,0,.45)}
+@media(max-width:360px){.lm-daily:not(.fp-resume,.fp-map) b::before{display:none}}

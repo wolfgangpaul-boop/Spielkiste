@@ -802,7 +802,7 @@ if(save.fp)fcfg={...fcfg,...save.fp};
 load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level||1));
 if(location.hash==='#test')window.__fr={nospr:v=>noSpr=v,sol:()=>solve(T,1.5,150000,moves),won:()=>won,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap,intro,first:{f:firstF,l:firstL,c:firstC}};
 requestAnimationFrame(frame);
-GameStart.open({title:'Farbröhrchen',icon:'../art/farben.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro(level)},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
+GameStart.open({title:'Farbröhrchen',bg:'../art/farben/abend-b.webp',icon:'../art/farben.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro(level)},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 }
 </script>
 </body>

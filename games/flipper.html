@@ -43,6 +43,13 @@ header.bar{gap:8px}
 .pfree{flex:none;display:block;margin:2px auto 4px;min-height:46px;padding:0 24px;border:0;border-radius:26px;background:linear-gradient(#fffaf0,#f1d9a8);color:#4a2610;font:800 18px var(--disp);box-shadow:0 5px 0 #b98a4a,0 8px 16px rgba(0,0,0,.35)}
 .pfree:active{transform:translateY(3px)}
 @media (min-width:900px) and (orientation:landscape){.tlist{justify-content:center;gap:20px;padding:10px 24px;overflow:visible;--cw:min(calc((100vw - 140px)/5),calc((100dvh - 250px)*.6),300px)}.tcard:hover{transform:translateY(-6px)}}
+/* Leichtes Menü (DESIGN.md 5a): keine Kästen, nur Hauptknopf und Auswahl sind gefüllt */
+.tcard{padding:0;background:none;box-shadow:0 14px 34px rgba(0,0,0,.5)}.tcard .tin{border-radius:26px}
+.tcard.cur{box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 2px #f0cf84}
+.tcard .tglass{background:linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(5,6,24,.82) 76%,rgba(5,6,24,.96) 100%)}
+.tcard .tlvl{padding:0;border:0;background:none;color:#f0cf84;font-size:14px}
+.tcard .tgo{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;box-shadow:0 2px 0 #a86f1c}
+.pfree{display:flex;align-items:center;gap:10px;background:none;box-shadow:none;color:#fff4de}.pfree .ic{width:25px;height:25px;background:#f3cf7e}
 </style>
 </head>
 <body>
@@ -50,7 +57,7 @@ header.bar{gap:8px}
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar"><button class="btn" id="snd"></button><button class="btn" id="tables">Tische</button><button class="btn" id="restart">Neu</button></footer>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="other">Anderer Tisch</button><button class="btn big" id="again">Nochmal</button></div></div></div>
-<div id="pick" hidden><div class="phead"><button class="btn" id="pback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Kugelwirbel</h2><span class="sp"></span></div><div class="psub">Wähle deinen Tisch</div><div class="plamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="pfree" id="pfree" type="button">Freies Spiel</button><div class="tlist" id="tlist"></div><button class="btn" id="pclose">Schließen</button></div>
+<div id="pick" hidden><div class="phead"><button class="btn" id="pback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Kugelwirbel</h2><span class="sp"></span></div><div class="psub">Wähle deinen Tisch</div><div class="plamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="pfree" id="pfree" type="button"><i class="ic ic-regler" aria-hidden="true"></i>Freies Spiel</button><div class="tlist" id="tlist"></div><button class="btn" id="pclose">Schließen</button></div>
 
 <script>
 // Alle fünf Tische laufen mit der Flipper-Technik in games/rummel/*.js; diese Seite zeigt sonst die Tischauswahl.

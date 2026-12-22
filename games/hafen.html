@@ -135,6 +135,28 @@ header.bar .ttl b{font-size:22px;line-height:1.1}header.bar .ttl span{font-size:
  #list{flex:1;min-height:0;flex-direction:column;align-items:center;padding:1px 0 12px}.kt,.kt.ord{width:112px}
  #turmbtn,#mapbtn,#mal{bottom:10px}#mapbtn{right:26px}#mal{right:86px}header.bar{right:16px}
 }
+/* Leichtes Menü (DESIGN.md 5a): kein Papierblatt, keine Karten. Boote und Häuser stehen frei am dunklen Wasser, nur der bezahlbare Preis ist ein Knopf */
+#panel{color:#fff4de;color-scheme:dark;background:linear-gradient(rgba(13,27,38,0),rgba(13,27,38,.86) 30px,#0d1b26 62px);box-shadow:none;border-radius:0;margin-top:-30px;padding-top:26px}
+.kt,.kt.can,.kt.gold{background:none;box-shadow:none;color:#e9dcc2}
+.kt .pb img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
+.kt strong,.kt.can strong{min-width:62px;padding:3px 9px;border-radius:999px;color:#cdbfa4;text-align:center}
+.kt.can strong,.kt.gold strong{background:linear-gradient(#fbe39a,#e6b04a);color:#4a2a08}
+.kt:not(.can) .pb img{opacity:.8}.kt:disabled strong{opacity:1}
+.kt .n{background:none;color:#fff4de;font-size:16px;text-shadow:0 1px 3px #000,0 0 5px #000;top:0}
+.kt.gold .star{color:#f2c24e}.kt.zu{filter:none;opacity:1;color:#b9b3a4}.kt.zu .pb img{filter:brightness(0) invert(1);opacity:.22}.kt.ord.zu .pb img{filter:grayscale(1);opacity:.4}.kt .pb img[src*="/hafen/bau-"]{width:48px;height:48px;border-radius:50%}
+.bar2{background:rgba(255,240,210,.2)}
+.tabs button{color:#cfc3ab}.tabs button.on{background:none;box-shadow:none;color:#ffe09a;font-weight:800}
+.tabs button.on::after{content:"";position:absolute;left:50%;bottom:5px;width:30px;height:3px;margin-left:-15px;border-radius:2px;background:#f2c24e}
+.tabs button .dot{box-shadow:none;width:10px;height:10px}
+#ziel,#ziel.gold{background:none;box-shadow:none;color:#fff4de;text-shadow:0 1px 4px rgba(0,0,0,.85)}
+#ziel.gold{animation:none}#ziel.gold .nl em{animation:zp 1.6s ease-in-out infinite}
+#ziel .nx{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,224,160,.7)}
+#ziel .sg i,#ziel.gold .sg i{height:5px;background:rgba(10,20,30,.45)}#ziel.gold .sg b{background:linear-gradient(90deg,#f0b544,#ffdf7d)}
+#ziel.gold .nl em{padding:3px 12px;border-radius:999px;background:linear-gradient(#fbe39a,#e6b04a);color:#4a2a08;text-shadow:none}
+#ziel,#ziel.gold{background:rgba(14,22,30,.36);border-radius:999px}
+#maplist{gap:0 14px}#maplist button{background:none;border-radius:0;border-top:1px solid rgba(255,240,210,.14);padding:4px 6px}#maplist button.fund{border-radius:999px;border:0;margin:3px 0;padding:4px 16px}@media(max-width:360px){#maplist{gap:0 8px}#maplist button.fund{padding:4px 11px}}
+#mal{background:rgba(18,28,38,.6);box-shadow:none}.fd,.boni span{background:none}.boni span{padding-left:0}
+@media (orientation:landscape){#panel{margin:0 0 0 -30px;padding:8px env(safe-area-inset-right) 0 26px;background:linear-gradient(90deg,rgba(13,27,38,0),rgba(13,27,38,.86) 30px,#0d1b26 62px)}}
 /* Tipps enden, sobald man es macht */
 .co-tip button,.co-tip small,.co-tip br{display:none!important}.co-tip{padding:12px 18px!important;pointer-events:none;width:max-content!important;max-width:calc(100vw - 28px)}
 body:has(.sea:not([hidden])) :is(.co-tip,.co-dot),body:has(#win:not([hidden])) :is(.co-tip,.co-dot){opacity:0}
@@ -870,7 +892,7 @@ setInterval(()=>{if(!window.Coach||Coach.active()||!Coach.seen('hafen2')||!$('wi
  if(anyFund()&&!Coach.seen('hafen-karte')){Coach.run('hafen-karte',[{id:'map',at:at('#mapbtn'),tip:'bild',text:'Tippe auf die Seekarte.'}]);return}
  {const k=KD();if(C.spOn(s)&&s.sp&&!Coach.seen('hafen-sp'+k)){const i=[0,1,2].findIndex(i=>{const q=SPQ(k)[i],x=P(q[0],q[1])[0];return C.spReady(s,i,Date.now())&&x>30&&x<W-30});if(i>=0)Coach.run('hafen-sp'+k,[{id:'sp'+k,at:()=>{const q=SPQ(k)[i],[x,y]=P(q[0],q[1]-20),r=cv.getBoundingClientRect();return{x:r.left+x,y:r.top+y}},text:['Tippe den Korb an.','Tippe das Schiff an.','Tippe das Eis an.'][k-2]}])}}},1500);
 setInterval(()=>{if(started)store()},8000);
-if(TEST)begin();else GameStart.open({title:'Leuchtturmhafen',icon:'../art/hafen.webp',label:()=>({t:s.total>0||s.life>0||started?'Weiterspielen':'Spielen',sub:'Hafenstufe '+s.lv+(s.coast>1?', '+coastName(s.coast):'')}),play:begin,resume:()=>{store()}});
+if(TEST)begin();else GameStart.open({title:'Leuchtturmhafen',bg:'../art/hafen/stufe3.webp',icon:'../art/hafen.webp',label:()=>({t:s.total>0||s.life>0||started?'Weiterspielen':'Spielen',sub:'Hafenstufe '+s.lv+(s.coast>1?', '+coastName(s.coast):'')}),play:begin,resume:()=>{store()}});
 if(TEST)window.__hafen={s,C,vis:()=>vis,P,ROWS,layout,render,setTab,away,openMap,openSpot:id=>openSpot(C.GROUNDS.find(q=>q.id===id)),gold:()=>{spawnDrift()},miniState:()=>mini,mapXY:id=>MP(...SPOTS[id]),mini:id=>{(s.mg||{})[id]=0;openMini(C.GROUNDS.find(q=>q.id===id))},dive:()=>{s.exp={w:'galeone',start:Date.now()-1e3,end:Date.now()-1};openDive()},weather:setWeather,
  give:x=>{C.add(s,x);render()},skip:sec=>{for(let i=0;i<sec*10;i++){C.tick(s,.1,false);stepBoats(.1)}},boat:(id,n)=>{s.boats[id]=n;syncBoats();render()},lv:n=>{s.lv=n;render()},berth:berthPt,openTurm,turm:()=>tv,sp:i=>{const q=SPQ(KD())[i],r=cv.getBoundingClientRect(),[x,y]=P(q[0],q[1]-q[2]*.25);return[x+r.left,y+r.top]},coast:n=>{s.coast=n;s.sp=null;WM=null;syncBoats();C.spInit(s,Date.now());if(s.sp)s.sp=[0,0,0];layout();render()},askSail,lohn,levelUp};
 }

@@ -314,6 +314,30 @@ html.pcwide #shop{grid-row:4}
 .dot{position:absolute;top:4px;right:6px;width:14px;height:14px;border-radius:50%;background:#e0482f;box-shadow:0 0 0 2px #fff4de}
 .dot[hidden]{display:none}
 .qbig{font-size:44px;font-weight:800;color:#7a4e0c;line-height:1;margin:6px 0}
+/* Leichtes Menü (DESIGN.md 5a): keine Kästen, nur Hauptknopf und Auswahl sind gefüllt */
+#shop{padding-top:22px;margin-top:-18px;background:none}
+/* ein durchgehender Verlauf hinter Waren und Fußleiste */
+#shop::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-14px;bottom:-240px;background:linear-gradient(rgba(38,26,8,0),rgba(38,26,8,.78) 50px,rgba(38,26,8,.86) 150px);pointer-events:none}
+@media (max-width:899px),(max-aspect-ratio:5/4){footer.bar{background:none}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide #shop::before{bottom:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22% 78%,transparent)}}
+.sc,.sc:active{background:none;box-shadow:none;color:#fff4de}.sc .pi{width:44px;height:44px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.sc .pr{background:none;color:#e6d9bd;padding:2px 9px;border-radius:999px}.sc.ok .pr{background:linear-gradient(#fbe39a,#e6b04a);box-shadow:none}
+.sc .lvn{background:none;box-shadow:none;color:#fff4de;font-size:16px;text-shadow:0 1px 3px #000,0 0 5px #000}.sc .ml{color:#ffe7a8}.sc .ml i{background:rgba(255,240,210,.25)}
+.sc.lock{opacity:1;filter:none}.sc.lock .pi{filter:brightness(0) invert(1);opacity:.3}
+.chip,.chip.big{background:none;box-shadow:none;text-shadow:0 1px 4px rgba(0,0,0,.85)}.chip.full{box-shadow:none}
+#goal,#yearb,#yearb.gold{background:rgba(40,26,8,.44);box-shadow:none;border-radius:999px;color:#fff4de;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+#goal{min-height:44px;padding-left:22px;padding-right:22px}#goal .gn{color:#ffe09a}#goal .gi{text-shadow:none}
+#goal.ready{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;border-radius:999px;text-shadow:none}#goal.ready .gn{color:#4a2a08}
+#yearb .nx{width:42px;height:42px;border-radius:50%}#yearb .sg i,#yearb.gold .sg i{height:6px;background:rgba(255,240,210,.28)}#yearb.gold .sg b{background:linear-gradient(90deg,#f0b544,#ffdf7d)}
+#yearb.gold .nl em{padding:3px 12px;border-radius:999px;background:linear-gradient(#fbe39a,#e6b04a);color:#4a2a08;text-shadow:none}
+.opt,.inv li,.tasks li,.chain li,.prow,.wish,.yg,.opt.have,.wish.ok{background:none;box-shadow:none;border-radius:0}
+.opts,.inv,.tasks,.chain,.plist{gap:0}.yg{margin:0}
+.opt+.opt,.inv li+li,.tasks li+li,.prow+.prow,.wish+.wish,.yg+.yg{border-top:1px solid rgba(122,78,12,.18)}
+.album div,.tile,.tile:active,.facts span,.stock span,.prize{background:none;box-shadow:none}
+.tile>img,.album img,.gf img{filter:drop-shadow(0 4px 5px rgba(60,30,5,.25))}.album .no img{filter:brightness(0) opacity(.25)}
+.gf,.gf:active{background:none;box-shadow:none;min-height:130px}
+.tabs button,.amt button{background:none}
+.opt{padding-left:0;padding-right:0}.opt b{font-size:17px;overflow-wrap:anywhere;hyphens:auto}.opt span{overflow-wrap:anywhere;hyphens:auto}
 </style>
 </head>
 <body>
@@ -784,7 +808,7 @@ $('back').onclick=()=>{Sound.play('tap');store();if(parent!==window)parent.postM
 if(TEST){window.__bh={s:()=>s,dbg:()=>({L:hofList(),bp:!!IMG.bauplatz,key:hofKey}),zoom(to){s.area=to;s.areas=Math.max(s.areas||0,to);AREA=K.applyArea(s);crowd.length=0;startZoom(true,WORLD[to].T);loadArea();hud()},set(o){Object.assign(s,o);drawHof(true);syncCrowd();hud()},K,layout,store,levelUp,startParty,unloadCart,cart:()=>({x:X(WS.cr[0]),y:Y(WS.cr[1])-MW*.05,a:cartA}),busy,openBook,hitAt,act,spawnGold,spawnSp,sps:()=>SPS.map(o=>({k:o.k,x:o.x,y:o.y})),
  ring:i=>ringPt(i),plate:i=>elPt($('shop').children[i]),cust:k=>{const v=crowd.find(v=>v.c===s.cust[k]);return v?{x:X(v.u),y:Y(v.v)-MW*.08}:null},gold:()=>gold&&{x:gold.x,y:gold.y},
  reset(){s=K.fresh();crowd.length=0;drawHof(true);hud()},area(){AREA=K.applyArea(s);SPS.length=0;loadArea()},geo:()=>({MW,MX,MY})};go()}
-else GameStart.open({title:'Bienenhof',icon:'../art/bienen.webp',label:()=>({t:s.st.earned>0||started?'Weiterspielen':'Spielen',sub:'Hofstufe '+s.stage}),play:go,resume:()=>{store()}});
+else GameStart.open({title:'Bienenhof',bg:'../art/bienen/welt-1.webp',icon:'../art/bienen.webp',label:()=>({t:s.st.earned>0||started?'Weiterspielen':'Spielen',sub:'Hofstufe '+s.stage}),play:go,resume:()=>{store()}});
 }
 </script>
 </body>

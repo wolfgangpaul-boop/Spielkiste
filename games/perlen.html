@@ -587,7 +587,7 @@ Sound.button($('snd'));
 Sound.song({bpm:104,mel:[69,72,76,0,74,72,69,0,67,69,72,0,69,0,0,0,69,72,76,79,77,76,74,0,72,74,71,0,69,0,0,0],bass:[45,45,41,41,43,43,40,40]});
 if(save.fp)fcfg={...fcfg,...save.fp};
 level=save.mode==='free'&&isFree(save.fseed||0)?save.fseed:save.level||1;cfg=isFree(level)?freeCfg(level):levelCfg(level);map=cfg.map;chains=[];cur=0;nxt=1;theme();fit();hud();requestAnimationFrame(loop);
-GameStart.open({title:'Perlenpfad',icon:'../art/perlen.webp',label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1,true)},map:()=>openMap(),free:()=>openFree()});
+GameStart.open({title:'Perlenpfad',bg:'../art/perlen/sonnenwiese.webp',icon:'../art/perlen.webp',label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1,true)},map:()=>openMap(),free:()=>openFree()});
 // zum Testen: window.__perlen
 window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,shPos,
  win(){chains.forEach(c=>{c.balls=[];c.toSpawn=0})},

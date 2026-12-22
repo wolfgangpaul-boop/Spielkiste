@@ -57,6 +57,11 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 .mode small{display:block;font-size:16px;color:#6a5a7a;line-height:1.25;font-weight:600;margin:2px 0 6px}
 .mode em{display:inline-block;font-style:normal;font-size:14px;font-weight:800;color:#5a3a06;background:#ffd56a;border-radius:999px;padding:2px 10px}
 .mode.on{box-shadow:0 5px 0 #c9a873,0 0 0 4px #ffc83a,0 0 22px 4px rgba(255,200,58,.55)}
+/* Leichtes Menü (DESIGN.md 5a): Bild und Worte ohne Kasten, feine Linie dazwischen */
+.modes{gap:0}.mode{background:none!important;color:#fff4de;box-shadow:none!important;border-radius:0;padding:14px 2px;gap:16px}.mode+.mode{border-top:1px solid rgba(255,230,190,.16)}
+@media (min-width:900px) and (min-aspect-ratio:5/4){.mode:nth-child(2){border-top:0}}
+.mode:active{box-shadow:none}.mode img{width:104px;height:88px;box-shadow:0 6px 16px rgba(0,0,0,.35)}.mode small{color:#d9cdea;margin-bottom:4px}
+.mode em{background:none;color:#ffd56a;padding:0;font-size:15px}.mode.on img{outline:3px solid #ffc83a;outline-offset:3px}
 @media(max-width:360px){.mode img{width:104px;height:92px}.mode b{font-size:21px}.mode small{font-size:15px}}
 @media(max-width:380px){#pend{padding-left:10px;padding-right:10px}}
 </style>
