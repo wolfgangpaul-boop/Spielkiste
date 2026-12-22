@@ -691,14 +691,14 @@ function starsFor(){
  if(added||hinted)s=Math.min(s,2);return s;
 }
 function win(){
- const s=starsFor();
- if(!isFree(level)){save.done[level]=Math.max(save.done[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1;store()}
+ const s=starsFor(),neu=!isFree(level)&&!save.done[level];Etappe.hide($('win'));
+ if(!isFree(level)){save.done[level]=Math.max(save.done[level]||0,s);save.max=Math.max(save.max,level+1);save.level=save.max;store()}
  // Konfetti
  const cols=Object.values(PAL);
  for(let k=0;k<3;k++)setTimeout(()=>burst(W*(.2+.3*k),H*.35,cols,40,420,'conf'),k*160);
  Sound.play('win');
  setTimeout(()=>{
-  $('wint').textContent=s===3?'Perfekt!':s===2?'Super!':'Geschafft!';
+  $('wint').textContent=s===3?'Perfekt!':s===2?'Super!':'Geschafft!';if(!isFree(level))Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.done[n]||0,first:neu});
   const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
   $('win').hidden=false;
   st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
@@ -735,9 +735,9 @@ $('again').onclick=()=>load(level);
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Gemeinsame Levelkarte (levelmap.js). Welt-Bilder: das gemalte Labor in der Stimmung der Welt.
 const worldBg=look=>'../art/farben/'+['','labor','abend','nacht'][look]+'-b.webp';
-function openMap(celebrate){
+function worldList(){
  const N=LEVELS.length;
- const worlds=[
+ return[
   {name:'Tag-Labor',from:1,to:20,color:'#2e9e8f',bg:worldBg(1)},
   {name:'Abend-Labor',from:21,to:40,color:'#d4783a',bg:worldBg(2)},
   {name:'Nacht-Labor',from:41,to:60,color:'#4a4fb0',bg:worldBg(3)},
@@ -746,7 +746,10 @@ function openMap(celebrate){
   {name:'Sternwarte',from:101,to:120,color:'#3d46a8',bg:worldBg(3)},
   {name:'Regenbogenturm',from:121,to:140,color:'#2f86c9',bg:worldBg(1)},
   {name:'Großmeister',from:141,to:N,color:'#8a5a2b',bg:worldBg(2)},
-  {name:'Endloses Labor',from:N+1,to:1e9,color:'#7b4fb0',bg:worldBg(lookOf(N+1))}];
+  {name:'Endloses Labor',from:N+1,to:1e9,color:'#7b4fb0',bg:worldBg(lookOf(N+1)),bgs:[3,1,2].map(worldBg)}];
+}
+function openMap(celebrate){
+ const N=LEVELS.length,worlds=worldList();
  LevelMap.open({
   title:'Levelkarte',worlds,
   stars:n=>save.done[n]||0,max:save.max,current:isFree(level)?save.level||1:level,totalStars:Math.max(N,save.max-1)*3,

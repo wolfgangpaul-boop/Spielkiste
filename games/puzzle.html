@@ -496,12 +496,12 @@ function place(p){
 }
 function saveState(){const st={n:level,id:info.id,k:info.k,g:info.cols+'x'+info.rows,done:P.filter(q=>q.st==='placed').map(q=>q.i),
   loose:loose.map(i=>[i,+P[i].lx.toFixed(4),+P[i].ly.toFixed(4)]),grp:[...new Set(loose.map(i=>P[i].grp).filter(Boolean))].map(a=>a.map(q=>q.i)),hints};if(mode==='free')save.free=st;else save.cur=st;keep()}
-let winTo=0;
+let winTo=0,neu=false;
 function win(){
  if(won)return;won=true;winT=0;renderDone();
  save.album=save.album||{};if(!isOwn(info.id))save.album[info.id]=1;
  const s=hints===0?3:hints<=2?2:1,free=mode==='free';
- if(free)save.free=null;else{save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1;save.cur=null}
+ if(free)save.free=null;else{neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=save.max;save.cur=null}
  store();
  Sound.play('win');
  burst(bx+bw/2,by+bh*.45,['#ff5a5f','#ffc93a','#3ddc97','#4cc9f0','#b98cff','#fff'],70,380,'conf');
@@ -513,6 +513,7 @@ function showWin(){
  {
   $('wint').textContent=free?'Fertig!':['','Geschafft!','Sehr schön!','Wunderbar!'][s];
   $('next').textContent=free?'Anderes Bild':'Weiter';
+  if(free)Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu});
   const box=document.querySelector('#win .stars');box.hidden=free;
   const st=[...box.querySelectorAll('i')];st.forEach(e=>e.className='');
   $('win').classList.toggle('low',!side);
@@ -574,17 +575,17 @@ function coach(){
 function intro(){
  if(img&&!placed&&!loose.length){introT=0;for(const p of P){p.dx=bx+p.c*pw;p.dy=by+p.r*ph;p.dk=1}}
  const w=info.world;if(window.Coach&&!Coach.seen('puzzle'))setTimeout(coach,2000);
- if(mode==='level'&&level>1&&level<=MAIN&&(level-1)%8===0)setTimeout(()=>toast('Neue Welt: '+WORLDS[w-1].name,2600),1700);
+ if(mode==='level'&&level>1&&level<=MAIN&&(level-1)%8===0)setTimeout(()=>toast(WORLDS[w-1].name,2600),1700);
 }
 setInterval(()=>{if(introT>2)introT=-1},200);
 $('next').onclick=()=>{if(mode==='free'){openHome()}else{load(level+1);intro()}};
 $('again').onclick=()=>{if(mode==='free'){save.free=null;loadFree(info.id,info.k)}else{save.cur=null;load(level)}intro()};
 $('back').onclick=()=>{Sound.play('tap');$('hback').click()}; // Zurück im Spiel: mit einem Tipp zur Spielkiste (speichert über hback)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
+function worldList(){const bg=k=>'../art/puzzle/welt'+k+'.webp';
+ return[...WORLDS.map((w,k)=>({name:w.name,from:k*8+1,to:k*8+8,color:w.color,bg:bg(k+1)})),{name:'Endlos puzzeln',from:MAIN+1,to:1e9,color:'#6a4fb0',bg:bg(1),bgs:WORLDS.map((w,k)=>bg(k+1))}]}
 function openMap(back){
- const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*8+1,to:k*8+8,color:w.color,bg:'../art/puzzle/welt'+(k+1)+'.webp'}));
- worlds.push({name:'Endlos puzzeln',from:MAIN+1,to:1e9,color:'#6a4fb0',bg:'../art/puzzle/welt1.webp'});
- LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
+ LevelMap.open({title:'Levelkarte',worlds:worldList(),stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
   special:n=>n<=MAIN&&n%8===0?{kind:'end'}:null,
   free:{onClick:()=>openHome(true)},onBack:back,
   onPick:n=>{Sound.play('tap');load(n);intro()}});

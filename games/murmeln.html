@@ -73,8 +73,14 @@ const WORLDS=[
  {name:'Kippweichen',color:'#2a9d8f',tint:'#3f5a4c',neu:'Blaue Weichen klappen nach jeder Murmel von selbst um.'},
  {name:'Farbtöpfe',color:'#c9493d',tint:'#6a3a30',neu:'Graue Murmeln bekommen ihre Farbe erst im Farbtopf.'},
  {name:'Zusammenfluss',color:'#7a5bc4',tint:'#4a3f62',neu:'Jetzt gibt es zwei Trichter. Die Murmeln kommen oft kurz hintereinander.'},
- {name:'Meisterbahn',color:'#b8862a',tint:'#5e4a22',neu:'Hier kommt alles zusammen, und es geht schneller.'}];
-const MAIN=60;
+ {name:'Meisterbahn',color:'#b8862a',tint:'#5e4a22',neu:'Hier kommt alles zusammen, und es geht schneller.'},
+ {name:'Eilpost',color:'#c79a6a',tint:'#8a7458',neu:'Wenige Becher, aber die Murmeln rollen dicht hintereinander.'},
+ {name:'Kippwerk',color:'#2f8f7f',tint:'#2f5a50',neu:'Hier klappt fast jede Weiche von selbst um. Schau immer auf die nächste Murmel.'},
+ {name:'Färberei',color:'#8a2f3a',tint:'#5a2428',neu:'Fast alle Murmeln sind grau. Schick sie durch einen der Farbtöpfe.'},
+ {name:'Zwei Trichter',color:'#4a7f7a',tint:'#3a5a58',neu:'Die Murmeln kommen von zwei Seiten zugleich.'},
+ {name:'Langer Atem',color:'#c4633a',tint:'#7a4030',neu:'Hier rollen sehr viele Murmeln. Bleib ruhig, dann schaffst du alle.'},
+ {name:'Großmeisterbahn',color:'#a8792a',tint:'#4a341c',neu:'Die schwersten Bahnen von allen.'}];
+const MAIN=120;
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 // Einstellungen eines Levels: Becher, Weichen, Tempo, Abstand, Mechaniken
@@ -84,9 +90,9 @@ function cfg(n){
  if(isFree(n)){const f=fcfg,cups=[3,4,5,6,7,8][f.cups]||4,t=f.tempo;
   return{n,w:f.world%WORLDS.length,seed:n*7919+17,cups,skew:cups>=5?.45:0,count:[15,25,40][f.count]||25,speed:[.088,.11,.14][t],gap:[2.6,2.1,1.7][t],
    flip:f.flip?Math.min(3,Math.max(1,cups-3)):0,paint:f.paint?(cups>=5?2:1):0,entries:f.entries?2:1,join:f.entries===2}}
- const w=Math.min(5,Math.floor((n-1)/10)),k=(n-1)%10,over=Math.max(0,n-MAIN);
+ const w=n>MAIN?Math.floor((n-MAIN-1)/20)%6+6:Math.floor((n-1)/10),k=(n-1)%10,over=Math.max(0,n-MAIN);
  const c={n,w,seed:n*7919+17};
- if(n<=MAIN){
+ if(n<=60){
   c.cups=[[3,3,3,3,4,4,4,4,4,5],[4,4,4,5,4,5,5,5,5,5],[4,5,5,5,5,5,6,5,6,6],[5,5,6,5,6,6,6,6,7,7],[6,6,6,6,6,7,7,7,7,7],[6,7,7,7,7,8,7,8,8,8]][w][k];
   c.skew=w>=2?Math.min(.75,.25+w*.1):0; // spätere Welten: längere Weichenketten, mehr Bahnen
   c.count=Math.min(40,14+Math.round(k*1.2)+w*4);
@@ -96,10 +102,13 @@ function cfg(n){
   c.paint=w===3?(k<4?1:2):w===5?(k%2?1:2):w===4&&k>5?1:0;
   c.entries=w===4?2:w===5&&k%3!==1?2:1;c.join=w===4||(w===5&&k%3===0);
  }else{
-  const r=rng(n*31+5);
-  c.cups=7+Math.floor(r()*2);c.count=40;c.skew=.7;
-  c.speed=Math.min(.2,.15+over*.0015);c.gap=Math.max(1.15,1.6-over*.008);
-  c.flip=2+Math.floor(r()*2);c.paint=1+Math.floor(r()*2);c.entries=r()<.7?2:1;c.join=c.entries===2&&r()<.5;
+  // Welten 7 bis 12: jede fordert etwas anderes; danach Etappen aus denselben sechs Bahnen, langsam schneller
+  const q=w-6,e=over?Math.min(16,9+over*.03):k,h=k>4?1:0;
+  c.cups=[4+h,5+h,6+h,6+h,6+h,8][q];c.skew=[.3,.5,.5,.45,.6,.7][q];
+  c.count=[36,34,34,38,60,45][q]+(q===4?k*2:0);
+  c.speed=[.155,.13,.128,.13,.128,.134][q]+e*.0022;c.gap=[1.35,1.75,1.75,1.7,1.6,1.78][q]-e*.02;
+  c.flip=[0,9,1,1,1,3][q];c.paint=[0,0,3,k%2,1,2][q];c.grau=q===2?.7:.3;
+  c.entries=[1,1,1,2,k%2+1,2][q];c.join=q===5&&k%2===0||q===4&&k%4===1;
  }
  return c;
 }
@@ -136,7 +145,7 @@ function buildLevel(c){
  srcs.forEach((s,si)=>{const R2=reach(s),cols=R2.cups.map(x=>x.col);s.cols=cols;s.pot=R2.pot;
   const cnt=si===srcs.length-1?left:Math.round(total/srcs.length);left-=cnt;
   for(let i=0;i<cnt;i++){let col;
-   if(R2.pot&&r()<.3)col=-1;
+   if(R2.pot&&r()<(c.grau||.3))col=-1;
    else{let tries=0;do{col=cols[Math.floor(r()*cols.length)]}while(tries++<4&&col===last&&col===last2);}
    last2=last;last=col;s.q.push(col)}
   s.t=-1.2-si*c.gap*(c.join?.35:.5);s.next=c.gap});
@@ -581,11 +590,11 @@ function ui(){$('info').textContent=`${done} von ${C.count} Murmeln`;$('pausebtn
 function win(){
  if(state!=='play')return;state='won';
  const s=errors===0?3:errors===1?2:1;
- if(!isFree(level)){save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=level+1}store();
+ const neu=!isFree(level)&&!save.stars[level];if(!isFree(level)){save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=save.max}store();
  Sound.play('win');
  for(const u of cups)burst(u.px,u.py,[colOf(u.col).c,'#ffc93a','#fff'],14,300,'conf');
  setTimeout(()=>{
-  $('wint').textContent=['','Geschafft!','Sehr schön!','Perfekt!'][s];
+  $('wint').textContent=['','Geschafft!','Sehr schön!','Perfekt!'][s];if(isFree(level))Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu});
   const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
   $('win').hidden=false;
   st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
@@ -593,8 +602,7 @@ function win(){
 }
 function lose(){if(state!=='play')return;state='lost';Sound.play('lose');setTimeout(()=>{$('fail').hidden=false},900)}
 function intro(){
- if(isFree(level)){}else if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[C.w].neu)setTimeout(()=>{const k='murmeln-welt'+C.w,t='Neue Welt: '+WORLDS[C.w].name+'. '+WORLDS[C.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
- else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3000),300);
+ if(isFree(level)){}else if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[C.w].neu)setTimeout(()=>{const k='murmeln-welt'+C.w,t=WORLDS[C.w].neu;if(Coach.seen(k))toast(t,4500);else{Coach.run(k,[{id:'t',text:t}]);newsTip=true}},300);
  if(window.Coach&&!Coach.seen('murmeln'))setTimeout(coach,600);
 }
 function coach(){
@@ -616,11 +624,11 @@ $('fagain').onclick=()=>{Sound.play('tap');load(level)};
 $('fmap').onclick=()=>{Sound.play('tap');openMap()};
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){store();if(state==='play'||state==='ready')setPause(true)}});
+const worldList=()=>[...WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:w.color,bg:'../art/murmeln/welt'+(k+1)+'.webp'})),
+ {name:'Endlose Bahn',from:MAIN+1,to:1e9,color:'#6a4f3a',bgs:[7,8,9,10,11,12].map(k=>'../art/murmeln/welt'+k+'.webp')}];
 function openMap(){
  const wasPaused=paused;if(state==='play')setPause(true);
- const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:w.color,bg:'../art/murmeln/welt'+(k+1)+'.webp'}));
- worlds.push({name:'Endlose Bahn',from:MAIN+1,to:1e9,color:'#6a4f3a',bg:'../art/murmeln/welt6.webp'});
- LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:isFree(level)?save.level||1:level,totalStars:MAIN*3,free:{onClick:()=>openFree()},
+ LevelMap.open({title:'Levelkarte',worlds:worldList(),stars:n=>save.stars[n]||0,max:save.max,current:isFree(level)?save.level||1:level,totalStars:MAIN*3,free:{onClick:()=>openFree()},
   special:n=>n<=MAIN&&n%10===0?{kind:'end'}:null,
   onPick:n=>{Sound.play('tap');load(n);intro()},
   onClose:()=>{}});

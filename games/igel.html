@@ -149,7 +149,7 @@ const GLS=[.79,.79,.79,.79,.79,.79]; // Bodenlinie je Weltbild
 function makeBg(){
  bgDirty=false;const R=bgc.getBoundingClientRect(),BW=Math.ceil(innerWidth+camMax*s);bgc.style.width=BW+'px';bgc.style.right='auto';const BH=innerHeight,c=bg;bgc.width=Math.round(BW*dpr);bgc.height=Math.round(BH*dpr);c.setTransform(dpr,0,0,dpr,0,0);
  const cr=cv.getBoundingClientRect(),gy=cr.top+oy;           // Bodenlinie in Seitenkoordinaten
- const w=L?L.w:0,im=img('welt'+(w+1));
+ const w=L?L.w:0,im=img('welt'+((L&&L.sc||0)+1));
  if(im){ // gemaltes Weltbild: seine Bodenlinie (GLS, Anteil der Bildhöhe) liegt genau auf unserer Bodenlinie
   const GL=GLS[w]||.79,nw=im.naturalWidth,nh=im.naturalHeight,sc=Math.max(BW/nw,gy/(nh*GL)),iw=nw*sc,ih=nh*sc,y0=gy-ih*GL;
   c.drawImage(im,(BW-iw)/2,y0,iw,ih);
@@ -332,10 +332,11 @@ function step(){
   if(left===0){endT+=DT;if(endT>1.6||sim.done())win()}
   else if(sim.done()){sim.endShot();holdT=.9;if(!nextHedge())lose()}}
 }
+let neu=false;
 function win(){if(state==='won')return;state='won';sim.endShot&&sim.endShot();
- const st=shots<=L.par?3:shots<=L.par+1?2:1;if(!isFree(level)){save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1)}store();Sound.play('win');
+ const st=shots<=L.par?3:shots<=L.par+1?2:1;if(!isFree(level)){neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max}store();Sound.play('win');
  for(let i=0;i<queue.length;i++)setTimeout(()=>{const q=qPos(i);poof(q.x,q.y+.5,.4);chord(523+i*80)},400+i*260);
- setTimeout(()=>{$('wint').textContent=st===3?'Großartig!':st===2?'Sehr gut!':'Geschafft!';
+ setTimeout(()=>{$('wint').textContent=st===3?'Großartig!':st===2?'Sehr gut!':'Geschafft!';if(isFree(level))Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu});
   $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chord(660+k*120)},250+k*260))},900+queue.length*260)}
 function lose(){state='lost';Sound.play('lose');const n=sim.alive('rac');
  setTimeout(()=>{$('losetext').textContent=n===1?'Ein Waschbär ist noch übrig.':`${n} Waschbären sind noch übrig.`;$('lose').hidden=false},1400)}
@@ -356,15 +357,15 @@ const NEW={drei:'Das sind die Drillinge. Tippe, während sie fliegen, dann rolle
 function introHedge(){if(!window.Coach||!started)return;const R=()=>cv.getBoundingClientRect();
  if(!Coach.seen('igel'))return Coach.run('igel',[{id:'pull',at:()=>({x:R().left+X(SX),y:R().top+Y(SY)}),move:[-70,40],text:'Zieh den Igel nach hinten und lass los. Die Punkte zeigen, wohin er fliegt.'}]);
  if(NEW[cur]&&!Coach.seen('igel-'+cur))Coach.run('igel-'+cur,[{id:'special',at:()=>({x:R().left+X(SX),y:R().top+Y(SY)}),text:NEW[cur]}])}
-function intro(){const w=L.w;if(isFree(level)){}else if(level>1&&level<=MAIN&&(level-1)%10===0&&WORLDS[w].neu)setTimeout(()=>toast('Neue Welt: '+WORLDS[w].name+'. '+WORLDS[w].neu,6000),400);
- else if(level===MAIN+1)setTimeout(()=>toast('Ab jetzt geht es endlos weiter.',3500),400)}
+function intro(){if(isFree(level)||level===1||level>MAIN||(level-1)%10)return;const w=WORLDS[L.sc];setTimeout(()=>toast(w.name+(w.neu?'. '+w.neu:''),w.neu?6000:2600),400)}
 let tt=0;function toast(t,ms=3000){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
 
+function worldList(){
+ const cols=['#4f8a3a','#a8582a','#5a7aa8','#6a7486','#78a83a','#5a3a6e','#a88a3a','#8a5a9a','#2f55a0','#4a5590','#3f9a8a','#6a3a7a'],bgs=cols.map((_,k)=>ART+'karte'+(k+1)+'.webp');
+ const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:cols[k],bg:bgs[k]}));
+ worlds.push({name:'Bonus',from:MAIN+1,to:1e9,color:'#4a3a5a',bg:bgs[0],bgs});return worlds}
 function openMap(){
- const cols=['#4f8a3a','#a8582a','#5a7aa8','#6a7486','#78a83a','#5a3a6e'];
- const worlds=WORLDS.map((w,k)=>({name:w.name,from:k*10+1,to:k*10+10,color:cols[k],bg:ART+'karte'+(k+1)+'.webp'}));
- worlds.push({name:'Endlos',from:MAIN+1,to:1e9,color:'#4a3a5a',bg:ART+'karte6.webp'});
- LevelMap.open({title:'Levelkarte',worlds,stars:n=>save.stars[n]||0,max:save.max,current:isFree(level)?Math.min(save.level||1,save.max||1):level,totalStars:MAIN*3,free:{onClick:()=>openFree()},special:n=>n<=MAIN&&n%10===0?{kind:'end'}:null,
+ LevelMap.open({title:'Levelkarte',worlds:worldList(),stars:n=>save.stars[n]||0,max:save.max,current:isFree(level)?Math.min(save.level||1,save.max||1):level,totalStars:MAIN*3,free:{onClick:()=>openFree()},special:n=>n<=MAIN&&n%10===0?{kind:'end'}:null,
   onPick:n=>{Sound.play('tap');load(n);intro()},onClose:()=>{}});
 }
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};

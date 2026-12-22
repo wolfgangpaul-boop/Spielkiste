@@ -60,8 +60,15 @@ const WORLDS=[
  {name:'Winterwald',neu:'Eis bricht leicht und die Hänge sind glatt. Der Stachel-Igel schießt durch Holz und Eis, wenn du im Flug tippst.',hedges:['igel','stachel','drei']},
  {name:'Felsenburg',neu:'Stein ist schwer und hart, und manche Waschbären sitzen in Höhlen. Die Kastanie knackt Stein, wenn du im Flug tippst.',hedges:['kastanie','igel','stachel']},
  {name:'Pusteblumenwiese',neu:'Die Pusteblume schwebt, wenn du im Flug tippst. Noch einmal tippen, dann fällt sie. Knallkisten reißen alles in der Nähe mit.',hedges:['puste','igel','kastanie']},
- {name:'Das große Finale',neu:'Hier kommt alles zusammen. Ganz am Ende wartet der Waschbärkönig.',hedges:['drei','stachel','kastanie','puste','igel']}];
-const MAIN=60;
+ {name:'Das große Finale',neu:'Hier kommt alles zusammen. Ganz am Ende wartet der Waschbärkönig.',hedges:['drei','stachel','kastanie','puste','igel']},
+ // zweite Runde: dieselben Gegenden zu anderer Tageszeit (sc = Weltbild), neue Bauten und immer ein Vorposten
+ {name:'Abendwiese',hedges:['igel','drei','stachel']},
+ {name:'Lila Herbst',hedges:['drei','kastanie','igel']},
+ {name:'Polarnacht',hedges:['stachel','drei','puste']},
+ {name:'Mondfelsen',hedges:['kastanie','stachel','puste']},
+ {name:'Morgenbrise',hedges:['puste','kastanie','drei']},
+ {name:'Waschbärenreich',hedges:['drei','stachel','kastanie','puste']}];
+const MAIN=120,ALT=60;
 
 // Die 60 Level. Jede Welt bringt eigene Bauformen mit:
 // Wiese: Hütten, Türme, Mauern, Dominos, Wippe, erste Höhle. Herbst: Stelzen, Baumstämme, Brücken, Täler.
@@ -218,7 +225,58 @@ const OUT=[
  (b,g,a)=>{const t=b.pyr(20,0,5,a,.6);b.rac(20,t,1,1);b.hut(17.3,0,1.3,1,a);b.rac(17.3,0,0);b.hut(22.9,0,1.2,1,a);b.rac(22.9,0,0,1)},
  // 11 Bunkerreihe
  (b,g,a)=>{for(const [x,k] of [[17.4,0],[19.9,1],[22.4,0]]){const t=b.bunker(x,0,2,1.1,a);b.rac(x,0,0,k);if(k)b.rac(x,t,1)}},
+ // 12 Zinnen: Säulen mit Wächtern, dahinter das Zelt
+ (b,g,a)=>{for(let i=0;i<4;i++){const t=b.col(16.8+i*1.3,0,3+(i%2)*2,a);b.rac(16.8+i*1.3,t,0,i===3?1:0)}b.hut(22.6,0,1.5,1.2,a);b.rac(22.6,0,1)},
+ // 13 Doppelbrücke zwischen zwei Felsen
+ (b,g,a)=>{b.hill(16.8,18,3.4);b.hill(21.4,22.8,3.4);b.beam(19.7,3.4,3.8,a);b.rac(19.1,3.66,0);b.rac(20.4,3.66,0,1);const c=b.grid(18.5,0,2,1,1.2,1.2,g);b.rac(...c(0,0),0);b.tnt(...c(1,0));b.rac(22.1,3.4,1)},
+ // 14 Hochsitz über der Rampe
+ (b,g,a)=>{b.hill(16.4,17.8,1.4);b.hill(17.8,20,2.8);b.ball(19.5,2.8,.4,a);b.post(20.8,0,3.6,a);b.post(22.2,0,3.6,a);const t=b.beam(21.5,3.6,1.8,a);b.hut(21.5,t,1.3,1,a);b.rac(21.5,t,0,1);b.tnt(21.5,0);b.rac(17.1,1.4,0)},
+ // 15 Kellergewölbe, vorne offen, mit Turm obenauf
+ (b,g,a)=>{b.hut(17.7,0,1.3,1.1,a);b.rac(17.7,0,0);b.plat(19.2,22.6,1.7,.4);b.hill(22.6,23,1.7);b.rac(19.8,0,1);b.tnt(20.8,0);const c=b.grid(19.7,1.7,2,2,1.3,1.1,g);b.rac(...c(0,0),0);b.rac(...c(1,1),0,1)},
+ // 16 Treppe hinab
+ (b,g,a)=>{b.hill(16.6,18.2,3.6);b.hill(18.2,19.8,2.4);b.hill(19.8,21.4,1.2);b.hut(17.4,3.6,1.2,1,a);b.rac(17.4,3.6,0);b.rac(19,2.4,1);b.hut(20.6,1.2,1.2,1,a);b.rac(20.6,1.2,0,1);b.bunker(22.5,0,1.8,1.1,a);b.rac(22.5,0,0)},
+ // 17 zwei Inseln und der Bergfried
+ (b,g,a)=>{b.plat(16.8,18.4,4.4,.4);b.rac(17.6,4.4,0,1);b.plat(16.8,18.4,2,.4);b.hut(17.6,2,1.2,1,a);b.rac(17.6,2,0);const c=b.grid(20,0,1,4,1.5,1.15,g);b.rac(...c(0,0),1);b.rac(...c(0,2),0);b.rac(20.75,c.top,0,1)},
 ];
+// Neue Bauten der zweiten Runde (zusätzlich zu den 60 oben)
+const NEU=[
+ // 0 drei Türme, die auseinanderstreben
+ b=>{[[9.6,1],[12,3],[14.4,2]].forEach(([x,k])=>{const g=b.grid(x-.65,0,1,k,1.3,1.2,'h');for(let i=0;i<k;i++)b.rac(...g(0,i),i===k-1?1:0);})},
+ // 1 Heuwagen am Hang
+ b=>{b.hill(9.2,10.8,1.1);b.hill(10.8,12.6,2.2);b.ramp(12.6,14.4,2.2,0);b.ball(11.7,2.2,.34,H);b.ball(12.35,2.2,.34,H);b.rac(10,1.1,0);b.hut(15.1,0,1,1.1,H);b.rac(15.1,0,0);b.plat(12.8,14.6,4,.4);b.hut(13.7,4,1.4,1.1,H);b.rac(13.7,4,1)},
+ // 2 Fässerlager
+ b=>{b.wall(9.6,0,1.5,H);for(let i=0;i<3;i++)b.ball(10.4+i*.8,0,.38,H);b.wall(12.8,0,1.5,H);const t=b.slab(11.2,1.5,3.8,H);b.hut(10.4,t,1.3,1.1,H);b.rac(10.4,t,0);b.rac(12,t,1);const g=b.grid(13.5,0,1,2,1.5,1.2,'h');b.rac(...g(0,0),1);b.rac(...g(0,1),0,1)},
+ // 3 Pilzhäuser: schmaler Stiel, breites Dach
+ b=>{for(const [x,h] of [[9.8,1.6],[12.2,2.6],[14.6,1.8]]){b.box(x,0,.6,h,H);const t=b.slab(x,h,1.7,H);b.rac(x,t,x===12.2?1:0)}b.rac(11,0,0);b.rac(13.4,0,0,1)},
+ // 4 Eisturm auf Schneebällen
+ b=>{b.hill(10.6,11,.9,{ice:1});b.hill(13.6,14,.9,{ice:1});b.ball(11.5,0,.42,E);b.ball(12.3,0,.42,E);b.ball(13.1,0,.42,E);const t=b.slab(12.3,.9,3.4,E);const g=b.grid(11,t,2,2,1.3,1.1,'ee');b.rac(...g(0,0),0);b.rac(...g(1,0),1);b.rac(...g(0,1),0,1);b.rac(9.4,0,0);b.rac(15.1,0,0)},
+ // 5 Eiszapfenhalle
+ b=>{b.plat(9.6,15,4,.5,{ice:1});b.hill(15,15.6,4,{ice:1});for(const x of [10.4,12.3,14.2])b.col(x,0,4,E);b.rac(11.35,0,1);b.rac(13.25,0,0,1);for(const x of [10.4,14.2])b.rac(x,2,0);b.hut(12.3,4,1.8,1.2,E);b.rac(12.3,4,1)},
+ // 6 Mondtor
+ b=>{b.wall(10.4,0,3,S);b.wall(14,0,3,S);const t=b.slab(12.2,3,4.4,S);b.hut(12.2,0,2,1.3,H);b.rac(12.2,0,1,1);b.rac(12.2,1.56,0);b.hut(11,t,1.3,1.1,S,H);b.rac(11,t,0);b.hut(13.4,t,1.3,1.1,S,H);b.rac(13.4,t,0,1);b.rac(15.1,0,0)},
+ // 7 Steinkreis mit Brocken
+ b=>{b.hill(8.9,9.7,3.8);b.ball(9.3,3.8,.36,S);for(const x of [10.6,12.6,14.6]){b.col(x,0,3,S,.6);b.rac(x,1.8,x===12.6?1:0)}b.rac(11.6,0,0,1);b.rac(13.6,0,1)},
+ // 8 Windmühle: Turm mit Wippe obenauf
+ b=>{b.hill(11.9,12.5,2.4);const t=b.seesaw(12.2,2.4,4.4,H,.7);b.rac(10.6,t,0);b.rac(13.8,t,0);b.hut(10.2,0,1.6,1.2,H);b.rac(10.2,0,1);b.hut(14.4,0,1.6,1.2,S,H);b.rac(14.4,0,0,1);b.tnt(13.1,0)},
+ // 9 Himmelsleiter
+ b=>{b.plat(9.2,10.6,1.4,.35);b.plat(10.8,12.2,2.8,.35);b.plat(12.4,13.8,4.2,.35);b.plat(14,15.6,5.6,.35);b.rac(9.9,1.4,0);b.hut(11.5,2.8,1.1,1,H);b.rac(11.5,2.8,0);b.rac(13.1,4.2,1);b.hut(14.8,5.6,1.3,1.1,E);b.rac(14.8,5.6,0,1);b.rac(12.6,0,1);b.tnt(13.9,0);b.rac(14.9,0,0)},
+ // 10 Thronsaal
+ b=>{b.wall(9.4,0,3.2,S);b.wall(15.1,0,3.2,S);b.plat(10.6,14,1.5,.4);b.hill(12.1,12.5,1.1);b.rac(12.3,1.5,2,1);b.post(11,1.5,1.8,H);b.post(13.6,1.5,1.8,H);const t=b.beam(12.3,3.3,3.2,H);b.rac(11.6,t,0);b.rac(13,t,0,1);b.rac(11.3,0,0);b.rac(13.3,0,0)},
+ // 11 letzte Festung: König im Kern, Knallkisten am Rand
+ b=>{b.tnt(9.2,0);b.wall(10,0,3,S);const t=b.bunker(12.3,0,3,2.1,S);b.rac(12.3,0,3,1);const g=b.grid(10.9,t,2,2,1.4,1.2,'eh');b.rac(...g(0,0),1);b.rac(...g(1,0),0,1);b.rac(...g(0,1),0,1);b.rac(...g(1,1),0);b.rac(12.3,g.top,1,1);b.tnt(14.4,0);b.rac(15.3,0,0,1)},
+];
+// Level 61–120: [Bau 1–60 oder 'n'+NEU, Vorposten, Baustoffe des Vorpostens, Tausch der Baustoffe]
+const SW={o:{},e:{holz:E},s:{holz:S,eis:H},h:{stein:H,holz:E},w:{eis:S,stein:E}};
+const PLAN=[
+ ['n0',12,0,'o'],[4,16,1,'e'],[11,14,0,'o'],[9,17,1,'o'],['n1',5,1,'o'],[17,13,0,'e'],[6,15,1,'s'],[19,9,1,'o'],[7,11,2,'s'],[10,17,4,'e'],
+ ['n2',16,1,'o'],[14,12,1,'o'],[18,0,4,'e'],['n3',13,1,'o'],[15,15,4,'s'],[12,4,1,'o'],[13,10,1,'e'],[16,8,4,'h'],[28,5,2,'o'],[20,17,4,'w'],
+ ['n4',12,2,'o'],[21,16,2,'o'],[24,14,2,'o'],[27,5,2,'o'],['n5',13,2,'o'],[23,15,5,'o'],[26,17,2,'o'],[29,9,2,'o'],[25,8,5,'h'],[30,2,5,'w'],
+ ['n6',14,3,'o'],[31,12,3,'o'],[36,16,3,'h'],[33,13,3,'o'],['n7',17,3,'o'],[38,6,3,'o'],[32,15,4,'s'],[39,10,3,'o'],[35,5,3,'w'],[40,17,4,'o'],
+ ['n8',5,1,'o'],[41,14,1,'e'],[44,17,1,'o'],[42,16,4,'h'],['n9',13,0,'o'],[46,12,3,'o'],[43,15,4,'s'],[49,8,1,'e'],[48,11,3,'o'],[50,16,5,'w'],
+ ['n10',15,3,'o'],[52,13,4,'o'],[54,17,3,'o'],[51,12,3,'w'],[55,16,5,'o'],['n10',9,3,'e'],[57,14,3,'s'],[56,17,5,'o'],[58,7,5,'w'],['n11',15,4,'o']];
+function runde2(b,[f,o,m,t]){
+ (typeof f==='string'?NEU[+f.slice(1)]:LEVELS[f-1])(b);const T=SW[t];for(const k of b.L.blocks)k.m=T[k.m]||k.m;
+ OUT[o](b,...EXM[m])}
 // welcher Vorposten zu welchem Level gehört (Welt 1 bleibt auf einem Bildschirm, nur das Waldfort hat einen)
 const EX={10:0,12:1,13:7,14:3,16:0,17:5,18:9,19:8,20:7,
  21:11,22:3,23:4,24:8,25:1,26:5,27:11,28:2,29:7,30:0,
@@ -228,18 +286,24 @@ const EX={10:0,12:1,13:7,14:3,16:0,17:5,18:9,19:8,20:7,
 const EXM=[['h',H],['hh',H],['ee',E],['ss',S],['sh',H],['se',S]];
 // Sterne-Ziel (3 Sterne) und Igelzahl je Level, ermittelt mit dem Rechenspieler (plan/igel-tests/bot.js): er sucht je Zug den besten
 // Schuss und schießt dann mit ±3°, ±5 % Kraft daneben, 4 Versuche je Level. Sterne-Ziel = Mittel, Igel = zweitschlechtester Versuch + 1 (mind. Ziel + 2).
-const PAR=[0,1,3,3,2,2,3,3,3,1,6,2,4,5,4,2,5,5,5,4,5,5,4,5,4,5,5,5,5,5,4,5,6,7,4,5,7,8,6,4,6,5,6,6,6,4,6,4,7,5,8,3,6,6,5,7,5,7,9,7,4];
-const HED=[0,4,6,6,5,5,6,6,6,4,9,4,6,7,6,4,7,7,7,6,7,7,6,7,6,7,7,7,7,7,6,7,8,9,6,7,9,10,8,6,8,7,8,8,8,6,8,6,9,7,10,5,8,8,7,9,7,9,11,9,6];
+const PAR=[0,1,3,3,2,2,3,3,3,1,6,2,4,5,4,2,5,5,5,4,5,5,4,5,4,5,5,5,5,5,4,5,6,7,4,5,7,8,6,4,6,5,6,6,6,4,6,4,7,5,8,3,6,6,5,7,5,7,9,7,4,6,7,5,5,5,5,3,5,4,7,7,4,4,3,6,4,6,5,4,7,7,6,5,6,4,8,4,5,4,6,4,4,6,7,8,3,6,6,6,6,6,4,5,7,6,7,5,5,7,6,7,6,5,4,8,6,3,4,5,5];
+const HED=[0,4,6,6,5,5,6,6,6,4,9,4,6,7,6,4,7,7,7,6,7,7,6,7,6,7,7,7,7,7,6,7,8,9,6,7,9,10,8,6,8,7,8,8,8,6,8,6,9,7,10,5,8,8,7,9,7,9,11,9,6,8,9,7,7,7,7,5,7,6,9,9,6,6,5,8,6,8,7,6,9,9,8,7,8,6,10,6,7,6,8,6,6,8,9,10,5,8,8,8,8,8,6,7,9,8,9,7,7,9,8,9,8,7,6,10,8,5,6,7,7];
 
 function finish(L){L.wx=Math.max(15.6,...L.blocks.map(o=>o.x+o.w/2+.4),...L.hills.map(h=>h.x1),...L.rac.map(o=>o.x+1));L.top=Math.max(2,...L.blocks.map(o=>o.y+o.h/2),...L.rac.map(o=>o.y+RAC[o.s].r),...L.hills.map(h=>Math.max(h.hl,h.hr)),...L.tnt.map(o=>o.y+.35));return L}
 function level(n){
- const k=n<=MAIN?n:(MAIN-9+((n-1)%10)),w=Math.min(5,Math.floor((k-1)/10)),b=Builder();
- LEVELS[k-1](b);if(EX[k]!==undefined)OUT[EX[k]](b,...EXM[w]);
- const L=b.L;L.n=n;L.w=w;L.par=PAR[k]||Math.max(1,Math.ceil(L.rac.length/2));
- const cnt=Math.max(L.par+1,HED[k]||L.rac.length+1);
+ const b=Builder(),L=b.L;let w,sc;
+ if(n<=ALT){w=Math.floor((n-1)/10);sc=w;LEVELS[n-1](b);if(EX[n]!==undefined)OUT[EX[n]](b,...EXM[w])}
+ else if(n<=MAIN){sc=Math.floor((n-1)/10);w=sc-6;runde2(b,PLAN[n-ALT-1])}
+ else{ // Bonus: jedes Level aus Bau, Vorposten und Baustoffen neu gemischt, Gegend wechselt alle 20 Level
+  const r=rng(n*6151+7),q=Math.floor(r()*60);sc=Math.floor((n-MAIN-1)/20)%12;w=sc%6;
+  const f=q<48?q+11:'n'+(q-48),schwer=f===23||f===28||f===40||f===51||f===56||f===60||f==='n11'; // hohe Bauten auf Bunkern: Steinaufsätze würden den Bunker zerdrücken; Eishöhlen wären mit Stein nicht zu knacken
+  let o=Math.floor(r()*OUT.length);if(o===6&&f==='n10')o=9; // Thronsaal vor dem Steinlager ist kaum zu schaffen
+  runde2(b,[f,o,1+Math.floor(r()*5),schwer?'o':'oeshw'[Math.floor(r()*5)]])}
+ L.n=n;L.w=w;L.sc=sc;L.par=PAR[n]||Math.max(3,Math.round(L.rac.length*.7));
+ const cnt=Math.max(L.par+1,HED[n]||L.par+3);
  // Igelreihe: vorgegebener Anfang, danach gemischt aus den Igeln der Welt; der Neue der Welt kommt früh
- const kinds=WORLDS[w].hedges,r=rng(n*7919+13),M={i:'igel',d:'drei',s:'stachel',k:'kastanie',p:'puste'},pre=(L.order||'').split('').map(c=>M[c]);
- L.hedges=[];for(let i=0;i<cnt;i++)L.hedges.push(pre[i]||(i===0?kinds[w===1?1:0]:kinds[Math.floor(r()*kinds.length)]));
+ const kinds=WORLDS[sc].hedges,r=rng(n*7919+13),M={i:'igel',d:'drei',s:'stachel',k:'kastanie',p:'puste'},pre=(L.order||'').split('').map(c=>M[c]);
+ L.hedges=[];for(let i=0;i<cnt;i++)L.hedges.push(pre[i]||(i===0?kinds[sc===1?1:0]:kinds[Math.floor(r()*kinds.length)]));
  return finish(L);
 }
 
@@ -249,7 +313,7 @@ function freeLevel(seed,f){
  const r=rng(seed),mat=[null,H,E,S][f.mat||0],b=Builder(),band=[0,20,40][f.v??1];
  LEVELS[band+Math.floor(r()*20)](b);if((f.v??1)>0&&r()<(f.v===2?1:.5))OUT[Math.floor(r()*OUT.length)](b,...EXM[1+Math.floor(r()*5)]);
  const L=b.L;if(mat)for(const o of L.blocks)o.m=mat;
- L.n=seed;L.w=(f.world||0)%WORLDS.length;L.par=Math.max(1,Math.ceil(L.rac.length/2));
+ L.n=seed;L.sc=(f.world||0)%WORLDS.length;L.w=L.sc%6;L.par=Math.max(1,Math.ceil(L.rac.length/2));
  const cnt=Math.max(2,Math.ceil(L.rac.length*[.35,.45,.55][f.v??1])+[1,2,4][f.hed??1]),kinds=f.kind>0?[KINDS[f.kind-1]]:KINDS;
  L.hedges=[];for(let i=0;i<cnt;i++)L.hedges.push(kinds[Math.floor(r()*kinds.length)]);
  return finish(L);

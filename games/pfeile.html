@@ -527,7 +527,7 @@ function reveal(){
  $('stage').appendChild(bn);requestAnimationFrame(()=>bn.classList.add('show'));setTimeout(()=>bn.remove(),1700);
  confetti();setTimeout(win,slow?400:1500);
 }
-function win(){gsWon=true;
+function win(){gsWon=true;Etappe.hide($('win'));
  const st=starsFor(mistakes);$('next').textContent=isFree(level)?'Neues Spiel':'Weiter';
  if(isFree(level)){[...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
   $('wtitle').textContent='Geschafft!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}
@@ -535,11 +535,11 @@ function win(){gsWon=true;
   [...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
   $('wtitle').textContent='Tagesrätsel gelöst!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}
  const W=worldOf(level);
- save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=level+1;store();
+ const neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max;store();
  [...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
  const done=level===W.to&&W.to<1e9;
  $('wtitle').textContent=done?'Welt geschafft!':['Geschafft!','Prima!','Toll gemacht!','Sehr gut!'][level%4];
- $('wworld').innerHTML='';
+ $('wworld').innerHTML='';Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu});
  $('win').hidden=false;busy=false;
 }
 function confetti(){
@@ -622,11 +622,12 @@ function picURL(m,c){let r='';for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.c
 // Entdecktes Motiv als buntes Bildchen für die Karte: Pfeilfarben in schrägen Streifen auf hellem Grund
 function picColor(m){let r='';for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.c[y*m.w+x])r+=`<rect x='${x+.06}' y='${y+.06}' width='.88' height='.88' rx='.22' fill='${COLS[Math.floor((x+y)/2)%COLS.length]}'/>`;const n=Math.max(m.w,m.h);
  return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='${(m.w-n)/2-.6} ${(m.h-n)/2-.6} ${n+1.2} ${n+1.2}'>${r}</svg>`)}
+const worldList=()=>WORLDS.map(W=>({name:W.name,from:W.from,to:W.to,color:W.c,bg:W.bg,bgs:W.to>=1e8?WORLDS.map(x=>x.bg).reverse():null}));
 function openMap(celebrate){
  const td=DAILY+today(),ds=(save.daily||{})[td]||0;
  LevelMap.open({
   title:'Levelkarte',
-  worlds:WORLDS.map(W=>({name:W.name,from:W.from,to:W.to,color:W.c,bg:W.bg})),
+  worlds:worldList(),
   stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)||isFree(level)?save.level||1:level+(celebrate?1:0)),totalStars:SHAPES.length*3,
   special:n=>{const solved=save.stars[n]>0,d=solved?levelDef(n):null,pic=solved?{pic:picColor(d.pic),picName:d.name}:{};return n<=SHAPES.length&&n%12===0?{kind:'end',label:'Weltende',...pic}:n===25?{kind:'key',label:'Schlösser',...pic}:n===13?{kind:'key',badge:'⤢',label:'Große Bretter',...pic}:solved?{...pic,kind:'pic'}:null},
   daily:{title:'Tagesrätsel',text:ds?'★'.repeat(ds)+' geschafft':'Heute noch offen',done:!!ds,onClick:()=>go(DAILY+today())},
