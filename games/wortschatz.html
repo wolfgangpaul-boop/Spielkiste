@@ -12,25 +12,30 @@
 <script src="wortschatz-daten.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#1b2a33}
-#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(80% 60% at 50% 40%,rgba(12,18,24,.1),rgba(8,12,18,.5) 100%)}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(80% 60% at 50% 40%,rgba(12,18,24,0),rgba(8,12,18,.28) 100%)}
 header.bar,footer.bar{position:relative;z-index:6}
 footer.bar{gap:8px;flex-wrap:nowrap}
 .ttl b{text-shadow:0 2px 6px rgba(0,0,0,.45);white-space:nowrap}
 #lvl{display:block;font-size:16px;font-weight:600;opacity:.95;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-footer .tb,header .btn{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
-footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:110px;padding:5px 4px 4px;min-height:62px;border-radius:18px;font-size:14px;line-height:1.05}
-footer .tb .ic{display:block;width:30px;height:30px;background:center/contain no-repeat}
-footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+header .btn{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
+header .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+/* Leiste unten ohne Kästen: gemaltes Symbol und Wort stehen frei auf dem Bild */
+footer .tb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;max-width:130px;min-width:84px;min-height:66px;padding:2px 4px;border:0;background:none;color:#fff4de;font-size:16px;font-weight:700;line-height:1.05;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+footer .tb .ic{position:relative;display:block;width:40px;height:40px;background:center/contain no-repeat;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));transition:transform .12s}
+footer .tb:active .ic{transform:scale(.88)}
+footer .tb .tipn{top:-3px;right:calc(50% - 34px)}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide body>footer.bar .tb{gap:14px;font-size:20px;min-height:64px}html.pcwide body>footer.bar .tb .ic{flex:none;width:44px;height:44px}footer .tb .tipn{top:2px;right:auto;left:44px}}
 html.pcwide body>footer.bar #hint{overflow:visible}
 #hint.ruf{animation:ruf 1.1s ease-in-out 3}
 @keyframes ruf{50%{filter:brightness(1.3);transform:scale(1.08)}}
+@media(max-height:620px){footer .tb{min-height:56px}footer .tb .ic{width:34px;height:34px}}
 @media(max-width:380px){header.bar{gap:6px}.ttl b{font-size:20px}#lvl{font-size:15px}}
 #stage{flex:1;position:relative;z-index:1;min-height:0;touch-action:manipulation}
 /* Fotos */
-.ph{position:absolute;padding:0;border:0;background:#2b3a42;overflow:hidden;border-radius:14px;box-shadow:0 0 0 4px #fffaf0,0 8px 18px 3px rgba(0,0,0,.45);transition:left .28s cubic-bezier(.3,1.1,.4,1),top .28s cubic-bezier(.3,1.1,.4,1),width .28s cubic-bezier(.3,1.1,.4,1),height .28s cubic-bezier(.3,1.1,.4,1);z-index:1}
-.ph.gross{z-index:4}
+.ph{position:absolute;padding:0;border:0;background:#2b3a42;overflow:hidden;border-radius:14px;box-shadow:0 0 0 4px #fff8ea,0 5px 0 4px #cdb48c,0 14px 22px 4px rgba(0,0,0,.5);transform:rotate(var(--dreh,0deg));transition:left .28s cubic-bezier(.3,1.1,.4,1),top .28s cubic-bezier(.3,1.1,.4,1),width .28s cubic-bezier(.3,1.1,.4,1),height .28s cubic-bezier(.3,1.1,.4,1),transform .28s;z-index:1}
+.ph.gross{z-index:4;--dreh:0deg!important}
 .ph.neu{animation:hin .42s cubic-bezier(.25,1.35,.45,1) backwards}
-@keyframes hin{from{opacity:0;transform:translateY(-26px) scale(.86) rotate(var(--r,-4deg))}}
+@keyframes hin{from{opacity:0;transform:translateY(-26px) scale(.86) rotate(var(--r,-4deg))}to{transform:rotate(var(--dreh,0deg))}}
 .ph i{position:absolute;inset:0;background:center/cover no-repeat}
 .ph.nah i{animation:nah 28s linear both;transform-origin:var(--ox,50%) var(--oy,50%)}
 @keyframes nah{0%,6%{transform:scale(4.2)}100%{transform:scale(1)}}
@@ -40,16 +45,19 @@ html:has(.gs,.lm) .ph.nah i,html.warte .ph.nah i{animation-play-state:paused}
 .fertig .ph::after{animation:glanz .8s ease-out both}
 @keyframes glanz{to{background-position:260% 0}}
 .fertig .ph{animation:freu .5s ease both}
-@keyframes freu{40%{transform:scale(1.035)}}
-#plus{position:absolute;z-index:2;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);box-shadow:0 0 0 4px #fffaf0,0 4px 12px rgba(0,0,0,.45);pointer-events:none}
-#plus::before,#plus::after{content:"";position:absolute;width:22px;height:5px;border-radius:3px;background:#4a2a08}
-#plus::after{transform:rotate(90deg)}
+@keyframes freu{0%,100%{transform:rotate(var(--dreh,0deg))}40%{transform:rotate(var(--dreh,0deg)) scale(1.035)}}
+#plus{position:absolute;z-index:3;width:64px;height:64px;background:url(../art/wortschatz/i-plus.webp) center/contain no-repeat;filter:drop-shadow(0 0 1px rgba(60,30,0,.9)) drop-shadow(0 4px 5px rgba(0,0,0,.6));pointer-events:none;animation:plus .4s .3s cubic-bezier(.3,1.6,.5,1) backwards;transition:opacity .2s}
+@keyframes plus{from{transform:scale(0) rotate(-90deg)}}
+#stage:has(.gross) #plus{opacity:0}
 /* Lösung und Buchstaben */
-.fach{position:absolute;padding:0;border:0;border-radius:20%;background:rgba(16,12,8,.5);box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,244,222,.55),0 1px 0 rgba(255,244,222,.25);z-index:1}
-.st{position:absolute;left:0;top:0;padding:0;border:0;display:grid;place-items:center;border-radius:20%;color:#3e2a16;background:url(../art/wortgarten/kachel.webp) center/100% 100% no-repeat;transform-origin:0 0;transition:transform .24s cubic-bezier(.3,1.15,.4,1),opacity .25s;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35));will-change:transform}
-.st b{font-weight:800;line-height:1;pointer-events:none}
+.fach{position:absolute;padding:0;border:0;background:url(../art/wortschatz/fach.webp) center/100% 100% no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));z-index:1}
+/* Abdruck an der Stelle, von der ein Stein genommen wurde */
+.mul{position:absolute;border-radius:22%;background:rgba(10,6,4,.34);box-shadow:inset 0 3px 5px rgba(0,0,0,.5),0 1px 0 rgba(255,236,200,.14);transition:opacity .25s;pointer-events:none}
+.mul.weg,.fertig .mul{opacity:0}
+.st{position:absolute;left:0;top:0;padding:0;border:0;display:grid;place-items:center;border-radius:20%;color:#3e2a16;background:url(../art/wortschatz/stein.webp) center/100% 100% no-repeat;transform-origin:0 0;transition:transform .24s cubic-bezier(.3,1.15,.4,1),opacity .25s;z-index:2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4));will-change:transform}
+.st b{font-weight:800;line-height:1;pointer-events:none;margin-top:-9%;text-shadow:0 1px 0 rgba(255,250,235,.9)}
 .st:active b{transform:scale(.92)}
-.st.weg{opacity:0;pointer-events:none}
+.st.weg,.fertig .st:not(.drin){opacity:0;pointer-events:none}
 .st.fest b{color:#8a4f06}
 .st.gold{filter:sepia(.5) saturate(1.7) hue-rotate(-10deg) drop-shadow(0 0 8px rgba(255,200,100,.85))}
 .st.hops>b{animation:hops .42s cubic-bezier(.3,1.5,.5,1)}
@@ -59,6 +67,7 @@ html:has(.gs,.lm) .ph.nah i,html.warte .ph.nah i{animation-play-state:paused}
 @keyframes schuettel{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 #stage.raus{opacity:0;transform:translateX(-24px);transition:opacity .16s,transform .16s}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+.fp-pics{grid-template-columns:repeat(2,1fr)!important;max-width:460px}
 /* Siegerfenster mit dem Schatzbild */
 #win .box{position:relative;overflow:visible;padding-top:30px}
 #win h2{margin-bottom:12px}
@@ -159,28 +168,30 @@ function bauen(){
  const hier=level;Promise.all(warten).then(()=>{if(hier===level)document.documentElement.classList.remove('warte')});
  if(P.art==='D'){const p=document.createElement('div');p.id='plus';stage.appendChild(p)}
  F=[...P.w].map((_,i)=>{const e=document.createElement('button');e.className='fach';e.setAttribute('aria-label','Feld '+(i+1));e.onclick=()=>zurueck(i);stage.appendChild(e);return e});
- B=[...cur.b].map((ch,i)=>{const e=document.createElement('button');e.className='st';e.innerHTML='<b></b>';e.firstChild.textContent=ch;e.onclick=()=>tipp(i);stage.appendChild(e);return{e,ch}});
+ B=[...cur.b].map((ch,i)=>{const e=document.createElement('button');e.className='st';e.innerHTML='<b></b>';e.firstChild.textContent=ch;e.onclick=()=>tipp(i);stage.appendChild(e);const m=document.createElement('div');m.className='mul';stage.insertBefore(m,F[0]);return{e,ch,m}});
 }
 // ---------- Maße ----------
 function layout(){
  if(!P)return;const S=stage.getBoundingClientRect(),W=S.width,H=S.height,L=P.w.length,cols=B.length/2,side=W>H*1.15&&W>=640,D=P.art==='D',g=side?10:Math.max(5,Math.min(8,W*.018));
  let bx,by,bw,sx,sy,sw,s,t,tx,ty;
  if(side){bw=Math.min(H-28,W*.54);const rw=W-bw-56;t=Math.min(74,(rw-(cols-1)*g)/cols);s=Math.min(66,(rw-(L-1)*6)/L);bx=14;by=(H-(D?bw/2:bw))/2;sx=bx+bw+36;sw=rw;const h=s+44+2*t+g;sy=(H-h)/2;ty=sy+s+44;tx=sx+(rw-cols*t-(cols-1)*g)/2}
- else{const M=Math.min(W,560);t=Math.min(66,(M-16-(cols-1)*g)/cols,H*.118);s=Math.min(54,(M-16-(L-1)*4)/L,H*.115);
-  ty=H-2*t-g-10;const frei=ty-s-(H<470?20:34);bw=Math.min(M-24,(D?2.06:1)*frei);bx=(W-bw)/2;const bh=D?(bw-24)/2:bw;const rest=ty-s-8-bh;by=Math.max(6,rest*.36);sy=by+bh+Math.max(8,(ty-by-bh-s)/2);sx=0;sw=W;tx=(W-cols*t-(cols-1)*g)/2}
- geo={s,t};const bg=D?24:16,pb=(bw-bg)/2;
- bilder.forEach((e,i)=>{const gr=gross===i;e.classList.toggle('gross',gr);const x=bx+(i%2)*(pb+bg),y=by+(i>>1)*(pb+bg);
+ else{const M=Math.min(W,560);t=Math.min(66,(M-28-(cols-1)*g)/cols,H*.118);s=Math.min(56,(M-28-(L-1)*4)/L,H*.115);
+  ty=H-2*t-g-10;const frei=ty-s-(H<470?36:46);bw=Math.min(M-36,(D?2.06:1)*frei);bx=(W-bw)/2;const bh=D?(bw-24)/2:bw;const rest=ty-s-8-bh;by=Math.max(6,rest*.36);sy=by+bh+Math.max(8,(ty-by-bh-s)/2);sx=0;sw=W;tx=(W-cols*t-(cols-1)*g)/2}
+ geo={s,t};const bg=D?24:18;let pb=(bw-bg)/2;
+ // Zwei Bilder: wo Platz ist, liegen sie schräg übereinander und werden dadurch größer
+ const ps=Math.min((Math.min(W,560)-36)*.62,(ty-s-46)/1.74),schraeg=D&&!side&&ps>pb+12,fx=schraeg?ps*1.61:0;if(schraeg){pb=ps;by=Math.max(8,(ty-s-pb*1.74-14)*.42);sy=by+pb*1.74+Math.max(12,(ty-by-pb*1.74-s)/2)}
+ bilder.forEach((e,i)=>{const gr=gross===i;e.classList.toggle('gross',gr);const x=schraeg?(W-fx)/2+i*(fx-pb):bx+(i%2)*(pb+bg),y=schraeg?by+i*pb*.74:by+(i>>1)*(pb+bg);e.style.setProperty('--dreh',schraeg?(i?1.6:-1.6)+'deg':'0deg');
   // Vergrößert füllt ein Bild die ganze Bilderfläche; bei zwei Bildern so groß, wie über den Buchstaben Platz ist
-  const G=D?Math.min(bw,(side?H-28:ty-8)):bw,gx=bx+(bw-G)/2,gy=D?Math.max(6,Math.min(by-(G-pb)/2,(side?H:ty)-G-6)):by;
+  const G=D?Math.min(bw,(side?H-28:ty-8)):bw,gx=bx+(bw-G)/2,gy=schraeg?by+(pb*1.74-G)/2:D?Math.max(6,Math.min(by-(G-pb)/2,(side?H:ty)-G-6)):by;
   Object.assign(e.style,{left:(gr?gx:x)+'px',top:(gr?gy:y)+'px',width:(gr?G:pb)+'px',height:(gr?G:pb)+'px'})});
- const pl=$('plus');if(pl)Object.assign(pl.style,{left:bx+bw/2-23+'px',top:by+pb/2-23+'px'});
- const sg=side?6:L>9?3:Math.min(7,(sw-16-L*s)/Math.max(1,L-1)),x0=sx+(sw-L*s-(L-1)*sg)/2;
+ const pl=$('plus');if(pl)Object.assign(pl.style,{left:(schraeg?(W+fx)/2-pb-4:bx+bw/2)-32+'px',top:by+(schraeg?pb*.74-4:pb/2)-32+'px'});
+ const sg=side?6:L>9?3:Math.min(7,(sw-28-L*s)/Math.max(1,L-1)),x0=sx+(sw-L*s-(L-1)*sg)/2;
  F.forEach((e,i)=>{e._x=x0+i*(s+sg);e._y=sy;Object.assign(e.style,{left:e._x+'px',top:sy+'px',width:s+'px',height:s+'px'})});
- B.forEach((o,i)=>{o.x=tx+(i%cols)*(t+g);o.y=ty+Math.floor(i/cols)*(t+g);o.e.style.width=o.e.style.height=t+'px';o.e.firstChild.style.fontSize=Math.round(t*.56)+'px'});
+ B.forEach((o,i)=>{o.x=tx+(i%cols)*(t+g);o.y=ty+Math.floor(i/cols)*(t+g);Object.assign(o.m.style,{left:o.x+t*.05+'px',top:o.y+t*.04+'px',width:t*.9+'px',height:t*.88+'px'});o.e.style.width=o.e.style.height=t+'px';o.e.firstChild.style.fontSize=Math.round(t*.56)+'px'});
  setze()}
 // Jeder Stein liegt entweder auf seinem Platz unten oder im Feld der Lösung; bewegt wird immer derselbe Stein
 function setze(){B.forEach((o,i)=>{const k=cur.put.indexOf(i),d=k>=0,x=d?F[k]._x:o.x,y=d?F[k]._y:o.y,z=d?geo.s/geo.t:1;
- o.e.style.transform=`translate(${x}px,${y}px) scale(${z})`;o.e.classList.toggle('drin',d);o.e.classList.toggle('fest',d&&cur.fest.includes(k));o.e.classList.toggle('weg',!d&&!!cur.weg&&!noetig(i))})}
+ o.e.style.transform=`translate(${x}px,${y}px) scale(${z})`;o.e.classList.toggle('drin',d);o.e.classList.toggle('fest',d&&cur.fest.includes(k));o.e.classList.toggle('weg',!d&&!!cur.weg&&!noetig(i));o.m.classList.toggle('weg',!!cur.weg)})}
 addEventListener('resize',layout);
 // Nach dem zweiten Tipp bleiben nur die Buchstaben der Lösung liegen
 function noetig(i){const a=[...cur.b].map((c,j)=>[c,j]),brauch=[...P.w],da=new Set();cur.put.forEach((j,k)=>{if(j>=0&&cur.fest.includes(k)){da.add(j);brauch.splice(brauch.indexOf(cur.b[j]),1)}});
@@ -264,25 +275,7 @@ function coach(){
  if(P.art==='V'&&!Coach.seen('wortschatz'))return Coach.run('wortschatz',[{id:'legen',at:naechster,text:'Welches Wort passt zu allen?',tip:'head'}]);
  if(level>=2&&!Coach.seen('wortschatz-tipp'))Coach.run('wortschatz-tipp',[{id:'tipp',at:()=>mitte($('hint')),text:'Der Tipp hilft dir weiter.',tip:'head'}])}
 // ---------- Knöpfe ----------
-function icon(name){
- const S=96,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.scale(S/48,S/48);
- const shape=(col,fill2)=>{x.strokeStyle=x.fillStyle=col;x.lineCap='round';x.lineJoin='round';x.lineWidth=6;x.beginPath();
-  if(name==='mix'){x.lineWidth=5;x.beginPath();x.moveTo(6,14);x.bezierCurveTo(20,14,24,34,38,34);x.stroke();x.beginPath();x.moveTo(6,34);x.bezierCurveTo(20,34,24,14,38,14);x.stroke();
-   [[38,14],[38,34]].forEach(([a,b])=>{x.beginPath();x.moveTo(a+6,b);x.lineTo(a-3,b-7);x.lineTo(a-3,b+7);x.closePath();x.fill()})}
-  else if(name==='hint'){x.arc(24,19,12.5,0,7);x.fill();x.fillRect(17,27,14,8);x.beginPath();x.roundRect(17,36,14,5,2.5);x.fill();x.beginPath();x.roundRect(19,42,10,4,2);x.fill();
-   if(fill2){x.fillStyle=fill2;x.beginPath();x.arc(20,15,4,0,7);x.fill()}}
-  else if(name==='bag'){x.lineWidth=4.5;x.beginPath();x.arc(24,22,13,Math.PI,0);x.stroke();x.beginPath();x.moveTo(5,22);x.lineTo(43,22);x.lineTo(38,42);x.lineTo(10,42);x.closePath();x.fill();
-   if(fill2){x.strokeStyle=fill2;x.lineWidth=2.2;for(let k=0;k<3;k++){x.beginPath();x.moveTo(9+k*.8,28+k*5);x.lineTo(39-k*.8,28+k*5);x.stroke()}}}
-  else if(name==='music'||name==='sound'||name==='mute'){
-   if(name==='music'){x.beginPath();x.ellipse(15,37,7,5.5,-.4,0,7);x.fill();x.beginPath();x.ellipse(35,32,7,5.5,-.4,0,7);x.fill();x.lineWidth=4;x.beginPath();x.moveTo(21,36);x.lineTo(21,10);x.lineTo(41,5);x.lineTo(41,31);x.stroke();x.lineWidth=6;x.beginPath();x.moveTo(21,12);x.lineTo(41,7);x.stroke()}
-   else{x.beginPath();x.moveTo(6,18);x.lineTo(14,18);x.lineTo(25,9);x.lineTo(25,39);x.lineTo(14,30);x.lineTo(6,30);x.closePath();x.fill();
-    x.lineWidth=4.5;if(name==='sound'){x.beginPath();x.arc(26,24,8,-.8,.8);x.stroke();x.beginPath();x.arc(26,24,15,-.8,.8);x.stroke()}
-    else{x.beginPath();x.moveTo(31,17);x.lineTo(43,31);x.moveTo(43,17);x.lineTo(31,31);x.stroke()}}}
- };
- x.save();x.translate(0,2.2);x.globalAlpha=.55;shape('#4a250a');x.restore();
- const gr=x.createLinearGradient(0,4,0,44);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#f3dcc0');shape(gr,'#a8703a');
- return c.toDataURL();
-}
+const icon=n=>`../art/wortschatz/i-${{mix:'mix',hint:'tipp',music:'musik',sound:'ton',mute:'stumm'}[n]}.webp`;
 document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url(${icon(e.dataset.i)})`);
 {const real=document.createElement('button');real.hidden=true;document.body.appendChild(real);Sound.button(real);
  const IC=['music','sound','mute'].map(icon);
@@ -303,15 +296,15 @@ function openMap(celebrate){local();const ds=tagSt();
 $('lvbtn').onclick=()=>{Sound.play('tap');GameStart.show()};
 $('back').onclick=()=>{local();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // ---------- Freies Spiel ----------
-const ARTEN={V:'Vier Bilder',D:'Bild plus Bild',N:'Nahaufnahme',M:'Gemischt'},LAENGE={0:[1,99],1:[1,5],2:[6,8],3:[9,99]};
+const ARTEN={M:'Gemischt',V:'Vier Bilder',D:'Zwei Bilder',N:'Nahaufnahme'},LAENGE={0:[1,99],1:[1,5],2:[6,8],3:[9,99]};
 // Zuerst schon Gelöstes, sonst Rätsel vom Ende der Reihe: so nimmt das freie Spiel den Leveln nichts weg
 function neuesFreies(){const f=save.free,[a,b]=LAENGE[f.l]||LAENGE[0],ok=i=>{const x=R[i];return x.w.length>=a&&x.w.length<=b&&(f.a==='M'||(f.a==='D')===(x.art==='D'))},alle=[...Array(N).keys()].filter(ok);
  let q=alle.filter(i=>i<save.max-1);if(q.length<20)q=alle.slice(-80);const last=save.flast||[];let k=q.filter(i=>!last.includes(i));if(!k.length)k=q;const i=k[Math.floor(Math.random()*k.length)];save.flast=[...last,i].slice(-60);
  return{i,art:R[i].art==='D'?'D':f.a==='M'?(Math.random()<.4?'N':'V'):f.a}}
 function openFree(){local();const c=save.fcur;
- FreePlay.open({title:'Freies Spiel',intro:'Such dir aus, was du raten möchtest.',value:save.free,
+ FreePlay.open({title:'Freies Spiel',value:save.free,
   resume:c&&c.put?{title:'Weiterspielen',text:ARTEN[c.art],onClick:()=>go(FREE,false)}:null,
-  groups:[{id:'a',label:'Rätsel',choices:Object.entries(ARTEN).map(([v,t])=>({v,t})),def:'M'},
+  groups:[{id:'a',label:'Rätsel',pics:1,choices:Object.entries(ARTEN).map(([v,t])=>({v,t,img:`../art/wortschatz/frei-${v.toLowerCase()}.webp`})),def:'M'},
    {id:'l',label:'Wörter',choices:v=>v.a==='D'?[{v:0,t:'Alle'},{v:2,t:'Kurz'},{v:3,t:'Lang'}]:[{v:0,t:'Alle'},{v:1,t:'Kurz'},{v:2,t:'Mittel'},...(v.a==='M'?[{v:3,t:'Lang'}]:[])],def:0}],
   go:'Los geht’s',onStart:v=>{save.free={a:v.a,l:+v.l};save.fcur=null;local();go(FREE)}})}
 addEventListener('pagehide',local);document.addEventListener('visibilitychange',()=>{if(document.hidden)local()});
