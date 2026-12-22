@@ -91,149 +91,435 @@ D KÄSEBROT kaese brot
 V WALD pilz reh tannenwald eichhoernchen
 D NOTENBLATT noten papierblatt
 N KLEIN ameise maus babyfuesse puppenhaus
-V ROLLE klopapier teigrolle purzelbaum inlineskates
-V SÜSS honig torte zuckerwatte katzenbaby
-D BRILLENBÄR brille baer
-V FLÜGEL konzertfluegel engel flugzeug schmetterling
-V HEISS lagerfeuer duene kaffee buegeleisen
-D KUHMILCH kuh milch
-V TANZEN ballerina tanzpaar biene discokugel|DREHEN
-D FROSCHKÖNIG frosch schachkoenig
-N GLÜCK kleeblatt hufeisen schornsteinfeger marienkaefer
-V EIER huhn ostereier spiegelei eierkarton|HUHN
-V VOGEL papagei eule schwan rotkehlchen
-D BLITZLICHT blitz gluehbirne
-V KLETTERN affe bergsteiger efeu katzebaum
-V SOMMER strand eiskugeln sonnenbrille sonnenblume|URLAUB HIMMEL
-D BANANENBROT banane brot
-V ALT pyramide oma oldtimer dinoskelett
-D DRACHENBOOT drache papierboot
-N RITTER ruestung burg schwert ritterschild
-V TIEF taucher brunnen schlucht uboot
-V MORGEN hahn wecker kaffee sonnenaufgang
-D MILCHGLAS milch wasserglas
-V ORANGE orange karotte kuerbis basketball
-V KARNEVAL clown karnevalsmaske konfetti krapfen
-D GIFTSCHLANGE giftflasche schlange
-V KÖNIG krone thron schachkoenig loewe|KRONE
-D WASSERBETT wasserhahn bett
-N LEISE maus psst feder eule|RUHIG STILL
-V SINGEN mikrofon rotkehlchen chor noten
-V BLUME rose tulpen sonnenblume pusteblume|ROSEN
-D HONIGBROT honig brot
-V PFEIL pfeilbogen pfeilschild dartscheibe mauszeiger
-V STARK gewichtheber elefant magnet muskelarm|KRAFT
-D TASCHENLAMPE handtasche lampe
-V REISEN koffer reisepass flugzeug landkarte
-D TIGERHAI tiger hai
-N WEISS schwan schneemann milch eisbaer
-V OBST apfel banane trauben kirschen
-V STUHL schaukelstuhl liegestuhl rollstuhl buerostuhl
-D MASKENBALL karnevalsmaske basketball
+V GABEL gabel heugabel weggabelung stimmgabel
+V PLATTE schallplatte herdplatte kaeseplatte tischtennis
+D HANDSCHUH hand turnschuh
+V EIS eiskugeln eiszapfen eisbaer schlittschuhe
+V SCHARF chili messer adler senf
+D REGENWURM regen apfelwurm
+V OHR ohr hase eselsohr elefant
+D BAUMHAUS baum haus
+N TASCHE handtasche kaenguru schulranzen taschenlampe
 V GOLD goldbarren goldfisch pokal eheringe
+V BOGEN pfeilbogen geige regenbogen steinbruecke
+D NASHORN nase alphorn
+V NUSS walnuss kokosnuss eichhoernchen nussknacker
+V LÖWE loewe pusteblume seeloewe loewenstatue
+D ERDBALL planeterde basketball
+V ROLLE klopapier teigrolle purzelbaum inlineskates
+D TIGERHAI tiger hai
+N KNOPF hemdknopf fahrstuhlknopf roterknopf puppe
+V KUGEL eiskugeln discokugel christbaumkugel kristallkugel|BÄLLE
+V PFERD pferd seepferdchen schaukelpferd zebra
+D SEILBAHN seil dampflok
+V DECKE wolldecke stuckdecke tischdecke picknick
+V HUND hund hotdog seehund hundehuette|TIER
+D BROTKORB brot weidenkorb
+V IGEL igel seeigel kaeseigel kastanien
+D GOLDFISCH goldbarren fisch
+N HORN nashorn einhorn alphorn croissant
+V RAD fahrrad riesenrad zahnrad einrad
+V GLOCKE glocke glockenblume kuhglocke kaeseglocke
+D LÖWENZAHN loewe zaehne
+V SÜSS honig torte zuckerwatte katzenbaby
+V HAMMER hammer richterhammer hammerhai presslufthammer
+D EISTEE eiswuerfel teekanne
+V FLÜGEL konzertfluegel engel flugzeug schmetterling
+D FELDMAUS maisfeld maus
+N STREIFEN zebra biene zebrastreifen tiger
+V HEISS lagerfeuer duene kaffee buegeleisen
+V GLÜCK kleeblatt hufeisen schornsteinfeger marienkaefer
+D HAUSSCHUH haus turnschuh
+V EIER huhn ostereier spiegelei eierkarton|HUHN
+V FEDER feder schreibfeder sprungfeder kissen
+D MONDFISCH mond fisch
+V VOGEL papagei eule schwan rotkehlchen
+D WEINGLAS weinflasche wasserglas
+N SOMMER strand eiskugeln sonnenbrille sonnenblume|URLAUB HIMMEL
+V ALT pyramide oma oldtimer dinoskelett
+V RITTER ruestung burg schwert ritterschild
+D EISBERG eiswuerfel matterhorn
+V STIFT bleistift buntstifte lippenstift fueller
+V WACHSEN keimling babylacht messlatte bohnenranke
+D GOLDZAHN goldbarren zaehne
+V TANZEN ballerina tanzpaar biene discokugel|DREHEN
+D KUHMILCH kuh milch
+N RAUCH schornstein vulkan lagerfeuer tabakpfeife|QUALM
+V GLATT buegeleisen bananenschale schlittschuhe glatze
+V MORGEN hahn wecker kaffee sonnenaufgang
+D HAUSTÜR haus tuer
+V SINGEN mikrofon rotkehlchen chor noten
+V HUT zylinder fingerhut pilz strohhut
+D FISCHAUGE fisch auge
+V BLUME rose tulpen sonnenblume pusteblume|ROSEN
+D BIERFASS bier weinfass
+N DUNKEL hoehle maulwurf sonnenbrille mond|FINSTER
+V BURG burg sandburg huepfburg ritterschild
+V ORANGE orange karotte kuerbis basketball
+D ZAHNARZT zaehne stethoskop
+V KÖNIG krone thron schachkoenig loewe|KRONE
+V SCHNEIDEN schere messer rasenmaeher saege
+D WASSERBETT wasserhahn bett
+V STACHEL igel kaktus seeigel biene
+D PAPIERKORB papierblatt weidenkorb
+N WEISS schwan schneemann milch eisbaer
+V PFEIL pfeilbogen pfeilschild dartscheibe mauszeiger
+V OBST apfel banane trauben kirschen
+D GLASHAUS wasserglas haus
+V STUHL schaukelstuhl liegestuhl rollstuhl buerostuhl
+V BAHN dampflok kegelbahn achterbahn seilbahn
+D KINDERBUCH kind buch
 V SCHLANGE schlange warteschlange stau gartenschlauch
+D TIGERAUGE tiger auge
+N BÜRSTE zahnbuerste haarbuerste klobuerste schuhputzen
+V NASE nase nashorn clown hundenase
+V TOR fussballtor gartentor burgtor brandenburgertor|TÜR
+D SEEHUND bergsee hund
+V FRISEUR schere foehn kamm zopf
+V DETEKTIV lupe fingerabdruck fernglas fussspuren
+D MILCHZAHN milch zaehne
+V SPRINGEN kaenguru frosch trampolin delfin
+D BIENENKORB biene weidenkorb
+N KOCHEN kochtopf koch vulkan spiegelei
+V SCHLAFEN kindschlaeft katzeschlaeft mond bett|TRÄUMEN
+V BANK parkbank bankgebaeude geldautomat schulbank|GELD
+D SCHAFWOLLE schaf wolle
+V KLETTERN affe bergsteiger efeu katzebaum
+V SCHUH turnschuh stoeckelschuh schlittschuhe gummistiefel
+D HOLZPFERD baumstaemme pferd
+V KAFFEE kaffeebohnen cappuccino kaffeemuehle kaffee
+D HAUSBOOT haus papierboot
+N SALZ salzstreuer brezel welle pommes
+V GARTEN gartenzwerg giesskanne rasenmaeher tulpen
+V FUSS babyfuesse fussball fussspuren stuhlbein
+D BÜCHERWURM buch regenwurm
+V WEIN trauben weinflasche weinfass korkenzieher
+V REITEN reiter kamelreiter hexebesen surfer
+D TISCHDECKE tisch wolldecke
+V LAUT presslufthammer trompete loewe babyweint|LÄRM
+D KINDERBETT kind bett
+N FLIEGEN adler flugzeug papierdrachen schmetterling
+V PUTZEN besen zahnbuerste fensterputzen schuhputzen
+V DREHEN karussell kreisel windmuehle ballerina|TANZEN
+D WASSERBALL wasserhahn basketball
+V DAMPF dampflok kaffee buegeleisen kochtopf
+V SCHILD ritterschild stoppschild schildkroete preisschild
+D NAGELSCHERE nagel schere
+V KINO popcorn filmklappe kinosaal brille3d|FILM
+D GOLDKETTE goldbarren halskette
+N AUGE auge wuerfel pfau bullauge
+V FLASCHE flaschenpost babyflasche weinflasche waermflasche
+V WETTER sonne regen blitz wolken|HIMMEL
+D HEXENHAUS hexebesen haus
+V ZIRKUS clown zirkuszelt jongleur loewe
+V MALEN pinsel gemaelde buntstifte farbpalette|FARBE KUNST
+D KINDERCHOR kind chor
+V TURM leuchtturm schachturm schieferturm eiffelturm
+D FINGERHUT fingerzeig strohhut
+N HOLLAND tulpen windmuehle kaese holzschuhe
+V SCHOKOLADE praline kakaobohnen schokohase schokofondue
+V INSEKT ameise biene muecke fliege
+D ZAHNRAD zaehne fahrrad
+V CAMPING zelt lagerfeuer wohnwagen schlafsack
+V ROSE rose seerose kompass kirchenfenster
+D AUGAPFEL auge apfel
+V KRANK thermometer taschentuch pillen waermflasche
+D GOLDRING goldbarren eheringe
+N SUCHEN lupe metalldetektor ostereier sandnadel
+V JUNG babylacht kueken welpen keimling|BABY
+V BAUSTELLE baukran bagger bauhelm presslufthammer
+D FISCHADLER fisch adler
+V MÄRCHEN froschkoenig lebkuchenhaus glasschuh dornroeschen
+V ZOO elefant giraffe affe pinguin
+D DRACHENBOOT drache papierboot
+V WELTRAUM rakete astronaut saturn ufo
+D AMEISENBÄR ameise baer
+N LEISE maus psst feder eule|RUHIG STILL
+V FLIEGE fliege smokingfliege fliegenklatsche fliegenpilz
+V TIEF taucher brunnen schlucht uboot
+D WASSERRAD wasserhahn fahrrad
+V FLUGZEUG papierflieger propeller cockpit fluggast
+V NAGEL nagel fingernagel hammer nagellack
+D SCHUHBÜRSTE turnschuh haarbuerste
+V OSTERN ostereier hase lamm narzissen
+D SCHNEEBALL schneeflocke basketball
+N BAUEN baukran sandburg vogelnest biber
+V KÄFER marienkaefer hirschkaefer kaeferauto mistkaefer
+V SCHLÜSSEL schluessel schraubenschluessel notenschluessel schatztruhe
+D APFELKUCHEN apfel kuchen
+V RING eheringe boxring saturn turnringe
+V SCHWIMMEN ente goldfisch schwimmer papierboot
+D SEEPFERD bergsee pferd
+V SCHLEIFE geschenk haarschleife schnuersenkel smokingfliege
+D KÜRBISSUPPE kuerbis suppe
+N STRAUSS straussvogel blumenstrauss straussenei brautstrauss
+V LEITER leiter feuerwehrauto hochbett noten
+V KARTE landkarte spielkarten speisekarte postkarte
+D MUTTERMILCH mutterkind milch
+V GLAS wasserglas fensterputzen brille gurkenglas
+V SCHWEIZ kaese kuhglocke matterhorn alphorn
+D KUHGLOCKE kuh glocke
+V GRABEN maulwurf bagger schaufel hundgraebt|BUDDELN
+D BLITZLICHT blitz gluehbirne
+N ADVENT adventskranz lebkuchenherz weihnachtsmann kalendertuer|KERZEN
+V TROCKEN duene foehn rissigerboden waescheleine
+V ZIEHEN tauziehen magnet kutsche korkenzieher
+D SCHWANENSEE schwan bergsee
+V PARIS eiffelturm croissant baskenmuetze baguette
+V WÜRFEL wuerfel eiswuerfel zuckerwuerfel zauberwuerfel
+D STEINADLER kiesel adler
+V LONDON doppeldecker teekanne bigben gardist
+D OHRWURM ohr regenwurm
+N HAND hand handschuh handtuch handschellen
+V TRINKEN kaffee wasserglas babyflasche kamel
+V STERN sterne seestern christbaumspitze sheriffstern
+D BAUMKRONE baum krone
+V KAMM kamm hahn gebirgskamm haarbuerste
+V BIRNE birne gluehbirne birnbaum lampe
+D KINDERSTUHL kind stuhl
+V NADEL nadel tannenzweig spritze kompass
+D VOGELHAUS rotkehlchen haus
+N SPIELZEUG teddy puppe kreisel holzeisenbahn
+V ZAHN zaehne zahnrad pusteblume zahnbuerste
+V HERZ herzballon herzass cappuccino lebkuchenherz
+D SUPPENHUHN suppe huhn
+V STEIN steinmauer pyramide domino kiesel
+V FINGER fingerzeig fingerhut eheringe fingerabdruck
+D BANANENBROT banane brot
+V KNOTEN schnuersenkel krawatte seemannsknoten brezel
+D MILCHREIS milch reisschuessel
+N SCHIFF segelschiff buddelschiff papierboot raumschiff
+V GEBURTSTAG torte geschenk luftballons partyhut
+V ITALIEN pizza schieferturm gondel nudeln
+D TISCHLAMPE tisch lampe
+V KAPITÄN schiffssteuer anker kapitaensmuetze fernglas
+V STECHEN biene muecke rose spritze
+D KLAVIERSTUHL klavier stuhl
+V BLASE seifenblasen sprechblase kaugummiblase kochtopf|BALLON
+D BRAUTKLEID brautstrauss kleid
+N SPIEGEL handspiegel seitenspiegel bergsee spiegelei
+V RAUPE raupe raupenbagger achterbahn schmetterling
+V REGEN regenschirm gummistiefel pfuetze wolken|NASSE
+D FEUERSTEIN lagerfeuer kiesel
+V GIFTIG fliegenpilz schlange giftflasche skorpion
+V BOXER boxerhund boxring boxhandschuhe boxershorts
+D MILCHGLAS milch wasserglas
+V ANGELN angler angelhaken angelrute katzeglas
+D ERDNUSS planeterde walnuss
+N BLATT herbstblatt papierblatt kleeblatt kreissaege
+V STROM steckdose strommast blitz batterie
+V RIECHEN nase rose parfuem hundenase
+D SÄGEFISCH saege fisch
+V BRÜCKE haengebruecke turnerin steinbruecke zugbruecke
+V FALLE mausefalle venusfalle spinnennetz fischernetz|NETZE
+D SEESTERN bergsee sterne
+V SCHEIBE brotscheibe fensterputzen dartscheibe orangenscheibe
+D GEISTERSTADT gespenst stadt
+N BRENNEN kerze lagerfeuer brennnessel streichholz
+V KETTE halskette fahrradkette lichterkette ankerkette|PERLE
+V KOPF salatkopf bueste kopfstand kopfhoerer
+D TEELÖFFEL teekanne loeffel
+V ZUG dampflok schachkoenig zugvoegel karnevalszug
+V SCHALE obstschale bananenschale eierschale walnuss
+D STEINPILZ kiesel pilz
+V FALLEN fallschirm herbstblatt domino wasserfall
+D NASENBÄR nase baer
+N GERICHT nudeln richterhammer justitia koch
+V ZUNGE zungeraus lochturnschuh chamaeleon hundhechelt
+V SCHRAUBE schraube schiffsschraube turmspringer korkenzieher
+D SEEIGEL bergsee igel
+V LUFT luftballons luftpumpe taucher seifenblasen|WIND
+V THEATER theatermasken vorhang opernglas ballerina
+D HASENOHR hase ohr
+V HOLZ axt baumstaemme kamin holzschuhe
+D APFELBAUM apfel baum
+N KREUZ gipfelkreuz verbandskasten kreuzass windmuehle
+V MALER farbeimer farbrolle gemaelde farbpalette
+V BAUER traktor schachbauer melken heugabel
+D OBSTTORTE obstschale torte
+V SPRINGER schachspringer skispringer fallschirm delfin
+V MUTTER schraubenmutter mutterkind henne schwangere|ELTERN
+D HONIGMELONE honig melone
+V DAME damespiel herzdame schachdame oma
+D FISCHSUPPE fisch suppe
+N WARTEN warteschlange haltestelle wecker hundtuer
+V SPUR fussspuren reifenspur skispur pfotenspur
+V MÜDE gaehnen faultier kaffee augenringe|MATT
+D OHRRING ohr eheringe
+V AFRIKA elefant loewe trommel giraffe
+V GESUND apfel brokkoli laeufer kindschlaeft
+D KÄSEKUCHEN kaese kuchen
+V PFLASTER pflaster strassenpflaster knie steinleger
+D SEEROSE bergsee rose
+N ERDE planeterde blumenerde traktor regenwurm
+V SPRUNG tassesprung skispringer frosch trampolin
+V PANZER schildkroete ruestung hirschkaefer krebs
+D OBSTKORB obstschale weidenkorb
+V PINSEL pinsel malkasten luchs rasierpinsel
+V HÖHLE hoehle fuchsbau fledermaus hoehlenmalerei
+D BLUMENTOPF blume kochtopf
+V TÜR tuerschloss kalendertuer kuehlschrank hundtuer|TOR
+D BRILLENBÄR brille baer
+N NOTE noten schulnote geldscheine notenschluessel
+V STAMM baumstaemme indianertipi baumkrone stammbaum
+V STEUER lenkrad schiffssteuer muenzen cockpit
+D FENSTERGLAS fenster wasserglas
+V LINSE linsensuppe kontaktlinse kamera lupe
+V HÖREN ohr kopfhoerer stethoskop muschel
+D ERDAPFEL planeterde apfel
+V WURM regenwurm apfelwurm gluehwuermchen kindliest
+D GEISTERBAHN gespenst dampflok
+N WELLE welle lockenhaar surfer stadionwelle
+V MELONE melone melonenhut honigmelone cocktail
+V WÜSTE kamel kaktus duene skorpion
+D HONIGTOPF honig kochtopf
+V GOLF golfloch golfer minigolf golfball
+V LÖFFEL loeffel hase schuhloeffel eisloeffel
+D BOHNENSUPPE gruenebohnen suppe
+V WEINEN babyweint zwiebel taschentuch trauerweide
+D NUSSKUCHEN walnuss kuchen
+N TON toepfern lautsprecher noten stimmgabel
+V MAIS maiskolben popcorn maisfeld tortilla
+V ARZT spritze stethoskop pflaster pillen
+D KIRSCHTORTE kirschen torte
+V BAYERN bier brezel lederhose maerchenschloss
+V PFEIFE trillerpfeife tabakpfeife orgelpfeifen teekessel
+D TASCHENUHR handtasche wanduhr
+V STUFEN wendeltreppe pyramide leiter reisfeld
+D ROSENBLATT rose herbstblatt
+N BERG matterhorn seilbahn bergsteiger eisberg|ALPE
+V LÄUFER laeufer schachlaeufer teppichlaeufer eislaeuferin
+V STARK gewichtheber elefant magnet muskelarm|KRAFT
+D HANDKUSS hand kuss
+V BOHNE kaffeebohnen gruenebohnen kakaobohnen bohnenranke
+V SCHIMMEL schimmelpferd schimmelbrot blauschimmel kutsche
+D KUCHENGABEL kuchen gabel
+V PUMPE luftpumpe wasserpumpe zapfsaeule herzmodell
+D CLOWNFISCH clown fisch
+N KLEBEN klebstoff kaugummiblase briefmarke pflaster
+V ZUCKER zuckerwuerfel zuckerwatte bonbons zuckerruebe
+V WASCHEN waschmaschine haendewaschen autowaschen waschbaer
+D SONNENUHR sonne wanduhr
+V ÄGYPTEN pyramide kamel mumie sphinx
+V POLIZEI handschellen blaulicht polizeihund polizeimuetze
+D KOALABÄR koala baer
+V LAUFEN laeufer wasserhahn turnschuh pinguin
+D GEIGENBOGEN geige pfeilbogen
+N REISEN koffer reisepass flugzeug landkarte
+V SÄGE saege saegefisch kreissaege schnarchen
+V PLATZEN luftballons seifenblasen popcorn reifenpanne
+D ZIEGENKÄSE ziege kaese
+V REIS sushi reisfeld reisschuessel paella
+V FRÜHLING tulpen schmetterling schneegloeckchen vogelnest
+D ZIRKUSPFERD zirkuszelt pferd
+V SCHATZ schatztruhe schatzkarte goldbarren herzballon
+D KAFFEEMÜHLE kaffee windmuehle
+N TROMMEL trommel waschmaschine lostrommel revolver
+V RÄTSEL puzzle kreuzwort sphinx zauberwuerfel
+V TASTE klaviertasten tastatur fernbedienung taschenrechner
+D PANDABÄR panda baer
+V FEUERWEHR feuerwehrauto feuerwehrschlauch feuerwehrhelm katzebaum
+V SCHATTEN sonnenschirm schattenspiel sonnenuhr parkbank
+D POLIZEIAUTO polizeimuetze auto
+V ZAPFEN eiszapfen tannenzapfen zapfsaeule zapfhahn
+D ZUGVOGEL dampflok rotkehlchen
+N SCHMUCK halskette eheringe ohrringe christbaumkugel
+V SCHUPPEN goldfisch gartenschuppen krokodil schuppenhaar
+V KREIS riesenrad donut stonehenge zirkel|RUNDE
+D SEEADLER bergsee adler
+V KARNEVAL clown karnevalsmaske konfetti krapfen
+V WIND windmuehle papierdrachen waescheleine segelschiff|LUFT
+D EISLÖFFEL eiskugeln loeffel
+V JAPAN sushi kirschbluete fuji samurai
+D GEISTERHAUS gespenst haus
+N BRAUT brautstrauss glasschuh hochzeitskutsche kuss
+V SCHREIBEN fueller brief tafel schreibmaschine
+V PAPIER papierblatt zeitung klopapier origami
+D POLIZEIPFERD polizeimuetze pferd
+V PASS reisepass bergpass fussballpass passfoto
+V AUSTRALIEN kaenguru koala bumerang rotfels
+D BIRNBAUM birne baum
+V FAHREN auto fahrrad achterbahn dampflok
+D FENSTERBANK fenster parkbank
+N KERN apfelkern avocado sonnenblumenkerne aprikose
+V KIEFER kieferbaum zaehne haigebiss tannenzapfen
+V PECH schwarzekatze scherben bananenschale pfuetze
 D WASSERMÜHLE wasserhahn windmuehle
 V SCHMELZEN eistropft kerze schneemannschmilzt schokofondue
-D SCHAFSKÄSE schaf kaese
-N TOR fussballtor gartentor burgtor brandenburgertor|TÜR
-V FRISEUR schere foehn kamm zopf
-V SUCHEN lupe metalldetektor ostereier sandnadel
-D BROTKORB brot weidenkorb
-V DECKE wolldecke stuckdecke tischdecke picknick
-V KOCHEN kochtopf koch vulkan spiegelei
-D HONIGMELONE honig melone
-V SCHLAFEN kindschlaeft katzeschlaeft mond bett|TRÄUMEN
-D ZITRONENEIS zitrone eiskugeln
-N BANK parkbank bankgebaeude geldautomat schulbank|GELD
+V HALLOWEEN kuerbisfratze fledermaus gespenst hexenkessel
+D SEELÖWE bergsee loewe
 V HOCHZEIT eheringe brautstrauss torte kuss
-V SCHUH turnschuh stoeckelschuh schlittschuhe gummistiefel
-D SCHNEEBALL schneeflocke basketball
-V FUSS babyfuesse fussball fussspuren stuhlbein
-V GARTEN gartenzwerg giesskanne rasenmaeher tulpen
-D KERZENLICHT kerze gluehbirne
-V AFRIKA elefant loewe trommel giraffe
-D ZIEGENBART ziege bart
-N FLIEGEN adler flugzeug papierdrachen schmetterling
-V TROCKEN duene foehn rissigerboden waescheleine
-V KINO popcorn filmklappe kinosaal brille3d|FILM
-D BROTMESSER brot messer
-V GESUND apfel brokkoli laeufer kindschlaeft
-V WETTER sonne regen blitz wolken|HIMMEL
-D MILCHKAFFEE milch kaffee
-V MALEN pinsel gemaelde buntstifte farbpalette|FARBE KUNST
-D HONIGTOPF honig kochtopf
-N KNOPF hemdknopf fahrstuhlknopf roterknopf puppe
-V JUNG babylacht kueken welpen keimling|BABY
-V GLAS wasserglas fensterputzen brille gurkenglas
-D PANDABÄR panda baer
-V LAUT presslufthammer trompete loewe babyweint|LÄRM
-V ZOO elefant giraffe affe pinguin
-D KETTENSÄGE halskette saege
-V OSTERN ostereier hase lamm narzissen
+D SCHUHLÖFFEL turnschuh loeffel
+N SPITZE eisberg bleistift spitzendeckchen eiffelturm
+V SILVESTER feuerwerk sekt schornsteinfeger wanduhr
+V STOPP stoppschild ampel handstopp bremspedal
+D BIERGLAS bier wasserglas
+V SCHNECKE schnecke zimtschnecke wendeltreppe ohr
+D PUPPENHAUS puppe haus
+D PILZSUPPE pilz suppe
 D ADLERNEST adler vogelnest
-N RING eheringe boxring saturn turnringe
-V SPRINGEN kaenguru frosch trampolin delfin
-V NAGEL nagel fingernagel hammer nagellack
-D SONNENUHR sonne wanduhr
-V MÜDE gaehnen faultier kaffee augenringe|MATT
-V STRAUSS straussvogel blumenstrauss straussenei brautstrauss
-D BRIEFTASCHE brief handtasche
-V KARTE landkarte spielkarten speisekarte postkarte
-D SCHAFWOLLE schaf wolle
-N DUNKEL hoehle maulwurf sonnenbrille mond|FINSTER
-V ZIRKUS clown zirkuszelt jongleur loewe
-V EIS eiskugeln eiszapfen eisbaer schlittschuhe
-D MUSCHELKETTE muschel halskette
-V WEINEN babyweint zwiebel taschentuch trauerweide
-V SCHWIMMEN ente goldfisch schwimmer papierboot
-D GOLDRING goldbarren eheringe
-V GEBURTSTAG torte geschenk luftballons partyhut
-D ZIEGENKÄSE ziege kaese
-N STERN sterne seestern christbaumspitze sheriffstern
-V TRINKEN kaffee wasserglas babyflasche kamel
-V BIRNE birne gluehbirne birnbaum lampe
-D TASCHENUHR handtasche wanduhr
-V PLATTE schallplatte herdplatte kaeseplatte tischtennis
-V FEDER feder schreibfeder sprungfeder kissen
-D SONNENSCHIRM sonne regenschirm
-V GRABEN maulwurf bagger schaufel hundgraebt|BUDDELN
-D AMEISENBÄR ameise baer
-N SCHARF chili messer adler senf
-V SCHLÜSSEL schluessel schraubenschluessel notenschluessel schatztruhe
-V REITEN reiter kamelreiter hexebesen surfer
-D GOLDKETTE goldbarren halskette
-V BLATT herbstblatt papierblatt kleeblatt kreissaege
-V KNOTEN schnuersenkel krawatte seemannsknoten brezel
-D MONDRAKETE mond rakete
-V WASCHEN waschmaschine haendewaschen autowaschen waschbaer
-D KIRSCHTORTE kirschen torte
-N TASCHE handtasche kaenguru schulranzen taschenlampe
-V STECHEN biene muecke rose spritze
-V WÜSTE kamel kaktus duene skorpion
-D REGENSCHIRM regen sonnenschirm
-V WACHSEN keimling babylacht messlatte bohnenranke
-V LAUFEN laeufer wasserhahn turnschuh pinguin
-D WASSERMELONE wasserglas melone
-V BRENNEN kerze lagerfeuer brennnessel streichholz
-D NAGELSCHERE nagel schere
-N KETTE halskette fahrradkette lichterkette ankerkette|PERLE
-V ANGELN angler angelhaken angelrute katzeglas
-V BAUEN baukran sandburg vogelnest biber
-D PAPIERKORB papierblatt weidenkorb
-V DREHEN karussell kreisel windmuehle ballerina|TANZEN
-V ZIEHEN tauziehen magnet kutsche korkenzieher
+D VULKANINSEL vulkan insel
+D ZAHNKRONE zaehne krone
 D TASCHENBUCH handtasche buch
-V ARZT spritze stethoskop pflaster pillen
-D ROSENBLATT rose herbstblatt
-N WARTEN warteschlange haltestelle wecker hundtuer
-V SCHNEIDEN schere messer rasenmaeher saege
-D WASSERBALL wasserhahn basketball
-D GEIGENBOGEN geige pfeilbogen
-D ZWIEBELRING zwiebel eheringe
-D ZIEGENMILCH ziege milch
+D BUTTERBROT butter brot
+D WEINBERG weinflasche matterhorn
+D HANDBALL hand basketball
+D MUSCHELKETTE muschel halskette
+D HUNDEKUCHEN hund kuchen
+D FEUERLEITER lagerfeuer leiter
+D GLÜHWURM gluehbirne regenwurm
+D SPIEGELEI handspiegel eierkarton
+D SCHWEINEOHR schwein ohr
+D STEINHAUS kiesel haus
+D SUPPENLÖFFEL suppe loeffel
+D ADLERAUGE adler auge
 D SONNENBRILLE sonne brille
-D BIENENKORB biene weidenkorb
-D KAFFEEMÜHLE kaffee windmuehle
+D MONDRAKETE mond rakete
+D KUTSCHPFERD kutsche pferd
+D FINGERNAGEL fingerzeig nagel
+D HONIGBROT honig brot
+D ROLLSTUHL teigrolle stuhl
+D MASKENBALL karnevalsmaske basketball
+D ZIEGENMILCH ziege milch
+D FEUERKÄFER lagerfeuer hirschkaefer
+D REGENSCHIRM regen sonnenschirm
+D KAFFEEBOHNE kaffee gruenebohnen
+D ZITRONENEIS zitrone eiskugeln
+D KARTENHAUS spielkarten haus
+D ZAHNSTEIN zaehne kiesel
+D NUDELSUPPE nudeln suppe
+D SONNENSCHIRM sonne regenschirm
+D BRIEFTASCHE brief handtasche
+D KATZENAUGE katze auge
+D KIRSCHBAUM kirschen baum
+D BROTMESSER brot messer
+D SPIEGELBILD handspiegel gemaelde
+D KETTENSÄGE halskette saege
+D ZIEGENBART ziege bart
+D NACHTTISCH mond tisch
+D ZWIEBELRING zwiebel eheringe
+D KUGELFISCH discokugel fisch
+D TULPENFELD tulpen maisfeld
+D TREPPENHAUS wendeltreppe haus
+D ZAHNBÜRSTE zaehne haarbuerste
+D FLIEGENPILZ fliege pilz
+D SONNENBLUME sonne blume
+D TASCHENLAMPE handtasche lampe
+D WASSERMELONE wasserglas melone
+D ORANGENBAUM orange baum
+D KLEIDERHAKEN kleid angelhaken
+D SCHAFSKÄSE schaf kaese
+D TÜRSCHLOSS tuer maerchenschloss
+D FROSCHKÖNIG frosch schachkoenig
+D GIFTSCHLANGE giftflasche schlange
+D KERZENLICHT kerze gluehbirne
+D SCHATZINSEL schatztruhe insel
+D KIRSCHKUCHEN kirschen kuchen
+D MILCHKAFFEE milch kaffee
+D SCHWERTFISCH schwert fisch
+D ZWIEBELSUPPE zwiebel suppe
+D ZITRONENBAUM zitrone baum
+D TOMATENSUPPE tomate suppe
 `.trim().split("\n"),
 // Schatzbilder: je neun Level eins, aus art/puzzle/
 B:"riff luftinseln venedig nordlicht eisvogel kirschsee karussell papageien savanne santorini weihnachtsmarkt unterwasserstadt eichhoernchen tulpen japangarten baumhaus dampflok neuschwanstein pinguine lavendel bonbonladen schildkroete sternennacht rotpanda hexenkueche ballone provence kopenhagen wasserfall fuechse spielzeugladen palmenstrand hausboot rehe gewuerzbasar seerosen alpendorf papageitaucher havanna buntglas amalfi goldwald konditorei dolomiten schmetterlinge leuchtturm viadukt welpen fjord blumenladen pagode winterhafen buchladen riffinsel woelfe toskana bergsee pariscafe murmeltiere oase schlittschuhe imkerwiese highlands katzenfenster reisterrassen schwaene kaeferwiese speicherstadt sonnenblumen rosenbogen tauchgang markt island herbstwald papierwald atelier tropenhafen segeln pferde weinberge muehle weihnachtszimmer gartenbank rotturm maeuse stube kanal seealpen picknick winterwald".split(" ")};
