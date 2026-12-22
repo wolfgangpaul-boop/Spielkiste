@@ -10,6 +10,7 @@ const W=1104,H=1860,KAI=1335;
 const INS=[[200,1020,200,84],[885,860,305,142],[885,1172,180,84],[885,607,122,56],[405,300,232,104]];
 const STEG=[[170,262,1228],[502,572,1228],[830,922,1238]];
 const TIEF=1284,RUMPF=15;// so nah kommen Boote an die Kaimauer, so viel Abstand brauchen sie von Land und Stegen
+const ANKER=[122,1208],ANKR=[52,88];// hier liegt das Handelsschiff, links vom ersten Steg
 const PLATZ=[[312,1272],[430,1266],[646,1262],[756,1254]];// Liegeplätze der vier Boote
 const LICHT=[590,1340],NEBEL=[430,690,830,960,1700];// so weit reicht die Sicht je Leuchtturmstufe
 const BOOTE=[{n:'Ruderboot',cap:4,v:105,weit:800,L:132},{n:'Segelkutter',cap:5,v:135,weit:1200,L:150},{n:'Fischkutter',cap:7,v:165,weit:1700,L:165},{n:'Dampfkutter',cap:9,v:195,weit:2400,L:185}];
@@ -36,12 +37,13 @@ const hell=(s,x,y,r)=>dist(x,y,LICHT[0],LICHT[1])<sicht(s)-(r||0);
 // ---------- Wasser und Wege ----------
 function frei(x,y){if(x<34||x>W-34||y<70||y>TIEF)return false;
  for(const[a,b,c,d]of INS){const u=(x-a)/(c+RUMPF),v=(y-b)/(d+RUMPF);if(u*u+v*v<1)return false}
+ {const u=(x-ANKER[0])/ANKR[0],v=(y-ANKER[1])/ANKR[1];if(u*u+v*v<1)return false}
  for(const[a,b,c]of STEG)if(x>a-RUMPF&&x<b+RUMPF&&y>c-RUMPF)return false;return true}
 // Punkt ins nächste freie Wasser schieben, bei s auch aus dem Nebel
 function schieb(x,y,s){for(let i=0;i<5;i++){
   if(s){const R=sicht(s)-30,d=dist(x,y,...LICHT);if(d>R){x=LICHT[0]+(x-LICHT[0])*R/d;y=LICHT[1]+(y-LICHT[1])*R/d}}
   x=Math.max(36,Math.min(W-36,x));y=Math.max(72,Math.min(TIEF-1,y));
-  for(const[a,b,c0,d0]of INS){const c=c0+RUMPF,d=d0+RUMPF;let u=(x-a)/c,v=(y-b)/d,q=Math.hypot(u,v);if(q<1.02){if(q<.01){u=0;v=1;q=1}x=a+u/q*1.04*c;y=b+v/q*1.04*d}}
+  for(const[a,b,c0,d0]of[...INS,[...ANKER,ANKR[0]-RUMPF,ANKR[1]-RUMPF]]){const c=c0+RUMPF,d=d0+RUMPF;let u=(x-a)/c,v=(y-b)/d,q=Math.hypot(u,v);if(q<1.02){if(q<.01){u=0;v=1;q=1}x=a+u/q*1.04*c;y=b+v/q*1.04*d}}
   for(const[a0,b0,c0]of STEG){const a=a0-RUMPF,b=b0+RUMPF,c=c0-RUMPF;if(x>a-2&&x<b+2&&y>c-2){const l=x-a,r=b-x,o=y-c;if(o<Math.min(l,r))y=c-4;else x=l<r?a-4:b+4}}
   if(frei(x,y))break}return[x,y]}
 function klar(a,b){const n=Math.ceil(dist(...a,...b)/10);for(let i=1;i<n;i++)if(!frei(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true}
@@ -62,12 +64,14 @@ function glatt(P,n){for(;n--;){const o=[P[0]];for(let i=1;i<P.length-1;i++)o.pus
 // aus Fingerpunkten eine fahrbare Strecke machen
 function fahrbar(P){const Q=[P[0]];for(let i=1;i<P.length;i++){const s=pfad(Q[Q.length-1],P[i]);for(let j=1;j<s.length;j++)Q.push(s[j])}return glatt(teile(Q,14),5).map((p,i,A)=>i&&i<A.length-1?schieb(p[0],p[1]):p)}
 // ---------- Spielstand ----------
-const fresh=()=>({v:1,t:12,h:0,s:0,turm:0,plots:[null,null,{id:'wohn',l:1},null,null,null,null,null],boote:[{}],rate:[0,0,0],zeit:0,at:Date.now()});
+const fresh=()=>({v:1,t:12,h:0,s:0,turm:0,plots:[null,null,{id:'wohn',l:1,eig:1},null,null,null,null,null],boote:[{}],rate:[0,0,0],zeit:0,at:Date.now()});
 const stufe=(s,id)=>s.plots.reduce((m,p)=>p&&p.id===id?Math.max(m,p.l):m,0);
 const wert=(s,id)=>HAUS[id].v[stufe(s,id)];
 const cap=(s,i)=>BOOTE[i].cap+wert(s,'lager');
 const leute=s=>s.plots.reduce((a,p)=>a+(p&&p.id==='wohn'?HAUS.wohn.v[p.l]:0),0);
-const miete=s=>leute(s)*MIETE*(1+.5*s.turm);
+// Fietes eigene Hütte (eig) bringt keine Miete. Erst Häuser, in die andere Leute ziehen, zahlen: jedes für sich alle TAKT Sekunden
+const TAKT=6,zins=(s,i)=>{const p=s.plots[i];return p&&p.id==='wohn'&&!(p.eig&&p.l<2)?HAUS.wohn.v[p.l]*MIETE*(1+.5*s.turm):0};
+const miete=s=>s.plots.reduce((a,_,i)=>a+zins(s,i),0);
 const summe=s=>s.plots.reduce((a,p)=>a+(p?p.l:0),0);
 const offen=(s,i)=>!!s.plots[i]||REIHE.indexOf(i)<=summe(s);
 const freier=s=>{const i=REIHE.find(i=>!s.plots[i]&&offen(s,i));return i==null?-1:i};
@@ -75,7 +79,7 @@ const kapitaene=s=>s.boote.reduce((a,b)=>a+(b.kap?1:0),0);
 const kann=(s,c)=>!!c&&s.t>=c[0]&&s.h>=c[1]&&s.s>=c[2];
 const zahl=(s,c)=>{s.t-=c[0];s.h-=c[1];s.s-=c[2]};
 const wahl=s=>Object.keys(HAUS).filter(id=>HAUS[id].viele||!stufe(s,id));
-function bau(s,i,id){const p=s.plots[i],l=p?p.l:0;id=p?p.id:id;if(!p&&(!offen(s,i)||!wahl(s).includes(id)))return false;const c=HAUS[id].c[l];if(!kann(s,c))return false;zahl(s,c);s.plots[i]={id,l:l+1};
+function bau(s,i,id){const p=s.plots[i],l=p?p.l:0;id=p?p.id:id;if(!p&&(!offen(s,i)||!wahl(s).includes(id)))return false;const c=HAUS[id].c[l];if(!kann(s,c))return false;zahl(s,c);s.plots[i]=Object.assign({},p,{id,l:l+1});
  while(s.boote.length<1+stufe(s,'werft'))s.boote.push({});return true}
 function heuer(s,i){const b=s.boote[i],c=KAPITAEN[i].c;if(!b||b.kap||!kann(s,c))return false;zahl(s,c);b.kap=1;return true}
 function bauTurm(s){const c=TURM.c[s.turm];if(!kann(s,c))return false;zahl(s,c);s.turm++;return true}
@@ -107,7 +111,8 @@ function kurs(s,w,i){const W=s.boote[i].weg||[PLATZ[i],[PLATZ[i][0],1000]],L=[];
  L.sort((a,b)=>a[0]-b[0]);const o=[];let p=PLATZ[i],l=0;for(const[,d]of L){if(o.length>=cap(s,i))break;const q=schieb(d.x,d.y,s),e=laenge(pfad(p,q));if(l+e>BOOTE[i].weit)continue;l+=e;p=q;o.push(d)}return o}
 function wasser(w,s){for(let i=0;i<40;i++){const x=200+w.rnd()*690,y=140+w.rnd()*1080;if(frei(x,y)&&hell(s,x,y,90)&&w.dinge.every(d=>dist(x,y,d.x,d.y)>70))return[x,y]}return[500,1150]}
 const FANG=k=>k==='stein'||k==='truhe'?56:46;
-function tick(s,w,dt){w.z+=dt;s.zeit+=dt;s.t+=miete(s)*dt;
+function tick(s,w,dt){w.z+=dt;schiffe(s,w,dt);s.zeit+=dt;
+ s.plots.forEach((_,i)=>{const m=zins(s,i),u=w.z+i*.8;if(m&&Math.floor(u/TAKT)!==Math.floor((u-dt)/TAKT)){const g=Math.round(m*TAKT);s.t+=g;w.ev.push({e:'miete',p:i,g})}});
  w.dinge=w.dinge.filter(d=>d.da);for(const k in MENGE){const n=w.dinge.reduce((a,d)=>a+(d.k===k?1:0),0);if(n>=MENGE[k][s.turm])w.nach[k]=0;else if((w.nach[k]=(w.nach[k]||0)+dt)>(k==='truhe'?50:k==='perle'?9:3.2)/(1+.3*kapitaene(s))){w.nach[k]=0;neues(s,w,k)}}
  const gd=w.dinge.find(d=>d.k==='gold');if(gd){gd.rest-=dt;if(gd.rest<=0)gd.da=0}else if((w.gold-=dt)<=0&&s.fahrten>4){const[x,y]=wasser(w,s);w.dinge.push({k:'gold',x,y,da:1,rest:24,neu:w.z});w.gold=75+w.rnd()*50;w.ev.push({e:'gold'})}
  for(const b of w.boote){const B=BOOTE[b.i];if(b.st==='liegt'){let d=-Math.PI/2-b.a;d=Math.atan2(Math.sin(d),Math.cos(d));b.a+=d*Math.min(1,dt*3);if(s.boote[b.i].kap&&!w.halt){b.warte=(b.warte||0)+dt;if(b.warte>2.5&&(b.warte*2|0)!==((b.warte-dt)*2|0)){const L=kurs(s,w,b.i);if(L.length>2||L.length&&b.warte>7){for(const d of L)d.fuer=b.i;schick(s,w,b.i,L.map(d=>[d.x,d.y]),1)}}}continue}
@@ -115,13 +120,27 @@ function tick(s,w,dt){w.z+=dt;s.zeit+=dt;s.t+=miete(s)*dt;
   const n=b.P[Math.min(b.P.length-1,b.p+3)];if(dist(b.x,b.y,...n)>4)b.ziel=Math.atan2(n[1]-b.y,n[0]-b.x);
   let da=(b.ziel||0)-b.a;da=Math.atan2(Math.sin(da),Math.cos(da));b.a+=da*Math.min(1,dt*6);
   if(b.p<b.sam)for(const d of w.dinge)if(d.da&&(ladung(b.fr)<cap(s,b.i)||d.k==='gold')&&dist(b.x,b.y,d.x,d.y)<FANG(d.k)&&hell(s,d.x,d.y,20)){d.da=0;b.fr.push(d.k);w.ev.push({e:'nimm',i:b.i,k:d.k,x:d.x,y:d.y,m:ertrag(s,b.fr,b.auto).n.pop()})}
-  if(b.p>=b.P.length-1){const{g}=ertrag(s,b.fr,b.auto);s.t+=g[0];s.h+=g[1];s.s+=g[2];if(b.fr.length)w.ev.push({e:'lade',i:b.i,fr:b.fr,g});s.sum=(s.sum||[0,0,0]).map((v,j)=>v+g[j]);b.fr=[];b.st='liegt'}}
+  if(b.p>=b.P.length-1){const{g}=ertrag(s,b.fr,b.auto);s.t+=g[0];s.h+=g[1];s.s+=g[2];const an=liefere(s,b.fr,b.auto);if(b.fr.length)w.ev.push({e:'lade',i:b.i,fr:b.fr,g,an});s.sum=(s.sum||[0,0,0]).map((v,j)=>v+g[j]);b.fr=[];b.st='liegt'}}
  // Ertrag je Sekunde merken (für die Zeit ohne Spieler)
  w.mess=(w.mess||0)+dt;if(w.mess>=60){const x=s.sum||[0,0,0];s.rate=s.rate.map((v,j)=>v?v*.6+.4*x[j]/w.mess:x[j]/w.mess);s.sum=[0,0,0];w.mess=0}}
-// Zeit ohne Spieler: Miete und ein kleiner Teil des Fangs, mehr mit jedem Kapitän, bis zu vier Stunden, mit Lagerhaus länger
-function weg(s,sek){sek=Math.min(sek,(4+2*stufe(s,'lager'))*3600);if(sek<90)return null;const g=s.rate.map((r,j)=>Math.floor((r*(.08+.07*kapitaene(s))+(j?0:miete(s)))*sek));g.forEach((x,j)=>{if(j===0)s.t+=x;else if(j===1)s.h+=x;else s.s+=x});return g[0]+g[1]+g[2]?g:null}
+// ---------- Handelsschiffe: drei am Tag, jedes will bestimmte Waren. Was die Boote davon ausladen, zählt mit, Ketten zählen doppelt und dreifach ----------
+const JE_TAG=3,heute=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const kommt=s=>s.turm>1&&stufe(s,'werft')>0;
+function bestellung(s,rnd){const nr=s.schiff.nr,F=s.boote.reduce((a,_,i)=>a+cap(s,i),0),K=['hering','holz','stein','thun'],o={},n=Math.min(3,nr+1);if(s.turm>2)K.push('perle');for(let i=0;i<n;i++){const k=K.splice(Math.floor(rnd()*K.length),1)[0];o[k]=Math.max(3,Math.round(F*(1.1+.25*nr)/n*(k==='perle'?.35:k==='thun'?.8:1)))}return o}
+const lohnSchiff=s=>{const g=[0,0,0];for(const k in s.schiff.will){const n=s.schiff.will[k],l=lohn(s,k);g[0]+=n*(l[0]+l[1]*(4+4*s.turm)+l[2]*(7+7*s.turm));g[1]+=n*l[0]?n*.5:0;g[2]+=n*l[0]?n*.3:0}return g.map((v,j)=>j?Math.round(v):Math.round(v/10)*10)};
+function schiffe(s,w,dt){const q=s.schiff=s.schiff||{tag:'',nr:0},t=(w.tag&&w.tagz>w.z)?w.tag:(w.tagz=w.z+5,w.tag=api.heute());if(!kommt(s))return;if(q.tag!==t&&!q.will){q.tag=t;q.nr=0}
+ let h=w.schiff;if(!h){if(q.will)h=w.schiff={x:ANKER[0],y:ANKER[1],a:-Math.PI/2,st:'liegt'};else if(q.nr<JE_TAG&&(w.pause=(w.pause==null?12:w.pause)-dt)<=0){const y=Math.max(150,LICHT[1]-sicht(s)+20);q.will=bestellung(s,w.rnd);q.hat={};h=w.schiff={x:470,y,a:Math.PI/2,st:'kommt',p:0,P:glatt(teile([[470,y],[455,900],[440,1120],[300,1168],[190,1160],[130,1175],ANKER],14),9)};w.ev.push({e:'schiff'})}else return}
+ if(h.st==='liegt'){let d=-Math.PI/2-h.a;h.a+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*1.2);if(Object.keys(q.will).every(k=>(q.hat[k]||0)>=q.will[k])){const g=lohnSchiff(s);s.t+=g[0];s.h+=g[1];s.s+=g[2];w.ev.push({e:'schiffvoll',g});q.will=null;q.nr++;s.schiffe=(s.schiffe||0)+1;w.pause=35;const y=Math.max(150,LICHT[1]-sicht(s)-60);h.st='geht';h.p=0;h.P=glatt(teile([[h.x,h.y],[130,1150],[260,1150],[430,1130],[455,900],[470,y]],14),9)}return}
+ let r=(h.st==='kommt'?125:150)*dt;while(r>0&&h.p<h.P.length-1){const n=h.P[h.p+1],d=dist(h.x,h.y,...n);if(d<=r){h.x=n[0];h.y=n[1];h.p++;r-=d}else{h.x+=(n[0]-h.x)*r/d;h.y+=(n[1]-h.y)*r/d;r=0}}
+ const n=h.P[Math.min(h.P.length-1,h.p+4)];if(dist(h.x,h.y,...n)>5){let d=Math.atan2(n[1]-h.y,n[0]-h.x)-h.a;h.a+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*2)}
+ if(h.p>=h.P.length-1){if(h.st==='kommt')h.st='liegt';else w.schiff=null}}
+// Ausgeladene Waren zählen für die Bestellung, sobald das Schiff bestellt hat
+function liefere(s,fr,auto){const q=s.schiff;if(!q||!q.will)return null;const n=ertrag(s,fr,auto).n,o={};fr.forEach((k,i)=>{if(q.will[k]&&(q.hat[k]||0)<q.will[k]){q.hat[k]=Math.min(q.will[k],(q.hat[k]||0)+n[i]);o[k]=1}});return Object.keys(o)}
+// Zeit ohne Spieler: Eine ganze Nacht bringt so viel wie 5 bis 15 Minuten Spielen, mehr mit jedem Kapitän und Lagerhaus.
+// Mehr darf es nicht sein, sonst kauft der erste Morgen die ganze Stadt
+function weg(s,sek){sek=Math.min(sek,(4+2*stufe(s,'lager'))*3600);if(sek<90)return null;const g=s.rate.map((r,j)=>Math.floor((r+(j?0:miete(s)))*(.01+.0035*kapitaene(s))*sek));g.forEach((x,j)=>{if(j===0)s.t+=x;else if(j===1)s.h+=x;else s.s+=x});return g[0]+g[1]+g[2]?g:null}
 // Vorschau beim Malen: was sammelt das Boot auf diesem Weg ein, in dieser Reihenfolge
 function vorschau(s,w,i,P){const c=cap(s,i),o=[],F=teile(P.length>1?P:[P[0],P[0]],8),gem=new Set();let n=0;for(const p of F)for(const d of w.dinge)if(!gem.has(d)&&zeig(s,d)&&dist(p[0],p[1],d.x,d.y)<FANG(d.k)&&(n<c||d.k==='gold')){gem.add(d);o.push(d);if(d.k!=='gold')n++}return o}
-const api={W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,KAPITAEN,REIHE,offen,freier,kapitaene,heuer,kurs,ertrag,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
+const api={W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,JE_TAG,heute,lohnSchiff,ANKER,KAPITAEN,REIHE,offen,freier,kapitaene,heuer,kurs,ertrag,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,zins,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
 if(typeof module!=='undefined')module.exports=api;else root.ProbeCore=api;
 })(this);
