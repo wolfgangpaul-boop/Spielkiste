@@ -10,7 +10,8 @@ const GEBIETE=[
  {id:'imkerei',a:'Die',n:'Imkerei',ding:{klee:'Klee',raps:'Raps',heide:'Heide',korn:'Kornblume',lav:'Lavendel',krokus:'Krokus',mohn:'Mohn',apfel:'Apfelbaum',sonne:'Sonnenblume',stern:'Sternblume'}},
  {id:'wald',a:'Der',n:'Wald',ding:{moos:'Moos',farn:'Farn',erdbeer:'Walderdbeere',pilz:'Fliegenpilz',glocke:'Glockenblume',heidel:'Heidelbeere',finger:'Fingerhut',birke:'Birke',tanne:'Tanne',eiche:'Goldeiche'}},
  {id:'hof',a:'Der',n:'Bauernhof',ding:{salat:'Salat',moehre:'Möhren',weizen:'Weizen',tomate:'Tomaten',kohl:'Rotkohl',mais:'Mais',melone:'Melonen',birne:'Birnbaum',kirsche:'Kirschbaum',riese:'Riesenkürbis'}},
- {id:'wein',a:'Der',n:'Weinberg'},{id:'alm',a:'Die',n:'Bergalm'}],GEBAUT=3,STUFEN=10;
+ {id:'wein',a:'Der',n:'Weinberg',ding:{thymian:'Thymian',ringel:'Ringelblume',rose:'Rose',arti:'Artischocke',feige:'Feigenbaum',olive:'Olivenbaum',zitrone:'Zitronenbaum',weiss:'Weiße Trauben',blau:'Blaue Trauben',goldt:'Goldtrauben'}},
+ {id:'alm',a:'Die',n:'Bergalm',ding:{zahn:'Löwenzahn',enzian:'Enzian',alpen:'Alpenrose',distel:'Silberdistel',glocken:'Schneeglöckchen',preisel:'Preiselbeere',edel:'Edelweiß',laerche:'Lärche',zirbe:'Zirbe',kristall:'Kristallblume'}}],GEBAUT=5,STUFEN=10;
 // ---------- Der Honigbaum: je Gebiet drei Äste, die für immer und überall gelten. c = Preis im Maß des Gebiets ----------
 const BAUM=[
  {id:'flink',g:0,c:900,n:'Flinke Bienen',t:'Die Gläser füllen sich viel schneller.'},
@@ -66,9 +67,11 @@ function hof(){const feld=FELD.map(()=>0);STUECK[0].forEach(i=>feld[i]=1);feld[K
 function fresh(){ort(1,0);return Object.assign({v:4,t:0,tal:1,g:0,auf:1,hoefe:[],baum:{},krone:0},hof(),{schub:0,wind:0,ei:0,eit:0,tips:{},at:Date.now()})}
 // Stände der Fassung mit nur einem Gebiet behalten alles, der Wald steht dann offen
 function laden(o){if(!o||!o.feld||o.v!==3&&o.v!==4)return fresh();const s=Object.assign(fresh(),o);if(o.v===3){s.v=4;s.auf=o.gebiet?2:1;delete s.gebiet}ort(s.tal,s.g);return s}
-function reise(s,g){if(g===s.g||g>=s.auf||g>=GEBIETE.length)return false;const h={r:jeSek(s)};for(const k of HF)h[k]=s[k];s.hoefe[s.g]=h;s.g=g;ort(s.tal,g);const n=s.hoefe[g]||hof();for(const k of HF)s[k]=n[k];s.hoefe[g]=null;return true}
+function reise(s,g){if(g===s.g||g>=s.auf||g>=GEBIETE.length)return false;const h={r:jeSek(s)};for(const k of HF)h[k]=s[k];s.hoefe[s.g]=h;s.g=g;ort(s.tal,g);const n=s.hoefe[g]||hof();for(const k of HF)s[k]=n[k];s.hoefe[g]=null;s.ei=s.eit=0;return true}
+// Ist auf der Bergalm alles frei, führt der Weg in ein neues Tal
+const reif=s=>s.g===GEBIETE.length-1&&s.land>=STUECK.length;
 // Ein neues Tal: Land und Taler beginnen neu, der Baum bleibt, und jede Krone verdreifacht für immer alle Einnahmen
-function neuesTal(s){s.krone++;s.tal++;s.t=0;s.auf=1;s.hoefe=[];s.g=0;ort(s.tal,0);Object.assign(s,hof())}
+function neuesTal(s){if(!reif(s)||s.t<preisL(s))return false;s.krone++;s.tal++;s.t=0;s.auf=1;s.hoefe=[];s.g=0;ort(s.tal,0);s.ei=s.eit=0;Object.assign(s,hof());return true}
 // Höchstens acht Stöcke, sonst stünde das Land irgendwann voller Stöcke, die niemand mehr zusammenschieben kann
 const SMAX=5,STOECKE=8,takt=s=>7*(hat(s,'flink')?.6:1)*(hat(s,'flink2')?.7:1);// Sekunden, bis ein Glas voll ist
 const wertB=l=>.3*Math.pow(2.2,l-1),wertS=l=>Math.pow(2.15,l-1);
@@ -82,12 +85,12 @@ const glas=(s,i)=>jeSek(s)*takt(s)*wertS(s.feld[i].s)/kraft(s);
 const frei=s=>s.feld.map((f,i)=>f===1?i:-1).filter(i=>i>=0);
 // Das gekaufte Beet wächst mit, damit man nie hundertmal Klee schieben muss
 const saat=s=>Math.min(STUFEN-2,Math.max(1,s.best-4)+(s.best>2?(hat(s,'duenger')?1:0)+(hat(s,'quelle')?1:0):0));
-const preisB=s=>Math.round(4*Math.pow(2.15,Math.max(1,s.best-4)-1)*Math.pow(1.045,s.nb)*mass(s,(s.best-1)/9)),preisS=s=>Math.round(50*Math.pow(1.9,s.ns)*mass(s,Math.min(1,s.ns/14))),preisL=s=>s.land<STUECK.length?LAND[s.land]*(s.g&&s.land>6?.3:1)*mass(s,s.land/9):s.auf===s.g+1&&s.auf<GEBIETE.length?TOR*(s.g?.1:1)*mass(s,1):null;
+const preisB=s=>Math.round(4*Math.pow(2.15,Math.max(1,s.best-4)-1)*Math.pow(1.045,s.nb)*mass(s,(s.best-1)/9)),preisS=s=>Math.round(50*Math.pow(1.9,s.ns)*mass(s,Math.min(1,s.ns/14))),preisL=s=>s.land<STUECK.length?LAND[s.land]*(s.g&&s.land>6?.3:1)*mass(s,s.land/9):s.auf===s.g+1?TOR*(s.g?.1:1)*mass(s,1):null;
 const nah=(s,i)=>frei(s).sort((a,b)=>Math.hypot(FELD[a].x-FELD[i].x,FELD[a].y-FELD[i].y)-Math.hypot(FELD[b].x-FELD[i].x,FELD[b].y-FELD[i].y))[0];
 function kaufB(s){const c=preisB(s),o=[];if(!frei(s).length||s.t<c)return o;s.t-=c;s.nb++;for(let k=hat(s,'saat')?2:1;k--;){const i=nah(s,K.stock);if(i!=null){s.feld[i]={b:saat(s)};o.push(i)}}return o}
 function kaufS(s){const i=nah(s,K.stock),c=preisS(s);if(i==null||s.t<c||liste(s,'s').length>=STOECKE)return-1;s.t-=c;s.ns++;s.feld[i]={s:1};return i}
 // Das nächste Stück Land, zuletzt das Tor zum nächsten Gebiet
-function kaufL(s){const c=preisL(s);if(c==null||s.t<c)return null;s.t-=c;if(s.land>=STUECK.length){s.auf++;return[]}const L=STUECK[s.land++];for(const i of L)s.feld[i]=1;return L}
+function kaufL(s){const c=preisL(s);if(c==null||s.t<c||reif(s))return null;s.t-=c;if(s.land>=STUECK.length){s.auf++;return[]}const L=STUECK[s.land++];for(const i of L)s.feld[i]=1;return L}
 const preisA=(s,a)=>Math.round(a.c*MASS[a.g]*Math.pow(ZEIT[a.g],[.4,.7,.95][BAUM.filter(b=>b.g===a.g).indexOf(a)]));
 function kaufA(s,id){const a=BAUM.find(a=>a.id===id);if(!a||hat(s,id)||a.g>=s.auf||s.t<preisA(s,a))return false;s.t-=preisA(s,a);s.baum[id]=1;return true}
 const gleich=(a,b)=>!!(a&&b&&(a.b&&a.b===b.b&&a.b<STUFEN||a.s&&a.s===b.s&&a.s<SMAX));
@@ -105,16 +108,17 @@ function tick(s,w,dt){const n=takt(s),wart=hat(s,'rosa')?.8:WARTE;for(const i of
  if((s.wind+=dt)>(hat(s,'wind')?6:14)){s.wind=0;const i=nah(s,K.stock);if(i!=null&&frei(s).length>1){s.feld[i]={b:saat(s)};w.ev.push({e:'wind',i})}}
  if(hat(s,'ordnung')&&(w.ord+=dt)>5){w.ord=0;const p=paar(s);if(p)w.ev.push({e:'ordnung',p})}
  if(hat(s,'gold')&&(w.gold-=dt)<0){w.gold=hat(s,'schwarm')?45:90;w.ev.push({e:'gold'})}
- // Auf dem Bauernhof legen die Hühner Eier. Mehr als drei liegen nie herum
- if(s.g===HOFG&&s.ei<EIER&&(s.eit+=dt)>EITAKT){s.eit=0;s.ei++;w.ev.push({e:'ei'})}
+ // Auf dem Hof findet sich ab und zu etwas zum Antippen, nie mehr als FUND.n auf einmal
+ const fu=FUND[s.g];if(fu&&s.ei<fu.n&&(s.eit+=dt)>fu.t){s.eit=0;s.ei++;w.ev.push({e:'ei'})}
  // Die anderen Gebiete schicken alle 20 Sekunden ihren Wagen
  if((w.fern+=dt)>20){w.fern=0;const t=Math.round(neben(s)*20);if(t){s.t+=t;w.ev.push({e:'fern',t})}}}
 function verkauf(s,w,i,hand){if((w.voll[i]||0)<1)return 0;w.voll[i]=0;const t=Math.max(1,Math.round(glas(s,i)*(hand?2:1)));s.t+=t;w.ev.push({e:'honig',i,t,hand});return t}
-const HOFG=2,EIER=3,EITAKT=30,eiWert=s=>Math.max(1,Math.round(jeSek(s)*12));
+// Bauernhof: Eier der Hühner. Weinberg: ein Bottich voller Trauben. Bergalm: wollige Schafe. n = höchstens, t = Sekunden, w = Wert in Sekunden Einnahmen
+const FUND=[null,null,{n:3,t:30,w:12},{n:1,t:75,w:36},{n:3,t:30,w:12}],eiWert=s=>Math.max(1,Math.round(jeSek(s)*FUND[s.g].w));
 function eiNehmen(s){if(!s.ei)return 0;s.ei--;const t=eiWert(s);s.t+=t;return t}
 const goldWert=s=>Math.round((jeSek(s)+neben(s))*40);
 // Während man weg ist, läuft der Honig weiter: höchstens vier Stunden, mit langen Nächten acht
-function weg(s,sek){const t=sek<30?0:Math.round((jeSek(s)+neben(s))*.5*Math.min(sek,hat(s,'nacht')?28800:14400));s.t+=t;if(s.g===HOFG)s.ei=Math.min(EIER,s.ei+Math.floor(sek/EITAKT));return t}
-const api={EIER,eiWert,eiNehmen,GEBIETE,GEBAUT,STUFEN,BAUM,B,H,FELD,N,SMAX,STOECKE,get K(){return K},get STUECK(){return STUECK},ort,takt,fresh,laden,reise,neuesTal,hat,liste,jeSek,neben,glas,frei,saat,preisB,preisS,preisL,preisA,kaufB,kaufS,kaufL,kaufA,gleich,schieb,zwilling,paar,welt,tick,verkauf,goldWert,weg};
+function weg(s,sek){const t=sek<30?0:Math.round((jeSek(s)+neben(s))*.5*Math.min(sek,hat(s,'nacht')?28800:14400));s.t+=t;const fu=FUND[s.g];if(fu)s.ei=Math.min(fu.n,s.ei+Math.floor(sek/fu.t));return t}
+const api={FUND,reif,eiWert,eiNehmen,GEBIETE,GEBAUT,STUFEN,BAUM,B,H,FELD,N,SMAX,STOECKE,get K(){return K},get STUECK(){return STUECK},ort,takt,fresh,laden,reise,neuesTal,hat,liste,jeSek,neben,glas,frei,saat,preisB,preisS,preisL,preisA,kaufB,kaufS,kaufL,kaufA,gleich,schieb,zwilling,paar,welt,tick,verkauf,goldWert,weg};
 if(typeof module!=='undefined')module.exports=api;else root.BienenCore=api;
 })(this);
