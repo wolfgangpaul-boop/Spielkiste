@@ -13,7 +13,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen drei Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="hafen3d-core.js?v=244"></script><script src="hafen3d-modelle.js?v=244"></script>
+<script src="hafen3d-core.js?v=245"></script><script src="hafen3d-modelle.js?v=245"></script>
 <script>
 /* Spielstand vor der Szene laden: die Küste bestimmt Inseln, Strömungen und Hausfarben. #klippen ist eine eigene Probe direkt am Klippenhafen */
 window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen'),KEY='spielkiste.hafen3d'+(kl?'.klippen':'');if(h.includes('neu')){localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname+location.search+h.replace(/-?neu/,'').replace(/^#-?$/,''))}
@@ -25,7 +25,7 @@ window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen'),KE
  // nach einer Reise oder einem Neubeginn geht es ohne Startbild weiter
  const gleich=!!ss.getItem('h3d');ss.removeItem('h3d');C.kueste(s.kueste);Modelle.palette(s.kueste);return{s,KEY,start:!gleich&&!!s.fahrten}})();
 </script>
-<script src="hafen3d-welt.js?v=244"></script>
+<script src="hafen3d-welt.js?v=245"></script>
 <style>
 /* Hafen als echte 3D-Szene. Regeln aus hafen3d-core.js, eigener Spielstand, hat mit games/hafen.html nichts zu tun */
 html{background:#7fc4d6;position:fixed;inset:0;overflow:hidden}
@@ -269,7 +269,7 @@ function auswahl(i,id0){const zl=C.ziel(s);id0=id0||(zl&&zl.i!=='t'&&!s.plots[i]
 const bau=(id,i)=>id==='t'?{n:s.turm?C.TURM.n:'Leuchtfeuer',c:C.TURM.c}:id==='k'?C.KAPITAEN[+i[1]]:C.HAUS[id];
 const PFEIL='<svg class="pf" viewBox="0 0 34 26" aria-label="danach"><path d="M2 9h15V2l15 11-15 11v-7H2z" fill="#ffc93c" stroke="#2b2a63" stroke-width="2.6" stroke-linejoin="round"/></svg>',symb=k=>`<img src="${A+(ALS[k]==='bretter'?'stamm':ALS[k])}.webp" alt="">`;
 function vergleich(o){const z=o.boot?(j,c)=>`<span class="${c}"><img src="${A}boot${j+1}.webp" alt="">${C.BOOTE[j].n}</span>`:(v,c)=>`<span class="${c}">${fmt(v)}<img src="${A+o.b}.webp" alt=""></span>`,neu=o.n!=null;return`<p>${o.t}</p><div class="vgl${o.boot?' boot':''}">${z(o.a,neu?'':'dann')}${neu?PFEIL+z(o.n,'dann'):''}</div>`}
-function mehrZeig(i){const o=C.nutzen(s,i),e=$('mehr');$('wie').hidden=true;e.hidden=false;e.innerHTML=i==='t'?(s.turm===3?'<p>Vertreibt den letzten Nebel.</p>':`<p>Im Meer findest du</p><div class="vgl"><span class="see">${o.da.map(symb).join('')}</span>${o.neu.length?PFEIL+`<span class="see dann">${o.neu.map(symb).join('')}</span>`:''}</div>`)+(o.m?vergleich(o.m):''):vergleich(o)}
+function mehrZeig(i){const o=C.nutzen(s,i),e=$('mehr');$('wie').hidden=true;e.hidden=false;e.innerHTML=i==='t'?`<p>Im Meer findest du</p><div class="vgl"><span class="see">${o.da.map(symb).join('')}</span>${o.neu.length?PFEIL+`<span class="see dann">${o.neu.map(symb).join('')}</span>`:''}</div>`+(o.m?vergleich(o.m):''):vergleich(o)}
 function nimm(id,ton){if(ton)Sound.play('tap');const i=wahl,p=i==='t'?null:s.plots[i];geist={i,id};geistZeig();const H=bau(id,i),l=id==='t'?s.turm:p?p.l:0;
  $('was').textContent=H.n;$('wie').textContent=id==='k'?'Fährt deinen letzten Weg von allein.':id==='t'?(s.turm===3?'Vertreibt den letzten Nebel.':s.turm?'Leuchtet weiter hinaus aufs Meer.':'Sein Licht vertreibt den Nebel.'):H.was[l&&!(p.eig&&l<2)?1:0];if(l&&(id!=='t'||s.turm))mehrZeig(i);else{$('mehr').hidden=true;$('wie').hidden=false}geist.c=id==='k'?H.c:H.c[l];knopf(true);platz()}
 let kz='';function knopf(neu){if(!geist)return;const ok=C.kann(s,geist.c),z=preis(geist.c)+ok;if(z===kz&&!neu)return;kz=z;$('tun').disabled=!ok;$('tun').innerHTML=(ok?geist.id==='k'?'<b>Einstellen</b>':'<b>Bauen</b>':'')+preis(geist.c);for(const e of $('reihe').children){e.classList.toggle('an',e.dataset.id===geist.id);const H=C.HAUS[e.dataset.id];e.classList.toggle('geht',!H||C.kann(s,H.c[s.plots[wahl]?s.plots[wahl].l:0]))}}
@@ -318,7 +318,7 @@ function anleitung(){if(start||ruhe>.05||Coach.active()||zug||kam.auf>0||wahl!==
  if(C.kann(s,z.c)){if(z.id==='k'){const q=w.boote[+z.i[1]];sag('heuer','bauen',()=>q.st!=='liegt'?null:px(q.x,q.y,14),'Tippe auf mein Boot. Ein Kapitän kann es für dich fahren.')}
   else if(C.summe(s)+s.turm<3){const o=ort(z.i);if(z.i==='t')sag('turm','turm',()=>px(885,1168,o[1]+20),'Tippe auf die Insel. Das Leuchtfeuer vertreibt den Nebel.');else sag('bau','bauen',()=>px(C.PLOTS[z.i][0],C.PLOTS[z.i][1]-40,30),`Das reicht für ein ${bau(z.id,z.i).n}. Tippe auf das Plus.`)}return}
  const wo=k=>()=>{const d=w.dinge.find(d=>d.k===k&&C.zeig(s,d));return d?px(d.x,d.y,8):null};
- if(s.h<z.c[1])sag('holz','weg',wo('holz'),'Zum Bauen brauchen wir Holz. Fahr zu den Baumstämmen.');else if(s.turm&&s.s<z.c[2])sag('stein','weg',wo('stein'),'Jetzt brauchen wir Steine. Sie liegen bei den Klippen.')}
+ if(s.h<z.c[1])sag('holz','weg',wo('holz'),'Zum Bauen brauchen wir Holz. Fahr zu den Baumstämmen.');else if(s.turm&&s.s<z.c[2])sag('stein','weg',wo('stein'),'Jetzt brauchen wir Steine. Hol welche aus dem Meer.')}
 $('los').onclick=()=>{Sound.play('tap');$('anfang').hidden=true;BO[0].stups=T;anleitung()};
 // ---------- Seekarte: Küsten unter Wolken, jedes Kartenstück nimmt eine Wolke weg ----------
 const ORTE=[[27,81],[71,63.5],[29,46.5],[71,30],[31,14.5]],NAMEN=['Fischerhafen','Klippenhafen','Nebelinsel','Winterhafen','Sturmküste'],WO=[[-21,-7],[19,-12],[-4,11],[22,10],[-24,9]];
