@@ -416,7 +416,7 @@ html[data-skin=steine]{--k-grund:#b9b5b3;--k-ink:#15181c;--k-ts:0 1px 0 rgba(255
 html[data-skin=steine] .bar .btn:not(#bh):not(#bd){border-image:url(assets/steine/teile/stahl-hell.webp) 38 40 44 40 fill/15px 16px 17px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
 /* Bilderpuzzle: grünes Tuch mit Holzrand wie das Puzzlebrett */
 html[data-skin=puzzle]{--k-face:radial-gradient(circle at 50% 35%,#3a6a4c,#254a37 85%);--k-ink:#fff4de;--k-ts:0 1px 2px rgba(0,0,0,.5);--k-border:3px solid #d29a5c;
- --k-sh:inset 0 2px 5px rgba(0,0,0,.45),0 0 0 1px #7a4a20,0 3px 0 1px #6a3e1a,0 7px 10px rgba(0,0,0,.35);--k-sh-down:inset 0 2px 5px rgba(0,0,0,.45),0 0 0 1px #7a4a20;--lm-bar:#2d5440;--lm-ink:#fff4de}
+ --k-sh:inset 0 2px 5px rgba(0,0,0,.45),0 0 0 1px #7a4a20,0 3px 0 1px #6a3e1a,0 7px 10px rgba(0,0,0,.35);--k-sh-down:inset 0 2px 5px rgba(0,0,0,.45),0 0 0 1px #7a4a20;--lm-bar:#5d3a20;--lm-ink:#fff4de}
 /* Malen nach Zahlen: Malpapier und Bleistift */
 html[data-skin=malen]{--k-face:linear-gradient(#fffdf7,#f3ebda);--k-ink:#3a3029;--k-ts:none;--k-border:1px solid #b9ab93;--k-r:8px;
  --k-sh:2px 3px 0 -1px #e6dcc6,2px 3px 0 0 #a89a82,0 7px 12px rgba(0,0,0,.4);--k-sh-down:0 2px 5px rgba(0,0,0,.4);--lm-bar:#f8f1e2;--lm-ink:#3a3029}
@@ -444,3 +444,25 @@ html[data-skin] .lm:not(.lm-fp) .lm-head.bar{background:var(--lm-bar)!important}
 html[data-skin] .lm:not(.lm-fp) .lm-head .lm-title{color:var(--lm-ink)}
 html[data-skin] .lm:not(.lm-fp) .lm-head .lm-total{color:var(--lm-ink)}
 html[data-skin] .gs-tri{background:var(--gs-tri,#4a2a08)}
+
+/* ---------- Eigene Form der Knöpfe (DESIGN.md 5b) ---------- */
+/* Pfeilwege: Zurück ist selbst ein Holzpfeil, wie die Teile auf dem Brett */
+html[data-skin=pfeile] .bar .btn:has(>.ar){background:none!important;box-shadow:none!important;border:solid transparent!important;border-width:0 10px 0 22px!important;border-radius:0!important;
+ border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='112'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23f9d9a4'/%3E%3Cstop offset='1' stop-color='%23efc283'/%3E%3C/linearGradient%3E%3Cg stroke-linejoin='round' stroke-width='7'%3E%3Cpath d='M46 12H104Q114 12 114 22V88Q114 98 104 98H46L7 55Z' transform='translate(0 8)' fill='%235a2f15' stroke='%235a2f15'/%3E%3Cpath d='M46 5H104Q114 5 114 15V85Q114 95 104 95H46L7 50Z' fill='url(%23g)' stroke='%238a4e28'/%3E%3C/g%3E%3C/svg%3E") 0 20 0 50 fill!important;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
+/* Bilderpuzzle: Knöpfe sind Puzzleteile mit Nase */
+html[data-skin=puzzle] :is(.bar .btn,footer.bar .tb:not(:last-child)){position:relative;overflow:visible}
+html[data-skin=puzzle] :is(.bar .btn,footer.bar .tb:not(:last-child))::after{content:'';position:absolute;z-index:1;top:50%;right:-13px;box-sizing:border-box;width:23px;height:23px;margin-top:-12px;border-radius:50%;background:#2c5641;border:3px solid #d29a5c;box-shadow:0 2px 0 #6a3e1a;clip-path:inset(-3px -3px -5px 9.5px);pointer-events:none}
+@media(max-width:699px){html[data-skin=puzzle] .bar .btn:has(>.ar){margin-right:10px}}
+html[data-skin=puzzle] .bar #lvbtn::after{right:auto;left:-13px;clip-path:inset(-3px 9.5px -5px -3px)}
+/* Malen nach Zahlen: lose Blätter mit Eselsohr, jedes liegt ein wenig anders */
+html[data-skin=malen] :is(.bar .btn,#tools .tb){position:relative;border-top-right-radius:0;clip-path:none;transform:rotate(-1.6deg)}
+html[data-skin=malen] :is(.bar #lvbtn,#tools .tb:nth-child(even)){transform:rotate(1.4deg)}
+html[data-skin=malen] :is(.bar .btn,#tools .tb:not(#hint))::after{content:'';position:absolute;top:-1px;right:-1px;width:13px;height:13px;background:linear-gradient(45deg,#e2d6bd 48%,#a89a82 50%,transparent 52%);box-shadow:-1px 1px 2px rgba(60,45,30,.3);pointer-events:none}
+/* Wortgarten: Blattform; Zurück ist am Handy eine Blüte wie die Buchstaben */
+html[data-skin=wortgarten]{--k-r:26px 9px}
+html[data-skin=wortgarten] footer.bar .tb{border-radius:22px 9px}
+@media(max-width:360px){html[data-skin=wortgarten] footer.bar .tb{letter-spacing:-.05em;padding-left:1px;padding-right:1px;border-width:2px}}
+@media(max-width:699px){html[data-skin=wortgarten] .bar .btn:has(>.ar){background:url(art/wortgarten/bluete1.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important;width:58px!important;min-width:58px!important;height:58px!important;min-height:58px!important;margin:-3px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}
+ html[data-skin=wortgarten] .bar .btn:has(>.ar) .ar{width:21px;height:21px}}
+/* Kugelwirbel: runde Taster wie am Automaten */
+html[data-skin=flipper] .rpbtn{border-radius:50%}
