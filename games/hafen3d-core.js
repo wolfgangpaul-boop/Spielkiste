@@ -152,6 +152,11 @@ const leute=s=>s.plots.reduce((a,p)=>a+(p&&p.id==='wohn'?HAUS.wohn.v[p.l]:0),0);
 // Fietes eigene Hütte (eig) bringt keine Miete. Erst Häuser, in die andere Leute ziehen, zahlen: jedes für sich alle TAKT Sekunden
 const TAKT=6,zins=(s,i)=>{const p=s.plots[i];return p&&p.id==='wohn'&&!(p.eig&&p.l<2)?HAUS.wohn.v[p.l]*MIETE*(1+.5*s.turm):0};
 const miete=s=>s.plots.reduce((a,_,i)=>a+zins(s,i),0);
+// Alle je verdienten Taler zählen für die Bestenliste (life), Ausgeben ändert daran nichts
+const taler=(s,g)=>{s.t+=g;s.life=(s.life||0)+g};
+// Häfen von früher kennen life noch nicht: Vermögen und alles Gebaute aus allen Häfen zusammenrechnen
+function nachtragen(s){if(s.life!=null)return s;let g=0;if(s.fahrten||s.kueste>1)for(const[k,h]of[[s.kueste,s],...Object.entries(s.haefen||{})]){const f=KUESTEN[k].f,c=q=>q?rund(q[0]*f):0;g+=h.t||0;for(const p of h.plots||[])if(p)for(let l=p.eig?1:0;l<p.l;l++)g+=c(DORF.HAUS[p.id].c[l]);for(let l=0;l<(h.turm||0);l++)g+=c(DORF.TURM[l]);(h.boote||[]).forEach((b,i)=>{if(b.kap)g+=c(DORF.KAP[i])})}
+ s.life=Math.round(g);return s}
 const summe=s=>s.plots.reduce((a,p)=>a+(p?p.l:0),0);
 const offen=(s,i)=>!!s.plots[i]||REIHE.indexOf(i)<=summe(s);
 const fest=i=>Object.keys(DORF.FEST).find(id=>DORF.FEST[id]===i);// Plätze am Wald und am Fels gehören zu einem bestimmten Haus
@@ -223,7 +228,7 @@ function suche(s,w,i){const zu=d=>{const k=zuBank(d.x,d.y);return k>=0&&BANK[k].
 function wasser(w,s){for(let i=0;i<40;i++){const x=200+w.rnd()*690,y=140+w.rnd()*1080;if(frei(x,y)&&!scholle(x,y)&&hell(s,x,y,90)&&w.dinge.every(d=>dist(x,y,d.x,d.y)>70))return[x,y]}return[500,1150]}
 const FANG=k=>k==='stein'||k==='truhe'?46:36;
 function tick(s,w,dt){w.z+=dt;for(const b of BANK)b.an=Math.max(0,b.an-dt);if(EIS)for(const p of EIS.P)if(p.auf>0)p.auf-=dt;schiffe(s,w,dt);s.zeit+=dt;
- s.plots.forEach((_,i)=>{const m=zins(s,i),u=w.z+i*.8;if(m&&Math.floor(u/TAKT)!==Math.floor((u-dt)/TAKT)){const g=Math.round(m*TAKT);s.t+=g;w.ev.push({e:'miete',p:i,g})}});
+ s.plots.forEach((_,i)=>{const m=zins(s,i),u=w.z+i*.8;if(m&&Math.floor(u/TAKT)!==Math.floor((u-dt)/TAKT)){const g=Math.round(m*TAKT);taler(s,g);w.ev.push({e:'miete',p:i,g})}});
  w.dinge=w.dinge.filter(d=>d.da);gewitter(s,w,dt);for(const k in MENGE){if(k==='silber')continue;const n=w.dinge.reduce((a,d)=>a+(d.k===k?1:0),0);if(n>=menge(s,k))w.nach[k]=0;else if((w.nach[k]=(w.nach[k]||0)+dt)>(k==='truhe'?50:k==='perle'?9:3.2)/(1+.3*kapitaene(s))){w.nach[k]=0;neues(s,w,k)}}
  const gd=w.dinge.find(d=>d.k==='gold');if(gd){gd.rest-=dt;if(gd.rest<=0)gd.da=0}else if((w.gold-=dt)<=0&&s.fahrten>4){const[x,y]=wasser(w,s);w.dinge.push({k:'gold',x,y,da:1,rest:24,neu:w.z});w.gold=75+w.rnd()*50;w.ev.push({e:'gold'})}
  if(!w.dinge.some(d=>d.k==='kiste')&&nachschub(s)&&(w.kiste=(w.kiste==null?14:w.kiste)-dt)<=0){const[x,y]=wasser(w,s);w.dinge.push({k:'kiste',x,y,da:1,neu:w.z});w.kiste=60+w.rnd()*30}
@@ -233,7 +238,7 @@ function tick(s,w,dt){w.z+=dt;for(const b of BANK)b.an=Math.max(0,b.an-dt);if(EI
   let da=(b.ziel||0)-b.a;da=Math.atan2(Math.sin(da),Math.cos(da));b.a+=da*Math.min(1,dt*6);
   BANK.forEach((q,k)=>{if(bojeDa(s,q)&&dist(b.x,b.y,...q.B)<BOJE){if(!q.an)w.ev.push({e:'boje',k});q.an=BRENNT}});
   if(b.p<b.sam)for(const d of w.dinge)if(d.da&&(ladung(b.fr)<cap(s,b.i)||LEICHT(d.k))&&dist(b.x,b.y,d.x,d.y)<FANG(d.k)&&hell(s,d.x,d.y,20,1)){d.da=0;b.fr.push(d.k);w.ev.push({e:'nimm',i:b.i,k:d.k,x:d.x,y:d.y,m:ertrag(s,b.fr,b.auto).n.pop()})}
-  if(b.p>=b.P.length-1){const{g}=ertrag(s,b.fr,b.auto);s.t+=g[0];s.h+=g[1];s.s+=g[2];const an=liefere(s,b.fr,b.auto);if(b.fr.length)w.ev.push({e:'lade',i:b.i,fr:b.fr,g,an,ohne:ertrag(s,b.fr,1).g[0]});s.sum=(s.sum||[0,0,0]).map((v,j)=>v+g[j]);b.fr=[];b.st='liegt';// Nach den ersten Fahrten kennt Fiete den Weg und fährt auch allein
+  if(b.p>=b.P.length-1){const{g}=ertrag(s,b.fr,b.auto);taler(s,g[0]);s.h+=g[1];s.s+=g[2];const an=liefere(s,b.fr,b.auto);if(b.fr.length)w.ev.push({e:'lade',i:b.i,fr:b.fr,g,an,ohne:ertrag(s,b.fr,1).g[0]});s.sum=(s.sum||[0,0,0]).map((v,j)=>v+g[j]);b.fr=[];b.st='liegt';// Nach den ersten Fahrten kennt Fiete den Weg und fährt auch allein
    if(b.i===0&&!s.boote[0].kap&&s.fahrten>1){s.boote[0].kap=1;w.ev.push({e:'kapda',i:0})}}}
  arbeiten(s,w,dt);
  // Ertrag je Sekunde merken (für die Zeit ohne Spieler)
@@ -260,7 +265,7 @@ function bestellung(s,rnd){const nr=s.schiff.nr,F=s.boote.reduce((a,_,i)=>a+cap(
 const lohnSchiff=s=>{const g=[0,0,0];for(const k in s.schiff.will){const n=s.schiff.will[k],l=lohn(s,k);g[0]+=n*(l[0]+l[1]*(4+4*s.turm)+l[2]*(7+7*s.turm));g[1]+=n*l[0]?n*.5:0;g[2]+=n*l[0]?n*.3:0}return g.map((v,j)=>j?Math.round(v):Math.round(v/10)*10)};
 function schiffe(s,w,dt){const q=s.schiff=s.schiff||{tag:'',nr:0},t=(w.tag&&w.tagz>w.z)?w.tag:(w.tagz=w.z+5,w.tag=api.heute());if(!kommt(s))return;if(q.tag!==t&&!q.will){q.tag=t;q.nr=0}
  let h=w.schiff;if(!h){if(q.will)h=w.schiff={x:ANKER[0],y:ANKER[1],a:-Math.PI/2,st:'liegt'};else if(q.nr<JE_TAG&&(w.pause=(w.pause==null?12:w.pause)-dt)<=0){const y=Math.max(150,LICHT[1]-sicht(s)+20),A=y<520?[[720,y],[700,440],[575,690]]:[[470,y]];q.will=bestellung(s,w.rnd);q.hat={};h=w.schiff={x:A[0][0],y,a:Math.PI/2,st:'kommt',p:0,P:glatt(teile([...A,[455,900],[440,1120],[300,1168],[190,1160],[130,1175],ANKER],14),9)};w.ev.push({e:'schiff'})}else return}
- if(h.st==='liegt'){let d=-Math.PI/2-h.a;h.a+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*1.2);if(Object.keys(q.will).every(k=>(q.hat[k]||0)>=q.will[k])){const g=lohnSchiff(s);s.t+=g[0];s.h+=g[1];s.s+=g[2];const st=neueKueste(s)&&s.karte<STUECKE;if(st)s.karte++;w.ev.push({e:'schiffvoll',g,st});q.will=null;q.nr++;s.schiffe=(s.schiffe||0)+1;w.pause=35;const y=Math.max(150,LICHT[1]-sicht(s)-60);h.st='geht';h.p=0;h.P=glatt(teile([[h.x,h.y],[130,1150],[260,1150],[430,1130],[455,900],...(y<520?[[575,690],[700,440],[720,y]]:[[470,y]])],14),9)}return}
+ if(h.st==='liegt'){let d=-Math.PI/2-h.a;h.a+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*1.2);if(Object.keys(q.will).every(k=>(q.hat[k]||0)>=q.will[k])){const g=lohnSchiff(s);taler(s,g[0]);s.h+=g[1];s.s+=g[2];const st=neueKueste(s)&&s.karte<STUECKE;if(st)s.karte++;w.ev.push({e:'schiffvoll',g,st});q.will=null;q.nr++;s.schiffe=(s.schiffe||0)+1;w.pause=35;const y=Math.max(150,LICHT[1]-sicht(s)-60);h.st='geht';h.p=0;h.P=glatt(teile([[h.x,h.y],[130,1150],[260,1150],[430,1130],[455,900],...(y<520?[[575,690],[700,440],[720,y]]:[[470,y]])],14),9)}return}
  if(EIS)brich(w,h.x,h.y,62);let r=(h.st==='kommt'?125:150)*dt;while(r>0&&h.p<h.P.length-1){const n=h.P[h.p+1],d=dist(h.x,h.y,...n);if(d<=r){h.x=n[0];h.y=n[1];h.p++;r-=d}else{h.x+=(n[0]-h.x)*r/d;h.y+=(n[1]-h.y)*r/d;r=0}}
  const n=h.P[Math.min(h.P.length-1,h.p+4)];if(dist(h.x,h.y,...n)>5){let d=Math.atan2(n[1]-h.y,n[0]-h.x)-h.a;h.a+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*2)}
  if(h.p>=h.P.length-1){if(h.st==='kommt')h.st='liegt';else w.schiff=null}}
@@ -268,7 +273,7 @@ function schiffe(s,w,dt){const q=s.schiff=s.schiff||{tag:'',nr:0},t=(w.tag&&w.ta
 function liefere(s,fr,auto){const q=s.schiff;if(!q||!q.will)return null;const n=ertrag(s,fr,auto).n,o={};fr.forEach((k,i)=>{if(q.will[k]&&(q.hat[k]||0)<q.will[k]){q.hat[k]=Math.min(q.will[k],(q.hat[k]||0)+n[i]);o[k]=1}});return Object.keys(o)}
 // Zeit ohne Spieler: Eine ganze Nacht bringt so viel wie 5 bis 15 Minuten Spielen, mehr mit jedem Kapitän und Lagerhaus.
 // Mehr darf es nicht sein, sonst kauft der erste Morgen die ganze Stadt
-function weg(s,sek){sek=Math.min(sek,(4+2*stufe(s,'lager'))*3600);if(sek<90)return null;const g=s.rate.map((r,j)=>Math.floor((r+(j?0:miete(s)))*(.01+.0035*kapitaene(s))*sek));g.forEach((x,j)=>{if(j===0)s.t+=x;else if(j===1)s.h+=x;else s.s+=x});return g[0]+g[1]+g[2]?g:null}
+function weg(s,sek){sek=Math.min(sek,(4+2*stufe(s,'lager'))*3600);if(sek<90)return null;const g=s.rate.map((r,j)=>Math.floor((r+(j?0:miete(s)))*(.01+.0035*kapitaene(s))*sek));g.forEach((x,j)=>{if(j===0)taler(s,x);else if(j===1)s.h+=x;else s.s+=x});return g[0]+g[1]+g[2]?g:null}
 // ---------- Mehrere Häfen: jeder mit eigener Kasse und eigener Stadt ----------
 const HF=['dorf','t','h','s','turm','plots','boote','rate','sum','fahrten','gefahren','schiff','schiffe','karte'];
 const neueKueste=s=>!!KUESTEN[s.kueste+1]&&!(s.haefen&&s.haefen[s.kueste+1]);// ist die nächste Küste noch unentdeckt?
@@ -278,7 +283,7 @@ const nachschub=s=>Object.values(s.haefen||{}).reduce((a,h)=>a+summe(h)/24,0);
 function segle(s,k){if(k===s.kueste||!KUESTEN[k]||!s.haefen[k]&&!(k===s.kueste+1&&bereit(s)))return false;const a={at:Date.now()},n=s.haefen[k]||Object.assign(fresh(),{t:Math.round(25*KUESTEN[k].f),h:4});HF.forEach(f=>{a[f]=s[f];s[f]=n[f]});s.haefen[s.kueste]=a;delete s.haefen[k];s.kueste=k;kueste(k);anpassen(s);s.at=n.at||Date.now();delete s.nebel;return true}
 // Vorschau beim Malen: was sammelt das Boot auf diesem Weg ein, in dieser Reihenfolge
 function vorschau(s,w,i,P){const c=cap(s,i),o=[],F=teile(P.length>1?P:[P[0],P[0]],8),gem=new Set();let n=ladung(w.boote[i].fr);for(const b of BANK)b.vor=0;if(EIS){for(const p of EIS.P)p.vor=0;for(const p of F){const q=scholle(...p);if(q)q.vor=1}}for(const p of F){for(const b of BANK)if(bojeDa(s,b)&&dist(p[0],p[1],...b.B)<BOJE)b.vor=1;for(const d of w.dinge)if(!gem.has(d)&&zeig(s,d)&&dist(p[0],p[1],d.x,d.y)<FANG(d.k)&&(n<c||LEICHT(d.k))){gem.add(d);o.push(d);if(!LEICHT(d.k))n++}}return o}
-const api={FEST:DORF.FEST,BAUM,FELS,BROCKEN,ARBEIT,TEMPO,menge,fest,platzFuer,anpassen,BANK,BRENNT,zuBank,bojeDa,licht,KUESTEN,STUECKE,get KU(){return KU},kueste,STROM,strom,abtrieb,neueKueste,bereit,nachschub,segle,LEICHT,W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,JE_TAG,heute,lohnSchiff,ANKER,KAPITAEN,nutzen,REIHE,offen,freier,kapitaene,heuer,ertrag,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,muehe,EIS:null,STURM:null,STURMR,sturmOrt,imSturm,scholle,zu,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,zins,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
+const api={FEST:DORF.FEST,BAUM,FELS,BROCKEN,ARBEIT,TEMPO,menge,fest,platzFuer,anpassen,nachtragen,BANK,BRENNT,zuBank,bojeDa,licht,KUESTEN,STUECKE,get KU(){return KU},kueste,STROM,strom,abtrieb,neueKueste,bereit,nachschub,segle,LEICHT,W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,JE_TAG,heute,lohnSchiff,ANKER,KAPITAEN,nutzen,REIHE,offen,freier,kapitaene,heuer,ertrag,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,muehe,EIS:null,STURM:null,STURMR,sturmOrt,imSturm,scholle,zu,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,zins,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
 kueste(1);
 if(typeof module!=='undefined')module.exports=api;else root.ProbeCore=api;
 })(this);

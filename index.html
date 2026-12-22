@@ -240,6 +240,8 @@ html.xmas .grp .sect p{padding-left:24px}
 <script>
 {
 // Neue Spiele: Datei in games/ anlegen und hier einen Eintrag ergänzen.
+// Große Beträge kurz: 12.340 Taler, 1,2 Mio. Taler
+const taler=n=>{const k=n<1e6?0:Math.min(5,Math.floor(Math.log10(n)/3));return(k?(n/10**(3*k)).toLocaleString('de-DE',{maximumFractionDigits:1})+' '+['','','Mio.','Mrd.','Bio.','Brd.'][k]:Math.floor(n).toLocaleString('de-DE'))+' Taler'};
 const GAMES=[
  {id:'pfeile',name:'Pfeilwege',unit:n=>n+' Level',
   text:'Tippe die Pfeile an, damit sie herausfliegen. Aber nur, wenn ihr Weg frei ist!',
@@ -294,7 +296,7 @@ const GAMES=[
  {id:'wortgarten',name:'Wortgarten',unit:n=>n+' Level',
   text:'Fahre mit dem Finger über die Blüten und bilde Wörter, bis das Beet voll ist.',
   art:''},
- {id:'hafen3d',name:'Leuchtturmhafen',ohneListe:1,
+ {id:'hafen3d',name:'Leuchtturmhafen',unit:taler,
   text:'Fahr mit Fiete zum Fischen und mach aus dem Strand eine Hafenstadt.',
   art:''},
  {id:'bienen3d',name:'Bienenhof',ohneListe:1,
