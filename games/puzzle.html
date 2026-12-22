@@ -22,7 +22,7 @@ footer.bar{background:linear-gradient(rgba(40,20,8,0),rgba(40,20,8,.55));gap:6px
 #info{display:block;font-size:15px;opacity:.9;font-weight:600}
 #info,.ttl b{white-space:nowrap}
 @media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#info{font-size:14px}}
-footer .tb,header .btn,.pg{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
+footer .tb,header .btn,.pg{position:relative;color:var(--k-ink);font-weight:800;text-shadow:var(--k-ts);background:var(--k-face);box-shadow:var(--k-sh);border:var(--k-border,0);filter:var(--k-f,none)}
 footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:84px;padding:5px 4px 4px;min-height:60px;border-radius:18px;font-size:13px;line-height:1.05}
 footer .tb .ic{display:block;width:32px;height:32px;background:center/contain no-repeat}
 footer .tb{min-height:50px;max-width:92px}
@@ -30,7 +30,7 @@ footer.bar{padding-top:4px}
 @media not ((min-width:900px) and (min-aspect-ratio:5/4)){footer .tb .lb{display:none}}
 footer .tb.on{background:linear-gradient(#ffe28a,#f0b43c 55%,#c98a1e);color:#5a2e0c;text-shadow:0 1px 0 rgba(255,255,255,.5)}
 @media(max-width:360px){footer .tb{font-size:11.5px;min-width:0;letter-spacing:-.2px}footer.bar{gap:5px}}
-footer .tb:active,header .btn:active,.pg:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+footer .tb:active,header .btn:active,.pg:active{transform:translateY(3px);box-shadow:var(--k-sh-down,none)}
 footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 .pg{position:absolute;z-index:3;width:46px;height:64px;border-radius:16px;font-size:34px;line-height:1;padding:0 0 6px;display:grid;place-items:center}
 .pg:disabled{opacity:.35;filter:grayscale(.5)}
