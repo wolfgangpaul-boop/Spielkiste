@@ -347,14 +347,14 @@ const WIP=new Set(['hafen3d','bienen3d']);
 const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball/i.test(g.name+g.id)?'geschick':'ruhe');
 const rankOf=g=>(WIP.has(g.id)?100:0)+(ORDER.includes(g.id)?ORDER.indexOf(g.id):50);
 const inGroup=id=>GAMES.filter(g=>catOf(g)===id).sort((a,b)=>rankOf(a)-rankOf(b));
-function tile(g){const pr=progress(g),w=WIP.has(g.id);return`<button class="game tile${w?' wip':''}" data-id="${g.id}"><span class="pic"><img src="art/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()">${w?'<em class="wipt">In Arbeit</em>':''}</span><b>${hy(g.name)}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':(pr.startsWith('Rekord: ')?'<i class="ic ic-star" aria-hidden="true"></i> '+esc(pr.slice(8)):esc(pr))}</span></button>`}
+function tile(g){const pr=progress(g),w=WIP.has(g.id);return`<button class="game tile${w?' wip':''}" data-id="${g.id}"><span class="pic"><img src="art/kachel/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()">${w?'<em class="wipt">In Arbeit</em>':''}</span><b>${hy(g.name)}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':(pr.startsWith('Rekord: ')?'<i class="ic ic-star" aria-hidden="true"></i> '+esc(pr.slice(8)):esc(pr))}</span></button>`}
 function render(){
  const p=profiles[me];
  $('whoav').outerHTML=p?av(p).replace('class="av"','class="av" id="whoav"'):'<span class="av" id="whoav" style="background:#1d1b2c">?</span>';
  $('whoname').textContent=p?p.name:'Wer spielt?';
  $('hello').textContent=p?'Hallo '+p.name+'!':'Hallo!';
  const last=GAMES.find(g=>g.id===jetzt(LS.get('spielkiste.last','')))||GAMES[0],ps=Object.values(profiles);
- list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
+ list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/kachel/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/kachel/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
  `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} Spieler dabei</small></span>${podium(last)}<span class="arrow"><i class="ic ic-chev"></i></span></button></div>`+
  `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GROUPS.flatMap(gr=>inGroup(gr.id)).sort((a,b)=>WIP.has(a.id)-WIP.has(b.id)).map(tile).join('')+`</div>`;
 }
@@ -413,7 +413,7 @@ const BMODES=[{id:'klassisch',name:'Klassisch'},{id:'zen',name:'Zen',v:p=>(pr(p)
 const pr=p=>(p.progress&&p.progress.bloecke)||{};
 function drawBoard(){
  const g=GAMES.find(x=>x.id===tab);
- $('tabs').innerHTML=GROUPS.flatMap(gr=>inGroup(gr.id)).filter(g=>!g.ohneListe).sort((a,b)=>WIP.has(a.id)-WIP.has(b.id)).map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" role="tab" aria-selected="${x.id===tab}" aria-label="${x.name}" title="${x.name}"><img src="art/${x.id}.webp" alt=""></button>`).join('');
+ $('tabs').innerHTML=GROUPS.flatMap(gr=>inGroup(gr.id)).filter(g=>!g.ohneListe).sort((a,b)=>WIP.has(a.id)-WIP.has(b.id)).map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" role="tab" aria-selected="${x.id===tab}" aria-label="${x.name}" title="${x.name}"><img src="art/kachel/${x.id}.webp" alt=""></button>`).join('');
  $('gname').textContent=g.name;
  const M=g.id==='bloecke'?BMODES.find(m=>m.id===bmode)||BMODES[0]:null;$('bmodes').hidden=!M;
  if(M)$('bmodes').innerHTML=BMODES.map(m=>`<button data-m="${m.id}" class="${m===M?'on':''}">${m.name}</button>`).join('');if(M){const on=$('bmodes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
