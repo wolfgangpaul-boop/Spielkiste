@@ -173,6 +173,7 @@ const D={
  // Wald im Dorf: Baum, Stumpf und der Stamm, den der Holzfäller heimträgt
  fichte:()=>{const b=new Bau();b.zyl(4.6,3.6,16,F.holzd,0,0,0,{n:7});[[22,30,11],[17.5,27,27],[12,24,42]].forEach(([r,h,y],i)=>b.add(new T.ConeGeometry(r,h,10),[0x3f8a4c,0x4b9a4a,0x5fae50][i],0,y+h/2,0,{ry:i*.5,v:.34}));return b},
  laub:()=>{const b=new Bau();baum(b,0,0,1.02);return b},
+ brocken:()=>{const b=new Bau();b.add(new T.CylinderGeometry(9.5,12,15,6),F.stein,0,7.5,0,{sz:.88,v:.3});b.add(new T.CylinderGeometry(7.4,9.6,3.4,6),0xe9e0d2,0,16,0,{sz:.88,v:.15});return b},
  stumpf:()=>{const b=new Bau();b.zyl(7.5,5.6,8,F.holz,0,0,0,{n:9});b.zyl(4.8,4.8,1,F.holzh,0,8,0,{n:9,v:0});return b},
  hering:()=>fisch('hering'),barsch:()=>fisch('barsch'),thun:()=>fisch('thun'),gold:()=>fisch('gold'),
  holz:()=>{const b=new Bau();stamm(b,0,5,-9,66,9,{ry:.35});stamm(b,6,4,12,58,8,{ry:.2});b.kugel(5,F.laub,-14,13,-4,{n:7});return b},

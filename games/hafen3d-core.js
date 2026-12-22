@@ -1,6 +1,6 @@
 // Hafen in 3D: Regeln und Wege ohne Bild und Ton. Läuft im Browser (ProbeCore) und in Node (Rechenspieler).
 // Jede Fahrt wird neu gemalt. Im Meer liegt nur wenig, was eingesammelt ist, ist weg, Neues taucht woanders auf.
-// Gleiches direkt hintereinander zählt immer mehr (Kette), der Laderaum ist knapp. Dadurch kommt es auf den Weg an.
+// Zwei Gleiche hintereinander zählen doppelt, ab drei zählt jedes davon dreifach (Kette). Der Laderaum ist knapp, dadurch kommt es auf den Weg an.
 // Ein Kapitän fährt von allein, aber ohne Kette. An Küsten mit Dorf sucht er sich selbst wechselnde Ziele, sonst fährt er den zuletzt gemalten Weg.
 // Dorf (KUESTEN[k].dorf): Aus dem Meer kommt nur, was dorthin gehört. Holz bringen Holzfäller aus dem Wald, Stein die Steinhauer aus dem Bruch.
 // Jede Ware gibt es erst, wenn das passende Haus steht (TOR).
@@ -23,14 +23,14 @@ const LICHT=[590,1340],NEBEL=[430,690,830,960,1700];// so weit reicht die Sicht 
 const BOOTE=[{n:'Ruderboot',cap:4,v:105,weit:800,L:132},{n:'Segelkutter',cap:5,v:135,weit:1200,L:150},{n:'Fischkutter',cap:7,v:165,weit:1700,L:165},{n:'Dampfkutter',cap:9,v:195,weit:2400,L:185}];
 // Bauplätze: Mitte und Unterkante
 const PLOTS=[[212,1556],[436,1530],[676,1538],[890,1562],[226,1722],[452,1704],[690,1716],[906,1742]];
-// was = ein Satz dazu, wofür das Haus gut ist, und einer dazu, was der Ausbau besser macht
+// was = ein Satz dazu, wofür das Haus gut ist
 const HAUS={
- saege:{n:'Sägewerk',c:[[20,3,0],[600,45,18],[6000,200,90]],v:[1,2,3,5],was:['Macht aus Baumstämmen Holz.','Sägt jeden Stamm noch besser aus.']},
- markt:{n:'Fischmarkt',c:[[70,9,0],[800,50,28],[7500,200,100]],v:[1,1.6,2.4,3.5],was:['Hier verkaufst du Fisch für Taler.','Dein Fisch verkauft sich noch besser.']},
- wohn:{n:'Wohnhaus',viele:1,c:[[160,18,6],[950,60,36],[7000,210,110]],v:[0,2,4,7],was:['Hier ziehen Leute ein und zahlen Miete.','Hier haben noch weitere Mieter Platz.']},
- lager:{n:'Lagerhaus',c:[[120,16,0],[1200,75,44],[9000,240,125]],v:[0,2,4,7],was:['Deine Boote können mehr laden.','Deine Boote können noch mehr laden.']},
- werft:{n:'Werft',c:[[260,30,12],[2200,110,75],[15000,330,180]],v:[0,1,2,3],was:['Baut dir ein neues Boot.','Baut dir ein noch größeres Boot.']},
- raeu:{n:'Räucherei',c:[[420,40,22],[2600,110,90],[12000,280,150]],v:[1,2,3,5],was:['Macht Thunfisch viel wertvoller.','Macht Thunfisch noch wertvoller.']}};
+ saege:{n:'Sägewerk',c:[[20,3,0],[600,45,18],[6000,200,90]],v:[1,2,3,5],was:'Macht aus Baumstämmen Holz.'},
+ markt:{n:'Fischmarkt',c:[[70,9,0],[800,50,28],[7500,200,100]],v:[1,1.6,2.4,3.5],was:'Hier verkaufst du Fisch für Taler.'},
+ wohn:{n:'Wohnhaus',viele:1,c:[[160,18,6],[950,60,36],[7000,210,110]],v:[0,2,4,7],was:'Hier ziehen Leute ein und zahlen Miete.'},
+ lager:{n:'Lagerhaus',c:[[120,16,0],[1200,75,44],[9000,240,125]],v:[0,2,4,7],was:'Deine Boote können mehr laden.'},
+ werft:{n:'Werft',c:[[260,30,12],[2200,110,75],[15000,330,180]],v:[0,1,2,3],was:'Baut dir ein neues Boot.'},
+ raeu:{n:'Räucherei',c:[[420,40,22],[2600,110,90],[12000,280,150]],v:[1,2,3,5],was:'Macht Thunfisch viel wertvoller.'}};
 const TURM={n:'Leuchtturm',c:[[40,8,0],[380,36,14],[2500,105,75],[13000,290,180]]};
 const GRUND={H:{},T:null,K:null};
 const KAPITAEN=[{n:'Kapitän Hein',c:[140,0,0]},{n:'Kapitänin Jette',c:[1000,0,0]},{n:'Kapitän Ole',c:[4200,0,0]},{n:'Kapitänin Wiebke',c:[12000,0,0]}];
@@ -46,18 +46,18 @@ const DORF={
  REIHE:[2,4,1,7,3,5,6,0],PLOTS:{4:[280,1698],5:[463,1704],6:[682,1716],7:[838,1710]},FEST:{saege:4,stein:7},// Holzfäller wohnen am Wald, Steinhauer am Fels
  TOR:{barsch:'markt',thun:'raeu',perle:'werft'},
  HAUS:{
-  saege:{n:'Holzfällerhütte',ein:'eine Holzfällerhütte',c:[[25,0,0],[380,16,4],[9000,80,40]],v:[0,2,3,4],was:['Hier wohnt ein Holzfäller. Er holt Holz aus dem Wald.','Noch ein Holzfäller zieht ein.']},
-  markt:{n:'Fischmarkt',ein:'einen Fischmarkt',c:[[40,2,0],[900,24,12],[12000,95,50]],v:[1,1.6,2.4,3.5],was:['Hier verkaufst du Fisch für Taler. Auch Rotbarsch ist gefragt.','Dein Fisch verkauft sich noch besser.']},
-  stein:{n:'Steinbruch',ein:'einen Steinbruch',c:[[90,6,0],[700,26,8],[9500,85,40]],v:[0,1,2,3],was:['Hier klopft ein Steinhauer Steine aus dem Fels.','Noch ein Steinhauer fängt an.']},
-  wohn:{n:'Wohnhaus',ein:'ein Wohnhaus',viele:1,c:[[170,9,3],[1000,30,16],[13000,95,50]],v:[0,2,4,7],was:['Hier ziehen Leute ein und zahlen Miete.','Hier haben noch weitere Mieter Platz.']},
-  lager:{n:'Lagerhaus',ein:'ein Lagerhaus',c:[[170,9,2],[1500,36,20],[16000,110,60]],v:[0,2,4,7],was:['Deine Boote können mehr laden.','Deine Boote können noch mehr laden.']},
-  werft:{n:'Werft',ein:'eine Werft',c:[[320,14,6],[3200,50,32],[24000,140,80]],v:[0,1,2,3],was:['Baut dir ein neues Boot und findet Perlen.','Baut dir ein noch größeres Boot.']},
-  raeu:{n:'Räucherei',ein:'eine Räucherei',c:[[550,18,10],[4200,52,38],[20000,125,70]],v:[1,2,3,5],was:['Räuchert Thunfisch. Dafür zahlen alle gern.','Macht Thunfisch noch wertvoller.']}},
+  saege:{n:'Holzfällerhütte',ein:'eine Holzfällerhütte',c:[[25,0,0],[380,16,4],[9000,80,40]],v:[0,2,3,4],was:'Der Holzfäller holt Holz aus dem Wald.'},
+  markt:{n:'Fischmarkt',ein:'einen Fischmarkt',c:[[40,2,0],[900,24,12],[12000,95,50]],v:[1,1.6,2.4,3.5],was:'Hier verkaufst du Fisch für Taler.'},
+  stein:{n:'Steinbruch',ein:'einen Steinbruch',c:[[90,6,0],[700,26,8],[9500,85,40]],v:[0,1,2,3],was:'Hier wird Stein abgebaut.'},
+  wohn:{n:'Wohnhaus',ein:'ein Wohnhaus',viele:1,c:[[170,9,3],[1000,30,16],[13000,95,50]],v:[0,2,4,7],was:'Hier ziehen Leute ein und zahlen Miete.'},
+  lager:{n:'Lagerhaus',ein:'ein Lagerhaus',c:[[170,9,2],[1500,36,20],[16000,110,60]],v:[0,2,4,7],was:'Deine Boote können mehr laden.'},
+  werft:{n:'Werft',ein:'eine Werft',c:[[320,14,6],[3200,50,32],[24000,140,80]],v:[0,1,2,3],was:'Baut dir ein neues Boot.'},
+  raeu:{n:'Räucherei',ein:'eine Räucherei',c:[[550,18,10],[4200,52,38],[20000,125,70]],v:[1,2,3,5],was:'Geräucherter Thunfisch bringt viele Taler.'}},
  TURM:[[70,4,0],[520,16,6],[4200,48,32],[22000,130,75]],KAP:[[0,0,0],[450,0,0],[3000,0,0],[11000,0,0]],
  FADEN:['saege1','markt1','t1','stein1','lager1','saege2','t2','werft1','k2','raeu1','stein2','markt2','wohn2','t3','lager2','werft2','k3','raeu2','saege3','stein3','t4','markt3','werft3','k4','raeu3','lager3','wohn3']};
 // Arbeitsplätze: Bäume im Wald links vorn, Stellen am Fels rechts vorn. Zeiten in Sekunden, tempo = Schritte je Sekunde
 const BAUM=[[214,1640],[176,1672],[132,1650],[212,1700],[150,1712],[190,1746],[122,1760],[232,1774],[168,1794],[96,1700]],FELS=[[932,1660],[940,1710],[908,1750],[972,1690],[960,1754]];
-const ARBEIT={saege:{k:'holz',O:BAUM,zeit:3.6,ab:1.6,wuchs:20},stein:{k:'stein',O:FELS,zeit:4.4,ab:1.6,wuchs:0}},TEMPO=52,JE_MIN=5.4;// so oft liefert einer in der Minute
+const ARBEIT={saege:{k:'holz',O:BAUM,zeit:3.6,ab:1.6,wuchs:20},stein:{k:'stein',O:FELS,zeit:4,ab:1.6,wuchs:0}},BROCKEN=5,TEMPO=52,JE_MIN=5.4;// so oft liefert einer in der Minute
 // ---------- Küsten ----------
 const kopie=o=>JSON.parse(JSON.stringify(o)),STUECKE=5;// so viele Kartenstücke zeigen den Weg zur nächsten Küste
 const KUESTEN=[null,
@@ -78,7 +78,7 @@ let KU=1,BANK=[];// BANK: Nebelbänke der Küste. an = Sekunden, die ihre Boje n
 const setz=(o,n)=>{for(const k in o)delete o[k];Object.assign(o,kopie(n))},rund=v=>v>=1000?Math.round(v/100)*100:v>=200?Math.round(v/10)*10:Math.round(v);
 const ALT={HAUS:kopie(HAUS),TURM:TURM.c,KAP:KAPITAEN.map(k=>k.c)},REIHE0=REIHE.slice();let D=null;// D: Dorfregeln, wenn die Küste sie hat
 function kueste(k){const K=KUESTEN[k];KU=k;D=K.dorf?DORF:null;{const q=D||ALT;setz(HAUS,q.HAUS);GRUND.H={};for(const h in HAUS)GRUND.H[h]=q.HAUS[h].c;GRUND.T=q.TURM;GRUND.K=q.KAP;REIHE.splice(0,9,...(D?D.REIHE:REIHE0));PLATZ0.forEach((p,i)=>PLOTS[i]=(D&&D.PLOTS[i]||p).slice())}INS.splice(0,9,...kopie(K.INS));ANFANG.splice(0,99,...kopie(K.ANFANG));setz(ORT,K.ORT);setz(MENGE,K.MENGE);STROM=api.STROM=K.STROM;RINNE=teile(K.RINNE,20);BANK=api.BANK=(K.NEBEL||[]).map(b=>({P:b.P,B:b.B,ab:b.ab,an:0,vor:0}));GR=null;const p=c=>c.map(v=>rund(v*K.f));for(const h in HAUS)HAUS[h].c=GRUND.H[h].map(p);TURM.c=GRUND.T.map(p);KAPITAEN.forEach((q,i)=>q.c=p(GRUND.K[i]));
- if(!D)HAUS.raeu.n=['Räucherei','Hummerküche','Schleiferei'][k-1];if(!D)HAUS.raeu.was=['viel','noch'].map(v=>`Macht ${WARE[K.edel]} ${v} wertvoller.`)}
+ if(!D)HAUS.raeu.n=['Räucherei','Hummerküche','Schleiferei'][k-1];if(!D)HAUS.raeu.was=`Macht ${WARE[K.edel]} viel wertvoller.`}
 const WARE={thun:'Thunfisch',hummer:'Hummer',bernstein:'Bernstein'};
 const dist=(a,b,c,d)=>Math.hypot(a-c,b-d);
 // Strömung an einer Stelle: Richtung und Stärke (0 bis 1), am Rand sanft auslaufend
@@ -140,9 +140,9 @@ const leuteIn=(s,id)=>stufe(s,id),jeMinute=(s,id)=>leuteIn(s,id)*HAUS[id].v[stuf
 // Was ein Ausbau bringt: Überschrift, Wert jetzt und Wert danach (ohne nächste Stufe nur jetzt). Gerechnet wird mit den echten Regeln
 function nutzen(s,i){const p=i==='t'?null:s.plots[i],voll=p?p.l>=3:s.turm>=4,n=voll?null:Object.assign({},s,p?{plots:s.plots.map((q,j)=>j===i?Object.assign({},q,{l:q.l+1}):q)}:{turm:s.turm+1});
  const o=(t,b,f)=>({t,b,a:f(s),n:n&&f(n)}),min=f=>s=>Math.round(f(s)*60),edel=KUESTEN[KU].edel;
- if(!p){const da=s=>Object.keys(MENGE).filter(k=>menge(s,k));return{da:da(s),neu:n?da(n).filter(k=>!menge(s,k)):[],m:miete(s)?o('Miete jede Minute','taler',min(miete)):null}}
- switch(p.id){case'stein':return o('Steine jede Minute','block',s=>Math.round(jeMinute(s,'stein')));case'saege':return D?o('Holz jede Minute','bretter',s=>Math.round(jeMinute(s,'saege'))):o('Ein Baumstamm bringt','bretter',s=>lohn(s,'holz')[1]);case'markt':return o('Ein Hering bringt','taler',s=>lohn(s,'hering')[0]);case'wohn':return o('Miete jede Minute','taler',min(s=>zins(s,i)));
- case'lager':return o('Platz auf all deinen Booten','fracht',s=>s.boote.reduce((a,_,j)=>a+cap(s,j),0));case'raeu':return o(`Ein ${edel==='bernstein'?'Stück Bernstein':WARE[edel]} bringt`,'taler',s=>lohn(s,edel)[0]);
+ if(!p){const da=s=>Object.keys(MENGE).filter(k=>menge(s,k));return{da:da(s),neu:n?da(n).filter(k=>!menge(s,k)):[],m:miete(s)?o('Miete pro Minute','taler',min(miete)):null}}
+ switch(p.id){case'stein':return o('Steine pro Minute','block',s=>Math.round(jeMinute(s,'stein')));case'saege':return D?o('Holz pro Minute','bretter',s=>Math.round(jeMinute(s,'saege'))):o('Ein Baumstamm bringt','bretter',s=>lohn(s,'holz')[1]);case'markt':return o('Ein Hering bringt','taler',s=>lohn(s,'hering')[0]);case'wohn':return o('Miete pro Minute','taler',min(s=>zins(s,i)));
+ case'lager':return o('Platz auf deinen Booten','fracht',s=>s.boote.reduce((a,_,j)=>a+cap(s,j),0));case'raeu':return o(`Ein ${edel==='bernstein'?'Stück Bernstein':WARE[edel]} bringt`,'taler',s=>lohn(s,edel)[0]);
  case'werft':return{t:voll?'Dein größtes Boot':'Dein nächstes Boot',boot:1,a:stufe(s,'werft'),n:n&&stufe(n,'werft')}}}
 const kapitaene=s=>s.boote.reduce((a,b)=>a+(b.kap?1:0),0);
 const kann=(s,c)=>!!c&&s.t>=c[0]&&s.h>=c[1]&&s.s>=c[2];
@@ -160,16 +160,16 @@ function lohn(s,k){switch(k){case'hering':return[Math.round(5*wert(s,'markt')),0
  case'kiste':{const f=nachschub(s)*(1+s.turm);return[Math.round(50*f),Math.round(5*f),s.turm?Math.round(2.4*f):0]}
  case'perle':return[45*(1+s.turm*.5),0,0];case'truhe':return[260*(s.turm-1),0,0];case'gold':return[Math.round(25*Math.pow(2,s.turm)*wert(s,'markt')),0,0];
  case'holz':return[0,D?HAUS.saege.v[Math.max(1,stufe(s,'saege'))]:wert(s,'saege'),0];case'stein':return D?[0,0,HAUS.stein.v[Math.max(1,stufe(s,'stein'))]]:[0,0,1+(s.turm>2?1:0)+(s.turm>3?1:0)]}}
-// Ladung auswerten: Gleiches hintereinander zählt erst einfach, dann doppelt, dann dreifach. Gold gehört nicht zur Ladung und stört keine Kette
+// Ladung auswerten: Liegen zwei Gleiche hintereinander, zählen beide doppelt, ab drei Gleichen zählt jedes dreifach. Gold gehört nicht zur Ladung und stört keine Kette
 const KETTE=3;
-function ertrag(s,fr,auto){const g=[0,0,0],n=[];let k=null,z=0;for(const f of fr){const l=lohn(s,f);let m=1;if(!LEICHT(f)&&!auto){z=f===k?Math.min(KETTE,z+1):1;k=f;m=z}n.push(m);for(let j=0;j<3;j++)g[j]+=l[j]*m}return{g,n}}
+function ertrag(s,fr,auto){const g=[0,0,0],n=fr.map(()=>1);if(!auto){let k=null,L=[];const zu=()=>{for(const i of L)n[i]=Math.min(KETTE,L.length)};fr.forEach((f,i)=>{if(LEICHT(f))return;if(f!==k){zu();L=[];k=f}L.push(i)});zu()}fr.forEach((f,i)=>lohn(s,f).forEach((v,j)=>g[j]+=v*n[i]));return{g,n}}
 const ladung=fr=>fr.reduce((a,k)=>a+(LEICHT(k)?0:1),0);
 // Nächstes Ziel: ein roter Faden, von dem man jederzeit abweichen darf
 const FADEN=['saege1','t1','markt1','k1','lager1','t2','werft1','saege2','k2','raeu1','markt2','t3','lager2','werft2','k3','wohn2','raeu2','saege3','t4','markt3','werft3','k4','raeu3','lager3','wohn3'];
 function ziel(s){for(const f of D?D.FADEN:FADEN){const id=f.slice(0,-1),l=+f.slice(-1);if(id==='t'){if(s.turm<l)return{id,i:'t',l,c:TURM.c[l-1]};continue}if(id==='k'){const b=s.boote[l-1];if(b&&!b.kap)return{id,i:'b'+(l-1),l:1,c:KAPITAEN[l-1].c};continue}if(stufe(s,id)>=l)continue;let i=s.plots.findIndex(p=>p&&p.id===id&&p.l===l-1);if(i<0)i=platzFuer(s,id);if(i>=0)return{id,i,l,c:HAUS[id].c[l-1]}}
  let b=null;s.plots.forEach((p,i)=>{if(p&&p.l<3){const c=HAUS[p.id].c[p.l];if(!b||c[0]<b.c[0])b={id:p.id,i,l:p.l+1,c}}else if(!p&&offen(s,i)&&!fest(i)&&(!b||b.c[0]>50))b={id:'wohn',i,l:1,c:HAUS.wohn.c[0]}});return b}
 // ---------- Laufendes Spiel (nicht gespeichert): Dinge im Meer und fahrende Boote ----------
-function welt(s,rnd){rnd=rnd||Math.random;const w={rnd,z:0,dinge:[],ort:{},nach:{},boote:[],gold:50,ev:[],arb:[],baum:BAUM.map(()=>1)};
+function welt(s,rnd){rnd=rnd||Math.random;const w={rnd,z:0,dinge:[],ort:{},nach:{},boote:[],gold:50,ev:[],arb:[],baum:BAUM.map(()=>1),fels:FELS.map(()=>BROCKEN),rutsch:FELS.map(()=>0)};
  if(!s.fahrten&&!s.turm)for(const[k,x,y]of ANFANG)w.dinge.push({k,x,y,da:1});else for(const k in MENGE)for(let i=0;i<menge(s,k);i++)neues(s,w,k);
  s.boote.forEach((b,i)=>bootNeu(s,w,i));return w}
 // Etwas Neues taucht auf: Gleiches liegt beisammen, zwischen den Gruppen bleibt Platz zum Durchfahren.
@@ -214,7 +214,7 @@ function tick(s,w,dt){w.z+=dt;for(const b of BANK)b.an=Math.max(0,b.an-dt);schif
   let da=(b.ziel||0)-b.a;da=Math.atan2(Math.sin(da),Math.cos(da));b.a+=da*Math.min(1,dt*6);
   BANK.forEach((q,k)=>{if(bojeDa(s,q)&&dist(b.x,b.y,...q.B)<BOJE){if(!q.an)w.ev.push({e:'boje',k});q.an=BRENNT}});
   if(b.p<b.sam)for(const d of w.dinge)if(d.da&&(ladung(b.fr)<cap(s,b.i)||LEICHT(d.k))&&dist(b.x,b.y,d.x,d.y)<FANG(d.k)&&hell(s,d.x,d.y,20,1)){d.da=0;b.fr.push(d.k);w.ev.push({e:'nimm',i:b.i,k:d.k,x:d.x,y:d.y,m:ertrag(s,b.fr,b.auto).n.pop()})}
-  if(b.p>=b.P.length-1){const{g}=ertrag(s,b.fr,b.auto);s.t+=g[0];s.h+=g[1];s.s+=g[2];const an=liefere(s,b.fr,b.auto);if(b.fr.length)w.ev.push({e:'lade',i:b.i,fr:b.fr,g,an});s.sum=(s.sum||[0,0,0]).map((v,j)=>v+g[j]);b.fr=[];b.st='liegt';// Nach den ersten Fahrten kennt Fiete den Weg und fährt auch allein
+  if(b.p>=b.P.length-1){const{g}=ertrag(s,b.fr,b.auto);s.t+=g[0];s.h+=g[1];s.s+=g[2];const an=liefere(s,b.fr,b.auto);if(b.fr.length)w.ev.push({e:'lade',i:b.i,fr:b.fr,g,an,ohne:ertrag(s,b.fr,1).g[0]});s.sum=(s.sum||[0,0,0]).map((v,j)=>v+g[j]);b.fr=[];b.st='liegt';// Nach den ersten Fahrten kennt Fiete den Weg und fährt auch allein
    if(D&&b.i===0&&!s.boote[0].kap&&s.fahrten>1){s.boote[0].kap=1;w.ev.push({e:'kapda',i:0})}}}
  arbeiten(s,w,dt);
  // Ertrag je Sekunde merken (für die Zeit ohne Spieler)
@@ -222,11 +222,13 @@ function tick(s,w,dt){w.z+=dt;for(const b of BANK)b.an=Math.max(0,b.an-dt);schif
 // ---------- Leute mit Beruf: holen von allein Holz aus dem Wald und Stein aus dem Bruch ----------
 const tuer=(i,n)=>[PLOTS[i][0]-26+n*24,PLOTS[i][1]+12];
 function arbeiten(s,w,dt){if(!D)return;w.baum.forEach((g,i)=>{if(g<1)w.baum[i]=Math.min(1,g+dt/ARBEIT.saege.wuchs)});
+ // Ist eine Stelle im Bruch leer, rutscht nach einer Weile neues Gestein von oben nach
+ w.fels.forEach((n,i)=>{if(!n&&(w.rutsch[i]-=dt)<=0){w.fels[i]=BROCKEN;w.ev.push({e:'rutscht',o:i})}});
  for(const id in ARBEIT){const A=ARBEIT[id],i=D.FEST[id],n=s.plots[i]&&s.plots[i].id===id?s.plots[i].l:0;for(let j=w.arb.filter(a=>a.id===id).length;j<n;j++){const[x,y]=tuer(i,j);w.arb.push({id,j,x,y,a:0,st:'wahl',t:.6+j*1.3,o:-1})}}
- for(const a of w.arb)for(let n=a.eil>0?2:1;n--;){const A=ARBEIT[a.id],i=D.FEST[a.id],T0=tuer(i,a.j),geh=(x,y)=>{const dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy*1.36),r=TEMPO*dt;a.a=Math.atan2(dx,dy*1.36);if(d<=r){a.x=x;a.y=y;return true}a.x+=dx/d*r;a.y+=dy/d*r;return false};a.t-=dt;if(a.eil>0)a.eil-=dt;
-  if(a.st==='wahl'){if(a.t>0)continue;const F=A.O.map((_,k)=>k).filter(k=>(a.id!=='saege'||w.baum[k]>=1)&&!w.arb.some(b=>b!==a&&b.id===a.id&&b.o===k)&&k!==a.alt);if(!F.length){a.t=.5;continue}a.o=F[Math.floor(w.rnd()*F.length)];a.st='hin'}
+ for(const a of w.arb){const A=ARBEIT[a.id],i=D.FEST[a.id],T0=tuer(i,a.j),geh=(x,y)=>{const dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy*1.36),r=TEMPO*dt;a.a=Math.atan2(dx,dy*1.36);if(d<=r){a.x=x;a.y=y;return true}a.x+=dx/d*r;a.y+=dy/d*r;return false};a.t-=dt;
+  if(a.st==='wahl'){if(a.t>0)continue;const F=A.O.map((_,k)=>k).filter(k=>(a.id==='saege'?w.baum[k]>=1:w.fels[k]>0)&&!w.arb.some(b=>b!==a&&b.id===a.id&&b.o===k)&&k!==a.alt);if(!F.length){a.t=.5;continue}a.o=F[Math.floor(w.rnd()*F.length)];a.st='hin'}
   else if(a.st==='hin'){const[x,y]=A.O[a.o];if(geh(x+(x>a.x?-17:17),y+7)){a.a=Math.atan2(x-a.x,-6);a.st='werk';a.t=A.zeit}}
-  else if(a.st==='werk'){if(a.t<=0){if(a.id==='saege')w.baum[a.o]=0;w.ev.push({e:'ab',id:a.id,o:a.o,x:a.x});a.st='pause';a.t=a.id==='saege'?.9:.3}}
+  else if(a.st==='werk'){if(a.t<=0){if(a.id==='saege')w.baum[a.o]=0;else if(!--w.fels[a.o])w.rutsch[a.o]=12;w.ev.push({e:'ab',id:a.id,o:a.o,x:a.x});a.st='pause';a.t=.9}}
   else if(a.st==='pause'){if(a.t<=0){a.st='heim';a.last=A.k}}
   else if(a.st==='heim'){if(geh(...T0)){const g=lohn(s,A.k);s.h+=g[1];s.s+=g[2];s.sum=(s.sum||[0,0,0]).map((v,j)=>v+g[j]);const q=s.schiff,an=!!(q&&q.will&&q.will[A.k]&&(q.hat[A.k]||0)<q.will[A.k]);if(an)q.hat[A.k]=(q.hat[A.k]||0)+1;w.ev.push({e:'bringt',id:a.id,k:A.k,p:i,g,an});a.last=null;a.alt=a.o;a.o=-1;a.st='wahl';a.t=A.ab;a.a=0}}}}
 // Ältere Spielstände ins Dorf übernehmen: Holzfäller an den Wald, Steinbruch an den Fels, ein drittes Wohnhaus wird zum Steinbruch
@@ -257,7 +259,7 @@ const nachschub=s=>Object.values(s.haefen||{}).reduce((a,h)=>a+summe(h)/24,0);
 function segle(s,k){if(k===s.kueste||!KUESTEN[k]||!s.haefen[k]&&!(k===s.kueste+1&&bereit(s)))return false;const a={at:Date.now()},n=s.haefen[k]||Object.assign(fresh(),{t:60,h:12});HF.forEach(f=>{a[f]=s[f];s[f]=n[f]});s.haefen[s.kueste]=a;delete s.haefen[k];s.kueste=k;kueste(k);anpassen(s);s.at=n.at||Date.now();delete s.nebel;return true}
 // Vorschau beim Malen: was sammelt das Boot auf diesem Weg ein, in dieser Reihenfolge
 function vorschau(s,w,i,P){const c=cap(s,i),o=[],F=teile(P.length>1?P:[P[0],P[0]],8),gem=new Set();let n=ladung(w.boote[i].fr);for(const b of BANK)b.vor=0;for(const p of F){for(const b of BANK)if(bojeDa(s,b)&&dist(p[0],p[1],...b.B)<BOJE)b.vor=1;for(const d of w.dinge)if(!gem.has(d)&&zeig(s,d)&&dist(p[0],p[1],d.x,d.y)<FANG(d.k)&&(n<c||LEICHT(d.k))){gem.add(d);o.push(d);if(!LEICHT(d.k))n++}}return o}
-const api={get D(){return D},BAUM,FELS,ARBEIT,TEMPO,menge,fest,platzFuer,anpassen,BANK,BRENNT,zuBank,bojeDa,licht,KUESTEN,STUECKE,get KU(){return KU},kueste,STROM,strom,abtrieb,neueKueste,bereit,nachschub,segle,LEICHT,W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,JE_TAG,heute,lohnSchiff,ANKER,KAPITAEN,nutzen,REIHE,offen,freier,kapitaene,heuer,kurs,ertrag,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,zins,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
+const api={get D(){return D},BAUM,FELS,BROCKEN,ARBEIT,TEMPO,menge,fest,platzFuer,anpassen,BANK,BRENNT,zuBank,bojeDa,licht,KUESTEN,STUECKE,get KU(){return KU},kueste,STROM,strom,abtrieb,neueKueste,bereit,nachschub,segle,LEICHT,W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,JE_TAG,heute,lohnSchiff,ANKER,KAPITAEN,nutzen,REIHE,offen,freier,kapitaene,heuer,kurs,ertrag,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,zins,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
 kueste(1);
 if(typeof module!=='undefined')module.exports=api;else root.ProbeCore=api;
 })(this);
