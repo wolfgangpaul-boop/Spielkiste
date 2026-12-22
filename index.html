@@ -205,6 +205,9 @@ ol.rank{gap:0}ol.rank li,ol.rank li.empty{background:none;box-shadow:none;border
 ol.rank li.me{background:#f8e7bd;box-shadow:none;border-radius:16px;border-color:transparent}
 .bmodes button{background:none;box-shadow:none}
 
+/* Spiele in Arbeit: Schild auf dem Bild, spielbar */
+.tile .wipt{position:absolute;left:50%;bottom:8%;translate:-50% 0;z-index:2;padding:4px 10px;border-radius:999px;background:rgba(14,12,30,.84);color:#fff4de;font:700 14px/1.15 var(--font);font-style:normal;white-space:nowrap;box-shadow:0 0 0 1px rgba(233,199,122,.55)}
+.tile.wip .pic img.in{filter:saturate(.75) brightness(.9)}
 /* ---------- Drei Regale (Geschick, Knobeln, Gemütlich) ---------- */
 .grp .sect{flex-wrap:wrap;justify-content:flex-start;align-items:center;column-gap:14px;row-gap:2px;margin:30px 2px 14px}
 .grp .sect h3{font-family:Spielschrift,Georgia,serif;font-weight:700;font-size:24px}
@@ -332,10 +335,15 @@ function podium(g){const rows=Object.values(profiles).map(p=>({p,s:scoreOf(p,g.i
  return`<span class="podium"><em>${esc(g.name)}</em>${rows.map((r,i)=>`<span class="pr"><i class="m${i}">${i+1}</i>${av(r.p)}<b>${esc(r.p.name)}</b><span>${esc(g.unit(r.s))}</span></span>`).join('')}</span>`}
 // Startseite in drei Regale: Knobeln, Geschick, Gemütlich. Neue Spiele: im GAMES-Eintrag cat:'denken'|'geschick'|'ruhe' setzen.
 const GROUPS=[{id:'geschick',name:'Geschick',sub:'Zielen, treffen, flink sein'},{id:'denken',name:'Knobeln',sub:'In Ruhe nachdenken'},{id:'ruhe',name:'Gemütlich',sub:'Malen, puzzeln, aufbauen'}];
-const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe'};
-// Ohne Eintrag: am Namen erkennen (Wortgarten → Knobeln, Bienenhof/Leuchtturmhafen → Gemütlich), sonst Gemütlich, damit kein Spiel verschwindet.
+const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',bienen:'ruhe',hafen:'ruhe'};
+// Reihenfolge im Regal: Bekanntes und Leichtes zuerst. Spiele in Arbeit (WIP) stehen hinten im Regal, bleiben aber spielbar.
+const ORDER=['bloecke','steine','perlen','flipper','igel','laternen','sudoku','wortgarten','farben','pfeile','murmeln','puzzle','malen','bienen','hafen'];
+const WIP=new Set(['bienen','hafen']);
+// Ohne Eintrag: am Namen erkennen, sonst Gemütlich, damit kein Spiel verschwindet.
 const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball/i.test(g.name+g.id)?'geschick':'ruhe');
-function tile(g){const pr=progress(g);return`<button class="game tile" data-id="${g.id}"><span class="pic"><img src="art/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()"></span><b>${hy(g.name)}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':(pr.startsWith('Rekord: ')?'<i class="ic ic-star" aria-hidden="true"></i> '+esc(pr.slice(8)):esc(pr))}</span></button>`}
+const rankOf=g=>(WIP.has(g.id)?100:0)+(ORDER.includes(g.id)?ORDER.indexOf(g.id):50);
+const inGroup=id=>GAMES.filter(g=>catOf(g)===id).sort((a,b)=>rankOf(a)-rankOf(b));
+function tile(g){const pr=progress(g),w=WIP.has(g.id);return`<button class="game tile${w?' wip':''}" data-id="${g.id}"><span class="pic"><img src="art/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()">${w?'<em class="wipt">In Arbeit</em>':''}</span><b>${hy(g.name)}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':(pr.startsWith('Rekord: ')?'<i class="ic ic-star" aria-hidden="true"></i> '+esc(pr.slice(8)):esc(pr))}</span></button>`}
 function render(){
  const p=profiles[me];
  $('whoav').outerHTML=p?av(p).replace('class="av"','class="av" id="whoav"'):'<span class="av" id="whoav" style="background:#1d1b2c">?</span>';
@@ -344,7 +352,7 @@ function render(){
  const last=GAMES.find(g=>g.id===LS.get('spielkiste.last',''))||GAMES[0],ps=Object.values(profiles);
  list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
  `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} Spieler dabei</small></span>${podium(last)}<span class="arrow"><i class="ic ic-chev"></i></span></button></div>`+
- GROUPS.map(gr=>{const gs=GAMES.filter(g=>catOf(g)===gr.id);return gs.length?`<section class="grp"><div class="sect"><h3>${gr.name}</h3><p>${gr.sub}</p></div><div class="shelf">`+gs.map(tile).join('')+`</div></section>`:''}).join('');
+ GROUPS.map(gr=>{const gs=inGroup(gr.id);return gs.length?`<section class="grp"><div class="sect"><h3>${gr.name}</h3><p>${gr.sub}</p></div><div class="shelf">`+gs.map(tile).join('')+`</div></section>`:''}).join('');
 }
 // Profilwahl
 let pickColor=COLORS[0];
@@ -401,7 +409,7 @@ const BMODES=[{id:'klassisch',name:'Klassisch'},{id:'zen',name:'Zen',v:p=>(pr(p)
 const pr=p=>(p.progress&&p.progress.bloecke)||{};
 function drawBoard(){
  const g=GAMES.find(x=>x.id===tab);
- $('tabs').innerHTML=GROUPS.flatMap(gr=>GAMES.filter(g=>catOf(g)===gr.id)).map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" role="tab" aria-selected="${x.id===tab}" aria-label="${x.name}" title="${x.name}"><img src="art/${x.id}.webp" alt=""></button>`).join('');
+ $('tabs').innerHTML=GROUPS.flatMap(gr=>inGroup(gr.id)).map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" role="tab" aria-selected="${x.id===tab}" aria-label="${x.name}" title="${x.name}"><img src="art/${x.id}.webp" alt=""></button>`).join('');
  $('gname').textContent=g.name;
  const M=g.id==='bloecke'?BMODES.find(m=>m.id===bmode)||BMODES[0]:null;$('bmodes').hidden=!M;
  if(M)$('bmodes').innerHTML=BMODES.map(m=>`<button data-m="${m.id}" class="${m===M?'on':''}">${m.name}</button>`).join('');if(M){const on=$('bmodes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
