@@ -152,25 +152,37 @@ html #viewer .pp[hidden]{display:none}
 // Die Bilder sind die gemalten Motive des Bilderpuzzles (art/puzzle/<id>.webp). Für jedes Bild liegt in art/malen/<id>.json
 // eine Zahlenkarte: Farbnummer je Bildpunkt (800×800, lauflängen-kodiert), Farbpalette und Platz der Zahl je Fläche.
 // Erzeugt offline (Glätten, Farben bündeln, kleine Flächen auflösen). Reihenfolge: von wenigen großen Flächen zu vielen kleinen.
-const NAMES={garten:'Bauerngarten',bauernhof:'Bauernhof',obstgarten:'Obstgarten',baeckerei:'Dorfbäckerei',fenster:'Blumenfenster',huehner:'Hühnerhof',bienen:'Bienenwiese',markt:'Wochenmarkt',leuchtturm:'Leuchtturm',hafen:'Fischerhafen',bergsee:'Bergsee',riff:'Korallenriff',strand:'Am Strand',muehle:'Wassermühle',schwaene:'Schwanenteich',segeln:'Segelboote',alpen:'Bergpanorama',herbstwald:'Herbstwald',wasserfall:'Wasserfall',fjord:'Fjord',oase:'Wüstenoase',nordlicht:'Nordlicht',reisterrassen:'Reisterrassen',japangarten:'Japanischer Garten',venedig:'Venedig',alpendorf:'Alpendorf',tulpen:'Tulpenfeld',lavendel:'Lavendelfeld',toskana:'Toskana',dampflok:'Dampflok',ballone:'Heißluftballons',burg:'Burg am Fluss',fuechse:'Füchse im Herbst',pinguine:'Pinguine',vogelhaus:'Vogelhaus im Winter',schmetterlinge:'Schmetterlinge',pferde:'Pferdekoppel',igel:'Igel im Laub',eichhoernchen:'Eichhörnchen',rehe:'Waldlichtung',kueche:'Weihnachtsbäckerei',stube:'Gute Stube',blumenladen:'Blumenladen',weihnachtsmarkt:'Weihnachtsmarkt',winterwald:'Winterwald',kuerbis:'Herbsternte',kaffeetafel:'Kaffeetafel',sternennacht:'Sternennacht',seealpen:'Alpensee im Morgenlicht',kueste:'Steilküste',dolomiten:'Dolomiten',herbstsee:'Indian Summer',island:'Island',mohnfeld:'Mohnfeld',highlands:'Schottische Highlands',kirschsee:'Kirschblüte am See'};
+const NAMES={garten:'Bauerngarten',bauernhof:'Bauernhof',obstgarten:'Obstgarten',baeckerei:'Dorfbäckerei',fenster:'Blumenfenster',huehner:'Hühnerhof',bienen:'Bienenwiese',markt:'Wochenmarkt',leuchtturm:'Leuchtturm',hafen:'Fischerhafen',bergsee:'Bergsee',riff:'Korallenriff',strand:'Am Strand',muehle:'Wassermühle',schwaene:'Schwanenteich',segeln:'Segelboote',alpen:'Bergpanorama',herbstwald:'Herbstwald',wasserfall:'Wasserfall',fjord:'Fjord',oase:'Wüstenoase',nordlicht:'Nordlicht',reisterrassen:'Reisterrassen',japangarten:'Japanischer Garten',venedig:'Venedig',alpendorf:'Alpendorf',tulpen:'Tulpenfeld',lavendel:'Lavendelfeld',toskana:'Toskana',dampflok:'Dampflok',ballone:'Heißluftballons',burg:'Burg am Fluss',fuechse:'Füchse im Herbst',pinguine:'Pinguine',vogelhaus:'Vogelhaus im Winter',schmetterlinge:'Schmetterlinge',pferde:'Pferdekoppel',igel:'Igel im Laub',eichhoernchen:'Eichhörnchen',rehe:'Waldlichtung',kueche:'Weihnachtsbäckerei',stube:'Gute Stube',blumenladen:'Blumenladen',weihnachtsmarkt:'Weihnachtsmarkt',winterwald:'Winterwald',kuerbis:'Herbsternte',kaffeetafel:'Kaffeetafel',sternennacht:'Sternennacht',seealpen:'Alpensee im Morgenlicht',kueste:'Steilküste',dolomiten:'Dolomiten',herbstsee:'Indian Summer',island:'Island',mohnfeld:'Mohnfeld',highlands:'Schottische Highlands',kirschsee:'Kirschblüte am See',imkerwiese:'Imkerwiese',weinberge:'Weinberge',kapelle:'Kapelle im Lavendel',obsthof:'Obsthof',fischerdorf:'Fischerdorf',bootssteg:'Bootssteg am Abend',tropenhafen:'Tropenhafen',winterhafen:'Winterhafen',riffinsel:'Riffinsel',rotturm:'Rot-weißer Leuchtturm',tauchgang:'Versunkenes Schiff',apfelbluete:'Apfelblüte',seeufer:'Am Seeufer',sonnenblumen:'Weg durch die Sonnenblumen',goldwald:'Goldener Waldweg',kanal:'Kanal in Venedig',atelier:'Winter im Atelier',galerie:'Gemäldegalerie',rosenbogen:'Rosenbogen',gartenbank:'Gartenbank',kirschgarten:'Kirschgarten',gewaechshaus:'Gewächshaus am Abend',papageien:'Papageien im Regenwald',santorini:'Santorini',buchladen:'Buchladen mit Katze',karussell:'Karussell',savanne:'Savanne am Wasserloch',rotpanda:'Roter Panda',pariscafe:'Pariser Café im Regen',seerosen:'Seerosenteich',schildkroete:'Meeresschildkröte',eisvogel:'Eisvogel am Bach',katzenfenster:'Katzen am Fenster',bonbonladen:'Bonbonladen',provence:'Hafen in der Provence',picknick:'Picknick im Mohnfeld',viadukt:'Viadukt in den Alpen',amalfi:'Amalfiküste',woelfe:'Wölfe im Schneewald',welpen:'Hundewelpen im Korb',marktstand:'Marktstand',gewuerzbasar:'Gewürzbasar',baumhaus:'Baumhaus',hexenkueche:'Hexenküche',schlittschuhe:'Schlittschuhlaufen',speicherstadt:'Hamburger Speicherstadt',neuschwanstein:'Schloss Neuschwanstein',kopenhagen:'Hafen von Kopenhagen',spielzeugladen:'Spielzeugladen',naehzimmer:'Nähzimmer',kaeferwiese:'Käfer in der Wiese',maeuse:'Mäuse im Wald',pagode:'Pagode am Abend',palmenstrand:'Palmenstrand',hausboot:'Hausboot',dorffest:'Dorffest',buntglas:'Pfau aus Buntglas',papierwald:'Märchenwald aus Papier',murmeltiere:'Murmeltiere',botanik:'Botanischer Garten',gartenschuppen:'Gartenschuppen',weihnachtszimmer:'Weihnachtszimmer',stillleben:'Blumen und Früchte',bergdorf:'Festumzug im Bergdorf',papageitaucher:'Papageitaucher',havanna:'Havanna',hofleben:'Sommer auf dem Hof',konditorei:'Alte Konditorei',unterwasserstadt:'Stadt unter Wasser',luftinseln:'Schwebende Inseln'};
 const ORDER='leuchtturm tulpen mohnfeld dolomiten seealpen reisterrassen kirschsee schmetterlinge pinguine sternennacht kueste herbstsee alpen strand nordlicht oase kaffeetafel schwaene lavendel dampflok hafen highlands riff winterwald bienen wasserfall fjord obstgarten alpendorf weihnachtsmarkt pferde kuerbis island garten stube blumenladen bauernhof bergsee rehe ballone muehle huehner herbstwald baeckerei toskana eichhoernchen fenster segeln vogelhaus japangarten venedig kueche igel fuechse markt burg'.split(' ');
 // Zweite Runde ab Level 57: dieselben Motive als feine Karten aus art/malen/frei/<3|4>/ (18 oder 26 Farben), wieder nach Flächenzahl geordnet
 const FEIN='dolomiten3 kirschsee3 tulpen3 strand3 pinguine3 mohnfeld3 seealpen3 kueste3 lavendel3 schmetterlinge3 herbstsee3 reisterrassen3 highlands3 fjord3 winterwald3 hafen3 leuchtturm3 riff3 nordlicht3 sternennacht3 wasserfall3 alpen3 oase3 ballone4 kaffeetafel3 bienen3 dampflok3 schwaene3 obstgarten3 muehle4 alpendorf4 blumenladen4 weihnachtsmarkt4 stube4 kuerbis4 vogelhaus4 fenster4 island4 kueche4 garten4 eichhoernchen4 baeckerei4 pferde4 venedig4 huehner4 herbstwald4 markt4 rehe4 japangarten4 bergsee4 segeln4 bauernhof4 toskana4 burg4 fuechse4 igel4'.split(' ');
 const BILDER=ORDER.length,MAIN=BILDER+FEIN.length;
 const WORLDS=[{name:'Erste Bilder',color:'#4f9a3a'},{name:'Leichte Hand',color:'#2f86c9'},{name:'Farbenspiel',color:'#d4783a'},{name:'Feiner Pinsel',color:'#8a5a2b'},{name:'Viele Farben',color:'#b0466e'},{name:'Meisterwerke',color:'#5b4fb0'},{name:'Großes Atelier',color:'#2f7a6a'},
  {name:'Morgenfrische',color:'#5a9a6a'},{name:'Abend am See',color:'#a8683a'},{name:'Goldene Felder',color:'#b08a2a'},{name:'Tiefer Herbst',color:'#8a4a3a'},{name:'Nacht in Venedig',color:'#4a5aa0'},{name:'Kerzenschein',color:'#a8702a'},{name:'Nacht im Museum',color:'#4a4a8a'}];
-const levelId=n=>n<=BILDER?ORDER[n-1]:FEIN[n-BILDER-1].slice(0,-1);
-const levelUrl=n=>'../art/malen/'+(n<=BILDER?'':'frei/'+FEIN[n-BILDER-1].slice(-1)+'/')+levelId(n)+'.json';
+// Ab Level 113 endlos: erst jedes Bild, das in den Leveln davor nicht vorkam, dann noch einmal mit anderer Feinheit (2 bis 4).
+// Danach alle Bilder immer neu gemischt, in jeder zweiten Runde gespiegelt.
+const NEU=Object.keys(NAMES).filter(i=>!ORDER.includes(i)),ALLE=[...ORDER,...NEU];
+const misch=(l,seed)=>{const a=l.slice();let s=seed>>>0;for(let i=a.length-1;i>0;i--){s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;const j=((t^t>>>14)>>>0)/4294967296*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const M1=misch(NEU,31),M2=misch(NEU,47),FEINE=[3,2,4,3,4];
+function bild(n){
+ if(n<=BILDER)return{id:ORDER[n-1],t:0};
+ if(n<=MAIN){const f=FEIN[n-BILDER-1];return{id:f.slice(0,-1),t:+f.slice(-1)}}
+ let q=n-MAIN-1;const N=NEU.length;
+ if(q<N)return{id:M1[q],t:FEINE[q%5]};
+ q-=N;if(q<N){const i=M2[q];return{id:i,t:FEINE[M1.indexOf(i)%5]===4?3:4}}
+ q-=N;const c=q/ALLE.length|0,i=misch(ALLE,c*101+7)[q%ALLE.length];return{id:i,t:FEINE[(ALLE.indexOf(i)+c)%5],sp:c%2===0}}
+const levelId=n=>bild(n).id;
+const levelUrl=n=>{const b=bild(n);return'../art/malen/'+(b.t?'frei/'+b.t+'/':'')+b.id+'.json'};
 // Freies Malen: jedes Bild in vier Schwierigkeiten (art/malen/frei/<1-4>/<id>.json), gruppiert wie beim Bilderpuzzle
 const FT=[['Leicht',8],['Mittel',12],['Schwer',18],['Meister',26]];
-const CATS=[['Traumlandschaften','seealpen kueste dolomiten herbstsee island mohnfeld highlands kirschsee'],['Garten und Hof','garten bauernhof obstgarten baeckerei fenster huehner bienen markt'],['Am Wasser','leuchtturm hafen bergsee riff strand muehle schwaene segeln'],['Landschaften','alpen herbstwald wasserfall fjord oase nordlicht reisterrassen japangarten'],['Auf Reisen','venedig alpendorf tulpen lavendel toskana dampflok ballone burg'],['Tierwelt','fuechse pinguine vogelhaus schmetterlinge pferde igel eichhoernchen rehe'],['Gemütlich','kueche stube blumenladen weihnachtsmarkt winterwald kuerbis kaffeetafel sternennacht']].map(([n,m])=>[n,m.split(' ')]);
+const CATS=[['Schöne Orte','santorini pariscafe provence viadukt amalfi marktstand gewuerzbasar schlittschuhe speicherstadt neuschwanstein kopenhagen pagode palmenstrand hausboot bergdorf havanna'],['Tiere und Natur','papageien savanne rotpanda seerosen schildkroete eisvogel woelfe welpen kaeferwiese maeuse murmeltiere botanik papageitaucher hofleben'],['Bunt und gemütlich','buchladen karussell katzenfenster bonbonladen picknick baumhaus hexenkueche spielzeugladen naehzimmer dorffest buntglas papierwald gartenschuppen weihnachtszimmer stillleben konditorei unterwasserstadt luftinseln'],['Dörfer, Küsten, Gärten','imkerwiese weinberge kapelle obsthof fischerdorf bootssteg tropenhafen winterhafen riffinsel rotturm tauchgang apfelbluete seeufer sonnenblumen goldwald kanal atelier galerie rosenbogen gartenbank kirschgarten gewaechshaus'],['Traumlandschaften','seealpen kueste dolomiten herbstsee island mohnfeld highlands kirschsee'],['Garten und Hof','garten bauernhof obstgarten baeckerei fenster huehner bienen markt'],['Am Wasser','leuchtturm hafen bergsee riff strand muehle schwaene segeln'],['Landschaften','alpen herbstwald wasserfall fjord oase nordlicht reisterrassen japangarten'],['Auf Reisen','venedig alpendorf tulpen lavendel toskana dampflok ballone burg'],['Tierwelt','fuechse pinguine vogelhaus schmetterlinge pferde igel eichhoernchen rehe'],['Gemütlich','kueche stube blumenladen weihnachtsmarkt winterwald kuerbis kaffeetafel sternennacht']].map(([n,m])=>[n,m.split(' ')]);
 
 // ---- Speicher ----
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
 const KEY='spielkiste.malen.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
 let save={level:1,max:1,stars:{},cur:null,album:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,stars:{...(s.stars||{})},album:{...(s.album||{})}}}catch(e){}
-if(save.max<MAIN&&save.stars[save.max]){save.max++;if(save.mode!=='free')save.level=save.max} // wer die erste Runde schon fertig hatte, darf in die zweite
+if(save.stars[save.max]){save.max++;if(save.mode!=='free')save.level=save.max} // wer schon am Ende war, darf in die neuen Level
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'malen',save,score:save.max-1},'*')};
 const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -181,9 +193,10 @@ let src=null,ghost=null,edge=null,artC=null,artX=null,artD=null,photo=null;
 let W=0,H=0,dpr=1,fitS=1,vs=1,vx=0,vy=0,anims=[],fx=[],dirty=true,winT=-1,introT=-1,flyTo=null,pulse=null;
 
 // ---- Zahlenkarte laden ----
-function decode(d){
+function decode(d,sp){
  S=d.s;const bin=atob(d.map),n=S*S,m=new Uint8Array(n);let p=0;
  for(let i=0;i<bin.length;i+=2){const v=bin.charCodeAt(i),l=bin.charCodeAt(i+1);m.fill(v,p,p+l);p+=l}
+ if(sp)for(let y=0;y<S;y++)m.subarray(y*S,y*S+S).reverse();
  // Flächen = zusammenhängende Gebiete gleicher Farbnummer (4er-Nachbarschaft, wie bei der Erzeugung)
  const c=new Int32Array(n).fill(-1),st=new Int32Array(n);R=[];
  for(let i=0;i<n;i++){if(c[i]>=0)continue;const k=m[i],r=R.length;let sp=0,cnt=0,x0=S,y0=S,x1=0,y1=0;st[sp++]=i;c[i]=r;
@@ -192,7 +205,7 @@ function decode(d){
    if(y>0&&c[j-S]<0&&m[j-S]===k){c[j-S]=r;st[sp++]=j-S}if(y<S-1&&c[j+S]<0&&m[j+S]===k){c[j+S]=r;st[sp++]=j+S}}
   R.push({k,n:cnt,x0,y0,x1,y1,lx:(x0+x1)/2,ly:(y0+y1)/2,lr:2})}
  // Platz der Zahl (größter Innenkreis, vorberechnet)
- for(const[x,y,r]of d.lab){const q=c[y*S+x];if(q>=0&&r>R[q].lr){R[q].lx=x+.5;R[q].ly=y+.5;R[q].lr=r}}
+ for(const[x0,y,r]of d.lab){const x=sp?S-1-x0:x0;const q=c[y*S+x];if(q>=0&&r>R[q].lr){R[q].lx=x+.5;R[q].ly=y+.5;R[q].lr=r}}
  comp=c;pal=d.pal;LAB=pal.map((_,k)=>String(k+1));
  // Abstand jedes Bildpunkts zur nächsten Grenze (Grenze liegt zwischen zwei Punkten, daher 0,5) und die Fläche jenseits davon.
  // Daraus entstehen die Umrisslinien doppelt so fein und geglättet, ohne Treppenstufen beim Vergrößern.
@@ -446,8 +459,8 @@ let winTo=0,neu=false;
 function win(){
  if(won)return;won=true;winT=0;Etappe.sieg();pulse=null;glide(fitS,S/2,S/2,.6);
  save.album[id]=1;if(mode==='free'){save.free=null;store();ui();Sound.play('win');setTimeout(()=>burst(S/2,S*.45,['#ff5a5f','#ffc93a','#3ddc97','#4cc9f0','#b98cff','#fff'],70,380,'conf'),500);winTo=setTimeout(showWin,5200);return}
- const s=starsOf();neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,Math.min(MAIN,level+1));save.level=save.max;save.cur=null;
- if(level>=MAIN)save.allDone=1;store();ui();
+ const s=starsOf();neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=save.max;save.cur=null;
+ store();ui();
  Sound.play('win');setTimeout(()=>burst(S/2,S*.45,['#ff5a5f','#ffc93a','#3ddc97','#4cc9f0','#b98cff','#fff'],70,380,'conf'),500);
  winTo=setTimeout(showWin,5200);
 }
@@ -456,33 +469,35 @@ function showWin(){
  const free=mode==='free',s=free?0:starsOf();
  $('win').querySelector('.stars').hidden=free;$('win').dataset.win='1';
  $('wint').textContent=free?'Wunderbar!':['','Geschafft!','Sehr schön!','Wunderbar!'][s];
- $('next').textContent=free?'Anderes Bild':level>=MAIN?'Levelkarte':'Weiter';
+ $('next').textContent=free?'Anderes Bild':'Weiter';
  if(free)Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu});
  const st=[...document.querySelectorAll('#win .stars i')];st.forEach(e=>e.className='');
  $('win').classList.toggle('low',W<H);$('win').hidden=false;
  st.forEach((e,k)=>setTimeout(()=>{e.className=(k<s?'on ':'')+'show';if(k<s)Sound.play('ding')},250+k*280));
 }
 $('viewb').onclick=()=>{$('win').hidden=true;Sound.play('tap');toast('Tippe aufs Bild, dann kommt das Fenster zurück.',2200)};
-$('next').onclick=()=>{Sound.play('tap');if(mode==='free')openHome();else if(level>=MAIN){$('win').hidden=true;openMap(()=>openHome())}else{load(level+1);intro()}};
+$('next').onclick=()=>{Sound.play('tap');if(mode==='free')openHome();else{load(level+1);intro()}};
 $('again').onclick=()=>{Sound.play('tap');if(mode==='free'){save.free=null;loadFree(id,ft)}else{save.cur=null;load(level)}intro()};
 
 // ---- Level laden ----
 let tok=0;
 function load(n){
- n=Math.max(1,Math.min(MAIN,n));mode='level';save.mode='level';
+ n=Math.max(1,n);mode='level';save.mode='level';
  level=n;id=levelId(n);save.level=n;save.max=Math.max(save.max,n);keep();
- begin(levelUrl(n),save.cur&&save.cur.n===n&&save.cur.id===id?save.cur:null,'Level '+n);
+ begin(levelUrl(n),save.cur&&save.cur.n===n&&save.cur.id===id?save.cur:null,'Level '+n,bild(n).sp);
 }
 function loadFree(pid,t){
  mode='free';save.mode='free';ft=save.ft=t;id=pid;keep();const c=save.free;
  begin('../art/malen/frei/'+(t+1)+'/'+pid+'.json',c&&c.id===pid&&c.t===t?c:null,'Freies Malen');
 }
-function begin(url,c,title){
+// Gespiegelte Bilder in den Endlos-Leveln
+function spiegel(i){const w=i.naturalWidth,c=document.createElement('canvas');c.width=w;c.height=i.naturalHeight;const x=c.getContext('2d');x.translate(w,0);x.scale(-1,1);x.drawImage(i,0,0);return c}
+function begin(url,c,title,sp){
  const t=++tok;clearTimeout(winTo);$('lvbtn').style.visibility=mode==='free'?'hidden':'';
  won=false;ready=false;winT=-1;hints=0;anims=[];fx=[];pulse=null;flyTo=null;introT=-1;$('win').hidden=true;
  $('lvl').textContent=title;$('info').textContent='';ui();
  const img=new Image();let d=null,im=null;const go=()=>{if(t!==tok||!d||!im)return;
-  decode(d);prepImage(im);photo=im;filled=new Uint8Array(R.length);hints=0;
+  decode(d,sp);prepImage(im);photo=im;filled=new Uint8Array(R.length);hints=0;
   if(c&&c.nr===R.length){unpack(c.f||'');hints=c.h||0}else{c=null;if(mode==='free')save.free=null;else save.cur=null}
   left=R.reduce((a,_,i)=>a+(filled[i]?0:1),0);
   sel=-1;buildPal();let k=0;while(k<pal.length&&colorDone(k))k++;sel=k;select(k,true);
@@ -491,13 +506,13 @@ function begin(url,c,title){
   if(!left){won=true}
  };
  fetch(url).then(r=>r.json()).then(j=>{d=j;go()}).catch(()=>toast('Bild konnte nicht geladen werden.',3000));
- img.onload=()=>{im=img;go()};img.src='../art/puzzle/'+id+'.webp';
+ img.onload=()=>{im=sp?spiegel(img):img;go()};img.src='../art/puzzle/'+id+'.webp';
 }
 function intro(){
  if(ready&&left===R.length)introT=0;dirty=true;
  if(window.Coach&&!Coach.seen('malen'))setTimeout(coach,2600);
  else if(window.Coach&&(mode==='free'?ft>=2:level>=7)&&!Coach.seen('malen-zoom'))setTimeout(coachZoom,2600);
- if(mode==='level'&&level>1&&(level-1)%8===0)setTimeout(()=>toast(WORLDS[Math.min(WORLDS.length,Math.ceil(level/8))-1].name,2600),2200);
+ if(mode==='level'&&level>1&&level<=MAIN&&(level-1)%8===0)setTimeout(()=>toast(WORLDS[Math.min(WORLDS.length,Math.ceil(level/8))-1].name,2600),2200);
 }
 // Mini-Anleitung: Farbe antippen, dann eine Fläche mit dieser Zahl
 function coach(){
@@ -513,10 +528,10 @@ function coachZoom(){
  Coach.run('malen-zoom',[{id:'zoom',at:()=>({x:rc.left+W/2,y:rc.top+H/2}),tip:'top',text:pc?'Mit dem Mausrad wird das Bild größer. „Ganzes Bild“ zeigt wieder alles.':'Zieh zwei Finger auseinander, dann wird das Bild größer. „Ganzes Bild“ zeigt wieder alles.'},
   {id:'schieben',at:()=>({x:rc.left+W/2,y:rc.top+H/2}),move:[-90,0],tip:'top',text:'Mit einem Finger verschiebst du das Bild.'}]);
 }
-const worldList=()=>WORLDS.map((w,k)=>({name:w.name,from:k*8+1,to:k*8+8,color:w.color,bg:'../art/malen/welt'+(k+1)+'.webp'}));
+const worldList=()=>WORLDS.map((w,k)=>({name:w.name,from:k*8+1,to:k*8+8,color:w.color,bg:'../art/malen/welt'+(k+1)+'.webp'})).concat({name:'Endlos malen',from:MAIN+1,to:1e9,color:'#6a4fb0',bg:'../art/malen/welt1.webp',bgs:WORLDS.map((w,k)=>'../art/malen/welt'+(k+1)+'.webp')});
 function openMap(back){
  LevelMap.open({title:'Levelkarte',worlds:worldList(),stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
-  special:n=>n%8===0?{kind:'end'}:null,free:{onClick:()=>openHome(true)},onBack:back,onPick:n=>{Sound.play('tap');if(n!==level||won||mode!=='level')load(n);intro()}});
+  special:n=>n<=MAIN&&n%8===0?{kind:'end'}:null,free:{onClick:()=>openHome(true)},onBack:back,onPick:n=>{Sound.play('tap');if(n!==level||won||mode!=='level')load(n);intro()}});
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');openHome()}; // Menü = Startseite des Spiels
 $('back').onclick=()=>{Sound.play('tap');$('hback').click()}; // Zurück im Spiel: mit einem Tipp zur Spielkiste (speichert über hback)
@@ -529,20 +544,20 @@ const thumb=i=>'../art/puzzle/klein/'+i+'.webp';
 const doneOf=c=>{let n=0;for(const ch of c.f||''){let v=ch.charCodeAt(0)-48;while(v){n+=v&1;v>>=1}}return n};
 function openHome(toFree){
  if(ready&&!won)saveState();store();clearTimeout(winTo);
- const n=Math.max(1,Math.min(MAIN,save.level||1)),li=levelId(n),c=save.cur,f=save.free;
+ const n=Math.max(1,save.level||1),li=levelId(n),c=save.cur,f=save.free;
  const lc=c&&c.n===n&&c.id===li?doneOf(c):0;
  let h=`<button class="hbig" id="mlv" type="button"><img src="${thumb(li)}" alt=""><span>Level ${n} ${lc?'weitermalen':'malen'}<small>${NAMES[li]}${lc?` · ${lc} von ${c.nr} Flächen`:''}</small></span></button>`;
  if(f&&NAMES[f.id]&&doneOf(f))h+=`<button class="hbig alt" id="mfree" type="button"><img src="${thumb(f.id)}" alt=""><span>Weitermalen<small>${NAMES[f.id]} · ${FT[f.t][0]} · ${doneOf(f)} von ${f.nr} Flächen</small></span></button>`;
  h+=`<button id="mmap" type="button"><i class="ic ic-karte" aria-hidden="true"></i>Levelkarte</button>`;
  $('hcont').innerHTML=h;
  const al=albumIds();
- $('halb').innerHTML=al.length?`<h3>Meine Bilder <small>${al.length} von ${BILDER}</small></h3><div class="alb">${al.map(i=>`<button type="button" data-v="${i}" aria-label="${NAMES[i]}"><img src="${thumb(i)}" alt="" loading="lazy"></button>`).join('')}</div>`:'';
+ $('halb').innerHTML=al.length?`<h3>Meine Bilder <small>${al.length} von ${ALLE.length}</small></h3><div class="alb">${al.map(i=>`<button type="button" data-v="${i}" aria-label="${NAMES[i]}"><img src="${thumb(i)}" alt="" loading="lazy"></button>`).join('')}</div>`:'';
  $('mcnt').innerHTML=FT.map((x,i)=>`<button type="button" data-k="${i}" class="${i===(save.ft??1)?'on':''}">${x[0]}<small>${x[1]} Farben</small></button>`).join('');
  $('mmot').innerHTML=CATS.map(([name,ids])=>`<h4>${name}</h4><div class="mot">${ids.map(i=>`<button type="button" data-id="${i}" aria-label="${NAMES[i]}"><img src="${thumb(i)}" alt="" loading="lazy"><span>${NAMES[i]}</span></button>`).join('')}</div>`).join('');
  $('win').hidden=true;$('home').hidden=false;$('home').scrollTop=toFree?$('hfree').offsetTop-70:0;
 }
 const closeHome=()=>{$('home').hidden=true};
-$('hcont').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');const n=Math.max(1,Math.min(MAIN,save.level||1));
+$('hcont').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');const n=Math.max(1,save.level||1);
  if(b.id==='mlv'){closeHome();if(mode!=='level'||level!==n||won)load(n);intro()}
  else if(b.id==='mfree'){closeHome();if(mode!=='free'||id!==save.free.id||ft!==save.free.t||won)loadFree(save.free.id,save.free.t);intro()}
  else if(b.id==='mmap'){closeHome();if(mode!=='level')load(n);openMap(()=>openHome())}};
@@ -586,7 +601,7 @@ document.querySelectorAll('.ic2[data-i]').forEach(e=>e.style.backgroundImage=`ur
 Sound.song({bpm:72,mel:[64,0,67,0,72,0,71,69,67,0,64,0,65,0,0,0,62,0,65,0,69,0,67,65,64,0,60,0,62,0,0,0],bass:[48,43,45,41,48,43,41,43]});
 
 Scene.set('../art/malen/atelier.webp');
-if(save.mode==='free'&&save.free&&NAMES[save.free.id])loadFree(save.free.id,save.free.t);else load(Math.max(1,Math.min(MAIN,save.level||1)));
+if(save.mode==='free'&&save.free&&NAMES[save.free.id])loadFree(save.free.id,save.free.t);else load(Math.max(1,save.level||1));
 openHome();
 requestAnimationFrame(frame);
 if(location.hash==='#test')window.__mz={R:()=>R,fill:r=>fill(r),sel:()=>sel,select,all:()=>{for(let r=0;r<R.length;r++)if(!filled[r]){filled[r]=1;left--}paintAll();ui();win()},left:()=>left,load,view:()=>({vs,vx,vy,fitS,W,H}),tap:tapAt,center:r=>[vx+R[r].lx*vs,vy+R[r].ly*vs],won:()=>won,dirty:()=>{dirty=true},loadFree,home:openHome,mode:()=>mode,pal:()=>pal.length};
