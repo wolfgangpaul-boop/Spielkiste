@@ -63,12 +63,12 @@ function stadt(s){const b=new M.Bau(),X=Welt.X,Z=Welt.Z,su=C.summe(s),kai=Welt.M
  if(su>8){an(508,1632,b=>kuebel(b,0,0,F.gold));an(606,1634,b=>kuebel(b,0,0,F.weiss))}
  if(su>16)an(334,1634,b=>brunnen(b,0,0));
  return b.fertig()}
-// Der Fels, in dem die Steinhauer arbeiten: abgetreppte Bänke, davor lose Brocken an jeder Arbeitsstelle
+// Der Fels, in dem die Steinhauer arbeiten: abgetreppte Bänke, davor Schutt. Die Brocken selbst zeichnet hafen3d.html, weil sie weniger werden
 function fels(b){const X=Welt.X,Z=Welt.Z,A=[F.stein,F.steind,0xc4b9aa,0xb8ab9c];let i=0;
  // unten breiter als oben, mit Gras auf den Kuppen und einer angeschnittenen hellen Wand zur Arbeitsseite
  const turm=(x,y,r,h,n,gr)=>{const c=A[i++%4];b.add(new T.CylinderGeometry(.74,1,1,n),c,X(x),10+h/2,Z(y),{sx:r,sy:h,sz:r*.92,ry:i*1.1,v:.42});b.add(new T.CylinderGeometry(.6,.76,1,n),gr?F.laub:0xe4dbcc,X(x),10+h+(gr?4:5),Z(y),{sx:r,sy:gr?9:11,sz:r*.92,ry:i*1.1,v:.2})};
  for(const q of[[1000,1652,40,52,8],[1048,1656,46,84,9,1],[1102,1672,44,66,8,1],[1012,1692,34,40,7],[1060,1704,46,68,9,1],[1110,1722,38,48,8],[1016,1738,33,30,7],[1064,1752,40,46,8,1],[1020,1776,26,20,7]])turm(...q);
- for(const[x,y]of C.FELS){b.add(new T.IcosahedronGeometry(15,1),A[i++%4],X(x),18,Z(y),{sy:.86,ry:x,v:.35});b.add(new T.IcosahedronGeometry(7,1),A[i%4],X(x+13),14,Z(y+4),{sy:.8,ry:y})}
+ for(const[x,y]of C.FELS){for(const[u,v,g]of[[24,9,4.5],[-19,14,3.4],[9,17,3]])b.add(new T.IcosahedronGeometry(g,0),A[i++%4],X(x+u),12.5,Z(y)+v,{sy:.8,ry:x+u})}
  const n=b.l.length;M.busch(b,0,0,14,F.lila);for(const g of b.l.slice(n))g.translate(X(1048),100,Z(1656));const m=b.l.length;M.busch(b,0,0,13);gras(b,20,8,12);for(const g of b.l.slice(m))g.translate(X(968),12,Z(1790))}
 // Rund um die Stadt: Zäune, Weide, Felder und Obstbäume, von Anfang an
 function umland(){const b=new M.Bau(),X=Welt.X,Z=Welt.Z,an=(x,y,f)=>{const n=b.l.length;f(b);for(const g of b.l.slice(n)){g.scale(1.15,1.15,1.15);g.translate(X(x),12,Z(y))}};

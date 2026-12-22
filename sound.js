@@ -96,7 +96,7 @@ function ac(){
  if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
   ctx=new C();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);
   mus=ctx.createGain();mus.gain.value=.14;mus.connect(master);mgain=ctx.createGain();mgain.gain.value=MV;mgain.connect(master);Object.keys(raw).forEach(dec);mdec();adec()}
- if(ctx.state==='suspended')ctx.resume();
+ if(ctx.state!=='running')ctx.resume().catch(()=>{}); // auch „interrupted“ am iPhone, z. B. nach einem Anruf
  return ctx;
 }
 function tone(f,t,d,type,v,dest,slide){
@@ -141,7 +141,7 @@ function start(){want=true;if(st.mode!==0||!ac())return;
    // Stück am Ende immer weich ausblenden: manche Dateien enden mitten im Takt (wirkte wie ein Abbruch)
    if(dur>8){mgain.gain.setValueAtTime(MV,t+dur-4);mgain.gain.linearRampToValueAtTime(0,t+dur)}
    try{s.stop(t+dur+.2)}catch(e){}
-   s.onended=()=>{if(msrc!==s)return;msrc=null;swap();mpause=setTimeout(()=>{if(want)start()},(15+Math.random()*15)*1000)}}
+   s.onended=()=>{if(msrc!==s)return;msrc=null;swap();mpause=setTimeout(()=>{if(want)start()},window.MUSIKPAUSE?window.MUSIKPAUSE*1000:(15+Math.random()*15)*1000)}}
   return}
  if(mpending||!song||timer)return;nextT=ctx.currentTime+.08;timer=setInterval(sched,70)}
 function stopSynth(){clearInterval(timer);timer=null}
