@@ -27,7 +27,7 @@ function kontur(wind){const m=new T.MeshBasicMaterial({vertexColors:true,side:T.
  kn=mat3(instanceMatrix)*kn;
  #endif
  vec2 kd=(projectionMatrix*vec4(normalMatrix*kn,0.)).xy/uS;gl_Position.xy+=kd/max(length(kd),1e-5)*uS*gl_Position.w;gl_Position.z+=.00025*gl_Position.w;`);
- s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb*.3,vec3(.12,.06,.1),.35);')};m.customProgramCacheKey=()=>'pk'+(wind||0);return m}
+ s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb*.38,vec3(.2,.1,.09),.4);')};m.customProgramCacheKey=()=>'pk'+(wind||0);return m}
 const MAT=toon(),KON=kontur(),WMAT=toon(null,.00016),WKON=kontur(.00016);
 // ---------- Baukasten ----------
 const C=new T.Color(),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=new T.Vector3(),SK=new T.Vector3();
@@ -36,7 +36,7 @@ class Bau{constructor(){this.l=[]}
   E.set(o.rx||0,o.ry||0,o.rz||0,'YXZ');M.compose(P.set(x||0,y||0,z||0),Q.setFromEuler(E),SK.set(o.sx||o.s||1,o.sy||o.s||1,o.sz||o.s||1));geo.applyMatrix4(M);
   const p=geo.attributes.position,n=p.count,c=new Float32Array(n*3);geo.computeBoundingBox();const y0=geo.boundingBox.min.y,h=Math.max(.01,geo.boundingBox.max.y-y0),v=o.v==null?.2:o.v;
   for(let i=0;i<n;i++){C.set(col);const f=1-v+v*Math.min(1,(p.getY(i)-y0)/h*1.25);c[i*3]=C.r*f;c[i*3+1]=C.g*f;c[i*3+2]=C.b*f}
-  geo.setAttribute('color',new T.BufferAttribute(c,3));geo.userData={fein:!!o.fein};this.l.push(geo);return this}
+  geo.setAttribute('color',new T.BufferAttribute(c,3));geo.userData={fein:!!o.fein,licht:col===0xffe27a&&o.v===0&&!o.fein};this.l.push(geo);return this}
  box(w,h,d,col,x,y,z,o){const r=o&&o.r!=null?o.r:Math.min(w,h,d)*.2;return this.add(r<=0?new T.BoxGeometry(w,h,d):new T.RoundedBoxGeometry(w,h,d,1,r),col,x,(y||0)+h/2,z,o)}
  zyl(r0,r1,h,col,x,y,z,o){return this.add(new T.CylinderGeometry(r1,r0,h,o&&o.n||12,1,!!(o&&o.offen)),col,x,(y||0)+h/2,z,o)}
  kugel(r,col,x,y,z,o){const n=o&&o.n||12;return this.add(new T.SphereGeometry(r,n,Math.ceil(n*.66)),col,x,y,z,o)}

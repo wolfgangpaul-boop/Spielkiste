@@ -208,21 +208,72 @@ html .lm-head.lm-head.bar{background:linear-gradient(#f0cb93,#e2b475)!important;
 .box .row{margin-top:14px}.box{max-height:96%}
 @media(max-height:620px){#tier .gr{height:84px}#tier h2{font-size:26px}#tier .st{margin:0 0 4px}#tier p{margin-bottom:6px;font-size:16px}#tier .balk{margin-bottom:8px}.box .btn.big,.box .btn:not(.big){min-height:54px}.box .row{margin-top:4px;gap:6px}#tier .box{padding:4px 8px}#sfuss{min-height:84px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}#hilf .hf{height:82px!important;width:66px}#ziele{border-width:9px 14px 10px;border-image-width:9px 14px 10px}#los{min-height:60px}#zumpark img{width:46px!important;height:46px!important}}
 @media (min-width:900px) and (min-aspect-ratio:5/4){#hilf .hf{width:130px;height:150px!important}html.pcwide body>footer.bar #zumpark{width:120px!important;flex-direction:column;gap:0}#zumpark img{width:96px!important;height:96px!important}html.pcwide body>footer.bar,html.pcwide body>header.bar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}body.impark::after{height:190px}}
+/* ---------- Zuschauen, Spazieren, Schmücken, Fotoalbum ---------- */
+[hidden]{display:none!important}
+/* Unschärfe vorn und hinten wie bei einer Modelleisenbahn */
+.weichz{position:fixed;left:0;right:0;z-index:0;pointer-events:none;display:none}
+body.impark .weichz{display:block}html.grob .weichz{display:none!important}
+.weichz.o{top:0;height:24%;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask:linear-gradient(#000 25%,transparent);mask:linear-gradient(#000 25%,transparent)}
+.weichz.u{bottom:0;height:17%;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask:linear-gradient(transparent,#000 80%);mask:linear-gradient(transparent,#000 80%)}
+.pschild{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;font:700 16px/1 var(--disp);color:var(--tinte);min-width:76px;min-height:84px;cursor:pointer}
+.pschild img{width:60px;height:60px;margin-bottom:-9px;position:relative;z-index:1}
+.pschild b,#guck,#ruhezeile,#dtun button{color:var(--tinte);border:solid transparent;border-width:9px 11px 11px;border-image:url(../art/pfoten/u-leiste.webp) 40 56 52 fill/9px 13px 12px;white-space:nowrap}
+.pschild:active img{transform:scale(.93)}
+#zuschau,#schmuck{position:absolute;bottom:20px;z-index:2}#zuschau{left:10px}#schmuck{right:10px}
+body.bauzeit #zuschau,body.bauzeit #schmuck{opacity:0;pointer-events:none}
+#guck{position:absolute;z-index:4;top:54px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;min-height:56px;background:none;font:700 17px/1.15 var(--disp);animation:guck 1.5s ease-in-out infinite;padding:0 4px 0 0;max-width:calc(100vw - 20px)}
+#guck img{width:40px;height:40px;margin:-6px 0 -6px -4px}
+@keyframes guck{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(-5px)}}
+#schau{position:fixed;inset:0;z-index:8;pointer-events:none;display:flex;flex-direction:column}
+#schau header.bar,#swege,#dekol{pointer-events:auto;transition:opacity .5s,transform .5s}
+#schau header.bar{pointer-events:none}#schau header.bar .btn{pointer-events:auto}
+#schau .ttl{max-width:calc(100vw - 150px)}#schau .ttl b{white-space:normal}#schau .ttl span{display:block;white-space:normal;font-size:15px;line-height:1.15}
+.luecke{width:58px;flex:none}
+#swege{margin-top:auto;display:flex;justify-content:center;gap:14px;padding:0 8px calc(18px + env(safe-area-inset-bottom))}
+body.inschau>header.bar,body.inschau #pfuss,body.inschau #schilder,body.inschau #herz,body.inschau #zuschau,body.inschau #schmuck{visibility:hidden}
+body.inschau::after{transform:translateY(100%)!important}body.m-deko::after{display:none}
+body.ruhig #schau header.bar,body.ruhig #swege{opacity:0;pointer-events:none}body.ruhig #schau header.bar{transform:translateY(-20px)}body.ruhig #swege{transform:translateY(20px)}body.ruhig #schau .btn{pointer-events:none!important}
+#ruhezeile{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(128px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;color:var(--tinte);animation:ovin .35s ease-out;max-width:calc(100vw - 20px)}
+#ruhezeile img{width:72px;height:63px;object-fit:cover;border:3px solid var(--k);border-radius:8px;flex:none}
+#ruhezeile b{display:block;font:700 19px/1.15 var(--disp);white-space:normal}#ruhezeile span{display:block;font-size:16px;font-weight:700;color:#8a2f1c;margin-top:2px}#ruhezeile span:empty{display:none}
+body.ruhig #ruhezeile{bottom:calc(34px + env(safe-area-inset-bottom))}
+#dekol{margin-top:auto;position:relative;padding:30px 0 calc(16px + env(safe-area-inset-bottom));background:url(../art/pfoten/u-hecke.webp) center top/auto 104px repeat-x,linear-gradient(transparent 80px,#2e672e 80px)}
+#dwahl{display:flex;gap:4px;overflow-x:auto;overscroll-behavior:contain;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#dwahl::-webkit-scrollbar{display:none}
+#dwahl button{flex:none;width:108px;border:0;background:none;padding:0;color:#fff;font:700 15px/1.1 var(--disp);text-shadow:0 0 3px #16361a,0 1px 3px #16361a,0 0 6px #16361a;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:108px}
+#dwahl img{width:78px;height:78px;pointer-events:none}#dwahl button.zu img{filter:brightness(0) opacity(.45)}#dwahl button:active img{transform:scale(.93)}
+#dtun{position:absolute;left:0;right:0;bottom:100%;display:flex;justify-content:center;gap:8px;padding:0 8px 2px}
+#dtun button{min-height:56px;background:none;font:700 17px/1 var(--disp);padding:0 6px;cursor:pointer}
+#album{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;color:var(--tinte);background:#f3deb4;animation:ovin .25s ease-out}
+#aliste{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 14px calc(28px + env(safe-area-inset-bottom))}
+#aliste h3{margin:18px 0 10px;text-align:center;font:700 19px/1.2 var(--disp)}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;max-width:1080px;margin:0 auto}
+.fotos button{border:0;padding:8px 8px 10px;background:#fffaf0;color:var(--tinte);font:700 16px/1.2 var(--disp);box-shadow:0 3px 8px rgba(74,44,28,.3);display:block;width:100%;text-align:center;border-radius:3px}
+.fotos button:nth-child(odd){transform:rotate(-1.2deg)}.fotos button:nth-child(even){transform:rotate(1deg)}
+.fotos span{display:block;overflow:hidden;aspect-ratio:8/7}.fotos img{width:100%;height:100%;object-fit:cover;display:block}
+.fotos b{display:flex;align-items:center;justify-content:center;min-height:40px;padding-top:6px}
+.fotos .fern{background:#ecd9b2}.fotos .fern img{filter:blur(11px) grayscale(.75);transform:scale(1.2)}.fotos .fern b{font-weight:600;color:#5a3a20}
+@media(max-width:350px){.pschild{font-size:15px;min-width:70px}.pschild img{width:52px;height:52px}#swege{gap:4px}#dtun{gap:3px}#dtun button{font-size:16px;padding:0 2px}#guck{font-size:16px}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){.fotos{grid-template-columns:repeat(4,1fr);gap:20px}.pschild{font-size:18px}.pschild img{width:78px;height:78px}#zuschau{left:26px}#schmuck{right:26px}#dwahl{justify-content:safe center;gap:0;padding:0 6px}#dwahl button{width:84px}#dwahl img{width:70px;height:70px}}
 </style>
 </head>
 <body class="impark">
-<div id="fern"></div><canvas id="welt"></canvas>
+<div id="fern"></div><canvas id="welt"></canvas><div class="weichz o" aria-hidden="true"></div><div class="weichz u" aria-hidden="true"></div>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="t1">Pfotenpark</b><span id="t2"></span></div><button class="btn sndbtn" id="snd" aria-label="Ton"></button></header>
-<main id="park"><div id="schilder"></div><div id="herz"><img src="../art/pfoten/herz.webp" alt="Herzen"><span id="hz">0</span></div></main>
+<main id="park"><div id="schilder"></div><div id="herz"><img src="../art/pfoten/herz.webp" alt="Herzen"><span id="hz">0</span></div><button id="guck" hidden><img src="../art/pfoten/i-glas.webp" alt=""><span></span></button><button class="pschild" id="zuschau" hidden><img src="../art/pfoten/i-glas.webp" alt=""><b>Zuschauen</b></button><button class="pschild" id="schmuck" hidden><img src="../art/pfoten/i-pinsel.webp" alt=""><b>Schmücken</b></button></main>
 <main id="spiel" hidden><div id="ziele"><div id="zug"><b></b><small>Züge</small><div id="zst"><i class="ic ic-star"></i><i class="ic ic-star"></i><i class="ic ic-star"></i></div></div><div id="zl"></div></div><canvas id="cv"></canvas><div id="ruf"></div><img id="sprung" alt=""></main>
 <footer class="bar" id="pfuss"><button id="los"></button><div class="gs-wege"><button class="gs-weg" id="wkarte"><img src="../art/pfoten/karte.webp" alt=""><b>Karte</b></button><button class="gs-weg" id="wtiere"><img src="../art/pfoten/futter.webp" alt=""><b>Tiere</b></button><button class="gs-weg" id="wtag"><img src="../art/pfoten/tag.webp" alt=""><b>Tagesrätsel</b></button><button class="gs-weg" id="wfrei"><img src="../art/pfoten/wuerfel.webp" alt=""><b>Freies Spiel</b></button></div></footer>
 <footer class="bar" id="sfuss" hidden><button class="tb" id="zumpark"><img src="../art/pfoten/tor.webp" alt=""><b>Park</b></button><div id="hilf"></div></footer>
 
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint"></h2><div class="row"><button class="btn big" id="wnext">Weiter</button></div></div></div>
 <div class="overlay" id="aus" hidden><div class="box"><h2 id="aust">Knapp vorbei!</h2><div class="rest"></div><div class="row"><button class="btn big" id="amehr">5 Züge dazu</button><button class="btn big" id="anoch">Noch einmal</button><button class="btn" id="apark">Zum Park</button></div></div></div>
+<div id="schau" hidden><header class="bar"><button class="btn" id="sback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="s1"></b><span id="s2"></span></div><i class="luecke"></i></header>
+<div id="ruhezeile" hidden><img alt=""><div><b></b><span></span></div></div>
+<div id="swege"><button class="pschild" id="szeit"><img src="../art/pfoten/i-mond.webp" alt=""><b>Abend</b></button><button class="pschild" id="swl"><img src="../art/pfoten/i-gehen.webp" alt=""><b>Spazieren</b></button><button class="pschild" id="salbum"><img src="../art/pfoten/i-album.webp" alt=""><b>Fotoalbum</b></button></div>
+<div id="dekol" hidden><div id="dtun" hidden><button id="ddreh">Drehen</button><button id="dweg">Entfernen</button><button id="dok">Fertig</button></div><div id="dwahl"></div></div></div>
+<section id="album" hidden><header class="bar"><button class="btn" id="azu"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Fotoalbum</b><span id="azahl"></span></div><i class="luecke"></i></header><div id="aliste"></div></section>
 <section id="tiere" hidden><header class="bar"><button class="btn" id="tzu"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Deine Tiere</b></div><div class="hz"><img src="../art/pfoten/herz.webp" alt="Herzen"><span id="hz2"></span></div></header><div id="troll"><h3>Diese Tiere helfen dir im Level</h3><div id="tteams"></div><h3></h3><div id="tliste"></div></div></section>
 <div class="overlay" id="tier" hidden><div class="box"><img class="gr" alt=""><h2></h2><div class="st"></div><div class="balk"><i></i><span></span></div><p></p><div class="row"><button class="btn big" id="tfut"></button><button class="btn" id="tteam">Ins Team</button><button class="btn" id="tback">Zurück</button></div></div></div>
 <div class="overlay" id="neu" hidden><div class="box"><img class="gr" alt=""><h2></h2><p></p><div class="row"><button class="btn big" id="nzu">Weiter</button></div></div></div>
-<script src="../lib/three.min.js"></script><script src="park-modelle.js?v=1"></script><script src="park-bauten.js?v=1"></script><script src="park-welt.js?v=2"></script><script src="park-fx.js?v=1"></script><script src="park.js?v=5"></script>
+<script src="../lib/three.min.js"></script><script src="park-modelle.js?v=2"></script><script src="park-bauten.js?v=2"></script><script src="park-welt.js?v=3"></script><script src="park-leben.js?v=1"></script><script src="park-deko.js?v=1"></script><script src="park-schau.js?v=1"></script><script src="park-fx.js?v=1"></script><script src="park.js?v=6"></script>
 </body>
 </html>
