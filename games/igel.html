@@ -333,7 +333,7 @@ function step(){
   else if(sim.done()){sim.endShot();holdT=.9;if(!nextHedge())lose()}}
 }
 let neu=false;
-function win(){if(state==='won')return;state='won';sim.endShot&&sim.endShot();
+function win(){if(state==='won')return;state='won';Etappe.sieg();sim.endShot&&sim.endShot();
  const st=shots<=L.par?3:shots<=L.par+1?2:1;if(!isFree(level)){neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max}store();Sound.play('win');
  for(let i=0;i<queue.length;i++)setTimeout(()=>{const q=qPos(i);poof(q.x,q.y+.5,.4);chord(523+i*80)},400+i*260);
  setTimeout(()=>{$('wint').textContent=st===3?'Großartig!':st===2?'Sehr gut!':'Geschafft!';if(isFree(level))Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu});

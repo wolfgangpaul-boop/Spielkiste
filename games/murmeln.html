@@ -588,7 +588,7 @@ function tick(){ // Startzeichen, dann rollen
 setInterval(tick,50);
 function ui(){$('info').textContent=`${done} von ${C.count} Murmeln`;$('pausebtn').classList.toggle('on',paused)}
 function win(){
- if(state!=='play')return;state='won';
+ if(state!=='play')return;state='won';Etappe.sieg();
  const s=errors===0?3:errors===1?2:1;
  const neu=!isFree(level)&&!save.stars[level];if(!isFree(level)){save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,level+1);save.level=save.max}store();
  Sound.play('win');

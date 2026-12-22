@@ -97,7 +97,7 @@ function pause(on){if(!started||G.state==='over')return;paused=on;touches.clear(
 function saveProgress(){if(window.RP_FREE)return;if(started&&G.score>(save.rec[ID]||0)){save.rec[ID]=G.score;save.best=Math.max(save.best,G.score);store()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused&&G.state!=='over')openMenu()});
 addEventListener('pagehide',saveProgress);
-RP.onOver=score=>{save.games++;const rec=!window.RP_FREE&&score>(save.rec[ID]||0);if(rec){save.rec[ID]=score;save.best=Math.max(save.best,score)}store();
+RP.onOver=score=>{if(parent!==window)parent.postMessage({t:'spielkiste:sieg'},'*');save.games++;const rec=!window.RP_FREE&&score>(save.rec[ID]||0);if(rec){save.rec[ID]=score;save.best=Math.max(save.best,score)}store();
  setTimeout(()=>{$('overtext').textContent=RP.fmt(score)+' Punkte'+(rec&&!window.RP_FREE?' · Neuer Rekord!':'');$('over').dataset.win=rec?'1':'';$('over').hidden=false;RP.sfx(rec?'win':'lose')},1400)};
 
 // ----- Eingaben -----

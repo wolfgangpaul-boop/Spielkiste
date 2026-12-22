@@ -527,7 +527,7 @@ function reveal(){
  $('stage').appendChild(bn);requestAnimationFrame(()=>bn.classList.add('show'));setTimeout(()=>bn.remove(),1700);
  confetti();setTimeout(win,slow?400:1500);
 }
-function win(){gsWon=true;Etappe.hide($('win'));
+function win(){gsWon=true;Etappe.sieg(isDaily(level));Etappe.hide($('win'));
  const st=starsFor(mistakes);$('next').textContent=isFree(level)?'Neues Spiel':'Weiter';
  if(isFree(level)){[...$('wst').children].forEach((s,k)=>{s.className='';if(k<st){s.style.animationDelay=(250+k*260)+'ms';s.className='on';setTimeout(()=>Sound.play('ding'),250+k*260)}});
   $('wtitle').textContent='Geschafft!';$('wworld').innerHTML='';$('win').hidden=false;busy=false;return}

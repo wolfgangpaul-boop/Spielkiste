@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="common.css">
 <script src="hochkant.js"></script>
 <script src="config.js?v=2"></script>
+<script src="rang.js"></script>
 <style>
 /* ---------- Startseite: Spiele-Regal statt Karten ---------- */
 html{background:#17122e}
@@ -217,6 +218,38 @@ html.xmas .grp .sect p{padding-left:24px}
 .grp:first-of-type .sect{margin-top:28px}
 @media(min-width:700px){.grp .sect p{order:0;flex-basis:auto;padding-left:0!important;font-size:17px}.grp .sect p::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 12px 0 0;vertical-align:middle;background:rgba(233,199,122,.75)}
  .grp .shelf{justify-content:flex-start;gap:24px}.grp .shelf .tile{width:calc((100% - 5*24px)/6)}}
+/* ---------- Rang: Münze, Balken, Tagesaufgaben ---------- */
+.coin{--m1:#d9a878;--m2:#8a5a30;--mt:#3a200a;display:inline-grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;font:800 23px/1 var(--disp);font-variant-numeric:tabular-nums;color:var(--mt);background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.75),transparent 42%),linear-gradient(150deg,var(--m1),var(--m2));box-shadow:0 0 0 2px rgba(255,245,220,.55),inset 0 0 0 4px rgba(255,255,255,.22),inset 0 0 0 5px rgba(40,20,0,.18),0 4px 10px rgba(0,0,0,.4)}
+.coin.s1{--m1:#f0b888;--m2:#b0703c}.coin.s2{--m1:#fbfbfd;--m2:#a4abb8;--mt:#2a2e38}.coin.s3{--m1:#fde9a8;--m2:#dc9f37;--mt:#4a2a08}
+.coin.s4{--m1:#a9d2ff;--m2:#4f8fdc;--mt:#0a1e40}.coin.s5{--m1:#a8efc8;--m2:#36a873;--mt:#06281a}.coin.s6{--m1:#ffc0c4;--m2:#e0606e;--mt:#3c040c}.coin.s7{--m1:#fff;--m2:#a8dcec;--mt:#0e3040}
+.coin.mini{width:40px;height:40px;font-size:17px}.coin .ic{width:24px;height:24px}
+#rang{display:flex;align-items:center;gap:14px;width:100%;max-width:460px;margin:12px 0 0;padding:4px 0;border:0;background:none;color:#fff;text-align:left;font:inherit}
+#rang[hidden]{display:none}
+#rang .rt{flex:1;min-width:0}
+#rang .rz{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:18px;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#rang .rz span{font-size:16px;color:#f0cf84;white-space:nowrap;font-variant-numeric:tabular-nums}
+#rang .rb{display:block;height:12px;margin-top:7px;border-radius:7px;background:rgba(255,240,210,.2);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);overflow:hidden}
+#rang .rb u{display:block;height:100%;border-radius:7px;background:linear-gradient(#f9dc86,#e2a53a 60%,#c98a26);transition:width 1s cubic-bezier(.3,.9,.4,1)}
+#rang.auf .coin{animation:rauf .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rauf{0%{transform:scale(1)}35%{transform:scale(1.4) rotate(-8deg);filter:drop-shadow(0 0 16px rgba(255,215,110,.95))}100%{transform:scale(1)}}
+.sect.tag small{font:700 16px var(--disp);color:#f0cf84;white-space:nowrap}
+html.xmas .sect.tag::after{order:1}html.xmas .sect.tag small{order:2}
+.tage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:620px}
+.tage .pic{width:74%}
+.tage .tile b{font-size:16px}
+.tage .tile span.z{color:#fff4de;margin-top:-4px;white-space:normal;hyphens:manual}
+.tage .hak{position:absolute;inset:0;display:none;place-items:center;background:rgba(12,40,24,.55)}
+.tage .hak i{width:46%;height:46%;color:#fff}
+.tage .ok .hak{display:grid}.tage .ok img.in{filter:saturate(.6)}
+.tage .ok span.z,html.xmas .tage .ok span.z{color:#a9dd8d}
+.tage .tb{display:block;width:74%;height:7px;border-radius:4px;background:rgba(255,240,210,.22);overflow:hidden}.tage .tb u{display:block;height:100%;border-radius:4px;background:#ecba55}
+html.xmas .tage .tile:not(.ok) span.z{color:#fff4de}
+.gpick button .coin{width:100%;height:100%;border-radius:15px;box-shadow:0 2px 5px rgba(80,50,10,.25)}.gpick button .coin .ic{width:58%;height:58%}
+/* Meldung über dem Spiel: Aufgabe geschafft, neuer Rang */
+#meld{width:max-content;position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);z-index:30;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:9px 18px 9px 10px;border-radius:999px;background:linear-gradient(#fffdf8,#f5ecda);color:#3e2a16;font:700 18px/1.2 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 2px #e2b455;pointer-events:none;opacity:0;transform:translate(-50%,-26px) scale(.92);transition:opacity .3s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+#meld.on{opacity:1;transform:translate(-50%,0)}
+#meld .plus{color:#7a4e0c;white-space:nowrap;font-weight:800}
+@media (prefers-reduced-motion:reduce){#rang .rb u,#meld{transition:none}#rang.auf .coin{animation:none}}
 </style>
 <script>{const d=new Date(),m=d.getMonth(),t=d.getDate();if(/[?&#]xmas/.test(location.href)||m===11||(m===0&&t<=6))document.documentElement.classList.add('xmas')}</script>
 </head>
@@ -224,10 +257,11 @@ html.xmas .grp .sect p{padding-left:24px}
 <canvas id="snow" aria-hidden="true"></canvas><div id="xdeco" aria-hidden="true"></div>
 <header class="top"><div>
 <div class="toprow"><div class="brand"><img src="art-kiste.webp" alt=""><span>Spielkiste</span></div><button id="who"><span class="av" id="whoav">?</span><span id="whoname">Wer spielt?</span></button><button class="btn" id="best" aria-label="Bestenliste"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A5 5 0 0 1 7 9V7zm11 0v2c0 .3 0 .6-.2.8A2 2 0 0 0 18 8V7z"/></svg></button></div>
-<div class="hello"><div class="xkick">Frohe Weihnachten</div><h1 id="hello">Hallo!</h1><p>Was spielen wir heute?</p></div>
+<div class="hello"><div class="xkick">Frohe Weihnachten</div><h1 id="hello">Hallo!</h1><p id="frage">Was spielen wir heute?</p><button id="rang" hidden></button></div>
 </div></header>
 <main id="list"></main>
 
+<div id="meld" role="status"></div>
 <div class="overlay" id="pick" hidden><div class="box"><h2>Wer spielt?</h2><p>Tippe auf deinen Namen.</p>
 <div class="plist" id="plist"></div>
 <form id="newform" hidden><label for="pname">Dein Name</label><input id="pname" maxlength="16" autocomplete="off" placeholder="z. B. Mama"><label>Deine Farbe</label><div class="swatches" id="sw"></div><button class="btn big" type="submit">Fertig</button></form>
@@ -316,6 +350,9 @@ const rank=s=>s?(s.best||s.max||0):0;
 const NACHFOLGER={bienen:'bienen3d',hafen:'hafen3d'},jetzt=id=>NACHFOLGER[id]||id;
 const scoreOf=(p,g)=>(p.scores&&p.scores[g])||0;
 const col=c=>COLORS.includes(c)?c:COLORS[0];
+// Sterne aus allen Spielen; beim eigenen Profil zählt auch, was nur auf diesem Gerät liegt
+const IDS=GAMES.map(g=>g.id),sterneVon=(id,p)=>Rang.sterne(p,IDS,id===me?g=>LS.get(`spielkiste.${g}.${id}`,null):null);
+const muenze=(r,k='')=>`<span class="coin s${r.stufe} ${k}">${r.r}</span>`,stern='<i class="ic ic-star" aria-hidden="true"></i>',zahl=n=>n.toLocaleString('de-DE');
 const av=p=>`<span class="av" style="background:${col(p.color)}">${esc((p.name||'?').trim().charAt(0).toUpperCase())}</span>`;
 
 function saveLocal(){LS.set('spielkiste.profiles',profiles)}
@@ -348,14 +385,49 @@ const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken
 const rankOf=g=>(WIP.has(g.id)?100:0)+(ORDER.includes(g.id)?ORDER.indexOf(g.id):50);
 const inGroup=id=>GAMES.filter(g=>catOf(g)===id).sort((a,b)=>rankOf(a)-rankOf(b));
 function tile(g){const pr=progress(g),w=WIP.has(g.id);return`<button class="game tile${w?' wip':''}" data-id="${g.id}"><span class="pic"><img src="art/kachel/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()">${w?'<em class="wipt">In Arbeit</em>':''}</span><b>${hy(g.name)}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':(pr.startsWith('Rekord: ')?'<i class="ic ic-star" aria-hidden="true"></i> '+esc(pr.slice(8)):esc(pr))}</span></button>`}
+// ---- Rang unter der Begrüßung: Balken läuft vom zuletzt gezeigten Stand zum neuen ----
+let gezeigt=null; // {id,n}
+function zeigRang(){
+ const p=profiles[me],b=$('rang');b.hidden=!p;$('frage').hidden=!!p;if(!p){gezeigt=null;return}
+ const n=sterneVon(me,p),neu=Rang.rang(n),alt=gezeigt&&gezeigt.id===me&&gezeigt.n<n?Rang.rang(gezeigt.n):neu,pz=r=>100*(r.n-r.von)/(r.bis-r.von);gezeigt={id:me,n};
+ const mal=(r,x=r.n)=>{b.innerHTML=`${muenze(r)}<span class="rt"><span class="rz"><b>Rang ${r.r} · ${r.name}</b><span>${stern} ${zahl(x)} / ${zahl(r.bis)}</span></span><span class="rb"><u style="width:${pz(r)}%"></u></span></span>`;b.setAttribute('aria-label',`Rang ${r.r}, ${x} von ${r.bis} Sternen. Zur Bestenliste`)};
+ clearTimeout(zeigRang.t);b.classList.remove('auf');mal(alt);if(alt===neu)return;
+ const u=()=>b.querySelector('.rb u');
+ zeigRang.t=setTimeout(()=>{
+  if(alt.r===neu.r){u().style.width=pz(neu)+'%';b.querySelector('.rz span').innerHTML=`${stern} ${zahl(n)} / ${zahl(neu.bis)}`;return}
+  u().style.width='100%';zeigRang.t=setTimeout(()=>{mal({...neu,n:neu.von},n);b.classList.add('auf');kling([659,784,988,1319]);zeigRang.t=setTimeout(()=>{u().style.width=pz(neu)+'%'},300)},1000)},450);
+}
+// ---- Tagesaufgaben ----
+const tagStand=p=>{const t=p&&p.progress&&p.progress._tag,d=Rang.heute();return t&&t.d===d&&Array.isArray(t.n)?t:Rang.leer(t,d)};
+function tagHtml(p){
+ if(!p)return'';const t=tagStand(p),A=Rang.aufgaben(t.d),fertig=A.every((a,i)=>t.n[i]>=a.z);
+ return`<div class="sect tag"><h3>Heute</h3><small>${fertig?'Alles geschafft':`je ${Rang.JE} ${stern}`}</small></div><div class="tage">`+A.map((a,i)=>{const g=GAMES.find(x=>x.id===a.id),ok=t.n[i]>=a.z;
+  return`<button class="game tile${ok?' ok':''}" data-id="${a.id}"><span class="pic"><img src="art/kachel/${a.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()"><span class="hak"><i class="ic ic-check"></i></span></span><b>${hy(g.name)}</b><span class="z">${ok?'Geschafft':a.tag?'Tages&shy;rätsel':a.z+' '+a.was}</span>${a.z>1&&!ok?`<span class="tb"><u style="width:${100*t.n[i]/a.z}%"></u></span>`:''}</button>`}).join('')+'</div>'}
+// ---- Meldung über dem laufenden Spiel ----
+const meldungen=[];let meldAn=false;
+function melden(html,ton){meldungen.push([html,ton]);if(!meldAn)naechste()}
+function naechste(){const m=meldungen.shift(),e=$('meld');if(!m){meldAn=false;return}meldAn=true;
+ setTimeout(()=>{e.innerHTML=m[0];e.classList.add('on');kling(m[1]);setTimeout(()=>{e.classList.remove('on');setTimeout(naechste,400)},2800)},900)}
+let actx=null;
+function kling(f){if((LS.get('spielkiste.sound',{})||{}).mode===2)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();f.forEach((h,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+.03+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.65)})}catch(e){}}
+// Stand der Sterne vor der letzten Meldung aus dem Spiel, damit ein Aufstieg sofort gemeldet werden kann
+let stand=null;
+const merkStand=()=>{stand=profiles[me]?{id:me,n:sterneVon(me,profiles[me])}:null};
+function pruefRang(){const p=profiles[me];if(!p||!stand||stand.id!==me){merkStand();return}
+ const n=sterneVon(me,p),a=Rang.rang(stand.n),b=Rang.rang(n);if(b.r>a.r)melden(`${muenze(b,'mini')}<span>Rang ${b.r} erreicht</span>`,[659,784,988,1319]);stand.n=n}
+function sieg(spiel,istTag){const p=profiles[me];p.progress=p.progress||{};const t=tagStand(p),{neu,alle}=Rang.melde(t,spiel,istTag);p.progress._tag=t;p.t=Date.now();saveLocal();push(me);
+ for(const a of neu)melden(`<span class="coin mini s3"><i class="ic ic-check"></i></span><span>Aufgabe geschafft</span><span class="plus">+${Rang.JE} ${stern}</span>`,[784,1047]);
+ if(alle)melden(`<span class="coin mini s3"><i class="ic ic-check"></i></span><span>Alle drei für heute</span><span class="plus">+${Rang.ALLE} ${stern}</span>`,[784,988,1175,1568]);
+ pruefRang()}
 function render(){
  const p=profiles[me];
  $('whoav').outerHTML=p?av(p).replace('class="av"','class="av" id="whoav"'):'<span class="av" id="whoav" style="background:#1d1b2c">?</span>';
  $('whoname').textContent=p?p.name:'Wer spielt?';
  $('hello').textContent=p?'Hallo '+p.name+'!':'Hallo!';
+ zeigRang();
  const last=GAMES.find(g=>g.id===jetzt(LS.get('spielkiste.last','')))||GAMES[0],ps=Object.values(profiles);
  list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/kachel/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/kachel/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
- `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} Spieler dabei</small></span>${podium(last)}<span class="arrow"><i class="ic ic-chev"></i></span></button></div>`+
+ `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} Spieler dabei</small></span>${podium(last)}<span class="arrow"><i class="ic ic-chev"></i></span></button></div>`+tagHtml(p)+
  `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GROUPS.flatMap(gr=>inGroup(gr.id)).sort((a,b)=>WIP.has(a.id)-WIP.has(b.id)).map(tile).join('')+`</div>`;
 }
 // Profilwahl
@@ -412,19 +484,20 @@ const BMODES=[{id:'klassisch',name:'Klassisch'},{id:'zen',name:'Zen',v:p=>(pr(p)
  {id:'aufgaben',name:'Aufgaben',v:p=>Object.values(pr(p).tst||{}).reduce((a,b)=>a+b,0),f:x=>x+(x===1?' Stern':' Sterne')},{id:'heute',name:'Heute',v:p=>{const d=pr(p).daily,t=new Date(),k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');return d&&d.d===k?d.best||0:0}}];
 const pr=p=>(p.progress&&p.progress.bloecke)||{};
 function drawBoard(){
- const g=GAMES.find(x=>x.id===tab);
- $('tabs').innerHTML=GROUPS.flatMap(gr=>inGroup(gr.id)).filter(g=>!g.ohneListe).sort((a,b)=>WIP.has(a.id)-WIP.has(b.id)).map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" role="tab" aria-selected="${x.id===tab}" aria-label="${x.name}" title="${x.name}"><img src="art/kachel/${x.id}.webp" alt=""></button>`).join('');
+ const g=tab==='alle'?{id:'alle',name:'Alle Spiele'}:GAMES.find(x=>x.id===tab);
+ $('tabs').innerHTML=`<button data-id="alle" class="${tab==='alle'?'on':''}" role="tab" aria-selected="${tab==='alle'}" aria-label="Alle Spiele" title="Alle Spiele"><span class="coin s3">${stern}</span></button>`+GROUPS.flatMap(gr=>inGroup(gr.id)).filter(g=>!g.ohneListe).sort((a,b)=>WIP.has(a.id)-WIP.has(b.id)).map(x=>`<button data-id="${x.id}" class="${x.id===tab?'on':''}" role="tab" aria-selected="${x.id===tab}" aria-label="${x.name}" title="${x.name}"><img src="art/kachel/${x.id}.webp" alt=""></button>`).join('');
  $('gname').textContent=g.name;
  const M=g.id==='bloecke'?BMODES.find(m=>m.id===bmode)||BMODES[0]:null;$('bmodes').hidden=!M;
  if(M)$('bmodes').innerHTML=BMODES.map(m=>`<button data-m="${m.id}" class="${m===M?'on':''}">${m.name}</button>`).join('');if(M){const on=$('bmodes').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'})}
- const val=(p)=>M&&M.v?M.v(p):scoreOf(p,g.id),fmt=x=>M&&M.f?M.f(x):g.unit(x);
- const rows=Object.entries(profiles).map(([id,p])=>({id,p,s:val(p)})).sort((a,b)=>(M&&M.low?((a.s||1e9)-(b.s||1e9)):b.s-a.s)||String(a.p.name).localeCompare(b.p.name));
+ const val=(p,id)=>g.id==='alle'?sterneVon(id,p):M&&M.v?M.v(p):scoreOf(p,g.id),fmt=x=>g.id==='alle'?`Rang ${Rang.rang(x).r} · ${zahl(x)} ${x===1?'Stern':'Sterne'}`:M&&M.f?M.f(x):g.unit(x);
+ const rows=Object.entries(profiles).map(([id,p])=>({id,p,s:val(p,id)})).sort((a,b)=>(M&&M.low?((a.s||1e9)-(b.s||1e9)):b.s-a.s)||String(a.p.name).localeCompare(b.p.name));
  $('rank').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===me?'me':''}"><span class="pl ${r.s&&i<3?'m'+i:''}">${i+1}</span>${av(r.p)}<span class="who"><span class="nm">${esc(r.p.name)}${r.id===me?' <small>(du)</small>':''}</span><span class="sc ${r.s?'':'none'}">${r.s?esc(fmt(r.s)):'noch nicht gespielt'}</span></span></li>`).join(''):'<li class="empty">Noch keine Spieler.</li>';
  $('bnote').textContent=shared?'Gemeinsame Liste für alle Spieler':'Nur auf diesem Gerät gespeichert';
 }
 $('best').onclick=()=>{drawBoard();$('board').hidden=false};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.id;drawBoard()}};
 $('bmodes').onclick=e=>{const b=e.target.closest('button');if(b){bmode=b.dataset.m;drawBoard()}};
+$('rang').onclick=()=>{tab='alle';drawBoard();$('board').hidden=false};
 $('bclose').onclick=()=>$('board').hidden=true;
 // Spiele öffnen
 function route(){
@@ -440,7 +513,7 @@ function route(){
 // Jedes Spiel bekommt einen frischen Rahmen; beim Verlassen wird er ganz entfernt.
 // So legt der Rahmen keine Einträge im Verlauf an (iPhone-Wischgeste „zurück“) und Ton, Zeitgeber und Animationen enden sicher.
 function mount(id){
- unmount();
+ unmount();merkStand();
  const f=document.createElement('iframe');
  f.id='play';f.title='Spiel';f.allow='autoplay';f.dataset.id=id;f.src=`games/${id}.html`;
  // Sanft einblenden, sobald das Spiel geladen ist: kein weißes Aufblitzen, die Startseite bleibt bis dahin sichtbar.
@@ -459,10 +532,11 @@ addEventListener('message',e=>{
  const d=e.data;if((d==='spielkiste:home'||d==='spielkiste:board')&&play&&e.source!==play.contentWindow)return;
  if(d==='spielkiste:home'){go('start');return}
  if(d==='spielkiste:board'){go('start');drawBoard();$('board').hidden=false;return}
+ if(d&&d.t==='spielkiste:sieg'){if(play&&e.source===play.contentWindow&&profiles[me])sieg(play.dataset.id,d.tag);return}
  if(d&&d.t==='spielkiste:save'&&profiles[me]&&GAMES.some(g=>g.id===d.game)){
   const p=profiles[me];p.progress=p.progress||{};p.scores=p.scores||{};
   p.progress[d.game]=d.save;p.scores[d.game]=Math.max(scoreOf(p,d.game),+d.score||0);p.t=Date.now();
-  saveLocal();push(me);
+  saveLocal();push(me);pruefRang();
  }
 });
 // Gemeinsame Datenbank (nur wenn angemeldet über claude.ai)
@@ -500,7 +574,7 @@ if(SB&&SB.url&&SB.key){
 // Neuer Stand: Eine aufs iPhone gelegte App schläft oft tagelang im Hintergrund und lädt beim Öffnen nichts neu.
 // Darum prüft die Startseite beim Zurückkommen, ob sich ihre Dateien geändert haben, und lädt sich dann still neu.
 // Mitten im Spiel wird nicht neu geladen: Das passiert erst, wenn man zur Startseite zurückkehrt.
-var Upd={files:['index.html','sound.js','common.css','levelmap.js','hochkant.js'],base:null,due:false,hid:0,busy:false,
+var Upd={files:['index.html','rang.js','sound.js','common.css','levelmap.js','hochkant.js'],base:null,due:false,hid:0,busy:false,
  sig(){return Promise.all(this.files.map(f=>fetch(f,{cache:'no-store'}).then(r=>r.ok?r.text():'')))
   .then(t=>{const s=t.join('\u0001');let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return t.some(x=>!x)?null:h+':'+s.length})},
  check(){if(this.busy||!navigator.onLine)return;this.busy=true;

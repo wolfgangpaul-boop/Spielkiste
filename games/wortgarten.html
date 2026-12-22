@@ -1036,7 +1036,7 @@ function finish(){
  if(!slow){const ks=[...cells.keys()].sort((a,b)=>{const [ax,ay]=a.split(',').map(Number),[bx,by]=b.split(',').map(Number);return ax+ay-bx-by});ks.forEach((k,j)=>setTimeout(()=>{const e=cells.get(k).e;e.classList.remove('glow');void e.offsetWidth;e.classList.add('glow')},j*35))}
  Sound.play('win');setTimeout(()=>{confetti();win()},slow?300:Math.min(1500,cells.size*35+500));
 }
-function win(){gsWon=true;Etappe.hide($('win'));
+function win(){gsWon=true;Etappe.sieg(isDaily(level));Etappe.hide($('win'));
  const st=starsFor();
  const sh=()=>[...$('wst').children].forEach((s,k)=>{s.className=k<st?'on':'';s.style.animationDelay=(250+k*260)+'ms';s.classList.add('show');if(k<st)setTimeout(()=>Sound.play('ding'),250+k*260)});
  if(isFree(level)){save.fcur=null;save.freeWins=(save.freeWins||0)+1;store();$('wint').textContent='Gelöst!';sh();$('win').hidden=false;return}

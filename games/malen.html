@@ -444,7 +444,7 @@ function ui(){$('info').textContent=!ready?'':!left?'Fertig gemalt':left===1?'no
 const starsOf=()=>hints<=3?3:hints<=10?2:1;
 let winTo=0,neu=false;
 function win(){
- if(won)return;won=true;winT=0;pulse=null;glide(fitS,S/2,S/2,.6);
+ if(won)return;won=true;winT=0;Etappe.sieg();pulse=null;glide(fitS,S/2,S/2,.6);
  save.album[id]=1;if(mode==='free'){save.free=null;store();ui();Sound.play('win');setTimeout(()=>burst(S/2,S*.45,['#ff5a5f','#ffc93a','#3ddc97','#4cc9f0','#b98cff','#fff'],70,380,'conf'),500);winTo=setTimeout(showWin,5200);return}
  const s=starsOf();neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,s);save.max=Math.max(save.max,Math.min(MAIN,level+1));save.level=save.max;save.cur=null;
  if(level>=MAIN)save.allDone=1;store();ui();
