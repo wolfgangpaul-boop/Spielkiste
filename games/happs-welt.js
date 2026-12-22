@@ -173,10 +173,11 @@ cc*=mix(.72,1.,smoothstep(0.,.34+uL0.z*.12,dl));diffuseColor.rgb*=cc;`)};
  groesse(W,H,dpr){this.r.setPixelRatio(dpr);this.r.setSize(W,H,false);this.cam.aspect=W/H;this.cam.updateProjectionMatrix();const b=Math.max(1.5,Math.min(2.6,H/360));strich.value.set(b/W*2,b/H*2);this.VW=W;this.VH=H}
  guete(s){this.stufe=s;const m=[2048,1024,1024,0][s];this.r.shadowMap.enabled=!!m;this.l.castShadow=!!m;if(m&&this.l.shadow.mapSize.x!==m){this.l.shadow.mapSize.set(m,m);if(this.l.shadow.map){this.l.shadow.map.dispose();this.l.shadow.map=null}}MAT.needsUpdate=true}
  // Kamera folgt Happs und weicht zurück, wenn er wächst
- kamera(x,z,R,dt,frei){const L=this.L,q=this.blick,asp=this.VW/this.VH,breit=(5.6+R*4.1)*(frei||1),hoch=breit*1.35;const f=dt?1-Math.exp(-dt*5):1;const tan=Math.tan(this.cam.fov*PI/360);
+ kamera(x,z,R,dt,frei,hebe){const L=this.L,q=this.blick,asp=this.VW/this.VH,breit=(5.6+R*4.1)*(frei||1),hoch=breit*1.35;const f=dt?1-Math.exp(-dt*5):1;const tan=Math.tan(this.cam.fov*PI/360);
   const mx=Math.max(0,L.ax-breit*.36*Math.max(1,asp*.9)),X=Math.max(-mx,Math.min(mx,x));q.x+=(X-q.x)*f;q.z+=(z-q.z)*f;const b=Math.max(breit/(2*tan*asp),hoch/(2*tan));q.b+=(b-q.b)*(dt?1-Math.exp(-dt*2.6):1);
+  this.heb=(this.heb||0)+((hebe||0)-(this.heb||0))*(dt?1-Math.exp(-dt*3.2):1);const dz=this.heb*q.b; // hebt das Bild an, solange unten das Menü steht
   const w=this.wackel;this.wackel=Math.max(0,w-dt*2.4);const wx=Math.sin(this.zeit.value*61)*w*w*.3,wy=Math.cos(this.zeit.value*53)*w*w*.3,a=.98;
-  this.cam.position.set(q.x+wx,Math.sin(a)*q.b+wy,q.z+Math.cos(a)*q.b);this.cam.lookAt(q.x+wx,0,q.z-q.b*.012);
+  this.cam.position.set(q.x+wx,Math.sin(a)*q.b+wy,q.z+dz+Math.cos(a)*q.b);this.cam.lookAt(q.x+wx,0,q.z+dz-q.b*.012);
   const e=breit*Math.max(.85,Math.min(1.6,asp*1.1))+1.5,sc=this.l.shadow.camera;if(Math.abs((this.se||0)-e)>.6){this.se=e;sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=5;sc.far=90;sc.updateProjectionMatrix()}
   // Schatten rastet auf Bildpunkten ein, sonst flimmern die Kanten beim Fahren
   const ra=2*this.se/1024*4,lx=Math.round(q.x/ra)*ra,lz=Math.round(q.z/ra)*ra;this.l.position.set(lx-11,30,lz+9);this.l.target.position.set(lx,0,lz)}
