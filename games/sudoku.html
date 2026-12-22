@@ -28,10 +28,10 @@ footer.bar{background:linear-gradient(rgba(5,8,20,0),rgba(5,8,20,.55));gap:8px;f
 .ttl b{text-shadow:0 2px 6px rgba(0,0,0,.45);white-space:nowrap}
 #lvl{display:block;font-size:16px;font-weight:600;opacity:.92;white-space:nowrap}
 /* Holzknöpfe wie in den anderen Spielen */
-footer .tb,header .btn{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
+footer .tb,header .btn{position:relative;color:var(--k-ink);font-weight:800;text-shadow:var(--k-ts);background:var(--k-face);box-shadow:var(--k-sh);border:var(--k-border,0);filter:var(--k-f,none)}
 footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:88px;padding:5px 4px 4px;min-height:62px;border-radius:18px;font-size:14px;line-height:1.05}
 footer .tb .ic{display:block;width:30px;height:30px;background:center/contain no-repeat}
-footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:var(--k-sh-down,none)}
 footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.6}
 footer .tb#note.on{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #9a6a1c,0 0 0 3px #fff4de,0 6px 14px rgba(0,0,0,.35)}
 footer .tb[hidden]{display:none}
@@ -543,8 +543,8 @@ function icon(name){
     x.lineWidth=4.5;if(name==='sound'){x.beginPath();x.arc(26,24,8,-.8,.8);x.stroke();x.beginPath();x.arc(26,24,15,-.8,.8);x.stroke()}
     else{x.beginPath();x.moveTo(31,17);x.lineTo(43,31);x.moveTo(43,17);x.lineTo(31,31);x.stroke()}}}
  };
- x.save();x.translate(0,2.2);x.globalAlpha=.55;shape('#4a250a');x.restore();
- const gr=x.createLinearGradient(0,4,0,44);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,'#f3dcc0');shape(gr,'#a8703a');
+ x.save();x.translate(0,2.2);x.globalAlpha=.55;shape('#ffffff');x.restore();
+ const gr=x.createLinearGradient(0,4,0,44);gr.addColorStop(0,'#7a4818');gr.addColorStop(1,'#4a2608');shape(gr,'#fff3da');
  return c.toDataURL();
 }
 document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url(${icon(e.dataset.i)})`);

@@ -78,7 +78,7 @@ Jedes Spiel darf eigene Weltfarben für Bild und Holz haben. Text- und Knopffarb
 ## 5. Knöpfe
 
 - **Größe:** mindestens 52 × 52 px Tippfläche (Apple verlangt 44), Hauptknopf 60 px hoch. Zwischen zwei Knöpfen mindestens 8 px Luft.
-- **Ein Hauptknopf pro Ansicht** (Gold). Alles andere ist Nebenknopf (Holz bzw. Papier). Wenn zwei Knöpfe gleich wichtig aussehen, weiß niemand, wohin.
+- **Ein Hauptknopf pro Ansicht** (Gold). Alles andere ist Nebenknopf (Material des Spiels bzw. Papier). Wenn zwei Knöpfe gleich wichtig aussehen, weiß niemand, wohin.
 - **Beschriftung mit Wort.** Ein Symbol allein nur bei allgemein bekannten Zeichen (Ton, Pause) und dann mit `aria-label`. Unter Symbolknöpfen in der Fußleiste steht das Wort.
 - **Rückmeldung beim Tippen:** Knopf sinkt 2 px ein (`translateY(2px)`) oder schrumpft auf 96 %. Gesperrte Knöpfe: 40 % Deckkraft, nicht unsichtbar.
 - **Symbole sind gezeichnet** (CSS/Canvas oder gemalte Bilder im gleichen Stil), **keine Emojis** und keine Schriftzeichen als Symbol (kein „‹“, „★“ als Knopfbild).
@@ -91,6 +91,15 @@ Jedes Spiel darf eigene Weltfarben für Bild und Holz haben. Text- und Knopffarb
 - Eine gefüllte Fläche bekommen nur: der eine Hauptknopf, die gerade gewählte Antwort und ein Preis, der jetzt bezahlt werden kann.
 - Trennung durch Abstand oder eine feine Linie, nicht durch Kästen. Reiter: Wort mit kurzem Goldstrich.
 - Tippfläche bleibt groß (mindestens 44 px, Knöpfe 52 px), auch wenn keine Fläche zu sehen ist.
+
+## 5b. Jedes Spiel ist für sich stimmig
+
+Zurück, Ton, Menü, Pfeile und Leisten kommen aus der Welt des jeweiligen Spiels: gleiches Material, gleiches Licht, gleiche Form wie Spielbrett und Spielteile. **Überall gleich bleiben nur Platz und Bedeutung.** Ein Knopf, der in jedem Spiel gleich aussieht, wirkt in jedem fremd.
+
+- Vorbild ist immer ein Teil, das im Spiel schon zu sehen ist: Zahlenschatz Steinplatte, Wortschatz Samt mit Goldrand, Sudoku Täfelchen im Honigholzrahmen, Farbröhrchen Metallschild mit Kupferrand, Steinschlag genietete Stahlplatte, Bilderpuzzle grünes Tuch mit Holzrand, Malen nach Zahlen Malpapier, Wortgarten Schild mit Blattrand, Kugelwirbel schwarzer Lack mit Chromkante, Pfeilwege Ahornholz, Perlenpfad das Material der Rinne im jeweiligen Gebiet.
+- Pfeil, Wort und Ton-Symbol haben dieselbe Tinte. Kontrast wie in Abschnitt 3 (Ziel 7 : 1), gemessen gegen das gemalte Material.
+- Auch der Kopf der Levelkarte trägt die Farbe des Spiels. Papierfenster und der eine Goldknopf bleiben, wie sie sind.
+- **Technik:** `sound.js` setzt `html[data-skin=SPIEL]`, die Werte (`--k-face`, `--k-ink`, `--k-border`, `--k-sh`, `--lm-bar`, `--lm-ink` …) stehen gesammelt in `common.css`. Gemalte Flächen liegen als `border-image` über dem Knopf, `--k-grund` darunter. Neues Spiel: Namen in die Liste in `sound.js` eintragen und einen Block in `common.css` anlegen, keine Knopffarben aus einem anderen Spiel kopieren.
 
 ## 6. Fenster (Ergebnis, Pause, Bestenliste, Anleitung)
 
@@ -122,7 +131,7 @@ Eine Ansicht ist gut, wenn alle Punkte mit Ja beantwortet sind:
 3. **Eine Schrift:** Kommt nur die eine Familie vor, in höchstens zwei Gewichten pro Ansicht plus Überschrift?
 4. **Ein Hauptknopf:** Gibt es genau einen goldenen Knopf (oder keinen)?
 5. **Ruhe:** Höchstens drei Farben für Text pro Ansicht, Abstände aus dem Raster, nichts klebt am Rand.
-6. **Gleich wie überall:** Zurück oben links mit gezeichnetem Pfeil, Fenster als Papier, Knöpfe im Stil des Spiels.
+6. **Stimmig:** Zurück oben links mit gezeichnetem Pfeil, Fenster als Papier. Sehen Knöpfe, Pfeile, Ton-Symbol und Leisten aus, als gehörten sie zu genau diesem Spiel (Abschnitt 5b)?
 7. **Alle Geräte:** angeschaut auf kleinem iPhone (320 × 568), großem iPhone (430 × 932) und PC (1366 × 820), dazu Windows-Dunkelmodus.
 8. **Überlauf-Prüfung:** automatischer Test, der jeden sichtbaren Text gegen seinen Knopf/Kasten und den Bildschirmrand misst (Skript in den Projektdateien `spielkiste/plan/design-tests/ovf.js`), auf allen vier Größen ohne Befund.
 9. **Nahaufnahme:** Screenshot in doppelter Auflösung angeschaut, keine abgeschnittenen Buchstaben, keine Überlappungen.

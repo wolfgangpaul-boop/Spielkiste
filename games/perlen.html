@@ -221,7 +221,7 @@ function start(n,keep){setTimeout(()=>{if(map)coach()},2600);
  shot=null;coins=[];parts=[];rings=[];texts=[];pops=[];combo=1;shake=0;slow=0;intro=140;bonus=null;stars=3;winT=0;railX=200;aim=-Math.PI/2;if(!keep)score=0;
  cur=Math.random()*ncol|0;nxt=Math.random()*ncol|0;state='play';if(isFree(n)){save.mode='free';save.fseed=n}else{save.mode='';save.level=n;save.max=Math.max(save.max,n)}store();hud();$('over').hidden=true;theme();fit();Sound.play('whoosh');
 }
-function theme(){const a=cfg.area,r=document.documentElement.style;r.setProperty('--bar1',a.bar[0]);r.setProperty('--bar2',a.bar[1])}
+function theme(){const a=cfg.area,r=document.documentElement.style;r.setProperty('--bar1',a.bar[0]);r.setProperty('--bar2',a.bar[1]);document.documentElement.dataset.mat=a.mat;Sound.redraw()}
 function hud(){$('score').textContent=score.toLocaleString('de-DE');$('lvl').textContent=isFree(level)?'Frei · Runde '+fround:'Level '+level}
 function newColor(ch){if(ch.run<=0){let c;do c=Math.random()*ncol|0;while(c===ch.rc&&ncol>1);ch.rc=c;ch.run=1+(Math.random()*3|0)}ch.run--;return ch.rc}
 const touching=(B,j)=>B[j].s-B[j+1].s<=D+.6;

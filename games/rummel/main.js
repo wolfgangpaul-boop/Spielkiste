@@ -13,9 +13,9 @@ body{display:flex;flex-direction:column;background:#0b0620;color:#fff;overflow:h
 #rpdmd{display:block;flex:1 1 0;min-width:0;max-width:50vh;aspect-ratio:4/1;border-radius:8px;background:#140803;box-shadow:inset 0 0 0 2px #5b3212,inset 0 0 0 3px #000}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.rpbtn{flex:none;height:44px;width:44px;padding:0;border:0;border-radius:14px;font:800 24px/1 var(--disp);color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522,0 5px 10px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.6);opacity:.94}
+.rpbtn{flex:none;height:44px;width:44px;padding:0;border-radius:14px;font:800 24px/1 var(--disp);color:var(--k-ink);text-shadow:var(--k-ts);background:var(--k-face);border:var(--k-border);box-shadow:var(--k-sh)}
 .rpbtn:active{transform:translateY(2px)}
-#rpmenu i{display:block;width:20px;height:3px;margin:3px auto;border-radius:2px;background:#5a2e0c}
+#rpmenu i{display:block;width:20px;height:3px;margin:3px auto;border-radius:2px;background:var(--k-ink)}
 #banner{position:absolute;left:0;right:0;top:30%;z-index:2;text-align:center;pointer-events:none;font:800 clamp(30px,10.5vw,52px)/1 var(--disp);color:#ffd23f;-webkit-text-stroke:2px #5a1030;paint-order:stroke fill;text-shadow:0 4px 0 #5a1030,0 0 26px rgba(255,120,160,.9);opacity:0;padding:0 10px}
 #banner.on{animation:rpban 1.9s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes rpban{0%{opacity:0;transform:scale(.4) rotate(-4deg)}14%{opacity:1;transform:scale(1.08) rotate(1deg)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1) translateY(-14px)}}

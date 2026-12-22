@@ -143,7 +143,7 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 html.android footer.bar{padding-bottom:max(26px,calc(12px + env(safe-area-inset-bottom)))}
 
 /* ---------- Knopf-Häute: gleiches Gerüst, eigenes Material je Spiel (data-skin setzt sound.js) ---------- */
-html[data-skin] .bar .btn:not(#bh):not(#bd){background:var(--k-face);color:var(--k-ink);text-shadow:var(--k-ts);border:var(--k-border,0);border-radius:18px;box-shadow:var(--k-sh)}
+html[data-skin] .bar .btn:not(#bh):not(#bd){background:var(--k-face);color:var(--k-ink);text-shadow:var(--k-ts);border:var(--k-border,0);border-radius:var(--k-r,18px);box-shadow:var(--k-sh)}
 html[data-skin] .bar .btn:not(#bh):not(#bd):active{transform:translateY(3px);box-shadow:var(--k-sh-down,var(--k-sh))}
 /* Laternenfest: dunkle, ruhige Knöpfe ohne hellen Rand; das warme Licht nur ganz leise in der Schrift */
 html[data-skin=laternen]{--k-face:linear-gradient(rgba(52,40,96,.82),rgba(24,17,56,.88));--k-ink:#f6dcae;--k-ts:0 0 6px rgba(255,190,100,.35);--k-border:1px solid rgba(255,220,170,.16);
@@ -392,3 +392,55 @@ html.quer,html.quer body{overflow:hidden}
 @media (max-width:350px){.etp-t{font-size:14px;gap:6px}}
 @media (max-height:620px){.etp{margin:4px auto 10px}}
 @media (prefers-reduced-motion:reduce){.etp-b u{transition:none}.etp.fertig em{animation:none}}
+
+/* ---------- Jedes Spiel aus seiner eigenen Welt (DESIGN.md 5b) ----------
+   Platz und Bedeutung der Knöpfe sind überall gleich, Material und Farbe kommen aus dem Spiel. Gemalte Flächen liegen als
+   border-image über dem ganzen Knopf: Ecken bleiben scharf, nur die Mitte dehnt sich.
+   --k-grund liegt darunter, sonst blitzt an den Nahtstellen der neun Teile die Szene durch. --lm-bar/--lm-ink: Kopf der Levelkarte. */
+html:is([data-skin=zahlen],[data-skin=wortschatz],[data-skin=sudoku],[data-skin=farben],[data-skin=steine]){--k-face:var(--k-grund);--k-border:1px solid transparent;--k-sh:none;--k-sh-down:none}
+/* Zahlenschatz: Steinplatte wie die Zahlen in der Höhle */
+html[data-skin=zahlen]{--k-grund:#d3c0a0;--k-ink:#33251a;--k-ts:0 1px 0 rgba(255,250,235,.7);--lm-bar:#33241a;--lm-ink:#f6e3bd}
+html[data-skin=zahlen] footer.bar :is(#nach,#neu):not(.auf){background:var(--k-grund);box-shadow:none;border:1px solid transparent;color:var(--k-ink);text-shadow:var(--k-ts)}
+html[data-skin=zahlen] :is(.bar .btn:not(#bh):not(#bd),footer.bar :is(#nach,#neu):not(.auf)){border-image:url(art/zahlen/stein1.webp) 60 fill/16px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+/* Wortschatz: grüner Samt mit Goldrand wie die Buchstabenfächer */
+html[data-skin=wortschatz]{--k-grund:#0b3734;--k-ink:#f3cf7e;--k-ts:0 1px 2px rgba(0,0,0,.6);--lm-bar:#0d3a37;--lm-ink:#f3cf7e}
+html[data-skin=wortschatz] .bar .btn:not(#bh):not(#bd){border-image:url(art/wortschatz/fach.webp) 48 fill/16px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+/* Sudoku: helles Täfelchen im Honigholzrahmen wie das Spielbrett; die Zahlentasten bleiben ganz aus Holz */
+html[data-skin=sudoku]{--k-grund:#ffecc5;--k-ink:#4a2608;--k-ts:none;--lm-bar:#465c68;--lm-ink:#fff4de}
+html[data-skin=sudoku] :is(.bar .btn:not(#bh):not(#bd),footer.bar .tb:not(.on)){border-image:url(art/sudoku/rahmen.webp) 60 fill/13px;filter:drop-shadow(0 3px 3px rgba(20,10,4,.45))}
+/* Farbröhrchen: Metallschild mit Kupferrand wie das Schloss an den Röhrchen */
+html[data-skin=farben]{--k-grund:#bdb8b2;--k-ink:#33241d;--k-ts:0 1px 0 rgba(255,255,255,.65);--lm-bar:#0d3b3b;--lm-ink:#fff0d8}
+html[data-skin=farben] :is(.bar .btn:not(#bh):not(#bd),footer.bar .tb){border-image:url(art/farben/teile/plakette.webp) 44 fill/15px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+/* Steinschlag: genietete Stahlplatte wie die Stahlsteine, passt in alle vier Welten */
+html[data-skin=steine]{--k-grund:#b9b5b3;--k-ink:#15181c;--k-ts:0 1px 0 rgba(255,255,255,.55);--lm-bar:#3a4048;--lm-ink:#f1f3f5}
+html[data-skin=steine] .bar .btn:not(#bh):not(#bd){border-image:url(assets/steine/teile/stahl-hell.webp) 38 40 44 40 fill/15px 16px 17px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+/* Bilderpuzzle: grünes Tuch mit Holzrand wie das Puzzlebrett */
+html[data-skin=puzzle]{--k-face:radial-gradient(circle at 50% 35%,#3a6a4c,#254a37 85%);--k-ink:#fff4de;--k-ts:0 1px 2px rgba(0,0,0,.5);--k-border:3px solid #d29a5c;
+ --k-sh:inset 0 2px 5px rgba(0,0,0,.45),0 0 0 1px #7a4a20,0 3px 0 1px #6a3e1a,0 7px 10px rgba(0,0,0,.35);--k-sh-down:inset 0 2px 5px rgba(0,0,0,.45),0 0 0 1px #7a4a20;--lm-bar:#2d5440;--lm-ink:#fff4de}
+/* Malen nach Zahlen: Malpapier und Bleistift */
+html[data-skin=malen]{--k-face:linear-gradient(#fffdf7,#f3ebda);--k-ink:#3a3029;--k-ts:none;--k-border:1px solid #b9ab93;--k-r:8px;
+ --k-sh:2px 3px 0 -1px #e6dcc6,2px 3px 0 0 #a89a82,0 7px 12px rgba(0,0,0,.4);--k-sh-down:0 2px 5px rgba(0,0,0,.4);--lm-bar:#f8f1e2;--lm-ink:#3a3029}
+html[data-skin=malen] :is(#tools .tb,.pp){border-radius:8px}
+/* Wortgarten: helles Emailleschild mit Blattrand wie der Blütenkranz */
+html[data-skin=wortgarten]{--k-face:linear-gradient(#fdf6e2,#f2e4c0);--k-ink:#2c4f1a;--k-ts:0 1px 0 #fff;--k-border:3px solid #7f9f43;
+ --k-sh:0 0 0 1px #4d6b22,0 3px 0 1px #44601e,0 7px 10px rgba(0,0,0,.35),inset 0 1px 3px rgba(110,90,40,.35);--k-sh-down:0 0 0 1px #4d6b22,inset 0 1px 3px rgba(110,90,40,.35);--lm-bar:#3c5520;--lm-ink:#fdf6e2}
+/* Kugelwirbel: schwarzer Automatenlack mit Chromkante, Schrift im Licht der Punktanzeige */
+html[data-skin=flipper]{--k-face:linear-gradient(#34302e,#161311 60%,#221d1a);--k-ink:#ffb648;--k-ts:0 0 8px rgba(255,140,30,.45);--k-border:2px solid #b9bec4;
+ --k-sh:inset 0 1px 0 rgba(255,255,255,.28),0 0 0 1px #3c3f43,0 3px 0 1px #23252a,0 6px 10px rgba(0,0,0,.45);--k-sh-down:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px #3c3f43}
+/* Pfeilwege: Ahornholz mit dunkler Kante wie das Spielbrett */
+html[data-skin=pfeile] #zbtn{background:var(--k-face);color:var(--k-ink);border:var(--k-border);box-shadow:var(--k-sh)}
+html[data-skin=pfeile]{--k-face:linear-gradient(#f9d9a4,#efc283);--k-ink:#5a2c10;--k-ts:0 1px 0 rgba(255,245,220,.7);--k-border:3px solid #8a4e28;
+ --k-sh:inset 0 1px 3px rgba(120,60,20,.45),0 3px 0 #5a2f15,0 7px 10px rgba(0,0,0,.3);--k-sh-down:inset 0 1px 3px rgba(120,60,20,.45);--lm-bar:#7a4322;--lm-ink:#fff0d2}
+/* Perlenpfad: aus demselben Material wie die Rinnen des Gebiets (data-mat setzt das Spiel) */
+html[data-skin=perlen]{--k-r:26px;--k-border:4px solid var(--m1);--k-face:linear-gradient(var(--m3),var(--m2));--k-ts:none;--m1:#e6c18a;--m2:#e0b67c;--m3:#cd9c5c;--k-ink:#2e1905;
+ --k-sh:inset 0 3px 5px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.35),0 3px 0 1px rgba(0,0,0,.35),0 7px 10px rgba(0,0,0,.3);--k-sh-down:inset 0 3px 5px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.35);--lm-bar:#4a3018;--lm-ink:#fff0d2}
+html[data-skin=perlen][data-mat=stone]{--m1:#dde1e1;--m2:#c6cccc;--m3:#adb5b5;--k-ink:#1a2222;--lm-bar:#3c4747}
+html[data-skin=perlen][data-mat=sand]{--m1:#f0e3bf;--m2:#e2d1a2;--m3:#cbb784;--k-ink:#3b2f12;--lm-bar:#1d5d94}
+html[data-skin=perlen][data-mat=sandstone]{--m1:#f3b591;--m2:#eca47e;--m3:#d98a63;--k-ink:#2c0e07;--lm-bar:#6a2e1a}
+html[data-skin=perlen][data-mat=night]{--m1:#7a66b8;--m2:#43307c;--m3:#2c1e5c;--k-ink:#f1e6ff;--lm-bar:#2c1e5c}
+/* Köpfe der übrigen Levelkarten */
+html[data-skin=laternen]{--lm-bar:#1c1440;--lm-ink:#f6dcae}html[data-skin=murmeln]{--lm-bar:#4e3018;--lm-ink:#fff0d2}html[data-skin=igel]{--lm-bar:#e9cb97;--lm-ink:#2a1606}
+html[data-skin] .lm:not(.lm-fp) .lm-head.bar{background:var(--lm-bar)!important}
+html[data-skin] .lm:not(.lm-fp) .lm-head .lm-title{color:var(--lm-ink)}
+html[data-skin] .lm:not(.lm-fp) .lm-head .lm-total{color:var(--lm-ink)}
+html[data-skin] .gs-tri{background:var(--gs-tri,#4a2a08)}

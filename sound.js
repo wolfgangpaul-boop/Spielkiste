@@ -33,7 +33,7 @@ const GAME=window.SPIEL||(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
 if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');
 // Knopf-Haut je Spiel (Farben und Material in common.css, html[data-skin=…]).
-if(['laternen','bloecke','murmeln','steine','perlen','igel'].includes(GAME))document.documentElement.dataset.skin=GAME;
+if(['laternen','bloecke','murmeln','steine','perlen','igel','farben','puzzle','malen','sudoku','wortgarten','wortschatz','zahlen','flipper','pfeile'].includes(GAME))document.documentElement.dataset.skin=GAME;
 // Bühne: das gemalte Bild des Spiels liegt randlos hinter allem (auch hinter Kopf- und Fußleiste).
 // Scene.set(url) wechselt das Bild, Scene.cover(el) sagt, wo das Bild relativ zu einem Element liegt
 // ({x,y,w,h} in CSS-Pixeln), damit ein Spiel Dinge im Bild (z. B. die Uferlinie) treffen kann.
@@ -147,7 +147,8 @@ function start(){want=true;if(st.mode!==0||!ac())return;
 function stopSynth(){clearInterval(timer);timer=null}
 function stop(){want=false;stopSynth();clearTimeout(mpause);if(msrc){const s=msrc;msrc=null;try{const t=ctx.currentTime;mgain.gain.setValueAtTime(mgain.gain.value,t);mgain.gain.linearRampToValueAtTime(0,t+.25);s.stop(t+.3)}catch(e){}}}
 // Plastisch gemaltes Lautsprecher-Symbol (wie die Spielzeugtasten), keine Strichgrafik und kein Systememoji
-function speaker(mode,dark){
+// ink: Schriftfarbe des Knopfs, damit das Zeichen aus demselben Material ist wie Pfeil und Wort
+function speaker(mode,dark,ink){
  const S=30,d=Math.min(devicePixelRatio||1,3),cv=document.createElement('canvas');cv.width=cv.height=S*d;cv.style.width=cv.style.height=S+'px';cv.className='sndico';
  const c=cv.getContext('2d');c.scale(d,d);c.lineCap='round';c.lineJoin='round';
  const body=()=>{c.beginPath();c.moveTo(4,11.5);c.lineTo(9,11.5);c.lineTo(15,6);c.quadraticCurveTo(16.5,5.2,16.5,7);c.lineTo(16.5,23);c.quadraticCurveTo(16.5,24.8,15,24);c.lineTo(9,18.5);c.lineTo(4,18.5);c.quadraticCurveTo(2.5,18.5,2.5,17);c.lineTo(2.5,13);c.quadraticCurveTo(2.5,11.5,4,11.5);c.closePath()};
@@ -155,7 +156,8 @@ function speaker(mode,dark){
  const paint=(dy,fill,stroke)=>{c.save();c.translate(0,dy);body();c.fillStyle=fill;c.fill();marks();c.strokeStyle=stroke;c.lineWidth=3.2;c.stroke();c.restore()};
  // Auf hellen Knöpfen dunkel gemalt, auf dunklen hell (DESIGN.md: nie hell auf hell)
  if(dark)paint(1.2,'rgba(255,255,255,.7)','rgba(255,255,255,.7)');else paint(1.6,'rgba(90,40,10,.55)',mode===2?'rgba(120,20,20,.55)':'rgba(90,40,10,.55)');
- const g=c.createLinearGradient(0,5,0,25);if(dark){g.addColorStop(0,'#7a4418');g.addColorStop(1,'#4a2508')}else{g.addColorStop(0,'#ffffff');g.addColorStop(1,'#efe3cf')}
+ let g=c.createLinearGradient(0,5,0,25);if(dark){g.addColorStop(0,'#7a4418');g.addColorStop(1,'#4a2508')}else{g.addColorStop(0,'#ffffff');g.addColorStop(1,'#efe3cf')}
+ if(ink){const h=k=>Math.round(ink[k]+(255-ink[k])*(dark?.18:.4));g=c.createLinearGradient(0,5,0,25);g.addColorStop(0,`rgb(${h(0)},${h(1)},${h(2)})`);g.addColorStop(1,`rgb(${ink})`)}
  const red=c.createLinearGradient(0,10,0,20);red.addColorStop(0,'#ff7b6e');red.addColorStop(1,'#d93a32');
  c.save();body();c.fillStyle=g;c.fill();c.restore();
  c.save();marks();c.strokeStyle=mode===2?red:g;c.lineWidth=3.2;c.stroke();c.restore();
@@ -163,9 +165,11 @@ function speaker(mode,dark){
  return cv;
 }
 const LBL=['Musik und Geräusche an','Nur Geräusche','Ton aus'];
+// Nach einem Materialwechsel (z. B. neues Gebiet) das Zeichen passend zur neuen Schriftfarbe malen
+const redraws=[],redraw=()=>redraws.forEach(f=>f());
 function button(b){
- const draw=()=>{b.classList.add('sndbtn');b.textContent='';const m=getComputedStyle(b).color.match(/[\d.]+/g)||[255,255,255],dark=(.2126*m[0]+.7152*m[1]+.0722*m[2])<110;const ic=speaker(st.mode,dark);ic.setAttribute('aria-hidden','true');b.appendChild(ic);b.classList.toggle('off',st.mode===2);b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
- draw();
+ const draw=()=>{b.classList.add('sndbtn');b.textContent='';const m=getComputedStyle(b).color.match(/[\d.]+/g)||[255,255,255],dark=(.2126*m[0]+.7152*m[1]+.0722*m[2])<110;const ic=speaker(st.mode,dark,document.documentElement.dataset.skin?m.slice(0,3).map(Number):null);ic.setAttribute('aria-hidden','true');b.appendChild(ic);b.classList.toggle('off',st.mode===2);b.setAttribute('aria-label',LBL[st.mode]);b.title=LBL[st.mode]};
+ draw();redraws.push(draw);
  b.addEventListener('click',()=>{st.mode=(st.mode+1)%3;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}draw();if(st.mode===0)start();else stop();if(st.mode<2)play('tap')});
 }
 const go=()=>{ac();unlockIOS();start()};['pointerdown','touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,go,true));
@@ -192,7 +196,7 @@ let rollG=null;function roll(v){v=st.mode===2?0:Math.max(0,Math.min(1,v||0));if(
   const src=ctx.createBufferSource();src.buffer=b;src.loop=true;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=520;const f2=ctx.createBiquadFilter();f2.type='peaking';f2.frequency.value=180;f2.gain.value=6;
   rollG=ctx.createGain();rollG.gain.value=0;src.connect(f).connect(f2).connect(rollG).connect(master);src.start()}
  rollG.gain.setTargetAtTime(v*.5,ctx.currentTime,.08)}
-window.Sound={play,roll,start,stop,button,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
+window.Sound={play,roll,start,stop,button,redraw,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
 })();
 // ---------- Mini-Anleitung beim ersten Spielen (einmalig je Spiel) ----------
 // Coach.run(game, steps): steps = [{id, at:()=>({x,y}) im Fenster, move:[dx,dy] für Wischen (sonst Tippen), text}]
