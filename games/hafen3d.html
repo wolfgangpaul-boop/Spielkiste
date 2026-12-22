@@ -13,7 +13,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen drei Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="hafen3d-core.js?v=282"></script><script src="hafen3d-modelle.js?v=282"></script>
+<script src="hafen3d-core.js?v=283"></script><script src="hafen3d-modelle.js?v=283"></script>
 <script>
 /* Spielstand vor der Szene laden: die Küste bestimmt Inseln, Strömungen und Hausfarben. #klippen, #nebel, #winter und #sturm sind eigene Proben direkt an der zweiten bis fünften Küste */
 window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen')?2:h.includes('nebel')?3:h.includes('winter')?4:h.includes('sturm')?5:h.includes('fern')?6:0,ALT='spielkiste.hafen3d',KEY=ALT+(kl?['.klippen','.nebel','.winter','.sturm','.fern'][kl-2]:ich());
@@ -31,7 +31,7 @@ window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen')?2:
  // nach einer Reise oder einem Neubeginn geht es ohne Startbild weiter
  const gleich=!!ss.getItem('h3d');ss.removeItem('h3d');C.kueste(s.kueste);C.anpassen(s);C.nachtragen(s);Modelle.palette(C.KU);return{s,KEY,probe:!!kl,start:!gleich&&!!s.fahrten}})();
 </script>
-<script src="weg3d.js?v=282"></script><script src="hafen3d-welt.js?v=282"></script><script src="hafen3d-beiwerk.js?v=282"></script>
+<script src="weg3d.js?v=283"></script><script src="hafen3d-welt.js?v=283"></script><script src="hafen3d-beiwerk.js?v=283"></script>
 <style>
 /* Hafen als echte 3D-Szene. Regeln aus hafen3d-core.js, eigener Spielstand, hat mit games/hafen.html nichts zu tun */
 html{background:#7fc4d6;position:fixed;inset:0;overflow:hidden}
