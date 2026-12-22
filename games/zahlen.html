@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zahlenschatz</title>
+<meta name="claude:search" content="Zahlenschatz: Zahlenpaare in alten Schatzhöhlen. Zwei gleiche Zahlen oder zwei, die zusammen zehn ergeben, lösen ihre Steine aus der Wand. Edelsteine öffnen die Truhe, jede fünfte Truhe birgt ein Fundstück für die Schatzkammer. Endlose Level, Tagesrätsel und freies Spiel.">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script src="../levelmap.js"></script>
+<script src="zahlen-kern.js"></script>
+<style>
+body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#1c1410}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(130% 90% at 50% 30%,#4a3423 0%,#2a1c13 55%,#140d08 100%)}
+html.scene #bg{background:radial-gradient(75% 55% at 50% 50%,rgba(14,8,4,.28),rgba(8,5,3,.5) 100%)}
+header.bar,footer.bar{position:relative;z-index:2}
+header.bar{background:linear-gradient(rgba(8,5,3,.55),rgba(8,5,3,0))}
+footer.bar{background:linear-gradient(rgba(8,5,3,0),rgba(8,5,3,.6));gap:8px;flex-wrap:nowrap}
+.ttl b{text-shadow:0 2px 6px rgba(0,0,0,.45);white-space:nowrap}
+#lvl{display:block;font-size:16px;font-weight:600;opacity:.92;white-space:nowrap}
+footer .tb,header .btn{position:relative;border:0;color:#fff8ec;font-weight:800;text-shadow:0 1px 0 rgba(60,25,5,.6);background:linear-gradient(#d29a5c,#a96f37 55%,#8a5528);box-shadow:inset 0 2px 0 rgba(255,235,200,.55),inset 0 -3px 0 rgba(70,35,10,.35),0 4px 0 #5e3816,0 6px 10px rgba(0,0,0,.35)}
+footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;flex:1;max-width:92px;padding:5px 3px 4px;min-height:64px;border-radius:18px;font-size:14px;line-height:1.05}
+footer .tb .ic{display:block;width:30px;height:30px;background:center/contain no-repeat}
+footer .tb:active,header .btn:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,235,200,.4),0 1px 0 #5e3816}
+footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.6}
+/* Nachschub ist der Hauptknopf: breiter und golden, wenn man ihn braucht */
+footer #nach{flex:1.45;max-width:130px}
+footer #nach.auf{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;text-shadow:0 1px 0 rgba(255,255,255,.5);animation:ruf 1.1s ease-in-out infinite;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 4px 0 #9a6a1c,0 0 22px rgba(255,214,120,.65)}
+@keyframes ruf{50%{filter:brightness(1.18)}} /* leuchtet nur, bewegt sich nicht: so trifft man ihn immer */
+footer .tb.pulse{animation:pulse 1s ease-in-out 3}
+@keyframes pulse{50%{filter:brightness(1.3);transform:scale(1.08)}}
+@media(max-width:380px){header.bar{gap:6px}.ttl b{font-size:20px}#lvl{font-size:15px}footer.bar{gap:5px;padding-left:8px;padding-right:8px}footer .tb,footer #nach{font-size:13px;flex:1 1 auto;padding-left:2px;padding-right:2px}footer #undo{flex-basis:58px}#win .row .btn{padding-left:8px;padding-right:8px;min-width:0;font-size:17px}}
+#stage{flex:1;position:relative;z-index:1;min-height:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-4px}
+#toast{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:6;width:max-content;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:#fffaf0;color:#3e2a16;font-weight:700;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#win .box{overflow:visible;padding-top:30px}
+#win .stars{display:flex;justify-content:center;gap:6px;margin:-4px 0 4px}
+#win .stars i{display:inline-block;font-size:58px;line-height:1;transform:scale(0);font-style:normal}
+#win .stars i.show{animation:star .5s cubic-bezier(.2,1.6,.4,1) forwards}
+#win .stars i:nth-child(2){font-size:70px;margin-top:-12px}
+@keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+/* Truhe im Siegerfenster: vier Lampen bis zum nächsten Fundstück, beim fünften Level geht sie auf */
+#fund{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 16px}
+#fund .tr{width:74px;height:60px;background:url(../art/zahlen/truhe-zu.webp) center/contain no-repeat;flex:none}
+#fund .pt{display:flex;gap:8px}
+#fund .pt i{width:18px;height:18px;border-radius:50%;background:#d9c7a2;box-shadow:inset 0 2px 3px rgba(80,50,10,.4)}
+#fund .pt i.an{background:radial-gradient(circle at 35% 30%,#fff6cf,#f0b93c 55%,#b67a18);box-shadow:0 0 10px rgba(240,180,60,.7)}
+#fund .pt i.neu{animation:star .5s .9s cubic-bezier(.2,1.6,.4,1) backwards}
+#fund.offen{flex-direction:column;gap:2px}
+#fund.offen .tr{width:150px;height:140px;background-image:url(../art/zahlen/truhe-auf.webp);animation:auf .6s .5s cubic-bezier(.3,1.5,.5,1) backwards}
+#fund .ding{width:132px;height:132px;margin-bottom:-52px;z-index:1;background:center/contain no-repeat;filter:drop-shadow(0 6px 10px rgba(60,30,5,.45));animation:steig .9s 1s cubic-bezier(.25,1.3,.4,1) backwards}
+#fund .nm{font-weight:800;font-size:20px;color:#4a2c12;margin-top:2px}
+@keyframes auf{from{transform:scale(.7);opacity:0}}
+@keyframes steig{from{transform:translateY(90px) scale(.2);opacity:0}}
+/* Schatzkammer */
+#kammer{position:fixed;inset:0;z-index:41;display:flex;flex-direction:column;color:#fff4de;background:#1c1410 url(../art/zahlen/welt6.webp) center/cover;animation:lmin .25s ease-out}
+#kammer::before{content:"";position:absolute;inset:0;background:rgba(16,9,4,.72)}
+#kammer>*{position:relative}
+#kammer h2{flex:1;margin:0;text-align:center;font:800 24px/1.1 var(--font)}
+#kammer .zahl{flex:none;min-width:52px;text-align:right;font-weight:800;font-size:18px;color:#f0cf84;white-space:nowrap}
+#kammer .regal{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 14px calc(28px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:18px 10px;align-content:start;width:100%;max-width:900px;margin:0 auto}
+#kammer figure{margin:0;text-align:center}
+#kammer .d{display:block;width:100%;aspect-ratio:1;background:center/contain no-repeat;filter:drop-shadow(0 5px 6px rgba(0,0,0,.5))}
+#kammer .zu .d{filter:brightness(0) invert(.82) sepia(.6) opacity(.2)}
+#kammer .gold .d{filter:sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.12) drop-shadow(0 0 8px rgba(255,205,90,.6))}
+#kammer figcaption{font-size:15px;font-weight:600;line-height:1.2;margin-top:4px;min-height:36px;hyphens:auto}
+#kammer .zu figcaption{color:#e2cfa8}
+@media(max-width:380px){#kammer h2{font-size:20px}}
+@media(max-height:620px){#win .box{max-height:96%;padding-bottom:18px}#win .stars i{font-size:46px}#win .stars i:nth-child(2){font-size:56px;margin-top:-8px}#win .box{padding-top:16px}#fund.offen .tr{width:92px;height:80px}#fund.offen .ding{width:96px;height:96px;margin-bottom:-36px}#fund{margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){footer #nach.auf{animation:none}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide footer #nach{max-width:200px}html.pcwide footer #undo{padding:0 10px;gap:6px}html.pcwide footer .tipn{top:50%;right:14px;margin-top:-12px}html.pcwide .ttl b{font-size:clamp(20px,2.1vw,30px)}#kammer .regal{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Zahlenschatz</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Menü</button></header>
+<main id="stage"><canvas id="cv" aria-label="Steinwand mit Zahlen"></canvas></main>
+<footer class="bar">
+ <button class="tb" id="snd"></button>
+ <button class="tb" id="undo"><i class="ic" data-i="undo"></i>Zurück&shy;nehmen</button>
+ <button class="tb" id="nach"><i class="ic" data-i="nach"></i>Nachschub</button>
+ <button class="tb" id="neu" hidden><i class="ic" data-i="new"></i>Neu</button>
+ <button class="tb" id="hint"><i class="ic" data-i="hint"></i>Tipp</button>
+ <button class="tb" id="sch"><i class="ic" data-i="truhe"></i>Schätze</button>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars" id="wst"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Geschafft!</h2><div id="fund"></div><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="aus" hidden><div class="box"><h2 id="ausT">Kein Paar mehr</h2><p id="ausP"></p><div class="row"><button class="btn" id="ausU">Zurücknehmen</button><button class="btn big" id="ausN">Nochmal</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id),K=ZK;
+const KEY='spielkiste.zahlen.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
+const DAILY=1e5,FREE=1e7,isDaily=n=>n>=DAILY&&n<FREE,isFree=n=>n>=FREE;
+const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const save=Object.assign({level:1,max:1,stars:{},daily:{},free:{},cur:null,fcur:null,mode:'lv'},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
+function local(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+function store(){local();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'zahlen',save:{level:save.level,max:save.max,stars:save.stars,daily:save.daily},score:save.max-1},'*')}
+const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+// ---------- Höhlen ----------
+// Zwölf Höhlen zu je 20 Leveln, danach endlos im Wechsel. ton = Farbe der gewöhnlichen Steine (wird aufmultipliziert)
+const HOEHLEN=[['Sandsteinhöhle','#c98f4a','#ffffff'],['Efeutempel','#5f8f4a','#e6eed2'],['Eisgrotte','#4f8fb8','#dbe8f4'],['Glutberg','#b8532a','#f3cfb4'],['Korallenhöhle','#2f9a94','#ffe4d8'],['Goldkammer','#c79a2e','#fff0c4'],
+ ['Wüstengrab','#b87a3a','#f7dfb8'],['Farnschlucht','#4a8a5a','#dcebc8'],['Kristallhöhle','#6a6ac0','#e2dcf4'],['Aschegrube','#8a4a3a','#e4cfc6'],['Perlengrund','#3a8ab0','#e0f0ee'],['Königsgrab','#a8803a','#f4e2b4']];
+const bild=i=>`../art/zahlen/welt${i+1}.webp`;
+const WORLDS=HOEHLEN.map((h,i)=>({name:h[0],from:i*20+1,to:i*20+20,color:h[1],bg:bild(i),w:i})).concat([{name:'Tiefe Schächte',from:241,to:1e9,color:'#7a6a9a',bg:bild(8),w:0}]);
+const worldList=()=>WORLDS.map(W=>({name:W.name,from:W.from,to:W.to,color:W.color,bg:W.bg,bgs:W.to>=1e8?HOEHLEN.map((_,i)=>bild((i+8)%12)):null}));
+const hoehle=n=>isFree(n)?(save.free.h||0):isDaily(n)?n%12:n>240?(8+Math.floor((n-241)/20))%12:Math.floor((n-1)/20);
+// ---------- Fundstücke: alle fünf Level eines ----------
+const FUNDE=['Goldene Krone','Silberkelch','Perlenkette','Alte Goldmünze','Bronzeschlüssel','Königszepter','Siegelring','Goldmaske','Öllampe','Käferamulett','Bemalter Krug','Halsreif','Ammonit','Bergkristall','Bernstein mit Biene','Haifischzahn','Jadefrosch','Riesenmuschel','Drachenei','Versteinerter Farn','Goldklumpen','Achatscheibe','Sternenstein','Seestern','Kompass','Sanduhr','Fernrohr','Taschenuhr','Spieluhr','Schatzkarte','Sturmlaterne','Goldwaage','Flaschenpost','Lyra','Handspiegel','Tintenfass','Goldener Löwe','Porzellanelefant','Silbereule','Jadedrache','Phönixfeder','Schmuckdose','Goldener Apfel','Kristallkugel','Rubinherz','Diadem','Schachkönig','Silberglocke'];
+const fundVon=n=>FUNDE.length?{i:(n/5-1)%FUNDE.length,gold:n/5>FUNDE.length}:null;
+const fundBild=i=>`../art/zahlen/fund/${i+1}.webp`;
+const hatFund=(i,runde=0)=>(save.stars[(i+1+runde*FUNDE.length)*5]||0)>0;
+
+// ---------- Zustand ----------
+let S,level,tipps=0,back=[],wahl=-1,ruhe=false,aus=false,gsWon=false,started=false,serie=0,serieT=0;
+const wunschVon=n=>{
+ if(isDaily(n)){const r=n%7,b=[42,68,93,75,99,83,88][r];return{lv:r===3?{...K.levelDef(b),art:'leer',g:3}:K.levelDef(b+n%3===0?b:b+(n%2),{art:'gold'})}}
+ if(isFree(n)){const f=save.free,s=f.s??1;return f.a==='leer'?{lv:{n,art:'leer',g:[0,2,4][s]}}:{lv:K.levelDef([12,49,97][s]+Math.floor(Math.random()*3),{art:'gold'})}}
+ return null};
+function load(n,frisch){
+ level=n;gsWon=false;aus=false;const slot=isFree(n)?'fcur':'cur',c=save[slot];
+ if(!frisch&&c&&c.n===n&&c.S&&c.S.z&&c.S.z.length){S=c.S;tipps=c.tipps||0;K.setNr(1+Math.max(0,...S.z.flat().map(x=>x?x.id:0)))}
+ else{S=K.start(n,wunschVon(n),isFree(n)?1+Math.floor(Math.random()*1e9):isDaily(n)?n:0);tipps=0}
+ back=[];wahl=-1;ruhe=false;serie=0;merken();
+ save.mode=isFree(n)?'free':'lv';if(!isFree(n)&&!isDaily(n))save.level=n;local();
+ Scene.set(bild(hoehle(n)));toene();
+ lvlText=isDaily(n)?['Tagesrätsel']:isFree(n)?['Freies Spiel']:[`Level ${n} · ${HOEHLEN[hoehle(n)][0]}`,`Level ${n}`];fitLvl();
+ $('nach').hidden=S.art==='leer';$('neu').hidden=S.art!=='leer';
+ aufbau(true);knoepfe();
+ if(started)setTimeout(coach,slow?100:900)}
+function merken(){save[isFree(level)?'fcur':'cur']={n:level,S,tipps};}
+function persist(){if(S&&!gsWon){merken()}local()}
+let lvlText=['Level 1'];function fitLvl(){const e=$('lvl');for(const t of lvlText){e.textContent=t;if(e.scrollWidth<=e.clientWidth+1)break}}
+
+// ---------- Bilder ----------
+const IM={};const laden=(n,u)=>{const im=new Image();im.onload=()=>{IM[n]=im;SPR.clear();mal()};im.src=u};
+for(const n of['stein1','stein2','stein3','stein4','gold','glut','eis','muschel','efeu','truhe-zu','rubin','saphir','smaragd','amethyst'])laden(n,'../art/zahlen/'+n+'.webp');
+const EDEL=['','rubin','saphir','smaragd','amethyst'],EDELF=['','#ff6a6a','#6ab4ff','#5fe39a','#c892ff'];
+const SPR=new Map();let ton='#fff';
+function toene(){const t=HOEHLEN[hoehle(level)][2];if(t!==ton){ton=t;SPR.clear()}}
+// Fertiger Stein samt eingemeißelter Zahl, einmal gemalt und dann wiederverwendet
+function spr(c,px){const v=c.id%4,key=c.k+c.d+'.'+v+'.'+px;let s=SPR.get(key);if(s)return s;
+ s=document.createElement('canvas');s.width=s.height=px;const x=s.getContext('2d');x.imageSmoothingQuality='high';
+ const art={j:'gold',b:'glut',i:'eis',v:'muschel'}[c.k]||'stein'+(v+1),im=IM[art];
+ if(im)x.drawImage(im,0,0,px,px);else{x.fillStyle={j:'#e0b040',b:'#3a3234',i:'#a8d4ea',v:'#e4d4d8'}[c.k]||'#dcc296';x.beginPath();x.roundRect(px*.02,px*.02,px*.96,px*.96,px*.16);x.fill()}
+ if(!c.k||c.k==='m'){x.globalCompositeOperation='multiply';x.fillStyle=ton;x.fillRect(0,0,px,px);x.globalCompositeOperation='destination-in';if(im)x.drawImage(im,0,0,px,px);x.globalCompositeOperation='source-over'}
+ if(c.k==='m'&&IM.efeu)x.drawImage(IM.efeu,-px*.03,-px*.03,px*1.06,px*1.06);
+ if(c.k==='j'){ // Goldstein: Stern statt Zahl
+  const m=px/2,st=(dy,f)=>{x.beginPath();for(let i=0;i<10;i++){const r=px*(i%2?.12:.27),a=-Math.PI/2+i*Math.PI/5;x.lineTo(m+r*Math.cos(a),m+dy+r*Math.sin(a))}x.closePath();x.fillStyle=f;x.lineJoin='round';x.fill()};
+  st(px*.02,'rgba(255,248,200,.9)');st(0,'#8a5a10')}
+ else if(c.k!=='v'){const hell=c.k==='b',g=c.k==='m'?.5:.64;x.font=`800 ${Math.round(px*g)}px Spielschrift,serif`;x.textAlign='center';x.textBaseline='alphabetic';
+  const q=x.measureText(String(c.d)),y=px/2+(q.actualBoundingBoxAscent-q.actualBoundingBoxDescent)/2;
+  x.fillStyle=hell?'rgba(0,0,0,.75)':'rgba(255,250,232,.85)';x.fillText(c.d,px/2,y+px*.022);
+  x.fillStyle=hell?'#ffd9a0':c.k==='i'?'#123a5a':'#3a2410';x.fillText(c.d,px/2,y)}
+ SPR.set(key,s);return s}
+
+// ---------- Maße und Ansicht ----------
+const cv=$('cv'),g=cv.getContext('2d');let G={},V=new Map(),teil=[],strahl=[],flug=[],text=[],anz={},truhe=0,bebt=0,leuchte=null;
+function layout(){const r=$('stage').getBoundingClientRect(),W=r.width,H=r.height;if(!W||!S)return;const d=Perf.dpr(2.5);cv.width=Math.round(W*d);cv.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);g.imageSmoothingQuality='high';
+ const kopf=H<430?56:68,rand=10,c=Math.floor(Math.min((W-2*rand-8)/S.C,(H-kopf-20)/S.R,W>700?84:78));
+ const bw=c*S.C,bh=c*S.R,x=Math.round((W-bw)/2),y=Math.round(kopf+Math.max(4,Math.min((H-kopf-bh)/2,40)));
+ G={W,H,d,c,x,y,bw,bh,kopf,L:r.left,T:r.top};SPR.clear();mal()}
+addEventListener('resize',()=>{layout();fitLvl()});
+// Ziele neu setzen; Steine gleiten weich an ihren Platz
+function aufbau(neu,ab=0,warte=0){const da=new Set(),t=performance.now();S.z.forEach((r,y)=>r.forEach((c,x)=>{if(!c)return;da.add(c.id);let v=V.get(c.id);
+  if(!v||neu){v={x,y:neu?y:S.R+1+(y-ab),t:t+(neu?(slow?0:y*55+x*18):0),neu:!!neu,s:neu&&!slow?0:1};V.set(c.id,v);if(neu)v.y=y-(slow?0:.6)}
+  else if(v.ty!==y||v.tx!==x)v.t=t+(warte||0);
+  v.tx=x;v.ty=y;v.c=c}));
+ for(const id of V.keys())if(!da.has(id))V.delete(id);
+ anz={};for(const k in S.ziel)anz[k]=S.hab[k]||0;layout();wach(1200)}
+// ---------- Malen ----------
+let bis=0,an=false,last=0;
+function wach(ms=600){bis=Math.max(bis,performance.now()+ms);if(!an){an=true;last=performance.now();requestAnimationFrame(tick)}}
+function mal(){if(!an)zeichne(performance.now(),0)}
+function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;let lebt=false;
+ for(const v of V.values()){if(t<v.t){lebt=true;continue}const k=1-Math.exp(-dt*13);
+  if(Math.abs(v.tx-v.x)+Math.abs(v.ty-v.y)>.004){v.x+=(v.tx-v.x)*k;v.y+=(v.ty-v.y)*k;lebt=true}else{v.x=v.tx;v.y=v.ty}
+  if(v.s<1){v.s=Math.min(1,v.s+dt*5);lebt=true}if(v.w>0){v.w=Math.max(0,v.w-dt*2.4);lebt=true}if(v.f>0){v.f=Math.max(0,v.f-dt*2);lebt=true}}
+ zeichne(t,dt);
+ if(lebt||teil.length||strahl.length||flug.length||text.length||truhe>0||bebt>0||wahl>=0||leuchte||t<bis)requestAnimationFrame(tick);else an=false}
+const zx=x=>G.x+x*G.c,zy=y=>G.y+y*G.c;
+function edel(k,x,y,s){const im=IM[EDEL[k]];if(im){const q=Math.max(im.width,im.height);g.drawImage(im,x-s*im.width/q/2,y-s*im.height/q/2,s*im.width/q,s*im.height/q)}else{g.fillStyle=EDELF[k];g.beginPath();g.arc(x,y,s*.42,0,7);g.fill()}}
+function zeichne(t,dt){if(!S||!G.c)return;const{W,H,c}=G;g.clearRect(0,0,W,H);
+ g.save();if(bebt>0){bebt=Math.max(0,bebt-dt*3);g.translate(Math.sin(t*.09)*bebt*3,Math.cos(t*.11)*bebt*3)}
+ // Nische: dunkle, weich vertiefte Wand. Freie Plätze zeigen, wie viel Raum noch ist
+ g.fillStyle='rgba(18,10,5,.62)';g.beginPath();g.roundRect(G.x-7,G.y-7,G.bw+14,G.bh+14,16);g.fill();
+ g.strokeStyle='rgba(255,226,170,.22)';g.lineWidth=1.5;g.stroke();
+ g.fillStyle='rgba(255,236,200,.045)';for(let y=0;y<S.R;y++)for(let x=0;x<S.C;x++){g.beginPath();g.roundRect(zx(x)+c*.1,zy(y)+c*.1,c*.8,c*.8,c*.16);g.fill()}
+ kopf(t);
+ const px=Math.round((c-2)*G.d),st=(v)=>{const k=v.s<1?1-Math.pow(1-v.s,3):1,sel=v===wv,wb=v.w>0?Math.sin(v.w*26)*v.w*c*.09:0,sz=(c-2)*k*(sel?1.07:1),mx=zx(v.x)+c/2+wb,my=zy(v.y)+c/2-(sel?c*.05:0);
+  g.globalAlpha=Math.min(1,k*1.4);
+  if(sel){const p=.75+.25*Math.sin(t*.007);g.shadowColor=`rgba(255,214,110,${p})`;g.shadowBlur=c*.42*G.d*.5}
+  g.drawImage(spr(v.c,px),mx-sz/2,my-sz/2,sz,sz);g.shadowBlur=0;g.shadowColor='transparent';
+  if(sel){g.strokeStyle='#ffe28a';g.lineWidth=3;g.beginPath();g.roundRect(mx-sz/2+2,my-sz/2+2,sz-4,sz-4,c*.15);g.stroke()}
+  if(v.f>0){g.globalCompositeOperation='lighter';g.globalAlpha=v.f*.7;g.drawImage(spr(v.c,px),mx-sz/2,my-sz/2,sz,sz);g.globalCompositeOperation='source-over'}
+  if(v.c.g){g.globalAlpha=Math.min(1,k*1.4);const gs=c*.4,gx=mx+sz*.29,gy=my-sz*.27;g.fillStyle='rgba(40,20,6,.5)';g.beginPath();g.arc(gx,gy+1.5,gs*.56,0,7);g.fill();edel(v.c.g,gx,gy,gs);
+   const f=(t*.0006+v.c.id*.37)%3;if(!slow&&f<.35&&an){g.globalCompositeOperation='lighter';g.globalAlpha=Math.sin(f/.35*Math.PI);funkel(gx-gs*.15,gy-gs*.15,gs*.5);g.globalCompositeOperation='source-over'}}
+  g.globalAlpha=1};
+ const wv=wahl>=0&&K.at(S,wahl)?V.get(K.at(S,wahl).id):null;
+ for(const v of V.values())if(v!==wv&&t>=v.t-(v.neu?0:1e9))st(v);if(wv)st(wv);
+ if(leuchte){const p=(t-leuchte.t)/2600;if(p>=1)leuchte=null;else{const[a,b]=leuchte.p.map(i=>[zx(i%S.C)+c/2,zy(Math.floor(i/S.C))+c/2]),q=.8+.2*Math.sin(t*.009);g.globalAlpha=q;g.strokeStyle='#ffe28a';g.lineWidth=5;for(const m of[a,b]){g.beginPath();g.roundRect(m[0]-c/2+2,m[1]-c/2+2,c-4,c-4,c*.15);g.stroke()}g.globalAlpha=1}}
+ // Lichtstrahl zwischen den Steinen eines Paares
+ g.globalCompositeOperation='lighter';
+ for(let i=strahl.length-1;i>=0;i--){const s=strahl[i];s.a-=dt*3.2;if(s.a<=0){strahl.splice(i,1);continue}g.lineCap='round';for(const[w,f]of[[c*.42,.16],[c*.2,.35],[c*.07,.95]]){g.strokeStyle=`rgba(255,${f>.9?246:206},${f>.9?210:110},${s.a*f})`;g.lineWidth=w*s.a;g.beginPath();s.w.forEach(([x,y],j)=>j&&!s.br.includes(j)?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}}
+ g.globalCompositeOperation='source-over';
+ for(let i=teil.length-1;i>=0;i--){const p=teil[i];p.t-=dt;if(p.t<=0){teil.splice(i,1);continue}if(p.w>0){p.w-=dt;continue}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;const a=Math.min(1,p.t/.35);g.globalAlpha=a;
+  if(p.im){g.save();g.translate(p.x,p.y);g.rotate(p.r);g.beginPath();p.f.forEach(([x,y],j)=>j?g.lineTo(x,y):g.moveTo(x,y));g.clip();g.drawImage(p.im,-p.ox,-p.oy,p.sz,p.sz);g.restore()}
+  else{g.globalCompositeOperation='lighter';g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s*(p.dehn?1+(1-a)*2:a),0,7);g.fill();g.globalCompositeOperation='source-over'}}
+ g.globalAlpha=1;
+ for(let i=flug.length-1;i>=0;i--){const f=flug[i];f.p+=dt/f.d;if(f.p<0)continue;if(f.p>=1){flug.splice(i,1);anz[f.k]=Math.min(S.ziel[f.k]||99,(anz[f.k]||0)+1);truhe=1;Sound.play('ding',{rate:1+.09*((anz[f.k]-1)%8)});const z=zielPt(f.k);for(let q=0;q<9;q++)funke(z.x,z.y,EDELF[f.k],90);continue}
+  const e=f.p*f.p*(3-2*f.p),z=zielPt(f.k),mx=(f.x+z.x)/2+f.b,my=Math.min(f.y,z.y)-40,x=(1-e)**2*f.x+2*e*(1-e)*mx+e*e*z.x,y=(1-e)**2*f.y+2*e*(1-e)*my+e*e*z.y;
+  if(Math.random()<.6)funke(x,y,EDELF[f.k],25);edel(f.k,x,y,c*(.62-.2*e))}
+ g.restore()}
+function funkel(x,y,s){g.fillStyle='#fff';g.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.12:s,a=i*Math.PI/4;g.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}g.closePath();g.fill()}
+function funke(x,y,col,v,s=2.4){const a=Math.random()*7,q=v*(.3+Math.random());teil.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,g:60,r:0,vr:0,t:.35+Math.random()*.4,c:col,s:s*(.6+Math.random()*.8)})}
+// Kopfzeile auf der Bühne: Truhe, was noch fehlt, Sterne
+let ziele={};const zielPt=k=>ziele[k]||{x:G.W/2,y:30};
+function kopf(t){const h=G.kopf,mitte=h/2+2,im=IM['truhe-zu'];let x=Math.max(12,G.W>700?G.x:12);
+ if(S.art==='leer'){const n=S.z.flat().filter(Boolean).length;g.textBaseline='middle';g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=8;g.fillStyle='#fff4de';g.textAlign='left';g.font=`700 ${G.W<360?18:20}px Spielschrift,serif`;g.fillText('Räum alles weg',x+2,mitte);sterneMalen(mitte,K.sterne(S,tipps));
+  g.shadowBlur=0;g.shadowColor='transparent';return}
+ const tw=h*.98,sk=1+Math.sin(Math.min(1,truhe)*Math.PI)*.12;if(truhe>0)truhe=Math.max(0,truhe-.05);
+ if(im)g.drawImage(im,x+tw/2-tw*sk/2,mitte-tw*sk*.42,tw*sk,tw*sk*im.height/im.width);x+=tw+10;
+ const ks=Object.keys(S.ziel),platz=G.W-x-(G.W>700?G.x:12)-86,w=Math.min(74,platz/ks.length),es=Math.min(30,w*.5);
+ g.textBaseline='middle';g.textAlign='left';ks.forEach((k,i)=>{const da=S.ziel[k]-(anz[k]||0),gx=x+i*w+es/2;ziele[k]={x:gx,y:mitte};edel(+k,gx,mitte,es);g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=6;
+  if(da>0){g.fillStyle='#fff4de';g.font=`800 ${w<52?20:23}px Spielschrift,serif`;g.fillText(da,gx+es/2+4,mitte+1)}else{g.strokeStyle='#a9ef8c';g.lineWidth=4;g.lineCap=g.lineJoin='round';const q=gx+es/2+6;g.beginPath();g.moveTo(q,mitte);g.lineTo(q+5,mitte+6);g.lineTo(q+14,mitte-7);g.stroke()}
+  g.shadowBlur=0;g.shadowColor='transparent'});
+ sterneMalen(mitte,K.sterne(S,tipps))}
+function sterneMalen(y,n){const x0=G.W-(G.W>700?G.x:12)-66;for(let i=0;i<3;i++){const x=x0+i*25+8,an=i<n;g.beginPath();for(let j=0;j<10;j++){const r=j%2?5.2:11.5,a=-Math.PI/2+j*Math.PI/5;g.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}g.closePath();g.lineJoin='round';
+  if(an){const q=g.createLinearGradient(0,y-11,0,y+11);q.addColorStop(0,'#fff0b0');q.addColorStop(1,'#e0a030');g.fillStyle=q;g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=4;g.fill();g.shadowBlur=0;g.shadowColor='transparent'}else{g.fillStyle='rgba(0,0,0,.4)';g.fill();g.strokeStyle='rgba(255,236,200,.4)';g.lineWidth=1.5;g.stroke()}}}
+// Stein zerspringt in Scherben mit seiner eigenen Oberfläche
+function bersten(c,cx,cy,kraft=1,warte=0){if(slow||teil.length>420)return;const sz=G.c-2,im=spr(c,Math.round(sz*G.d)),m=[sz*(.35+Math.random()*.3),sz*(.35+Math.random()*.3)],P=[[0,0],[sz/2,0],[sz,0],[sz,sz/2],[sz,sz],[sz/2,sz],[0,sz],[0,sz/2]];
+ for(let i=0;i<8;i++){const a=P[i],b=P[(i+1)%8],ox=(a[0]+b[0]+m[0])/3,oy=(a[1]+b[1]+m[1])/3,dx=ox-sz/2,dy=oy-sz/2,v=(3+Math.random()*3)*kraft;
+  teil.push({im,sz,ox,oy,f:[a,b,m].map(p=>[p[0]-ox,p[1]-oy]),x:cx-sz/2+ox,y:cy-sz/2+oy,vx:dx*v,vy:dy*v-70*kraft,g:620,r:0,vr:(Math.random()-.5)*9,t:.55+Math.random()*.25+warte,w:warte})}
+ for(let i=0;i<6;i++)funke(cx,cy,'rgba(255,214,130,.8)',110*kraft)}
+
+// ---------- Zug ----------
+const mitte=i=>[zx(i%S.C)+G.c/2,zy(Math.floor(i/S.C))+G.c/2];
+const vw=i=>{const c=K.at(S,i);return c&&V.get(c.id)};
+function strecke(a,b){if(a>b)[a,b]=[b,a];const A=mitte(a),B=mitte(b),ra=Math.floor(a/S.C),rb=Math.floor(b/S.C),dc=Math.abs(a%S.C-b%S.C);
+ if(ra===rb||dc===0||dc===rb-ra)return{w:[A,B],br:[]};
+ return{w:[A,[zx(S.C),A[1]],[zx(0),B[1]],B],br:[2]}} // über das Zeilenende hinweg
+function paar(a,b){
+ const A=K.at(S,a),B=K.at(S,b);if(!A||!B||a===b)return false;
+ if(!K.passt(A,B)){for(const i of[a,b])if(vw(i))vw(i).w=.6;Sound.play('bump');wach();return false}
+ if(!K.frei(S,a,b)){sperre(a,b).forEach(i=>{const v=vw(i);if(v){v.w=1;v.f=.8}});Sound.play('bump');wach();return false}
+ const jetzt=performance.now();serie=jetzt-serieT<4500?serie+1:0;serieT=jetzt;
+ back.push({S:K.kopie(S),tipps});if(back.length>80)back.shift();
+ const st=strecke(a,b),pos=new Map();for(let i=0;i<S.z.length*S.C;i++)if(K.at(S,i))pos.set(i,mitte(i));
+ const vorher=new Map([...pos.keys()].map(i=>[i,{...K.at(S,i)}])),e=K.zug(S,a,b);
+ strahl.push({...st,a:1.15});wahl=-1;leuchte=null;Coach.did('paar');
+ Sound.play('brick',{rate:Math.min(1.7,.95+serie*.07)});if(serie>2)Sound.play('ding',{rate:Math.min(2,.8+serie*.08)});
+ for(const{i}of e.weg){const c=vorher.get(i),[x,y]=pos.get(i),k=e.knall.length&&i!==a&&i!==b;bersten(c,x,y,k?1.5:1,k?.06:0);
+  if(c.g&&S.ziel[c.g])flug.push({k:c.g,x,y,p:-.12-.1*flug.length,d:.62,b:(Math.random()-.5)*120})}
+ for(const i of e.knall){const[x,y]=pos.get(i);bebt=1;Sound.play('launch');teil.push({x,y,vx:0,vy:0,g:0,r:0,vr:0,t:.35,c:'rgba(255,150,50,.55)',s:G.c*.9,dehn:1});for(let q=0;q<26;q++)funke(x,y,'rgba(255,150,60,.9)',300,3.4)}
+ for(const i of e.eis){const[x,y]=pos.get(i);Sound.play('cork');for(let q=0;q<14;q++)funke(x,y,'rgba(190,230,255,.9)',150,3)}
+ for(const{i,k}of e.auf){const[x,y]=pos.get(i);Sound.play('pop');for(let q=0;q<10;q++)funke(x,y,k==='m'?'rgba(130,200,90,.9)':'rgba(255,220,235,.9)',110,3)}
+ if(e.reihen.length){Sound.play('whoosh');setTimeout(()=>Sound.play('bounce'),330);for(const y of e.reihen){strahl.push({w:[[zx(0),zy(y)+G.c/2],[zx(S.C),zy(y)+G.c/2]],br:[],a:1.35});for(let q=0;q<18;q++)funke(zx(Math.random()*S.C),zy(y)+G.c/2,'rgba(255,226,150,.9)',120,2.8)}}
+ aufbau2(e.reihen.length?190:0);SPR.size>160&&SPR.clear();merken();local();knoepfe();
+ if(K.fertig(S))sieg();else weiter();return true}
+// wie aufbau, aber Zähler laufen erst hoch, wenn der Edelstein ankommt
+function aufbau2(w){const a={...anz};aufbau(false,0,w);anz=a}
+// Welche Steine liegen im Weg? Sonst wackeln die beiden selbst
+function sperre(a,b){if(a>b)[a,b]=[b,a];const C=S.C,ra=Math.floor(a/C),rb=Math.floor(b/C),dc=b%C-a%C,dr=rb-ra,out=[];
+ if(dr&&(dc===0||Math.abs(dc)===dr)){for(let k=1;k<dr;k++)out.push(a+k*(C+Math.sign(dc)))}
+ else{for(let i=a+1;i<b;i++)out.push(i);if(out.filter(i=>K.at(S,i)).length>S.C)return[a,b]}
+ const f=out.filter(i=>K.at(S,i));return f.length?f:[a,b]}
+function weiter(){clearTimeout(weiter.t);const P=K.paare(S,1).length;$('nach').classList.toggle('auf',!P&&S.art!=='leer'&&K.platz(S));
+ if(P){coachBald();return}
+ if(S.art!=='leer'&&K.platz(S)){if(!Coach.seen('zahlen-nach'))setTimeout(()=>Coach.run('zahlen-nach',[{id:'nach',at:()=>elPt($('nach')),text:'Hier passt nichts mehr zusammen. „Nachschub“ schiebt neue Steine nach.',tip:'head'}]),500);return}
+ ruhe=true;weiter.t=setTimeout(()=>{$('ausT').textContent='Kein Paar mehr';$('ausP').textContent=S.art==='leer'?`${S.z.flat().filter(Boolean).length} Steine sind übrig.`:'Die Wand ist voll.';$('aus').hidden=false;aus=true;Sound.play('lose')},900)}
+function schub(){if(ruhe||S.art==='leer')return;if(!K.platz(S)){Sound.play('bump');toast('Die Wand ist voll. Löse erst noch ein Paar.');return}
+ back.push({S:K.kopie(S),tipps});const z=K.nachschub(S);Coach.did('nach');wahl=-1;leuchte=null;serie=0;aufbau2neu(z);bebt=.5;Sound.play('launch');setTimeout(()=>Sound.play('bounce'),260);merken();local();knoepfe();weiter()}
+function aufbau2neu(z){const a={...anz};aufbau(false,z);anz=a}
+function zurueck(n=1){let b;while(n-->0&&back.length)b=back.pop();if(!b)return;S=b.S;tipps=b.tipps;flug.length=0;wahl=-1;ruhe=false;aus=false;leuchte=null;serie=0;Sound.play('tap',{rate:.8});aufbau(false);merken();local();knoepfe();weiter()}
+function knoepfe(){$('undo').disabled=!back.length;Tipps.show($('hint'),Tipps.MAX-tipps);const p=!K.paare(S,1).length;$('nach').classList.toggle('auf',p&&S.art!=='leer'&&K.platz(S))}
+function hint(){if(ruhe)return;if(tipps>=Tipps.MAX){Sound.play('bump');toast(Tipps.text);return}
+ const p=K.tipp(S);if(p===null)return weiter();
+ if(p===false){toast('So geht es nicht mehr auf. Nimm ein paar Züge zurück.');puls($('undo'));return}
+ tipps++;leuchte={p,t:performance.now()};wahl=-1;Sound.play('ding');merken();local();knoepfe();wach(2700)}
+const puls=e=>{e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse')};
+// ---------- Bedienung: antippen oder von Stein zu Stein ziehen ----------
+function feld(e){const x=(e.clientX-G.L-G.x)/G.c,y=(e.clientY-G.T-G.y)/G.c;if(x<-.4||y<-.4||x>S.C+.4||y>S.z.length+.4)return-1;
+ let best=-1,bd=.86;for(let r=Math.floor(y)-1;r<=Math.floor(y)+1;r++)for(let c=Math.floor(x)-1;c<=Math.floor(x)+1;c++){if(r<0||c<0||c>=S.C||r>=S.z.length||!S.z[r][c])continue;const d=Math.max(Math.abs(x-c-.5),Math.abs(y-r-.5));if(d<bd){bd=d;best=r*S.C+c}}return best}
+let zug0=null;
+cv.addEventListener('pointerdown',e=>{if(ruhe||LevelMap.isOpen||!S)return;const r=cv.getBoundingClientRect();G.L=r.left;G.T=r.top;const i=feld(e);if(i<0){wahl=-1;wach(50);return}e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
+ const c=K.at(S,i);if(K.fest(c)){vw(i).w=1;Sound.play('bump');wach();return}
+ if(wahl>=0&&wahl!==i){const a=wahl;if(paar(a,i)){zug0=null;return}wahl=K.passt(K.at(S,a),c)?-1:i;zug0={i,id:e.pointerId};wach();return}
+ if(wahl===i){wahl=-1;zug0={i,id:e.pointerId,ab:1};wach(50);return}
+ wahl=i;Sound.play('tap');zug0={i,id:e.pointerId};wach()});
+cv.addEventListener('pointerup',e=>{const z=zug0;zug0=null;if(!z||z.id!==e.pointerId||ruhe)return;const i=feld(e);if(i>=0&&i!==z.i&&!K.fest(K.at(S,i))){if(!paar(z.i,i)){wahl=-1;wach()}}});
+cv.addEventListener('pointercancel',()=>{zug0=null});
+addEventListener('keydown',e=>{if(!S||LevelMap.isOpen||!$('win').hidden||!$('aus').hidden)return;if(e.key==='Backspace'||(e.key==='z'&&(e.ctrlKey||e.metaKey))){e.preventDefault();$('undo').click()}else if(e.key===' '){e.preventDefault();$('nach').hidden||schub()}else if(e.key==='Escape'){wahl=-1;wach(50)}});
+function toast(t,ms=2600){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
+
+// ---------- Geschafft ----------
+function sieg(){ruhe=true;gsWon=true;const st=K.sterne(S,tipps);$('nach').classList.remove('auf');
+ // was noch in der Wand steckt, rieselt heraus
+ const rest=[];S.z.forEach((r,y)=>r.forEach((c,x)=>c&&rest.push([c,x,y])));const d=slow?0:750;
+ setTimeout(()=>{if(!gsWon)return;rest.sort((a,b)=>(a[1]+a[2])-(b[1]+b[2]));rest.forEach(([c,x,y],i)=>setTimeout(()=>{if(!gsWon)return;V.delete(c.id);if(i<50)bersten(c,zx(x)+G.c/2,zy(y)+G.c/2,.8);if(i%4===0)Sound.play('brick',{rate:1+i*.012});wach()},slow?0:i*26));Sound.play('win');bebt=.7;wach()},d);
+ // Stand sofort sichern, das Fenster kommt nach dem Rieseln
+ let neu=false;Etappe.sieg(isDaily(level));
+ if(isFree(level))save.fcur=null;else{save.cur=null;if(isDaily(level))save.daily[level]=Math.max(save.daily[level]||0,st);else{neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max}}
+ store();setTimeout(()=>gsWon&&fenster(st,neu),slow?300:d+Math.min(1300,rest.length*26)+450)}
+function fenster(st,neu){[...$('wst').children].forEach((s,k)=>{s.className=k<st?'on':'';s.style.animationDelay=(250+k*260)+'ms';s.classList.add('show');if(k<st)setTimeout(()=>Sound.play('ding',{rate:1+k*.12}),250+k*260)});
+ const f=$('fund');f.innerHTML='';f.className='';f.hidden=true;Etappe.hide($('win'));
+ if(isDaily(level))$('wint').textContent='Tagesrätsel gelöst!';else if(isFree(level))$('wint').textContent='Geschafft!';
+ else{const n=level%5||5,fu=n===5&&fundVon(level);$('wint').textContent=['Geschafft!','Prima!','Wunderbar!','Sehr gut!'][level%4];
+  if(fu){f.hidden=false;f.className='offen';f.innerHTML='<div class="ding"></div><div class="tr"></div><div class="nm"></div>';const D=f.querySelector('.ding');D.style.backgroundImage=`url(${fundBild(fu.i)})`;if(fu.gold)D.style.filter='sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.12)';f.querySelector('.nm').textContent=FUNDE[fu.i]+(fu.gold?' in Gold':'');setTimeout(()=>Sound.play('win'),1000)}
+  else if(FUNDE.length){f.hidden=false;let h='<div class="pt" role="img" aria-label="'+n+' von 5 bis zum nächsten Fundstück">';for(let i=1;i<=5;i++)h+=`<i class="${i<=n?'an':''}${i===n&&neu?' neu':''}"></i>`;f.innerHTML=h+'</div><div class="tr"></div>'}
+  Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu})}
+ $('win').hidden=false}
+
+// ---------- Schatzkammer ----------
+function kammer(){persist();const d=document.createElement('div');d.id='kammer';d.setAttribute('role','dialog');d.setAttribute('aria-label','Schatzkammer');const n=FUNDE.filter((_,i)=>hatFund(i)).length;
+ d.innerHTML=`<header class="bar"><button class="btn" aria-label="Zurück"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Schatzkammer</h2><span class="zahl">${n} / ${FUNDE.length}</span></header><div class="regal"></div>`;
+ const R=d.querySelector('.regal');FUNDE.forEach((t,i)=>{const da=hatFund(i),f=document.createElement('figure');f.className=da?hatFund(i,1)?'gold':'':'zu';f.innerHTML='<span class="d"></span><figcaption></figcaption>';f.firstChild.style.backgroundImage=`url(${fundBild(i)})`;f.lastChild.textContent=da?t:'Level '+(i+1)*5;R.appendChild(f)});
+ d.querySelector('.btn').onclick=()=>{Sound.play('tap');d.remove()};document.body.appendChild(d);
+ const o=R.querySelector('.zu');if(o&&n>8)o.scrollIntoView({block:'center'})}
+// ---------- Mini-Anleitungen: jede kommt genau dann, wenn man sie zum ersten Mal braucht ----------
+const elPt=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+const stPt=i=>{const[x,y]=mitte(i);return{x:x+G.L+G.c*.3,y:y+G.T+G.c*.34}}; // Fingerpunkt unten rechts am Stein, damit die Zahl lesbar bleibt
+function zeig(key,p,text){if(Coach.seen(key)||Coach.active())return false;const ids=p.map(i=>K.at(S,i).id),wo=id=>{for(let i=0;i<S.z.length*S.C;i++)if((K.at(S,i)||{}).id===id)return stPt(i);throw 0};
+ leuchte={p,t:performance.now()+4e3};wach(2600);
+ Coach.run(key,[{id:'paar',at:()=>wo(ids[wahl===p[0]?1:0]),text,tip:'foot'}]);return true}
+const ARTEN={b:['zahlen-glut','Glutsteine sprengen beim Wegnehmen alle Steine um sich herum.'],j:['zahlen-gold','Der Goldstein mit dem Stern passt zu jeder Zahl.'],m:['zahlen-efeu','Efeu hält den Stein fest. Löse einen Stein direkt daneben.'],i:['zahlen-eis','Vereiste Steine musst du zweimal treffen.'],v:['zahlen-muschel','Unter der Muschel steckt eine Zahl. Löse einen Stein direkt daneben, dann siehst du sie.']};
+function coach(){
+ if(!started||ruhe||LevelMap.isOpen||Coach.active()||!S)return;const P=K.paare(S),n=S.z.length*S.C,C=S.C;if(!P.length)return;
+ const gleich=P.find(([a,b])=>b-a===1&&a%C!==C-1&&K.at(S,a).d===K.at(S,b).d)||P.find(([a,b])=>K.at(S,a).d===K.at(S,b).d&&(b-a===C||b-a===1));
+ if(!Coach.seen('zahlen')&&gleich){zeig('zahlen',gleich,'Tippe zwei gleiche Zahlen an, die nebeneinander liegen.');return}
+ if(level===1&&!Coach.seen('zahlen-schraeg')){const p=P.find(([a,b])=>b-a===C||b-a===C+1||b-a===C-1);if(p&&Math.floor(p[1]/C)-Math.floor(p[0]/C)===1){zeig('zahlen-schraeg',p,'Das geht auch senkrecht und schräg.');return}}
+ if(level>1||isFree(level)){const z=P.find(([a,b])=>K.at(S,a).d!==K.at(S,b).d&&(b-a===1||b-a===C)&&!K.at(S,a).k&&!K.at(S,b).k);if(z&&!Coach.seen('zahlen-zehn')){const a=K.at(S,z[0]).d;zeig('zahlen-zehn',z,`Auch ${a} und ${10-a} passen zusammen, denn sie ergeben zehn.`);return}}
+ const l=P.find(([a,b])=>{const r=Math.floor(b/C)-Math.floor(a/C),q=Math.abs(b%C-a%C);return(r===0&&b-a>1)||(r>1&&(q===0||q===r))});
+ if(l&&Coach.seen('zahlen')&&!Coach.seen('zahlen-luecke')&&zeig('zahlen-luecke',l,'Leere Felder dazwischen stören nicht.'))return;
+ if(level>2){const u=P.find(([a,b])=>a%C===C-1&&b===a+1);if(u&&!Coach.seen('zahlen-rand')&&zeig('zahlen-rand',u,'Am Ende einer Reihe geht es am Anfang der nächsten weiter.'))return}
+ if(S.art==='leer'&&!Coach.seen('zahlen-leer')){Coach.run('zahlen-leer',[{id:'x',at:()=>null,text:'Hier gibt es keinen Nachschub. Nimm alle Steine weg.',tip:'foot'}]);return}
+ for(let i=0;i<n;i++){const c=K.at(S,i),a=c&&ARTEN[c.k];if(a&&!Coach.seen(a[0])){Coach.run(a[0],[{id:'x',at:()=>stPt(i),text:a[1],tip:'foot'}]);return}}
+ if(S.nachs>S.soll+1&&!Coach.seen('zahlen-sterne')){Coach.run('zahlen-sterne',[{id:'x',at:()=>({x:G.L+G.W-45,y:G.T+36}),text:'Je weniger Nachschub du brauchst, desto mehr Sterne bekommst du.',tip:'foot'}])}}
+const coachBald=()=>setTimeout(coach,700);
+// ---------- Knöpfe ----------
+function icon(name){const s=96,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');x.scale(2,2);
+ const f=(col,k)=>{x.strokeStyle=x.fillStyle=col;x.lineCap=x.lineJoin='round';x.lineWidth=6;x.beginPath();
+  if(name==='undo'){x.arc(26,27,12,Math.PI*1.05,Math.PI*.55,false);x.stroke();x.beginPath();x.moveTo(5,24);x.lineTo(19,15);x.lineTo(19,32);x.closePath();x.fill()}
+  else if(name==='new'){x.arc(24,26,13,Math.PI*1.65,Math.PI*1.25,false);x.stroke();x.beginPath();x.moveTo(36,7);x.lineTo(38,22);x.lineTo(24,17);x.closePath();x.fill()}
+  else if(name==='nach'){for(let i=0;i<3;i++){x.beginPath();x.roundRect(4+i*14,31,12,12,3);x.fill()}x.beginPath();x.moveTo(24,4);x.lineTo(36,17);x.lineTo(28,17);x.lineTo(28,27);x.lineTo(20,27);x.lineTo(20,17);x.lineTo(12,17);x.closePath();x.fill()}
+  else if(name==='hint'){x.arc(24,19,12.5,0,7);x.fill();x.fillRect(17,27,14,8);x.beginPath();x.roundRect(17,36,14,5,2.5);x.fill();x.beginPath();x.roundRect(19,42,10,4,2);x.fill();if(k){x.fillStyle=k;x.beginPath();x.arc(20,15,4,0,7);x.fill()}}
+  else if(name==='truhe'){x.moveTo(5,22);x.quadraticCurveTo(5,8,17,8);x.lineTo(31,8);x.quadraticCurveTo(43,8,43,22);x.closePath();x.fill();x.beginPath();x.roundRect(5,25,38,17,3);x.fill();x.beginPath();x.roundRect(19,19,10,13,3);if(k){x.fillStyle=k;x.fill()}}
+  else if(name==='music'){x.beginPath();x.ellipse(15,37,7,5.5,-.4,0,7);x.fill();x.beginPath();x.ellipse(35,32,7,5.5,-.4,0,7);x.fill();x.lineWidth=4;x.beginPath();x.moveTo(21,36);x.lineTo(21,10);x.lineTo(41,5);x.lineTo(41,31);x.stroke();x.lineWidth=6;x.beginPath();x.moveTo(21,12);x.lineTo(41,7);x.stroke()}
+  else{x.beginPath();x.moveTo(6,18);x.lineTo(14,18);x.lineTo(25,9);x.lineTo(25,39);x.lineTo(14,30);x.lineTo(6,30);x.closePath();x.fill();x.lineWidth=4.5;if(name==='sound'){x.beginPath();x.arc(26,24,8,-.8,.8);x.stroke();x.beginPath();x.arc(26,24,15,-.8,.8);x.stroke()}else{x.beginPath();x.moveTo(31,17);x.lineTo(43,31);x.moveTo(43,17);x.lineTo(31,31);x.stroke()}}};
+ x.save();x.translate(0,2.2);x.globalAlpha=.55;f('#4a250a');x.restore();const q=x.createLinearGradient(0,4,0,44);q.addColorStop(0,'#ffffff');q.addColorStop(1,'#f3dcc0');f(q,'#a8703a');return c.toDataURL()}
+document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url(${icon(e.dataset.i)})`);
+{const real=document.createElement('button');real.hidden=true;document.body.appendChild(real);Sound.button(real);const IC=['music','sound','mute'].map(icon);
+ const show=()=>{const l=real.getAttribute('aria-label')||'',m=/Ton aus/.test(l)?2:/Nur/.test(l)?1:0;$('snd').innerHTML=`<i class="ic" style="background-image:url(${IC[m]})"></i>${['Musik','Töne','Stumm'][m]}`;$('snd').setAttribute('aria-label',l)};show();$('snd').onclick=()=>{real.click();show()}}
+$('undo').onclick=()=>ruhe||zurueck();$('nach').onclick=schub;$('hint').onclick=hint;$('sch').onclick=()=>{Sound.play('tap');kammer()};
+const go=(n,f=true)=>{$('win').hidden=true;$('aus').hidden=true;load(n,f)};
+$('neu').onclick=()=>go(level);$('again').onclick=()=>go(level);$('ausN').onclick=()=>go(level);
+$('ausU').onclick=()=>{$('aus').hidden=true;zurueck(3)};
+$('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return openMap();if(level<4){go(level+1);return}openMap({level,stars:save.stars[level]||0})};
+function openMap(celebrate){persist();const td=DAILY+today(),ds=save.daily[td]||0;
+ LevelMap.open({title:'Levelkarte',worlds:worldList(),stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)||isFree(level)?save.level||1:level+(celebrate?1:0)),
+  special:n=>n%5===0?{kind:'end',img:'../art/zahlen/truhe-klein.webp'}:null,
+  daily:{title:'Tagesrätsel',text:ds?`${ds} von 3 Sternen geschafft`:'Heute noch offen',done:!!ds,onClick:()=>go(td,!(save.cur&&save.cur.n===td))},
+  celebrate,free:{onClick:()=>openFree()},onPick:n=>go(n,!(save.cur&&save.cur.n===n))})}
+$('lvbtn').onclick=()=>{Sound.play('tap');persist();GameStart.show()};
+$('back').onclick=()=>{persist();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+function openFree(){persist();const c=save.fcur;
+ FreePlay.open({title:'Freies Spiel',intro:'Such dir aus, was du spielen möchtest.',value:{a:save.free.a||'gold',s:save.free.s??1,h:save.free.h||0},
+  resume:c&&c.S&&c.S.zuege?{title:'Weiterspielen',text:'',onClick:()=>go(FREE,false)}:null,
+  groups:[{id:'a',label:'Aufgabe',choices:[{v:'gold',t:'Edelsteine'},{v:'leer',t:'Alles weg'}],def:'gold'},
+   {id:'s',label:'Schwierigkeit',choices:[{v:0,t:'Leicht'},{v:1,t:'Mittel'},{v:2,t:'Schwer'}],def:1},
+   {id:'h',label:'Höhle',pics:true,choices:HOEHLEN.slice(0,6).map((h,i)=>({v:i,t:h[0],img:bild(i)})),def:0}],
+  map:()=>openMap(),onStart:v=>{save.free={a:v.a,s:+v.s,h:+v.h};save.fcur=null;local();go(FREE)}})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()});addEventListener('pagehide',persist);
+// Edelsteine funkeln leise weiter, auch wenn man nur schaut (wenige Bilder, damit das Handy kühl bleibt)
+setInterval(()=>{if(!document.hidden&&!LevelMap.isOpen&&!an&&!slow&&$('win').hidden)wach(700)},2600);
+Sound.song({bpm:70,mel:[69,0,0,72,0,0,76,0,0,0,74,0,0,72,0,0,67,0,0,71,0,0,74,0,0,0,72,0,0,71,0,0],bass:[45,52,45,52,43,50,43,50]});
+load(save.mode==='free'&&save.fcur&&save.fcur.S?FREE:save.cur&&save.cur.n?(isDaily(save.cur.n)&&save.cur.n!==DAILY+today()?save.level:save.cur.n):save.level);
+document.fonts&&document.fonts.ready.then(()=>{layout();fitLvl()});
+const anfang=()=>{started=true;layout();setTimeout(coach,500)};
+GameStart.open({title:'Zahlenschatz',bg:bild(hoehle(level)),icon:'../art/kachel/zahlen.webp',label:()=>({t:save.max>1||S.zuege||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+save.max:isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),
+ play:anfang,resume:()=>{if(!gsWon){coach();return}if(isFree(level))openFree();else go(isDaily(level)?save.level:Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),
+ daily:()=>{const td=DAILY+today(),ds=save.daily[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td,!(save.cur&&save.cur.n===td))}}},free:()=>openFree()});
+if(location.hash==='#test')window.__zs={load:(n,f=true)=>go(n,f),S:()=>S,K,pt:i=>stPt(i),paar,schub,save,kammer,siegen:()=>{for(const k in S.ziel)S.hab[k]=S.ziel[k];anz={...S.hab};if(S.art==='leer')S.z=[];sieg()}};
+}
+</script>
+</body>
+</html>
