@@ -92,7 +92,7 @@ html:has(.gs,.lm) .ph.nah i,html.warte .ph.nah i{animation-play-state:paused}
 </head>
 <body>
 <div id="bg"></div>
-<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Wortschatz</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Menü</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Wortschatz</b><span id="lvl">Level 1</span></div><span class="gegen" aria-hidden="true"></span></header>
 <main id="stage"></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
@@ -303,7 +303,6 @@ function openMap(celebrate){local();const ds=tagSt();
   special:n=>n%JE?null:save.stars[n]?{kind:'pic',pic:`../art/puzzle/klein/${schatzOf(n)}.webp`}:{kind:'end'},
   daily:{title:'Tagesrätsel',text:ds?`${ds} von 3 Sternen geschafft`:'Heute noch offen',done:!!ds,onClick:tagStart},
   celebrate,free:{onClick:()=>openFree()},onPick:n=>go(n,!(save.cur&&save.cur.n===n))})}
-$('lvbtn').onclick=()=>{Sound.play('tap');GameStart.show()};
 $('back').onclick=()=>{local();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // ---------- Freies Spiel ----------
 const ARTEN={M:'Gemischt',V:'Vier Bilder',D:'Zwei Bilder',N:'Nahaufnahme'},LAENGE={0:[1,99],1:[1,5],2:[6,8],3:[9,99]};

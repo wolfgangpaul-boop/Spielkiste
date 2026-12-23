@@ -137,7 +137,7 @@ html #viewer .pp[hidden]{display:none}
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="lvbtn">Menü</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><span class="gegen" aria-hidden="true"></span></header>
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar" id="dock">
  <div id="palw"><button class="pp" id="pp0" type="button" aria-label="Vorige Farben"></button><div id="pal" role="listbox" aria-label="Farben"></div><button class="pp" id="pp1" type="button" aria-label="Weitere Farben"></button></div>
@@ -500,7 +500,7 @@ function loadFree(pid,t){
 // Gespiegelte Bilder in den Endlos-Leveln
 function spiegel(i){const w=i.naturalWidth,c=document.createElement('canvas');c.width=w;c.height=i.naturalHeight;const x=c.getContext('2d');x.translate(w,0);x.scale(-1,1);x.drawImage(i,0,0);return c}
 function begin(url,c,title,sp){
- const t=++tok;clearTimeout(winTo);$('lvbtn').style.visibility=mode==='free'?'hidden':'';
+ const t=++tok;clearTimeout(winTo);
  won=false;ready=false;winT=-1;hints=0;anims=[];fx=[];pulse=null;flyTo=null;introT=-1;$('win').hidden=true;
  $('lvl').textContent=title;$('info').textContent='';ui();
  const img=new Image();let d=null,im=null;const go=()=>{if(t!==tok||!d||!im)return;
@@ -540,7 +540,6 @@ function openMap(back){
  LevelMap.open({title:'Levelkarte',worlds:worldList(),stars:n=>save.stars[n]||0,max:save.max,current:level,totalStars:MAIN*3,
   special:n=>n<=MAIN&&n%8===0?{kind:'end'}:null,free:{onClick:()=>openHome(true)},onBack:back,onPick:n=>{Sound.play('tap');if(n!==level||won||mode!=='level')load(n);intro()}});
 }
-$('lvbtn').onclick=()=>{Sound.play('tap');openHome()}; // Menü = Startseite des Spiels
 $('back').onclick=()=>{Sound.play('tap');openHome()}; // Zurück im Spiel: zur Auswahl des Spiels, von dort zur Spielkiste
 Zurueck.an({tiefe:()=>$('home').hidden||LevelMap.isOpen?2:1,schritt:()=>(document.querySelector('.lm:not(.lm-out) .lm-back')||($('home').hidden?$('back'):$('hback'))).click()});
 $('hback').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};

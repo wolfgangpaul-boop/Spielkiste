@@ -43,7 +43,7 @@ footer.bar{background:linear-gradient(rgba(5,8,25,0),rgba(5,8,25,.7));gap:10px}
 <body>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="info"></span></div><button class="btn" id="snd"></button></header>
 <main id="stage"><canvas id="cv"></canvas><div id="hud"><canvas id="hudic" width="68" height="68"></canvas><span id="cnt">0</span><span class="goal" id="goal"></span><span id="puff"><i></i><i></i><i></i></span></div><div id="bar"><i id="fill"></i><b id="mark"></b><s id="markt"></s></div></main>
-<footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="lvbtn">Menü</button></footer>
+<footer class="bar"><button class="btn" id="redo">Neu starten</button></footer>
 <div id="toast"></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Wunderschön!</h2><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 <script>
@@ -473,7 +473,6 @@ function openFree(onClose){
    {id:'world',label:'Himmel',pics:true,choices:WORLDS.map((w,k)=>({v:k,t:w.name,img:'../art/laternen/welt'+(k+1)+'.webp',bg:w.sky[1]}))}],
   onStart:v=>{save.fp=v;fcfg={...fcfg,...v};Sound.play('tap');started=true;fails=0;load(FREE+1+(Math.random()*9e6|0));intro()},onClose});
 }
-$('lvbtn').onclick=()=>{Sound.play('tap');GameStart.show()}; // Menü = Startbildschirm des Spiels
 Sound.button($('snd'));
 Sound.song({bpm:66,mel:[69,0,0,72,0,76,0,0,74,0,72,0,69,0,0,0,67,0,0,69,0,72,0,0,71,0,67,0,64,0,0,0],bass:[45,41,48,43,45,41,43,40]});
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(!paused)last=performance.now()});

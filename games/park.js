@@ -138,10 +138,12 @@ function gebietFertig(a){baut={a,k:-1};save.herz+=3;store();const von={x:innerWi
 function almaHin(sofort){if(!welt.alma)return;const a=jetzt();welt.alma.hin(alles()?-5*600-20:ParkWelt.ort(a,naechste(a)[0])[1]+52,sofort)}
 let hinwT=0;function hinweis(t,an){let h=$('hinw');if(!h){h=document.createElement('div');h.id='hinw';h.className='co-tip';document.body.append(h);h.style.cssText='position:fixed;z-index:41;left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px);background:#fffaf0;color:#4a2a10;border-radius:20px;padding:12px 18px;font:700 18px/1.3 var(--disp);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none'}
  h.textContent=t;h.hidden=false;h.style.bottom=innerHeight-an.getBoundingClientRect().top+14+'px';clearTimeout(hinwT);hinwT=setTimeout(()=>h.hidden=true,2600)}
-function knoepfe(){$('los').textContent='Level '+save.max;const d=save.daily[heute()]||0;$('wtag').classList.toggle('done',!!d);$('wtiere').hidden=!IDS.some(da);if(Schau)Schau.knoepfe();else $('zuschau').hidden=$('schmuck').hidden=true}
+function knoepfe(){$('los').textContent=ruhend?'Weiterspielen':'Level '+save.max;const d=save.daily[heute()]||0;$('wtag').classList.toggle('done',!!d);$('wtiere').hidden=!IDS.some(da);if(Schau)Schau.knoepfe();else $('zuschau').hidden=$('schmuck').hidden=true}
 // Kamera so, dass der nächste Bauplatz gut zu sehen ist
 function bauBlick(){const a=jetzt();if(alles())return welt.zz;const z=ParkWelt.ort(a,naechste(a)[0])[1];return Math.max(welt.grenze[1],Math.min(welt.grenze[0],-a*600+(z+a*600)*.55))}
-function zeigPark(){if(Schau)Schau.schluss();ansicht='park';lauf++;S=null;document.body.className='impark';$('park').hidden=$('pfuss').hidden=false;$('spiel').hidden=$('sfuss').hidden=true;$('herz').hidden=false;$('win').hidden=$('aus').hidden=true;Coach.stop();zeigHerz();knoepfe();baut=null;document.body.classList.remove('bauzeit');masse();if(!welt.flach)welt.abbruch();welt.setze(weltStand());gebiet=jetzt();welt.zuGebiet(gebiet,true);if(!welt.flach)welt.z=welt.zz=bauBlick();bilder=0;almaHin(true);schilder();titel();ersteTipps()}
+// Wer ein Level verlässt, spielt es später genau dort weiter (Knopf „Weiterspielen“ im Park)
+let ruhend=null;function ruhen(){if(ansicht==='spiel'&&S&&!ende&&!S.gewonnen&&S.zuege>0)ruhend={n:level,L,S,bonus,dazu,v:slots.map(s=>[s.id,s.v])}}
+function zeigPark(){ruhen();if(Schau)Schau.schluss();ansicht='park';lauf++;S=null;document.body.className='impark';$('park').hidden=$('pfuss').hidden=false;$('spiel').hidden=$('sfuss').hidden=true;$('herz').hidden=false;$('win').hidden=$('aus').hidden=true;Coach.stop();zeigHerz();knoepfe();baut=null;document.body.classList.remove('bauzeit');masse();if(!welt.flach)welt.abbruch();welt.setze(weltStand());gebiet=jetzt();welt.zuGebiet(gebiet,true);if(!welt.flach)welt.z=welt.zz=bauBlick();bilder=0;almaHin(true);schilder();titel();ersteTipps()}
 function ersteTipps(){if(ansicht!=='park')return;const T=Alma.TEXT,a=jetzt();$('los').classList.toggle('lockt',save.max===1);
  if(!save.alma.hallo){einmal('hallo',save.max===1?T.hallo:T.spaeter);return}if(alles()||billig()>save.herz)return;const k=naechste(a).find(k=>save.herz>=GEB[a].b[k][3]);
  setTimeout(()=>{if(!verdeckt()&&!document.querySelector(".overlay:not([hidden])")&&!baut&&!Alma.spricht&&!(Schau&&Schau.modus))einmal('v'+a+k,!a&&!k?T.hammer:T.vor[a][k])},700)}
@@ -187,14 +189,14 @@ function masseS(){const M=$('spiel');W=M.clientWidth;H=M.clientHeight;if(!W||!S)
  for(let x=0;x<S.w;x++){rein(x,0);rein(x,S.h-1)}for(let y=0;y<S.h;y++){rein(0,y);rein(S.w-1,y)}while(q.length){const[x,y]=q.pop();rein(x+1,y);rein(x-1,y);rein(x,y+1);rein(x,y-1)}
  const holz=IMG.holz;for(let i=0;i<S.n;i++)if(!S.da[i]&&!aussen.has(i)){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C;b.fillStyle=f3;b.fillRect(x-1,y-1,C+2,C+2);if(holz.naturalWidth)b.drawImage(holz,x,y,C,C);else holz.onload=masseS}}
 
-function lade(n,o={}){lauf++;plan=[];teile=[];fluege=[];strahlen=[];V=new Map();level=n;busy=false;ende=false;puffer=null;wahl=-1;tip=null;still=0;tempo=1;hilft=false;dazu=false;wackel=0;ketteN=0;stupser=0;bremse=0;knaller=[];hitze=0;locke=-1;FXP.leer();
- L=istTag(n)?K.frisch(500000+n-TAG,{},.75):istLevel(n)?K.level(n):K.frisch(n,o.wahl||frei(),[.96,.8,.55][(save.fp||{}).sch??1]);
- bonus=istLevel(n)&&(save.f[n]||0)>=2?Math.min(8,((save.f[n]||0)-1)*2):0;S=new K.Spiel({...L,zuege:L.zuege+bonus},K.rngVon(Date.now()%1e9+n));zs={...S.ziel};
+function lade(n,o={}){const R=ruhend&&ruhend.n===n?ruhend:null;ruhend=null;lauf++;plan=[];teile=[];fluege=[];strahlen=[];V=new Map();level=n;busy=false;ende=false;puffer=null;wahl=-1;tip=null;still=0;tempo=1;hilft=false;dazu=false;wackel=0;ketteN=0;stupser=0;bremse=0;knaller=[];hitze=0;locke=-1;FXP.leer();
+ L=R?R.L:istTag(n)?K.frisch(500000+n-TAG,{},.75):istLevel(n)?K.level(n):K.frisch(n,o.wahl||frei(),[.96,.8,.55][(save.fp||{}).sch??1]);
+ bonus=R?R.bonus:istLevel(n)&&(save.f[n]||0)>=2?Math.min(8,((save.f[n]||0)-1)*2):0;S=R?R.S:new K.Spiel({...L,zuege:L.zuege+bonus},K.rngVon(Date.now()%1e9+n));zs={...S.ziel};if(R)dazu=R.dazu;
  for(let i=0;i<S.n;i++)if(S.p[i]){const p=S.p[i];V.set(p.id,{id:p.id,c:p.c,k:p.k,x:i%S.w,y:i/S.w|0,s:1,a:1,rein:uhr+.1+(S.h-(i/S.w|0))*.045+(i%S.w)*.02})}
  VB=S.bl.map(b=>b&&{...b,max:b.hp,z:0});VL=S.laub.slice();VR=S.ranke.slice();
  ansicht='spiel';document.body.className='imspiel';$('park').hidden=$('pfuss').hidden=true;$('spiel').hidden=$('sfuss').hidden=false;$('herz').hidden=true;$('win').hidden=$('aus').hidden=true;Coach.stop();
  $('t1').textContent=istTag(n)?'Tagesrätsel':istLevel(n)?'Level '+n:'Freies Spiel';$('t2').textContent=L.schwer===2?'Schweres Level':L.schwer?'Kniffliges Level':istLevel(n)&&n>FESTE?'Großer Park':istLevel(n)?GEB[(n-1)/20|0].name:'';
- zieleBauen();helferBauen();hintergrund();if(istLevel(n)){save.level=n;store()}masseS();starte();
+ zieleBauen();helferBauen();if(R)for(const[id,v]of R.v){const s=slots.find(q=>q.id===id);if(s){s.v=Math.min(v,s.need);ladeSlot(s,0)}}hintergrund();if(istLevel(n)){save.level=n;store()}masseS();starte();
  nach(.9,()=>{const t=lauf;tippsImLevel(t)})}
 const FESTE=120;
 function zieleBauen(){$('zl').textContent='';for(const k in S.ziel){const d=document.createElement('div');d.className='zi';d.dataset.k=k;d.innerHTML=`<img src="${A+zielBild(k)}.webp" alt=""><span></span>`;$('zl').append(d)}zeigZiele();zeigZuege()}
@@ -355,7 +357,7 @@ function oeffneFrei(){FreePlay.open({map:karte,title:'Freies Spiel',intro:'Stell
  {id:'ziel',label:'Aufgabe',choices:[['Früchte','f0'],['Laub','laub'],['Kisten','kiste'],['Eicheln','eichel'],['Ranken','ranke'],['Honig','honig'],['Knospen','knospe'],['Steine','stein'],['Eis','eis']].map(([t],v)=>({v,t})),def:0},
  {id:'fa',label:'Früchtesorten',choices:[{v:0,t:'Vier'},{v:1,t:'Fünf'},{v:2,t:'Sechs'}],def:1},{id:'gr',label:'Spielfeld',choices:[{v:0,t:'Klein'},{v:1,t:'Mittel'},{v:2,t:'Groß'}],def:1},{id:'sch',label:'Schwierigkeit',choices:[{v:0,t:'Leicht'},{v:1,t:'Mittel'},{v:2,t:'Schwer'}],def:1}],
  onStart:v=>{save.fp=v;Sound.play('tap');lade(FREI+1+(Math.random()*9e6|0))},onClose:()=>zeigPark()})}
-$('los').onclick=()=>{if(baut)return;Sound.play('tap');Coach.did('los');lade(save.max)};
+$('los').onclick=()=>{if(baut)return;Sound.play('tap');Coach.did('los');lade(ruhend?ruhend.n:save.max)};
 $('wkarte').onclick=()=>{Sound.play('tap');karte()};$('wtiere').onclick=()=>{Sound.play('tap');zeigTiere()};$('wtag').onclick=()=>{Sound.play('tap');lade(TAG+heute())};$('wfrei').onclick=()=>{Sound.play('tap');oeffneFrei()};
 $('zumpark').onclick=()=>{Sound.play('tap');zeigPark()};
 $('back').onclick=()=>{if(ansicht==='spiel'){Sound.play('tap');zeigPark();return}store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
