@@ -138,7 +138,7 @@ function gebietFertig(a){baut={a,k:-1};save.herz+=3;store();const von={x:innerWi
 function almaHin(sofort){if(!welt.alma)return;const a=jetzt();welt.alma.hin(alles()?-5*600-20:ParkWelt.ort(a,naechste(a)[0])[1]+52,sofort)}
 let hinwT=0;function hinweis(t,an){let h=$('hinw');if(!h){h=document.createElement('div');h.id='hinw';h.className='co-tip';document.body.append(h);h.style.cssText='position:fixed;z-index:41;left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px);background:#fffaf0;color:#4a2a10;border-radius:20px;padding:12px 18px;font:700 18px/1.3 var(--disp);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);pointer-events:none'}
  h.textContent=t;h.hidden=false;h.style.bottom=innerHeight-an.getBoundingClientRect().top+14+'px';clearTimeout(hinwT);hinwT=setTimeout(()=>h.hidden=true,2600)}
-function knoepfe(){$('los').textContent=ruhend?'Weiterspielen':'Level '+save.max;const d=save.daily[heute()]||0;$('wtag').classList.toggle('done',!!d);$('wtiere').hidden=!IDS.some(da);if(Schau)Schau.knoepfe();else $('zuschau').hidden=$('schmuck').hidden=true}
+function knoepfe(){$('los').textContent=ruhend?'Weiterspielen':'Level '+save.max;$('los').classList.toggle('lang',!!ruhend);const d=save.daily[heute()]||0;$('wtag').classList.toggle('done',!!d);$('wtiere').hidden=!IDS.some(da);if(Schau)Schau.knoepfe();else $('zuschau').hidden=$('schmuck').hidden=true}
 // Kamera so, dass der nächste Bauplatz gut zu sehen ist
 function bauBlick(){const a=jetzt();if(alles())return welt.zz;const z=ParkWelt.ort(a,naechste(a)[0])[1];return Math.max(welt.grenze[1],Math.min(welt.grenze[0],-a*600+(z+a*600)*.55))}
 // Wer ein Level verlässt, spielt es später genau dort weiter (Knopf „Weiterspielen“ im Park)
@@ -204,7 +204,7 @@ function zeigZiele(k){for(const d of $('zl').children)if(!k||d.dataset.k===k){co
 const sterne=()=>dazu?1:S.zuege>=L.rest3?3:S.zuege>=L.rest2?2:1;
 function zeigZuege(v){const n=v===undefined?S.zuege:v;$('zug').firstChild.textContent=n;$('zug').classList.toggle('knapp',n<=5&&!ende);if(v===undefined){const s=sterne();[...$('zst').children].forEach((e,i)=>e.classList.toggle('weg',i>=s))}}
 function helferBauen(){const H0=$('hilf');H0.textContent='';farbTopf={};slots=team().map(id=>{const T=TIER[id];return{id,c:T.f}});const frei=L.farben.filter(c=>!slots.some(s=>s.c===c));
- for(const s of slots){if(!L.farben.includes(s.c))s.c=frei.length?frei.shift():L.farben[0];s.need=ladung(stufe(s.id));s.v=Math.min(.5,stufe(s.id)*.05)*s.need;const b=document.createElement('button');b.className='hf';b.setAttribute('aria-label',TIER[s.id].n);b.innerHTML=`<span><img src="${A}3s-${s.id}.webp" alt=""></span><em style="background-image:url(${A}f${s.c}.webp)"></em>`;b.onclick=()=>helfe(s);s.e=b;H0.append(b);ladeSlot(s,0)}}
+ for(const s of slots){if(!L.farben.includes(s.c))s.c=frei.length?frei.shift():L.farben[0];s.need=ladung(stufe(s.id));s.v=Math.min(.5,stufe(s.id)*.05)*s.need;const b=document.createElement('button');b.className='hf';b.setAttribute('aria-label',TIER[s.id].n);b.innerHTML=`<span><img src="${heim(s.id,'h')}" alt=""></span><em style="background-image:url(${A}f${s.c}.webp)"></em>`;b.onclick=()=>helfe(s);s.e=b;H0.append(b);ladeSlot(s,0)}}
 function ladeSlot(s,n){const vor=s.v>=s.need;s.v=Math.min(s.need,s.v+n);s.e.style.setProperty('--v',100*s.v/s.need);const voll=s.v>=s.need;s.e.classList.toggle('voll',voll);if(voll&&!vor){glocke(7);nach(.4,()=>{if(!ende&&!busy&&S&&!S.gewonnen)Coach.run('park-helfer',[{id:'helf',at:()=>mitte(s.e),text:TIER[s.id].der+' will helfen. Tippe '+(TIER[s.id].der.startsWith('Das')?'es':TIER[s.id].der.startsWith('Die')?'sie':'ihn')+' an.'}])})}}
 async function helfe(s){Coach.did('helf');if(ende)return;if(s.v<s.need){Sound.play('bump');hinweis('Sammle noch '+Math.ceil(s.need-s.v)+' '+FRUCHT[s.c]+'.',s.e);return}if(busy||!S)return;
  busy=true;still=0;tip=null;wahl=-1;const t=lauf;s.v=0;ladeSlot(s,0);const sp=$('sprung');sp.src=A+'3s-'+s.id+'.webp';sp.classList.remove('an');void sp.offsetWidth;sp.classList.add('an');Sound.play('whoosh');await warte(.42);if(t!==lauf)return;
@@ -359,7 +359,6 @@ function oeffneFrei(){FreePlay.open({map:karte,title:'Freies Spiel',intro:'Stell
  onStart:v=>{save.fp=v;Sound.play('tap');lade(FREI+1+(Math.random()*9e6|0))},onClose:()=>zeigPark()})}
 $('los').onclick=()=>{if(baut)return;Sound.play('tap');Coach.did('los');lade(ruhend?ruhend.n:save.max)};
 $('wkarte').onclick=()=>{Sound.play('tap');karte()};$('wtiere').onclick=()=>{Sound.play('tap');zeigTiere()};$('wtag').onclick=()=>{Sound.play('tap');lade(TAG+heute())};$('wfrei').onclick=()=>{Sound.play('tap');oeffneFrei()};
-$('zumpark').onclick=()=>{Sound.play('tap');zeigPark()};
 $('back').onclick=()=>{if(ansicht==='spiel'){Sound.play('tap');zeigPark();return}store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 Zurueck.an({tiefe:()=>Hilfe.isOpen||ansicht==='spiel'||LevelMap.isOpen||!$('tiere').hidden||!$('schau').hidden?2:1,schritt:()=>{const b=[...document.querySelectorAll('.lm:not(.lm-out) .lm-back,.hilfe:not(.gs-out) .lm-back')].pop();(b||(!$('tier').hidden?$('tback'):!$('tiere').hidden?$('tzu'):!$('schau').hidden?$('sback'):$('back'))).click()}});
 Sound.button($('snd'));Sound.song({bpm:84,mel:[72,0,76,79,0,76,74,0,71,0,74,77,0,74,72,0,69,0,72,76,0,72,71,0,67,71,74,0,72,0,0,0],bass:[48,55,43,50,45,52,43,48]});
@@ -367,7 +366,7 @@ Sound.button($('snd'));Sound.song({bpm:84,mel:[72,0,76,79,0,76,74,0,71,0,74,77,0
 const NACHLESEN=(()=>{const f=(n,t,film)=>({n,t,film:'../art/hilfe/park-'+film+'.webp'});return[
  f('Tauschen','Tausche zwei Früchte. Drei gleiche in einer Reihe verschwinden.','tausch'),
  f('Aufgabe','Oben steht, was du sammeln sollst und wie viele Züge du noch hast.','ziel'),
- f('Tiere helfen','Sammle die Frucht, die dein Tier mag. Ist der Balken voll, tipp es an.','helfer'),
+ f('Tiere helfen','Sammle die Frucht, die dein Tier mag. Ist der Balken voll, tipp es an.','helfer2'),
  f('Fünf Züge dazu','Reichen die Züge nicht, bekommst du einmal im Level fünf neue.','zuege'),
  f('Herzen','Bleiben Züge übrig, gibt es mehr Sterne. Jeder neue Stern bringt ein Herz.','herzen'),
  {ueber:'Dein Park'},
@@ -375,7 +374,7 @@ const NACHLESEN=(()=>{const f=(n,t,film)=>({n,t,film:'../art/hilfe/park-'+film+'
  f('Füttern','Tipp ein Tier im Park an und gib ihm sein Futter. Dann hilft es dir schneller.','futter'),
  f('Tierteam','Unter „Tiere“ suchst du aus, wer dir im Level hilft. Später haben bis zu drei Tiere Platz.','team'),
  f('Antippen','Tiere und Besucher freuen sich, wenn du sie antippst.','tippen'),
- f('Zuschauen','Lehn dich zurück und schau zu. Manchmal passiert etwas Besonderes.','schau'),
+ f('Zuschauen','Lehn dich zurück und schau zu. Manchmal passiert etwas Besonderes.','schau2'),
  f('Fotoalbum','Jeder besondere Moment kommt als Foto ins Album und bringt dir ein Herz.','album'),
  f('Spazieren','Halte den Finger auf den Weg, dann läufst du dorthin.','spazieren'),
  f('Schmücken','Stell Bänke, Laternen und Blumen auf. Für jedes Bauwerk bekommst du drei Stücke.','schmuck'),
