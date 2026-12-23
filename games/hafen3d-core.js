@@ -161,9 +161,12 @@ const fresh=()=>({v:1,v3:1,kueste:1,haefen:{},karte:0,t:12,h:0,s:0,turm:0,plots:
 const stufe=(s,id)=>s.plots.reduce((m,p)=>p&&p.id===id?Math.max(m,p.l):m,0);
 // Späte Ausbauten gehen in Schritten: Jeder kostet einen Teil und bringt sofort seinen Teil. a = fertige Schritte bis zur nächsten Stufe
 const WSCHRITTE=4,teileVon=p=>p&&p.l<HAUS[p.id].c.length?p.l>3?8:p.l>2?6:1:1;
+// Ab der zweiten Küste sind die Bauschritte kleiner, damit auch bei hohen Preisen oft etwas fertig wird
+// Das Lagerhaus bleibt bei ganzen Schritten, weil jeder davon einen Platz im Boot bringt
+const fein=(l,id)=>id==='lager'?1:NR===NAH&&l>3?.25:NR>1?.5:1;
 const jeSchritt=(c,n)=>c&&n>1?c.map(v=>v?Math.max(1,rund(v/n)):0):c;
-const weiter=p=>{const a=(p.a||0)+1,q=Object.assign({},p);if(a<teileVon(p))q.a=a;else{q.l++;delete q.a}return q};
-const kosten=(s,i,id)=>i==='t'?TURM.c[s.turm]:i==='w'?jeSchritt(WERK.c[s.werk||0],WSCHRITTE):s.plots[i]?jeSchritt(HAUS[s.plots[i].id].c[s.plots[i].l],teileVon(s.plots[i])):HAUS[id].c[0];
+const weiter=p=>{const a=(p.a||0)+(teileVon(p)>1?fein(p.l,p.id):1),q=Object.assign({},p);if(a<teileVon(p))q.a=a;else{q.l++;delete q.a}return q};
+const kosten=(s,i,id)=>i==='t'?TURM.c[s.turm]:i==='w'?jeSchritt(WERK.c[s.werk||0],WSCHRITTE/fein(9)):s.plots[i]?jeSchritt(HAUS[s.plots[i].id].c[s.plots[i].l],teileVon(s.plots[i])>1?teileVon(s.plots[i])/fein(s.plots[i].l,s.plots[i].id):1):HAUS[id].c[0];
 const hv=p=>{const v=HAUS[p.id].v;return p.a?v[p.l]+(v[p.l+1]-v[p.l])*p.a/teileVon(p):v[p.l]};
 const wert=(s,id)=>{let m=HAUS[id].v[0];for(const p of s.plots)if(p&&p.id===id)m=Math.max(m,hv(p));return m};
 const platz=(s,i)=>BOOTE[i].cap+Math.floor(wert(s,'lager')+i*.25+.001);
@@ -189,12 +192,13 @@ const menge=(s,k)=>DORF.TOR[k]&&!stufe(s,DORF.TOR[k])?0:MENGE[k]?MENGE[k][s.turm
 const leuteIn=(s,id)=>Math.min(3,stufe(s,id)),jeMinute=(s,id)=>leuteIn(s,id)*wert(s,id)*JE_MIN;
 // Was ein Ausbau bringt: Überschrift, Wert jetzt und Wert danach (ohne nächste Stufe nur jetzt). Gerechnet wird mit den echten Regeln
 const ganz=p=>p.l>=HAUS[p.id].c.length;// höchste Stufe erreicht
-function nutzen(s,i){if(i==='w')return{t:(s.werk||0)<5?'Dafür bekommst du':'Fertig! Du bekamst dafür',b:'stern',a:(s.werk||0)<5?1:werkSterne(5),n:null};
+const edelName=edel=>`${edel==='silber'?'Eine Kiste':'Ein'}${edel==='krabbe'?'e':''} ${edel==='bernstein'?'Stück Bernstein':WARE[edel]} bringt`;
+function nutzen(s,i){if(i==='w'){const f=fein(9),m=Math.round((1-(s.wa||0)%1)/f);return{t:(s.werk||0)>4?'Fertig! Du bekamst dafür':m<2?'Dafür bekommst du':`Nach ${['zwei','drei','vier'][m-2]} Teilen bekommst du`,b:'stern',a:(s.werk||0)<5?1:werkSterne(5),n:null}}
  const p=i==='t'?null:s.plots[i],voll=p?ganz(p):s.turm>=4,n=voll?null:Object.assign({},s,p?{plots:s.plots.map((q,j)=>j===i?weiter(q):q)}:{turm:s.turm+1});
  const o=(t,b,f)=>({t,b,a:f(s),n:n&&f(n)}),min=f=>s=>Math.round(f(s)*60),edel=KUESTEN[KU].edel;
  if(!p){const da=s=>Object.keys(MENGE).filter(k=>menge(s,k));return{da:da(s),neu:n?da(n).filter(k=>!menge(s,k)):[],m:miete(s)?o('Miete pro Minute','taler',min(miete)):null}}
- switch(p.id){case'stein':return o('Steine pro Minute','block',s=>Math.round(jeMinute(s,'stein')));case'saege':return o('Holz pro Minute','bretter',s=>Math.round(jeMinute(s,'saege')));case'markt':return o('Ein Hering bringt','taler',s=>lohn(s,'hering')[0]);case'wohn':return o('Miete pro Minute','taler',min(s=>zins(s,i)));
- case'lager':return o('Platz auf deinen Booten','fracht',s=>s.boote.reduce((a,_,j)=>a+platz(s,j),0));case'raeu':return o(`${edel==='silber'?'Eine Kiste':'Ein'}${edel==='krabbe'?'e':''} ${edel==='bernstein'?'Stück Bernstein':WARE[edel]} bringt`,'taler',s=>lohn(s,edel)[0]);
+ switch(p.id){case'stein':return o('Steine pro Minute','block',s=>Math.round(jeMinute(s,'stein')));case'saege':return o('Holz pro Minute','bretter',s=>Math.round(jeMinute(s,'saege')));case'markt':if(p.l>2&&menge(s,edel))return o(edelName(edel),'taler',s=>lohn(s,edel)[0]);return o('Ein Hering bringt','taler',s=>lohn(s,'hering')[0]);case'wohn':return o('Miete pro Minute','taler',min(s=>zins(s,i)));
+ case'lager':return o('Platz auf deinen Booten','fracht',s=>s.boote.reduce((a,_,j)=>a+platz(s,j),0));case'raeu':return o(edelName(edel),'taler',s=>lohn(s,edel)[0]);
  case'werft':return{t:voll?'Dein größtes Boot':'Dein nächstes Boot',boot:1,a:stufe(s,'werft'),n:n&&stufe(n,'werft')}}}
 const kapitaene=s=>s.boote.reduce((a,b)=>a+(b.kap?1:0),0);
 const kann=(s,c)=>!!c&&s.t>=c[0]&&s.h>=c[1]&&s.s>=c[2];
@@ -206,7 +210,7 @@ function bau(s,i,id){const p=s.plots[i],l=p?p.l:0;id=p?p.id:id;if(!p&&(!offen(s,
  while(s.boote.length<1+stufe(s,'werft'))s.boote.push(NR>NAH?{kap:1}:{});return true}
 function heuer(s,i){const b=s.boote[i],c=KAPITAEN[i].c;if(!b||b.kap||!kann(s,c))return false;zahl(s,c);b.kap=1;return true}
 function bauTurm(s){const c=TURM.c[s.turm];if(!kann(s,c))return false;zahl(s,c);s.turm++;return true}
-function bauWerk(s){if(s.turm<4||(s.werk||0)>4)return false;const c=kosten(s,'w');if(!kann(s,c))return false;zahl(s,c);s.wa=(s.wa||0)+1;if(s.wa>=WSCHRITTE){s.wa=0;s.werk=(s.werk||0)+1}return true}
+function bauWerk(s){if(s.turm<4||(s.werk||0)>4)return false;const c=kosten(s,'w');if(!kann(s,c))return false;zahl(s,c);s.wa=(s.wa||0)+fein(9);if(s.wa>=WSCHRITTE){s.wa=0;s.werk=(s.werk||0)+1}return true}
 function lohn(s,k){if(k==='flasche')return[0,0,0];if(k==='muenze')return[anteil(s,.025),0,0];const g=lohn0(s,k),b=kraft(s,'netz')*Q,f=kraft(s,'fleiss'),z=v=>k==='kiste'?v:Math.round(v*f*10)/10;return[Math.round(g[0]*b),z(g[1]),z(g[2])]}
 function lohn0(s,k){if(SELTEN[k])return[Math.round(110*wert(s,'markt')*wert(s,'raeu')*[0,1,2,3.4,6,7.6][KU]),0,0];switch(k){case'hering':return[Math.round(5*wert(s,'markt')),0,0];case'barsch':return[Math.round(9*wert(s,'markt')),0,0];case'thun':return[Math.round(16*wert(s,'markt')*wert(s,'raeu')),0,0];
  case'hummer':return[Math.round(30*wert(s,'markt')*wert(s,'raeu')),0,0];
@@ -217,7 +221,7 @@ function lohn0(s,k){if(SELTEN[k])return[Math.round(110*wert(s,'markt')*wert(s,'r
  case'perle':return[45*(1+s.turm*.5),0,0];case'truhe':return[260*(s.turm-1),0,0];case'gold':return[Math.round(25*Math.pow(2,s.turm)*wert(s,'markt')),0,0];
  case'holz':return[0,Math.max(HAUS.saege.v[1],wert(s,'saege')),0];case'stein':return[0,0,Math.max(HAUS.stein.v[1],wert(s,'stein'))]}}
 // Ladung auswerten: Liegen zwei Gleiche hintereinander, zählen beide doppelt, ab drei Gleichen zählt jedes dreifach. Gold gehört nicht zur Ladung und stört keine Kette
-const KETTE=3;
+const KETTE=3,TAUSCH=2;
 function ertrag(s,fr,auto){const g=[0,0,0],n=fr.map(()=>1);if(!auto){let k=null,L=[];const zu=()=>{for(const i of L)n[i]=Math.min(KETTE,L.length)};fr.forEach((f,i)=>{if(LEICHT(f))return;if(f!==k){zu();L=[];k=f}L.push(i)});zu()}fr.forEach((f,i)=>lohn(s,f).forEach((v,j)=>g[j]+=v*n[i]));return{g,n}}
 // ---------- Fischbuch: An jeder Küste leben sechs seltene Fische. Nur wer selbst malt, fängt sie. Der erste, dritte und zehnte Fang bringt je einen Stern, danach jeder fünfzehnte ----------
 const FISCHE=[null,['Regenbogenfisch','Mondfisch','Clownfisch','Kugelfisch','Goldbrasse','Koikarpfen'],['Drachenkopf','Papageifisch','Rotfeuerfisch','Knurrhahn','Lippfisch','Königslachs'],['Laternenfisch','Geisterfisch','Mitternachtsaal','Glasbarsch','Sternguckerfisch','Purpurwels'],['Eisfisch','Schneeflunder','Polardorsch','Einhornfisch','Silberlachs','Blauflügelfisch'],['Schwertfisch','Hammerhai','Zitteraal','Säbelfisch','Schattenrochen','Donnerwels']];
@@ -225,10 +229,16 @@ const SELTEN={};for(let a=1;a<=5;a++)FISCHE[a].forEach((n,i)=>SELTEN['s'+a+i]={n
 const STERN=[1,3,10],sterne=s=>Object.values(s.buch||{}).reduce((a,n)=>a+STERN.filter(q=>n>=q).length+Math.max(0,Math.floor((n-10)/15)),0);
 // ---------- Ausbaupfade: Sterne aus dem Fischbuch und von den Wahrzeichen lassen sich für immer einsetzen, in allen Häfen. Jeder Pfad geht endlos weiter ----------
 const PFADE={netz:{n:'Fangnetze',was:'Fang bringt',p:10},miete:{n:'Gute Stube',was:'Miete bringt',p:15},segel:{n:'Große Segel',was:'Boote sind schneller',p:6},handel:{n:'Handschlag',was:'Handelsschiffe zahlen',p:20},fleiss:{n:'Scharfe Äxte',was:'Holz und Stein bringen',p:12},nacht:{n:'Nachtwache',was:'Wenn du weg bist',p:25}};
-const werkSterne=(n,a)=>(n||0)*WSCHRITTE+(a||0),verdient=s=>sterne(s)+(s.extra||0)+werkSterne(s.werk,s.wa)+Object.values(s.haefen||{}).reduce((a,h)=>a+werkSterne(h.werk,h.wa),0);
+const werkSterne=(n,a)=>(n||0)*WSCHRITTE+Math.floor(a||0),verdient=s=>sterne(s)+(s.extra||0)+werkSterne(s.werk,s.wa)+Object.values(s.haefen||{}).reduce((a,h)=>a+werkSterne(h.werk,h.wa),0);
 const pfad_=(s,k)=>(s.pfad||{})[k]||0,frei_=s=>verdient(s)-Object.values(s.pfad||{}).reduce((a,l)=>a+l*(l+1)/2,0),kraft=(s,k)=>1+PFADE[k].p/100*pfad_(s,k);
 const kannPfad=s=>{const f=frei_(s);return Object.keys(PFADE).some(k=>f>pfad_(s,k))};
 function pfadBau(s,k){const c=pfad_(s,k)+1;if(!PFADE[k]||frei_(s)<c)return false;s.pfad=Object.assign({},s.pfad,{[k]:c});benutzt(s,'stern');return true}
+// Liegen die Taler fürs nächste Ziel schon da und fehlt nur Holz oder Stein, tauschen die Leute am Steg den Fang dagegen.
+// So bringt jede selbst gemalte Fahrt das nächste Haus näher. Kapitäne tauschen nicht
+function erloes(s,fr,auto){const{g,n}=ertrag(s,fr,auto),z=auto?null:ziel(s);if(!z||!g[0]||s.t<z.c[0])return{g,n};
+ const c=z.c,F=[1,2].filter(j=>s[j===1?'h':'s']+g[j]<c[j]&&stufe(s,j===1?'saege':'stein'));if(!F.length)return{g,n};
+ const G=g.slice(),q=g[0]/F.length/Math.max(c[0],1)*TAUSCH;for(const j of F){const f=Math.ceil(c[j]-s[j===1?'h':'s']-g[j]),m=Math.min(f,Math.max(1,Math.round(c[j]*q)));G[j]+=m;G[0]-=g[0]/F.length*Math.min(1,m/Math.max(c[j]*q,1))}
+ G[0]=Math.max(0,Math.round(G[0]));return{g:G,n,t:1}}
 const ladung=fr=>fr.reduce((a,k)=>a+(LEICHT(k)?0:1),0);
 // Nächstes Ziel: ein roter Faden, von dem man jederzeit abweichen darf
 // Bei den Schritten später Ausbauten wechseln sich die nächsten drei Vorhaben ab, damit nicht viermal dasselbe dran ist
@@ -254,7 +264,7 @@ const frei_zeit=w=>w.z-(w.letzt==null?-99:w.letzt)>16&&!(w.schwarm>0)&&!w.dinge.
 const schiffDran=(s,w)=>kommt(s)&&!!s.schiff&&!s.schiff.will&&s.schiff.nr<JE_TAG&&(w.pause==null?12:w.pause)<=5;
 // ---------- Kleine Freuden: Fietes Wünsche, Schatztruhen am Kai und Flaschenpost. Alles wartet, nichts geht verloren, wenn man Pause macht ----------
 // Belohnt wird mit einem Anteil am Preis des nächsten Ziels, spät im Spiel höchstens so viel, wie der Hafen in q mal vier Minuten verdient
-const anteil=(s,q,j)=>{j=j||0;const z=ziel(s),p=Math.max(j?12:40,z?z.c[j]:[HAUS.wohn.c[4][0]/3,30,20][j])*q;return Math.max(3,rund(!s.rate[j]?p:Math.min(p,Math.max(p*.15,q*240*(s.rate[j]+(j?0:miete(s)))))))};
+const anteil=(s,q,j)=>{j=j||0;const z=ziel(s),p=Math.max(j?12:40,z?z.c[j]/(z.a==null?1:fein(z.id==='w'?9:z.l-1,z.id)):[HAUS.wohn.c[4][0]/3,30,20][j])*q;return Math.max(3,rund(!s.rate[j]?p:Math.min(p,Math.max(p*.15,q*240*(s.rate[j]+(j?0:miete(s)))))))};
 const WUENSCHE=3;// so viele Wünsche bringen eine Truhe
 function wunschNeu(s,w){const F=s.boote.reduce((a,_,i)=>a+platz(s,i),0),K=Object.keys(MENGE).filter(k=>k!=='truhe'&&menge(s,k)&&k!==s.walt);if(s.walt!=='drei')K.push('drei');const k=K[Math.floor(w.rnd()*K.length)];s.walt=k;
  s.wunsch={k,hat:0,n:k==='drei'?Math.min(5,2+s.turm):Math.max(k==='perle'||k==='silber'?3:5,Math.round(F*(k==='hering'||k==='barsch'?1:k==='perle'||k==='silber'?.35:.7)))}}
@@ -322,7 +332,7 @@ function tick(s,w,dt){w.z+=dt;for(const b of BANK)b.an=Math.max(0,b.an-dt);if(EI
   let da=(b.ziel||0)-b.a;da=Math.atan2(Math.sin(da),Math.cos(da));b.a+=da*Math.min(1,dt*6);
   BANK.forEach((q,k)=>{if(bojeDa(s,q)&&dist(b.x,b.y,...q.B)<BOJE){if(!q.an)w.ev.push({e:'boje',k});q.an=BRENNT}});
   if(b.p<b.sam)for(const d of w.dinge)if(d.da&&!(b.auto&&NUR(d.k))&&(ladung(b.fr)<cap(s,b.i)||LEICHT(d.k))&&dist(b.x,b.y,d.x,d.y)<FANG(d.k)&&hell(s,d.x,d.y,20,1)){if(d.k==='flasche'){flascheAuf(s,w,d);break}d.da=0;b.fr.push(d.k);w.ev.push({e:'nimm',i:b.i,k:d.k,x:d.x,y:d.y,m:ertrag(s,b.fr,b.auto).n.pop()})}
-  if(b.p>=b.P.length-1){for(const k of b.fr)if(SELTEN[k]){const B=s.buch=s.buch||{};B[k]=(B[k]||0)+1;benutzt(s,'selten');w.ev.push({e:'buch',k,n:B[k],i:b.i,x:b.x,y:b.y})}const{g}=ertrag(s,b.fr,b.auto);taler(s,g[0]);s.h+=g[1];s.s+=g[2];const an=liefere(s,b.fr,b.auto);erfuelle(s,w,b.fr,b.auto);if(b.fr.length)w.ev.push({e:'lade',i:b.i,fr:b.fr,g,an,ohne:ertrag(s,b.fr,1).g[0]});s.sum=(s.sum||[0,0,0]).map((v,j)=>v+g[j]);b.fr=[];b.st='liegt';// Nach den ersten Fahrten kennt Fiete den Weg und fährt auch allein
+  if(b.p>=b.P.length-1){for(const k of b.fr)if(SELTEN[k]){const B=s.buch=s.buch||{};B[k]=(B[k]||0)+1;benutzt(s,'selten');w.ev.push({e:'buch',k,n:B[k],i:b.i,x:b.x,y:b.y})}const{g}=erloes(s,b.fr,b.auto),roh=ertrag(s,b.fr,b.auto).g;taler(s,g[0]);s.h+=g[1];s.s+=g[2];const an=liefere(s,b.fr,b.auto);erfuelle(s,w,b.fr,b.auto);if(b.fr.length)w.ev.push({e:'lade',i:b.i,fr:b.fr,g,an,ohne:ertrag(s,b.fr,1).g[0]});s.sum=(s.sum||[0,0,0]).map((v,j)=>v+roh[j]);b.fr=[];b.st='liegt';// Nach den ersten Fahrten kennt Fiete den Weg und fährt auch allein
    if(b.i===0&&!s.boote[0].kap&&s.fahrten>1){s.boote[0].kap=1;w.ev.push({e:'kapda',i:0})}}}
  arbeiten(s,w,dt);
  // Ertrag je Sekunde merken (für die Zeit ohne Spieler)
@@ -368,7 +378,7 @@ const nachschub=s=>Object.values(s.haefen||{}).reduce((a,h)=>a+summe(h)/24,0);
 function segle(s,k){if(k===s.kueste||!KUESTEN[k]||!s.haefen[k]&&!(k===s.kueste+1&&bereit(s)))return false;const a={at:Date.now()},n=s.haefen[k]||Object.assign(fresh(),{t:Math.round(25*(KUESTEN[k].q?KUESTEN[KUESTEN[k].art].f*KUESTEN[k].q:KUESTEN[k].f)*(k>NAH?4:1)),h:k>NAH?12:4,boote:[{kap:1}]});HF.forEach(f=>{a[f]=s[f];s[f]=n[f]});s.haefen[s.kueste]=a;delete s.haefen[k];s.kueste=k;kueste(k);anpassen(s);s.wunsch=null;s.at=n.at||Date.now();delete s.nebel;return true}
 // Vorschau beim Malen: was sammelt das Boot auf diesem Weg ein, in dieser Reihenfolge
 function vorschau(s,w,i,P){const c=cap(s,i),o=[],F=teile(P.length>1?P:[P[0],P[0]],8),gem=new Set();let n=ladung(w.boote[i].fr);for(const b of BANK)b.vor=0;if(EIS){for(const p of EIS.P)p.vor=0;for(const p of F){const q=scholle(...p);if(q)q.vor=1}}for(const p of F){for(const b of BANK)if(bojeDa(s,b)&&dist(p[0],p[1],...b.B)<BOJE)b.vor=1;for(const d of w.dinge)if(!gem.has(d)&&zeig(s,d)&&dist(p[0],p[1],d.x,d.y)<FANG(d.k)&&(n<c||LEICHT(d.k))){gem.add(d);o.push(d);if(!LEICHT(d.k))n++}}return o}
-const api={kennt,neuGerade:s=>Object.keys(NEUES).find(k=>s.neu&&s.neu[k]===1),wunschDa,staffeln,WUENSCHE,truheAuf,flascheAuf,LICHTART:'tag',SPIEGEL:false,get NR(){return NR},NAH,WERK,WERKE,bauWerk,ganz,WSCHRITTE,teileVon,weiter,kosten,PFADE,pfadStufe:pfad_,sterneFrei:frei_,verdient,kraft,pfadBau,kannPfad,sterne,STERN,FISCHE,SELTEN,FEST:DORF.FEST,BAUM,FELS,BROCKEN,ARBEIT,TEMPO,menge,fest,platzFuer,anpassen,nachtragen,BANK,BRENNT,zuBank,bojeDa,licht,KUESTEN,STUECKE,get KU(){return KU},kueste,STROM,strom,abtrieb,neueKueste,bereit,nachschub,segle,LEICHT,W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,JE_TAG,heute,lohnSchiff,ANKER,KAPITAEN,nutzen,REIHE,offen,freier,kapitaene,heuer,ertrag,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,muehe,EIS:null,STURM:null,STURMR,sturmOrt,imSturm,scholle,zu,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,zins,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
+const api={kennt,neuGerade:s=>Object.keys(NEUES).find(k=>s.neu&&s.neu[k]===1),wunschDa,staffeln,WUENSCHE,truheAuf,flascheAuf,LICHTART:'tag',SPIEGEL:false,get NR(){return NR},NAH,WERK,WERKE,bauWerk,ganz,WSCHRITTE,teileVon,weiter,kosten,PFADE,pfadStufe:pfad_,sterneFrei:frei_,verdient,kraft,pfadBau,kannPfad,sterne,STERN,FISCHE,SELTEN,FEST:DORF.FEST,BAUM,FELS,BROCKEN,ARBEIT,TEMPO,menge,fest,platzFuer,anpassen,nachtragen,BANK,BRENNT,zuBank,bojeDa,licht,KUESTEN,STUECKE,get KU(){return KU},kueste,STROM,strom,abtrieb,neueKueste,bereit,nachschub,segle,LEICHT,W,H,KAI,INS,STEG,PLATZ,LICHT,NEBEL,BOOTE,PLOTS,HAUS,TURM,MENGE,FANG,JE_TAG,heute,lohnSchiff,ANKER,KAPITAEN,nutzen,REIHE,offen,freier,kapitaene,heuer,ertrag,erloes,fein,ladung,ziel,dist,sicht,hell,frei,schieb,klar,pfad,laenge,muehe,EIS:null,STURM:null,STURMR,sturmOrt,imSturm,scholle,zu,teile,fahrbar,fresh,stufe,wert,cap,leute,miete,zins,summe,kann,wahl,bau,bauTurm,lohn,welt,bootNeu,zeig,schick,tick,weg,vorschau};
 kueste(1);
 if(typeof module!=='undefined')module.exports=api;else root.ProbeCore=api;
 })(this);
