@@ -398,7 +398,7 @@ const GROUPS=[{id:'geschick',name:'Geschick',sub:'Zielen, treffen, flink sein'},
 const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',happs:'geschick'};
 // Reihenfolge im Regal: Bekanntes und Leichtes zuerst. Spiele in Arbeit (WIP) stehen hinten im Regal, bleiben aber spielbar. ohneListe = noch keine Bestenliste.
 const ORDER=['bloecke','steine','perlen','flipper','igel','laternen','happs','sudoku','wortgarten','wortschatz','farben','pfeile','murmeln','puzzle','malen','zahlen','park','hafen3d','bienen3d'];
-const WIP=new Set(['bienen3d']);
+const WIP=new Set([]);
 // Ohne Eintrag: am Namen erkennen, sonst Gemütlich, damit kein Spiel verschwindet.
 const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball/i.test(g.name+g.id)?'geschick':'ruhe');
 const rankOf=g=>(WIP.has(g.id)?100:0)+(ORDER.includes(g.id)?ORDER.indexOf(g.id):50);
