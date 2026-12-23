@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
+<script src="../levelmap.js"></script><script src="wortgarten-mehr.js?v=1"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#1d2b22}
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -824,7 +824,7 @@ const BONUS=["DENKMAL|DENKMAL02a DAMEN40d LADEN20a DAME02d LAND20d NADEL44a ELAN
 "STUFEN|STUFEN04a STUFE40d SENF40a FEST11a NEST60d NEU20d TUN63a NUT83d|TUE TUNS UNS",
 "GEWICHT|GEWICHT12a WEICH40d TEICH04a WEIT40a TEIG72d EWIG22d WEG10d HIT64a|ECHT GEH GEHT GICHT HEGT ICH WEH WEHT WEICHT WEIHT WICH WICHT WIE WIEGT",
 "STAUNEN|STAUNEN21a SENAT21d NASE61d TANNE40d TUN03a UNTEN01d NUN81d NASEN43a NUT05a|ANNES ANS ANTUE ANTUN AST AUE AUEN AUS NEST NEU NEUN NUTEN SANN SAUEN STAU STAUEN STAUNE TAU TAUE TAUEN TUE TUNS UNNA UNS",
-"DICHTER|DICHTER23a DICHT41d HIRTE81d RECHT05a DEICH41a RIET60d TIER02d HERD20d REH00a|DER DICH DICHTE DIE DIR DREHT DREI ECHT EHRT EID HER HIER HIT ICH IHR IHRE RED REICH REICHT REIH REIHT RICHTE RIECHT TEICH"];
+"DICHTER|DICHTER23a DICHT41d HIRTE81d RECHT05a DEICH41a RIET60d TIER02d HERD20d REH00a|DER DICH DICHTE DIE DIR DREHT DREI ECHT EHRT EID HER HIER HIT ICH IHR IHRE RED REICH REICHT REIH REIHT RICHTE RIECHT TEICH"].concat(window.WG_MEHR||[]);
 const WORLDS=[
  {name:'Frühlingsbeet',from:1,to:25,c:'#5f9a4a',w:1},
  {name:'Rosengarten',from:26,to:50,c:'#b0485e',w:2},
