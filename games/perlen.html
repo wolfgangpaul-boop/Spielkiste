@@ -491,7 +491,7 @@ function draw(){
  // Lichtschein beim Platzen: jede Perle leuchtet kurz in ihrer Farbe auf die Bahn
  {c.save();c.globalCompositeOperation='lighter';for(const p of pops){if(p.t>9||p.t<=0)continue;const k=p.t/9,R=26+(1-k)*22,m=/^#([0-9a-f]{6})$/i.exec(COLS[p.c]&&COLS[p.c].m||'');const rgb=m?[parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4),16)].join(','):'255,240,200';const gr=c.createRadialGradient(p.x,p.y,0,p.x,p.y,R);gr.addColorStop(0,`rgba(255,255,255,${.55*k})`);gr.addColorStop(.3,`rgba(${rgb},${.4*k})`);gr.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=gr;c.beginPath();c.arc(p.x,p.y,R,0,7);c.fill()}c.restore()}
  const[sx,sy]=shPos();
- if(!aiming&&!shot&&state==='play'&&!map.rail&&Coach.zeigt('shot'))aim=-Math.PI/2+Math.sin(frame*.03)*.55; // der Werfer macht das Zielen vor
+ const vor=!aiming&&!shot&&state==='play'&&!map.rail&&Coach.zeigt('shot',6.98);if(vor)aim=-Math.PI/2+Math.sin(vor*1.8)*.55; // der Werfer macht das Zielen vor
  // Finger auf dem Werfer: keine Ziellinie, der Schuss ist abgebrochen
  if(state==='play'&&!shot&&!abort){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
   for(let d=46+(frame*.8)%14;d<len-8;d+=14){c.beginPath();c.arc(sx+dx*d,sy+dy*d,2.6,0,TAU);c.fill()}

@@ -128,6 +128,7 @@ Zurück, Ton, Menü, Pfeile und Leisten kommen aus der Welt des jeweiligen Spiel
 
 - **Kein weißer Punkt, kein Ring, kein Kreis über dem Spiel oder am Boden**, auch nicht für Auswahl, Ziel, Fortschritt oder Treffer. Das gemeinte Element macht sich selbst bemerkbar: Es hüpft, schwillt an oder wechselt kurz die Farbe.
 - Ziehen und Wischen macht das Spiel selbst vor: Der Igel spannt die Schleuder, der Werfer zielt, der Schläger fährt hin und her (`Coach.zeigt(id)`).
+- Das Element bleibt an seinem Platz, wächst höchstens um 7 %, überdeckt keine Nachbarn und gibt nach drei kurzen Runden Ruhe. Bewegung immer an das vorhandene `transform` anhängen (`composite:'add'`), nie `scale` oder `translate` als eigene Eigenschaft.
 - `Coach.run` erledigt das mit `Wink` (sound.js) von allein. Mit `el` nennt man das Element, bei einer Liste hüpfen sie nacheinander. Wer eigene Bewegungen zeichnet, setzt `data-eigenwink` am html-Element.
 - Treffer und Einsammeln leuchten weich auf (`Schein` in sound.js), ohne gezeichnete Linie.
 - Solange ein Fenster, die Karte oder das Startbild offen ist, ist kein Hinweis zu sehen.

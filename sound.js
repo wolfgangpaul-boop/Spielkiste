@@ -256,25 +256,35 @@ window.Schein=(c,x,y,r,f,a=.6)=>{if(r<=0||a<=0)return;const n=parseInt(f.slice(1
 // Wink(()=>({x,y}) im Fenster, {move:[dx,dy], el:()=>Element oder Liste, r}) → {stop, zu()}. Knöpfe und Kacheln bewegen sich
 // selbst, eine Liste nacheinander (Wischweg). Bei Dingen auf der
 // Leinwand schwillt der Bildausschnitt dort an (in Ruhe deckungsgleich, also unsichtbar); mit move zeigt er den Weg vor.
-window.Wink=(at,o={})=>{const T=1500,still=matchMedia('(prefers-reduced-motion:reduce)').matches,R=o.r||38;let raf=0,lens=null,an=[],ziel=null,zu=false,t0=performance.now();
- const frei=()=>{for(const a of an)a.cancel();an=[];ziel=null;if(lens)lens.style.display='none'};
+// Regeln: Das Element bleibt an seinem Platz, überdeckt keine Nachbarn und gibt nach drei Runden Ruhe.
+// Die Bewegung wird an ein vorhandenes transform angehängt (composite 'add'). Die Eigenschaften scale/translate wären falsch:
+// Sie wirken vor dem transform und schieben Dinge weg, die per translate(x,y) an ihrem Platz liegen.
+window.Wink=(at,o={})=>{const T=1300,RUHE=4500,RUNDEN=3,still=matchMedia('(prefers-reduced-motion:reduce)').matches||!(window.KeyframeEffect&&'composite' in KeyframeEffect.prototype),R=o.r||38;
+ let raf=0,lens=null,an=[],ziel=null,zu=false,t0=performance.now(),n=0,naechste=0;
+ const frei=()=>{for(const a of an)a.cancel();an=[];ziel=null;n=0;t0=performance.now();if(lens)lens.style.display='none'};
  const unter=p=>document.elementsFromPoint(p.x,p.y).find(e=>!e.closest('.co-tip,.wink-bild')&&getComputedStyle(e).pointerEvents!=='none');
+ // Um die eigene Mitte wachsen, egal wo transform-origin liegt
+ const um=d=>{const[x,y]=getComputedStyle(d).transformOrigin.split(' ').map(parseFloat);let cx=d.offsetWidth/2,cy=d.offsetHeight/2;if(d.getBBox){const b=d.getBBox();cx=b.x+b.width/2;cy=b.y+b.height/2}const a=cx-x,b=cy-y;return(s,dx,dy)=>({transform:`translate(${a+(dx||0)}px,${b+(dy||0)}px) scale(${s}) translate(${-a}px,${-b}px)`})};
+ const huepf=(d,i,lauf)=>{if(!d.animate)return[];
+  if(still)return[d.animate([{filter:'brightness(1)'},{filter:'brightness(1.25)'},{filter:'brightness(1)'}],{duration:2200})];
+  if(lauf==='f')return[d.animate([{filter:'none'},{filter:'sepia(.55) saturate(2.6)',offset:.35},{filter:'none'}],{duration:T,iterations:2})];
+  const f=um(d),k=(s,dx,dy,offset,easing)=>Object.assign(f(s,dx,dy),{offset,easing:easing||'ease-in-out'});
+  if(lauf==='x'){const m=o.move,q=16/Math.max(1,Math.hypot(...m)),x=m[0]*q,y=m[1]*q;return[d.animate([k(1,0,0,0),k(1,x,y,.3),k(1,-x,-y,.65),k(1,0,0,1)],{duration:1700,iterations:2,composite:'add'})]}
+  return[d.animate([k(1,0,0,0,'ease-out'),k(1.07,0,-5,.24,'ease-in'),k(.98,0,0,.46,'ease-out'),k(1.03,0,-2,.62,'ease-in'),k(1,0,0,.8),k(1,0,0,1)],{duration:T,delay:i*170,iterations:2,composite:'add'})]};
  const tick=now=>{raf=requestAnimationFrame(tick);let p=null;try{p=at&&at()}catch(e){}if(!p){zu=false;frei();return}
   const e=unter(p);zu=!!(e&&e.closest('.overlay,.lm,.splash,.gs'));if(!e||zu){frei();return}
   const knopf=e.closest('button,.btn,.tb,[role=button]');let d=knopf||e;const E=o.el&&[].concat(o.el()).filter(Boolean),b=d.getBoundingClientRect();if(E&&E.length)d=E[0];
-  if(d.tagName!=='CANVAS'&&(E||knopf||b.width<200&&b.height<200)){if(lens)lens.style.display='none';if(ziel===d&&an.length)return;frei();ziel=d;
-   const lauf=o.move&&!(E&&E.length>1)?'x':knopf||E?'k':'f',m=o.move||[0,0],q=22/Math.max(1,Math.hypot(...m)),v=`${m[0]*q}px ${m[1]*q}px`,z=`${-m[0]*q}px ${-m[1]*q}px`;
-   an=(E&&E.length?E:[d]).map((d,i)=>still?d.animate([{filter:'brightness(1)'},{filter:'brightness(1.25)'},{filter:'brightness(1)'}],{duration:2200,iterations:Infinity})
-    :lauf==='x'?d.animate([{translate:'0 0',easing:'ease-in-out'},{translate:v,offset:.3,easing:'ease-in-out'},{translate:z,offset:.65,easing:'ease-in-out'},{translate:'0 0'}],{duration:1700,iterations:Infinity})
-    :lauf==='f'?d.animate([{scale:1,filter:'none',zIndex:3,easing:'ease-out'},{scale:1.16,filter:'sepia(.55) saturate(2.6)',zIndex:3,offset:.25,easing:'ease-in-out'},{scale:1,filter:'none',zIndex:3,offset:.62},{scale:1,filter:'none',zIndex:3}],{duration:T,iterations:Infinity})
-    :d.animate([{scale:1,translate:'0 0',easing:'ease-out'},{scale:1.13,translate:'0 -7px',offset:.18,easing:'ease-in'},{scale:.97,translate:'0 0',offset:.34,easing:'ease-out'},{scale:1.06,translate:'0 -3px',offset:.46,easing:'ease-in'},{scale:1,translate:'0 0',offset:.6},{scale:1,translate:'0 0'}],{duration:T,delay:i*170,iterations:Infinity}));return}
-  if(an.length)frei();const c=d.tagName==='CANVAS'?d:document.elementsFromPoint(p.x,p.y).find(q=>q.tagName==='CANVAS');const g0=c&&c.getContext('2d');if(!g0||still)return;
+  if(d.tagName!=='CANVAS'&&(E||knopf||b.width<200&&b.height<200)){if(lens)lens.style.display='none';if(ziel!==d){frei();ziel=d;naechste=0}
+   if(n>=RUNDEN||an.some(a=>a.playState!=='finished'))return;if(an.length){an=[];naechste=now+RUHE}if(now<naechste)return;
+   n++;const lauf=o.move&&!(E&&E.length>1)?'x':knopf||E?'k':'f';an=(E&&E.length?E:[d]).flatMap((d,i)=>huepf(d,i,lauf));return}
+  if(an.length||ziel)frei();const c=d.tagName==='CANVAS'?d:document.elementsFromPoint(p.x,p.y).find(q=>q.tagName==='CANVAS');const g0=c&&c.getContext('2d');if(!g0||still)return;
+  const zeit=now-t0,runde=2*T+RUHE;if(zeit>runde*RUNDEN||zeit%runde>2*T){if(lens)lens.style.display='none';return}
   if(!lens){lens=document.createElement('canvas');lens.className='wink-bild';lens.style.cssText=`position:fixed;z-index:4;width:${R*2}px;height:${R*2}px;margin:${-R}px 0 0 ${-R}px;pointer-events:none;border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 58%,transparent 71%);mask-image:radial-gradient(circle,#000 58%,transparent 71%)`;document.body.appendChild(lens)}
-  const q=c.getBoundingClientRect(),kx=c.width/q.width,ky=c.height/q.height,n=Math.round(R*2*kx);if(lens.width!==n)lens.width=lens.height=n;
-  const g=lens.getContext('2d');g.clearRect(0,0,n,n);g.drawImage(c,(p.x-q.left-R)*kx,(p.y-q.top-R)*ky,R*2*kx,R*2*ky,0,0,n,n);
-  const k=((now-t0)%T)/T;let sc=1,dx=0,dy=0,al=1;
-  if(o.move){const w=Math.min(1,k/.7),z=w*w*(3-2*w);dx=o.move[0]*z;dy=o.move[1]*z;al=k<.12?k/.12:k<.6?1:Math.max(0,1-(k-.6)/.25);sc=1.06;al*=.85}
-  else{const w=k/.62;if(w<1){sc=1+.24*Math.exp(-2.2*w)*Math.abs(Math.sin(w*Math.PI*2));dy=-5*(sc-1)/.2}}
+  const q=c.getBoundingClientRect(),kx=c.width/q.width,ky=c.height/q.height,px=Math.round(R*2*kx);if(lens.width!==px)lens.width=lens.height=px;
+  const g=lens.getContext('2d');g.clearRect(0,0,px,px);g.drawImage(c,(p.x-q.left-R)*kx,(p.y-q.top-R)*ky,R*2*kx,R*2*ky,0,0,px,px);
+  const k=(zeit%runde%T)/T;let sc=1,dx=0,dy=0,al=1;
+  if(o.move){const w=Math.min(1,k/.7),z=w*w*(3-2*w);dx=o.move[0]*z;dy=o.move[1]*z;al=k<.12?k/.12:k<.6?1:Math.max(0,1-(k-.6)/.25);al*=.85}
+  else{const w=k/.7;if(w<1){sc=1+.13*Math.exp(-2*w)*Math.abs(Math.sin(w*Math.PI*2));dy=-4*(sc-1)/.1}}
   lens.style.display='';lens.style.left=p.x+dx+'px';lens.style.top=p.y+dy+'px';lens.style.opacity=al;lens.style.scale=sc};
  raf=requestAnimationFrame(tick);
  return{stop(){cancelAnimationFrame(raf);frei();if(lens)lens.remove()},zu:()=>zu}};
@@ -311,8 +321,8 @@ window.Wink=(at,o={})=>{const T=1500,still=matchMedia('(prefers-reduced-motion:r
    run={game,steps,i:0,tip:el('div','co-tip')};document.body.append(run.tip);show()},
   did(id){if(run&&!run.wait&&run.steps[run.i]&&run.steps[run.i].id===id){run.wait=1;setTimeout(()=>{if(run){run.wait=0;next()}},350)}},
   active:()=>!!run,
-  // Läuft gerade dieser Schritt und ist er zu sehen? Dann macht das Spiel den Handgriff selbst vor.
-  zeigt:id=>!!(run&&!run.wait&&run.steps[run.i]&&run.steps[run.i].id===id&&run.tip.style.visibility!=='hidden'),stop(){if(run){clear();run=null}},seen:g=>!!seen[g]};
+  // Macht das Spiel den Handgriff selbst vor? Sekunden seit Beginn, 0 = nein. Nach „dauer“ Sekunden ist Ruhe.
+  zeigt(id,dauer){const st=run&&!run.wait&&run.steps[run.i];if(!st||st.id!==id||run.tip.style.visibility==='hidden')return 0;const t=performance.now();if(run.vor!==st){run.vor=st;run.vt=t}const s=(t-run.vt)/1000+.001;return s<dauer?s:0},stop(){if(run){clear();run=null}},seen:g=>!!seen[g]};
 })();
 // ---------- Siegmoment (gleich in allen Spielen) ----------
 // Sobald ein Sieger-Fenster aufgeht (Fenster mit Sternen), strahlt hinter ihm warmes Licht mit langsam kreisenden
