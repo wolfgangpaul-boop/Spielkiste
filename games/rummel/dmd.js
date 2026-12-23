@@ -48,11 +48,11 @@ function drawMsg(m,dt){const G=RP.G,slide=Math.max(0,1-m.age/.16),oy=Math.round(
 function drawStatus(){const G=RP.G,S=RP.S,M=RP.MODES;
  text('KUGEL '+(RP.BALLS>9?G.ball:Math.min(RP.BALLS,G.ball)),1,1,2);const r=G.mult>1?'BONUS x'+G.mult:G.extra?'EXTRA':'';text(r,DW-tw(r)-1,1,2);
  const sc=RP.fmt(G.score);ctext(sc,10,3,tw(sc,2)<=DW-2?2:1);
- let h;if(G.mode){const m=M[G.mode.i];h=m.name+' '+G.mode.n+'/'+G.mode.need+(RP.RU.noTimer?'':'  '+Math.ceil(G.mode.t)+'S')}
+ let h;if(G.gast)h=G.gast;else if(G.mode){const m=M[G.mode.i];h=m.name+' '+G.mode.n+'/'+G.mode.need+(RP.RU.noTimer?'':'  '+Math.ceil(G.mode.t)+'S')}
  else if(G.mb)h='JACKPOT AUF DEN RAMPEN';else if(G.state==='plunge')h=clock%2<1?'HALTEN UND LOSLASSEN':'LINKS RECHTS: ZIEL';
  else if(G.lose)h=RP.TX.sBooth;else if(G.lock)h=RP.TX.sLock;
  else if(G.zelt)h=G.done.every(Boolean)?RP.TX.sFinale:RP.TX.sHole+M[nextMode()].name;else h='';
- if(G.mode&&!RP.RU.noTimer&&G.mode.t<10&&clock%.5<.25)return;ctext(h,25,2)}
+ if(G.mode&&!G.gast&&!RP.RU.noTimer&&G.mode.t<10&&clock%.5<.25)return;ctext(h,25,2)}
 function nextMode(){const G=RP.G;let i=(G.lastMode+1)%4;for(let k=0;k<4&&G.done[i];k++)i=(i+1)%4;return i}
 function drawCup(){const c=RP.G.cup,sl=RP.cupSlots(),X=[22,64,106];
  const cx=p=>X[0]+(X[2]-X[0])*p/2;
