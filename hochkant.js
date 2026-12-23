@@ -2,6 +2,7 @@
 // wird es überall zu eng (Knöpfe abgeschnitten, Spielfeld winzig). Dann deckt ein Hinweis
 // „Handy bitte hochkant halten“ die Seite ab, und das Spiel hält an, als wäre die Seite verdeckt
 // (document.hidden meldet dann true, die Spiele pausieren über ihr visibilitychange wie gewohnt).
+// Ausnahme: Seiten mit <html data-quer> (Igelschleuder) laufen auch quer.
 // PC und Tablet bleiben frei: nur Touch-Geräte, deren kurze Bildschirmseite unter 500 px liegt.
 (()=>{
  if(window.__hochkant)return;window.__hochkant=1;
@@ -30,7 +31,7 @@
   de.appendChild(box);
  }
  function check(){
-  const q=phone()&&landscape();
+  const q=!de.hasAttribute('data-quer')&&phone()&&landscape();
   if(q===quer)return;
   quer=q;de.classList.toggle('quer',q);
   if(q)mk();
