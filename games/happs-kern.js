@@ -42,7 +42,7 @@ function muster(art,n,m,R){const a=m.form==='box'?Math.max(m.hx,m.hz)*2.1:m.r*2.
 // Arten: liste = bestimmte Dinge sammeln, boss = groß werden und das Riesending holen, putz = fast alles, wett = mehr als Krümel
 const artVon=n=>{const i=(n-1)%JE+1;return i===12?'boss':i===4&&n>4||i===10?'putz':i===7?'wett':'liste'};
 const FREI=1e7,istFrei=n=>n>=FREI;
-const ZEITEN='101325262426003629383424333646303328002835303827191816243023002330173623242328301927003229213232393927243335002743434232493037332834003035334122324835352535004227464128272234303626002829424538402935433638005461454625363732393640003333413124373947373643003641514128403236334253003737403928363233324130003627293133294439222535004338403539334340333330003240453631543341464844004140367733442635363340003043374622394955313041003037383923373936333946004139613230213530313750002927404344224238333938003638423131302133433027003429453629364738395134003137504521383834363431003643372723502831384137003330445034353544314726003543524637332538344035003627403849323934413935003940383929274041353035003435393532553835353141004157536750543133344038002735385130484340363441003829343827';
+const ZEITEN='101323282437002829293217332329224035002744294829161825122225002834252828262630273228003431273622213727323228003630333628332826292628003635243718281922313852004026453231283035393736003533393929383037373336003738485027393126313334003031364120452922402833004036383119363027302535002629423920313034283731002630434128363447342821002928303019284233243127003732292924313356454045004248404034293125303527003642343629252933282930003039423739374029293530003535323722343443283536002933284327383127323626003123424027222624282326003535243445333440293641003638373129282629302928003637284226312622363032003732343628353136353438003236405223302438303938002834273636283637373332003638284026402521313122003324273627443140313645004236533742312824232727003035293125292329374337003825293622';
 function level(n,frei){const R=wuerfel(n*7919+13);R();R();
  const ist=istFrei(n),w0=ist?(frei&&frei.welt!=null&&frei.welt>=0?frei.welt:R()*WELTEN.length|0):Math.floor((n-1)/JE)%WELTEN.length,runde=ist?1:Math.floor((n-1)/MAIN),W=WELTEN[w0];
  const art=ist?(frei&&frei.art||'liste'):artVon(n),i=ist?6+(R()*6|0):(n-1)%JE+1,welle=ist?1:n;
@@ -50,7 +50,7 @@ function level(n,frei){const R=wuerfel(n*7919+13);R();R();
  let W2=null;if(runde>0&&(ist?R()<.35:true)){W2=WELTEN[(w0+1+(R()*(WELTEN.length-1)|0))%WELTEN.length]}
  const pool=W.dinge.slice();if(W2)for(const d of mische(W2.dinge,R).slice(0,5))if(!pool.includes(d))pool.push(d);
  // Größe des Levels: die ersten sind klein und schnell vorbei
- const g=ist?({klein:.3,mittel:.62,gross:1})[frei&&frei.gr]||.62:n<=3?[.12,.24,.36][n-1]:klemm(.34+Math.min(n,60)*.007+(i/JE)*.24,0,1)+klemm((n-24)/96,0,1)*.75;
+ const g=ist?({klein:.3,mittel:.62,gross:1})[frei&&frei.gr]||.62:n<=3?[.12,.24,.36][n-1]:klemm(.34+Math.min(n,60)*.007+(i/JE)*.24,0,1)+klemm((n-24)/96,0,1)*.6;
  let hk=n===1?3:n<=3?4:n<=6?5:6;if(art==='putz')hk=Math.min(hk,5);
  const ax=(n===1?5.6:n===2?6.6:8.2)+g*6.6-(art==='putz'?1.6:0),az=ax*1.4;
  const nachK=k=>pool.filter(d=>D[d].k===k);
@@ -60,11 +60,13 @@ function level(n,frei){const R=wuerfel(n*7919+13);R();R();
  // Straßen in der Stadt: ein Rundweg, auf dem die Autos fahren
  if(W.strasse){L.strasse={x:ax*.5,z:az*.52,b:1.25}}
  const aufStr=(x,z,r)=>{const s=L.strasse;if(!s)return false;const q=s.b+r*.8;return(Math.abs(Math.abs(x)-s.x)<q&&Math.abs(z)<s.z+q)||(Math.abs(Math.abs(z)-s.z)<q&&Math.abs(x)<s.x+q)};
+ // Hohes steht nie zwischen Kamera und Startplatz, sonst sieht man Happs am Anfang nicht
+ const verdeckt=(x,z,m,r)=>m.hy>.6&&z>sz-.5&&z-sz<2+m.hy*3+r&&Math.abs(x-sx)<r+1.6;
  const lege=(id,x,y,z,ry)=>L.dinge.push({id,x,y,z,ry});
  function gruppe(id,cnt,art2,wo){const m=HM.bau(id),P=muster(art2,cnt,m,R);let r=0;for(const p of P)r=Math.max(r,Math.hypot(p[0],p[2]));r+=m.r+.12;
   const dreh=['raster','reihe','mauer','turm','pyramide'].includes(art2)?(R()<.5?0:PI/2):R()*6.28,blick=m.form==='box'&&!D[id].stapel?(R()-.5)*.9:0;
   for(let v=0;v<70;v++){const rx=Math.max(.2,ax-r-.15),rz=Math.max(.2,az-r-.15);let x=(R()*2-1)*rx,z=(R()*2-1)*rz;if(wo){const q=1-v/70;x=wo[0]*q+x*(1-q);z=wo[1]*q+z*(1-q);if(Math.abs(x)>rx||Math.abs(z)>rz)continue}
-   if(!frei0(x,z,r)||aufStr(x,z,r))continue;belegt.push([x,z,r]);const c=Math.cos(dreh),s=Math.sin(dreh);
+   if(!frei0(x,z,r)||aufStr(x,z,r)||verdeckt(x,z,m,r))continue;belegt.push([x,z,r]);const c=Math.cos(dreh),s=Math.sin(dreh);
    for(const p of P)lege(id,x+p[0]*c-p[2]*s,m.hy+p[1]*m.hy*2.002,z+p[0]*s+p[2]*c,(p[3]!=null?p[3]:blick)-dreh);return P.length}return cnt>4?gruppe(id,cnt>>1,'haufen'):0}
  // Riesending in der Mitte
  if(art==='boss'){const m=HM.bau(W.boss);belegt.push([0,-az*.2,m.r+.5]);lege(W.boss,0,m.hy,-az*.2,0);L.boss=W.boss}
@@ -88,7 +90,7 @@ function level(n,frei){const R=wuerfel(n*7919+13);R();R();
  if(n>=3)gabe('uhr',art==='wett'||frei&&frei.zeit===0?0:1);if(n>=5&&R()<.75||n===5)gabe('magnet',1);if(n>=8&&R()<.6||n===8)gabe('trank',1);if(n>=2)gruppe('muenze',n===2?6:4+(R()*5|0),R()<.5?'reihe':'turm');
  if(W.igel||(W2&&W2.igel))gabe('seeigel',3+Math.round(g*4));
  // Aufgabe
- const zahl={};for(const d of L.dinge)zahl[d.id]=(zahl[d.id]||0)+1;L.zahl=zahl;const gut=Object.keys(zahl).filter(d=>!D[d].gabe&&d!==W.boss);
+ const zahl={};for(const d of L.dinge)zahl[d.id]=(zahl[d.id]||0)+1;L.zahl=zahl;L.zahlIgel=zahl.seeigel||0; const gut=Object.keys(zahl).filter(d=>!D[d].gabe&&d!==W.boss);
  if(art==='liste'){const nk=n<=2?2:n<7?3:n<20||ist?3+(R()<.45):4;const jeK={};for(const d of gut)(jeK[D[d].k]=jeK[D[d].k]||[]).push(d);
   const ks=Object.keys(jeK).map(Number).sort((a,b)=>a-b),top=ks[ks.length-1],wahl=[];
   // je ein Ziel aus den größeren Klassen und mindestens eins aus den kleinen: man muss erst wachsen
@@ -103,7 +105,7 @@ function level(n,frei){const R=wuerfel(n*7919+13);R();R();
  L.zeit=n===1?60:n===2?70:art==='wett'?60+Math.round(g*20):art==='putz'?55+Math.round(g*50):art==='boss'?62+Math.round(g*48):50+Math.round(g*46);
  // Die Uhr richtet sich nach dem Level: ZEITEN hält, wie lange ein langsamer Rechenspieler braucht (par.js).
  // Der Zuschlag schrumpft über die ersten Welten; nach jedem Riesending ist kurz Luft, davor wird es eng.
- if(!ist&&art!=='wett'&&n>2){const p=+ZEITEN.substr(n*2-2,2)||({putz:37,boss:32})[art]||40,f=(1.9-.6*klemm((n-3)/60,0,1))*(i===1?1.12:i===6||i>=10?.9:1);L.zeit=Math.max(28,Math.round(Math.max(p,24)*f)+(n<12?6:0))}
+ if(!ist&&art!=='wett'&&n>2){const p=+ZEITEN.substr(n*2-2,2)||({putz:37,boss:32})[art]||40,f=(1.9-.6*klemm((n-3)/60,0,1))*(i===1?1.12:i===6||i>=10?.9:1);L.zeit=Math.max(28,Math.round(Math.max(p,24)*f)+(n<12?6:0)+(L.zahlIgel?12:0))}
  if(ist&&frei&&frei.zeit===0&&art!=='wett')L.zeit=0;
  L.sx=sx;L.sz=sz;return L}
 // Die Uhr lernt mit: Wer viel Zeit übrig hat, bekommt nach und nach weniger, wer verliert, bekommt mehr. k = Faktor, rest = übriger Anteil der Zeit
