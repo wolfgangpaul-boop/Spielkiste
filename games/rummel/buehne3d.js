@@ -245,16 +245,17 @@ const LAUF={};function lauflicht(dt){const G=RP.G;for(const id in TB.ramps){cons
   for(let i=0;i<n;i++){const s=(q.p+i*L/n)%L,e=Math.min(1,s/20,(L-s)/20)*q.a;for(let k=0;k<3;k++){const t=s-k*9;if(t<2)continue;const p=RP.at(r.path,t),l=hyp(p[2],p[3])||1;for(const w of[-14.5,14.5])licht(c,p[0]-p[3]/l*w,HO[id](t)+17,p[1]+p[2]/l*w,9-k*1.8,e*(.75-k*.22))}}}}
 
 // ---------- Kamera ----------
-let NEIG=.50;const FOV=22,kam=new T.PerspectiveCamera(FOV,1,200,6000);qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));
+// TH.blick: Neigung und Öffnung der Kamera je Tisch, [quer, hochkant]
+const BLICK=TH.blick||[[.5,22],[.5,22]];let NEIG=.5;const kam=new T.PerspectiveCamera(22,1,200,6000);qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));
 const cam=RP.cam;let vh=800,breit=0,hoehe=0,dpr=1;const maxY=0,UNT=HT-3,HI=Y0-25,OBEN=36,MX0=191,BR=211;
 // Der ganze Tisch passt immer ins Bild: unten stößt er an den Rand, oben an die Kopfleiste. Auf hohen Bildschirmen schaut die Kamera steiler, dann füllt er sie auch in der Höhe
-function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const v=new T.Vector3(),pr=(x,y,z)=>v.set(x,y,z).project(kam);
+function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const[ng,fv]=BLICK[w/h<.68?1:0];kam.fov=fv;const v=new T.Vector3(),pr=(x,y,z)=>v.set(x,y,z).project(kam);
  const setz=(d,z=0)=>{kam.position.set(MX0,d*Math.cos(NEIG),d*Math.sin(NEIG)+z);kam.rotation.set(-PI/2+NEIG,0,0);kam.updateProjectionMatrix();kam.updateMatrixWorld()};
  // Unterkante der Platte an den unteren Bildrand schieben
  const unten=d=>{let a=-900,b=900;for(let i=0;i<30;i++){const z=(a+b)/2;setz(d,z);if(pr(MX0,0,UNT).y<-1)a=z;else b=z}};
  const oben=()=>Math.max(pr(MX0,OBEN,HI).y,-1);
- const passt=()=>{let lo=600,hi=6000;for(let i=0;i<26;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR,20,(HT+Y0)/2).x<1&&pr(397,0,HT-30).x<1&&oben()<1)hi=d;else lo=d}unten(hi);return 1-oben()};
- for(NEIG=.5;passt()>.012&&NEIG>.24;)NEIG-=.02;
+ const passt=()=>{let lo=300,hi=6000;for(let i=0;i<26;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR,20,(HT+Y0)/2).x<1&&pr(397,0,HT-30).x<1&&oben()<1)hi=d;else lo=d}unten(hi);return 1-oben()};
+ for(NEIG=ng;passt()>.012&&NEIG>.24;)NEIG-=.02;
  qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));kam.userData.z=kam.position.z;vh=HT}
 function kamera(dt){cam.y=0;RP.tour=null;if(cam.shake>0){cam.sx=(Math.random()-.5)*cam.shake;cam.sy=(Math.random()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-dt*30)}else cam.sx=cam.sy=0;
  kam.position.x=MX0+cam.sx;kam.position.z=kam.userData.z+cam.sy;
