@@ -48,7 +48,7 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 #win .tip{font-size:15px;margin:-8px 0 16px}
 /* Puzzle-Startseite */
 #home{position:fixed;inset:0;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#5a3a22 radial-gradient(120% 90% at 50% 35%,#8a5b35 0%,#6a4326 50%,#3e2614 100%);color:#fff}
-#home header.bar{position:sticky;top:0;z-index:2;background:linear-gradient(rgba(40,20,8,.85),rgba(40,20,8,.6))}
+#home header.bar{position:sticky;top:0;z-index:2;background:linear-gradient(#4a2e18,#5a3820);box-shadow:0 6px 14px rgba(0,0,0,.25)}
 #home .hsp{min-width:96px}
 #home .hw{max-width:760px;margin:0 auto;padding:6px 14px calc(30px + env(safe-area-inset-bottom))}
 #home h3{font:800 26px/1.1 var(--disp);margin:22px 0 6px;text-shadow:0 2px 4px rgba(0,0,0,.4)}
@@ -121,6 +121,13 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 #home .cnt button.on{background:#fff0cf;color:#4a2a08;box-shadow:none}
 #home .mot button,#halb .alb button{box-shadow:0 5px 14px rgba(0,0,0,.28)}
 #home #mown .addf{background:none;border:2px dashed rgba(255,230,190,.5);box-shadow:none}#home #mown .addf span{color:#fff4de}#home #mown .addf i::before,#home #mown .addf i::after{background:#f3cf7e}
+/* Bilderseite: fertige Bilder hängen gerahmt an der Wand, am PC füllt die Auswahl die Breite */
+#home{overflow-x:hidden}#halb .alb{gap:16px;margin:0 calc(50% - 50vw);padding:8px max(16px,calc(50vw - 50%)) 22px;scrollbar-width:thin;scrollbar-color:#d9a869 transparent}
+#halb .alb button{flex:0 0 132px;height:132px;padding:7px;border-radius:5px;background:linear-gradient(135deg,#fffaf0,#e9dcc4);border:6px solid;border-color:#c98f4b #a56c30 #87541f #b67c3c;box-shadow:0 10px 16px rgba(0,0,0,.38)}
+#halb .alb img{border-radius:1px;box-shadow:0 0 0 1px rgba(60,30,8,.35)}
+@media(min-width:800px){#home .hw{max-width:min(1320px,94vw)}#hcont,#home .cnt{max-width:620px;margin-left:auto;margin-right:auto}#home h3{font-size:32px;text-align:center;margin-top:34px}#home .mh{text-align:center;font-size:18px}#home h4+.mh{text-align:left}#home h4{font-size:23px;margin:28px 0 12px}
+#home .mot{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}#home .mot span{font-size:18px;padding:26px 10px 10px}#home .mot img{transition:transform .35s}#home .mot button:hover img{transform:scale(1.05)}
+#halb .alb{gap:26px;justify-content:safe center}#halb .alb button{flex-basis:196px;height:196px;padding:10px;border-width:8px}}
 </style>
 </head>
 <body>
