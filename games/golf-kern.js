@@ -216,10 +216,14 @@ class Spiel{
   else{b.x=mix(w.ax,w.bx,u);b.z=mix(w.az,w.bz,u);b.y=mix(w.ay,w.by,u)-.9}
   if(u>=1){b.x=w.bx;b.z=w.bz;b.y=w.by;const v=w.art==='kanone'?1.6:Math.max(2.2,Math.min(3.6,w.v*.7));b.vx=Math.cos(w.a)*v;b.vz=Math.sin(w.a)*v;b.vy=0;b.luft=false;this.ereignis(w.art==='kanone'?'lande':'raus',{x:b.x,z:b.z});this.weg=null;this.sperr=.4}}
  zurueck(t){const b=this.b;this.ereignis(t,{x:b.x,z:b.z,y:b.y});this.leg(this.alt.x,this.alt.z)}
- imLoch(){const b=this.b;this.fertig=true;b.ruhe=true;b.x=this.L.loch.x;b.z=this.L.loch.z;b.vx=b.vy=b.vz=0;this.ereignis('loch',{n:this.schlaege})}
- loch(h,vmax){const b=this.b,l=this.L.loch,dx=l.x-b.x,dz=l.z-b.z,d=Math.hypot(dx,dz);if(d>this.lr*1.7||b.luft)return false;const v=Math.hypot(b.vx,b.vz);
-  if(d<this.lr*.92&&v<vmax*(1-.45*(d/this.lr)**2)){this.imLoch();return true}
-  if(v<vmax*1.25){const k=(d<this.lr?26:7)*h/(d||1);b.vx+=dx*k;b.vz+=dz*k}else if(d<this.lr&&!b.kante){b.kante=1;b.vx*=.82;b.vz*=.82;this.ereignis('kante')}
+ imLoch(){const b=this.b;b.ein={x:b.x,z:b.z,vx:b.vx,vz:b.vz,vy:b.luft?b.vy:0};this.fertig=true;b.ruhe=true;b.x=this.L.loch.x;b.z=this.L.loch.z;b.vx=b.vy=b.vz=0;this.ereignis('loch',{n:this.schlaege})}
+ // Über dem Loch sackt der Ball ab. Wer langsam genug ist, fällt hinein, wer zu schnell ist, rollt darüber, und dazwischen dreht er am Rand
+ loch(h,vmax){const b=this.b,l=this.L.loch,R=this.lr,dx=l.x-b.x,dz=l.z-b.z,d=Math.hypot(dx,dz)||1e-6;if(b.luft||d>R*1.5){if(d>R*1.5)b.sink=0;return false}
+  const nx=dx/d,nz=dz/d,v=Math.hypot(b.vx,b.vz);
+  if(d<R){b.sink=(b.sink||0)+h*vmax/(2*R*.95);const k=6+22*Math.min(1,b.sink);b.vx+=nx*k*h*d/R;b.vz+=nz*k*h*d/R;if(b.sink>=1&&d<R*.96){this.imLoch();return true}}
+  else{if(b.sink>.12){const s=Math.min(1,b.sink),vn=-(b.vx*nx+b.vz*nz);if(vn>0){const w=vn*Math.min(1.25,s*1.5);b.vx+=nx*w;b.vz+=nz*w}b.vx*=1-.22*s;b.vz*=1-.22*s;this.ereignis('kante',{v,s})}b.sink=0;
+   // der Rand ist ein wenig ausgetreten: ein fast ausgerollter Ball kippt noch hinein
+   const go=this.L.art==='golf';if(v<(go?2.8:1.1)){const k=(go?5.5:1.8)*(1-(d-R)/(R*.5))*h;b.vx+=nx*k;b.vz+=nz*k}}
   return false}
  nimmTaler(){const b=this.b;for(const t of this.T){if(t.weg)continue;const dx=t.x-b.x,dz=t.z-b.z,dy=(t.y-b.y)*(t.ball?.8:1);if(dx*dx+dz*dz+dy*dy<(t.ball?7.3:.2)){t.weg=1;this.taler++;this.ereignis('taler',{x:t.x,y:t.y,z:t.z,ball:t.ball,o:t})}}}
  mini(h){const b=this.b,L=this.L,r=this.r,g=_g;this.lauf+=h;if(this.sperr>0)this.sperr-=h;
@@ -277,9 +281,9 @@ class Spiel{
      b.gelandet=(b.gelandet||0)+1;b.vx=tx+nx*v2;b.vy=ty+ny*v2;b.vz=tz+nz*v2;if(v2<1.3){b.luft=false;b.vyb=0}}
    if(this.lauf>16){b.luft=false}return}
   const bd=boden(L,b.x,b.z);if(bd==='wasser'){this.zurueck('platsch');return}if(bd==='aus'){this.zurueck('aus');return}
-  L.H.grad(b.x,b.z,g);const q=1+g[0]*g[0]+g[1]*g[1];b.vx-=L.g*.62*g[0]/q*h;b.vz-=L.g*.62*g[1]/q*h;const v=Math.hypot(b.vx,b.vz),mu=REIB[bd],ab=(mu+v*.05)*h;if(v>ab){b.vx-=b.vx/v*ab;b.vz-=b.vz/v*ab}else b.vx=b.vz=0;
+  L.H.grad(b.x,b.z,g);const q=1+g[0]*g[0]+g[1]*g[1];const gl=Math.hypot(g[0],g[1])*L.g*.62,gk=(bd==='gruen'&&gl>1.35?1.35/gl:1)*L.g*.62;/* auf dem Grün bleibt jeder Ball einmal liegen */b.vx-=gk*g[0]/q*h;b.vz-=gk*g[1]/q*h;const v=Math.hypot(b.vx,b.vz),mu=REIB[bd],ab=(mu+v*.05)*h;if(v>ab){b.vx-=b.vx/v*ab;b.vz-=b.vz/v*ab}else b.vx=b.vz=0;
   b.x+=b.vx*h;b.z+=b.vz*h;b.y=L.H.w(b.x,b.z)+r;for(const q of L.baeume){const dx=b.x-q.x,dz=b.z-q.z,dd=dx*dx+dz*dz,rr=.32*q.g+r;if(dd<rr*rr)this.stamm(q,dx,dz,Math.sqrt(dd),rr)}
-  if(this.loch(h,6))return;const w=Math.hypot(b.vx,b.vz);if(w<.12&&Math.hypot(g[0],g[1])*L.g*.62<mu*1.02||this.lauf>26){this.still+=h;if(this.still>.1)this.halt()}else this.still=0}
+  if(this.loch(h,7))return;const w=Math.hypot(b.vx,b.vz);if(w<.12&&(bd==='gruen'||Math.hypot(g[0],g[1])*L.g*.62<mu*1.02)||this.lauf>26){this.still+=h;if(this.still>.1)this.halt()}else this.still=0}
  stamm(q,dx,dz,d,rr){const b=this.b,nx=dx/(d||1),nz=dz/(d||1);b.x=q.x+nx*rr;b.z=q.z+nz*rr;const vn=b.vx*nx+b.vz*nz;if(vn<0){b.vx-=1.45*vn*nx;b.vz-=1.45*vn*nz;this.ereignis('stamm',{v:-vn,x:b.x,z:b.z,o:q})}}
 }
 const _g=[0,0];
@@ -295,7 +299,7 @@ function golfTempo(L,b,s,p){if(s.p){const d=Math.max(.4,s.c*p),bd=boden(L,b.x,b.
 // Minigolf: Weg bis l Einheiten, Banden inbegriffen. Golf: Flugbahn ohne Wind bis zur Landung, beim Putten der Weg auf dem Grün
 function vorschau(S,dx,dz,p,k){const L=S.L,V=new Spiel(L);V.stumm=1;V.ohne=1;V.t=S.t;V.T=[];V.leg(S.b.x,S.b.z);const P=[[S.b.x,S.b.y,S.b.z]];V.schlag(dx,dz,p,k);
  const w=L.wind,golf=L.art==='golf',putt=golf&&SCHL[k].p,B=L.baeume;if(golf){L.wind={x:0,z:0};if(!putt)L.baeume=[]}
- const max=putt?2+p*SCHL[k].c*.62:golf?1e9:.9+p*5.4;let l=0,n=0;const f=L.art==='golf'&&!putt?6:4;
+ const max=putt?6+p*12:golf?1e9:3+p*3.6;let l=0,n=0;const f=L.art==='golf'&&!putt?6:4;
  while(n++<3600){V.fein(1/240);const b=V.b;if(b.ruhe||V.fertig||V.weg)break;if(n%f===0){const q=P[P.length-1];l+=Math.hypot(b.x-q[0],b.z-q[2]);P.push([b.x,b.y,b.z]);if(l>max)break}if(golf&&!putt&&b.gelandet)break}
  if(golf){L.wind=w;L.baeume=B}return P}
 // Schläger, der zum Ziel passt
