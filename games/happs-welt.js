@@ -103,22 +103,22 @@ class Gesicht{constructor(look){this.g=new T.Group();this.v=0;
 #include <colorspace_fragment>
 }`});this.wand=new T.Mesh(wand,this.wm);this.g.add(this.wand);
   const bod=new T.Mesh(new T.CircleGeometry(1,28).rotateX(-PI/2),new T.MeshBasicMaterial({color:tief.value}));bod.position.y=-3.5;this.g.add(bod);
-  this.rm=toon({vertexColors:true});this.wu={uA:{value:0},uP:{value:0}}; // Die Lippe selbst füllt sich golden bis zum nächsten Wachsen
-  {const vor=this.rm.onBeforeCompile;this.rm.onBeforeCompile=s=>{vor(s);Object.assign(s.uniforms,this.wu);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vLp;').replace('#include <project_vertex>','#include <project_vertex>\nvLp=position.xz;');
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vLp;uniform float uA,uP;').replace('#include <color_fragment>','#include <color_fragment>\nfloat la=atan(vLp.x,-vLp.y)/6.28318;la=la<0.?la+1.:la;diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(1.,.55,.03),vec3(1.),uP),max(step(la,uA)*step(.005,uA),uP));')}}this.rand=new T.Mesh(new T.BufferGeometry(),this.rm);this.randK=new T.Mesh(new T.BufferGeometry(),KON);this.g.add(this.rand,this.randK);
+  this.rm=toon({vertexColors:true});this.rand=new T.Mesh(new T.BufferGeometry(),this.rm);this.randK=new T.Mesh(new T.BufferGeometry(),KON);this.g.add(this.rand,this.randK);
   this.kopf=new T.Group();this.g.add(this.kopf);this.augen=[];
   for(const s of[-1,1]){const a=new T.Group(),bb=new Bau();bb.kugel(.3,F.weiss,0,0,0,{n:16,v:.1});const ge=geoVon(bb);a.add(new T.Mesh(ge,MAT),new T.Mesh(ge,KON));const p=new Bau();p.kugel(.155,0x1f1836,0,0,0,{n:12,v:0});p.kugel(.05,F.weiss,-.05,.08,.11,{n:6,v:0});const pu=new T.Mesh(geoVon(p),MAT);a.add(pu);a.position.set(s*.34,.26,-1.04);this.kopf.add(a);
    const lid=new T.Mesh(new T.SphereGeometry(.325,14,8,0,PI*2,0,PI/2),null);a.add(lid);this.augen.push({a,pu,lid})}
   this.hut=new T.Group();this.hut.position.set(0,.5,-1.12);this.kopf.add(this.hut);this.zeige(look||LOOKS[0]);this.bl=2;this.bx=0;this.bz=0;this.freu=0}
- zeige(L){this.look=L;const n=48,ca=new T.Color(L.a),cb=new T.Color(L.b),g=new T.TorusGeometry(1.05,.095,8,n).rotateX(PI/2);const p=g.attributes.position,c=new Float32Array(p.count*3);
+ zeige(L){this.look=L;this.lk=1;const n=48,ca=new T.Color(L.a),cb=new T.Color(L.b),g=new T.TorusGeometry(1.05,.095,8,n).rotateX(PI/2);const p=g.attributes.position,c=new Float32Array(p.count*3);
   for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=L.m==='streifen'?(Math.floor((a+PI)/(PI*2)*16+.01)&1):L.m==='punkte'?(Math.sin(a*12)>.72&&p.getY(i)>.02?1:0):p.getY(i)>.045?.8:0,q=ca.clone().lerp(cb,k);c.set([q.r,q.g,q.b],i*3)}
   g.setAttribute('color',new T.BufferAttribute(c,3));g.setAttribute('nk',new T.BufferAttribute(g.attributes.normal.array.slice(),3));g.scale(1,1.3,1);this.rand.geometry.dispose();this.rand.geometry=this.randK.geometry=g;this.rand.position.y=this.randK.position.y=.03;
   const lm=new T.MeshToonMaterial({color:L.a,gradientMap:stufen,side:T.DoubleSide});for(const e of this.augen)e.lid.material=lm;
   while(this.hut.children.length)this.hut.remove(this.hut.children[0]);if(L.hut){const b=new Bau();HUT[L.hut](b);const q=geoVon(b);this.hut.add(new T.Mesh(q,MAT),new T.Mesh(q,KON));this.hut.scale.setScalar(1.15)}}
+ // Die Lippe wächst langsamer als das Loch: groß bleibt sie ein schmaler Rand am Boden
+ schmal(R){const k=Math.pow(Math.max(1,R),-.62);if(Math.abs(k-this.lk)<.02)return;this.lk=k;const g=this.rand.geometry,p=g.attributes.position,b=g.userData.b||(g.userData.b=p.array.slice()),a=p.array;for(let i=0;i<a.length;i+=3){const x=b[i],z=b[i+2],l=Math.hypot(x,z)||1,q=(1.05+(l-1.05)*k-(1-k)*.05)/l;a[i]=x*q;a[i+1]=b[i+1]*k;a[i+2]=z*q}p.needsUpdate=true}
  // h = Loch aus dem Kern; bx/bz = Blickziel; t = Zeit
  setze(x,z,R,an,bx,bz,dt,t){this.g.position.set(x,0,z);const s=R*(1+Math.sin(this.freu*16)*.05*this.freu);this.g.scale.set(s,Math.max(.8,Math.pow(R,.75)),s);this.freu=Math.max(0,this.freu-dt*1.6);
   // Augen wachsen langsamer als das Loch, bleiben aber am Rand sitzen
-  const k=Math.pow(R,-.22);this.wu.uA.value+=(an-this.wu.uA.value)*Math.min(1,dt*9);this.wu.uP.value*=1-Math.min(1,dt*4);
+  const k=Math.pow(R,-.22);this.schmal(R);
   const f=1-Math.exp(-dt*9);this.bx+=(bx-this.bx)*f;this.bz+=(bz-this.bz)*f;this.bl-=dt;if(this.bl<-.16)this.bl=1.6+Math.random()*3;const zu=this.bl<0?Math.sin(-this.bl/.16*PI):0;
   this.augen.forEach((e,i)=>{e.a.scale.setScalar(k*(1+this.freu*.25));const d=new T.Vector3(this.bx*.8,.5-Math.abs(this.bz)*.1+(this.bz<0?.25:-.1),.75+this.bz*.35).normalize().multiplyScalar(.19);e.pu.position.copy(d);e.pu.lookAt(e.a.getWorldPosition(new T.Vector3()).addScaledVector(d,3));e.lid.rotation.x=-1.12+zu*2.2;e.lid.visible=true});
   this.kopf.position.y=Math.abs(Math.sin(t*7))*.03*Math.hypot(bx,bz)+this.freu*.1}
@@ -163,7 +163,7 @@ cc*=mix(.72,1.,smoothstep(0.,.34+uL0.z*.12,dl));diffuseColor.rgb*=cc;`)};
    this.sets[id]={a,b,n:0,f:f&&f.map(x=>new T.Color(x))};this.s.add(a,b)}
   for(const o of S.D){o.set=this.sets[o.id];o.j=o.set.n++;o.M=new Float32Array(16);o.sk=0;o.neu=1}this.S=S}
  // Nur was im Bild liegt, kommt an die Grafikkarte: spart auf dem Handy rund die Hälfte der Dreiecke
- sichte(){const q=this.blick,h=q.b*Math.tan(this.cam.fov*PI/360),w=h*this.cam.aspect*1.32+1.5,v=h*1.62+2,u=h*1.25+1.5;for(const k in this.sets)this.sets[k].n=0;
+ sichte(){const q={x:this.blick.x,b:this.blick.b,z:this.blick.z+(this.heb||0)*this.blick.b},h=q.b*Math.tan(this.cam.fov*PI/360),w=h*this.cam.aspect*1.32+1.5,v=h*1.62+2,u=h*1.25+1.5;for(const k in this.sets)this.sets[k].n=0;
   for(const o of this.S.D){if(!(o.sk>0)||o.weg)continue;const r=o.m.r+o.m.hy;if(Math.abs(o.x-q.x)>w+r||o.z<q.z-v-r||o.z>q.z+u+r)continue;const s=o.set,n=s.n++;s.a.instanceMatrix.array.set(o.M,n*16);if(s.f){const c=s.f[o.j%s.f.length],A=s.a.instanceColor.array;A[n*3]=c.r;A[n*3+1]=c.g;A[n*3+2]=c.b}}
   for(const k in this.sets){const s=this.sets[k];s.a.count=s.b.count=s.n;s.a.visible=s.b.visible=s.n>0;s.a.instanceMatrix.needsUpdate=true;if(s.f)s.a.instanceColor.needsUpdate=true}}
  lege(o,t){const A=o.M,i=0,s=o.sk;const[x,y,z,w]=o.q,X=x+x,Y=y+y,Z=z+z;
@@ -171,9 +171,10 @@ cc*=mix(.72,1.,smoothstep(0.,.34+uL0.z*.12,dl));diffuseColor.rgb*=cc;`)};
  groesse(W,H,dpr){this.r.setPixelRatio(dpr);this.r.setSize(W,H,false);this.cam.aspect=W/H;this.cam.updateProjectionMatrix();const b=Math.max(1.5,Math.min(2.6,H/360));strich.value.set(b/W*2,b/H*2);this.VW=W;this.VH=H}
  guete(s){this.stufe=s;const m=[2048,1024,1024,0][s];this.r.shadowMap.enabled=!!m;this.l.castShadow=!!m;if(m&&this.l.shadow.mapSize.x!==m){this.l.shadow.mapSize.set(m,m);if(this.l.shadow.map){this.l.shadow.map.dispose();this.l.shadow.map=null}}MAT.needsUpdate=true}
  // Kamera folgt Happs und weicht zurück, wenn er wächst
- kamera(x,z,R,dt,frei,hebe){const L=this.L,q=this.blick,asp=this.VW/this.VH,breit=(5.6+R*4.1)*(frei||1),hoch=breit*1.35;const f=dt?1-Math.exp(-dt*5):1;const tan=Math.tan(this.cam.fov*PI/360);
+ kamera(x,z,R,dt,frei,hebe){const L=this.L,q=this.blick,asp=this.VW/this.VH,breit=(5.6+R*4.1+Math.max(0,R-1.8)*2.4)*(frei||1),hoch=breit*1.35;const f=dt?1-Math.exp(-dt*5):1;const tan=Math.tan(this.cam.fov*PI/360);
   const mx=Math.max(0,L.ax-breit*.36*Math.max(1,asp*.9)),X=Math.max(-mx,Math.min(mx,x));q.x+=(X-q.x)*f;q.z+=(z-q.z)*f;const b=Math.max(breit/(2*tan*asp),hoch/(2*tan));q.b+=(b-q.b)*(dt?1-Math.exp(-dt*2.6):1);
   this.heb=(this.heb||0)+((hebe||0)-(this.heb||0))*(dt?1-Math.exp(-dt*3.2):1);const dz=this.heb*q.b; // hebt das Bild an, solange unten das Menü steht
+  this.s.fog.near=Math.max(60,q.b*1.7);this.s.fog.far=Math.max(130,q.b*3.4);if(Math.abs(this.cam.far-Math.max(160,q.b*3.6))>12){this.cam.far=Math.max(160,q.b*3.6);this.cam.updateProjectionMatrix()}
   const w=this.wackel;this.wackel=Math.max(0,w-dt*2.4);const wx=Math.sin(this.zeit.value*61)*w*w*.3,wy=Math.cos(this.zeit.value*53)*w*w*.3,a=.98;
   this.cam.position.set(q.x+wx,Math.sin(a)*q.b+wy,q.z+dz+Math.cos(a)*q.b);this.cam.lookAt(q.x+wx,0,q.z+dz-q.b*.012);
   const e=breit*Math.max(.85,Math.min(1.6,asp*1.1))+1.5,sc=this.l.shadow.camera;if(Math.abs((this.se||0)-e)>.6){this.se=e;sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=5;sc.far=90;sc.updateProjectionMatrix()}

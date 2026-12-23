@@ -147,7 +147,7 @@ function open(o){
   gi+=cnt;ws.appendChild(sec);
  }
  // Beschriftungen unter Sonder-Levels (z. B. "Steinriese kehrt zurück") nie über den Bildschirmrand hinaus
- const fitLabels=()=>{const W=root.clientWidth||innerWidth;root.querySelectorAll('.lm-label').forEach(l=>{l.style.translate='';const r=l.getBoundingClientRect();if(!r.width)return;const dx=r.left<8?8-r.left:r.right>W-8?W-8-r.right:0;if(dx)l.style.translate=dx+'px 0'})};
+ const lmR=root,fitLabels=()=>{if(root!==lmR||!lmR.isConnected){removeEventListener('resize',fitLabels);return}const W=root.clientWidth||innerWidth;root.querySelectorAll('.lm-label').forEach(l=>{l.style.translate='';const r=l.getBoundingClientRect();if(!r.width)return;const dx=r.left<8?8-r.left:r.right>W-8?W-8-r.right:0;if(dx)l.style.translate=dx+'px 0'})};
  requestAnimationFrame(fitLabels);addEventListener('resize',fitLabels);document.fonts&&document.fonts.ready.then(fitLabels);
  // Spielfigur am aktuellen Level
  const pin=document.createElement('div');pin.className='lm-pin';pin.innerHTML=`<span style="background:${esc(pc)}">${esc(pi)}</span>`;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-eigenwink>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -37,6 +37,11 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 @media(max-width:380px){header.bar{gap:6px}.ttl b{font-size:20px}#lvl{font-size:15px}footer.bar{gap:0;padding-left:8px;padding-right:8px}footer .tb{font-size:13px}footer #nach,footer #neu{font-size:14px;flex-basis:96px;padding-left:4px;padding-right:4px}footer .tb .ic{width:36px;height:36px}#win .row .btn{padding-left:8px;padding-right:8px;min-width:0;font-size:17px}}
 #stage{flex:1;position:relative;z-index:1;min-height:0}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline-offset:-4px}
+/* Hinweise enden durch Machen, ohne Knopf, und liegen über der Leiste, damit alles erreichbar bleibt */
+.co-tip{pointer-events:none;text-align:center!important}.co-tip button,.co-tip br{display:none!important}.co-tip.row{justify-content:center}
+@media(max-width:899px){.co-tip{bottom:calc(104px + env(safe-area-inset-bottom))!important;width:max-content!important;max-width:calc(100vw - 32px)}}
+footer #nach.zu{opacity:.55}
+.fp-intro{display:none}
 #toast{position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:6;width:max-content;max-width:min(92vw,420px);padding:12px 18px;border-radius:18px;background:#fffaf0;color:#3e2a16;font-weight:700;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #win .box{overflow:visible;padding-top:30px}
@@ -48,12 +53,14 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 /* Truhe im Siegerfenster: vier Lampen bis zum nächsten Fundstück, beim fünften Level geht sie auf */
 #fund{display:flex;align-items:center;justify-content:center;gap:16px;margin:18px 0 22px}
-#fund .wo{text-align:left}#fund .wo span{display:block;font-size:16px;font-weight:600;line-height:1.25;margin-bottom:9px;color:#5a3a1a}
+/* Der nächste Schatz taucht Level für Level von unten her aus seinem Schatten auf */
+#fund .nx{position:relative;width:104px;height:104px}
+#fund .nx i{position:absolute;inset:0;background:var(--b) center/contain no-repeat}
+#fund .nx i:first-child{filter:brightness(0) invert(.42) sepia(.5) opacity(.4)}
+#fund .nx i+i{clip-path:inset(var(--zu) 0 0 0)}
+#fund .nx.neu i+i{animation:taucht .9s .9s cubic-bezier(.3,.9,.4,1) backwards}
+@keyframes taucht{from{clip-path:inset(var(--vor) 0 0 0)}}
 #fund .tr{width:84px;height:68px;background:url(../art/zahlen/truhe-zu.webp) center/contain no-repeat;flex:none}
-#fund .pt{display:flex;gap:8px}
-#fund .pt i{width:18px;height:18px;border-radius:50%;background:#d9c7a2;box-shadow:inset 0 2px 3px rgba(80,50,10,.4)}
-#fund .pt i.an{background:radial-gradient(circle at 35% 30%,#fff6cf,#f0b93c 55%,#b67a18);box-shadow:0 0 10px rgba(240,180,60,.7)}
-#fund .pt i.neu{animation:star .5s .9s cubic-bezier(.2,1.6,.4,1) backwards}
 #fund.offen{flex-direction:column;gap:2px}
 #fund.offen .tr{width:150px;height:140px;background-image:url(../art/zahlen/truhe-auf.webp);animation:auf .6s .5s cubic-bezier(.3,1.5,.5,1) backwards}
 #fund .ding{width:132px;height:132px;margin-bottom:-52px;z-index:1;background:center/contain no-repeat;filter:drop-shadow(0 6px 10px rgba(60,30,5,.45));animation:steig .9s 1s cubic-bezier(.25,1.3,.4,1) backwards}
@@ -90,7 +97,7 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
  <button class="tb" id="snd"></button>
  <button class="tb" id="undo" aria-label="Rückgängig"><i class="ic" data-i="zurueck"></i><span>Rückgängig</span></button>
  <button class="tb" id="nach"><i class="ic" data-i="nach"></i>Nachschub</button>
- <button class="tb" id="neu" hidden><i class="ic" data-i="neu"></i>Neu</button>
+ <button class="tb" id="neu" data-gleich hidden><i class="ic" data-i="neu"></i>Neu</button>
  <button class="tb" id="hint"><i class="ic" data-i="tipp"></i>Tipp</button>
  <button class="tb" id="sch"><i class="ic" data-i="truhe"></i>Schätze</button>
 </footer>
@@ -104,10 +111,13 @@ const $=id=>document.getElementById(id),K=ZK;
 const KEY='spielkiste.zahlen.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
 const DAILY=1e5,FREE=1e7,isDaily=n=>n>=DAILY&&n<FREE,isFree=n=>n>=FREE;
 const slow=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const save=Object.assign({level:1,max:1,stars:{},daily:{},free:{},cur:null,fcur:null,mode:'lv'},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
+const save=Object.assign({level:1,max:1,stars:{},daily:{},free:{},cur:null,dcur:null,fcur:null,mode:'lv',vor:{}},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
 function local(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 function store(){local();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'zahlen',save:{level:save.level,max:save.max,stars:save.stars,daily:save.daily},score:save.max-1},'*')}
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const slot=n=>isFree(n)?'fcur':isDaily(n)?'dcur':'cur'; // Level, Tagesrätsel und freies Spiel merken sich ihren Stand getrennt
+const offenes=n=>{const c=save[slot(n)];return!!(c&&c.n===n)};
+if(save.cur&&isDaily(save.cur.n)){save.dcur=save.cur;save.cur=null}
 // ---------- Höhlen ----------
 // Zwölf Höhlen zu je 20 Leveln, danach endlos im Wechsel. ton = Farbe der gewöhnlichen Steine (wird aufmultipliziert)
 const HOEHLEN=[['Sandsteinhöhle','#c98f4a','#ffffff'],['Efeutempel','#5f8f4a','#e6eed2'],['Eisgrotte','#4f8fb8','#dbe8f4'],['Glutberg','#b8532a','#f3cfb4'],['Korallenhöhle','#2f9a94','#ffe4d8'],['Goldkammer','#c79a2e','#fff0c4'],
@@ -123,23 +133,23 @@ const fundBild=i=>`../art/zahlen/fund/${i+1}.webp`;
 const hatFund=(i,runde=0)=>(save.stars[(i+1+runde*FUNDE.length)*5]||0)>0;
 
 // ---------- Zustand ----------
-let S,level,tipps=0,back=[],wahl=-1,ruhe=false,aus=false,gsWon=false,started=false,serie=0,serieT=0;
+let S,level,tipps=0,back=[],wahl=-1,ruhe=false,gsWon=false,started=false,serie=0,serieT=0;
 const wunschVon=n=>{
  if(isDaily(n)){const r=n%7,b=[42,68,93,75,99,83,88][r];return{lv:r===3?{...K.levelDef(b),art:'leer',g:3}:K.levelDef(b+n%3===0?b:b+(n%2),{art:'gold'})}}
  if(isFree(n)){const f=save.free,s=f.s??1;return f.a==='leer'?{lv:{n,art:'leer',g:[0,2,4][s]}}:{lv:K.levelDef([12,49,97][s]+Math.floor(Math.random()*3),{art:'gold'})}}
  return null};
 function load(n,frisch){
- level=n;gsWon=false;aus=false;const slot=isFree(n)?'fcur':'cur',c=save[slot];
+ clearTimeout(weiter.t);Coach.stop();flug.length=strahl.length=teil.length=0;leuchte=null;truhe=bebt=0;level=n;gsWon=false;const c=save[slot(n)];
  if(!frisch&&c&&c.n===n&&c.S&&c.S.z&&c.S.z.length){S=c.S;tipps=c.tipps||0;K.setNr(1+Math.max(0,...S.z.flat().map(x=>x?x.id:0)))}
  else{S=K.start(n,wunschVon(n),isFree(n)?1+Math.floor(Math.random()*1e9):isDaily(n)?n:0);tipps=0}
  back=[];wahl=-1;ruhe=false;serie=0;merken();
- save.mode=isFree(n)?'free':'lv';if(!isFree(n)&&!isDaily(n))save.level=n;local();
+ save.mode=isFree(n)?'free':isDaily(n)?'tag':'lv';if(!isFree(n)&&!isDaily(n))save.level=n;local();
  Scene.set(bild(hoehle(n)));toene();
  lvlText=isDaily(n)?['Tagesrätsel']:isFree(n)?['Freies Spiel']:[`Level ${n} · ${HOEHLEN[hoehle(n)][0]}`,`Level ${n}`];fitLvl();
  $('nach').hidden=S.art==='leer';$('neu').hidden=S.art!=='leer';
  aufbau(true);knoepfe();
  if(started)setTimeout(coach,slow?100:900)}
-function merken(){save[isFree(level)?'fcur':'cur']={n:level,S,tipps};}
+function merken(){save[slot(level)]={n:level,S,tipps};}
 function persist(){if(S&&!gsWon){merken()}local()}
 let lvlText=['Level 1'];function fitLvl(){const e=$('lvl');for(const t of lvlText){e.textContent=t;if(e.scrollWidth<=e.clientWidth+1)break}}
 
@@ -167,10 +177,16 @@ function spr(c,px){const v=c.id%4,e=c.g?1:0,key=c.k+c.d+'.'+v+'.'+e+'.'+px;let s
 
 // ---------- Maße und Ansicht ----------
 const cv=$('cv'),g=cv.getContext('2d');let G={},V=new Map(),teil=[],strahl=[],flug=[],text=[],anz={},truhe=0,bebt=0,leuchte=null;
-function layout(){const r=$('stage').getBoundingClientRect(),W=r.width,H=r.height;if(!W||!S)return;const d=Perf.dpr(2.5);cv.width=Math.round(W*d);cv.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);g.imageSmoothingQuality='high';
+function layout(){const r=$('stage').getBoundingClientRect(),W=r.width,H=r.height;if(!W||!S)return;const d=Perf.dpr(2.5),key=[W,H,d,S.C,S.R,r.left,r.top].join();if(key===G.key){mal();return}cv.width=Math.round(W*d);cv.height=Math.round(H*d);g.setTransform(d,0,0,d,0,0);g.imageSmoothingQuality='high';
  const kopf=H<430?56:68,rand=16,c=Math.floor(Math.min((W-2*rand)/S.C,(H-kopf-20)/S.R,W>700?84:78));
  const bw=c*S.C,bh=c*S.R,x=Math.round((W-bw)/2),y=Math.round(kopf+Math.max(4,Math.min((H-kopf-bh)/2,40)));
- G={W,H,d,c,x,y,bw,bh,kopf,L:r.left,T:r.top};SPR.clear();mal()}
+ if(G.c!==c||G.d!==d)SPR.clear();G={key,W,H,d,c,x,y,bw,bh,kopf,L:r.left,T:r.top};nische();mal()}
+// Dunkle, weich vertiefte Wand: einmal gemalt, weil weiche Schatten das Handy sonst in jedem Bild Zeit kosten
+let wand=null;function nische(){const{d}=G;wand=document.createElement('canvas');wand.width=Math.ceil(G.W*d);wand.height=Math.ceil(G.H*d);const g=wand.getContext('2d');g.scale(d,d);const x=G.x-6,y=G.y-6,w=G.bw+12,h=G.bh+12,q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'rgba(12,7,3,.74)');q.addColorStop(1,'rgba(12,7,3,.42)');g.fillStyle=q;g.beginPath();g.roundRect(x,y,w,h,14);g.fill();
+  g.save();g.clip();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=10;g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=16*G.d;g.beginPath();g.roundRect(x-5,y-5,w+10,h+10,18);g.stroke();g.restore();
+  g.strokeStyle='rgba(255,232,190,.16)';g.lineWidth=1;g.beginPath();g.moveTo(x+14,y+h+.5);g.lineTo(x+w-14,y+h+.5);g.stroke();
+  // feine Fugen statt Kästchen: so sieht man den freien Platz, ohne dass es unruhig wird
+  g.strokeStyle='rgba(255,232,190,.055)';g.beginPath();for(let i=1;i<S.R;i++){g.moveTo(G.x+4,zy(i));g.lineTo(G.x+G.bw-4,zy(i))}g.stroke()}
 addEventListener('resize',()=>{layout();fitLvl()});
 // Ziele neu setzen; Steine gleiten weich an ihren Platz
 function aufbau(neu,ab=0,warte=0){const da=new Set(),t=performance.now();S.z.forEach((r,y)=>r.forEach((c,x)=>{if(!c)return;da.add(c.id);let v=V.get(c.id);
@@ -188,30 +204,27 @@ function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;let lebt=false;
   if(Math.abs(v.tx-v.x)+Math.abs(v.ty-v.y)>.004){v.x+=(v.tx-v.x)*k;v.y+=(v.ty-v.y)*k;lebt=true}else{v.x=v.tx;v.y=v.ty}
   if(v.s<1){v.s=Math.min(1,v.s+dt*5);lebt=true}if(v.w>0){v.w=Math.max(0,v.w-dt*2.4);lebt=true}if(v.f>0){v.f=Math.max(0,v.f-dt*2);lebt=true}}
  zeichne(t,dt);
- if(lebt||teil.length||strahl.length||flug.length||text.length||truhe>0||bebt>0||wahl>=0||leuchte||t<bis)requestAnimationFrame(tick);else an=false}
+ if(lebt||teil.length||strahl.length||flug.length||text.length||truhe>0||bebt>0||wahl>=0||leuchte||lehre&&Coach.zeigt('paar')||t<bis)requestAnimationFrame(tick);else an=false}
 const zx=x=>G.x+x*G.c,zy=y=>G.y+y*G.c;
 function edel(k,x,y,s){const im=IM[EDEL[k]];if(im){const q=Math.max(im.width,im.height);g.drawImage(im,x-s*im.width/q/2,y-s*im.height/q/2,s*im.width/q,s*im.height/q)}else{g.fillStyle=EDELF[k];g.beginPath();g.arc(x,y,s*.42,0,7);g.fill()}}
 function zeichne(t,dt){if(!S||!G.c)return;const{W,H,c}=G;g.clearRect(0,0,W,H);
  g.save();if(bebt>0){bebt=Math.max(0,bebt-dt*3);g.translate(Math.sin(t*.09)*bebt*3,Math.cos(t*.11)*bebt*3)}
  // Nische: dunkle, weich vertiefte Wand. Freie Plätze zeigen, wie viel Raum noch ist
- {const x=G.x-6,y=G.y-6,w=G.bw+12,h=G.bh+12,q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'rgba(12,7,3,.74)');q.addColorStop(1,'rgba(12,7,3,.42)');g.fillStyle=q;g.beginPath();g.roundRect(x,y,w,h,14);g.fill();
-  g.save();g.clip();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=10;g.shadowColor='rgba(0,0,0,.8)';g.shadowBlur=16*G.d;g.beginPath();g.roundRect(x-5,y-5,w+10,h+10,18);g.stroke();g.restore();
-  g.strokeStyle='rgba(255,232,190,.16)';g.lineWidth=1;g.beginPath();g.moveTo(x+14,y+h+.5);g.lineTo(x+w-14,y+h+.5);g.stroke();
-  // feine Fugen statt Kästchen: so sieht man den freien Platz, ohne dass es unruhig wird
-  g.strokeStyle='rgba(255,232,190,.055)';g.beginPath();for(let i=1;i<S.R;i++){g.moveTo(G.x+4,zy(i));g.lineTo(G.x+G.bw-4,zy(i))}g.stroke()}
+ if(wand)g.drawImage(wand,0,0,W,H);
  kopf(t);
- const px=Math.round((c-2)*G.d),st=(v)=>{const k=v.s<1?1-Math.pow(1-v.s,3):1,sel=v===wv,wb=v.w>0?Math.sin(v.w*26)*v.w*c*.09:0,sz=(c-2)*k*(sel?1.12:1),mx=zx(v.x)+c/2+wb,my=zy(v.y)+c/2-(sel?c*.07:0);
+ const px=Math.round((c-2)*G.d),st=(v)=>{const k=v.s<1?1-Math.pow(1-v.s,3):1,sel=v===wv,hq=hi?hi.indexOf(v.c.id):-1,hk=hq<0?0:hop(t,hq),wb=v.w>0?Math.sin(v.w*26)*v.w*c*.09:0,sz=(c-2)*k*(sel?1.12:1)*(1+.13*hk),mx=zx(v.x)+c/2+wb,my=zy(v.y)+c/2-(sel?c*.07:0)-c*.1*hk;
   g.globalAlpha=Math.min(1,k*1.4);
   if(sel){const p=.75+.25*Math.sin(t*.007);g.shadowColor=`rgba(255,214,110,${p})`;g.shadowBlur=c*.42*G.d*.5}
   g.drawImage(spr(v.c,px),mx-sz/2,my-sz/2,sz,sz);g.shadowBlur=0;g.shadowColor='transparent';
-  if(sel){g.globalCompositeOperation='lighter';g.globalAlpha=.16;g.drawImage(spr(v.c,px),mx-sz/2,my-sz/2,sz,sz);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.strokeStyle='#ffdf7a';g.lineWidth=4;g.beginPath();g.roundRect(mx-sz/2+2,my-sz/2+2,sz-4,sz-4,c*.15);g.stroke()}
+  if(sel||hk>0){g.globalCompositeOperation='lighter';g.globalAlpha=sel?.24:.3*hk;g.drawImage(spr(v.c,px),mx-sz/2,my-sz/2,sz,sz);g.globalCompositeOperation='source-over';g.globalAlpha=1;}
   if(v.f>0){g.globalCompositeOperation='lighter';g.globalAlpha=v.f*.7;g.drawImage(spr(v.c,px),mx-sz/2,my-sz/2,sz,sz);g.globalCompositeOperation='source-over'}
   if(v.c.g){g.globalAlpha=Math.min(1,k*1.4);const gs=c*.38,gx=mx+sz*.31,gy=my-sz*.29;g.fillStyle='rgba(40,20,6,.5)';g.beginPath();g.arc(gx,gy+1.5,gs*.56,0,7);g.fill();edel(v.c.g,gx,gy,gs);
    const f=(t*.0006+v.c.id*.37)%3;if(!slow&&f<.35&&an){g.globalCompositeOperation='lighter';g.globalAlpha=Math.sin(f/.35*Math.PI);funkel(gx-gs*.15,gy-gs*.15,gs*.5);g.globalCompositeOperation='source-over'}}
   g.globalAlpha=1};
- const wv=wahl>=0&&K.at(S,wahl)?V.get(K.at(S,wahl).id):null;
- for(const v of V.values())if(v!==wv&&t>=v.t-(v.neu?0:1e9))st(v);if(wv)st(wv);
- if(leuchte){const p=(t-leuchte.t)/2600;if(p>=1)leuchte=null;else{const[a,b]=leuchte.p.map(i=>[zx(i%S.C)+c/2,zy(Math.floor(i/S.C))+c/2]),q=.8+.2*Math.sin(t*.009);g.globalAlpha=q;g.strokeStyle='#ffe28a';g.lineWidth=5;for(const m of[a,b]){g.beginPath();g.roundRect(m[0]-c/2+2,m[1]-c/2+2,c-4,c-4,c*.15);g.stroke()}g.globalAlpha=1}}
+ const hi=winkt(t);const wv=wahl>=0&&K.at(S,wahl)?V.get(K.at(S,wahl).id):null;
+ const vorn=[];for(const v of V.values())if(v!==wv&&t>=v.t-(v.neu?0:1e9))hi&&hi.includes(v.c.id)?vorn.push(v):st(v);vorn.forEach(st);if(wv)st(wv);
+ // Weg zwischen den beiden zeigen, wenn sie nicht direkt nebeneinander liegen
+ if(hi&&leuchte&&leuchte.weg){const w=leuchte.weg,q=.5+.5*Math.sin(t*.006);g.save();g.globalCompositeOperation='lighter';g.lineCap='round';for(const[b,f]of[[c*.34,.16],[c*.12,.4]]){g.strokeStyle=`rgba(255,214,120,${f*(.45+.55*q)})`;g.lineWidth=b;g.beginPath();w.w.forEach(([x,y],j)=>j&&!w.br.includes(j)?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}g.restore()}
  // Lichtstrahl zwischen den Steinen eines Paares
  g.globalCompositeOperation='lighter';
  for(let i=strahl.length-1;i>=0;i--){const s=strahl[i];s.a-=dt*3.2;if(s.a<=0){strahl.splice(i,1);continue}g.lineCap='round';for(const[w,f]of[[c*.42,.16],[c*.2,.35],[c*.07,.95]]){g.strokeStyle=`rgba(255,${f>.9?246:206},${f>.9?210:110},${s.a*f})`;g.lineWidth=w*s.a;g.beginPath();s.w.forEach(([x,y],j)=>j&&!s.br.includes(j)?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}}
@@ -224,6 +237,10 @@ function zeichne(t,dt){if(!S||!G.c)return;const{W,H,c}=G;g.clearRect(0,0,W,H);
   const e=f.p*f.p*(3-2*f.p),z=zielPt(f.k),mx=(f.x+z.x)/2+f.b,my=Math.min(f.y,z.y)-40,x=(1-e)**2*f.x+2*e*(1-e)*mx+e*e*z.x,y=(1-e)**2*f.y+2*e*(1-e)*my+e*e*z.y;
   if(Math.random()<.6)funke(x,y,EDELF[f.k],25);edel(f.k,x,y,c*(.62-.2*e))}
  g.restore()}
+// Steine, die gerade auf sich aufmerksam machen: beim Tipp und in der Anleitung hüpfen sie selbst
+let lehre=null;const winkt=t=>{if(leuchte){if(t<leuchte.t+leuchte.d)return leuchte.ids;leuchte=null}return lehre&&Coach.zeigt('paar')?lehre:null};
+const hop=(t,i)=>{if(slow)return .6;const k=((t-i*170)%1500)/1500;return k<0||k>.55?0:Math.sin(k/.55*Math.PI)*(1-.35*k)};
+const weise=(p,d)=>{leuchte={ids:p.map(i=>K.at(S,i).id),t:performance.now(),d,weg:strecke(...p)};const[a,b]=p,q=Math.abs(Math.floor(a/S.C)-Math.floor(b/S.C)),w=Math.abs(a%S.C-b%S.C);if(q<2&&w<2)leuchte.weg=null;wahl=-1;wach(d+100)};
 function funkel(x,y,s){g.fillStyle='#fff';g.beginPath();for(let i=0;i<8;i++){const r=i%2?s*.12:s,a=i*Math.PI/4;g.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}g.closePath();g.fill()}
 function funke(x,y,col,v,s=2.4){const a=Math.random()*7,q=v*(.3+Math.random());teil.push({x,y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,g:60,r:0,vr:0,t:.35+Math.random()*.4,c:col,s:s*(.6+Math.random()*.8)})}
 // Kopfzeile auf der Bühne: Truhe, was noch fehlt, Sterne
@@ -257,10 +274,10 @@ function paar(a,b){
  if(!K.passt(A,B)){for(const i of[a,b])if(vw(i))vw(i).w=.6;Sound.play('bump');wach();return false}
  if(!K.frei(S,a,b)){sperre(a,b).forEach(i=>{const v=vw(i);if(v){v.w=1;v.f=.8}});Sound.play('bump');wach();return false}
  const jetzt=performance.now();serie=jetzt-serieT<4500?serie+1:0;serieT=jetzt;
- back.push({S:K.kopie(S),tipps});if(back.length>80)back.shift();
+ back.push({S:K.kopie(S)});if(back.length>80)back.shift();
  const st=strecke(a,b),pos=new Map();for(let i=0;i<S.z.length*S.C;i++)if(K.at(S,i))pos.set(i,mitte(i));
  const vorher=new Map([...pos.keys()].map(i=>[i,{...K.at(S,i)}])),e=K.zug(S,a,b);
- strahl.push({...st,a:1.15});wahl=-1;leuchte=null;Coach.did('paar');
+ strahl.push({...st,a:1.15});wahl=-1;leuchte=null;Coach.did('paar');Coach.did('x');
  Sound.play('brick',{rate:Math.min(1.7,.95+serie*.07)});if(serie>2)Sound.play('ding',{rate:Math.min(2,.8+serie*.08)});
  for(const{i}of e.weg){const c=vorher.get(i),[x,y]=pos.get(i),k=e.knall.length&&i!==a&&i!==b;bersten(c,x,y,k?1.5:1,k?.06:0);
   if(c.g&&S.ziel[c.g])flug.push({k:c.g,x,y,p:-.12-.1*flug.length,d:.62,b:(Math.random()-.5)*120})}
@@ -268,7 +285,7 @@ function paar(a,b){
  for(const i of e.eis){const[x,y]=pos.get(i);Sound.play('cork');for(let q=0;q<14;q++)funke(x,y,'rgba(190,230,255,.9)',150,3)}
  for(const{i,k}of e.auf){const[x,y]=pos.get(i);Sound.play('pop');for(let q=0;q<10;q++)funke(x,y,k==='m'?'rgba(130,200,90,.9)':'rgba(255,220,235,.9)',110,3)}
  if(e.reihen.length){Sound.play('whoosh');setTimeout(()=>Sound.play('bounce'),330);for(const y of e.reihen){strahl.push({w:[[zx(0),zy(y)+G.c/2],[zx(S.C),zy(y)+G.c/2]],br:[],a:1.35});for(let q=0;q<18;q++)funke(zx(Math.random()*S.C),zy(y)+G.c/2,'rgba(255,226,150,.9)',120,2.8)}}
- aufbau2(e.reihen.length?190:0);SPR.size>160&&SPR.clear();merken();local();knoepfe();
+ aufbau2(e.reihen.length?190:0);SPR.size>260&&SPR.clear();merken();local();knoepfe();
  if(K.fertig(S))sieg();else weiter();return true}
 // wie aufbau, aber Zähler laufen erst hoch, wenn der Edelstein ankommt
 function aufbau2(w){const a={...anz};aufbau(false,0,w);anz=a}
@@ -279,30 +296,32 @@ function sperre(a,b){if(a>b)[a,b]=[b,a];const C=S.C,ra=Math.floor(a/C),rb=Math.f
  const f=out.filter(i=>K.at(S,i));return f.length?f:[a,b]}
 function weiter(){clearTimeout(weiter.t);const P=K.paare(S,1).length;$('nach').classList.toggle('auf',!P&&S.art!=='leer'&&K.platz(S));
  if(P){coachBald();return}
- if(S.art!=='leer'&&K.platz(S)){if(!Coach.seen('zahlen-nach'))setTimeout(()=>Coach.run('zahlen-nach',[{id:'nach',at:()=>elPt($('nach')),text:'Hier passt nichts mehr zusammen. „Nachschub“ schiebt neue Steine nach.',tip:'head'}]),500);return}
- ruhe=true;weiter.t=setTimeout(()=>{$('ausT').textContent='Kein Paar mehr';$('ausP').textContent=S.art==='leer'?`${S.z.flat().filter(Boolean).length} Steine sind übrig.`:'Die Wand ist voll.';$('aus').hidden=false;aus=true;Sound.play('lose')},900)}
+ if(S.art!=='leer'&&K.platz(S)){if(!Coach.seen('zahlen-nach'))setTimeout(()=>Coach.run('zahlen-nach',[{id:'nach',at:()=>null,text:'Hier passt nichts mehr. Tippe auf „Nachschub“.',tip:'foot'}]),500);return}
+ ruhe=true;weiter.t=setTimeout(()=>{if(LevelMap.isOpen){ruhe=false;return}$('ausU').hidden=!back.length;$('ausT').textContent='Kein Paar mehr';$('ausP').textContent=S.art==='leer'?`${S.z.flat().filter(Boolean).length} Steine sind übrig.`:'Die Wand ist voll.';$('aus').hidden=false;Sound.play('lose')},900)}
 function schub(){if(ruhe||S.art==='leer')return;if(!K.platz(S)){Sound.play('bump');toast('Die Wand ist voll. Löse erst noch ein Paar.');return}
- back.push({S:K.kopie(S),tipps});const z=K.nachschub(S);Coach.did('nach');wahl=-1;leuchte=null;serie=0;aufbau2neu(z);bebt=.5;Sound.play('launch');setTimeout(()=>Sound.play('bounce'),260);merken();local();knoepfe();weiter()}
+ back.push({S:K.kopie(S)});const z=K.nachschub(S);Coach.did('nach');wahl=-1;leuchte=null;serie=0;aufbau2neu(z);bebt=.5;Sound.play('launch');setTimeout(()=>Sound.play('bounce'),260);merken();local();knoepfe();weiter()}
 function aufbau2neu(z){const a={...anz};aufbau(false,z);anz=a}
-function zurueck(n=1){let b;while(n-->0&&back.length)b=back.pop();if(!b)return;S=b.S;tipps=b.tipps;flug.length=0;wahl=-1;ruhe=false;aus=false;leuchte=null;serie=0;Sound.play('tap',{rate:.8});aufbau(false);merken();local();knoepfe();weiter()}
-function knoepfe(){$('undo').disabled=!back.length;Tipps.show($('hint'),Tipps.MAX-tipps);const p=!K.paare(S,1).length;$('nach').classList.toggle('auf',p&&S.art!=='leer'&&K.platz(S))}
+function zurueck(n=1){let b;while(n-->0&&back.length)b=back.pop();if(!b)return;S=b.S;flug.length=0;wahl=-1;ruhe=false;leuchte=null;serie=0;Sound.play('tap',{rate:.8});aufbau(false);merken();local();knoepfe();weiter()}
+function knoepfe(){$('undo').disabled=!back.length;Tipps.show($('hint'),Tipps.MAX-tipps);$('neu').disabled=!S.zuege;$('nach').classList.toggle('zu',!K.platz(S));const p=!K.paare(S,1).length;$('nach').classList.toggle('auf',p&&S.art!=='leer'&&K.platz(S))}
 function hint(){if(ruhe)return;if(tipps>=Tipps.MAX){Sound.play('bump');toast(Tipps.text);return}
- const p=K.tipp(S);if(p===null)return weiter();
+ const p=K.tipp(S);if(p===null){puls($('nach'));return weiter()}
  if(p===false){toast('So geht es nicht mehr auf. Nimm ein paar Züge zurück.');puls($('undo'));return}
- tipps++;leuchte={p,t:performance.now()};wahl=-1;Sound.play('ding');merken();local();knoepfe();wach(2700)}
+ tipps++;weise(p,3200);Sound.play('ding');merken();local();knoepfe()}
 const puls=e=>{e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse')};
 // ---------- Bedienung: antippen oder von Stein zu Stein ziehen ----------
 function feld(e){const x=(e.clientX-G.L-G.x)/G.c,y=(e.clientY-G.T-G.y)/G.c;if(x<-.4||y<-.4||x>S.C+.4||y>S.z.length+.4)return-1;
  let best=-1,bd=.86;for(let r=Math.floor(y)-1;r<=Math.floor(y)+1;r++)for(let c=Math.floor(x)-1;c<=Math.floor(x)+1;c++){if(r<0||c<0||c>=S.C||r>=S.z.length||!S.z[r][c])continue;const d=Math.max(Math.abs(x-c-.5),Math.abs(y-r-.5));if(d<bd){bd=d;best=r*S.C+c}}return best}
 let zug0=null;
-cv.addEventListener('pointerdown',e=>{if(ruhe||LevelMap.isOpen||!S)return;const r=cv.getBoundingClientRect();G.L=r.left;G.T=r.top;const i=feld(e);if(i<0){wahl=-1;wach(50);return}e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
+cv.addEventListener('pointerdown',e=>{if(e.button>0||ruhe||LevelMap.isOpen||!S)return;const r=cv.getBoundingClientRect();G.L=r.left;G.T=r.top;const i=feld(e);if(i<0){wahl=-1;wach(50);return}e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
  const c=K.at(S,i);if(K.fest(c)){vw(i).w=1;Sound.play('bump');wach();return}
  if(wahl>=0&&wahl!==i){const a=wahl;if(paar(a,i)){zug0=null;return}wahl=K.passt(K.at(S,a),c)?-1:i;zug0={i,id:e.pointerId};wach();return}
  if(wahl===i){wahl=-1;zug0={i,id:e.pointerId,ab:1};wach(50);return}
  wahl=i;Sound.play('tap');zug0={i,id:e.pointerId};wach()});
 cv.addEventListener('pointerup',e=>{const z=zug0;zug0=null;if(!z||z.id!==e.pointerId||ruhe)return;const i=feld(e);if(i>=0&&i!==z.i&&!K.fest(K.at(S,i))){if(!paar(z.i,i)){wahl=-1;wach()}}});
 cv.addEventListener('pointercancel',()=>{zug0=null});
-addEventListener('keydown',e=>{if(!S||LevelMap.isOpen||!$('win').hidden||!$('aus').hidden)return;if(e.key==='Backspace'||(e.key==='z'&&(e.ctrlKey||e.metaKey))){e.preventDefault();$('undo').click()}else if(e.key===' '){e.preventDefault();$('nach').hidden||schub()}else if(e.key==='Escape'){wahl=-1;wach(50)}});
+addEventListener('keydown',e=>{const k=$('kammer');if(k){if(e.key==='Escape')k.querySelector('.btn').click();return}
+ if(!S||LevelMap.isOpen)return;const f=!$('win').hidden?$('next'):!$('aus').hidden?$('ausN'):null;if(f){if(e.key==='Enter'){e.preventDefault();f.click()}return}
+ if(e.key==='Backspace'||(e.key==='z'&&(e.ctrlKey||e.metaKey))){e.preventDefault();$('undo').click()}else if(e.key===' '){e.preventDefault();$('nach').hidden||e.repeat||schub()}else if(e.key==='Escape'){wahl=-1;wach(50)}});
 function toast(t,ms=2600){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
 
 // ---------- Geschafft ----------
@@ -312,16 +331,16 @@ function sieg(){ruhe=true;gsWon=true;const st=K.sterne(S,tipps);$('nach').classL
  setTimeout(()=>{if(!gsWon)return;rest.sort((a,b)=>(a[1]+a[2])-(b[1]+b[2]));rest.forEach(([c,x,y],i)=>setTimeout(()=>{if(!gsWon)return;V.delete(c.id);if(i<50)bersten(c,zx(x)+G.c/2,zy(y)+G.c/2,.8);if(i%4===0)Sound.play('brick',{rate:1+i*.012});wach()},slow?0:i*26));Sound.play('win');bebt=.7;wach()},d);
  // Stand sofort sichern, das Fenster kommt nach dem Rieseln
  let neu=false;Etappe.sieg(isDaily(level));
- if(isFree(level))save.fcur=null;else{save.cur=null;if(isDaily(level))save.daily[level]=Math.max(save.daily[level]||0,st);else{neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max}}
- store();setTimeout(()=>gsWon&&fenster(st,neu),slow?300:d+Math.min(1300,rest.length*26)+450)}
+ save[slot(level)]=null;if(!isFree(level)){if(isDaily(level))save.daily[level]=Math.max(save.daily[level]||0,st);else{neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max}}
+ store();setTimeout(()=>gsWon&&!LevelMap.isOpen&&fenster(st,neu),slow?300:d+Math.min(1300,rest.length*26)+450)}
 function fenster(st,neu){[...$('wst').children].forEach((s,k)=>{s.className=k<st?'on':'';s.style.animationDelay=(250+k*260)+'ms';s.classList.add('show');if(k<st)setTimeout(()=>Sound.play('ding',{rate:1+k*.12}),250+k*260)});
  const f=$('fund');f.innerHTML='';f.className='';f.hidden=true;Etappe.hide($('win'));
  if(isDaily(level))$('wint').textContent='Tagesrätsel gelöst!';else if(isFree(level))$('wint').textContent='Geschafft!';
  else{const n=level%5||5,fu=n===5&&fundVon(level);$('wint').textContent=['Geschafft!','Prima!','Wunderbar!','Sehr gut!'][level%4];
   if(fu){f.hidden=false;f.className='offen';f.innerHTML='<div class="ding"></div><div class="tr"></div><div class="nm"></div>';const D=f.querySelector('.ding');D.style.backgroundImage=`url(${fundBild(fu.i)})`;if(fu.gold)D.style.filter='sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.12)';f.querySelector('.nm').textContent=FUNDE[fu.i]+(fu.gold?' in Gold':'');setTimeout(()=>Sound.play('win'),1000)}
-  else if(FUNDE.length){f.hidden=false;let h=`<div class="tr"></div><div class="wo"><span>${n===4?'Noch 1 Level':'Noch '+(5-n)+' Level'} bis zum<br>nächsten Fundstück</span>`+'<div class="pt" role="img" aria-label="'+n+' von 5 bis zum nächsten Fundstück">';for(let i=1;i<=5;i++)h+=`<i class="${i<=n?'an':''}${i===n&&neu?' neu':''}"></i>`;f.innerHTML=h+'</div></div>'}
+  else if(FUNDE.length){f.hidden=false;const nx=fundVon(level-n+5);f.innerHTML=`<div class="nx${neu?' neu':''}" role="img" aria-label="${n} von 5 bis zum nächsten Fundstück" style="--b:url(${new URL(fundBild(nx.i),location.href).href});--zu:${100-n*20}%;--vor:${120-n*20}%"><i></i><i></i></div>`}
   Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu})}
- $('win').hidden=false}
+ $('again').hidden=st===3;$('win').hidden=false}
 
 // ---------- Schatzkammer ----------
 function kammer(){persist();const d=document.createElement('div');d.id='kammer';d.setAttribute('role','dialog');d.setAttribute('aria-label','Schatzkammer');const n=FUNDE.filter((_,i)=>hatFund(i)).length;
@@ -330,24 +349,21 @@ function kammer(){persist();const d=document.createElement('div');d.id='kammer';
  d.querySelector('.btn').onclick=()=>{Sound.play('tap');d.remove()};document.body.appendChild(d);
  const o=R.querySelector('.zu');if(o&&n>8)o.scrollIntoView({block:'center'})}
 // ---------- Mini-Anleitungen: jede kommt genau dann, wenn man sie zum ersten Mal braucht ----------
-const elPt=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 const stPt=i=>{const[x,y]=mitte(i);return{x:x+G.L+G.c*.3,y:y+G.T+G.c*.34}}; // Fingerpunkt unten rechts am Stein, damit die Zahl lesbar bleibt
-function zeig(key,p,text){if(Coach.seen(key)||Coach.active())return false;const ids=p.map(i=>K.at(S,i).id),wo=id=>{for(let i=0;i<S.z.length*S.C;i++)if((K.at(S,i)||{}).id===id)return stPt(i);throw 0};
- leuchte={p,t:performance.now()+4e3};wach(2600);
- Coach.run(key,[{id:'paar',at:()=>wo(ids[wahl===p[0]?1:0]),text,tip:'foot'}]);return true}
-const ARTEN={b:['zahlen-glut','Glutsteine sprengen beim Wegnehmen alle Steine um sich herum.'],j:['zahlen-gold','Der Goldstein mit dem Stern passt zu jeder Zahl.'],m:['zahlen-efeu','Efeu hält den Stein fest. Löse einen Stein direkt daneben.'],i:['zahlen-eis','Vereiste Steine musst du zweimal treffen.'],v:['zahlen-muschel','Unter der Muschel steckt eine Zahl. Löse einen Stein direkt daneben, dann siehst du sie.']};
+function zeig(key,p,text){lehre=p.map(i=>K.at(S,i).id);const da=()=>{for(const z of S.z)for(const c of z)if(c&&c.id===lehre[0])return 1;throw 0};wach(500);
+ Coach.run(key,[{id:'paar',at:()=>(da(),null),text,tip:'foot'}])}
+// Ohne Worte: Das Paar hüpft einmal und zeigt den Weg dazwischen
+function vormachen(key,p){if((save.vor=save.vor||{})[key])return false;save.vor[key]=1;local();weise(p,3600);return true}
+const ARTEN={m:'zahlen-efeu',v:'zahlen-muschel'};
 function coach(){
- if(!started||ruhe||LevelMap.isOpen||Coach.active()||!S)return;const P=K.paare(S),n=S.z.length*S.C,C=S.C;if(!P.length)return;
- const gleich=P.find(([a,b])=>b-a===1&&a%C!==C-1&&K.at(S,a).d===K.at(S,b).d)||P.find(([a,b])=>K.at(S,a).d===K.at(S,b).d&&(b-a===C||b-a===1));
- if(!Coach.seen('zahlen')&&gleich){zeig('zahlen',gleich,'Tippe zwei gleiche Zahlen an, die sich berühren.');return}
- if(level===1&&!Coach.seen('zahlen-schraeg')){const p=P.find(([a,b])=>b-a===C||b-a===C+1||b-a===C-1);if(p&&Math.floor(p[1]/C)-Math.floor(p[0]/C)===1){zeig('zahlen-schraeg',p,'Das geht auch senkrecht und schräg.');return}}
- if(level>1||isFree(level)){const z=P.find(([a,b])=>K.at(S,a).d!==K.at(S,b).d&&(b-a===1||b-a===C)&&!K.at(S,a).k&&!K.at(S,b).k);if(z&&!Coach.seen('zahlen-zehn')){const a=K.at(S,z[0]).d;zeig('zahlen-zehn',z,`Auch ${a} und ${10-a} passen zusammen, denn sie ergeben zehn.`);return}}
- const l=P.find(([a,b])=>{const r=Math.floor(b/C)-Math.floor(a/C),q=Math.abs(b%C-a%C);return(r===0&&b-a>1)||(r>1&&(q===0||q===r))});
- if(l&&Coach.seen('zahlen')&&!Coach.seen('zahlen-luecke')&&zeig('zahlen-luecke',l,'Leere Felder dazwischen stören nicht.'))return;
- if(level>2){const u=P.find(([a,b])=>a%C===C-1&&b===a+1);if(u&&!Coach.seen('zahlen-rand')&&zeig('zahlen-rand',u,'Am Ende einer Reihe geht es am Anfang der nächsten weiter.'))return}
- if(S.art==='leer'&&!Coach.seen('zahlen-leer')){Coach.run('zahlen-leer',[{id:'x',at:()=>null,text:'Hier gibt es keinen Nachschub. Nimm alle Steine weg.',tip:'foot'}]);return}
- for(let i=0;i<n;i++){const c=K.at(S,i),a=c&&ARTEN[c.k];if(a&&!Coach.seen(a[0])){Coach.run(a[0],[{id:'x',at:()=>stPt(i),text:a[1],tip:'foot'}]);return}}
- if(S.nachs>S.soll+1&&!Coach.seen('zahlen-sterne')){Coach.run('zahlen-sterne',[{id:'x',at:()=>({x:G.L+G.W-45,y:G.T+36}),text:'Je weniger Nachschub du brauchst, desto mehr Sterne bekommst du.',tip:'foot'}])}}
+ if(!started||ruhe||gsWon||LevelMap.isOpen||!S||!S.z.length)return;const P=K.paare(S),n=S.z.length*S.C,C=S.C;if(!P.length){weiter();return}if(Coach.active()||$('kammer'))return;
+ const Z=i=>K.at(S,i),gl=([a,b])=>Z(a).d===Z(b).d&&!Z(a).k&&!Z(b).k,nah=([a,b])=>b-a===C||(b-a===1&&a%C!==C-1);
+ if(!Coach.seen('zahlen')){const p=P.find(q=>gl(q)&&nah(q));if(p)return zeig('zahlen',p,'Tippe zwei gleiche Zahlen an.')}
+ if(level===1&&!Coach.seen('zahlen-schraeg')){const p=P.find(([a,b])=>Math.floor(b/C)-Math.floor(a/C)===1&&Math.abs(b%C-a%C)===1);if(p)return zeig('zahlen-schraeg',p,'Schräg geht auch.')}
+ if((level>1||isFree(level))&&!Coach.seen('zahlen-zehn')){const p=P.find(q=>!gl(q)&&nah(q)&&!Z(q[0]).k&&!Z(q[1]).k);if(p){const a=Z(p[0]).d;return zeig('zahlen-zehn',p,`${a} und ${10-a} ergeben zehn. Das passt auch.`)}}
+ for(let i=0;i<n;i++){const c=Z(i),a=c&&ARTEN[c.k];if(a&&!Coach.seen(a)){vw(i).w=1;wach();return Coach.run(a,[{id:'x',at:()=>null,text:'Löse einen Stein direkt daneben.',tip:'foot'}])}}
+ const l=P.find(([a,b])=>{const y=Math.floor(b/C)-Math.floor(a/C),q=Math.abs(b%C-a%C);return(y===0&&b-a>1)||(y>1&&(q===0||q===y))});if(l&&vormachen('luecke',l))return;
+ if(level>2){const u=P.find(([a,b])=>a%C===C-1&&b===a+1);if(u)vormachen('rand',u)}}
 const coachBald=()=>setTimeout(coach,700);
 // ---------- Knöpfe ----------
 const icon=n=>'../art/zahlen/ui/'+n+'.webp';
@@ -356,18 +372,18 @@ document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url
  const show=()=>{const l=real.getAttribute('aria-label')||'',m=/Ton aus/.test(l)?2:/Nur/.test(l)?1:0;$('snd').innerHTML=`<i class="ic" style="background-image:url(${IC[m]})"></i>${['Musik','Töne','Stumm'][m]}`;$('snd').setAttribute('aria-label',l)};show();$('snd').onclick=()=>{real.click();show()}}
 $('undo').onclick=()=>ruhe||zurueck();$('nach').onclick=schub;$('hint').onclick=hint;$('sch').onclick=()=>{Sound.play('tap');kammer()};
 const go=(n,f=true)=>{$('win').hidden=true;$('aus').hidden=true;load(n,f)};
-$('neu').onclick=()=>go(level);$('again').onclick=()=>go(level);$('ausN').onclick=()=>go(level);
+$('neu').onclick=()=>{if(ruhe)return;const alt=S,t=tipps;go(level);tipps=t;back=[{S:alt}];merken();local();knoepfe()};$('again').onclick=()=>go(level);$('ausN').onclick=()=>go(level);
 $('ausU').onclick=()=>{$('aus').hidden=true;zurueck(3)};
-$('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return openMap();if(level<4){go(level+1);return}openMap({level,stars:save.stars[level]||0})};
+$('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return openMap();if(level%20){go(level+1);return}openMap({level,stars:save.stars[level]||0})};
 function openMap(celebrate){persist();const td=DAILY+today(),ds=save.daily[td]||0;
  LevelMap.open({title:'Levelkarte',worlds:worldList(),stars:n=>save.stars[n]||0,max:save.max,current:Math.min(save.max,isDaily(level)||isFree(level)?save.level||1:level+(celebrate?1:0)),
   special:n=>n%5===0?{kind:'end',img:'../art/zahlen/truhe-klein.webp'}:null,
-  daily:{title:'Tagesrätsel',text:ds?`${ds} von 3 Sternen geschafft`:'Heute noch offen',done:!!ds,onClick:()=>go(td,!(save.cur&&save.cur.n===td))},
-  celebrate,free:{onClick:()=>openFree()},onPick:n=>go(n,!(save.cur&&save.cur.n===n))})}
+  daily:{title:'Tagesrätsel',text:ds?`${ds} von 3 Sternen geschafft`:'Heute noch offen',done:!!ds,onClick:()=>go(td,!offenes(td))},
+  celebrate,free:{onClick:()=>openFree()},onPick:n=>go(n,!offenes(n))})}
 $('lvbtn').onclick=()=>{Sound.play('tap');persist();GameStart.show()};
 $('back').onclick=()=>{persist();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 function openFree(){persist();const c=save.fcur;
- FreePlay.open({title:'Freies Spiel',intro:'Such dir aus, was du spielen möchtest.',value:{a:save.free.a||'gold',s:save.free.s??1,h:save.free.h||0},
+ FreePlay.open({title:'Freies Spiel',intro:' ',value:{a:save.free.a||'gold',s:save.free.s??1,h:save.free.h||0},
   resume:c&&c.S&&c.S.zuege?{title:'Weiterspielen',text:'',onClick:()=>go(FREE,false)}:null,
   groups:[{id:'a',label:'Aufgabe',choices:[{v:'gold',t:'Edelsteine'},{v:'leer',t:'Alles weg'}],def:'gold'},
    {id:'s',label:'Schwierigkeit',choices:[{v:0,t:'Leicht'},{v:1,t:'Mittel'},{v:2,t:'Schwer'}],def:1},
@@ -377,12 +393,12 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)persist()})
 // Edelsteine funkeln leise weiter, auch wenn man nur schaut (wenige Bilder, damit das Handy kühl bleibt)
 setInterval(()=>{if(!document.hidden&&!LevelMap.isOpen&&!an&&!slow&&$('win').hidden)wach(700)},2600);
 Sound.song({bpm:70,mel:[69,0,0,72,0,0,76,0,0,0,74,0,0,72,0,0,67,0,0,71,0,0,74,0,0,0,72,0,0,71,0,0],bass:[45,52,45,52,43,50,43,50]});
-load(save.mode==='free'&&save.fcur&&save.fcur.S?FREE:save.cur&&save.cur.n?(isDaily(save.cur.n)&&save.cur.n!==DAILY+today()?save.level:save.cur.n):save.level);
-document.fonts&&document.fonts.ready.then(()=>{layout();fitLvl()});
+load(save.mode==='free'&&save.fcur&&save.fcur.S?FREE:save.mode==='tag'&&offenes(DAILY+today())?DAILY+today():save.cur&&save.cur.n?save.cur.n:save.level);
+document.fonts&&document.fonts.ready.then(()=>{G.key='';layout();SPR.clear();mal();fitLvl()});
 const anfang=()=>{started=true;layout();setTimeout(coach,500)};
 GameStart.open({title:'Zahlenschatz',bg:bild(hoehle(level)),icon:'../art/kachel/zahlen.webp',label:()=>({t:save.max>1||S.zuege||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+save.max:isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),
- play:anfang,resume:()=>{if(!gsWon){coach();return}if(isFree(level))openFree();else go(isDaily(level)?save.level:Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),
- daily:()=>{const td=DAILY+today(),ds=save.daily[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td,!(save.cur&&save.cur.n===td))}}},free:()=>openFree()});
+ play:anfang,resume:()=>{if(!gsWon){if(!S.z.length)go(level);else coach();return}if(isFree(level))openFree();else go(isDaily(level)?save.level:Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),
+ daily:()=>{const td=DAILY+today(),ds=save.daily[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td,!offenes(td))}}},free:()=>openFree()});
 if(location.hash==='#test')window.__zs={load:(n,f=true)=>go(n,f),S:()=>S,K,pt:i=>stPt(i),paar,schub,save,kammer,siegen:()=>{for(const k in S.ziel)S.hab[k]=S.ziel[k];anz={...S.hab};if(S.art==='leer')S.z=[];sieg()}};
 }
 </script>

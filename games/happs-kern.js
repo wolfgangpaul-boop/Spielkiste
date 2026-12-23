@@ -108,7 +108,7 @@ function level(n,frei){const R=wuerfel(n*7919+13);R();R();
 function weg(S,s){const a=S.x*2,b=S.z*2,u=2*(a+b);s=((s%u)+u)%u;if(s<a)return[-S.x+s,-S.z,PI/2];s-=a;if(s<b)return[S.x,-S.z+s,0];s-=b;if(s<a)return[S.x-s,S.z,-PI/2];s-=a;return[-S.x,S.z-s,PI]}
 
 // ---------- Werkstatt: dauerhaft stärker ----------
-const UP={groesse:{name:'Größe',max:25},zeit:{name:'Zeit',max:25},sog:{name:'Sog',max:25}};
+const UP={groesse:{name:'Größer',max:25},zeit:{name:'Mehr Zeit',max:25},sog:{name:'Mehr Sog',max:25}};
 const preis=(id,s)=>Math.round((id==='groesse'?60:45)*Math.pow(1.2,s)/5)*5;
 const wert={groesse:s=>1+s*.022,zeit:s=>s*1.2,sog:s=>.3+s*.085,talerJe:n=>1+Math.min(3,n*.025)};
 
@@ -192,7 +192,7 @@ class Spiel{
  // Fortschritt bis zur nächsten Größe (0 bis 1)
  anteil(h){const S=this.L.stufen;if(h.g>=S.length)return 1;const a=h.g?S[h.g-1]:0;return klemm((h.xp-a)/(S[h.g]-a),0,1)}
  pruef(){const L=this.L;if(L.art==='putz'?this.weg>=Math.ceil(L.stueck*L.quote):L.art==='wett'?false:this.ziel.every(z=>z.rest<=0))this.fertig('sieg')}
- schluss(){if(this.L.art==='wett')this.fertig(this.punkte[0]>this.punkte[1]?'sieg':'aus');else this.fertig('aus')}
+ schluss(){if(this.L.art==='wett')this.fertig(this.punkte[0]>=this.punkte[1]?'sieg':'aus');else this.fertig('aus')}
  fertig(w){this.ende=w;this.ev.push({t:w})}
  weiter(s){this.ende=null;this.rest=s}
  sterne(){const L=this.L;if(L.art==='wett'){const q=this.punkte[0]/Math.max(1,this.punkte[1]);return q>1.6?3:q>1.25?2:1}if(!L.zeit)return 3;const q=this.rest/this.zeit0;return q>=.3?3:q>=.12?2:1}

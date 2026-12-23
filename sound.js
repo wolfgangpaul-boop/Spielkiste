@@ -52,7 +52,7 @@ window.Scene=(()=>{let img=null,cur='',crop=null;const de=document.documentEleme
   get ready(){return!!(img&&img.naturalWidth)},get url(){return img&&img.naturalWidth?img.src:''},
   cover(el){if(!img||!img.naturalWidth)return null;const g=geo(),r=el?el.getBoundingClientRect():{left:0,top:0};return{x:g.x-r.left,y:g.y-r.top,w:g.w,h:g.h}}}})();
 // „Neu“ in der unteren Leiste braucht einen zweiten Tipp, damit niemand aus Versehen sein Level verliert.
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('footer .btn,footer .tb');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('footer .btn,footer .tb');if(!b||'gleich'in b.dataset)return; // data-gleich: das Spiel kann „Neu“ selbst zurücknehmen
  if(b.dataset.armed){clearTimeout(+b.dataset.armed);delete b.dataset.armed;b.classList.remove('armed');const t=b.__lbl;if(t)t[0].nodeValue=t[1];return}
  const tn=[...b.childNodes].filter(n=>n.nodeType===3&&n.nodeValue.trim()).pop();if(!tn||!/^Neu( starten)?$/.test(tn.nodeValue.trim()))return;
  e.stopImmediatePropagation();e.preventDefault();b.__lbl=[tn,tn.nodeValue];tn.nodeValue='Sicher?';b.classList.add('armed');
@@ -124,30 +124,40 @@ const FX={
 };
 function play(n,o){if(st.mode===2||!ac())return;
  if(n==='tap'&&performance.now()-druck<700){druck=-1e4;return} // der Knopf hat beim Drücken schon geklungen
+ if(n==='tap'&&KNOPF[GAME]&&(!own.has('tap')||performance.now()-menueT<900)){material(MAT[KNOPF[GAME][0]]);return}
  const b=buf[n];
  if(b){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;let v=VOL[n]||.7;if(o&&o.rate){s.playbackRate.value=o.rate*(.995+Math.random()*.01);v*=.9+Math.random()*.15}else if(VARY[n]){s.playbackRate.value=.92+Math.random()*.16;v*=.82+Math.random()*.3}
  const now=ctx.currentTime,gap=now-(lastT[n]||-9);lastT[n]=now;if(gap<.35)v*=.55+gap;g.gain.value=v;s.connect(g);g.connect(master);s.start();return}
  if(raw[n])dec(n);if(FX[n])FX[n](ctx.currentTime)}
 // ---------- Drückgefühl und Klang der Knöpfe je Spiel (DESIGN.md 5b) ----------
 // Teiltöne [Hz, Ausklang in s, Lautstärke] plus Anschlag [Filterfrequenz, Dauer, Lautstärke]: so klingt ein Knopf nach seinem Material.
-const HOLZ=[[430,.07,.5],[1010,.045,.3],[1720,.025,.14]];
+// Regel: Knöpfe klopfen, knacken, rascheln oder ploppen. Kein langer, hoher Ton (Pling): Teiltöne über 1500 Hz klingen höchstens 30 ms.
+// Jedes Material hat mehrere Klangarten [Tonlage, Abstand eines zweiten Schlags in s oder 0], die sich abwechseln.
+// t: Teiltöne [Hz, Ausklang s, Lautstärke, Beginn, Ziel-Tonhöhe als Faktor], a/a2: Geräusch [Filter Hz, Dauer s, Lautstärke, Beginn].
+const HOLZ=[[230,.05,.6],[610,.03,.34],[1240,.014,.14]];
 const MAT={
- stein:{t:[[310,.05,.5],[740,.035,.32],[1480,.02,.16]],a:[1500,.05,.5]},
- stahl:{t:[[820,.16,.26],[1930,.22,.16],[3270,.15,.09],[4610,.09,.05]],a:[3200,.02,.3]},
- glas:{t:[[1680,.13,.2],[3010,.11,.1],[540,.06,.2,.05],[760,.07,.16,.11]],a:[4200,.01,.14]},
- papier:{t:[],a:[2600,.13,.55],a2:[4200,.07,.3,.07]},
- samt:{t:[[185,.09,.6],[2350,.12,.07,.05],[3520,.09,.04,.05]],a:[600,.05,.3]},
- holz:{t:HOLZ,a:[1900,.018,.3]},
- rahmen:{t:HOLZ.map(m=>[m[0]*1.35,m[1]*.9,m[2]]),a:[2400,.015,.28]},
- puzzle:{t:[[620,.04,.42],[1380,.03,.24],[760,.045,.4,.06],[1690,.03,.22,.06]],a:[2400,.012,.3]},
- blatt:{t:[[540,.09,.42],[810,.12,.2,.03]],a:[3000,.06,.16]},
- perle:{t:[[2150,.06,.2],[3420,.05,.12],[2380,.06,.13,.08],[3760,.05,.07,.08]],a:[4000,.008,.2]},
- taster:{t:[[120,.07,.6],[1560,.03,.2]],a:[2800,.014,.5]},
- laterne:{t:[[660,.2,.22],[990,.24,.12,.03]],a:[900,.12,.2]},
- stein8:{t:[[392,.07,.36],[588,.08,.26,.03]],a:[1600,.012,.2]}
+ stein:{t:[[190,.045,.6],[470,.03,.34]],a:[1300,.045,.6],v:[[1,0],[.86,.07],[1.12,0]]},
+ stahl:{t:[[260,.05,.45],[690,.035,.3],[1410,.02,.14]],a:[2300,.03,.5],v:[[1,.055],[.88,0],[1.1,.055]]},
+ glas:{t:[[300,.05,.55,0,1.9],[880,.02,.12]],a:[1700,.012,.22],v:[[1,0],[1.22,.09],[.86,0]]},
+ papier:{t:[],a:[2600,.13,.6],a2:[3900,.07,.35,.07],v:[[1,0],[.8,0],[1.2,0]]},
+ samt:{t:[[125,.07,.8],[250,.04,.3]],a:[480,.06,.5],v:[[1,0],[.88,0],[1.1,.1]]},
+ holz:{t:HOLZ,a:[1500,.016,.4],v:[[1,0],[.86,.085],[1.14,0]]},
+ rahmen:{t:HOLZ.map(m=>[m[0]*1.3,m[1]*.8,m[2]]),a:[2000,.014,.36],v:[[1,0],[1.12,.07],[.9,0]]},
+ puzzle:{t:[[360,.028,.5],[820,.018,.26],[440,.03,.5,.055],[960,.018,.24,.055]],a:[2000,.012,.36],v:[[1,0],[1.1,0],[.9,0]]},
+ blatt:{t:[[210,.05,.4]],a:[1900,.09,.4],a2:[3200,.05,.24,.05],v:[[1,0],[1.15,0],[.88,.09]]},
+ perle:{t:[[520,.024,.5],[1080,.014,.24],[600,.024,.3,.06],[660,.02,.18,.1]],a:[2400,.008,.28],v:[[1,0],[1.1,0],[.88,0]]},
+ taster:{t:[[105,.06,.7],[420,.025,.3]],a:[1900,.016,.55],v:[[1,0],[.92,.06],[1.08,0]]},
+ laterne:{t:[[165,.07,.5,0,.8]],a:[850,.11,.55],a2:[1900,.05,.2,.03],v:[[1,0],[1.15,0],[.88,0]]},
+ stein8:{t:[[215,.04,.6],[520,.026,.36],[1050,.012,.14]],a:[1700,.012,.36],v:[[1,0],[1.16,.06],[.88,0]]},
+ planke:{t:[[150,.07,.7],[395,.04,.36],[820,.018,.16]],a:[1000,.025,.42],v:[[1,.1],[1.1,0],[.9,0]]},
+ wabe:{t:[[250,.055,.6,0,.62],[500,.025,.2]],a:[900,.03,.3],v:[[1,0],[1.18,.08],[.88,0]]},
+ happ:{t:[[290,.075,.75,0,.42],[150,.05,.4,.07,.8]],a:[700,.03,.3],v:[[1,0],[1.16,0],[.88,.13]]},
+ pfote:{t:[[170,.05,.65,0,.8],[340,.025,.2]],a:[620,.05,.4],v:[[1,.095],[1.14,0],[.9,.095]]}
 };
 const KNOPF={zahlen:['stein','ruck'],steine:['stahl','klapper'],farben:['glas','schaukel'],malen:['papier','blatt'],wortschatz:['samt','sink'],sudoku:['rahmen','kipp'],puzzle:['puzzle','klick'],
- wortgarten:['blatt','wieg'],perlen:['perle','roll'],flipper:['taster','blitz'],pfeile:['holz','schub'],igel:['holz','kipp'],murmeln:['holz','kipp'],laternen:['laterne','schweb'],bloecke:['stein8','quetsch']};
+ wortgarten:['blatt','wieg'],perlen:['perle','roll'],flipper:['taster','blitz'],pfeile:['holz','schub'],igel:['holz','kipp'],murmeln:['holz','kipp'],laternen:['laterne','schweb'],bloecke:['stein8','quetsch'],
+ // ohne eigene Bewegung: nur der Klang (statt des gemeinsamen „tap“)
+ hafen:['planke'],hafen3d:['planke'],bienen:['wabe'],bienen3d:['wabe'],happs:['happ'],park:['pfote']};
 const WEG={ // eigene Eigenschaften scale/rotate/translate, damit sie sich mit vorhandenem CSS nicht beißen
  ruck:[{translate:'0 0'},{translate:'-1.5px 3px'},{translate:'1.5px 3px'},{translate:'-1px 2px'},{translate:'0 0'}],
  klapper:[{rotate:'0deg',translate:'0 0'},{rotate:'-2.5deg',translate:'0 2px'},{rotate:'2deg',translate:'0 2px'},{rotate:'-1deg'},{rotate:'.6deg'},{rotate:'0deg',translate:'0 0'}],
@@ -165,16 +175,21 @@ const WEG={ // eigene Eigenschaften scale/rotate/translate, damit sie sich mit v
 };
 const LANG={sink:420,wieg:460,schweb:480,schaukel:460,klapper:300,ruck:220};
 let rausch=null,druck=-1e4;const still=matchMedia('(prefers-reduced-motion:reduce)');
-function material(m){if(st.mode===2||!ac())return false;const t0=ctx.currentTime+.002,v=(.92+Math.random()*.16)*.5,p=.97+Math.random()*.06;
+let artNr=-1;
+function material(m){if(st.mode===2||!ac())return false;const V=m.v||[[1,0]];artNr=(artNr+1+(Math.random()*(V.length-1)|0))%V.length;const[lage,zwei]=V[artNr],t0=ctx.currentTime+.002;
  if(!rausch){rausch=ctx.createBuffer(1,ctx.sampleRate*.3|0,ctx.sampleRate);const d=rausch.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
- for(const[f,d,l,w=0]of m.t){const o=ctx.createOscillator(),g=ctx.createGain(),t=t0+w;o.frequency.value=f*p;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l*v,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+d*2.2);o.connect(g).connect(master);o.start(t);o.stop(t+d*2.2+.02)}
+ schlag(m,t0,(.92+Math.random()*.16)*.62,lage*(.97+Math.random()*.06));if(zwei)schlag(m,t0+zwei,.36,lage*1.08);return true}
+function schlag(m,t0,v,p){
+ for(const[f,d,l,w=0,z=0]of m.t){const o=ctx.createOscillator(),g=ctx.createGain(),t=t0+w;o.frequency.setValueAtTime(f*p,t);if(z)o.frequency.exponentialRampToValueAtTime(f*p*z,t+d*1.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l*v,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+d*2.2);o.connect(g).connect(master);o.start(t);o.stop(t+d*2.2+.02)}
  for(const a of[m.a,m.a2])if(a){const[f,d,l,w=0]=a,s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain(),t=t0+w;s.buffer=rausch;b.type='bandpass';b.frequency.value=f*p;b.Q.value=.8;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l*v,t+Math.min(.02,d*.25));g.gain.exponentialRampToValueAtTime(.0008,t+d*1.6);s.connect(b).connect(g).connect(master);s.start(t);s.stop(t+d*1.6+.02)}
- return true}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l*v,t+Math.min(.02,d*.25));g.gain.exponentialRampToValueAtTime(.0008,t+d*1.6);s.connect(b).connect(g).connect(master);s.start(t);s.stop(t+d*1.6+.02)}}
+// War der letzte Druck auf einem Knopf in Leiste, Fenster, Karte oder Startbild? Dann gilt dort der Klang des Materials, sonst der des Spiels.
+let menueT=-1e4;
+addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');menueT=b&&b.closest('.bar,.gs,.lm,.fp,.overlay,.co-tip,#home')?performance.now():-1e4},true);
 addEventListener('pointerdown',e=>{const k=KNOPF[GAME];if(!k||e.button>0)return;const b=e.target.closest&&e.target.closest('button');
  if(!b||b.disabled||!b.matches('.bar .btn:not(#bh):not(#bd),.bar .tb,.pg,.pp,#zbtn,.rpbtn,.gs-play,.box .btn,.fp-go,.hbig'))return;
  if(material(MAT[k[0]]))druck=performance.now();
- if(!still.matches&&b.animate)b.animate(WEG[k[1]],{duration:LANG[k[1]]||340,easing:'ease-out'})},true);
+ if(k[1]&&!still.matches&&b.animate)b.animate(WEG[k[1]],{duration:LANG[k[1]]||340,easing:'ease-out'})},true);
 const mf=m=>440*2**((m-69)/12);
 function sched(){
  if(!song)return;const e=60/(song.bpm*mrate)/2;
@@ -256,25 +271,35 @@ window.Schein=(c,x,y,r,f,a=.6)=>{if(r<=0||a<=0)return;const n=parseInt(f.slice(1
 // Wink(()=>({x,y}) im Fenster, {move:[dx,dy], el:()=>Element oder Liste, r}) → {stop, zu()}. Knöpfe und Kacheln bewegen sich
 // selbst, eine Liste nacheinander (Wischweg). Bei Dingen auf der
 // Leinwand schwillt der Bildausschnitt dort an (in Ruhe deckungsgleich, also unsichtbar); mit move zeigt er den Weg vor.
-window.Wink=(at,o={})=>{const T=1500,still=matchMedia('(prefers-reduced-motion:reduce)').matches,R=o.r||38;let raf=0,lens=null,an=[],ziel=null,zu=false,t0=performance.now();
- const frei=()=>{for(const a of an)a.cancel();an=[];ziel=null;if(lens)lens.style.display='none'};
+// Regeln: Das Element bleibt an seinem Platz, überdeckt keine Nachbarn und gibt nach drei Runden Ruhe.
+// Die Bewegung wird an ein vorhandenes transform angehängt (composite 'add'). Die Eigenschaften scale/translate wären falsch:
+// Sie wirken vor dem transform und schieben Dinge weg, die per translate(x,y) an ihrem Platz liegen.
+window.Wink=(at,o={})=>{const T=1300,RUHE=4500,RUNDEN=3,still=matchMedia('(prefers-reduced-motion:reduce)').matches||!(window.KeyframeEffect&&'composite' in KeyframeEffect.prototype),R=o.r||38;
+ let raf=0,lens=null,an=[],ziel=null,zu=false,t0=performance.now(),n=0,naechste=0;
+ const frei=()=>{for(const a of an)a.cancel();an=[];ziel=null;n=0;t0=performance.now();if(lens)lens.style.display='none'};
  const unter=p=>document.elementsFromPoint(p.x,p.y).find(e=>!e.closest('.co-tip,.wink-bild')&&getComputedStyle(e).pointerEvents!=='none');
+ // Um die eigene Mitte wachsen, egal wo transform-origin liegt
+ const um=d=>{const[x,y]=getComputedStyle(d).transformOrigin.split(' ').map(parseFloat);let cx=d.offsetWidth/2,cy=d.offsetHeight/2;if(d.getBBox){const b=d.getBBox();cx=b.x+b.width/2;cy=b.y+b.height/2}const a=cx-x,b=cy-y;return(s,dx,dy)=>({transform:`translate(${a+(dx||0)}px,${b+(dy||0)}px) scale(${s}) translate(${-a}px,${-b}px)`})};
+ const huepf=(d,i,lauf)=>{if(!d.animate)return[];
+  if(still)return[d.animate([{filter:'brightness(1)'},{filter:'brightness(1.25)'},{filter:'brightness(1)'}],{duration:2200})];
+  if(lauf==='f')return[d.animate([{filter:'none'},{filter:'sepia(.55) saturate(2.6)',offset:.35},{filter:'none'}],{duration:T,iterations:2})];
+  const f=um(d),k=(s,dx,dy,offset,easing)=>Object.assign(f(s,dx,dy),{offset,easing:easing||'ease-in-out'});
+  if(lauf==='x'){const m=o.move,q=16/Math.max(1,Math.hypot(...m)),x=m[0]*q,y=m[1]*q;return[d.animate([k(1,0,0,0),k(1,x,y,.3),k(1,-x,-y,.65),k(1,0,0,1)],{duration:1700,iterations:2,composite:'add'})]}
+  return[d.animate([k(1,0,0,0,'ease-out'),k(1.07,0,-5,.24,'ease-in'),k(.98,0,0,.46,'ease-out'),k(1.03,0,-2,.62,'ease-in'),k(1,0,0,.8),k(1,0,0,1)],{duration:T,delay:i*170,iterations:2,composite:'add'})]};
  const tick=now=>{raf=requestAnimationFrame(tick);let p=null;try{p=at&&at()}catch(e){}if(!p){zu=false;frei();return}
   const e=unter(p);zu=!!(e&&e.closest('.overlay,.lm,.splash,.gs'));if(!e||zu){frei();return}
   const knopf=e.closest('button,.btn,.tb,[role=button]');let d=knopf||e;const E=o.el&&[].concat(o.el()).filter(Boolean),b=d.getBoundingClientRect();if(E&&E.length)d=E[0];
-  if(d.tagName!=='CANVAS'&&(E||knopf||b.width<200&&b.height<200)){if(lens)lens.style.display='none';if(ziel===d&&an.length)return;frei();ziel=d;
-   const lauf=o.move&&!(E&&E.length>1)?'x':knopf||E?'k':'f',m=o.move||[0,0],q=22/Math.max(1,Math.hypot(...m)),v=`${m[0]*q}px ${m[1]*q}px`,z=`${-m[0]*q}px ${-m[1]*q}px`;
-   an=(E&&E.length?E:[d]).map((d,i)=>still?d.animate([{filter:'brightness(1)'},{filter:'brightness(1.25)'},{filter:'brightness(1)'}],{duration:2200,iterations:Infinity})
-    :lauf==='x'?d.animate([{translate:'0 0',easing:'ease-in-out'},{translate:v,offset:.3,easing:'ease-in-out'},{translate:z,offset:.65,easing:'ease-in-out'},{translate:'0 0'}],{duration:1700,iterations:Infinity})
-    :lauf==='f'?d.animate([{scale:1,filter:'none',zIndex:3,easing:'ease-out'},{scale:1.16,filter:'sepia(.55) saturate(2.6)',zIndex:3,offset:.25,easing:'ease-in-out'},{scale:1,filter:'none',zIndex:3,offset:.62},{scale:1,filter:'none',zIndex:3}],{duration:T,iterations:Infinity})
-    :d.animate([{scale:1,translate:'0 0',easing:'ease-out'},{scale:1.13,translate:'0 -7px',offset:.18,easing:'ease-in'},{scale:.97,translate:'0 0',offset:.34,easing:'ease-out'},{scale:1.06,translate:'0 -3px',offset:.46,easing:'ease-in'},{scale:1,translate:'0 0',offset:.6},{scale:1,translate:'0 0'}],{duration:T,delay:i*170,iterations:Infinity}));return}
-  if(an.length)frei();const c=d.tagName==='CANVAS'?d:document.elementsFromPoint(p.x,p.y).find(q=>q.tagName==='CANVAS');const g0=c&&c.getContext('2d');if(!g0||still)return;
+  if(d.tagName!=='CANVAS'&&(E||knopf||b.width<200&&b.height<200)){if(lens)lens.style.display='none';if(ziel!==d){frei();ziel=d;naechste=0}
+   if(n>=RUNDEN||an.some(a=>a.playState!=='finished'))return;if(an.length){an=[];naechste=now+RUHE}if(now<naechste)return;
+   n++;const lauf=o.move&&!(E&&E.length>1)?'x':knopf||E?'k':'f';an=(E&&E.length?E:[d]).flatMap((d,i)=>huepf(d,i,lauf));return}
+  if(an.length||ziel)frei();const c=d.tagName==='CANVAS'?d:document.elementsFromPoint(p.x,p.y).find(q=>q.tagName==='CANVAS');const g0=c&&c.getContext('2d');if(!g0||still)return;
+  const zeit=now-t0,runde=2*T+RUHE;if(zeit>runde*RUNDEN||zeit%runde>2*T){if(lens)lens.style.display='none';return}
   if(!lens){lens=document.createElement('canvas');lens.className='wink-bild';lens.style.cssText=`position:fixed;z-index:4;width:${R*2}px;height:${R*2}px;margin:${-R}px 0 0 ${-R}px;pointer-events:none;border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 58%,transparent 71%);mask-image:radial-gradient(circle,#000 58%,transparent 71%)`;document.body.appendChild(lens)}
-  const q=c.getBoundingClientRect(),kx=c.width/q.width,ky=c.height/q.height,n=Math.round(R*2*kx);if(lens.width!==n)lens.width=lens.height=n;
-  const g=lens.getContext('2d');g.clearRect(0,0,n,n);g.drawImage(c,(p.x-q.left-R)*kx,(p.y-q.top-R)*ky,R*2*kx,R*2*ky,0,0,n,n);
-  const k=((now-t0)%T)/T;let sc=1,dx=0,dy=0,al=1;
-  if(o.move){const w=Math.min(1,k/.7),z=w*w*(3-2*w);dx=o.move[0]*z;dy=o.move[1]*z;al=k<.12?k/.12:k<.6?1:Math.max(0,1-(k-.6)/.25);sc=1.06;al*=.85}
-  else{const w=k/.62;if(w<1){sc=1+.24*Math.exp(-2.2*w)*Math.abs(Math.sin(w*Math.PI*2));dy=-5*(sc-1)/.2}}
+  const q=c.getBoundingClientRect(),kx=c.width/q.width,ky=c.height/q.height,px=Math.round(R*2*kx);if(lens.width!==px)lens.width=lens.height=px;
+  const g=lens.getContext('2d');g.clearRect(0,0,px,px);g.drawImage(c,(p.x-q.left-R)*kx,(p.y-q.top-R)*ky,R*2*kx,R*2*ky,0,0,px,px);
+  const k=(zeit%runde%T)/T;let sc=1,dx=0,dy=0,al=1;
+  if(o.move){const w=Math.min(1,k/.7),z=w*w*(3-2*w);dx=o.move[0]*z;dy=o.move[1]*z;al=k<.12?k/.12:k<.6?1:Math.max(0,1-(k-.6)/.25);al*=.85}
+  else{const w=k/.7;if(w<1){sc=1+.13*Math.exp(-2*w)*Math.abs(Math.sin(w*Math.PI*2));dy=-4*(sc-1)/.1}}
   lens.style.display='';lens.style.left=p.x+dx+'px';lens.style.top=p.y+dy+'px';lens.style.opacity=al;lens.style.scale=sc};
  raf=requestAnimationFrame(tick);
  return{stop(){cancelAnimationFrame(raf);frei();if(lens)lens.remove()},zu:()=>zu}};
@@ -311,8 +336,8 @@ window.Wink=(at,o={})=>{const T=1500,still=matchMedia('(prefers-reduced-motion:r
    run={game,steps,i:0,tip:el('div','co-tip')};document.body.append(run.tip);show()},
   did(id){if(run&&!run.wait&&run.steps[run.i]&&run.steps[run.i].id===id){run.wait=1;setTimeout(()=>{if(run){run.wait=0;next()}},350)}},
   active:()=>!!run,
-  // Läuft gerade dieser Schritt und ist er zu sehen? Dann macht das Spiel den Handgriff selbst vor.
-  zeigt:id=>!!(run&&!run.wait&&run.steps[run.i]&&run.steps[run.i].id===id&&run.tip.style.visibility!=='hidden'),stop(){if(run){clear();run=null}},seen:g=>!!seen[g]};
+  // Macht das Spiel den Handgriff selbst vor? Sekunden seit Beginn, 0 = nein. Nach „dauer“ Sekunden ist Ruhe.
+  zeigt(id,dauer){const st=run&&!run.wait&&run.steps[run.i];if(!st||st.id!==id||run.tip.style.visibility==='hidden')return 0;const t=performance.now();if(run.vor!==st){run.vor=st;run.vt=t}const s=(t-run.vt)/1000+.001;return s<dauer?s:0},stop(){if(run){clear();run=null}},seen:g=>!!seen[g]};
 })();
 // ---------- Siegmoment (gleich in allen Spielen) ----------
 // Sobald ein Sieger-Fenster aufgeht (Fenster mit Sternen), strahlt hinter ihm warmes Licht mit langsam kreisenden
