@@ -140,39 +140,39 @@ html.pcwide body.impark>footer.bar{padding:12px 16px calc(16px + env(safe-area-i
 @media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide body.impark>header.bar{padding:12px 22px}html.pcwide body.impark>header.bar .btn{min-width:60px;min-height:60px}#herz{right:22px}}
 html.pcwide body.impark>main{margin:0;width:100%}
 
-/* ---------- Ein Look für alles: Holzschilder, Kontur und Licht wie im 3D-Park (Bilder aus denselben Modellen) ---------- */
-:root{--k:#4a2c1c;--tinte:#3d2210}
+/* ---------- Ein Look für alles: Holzrahmen mit heller Füllung wie das Spielbrett, Schrift frei auf der Szene (Bilder aus 3D-Modellen) ---------- */
+:root{--k:#4a2c1c;--tinte:#3d2210;--rand:0 0 3px #1c3010,0 1px 2px #1c3010,0 0 5px #1c3010,0 0 9px rgba(20,40,10,.75),0 2px 12px rgba(20,40,10,.5)}
 #fern{inset:0;transition:none;background-position:center bottom}#fern::after,body.imspiel #fern::after{display:none}
-.holz,.ttl,#ziele,#herz,.platz,#los,.box,.box .btn,#zumpark b,#tiere .hz{border:solid transparent;border-image-repeat:stretch;background:none!important;box-shadow:none!important;border-radius:0}
-.ttl,#herz,.platz,#zumpark b,#tiere .hz{border-width:10px 14px 13px;border-image:url(../art/pfoten/u-leiste.webp) 40 56 52 fill/10px 14px 13px}
-#los,.platz.geht,.box .btn.big{border-width:12px 18px 17px;border-image:url(../art/pfoten/u-gold.webp) 46 66 64 fill/12px 18px 17px}
-.box .btn:not(.big){border-width:12px 18px 17px;border-image:url(../art/pfoten/u-holz.webp) 46 66 64 fill/12px 18px 17px}
-#ziele{border-width:14px 18px 15px;border-image:url(../art/pfoten/u-schild.webp) 46 60 50 fill/14px 18px 15px}
-.box{border-width:20px;border-image:url(../art/pfoten/u-fenster.webp) 58 58 60 fill/22px;padding:18px 14px 14px}
+.ttl,#ziele,#herz,.platz,#los,.box,.box .btn,#zumpark b,#tiere .hz{border:0;background:none!important;box-shadow:none!important;border-radius:0}
+.platz i,#los,.box .btn,#ziele,#dtun button,#guck,#ruhezeile{border:solid transparent;border-width:9px 17px 12px;border-image:url(../art/pfoten/u-feld.webp) 88 88 92 fill/26px 26px 27px}
+#los,.platz.geht i,.box .btn.big{border-image-source:url(../art/pfoten/u-sonne.webp)}
+#los,.box .btn,.platz,#dtun button,#guck,.pschild,.gs-weg,#zumpark,header.bar .btn{transition:transform .09s ease-out!important}#los:active,.box .btn:active,.platz:active,#dtun button:active{transform:translateY(3px) scale(.97)}.pschild:active,.gs-weg:active,#zumpark:active,header.bar .btn:active{transform:scale(.92)}
+.platz{transform:translate(-50%,-50%)}.platz:active{transform:translate(-50%,-46%) scale(.97)}
+.box{border:solid transparent;border-width:20px;border-image:url(../art/pfoten/u-blatt.webp) 96 96 100 fill/34px 34px 36px;padding:14px 8px 8px}
 .overlay:not([hidden]) .box::after{display:none}
 body.impark::before{display:none}
 /* Kopf */
 header.bar{align-items:center}
-html body header.bar .btn,html body .lm-back.btn{width:58px!important;min-width:58px!important;height:58px;min-height:58px!important;max-width:58px;padding:0 0 4px!important;font-size:0!important;border:0!important;border-radius:50%!important;color:var(--tinte)!important;text-shadow:none!important;background:url(../art/pfoten/u-knopf.webp) center/112% no-repeat!important;box-shadow:none!important;flex:none!important;display:inline-flex;align-items:center;justify-content:center}
+html body header.bar .btn,html body .lm-back.btn{width:58px!important;min-width:58px!important;height:58px;min-height:58px!important;max-width:58px;padding:0 0 4px!important;font-size:0!important;border:0!important;border-radius:50%!important;color:var(--tinte)!important;text-shadow:none!important;background:url(../art/pfoten/u-rund.webp) center/100% no-repeat!important;box-shadow:none!important;flex:none!important;display:inline-flex;align-items:center;justify-content:center}
 html body header.bar .btn .ar{margin:0;width:27px;height:27px;background:currentColor}
-.ttl{flex:0 1 auto!important;margin:0 auto!important;padding:0 8px;color:var(--tinte);line-height:1.08;text-align:center}
-.ttl b,.ttl span{text-shadow:none!important}.ttl span{font-size:15px;font-weight:700}
-#herz,#tiere .hz{color:var(--tinte);text-shadow:none!important;padding:0 2px;font-size:23px}#herz img,#tiere .hz img{filter:none;margin:-5px 0 -5px -4px}
-/* Park: Hecke unten, Schilder an den Bauplätzen */
-body.impark::after{height:auto;top:auto;z-index:2;height:calc(186px + env(safe-area-inset-bottom));background:url(../art/pfoten/u-hecke.webp) center top/auto 104px repeat-x,linear-gradient(transparent 100px,#2e672e 100px)}
+.ttl{flex:1 1 auto!important;margin:0 auto!important;padding:0 6px;color:#fff;line-height:1.1;text-align:center}
+.ttl b,.ttl span,#herz span,#tiere .hz span{color:#fff!important;text-shadow:var(--rand)!important}.ttl b{font-size:25px}.ttl span{font-size:16px;font-weight:700}
+#herz,#tiere .hz{padding:0;font-size:27px}#herz img,#tiere .hz img{filter:drop-shadow(0 2px 3px rgba(20,40,10,.55));width:40px;height:40px}
+/* Park: unten wird die Szene dunkler, darauf stehen Knopf und Wege */
+body.impark::after{height:auto;top:auto;z-index:2;height:calc(250px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(22,52,18,.5) 38%,rgba(18,44,16,.86) 78%)}
 body.bauzeit::after{transform:translateY(70%)}body.impark::after{transition:transform .35s}
 #pfuss{z-index:3}
-#pfuss .gs-weg b{color:#fff!important;text-shadow:0 0 3px #16361a,0 1px 3px #16361a,0 0 6px #16361a!important}
-#pfuss .gs-weg img{filter:none;width:46px;height:46px}
-#los{color:var(--tinte);min-height:70px;padding:0 24px;margin-top:-4px;text-shadow:none}
-.platz{color:var(--tinte);padding:0 4px 0 0;min-height:56px;font-size:16px}.platz.geht{color:var(--tinte)}.platz .hm{margin-left:-4px}
+#pfuss .gs-weg b{color:#fff!important;font-size:16px;text-shadow:var(--rand)!important}
+#pfuss .gs-weg img{filter:drop-shadow(0 3px 4px rgba(10,25,8,.5));width:52px;height:52px}
+#los{color:var(--tinte);min-height:70px;padding:0 30px;margin:0 auto 4px;text-shadow:none;width:auto;min-width:220px;align-self:center;flex:none}
+.platz{color:#fff;padding:0;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;font:700 17px/1.1 var(--disp)}.platz span{text-shadow:var(--rand);white-space:nowrap}.platz i{display:flex;align-items:center;gap:3px;height:56px;box-sizing:border-box;border-width:8px 13px 11px;font:800 21px/1 var(--disp);color:var(--tinte)}.platz .hm{width:32px;height:32px;margin:0 1px 0 -3px}.platz .hz{width:26px;height:26px;margin:0}.platz.geht{color:#fff;animation:none}.platz.geht i{animation:guckb 1.6s ease-in-out infinite}@keyframes guckb{50%{transform:scale(1.05)}}
 .zut{color:#3a3020}
 /* Level: Schild steht auf zwei Pfosten am Brett */
 #spiel{overflow:visible}
-#ziele{color:var(--tinte);margin:-2px 10px 8px;padding:0 6px!important;z-index:1}
-#ziele::before,#ziele::after{content:'';position:absolute;z-index:-1;bottom:-34px;width:11px;height:26px;background:#b0733f;border:3px solid var(--k);border-top:0;border-radius:0 0 4px 4px;box-shadow:0 3px 0 rgba(30,60,10,.3)}
-#ziele::before{left:14%}#ziele::after{right:14%}
-#zl{border-left:3px solid rgba(74,44,28,.35)}
+#ziele{color:var(--tinte);margin:4px 10px 8px;padding:0 6px!important;z-index:1}
+
+
+#zl{border-left:2px solid rgba(74,44,28,.25)}
 #zst i{background:url(../art/pfoten/stern.webp) center/contain no-repeat!important;-webkit-mask:none!important;mask:none!important;width:24px;height:24px}#zst i.weg{background-image:url(../art/pfoten/stern.webp)!important;filter:grayscale(1) brightness(.75);opacity:.45}
 .zi .ic{color:#1f6a22}
 /* Helfer sitzen auf der Wiese vor dem Brett */
@@ -188,26 +188,26 @@ body.bauzeit::after{transform:translateY(70%)}body.impark::after{transition:tran
 #hilf .hf.voll{animation:none;box-shadow:none}#hilf .hf.voll span img{animation:huepfer .8s ease-in-out infinite;filter:drop-shadow(0 0 5px #fff6b8) drop-shadow(0 0 9px #ffd23c)}
 @keyframes huepfer{0%,100%{transform:translateX(-50%) scale(1.06,.92)}45%{transform:translate(-50%,-14px) scale(.97,1.05)}}
 #zumpark{position:static!important;width:78px!important;min-height:0;background:none!important;box-shadow:none!important;padding:0;gap:0}
-#zumpark img{width:66px!important;height:66px!important;margin:0 0 -8px}
-#zumpark b{color:var(--tinte);font-size:16px;line-height:1;text-shadow:none;border-width:7px 11px 9px;border-image-width:7px 11px 9px}
+#zumpark img{width:66px!important;height:66px!important;margin:0 0 -2px;filter:drop-shadow(0 3px 4px rgba(20,40,10,.45))}
+#zumpark b{color:#fff;font-size:17px;line-height:1.1;text-shadow:var(--rand)}
 #ruf{-webkit-text-stroke:0;text-shadow:0 0 1px var(--k),3px 3px 0 var(--k),-3px 3px 0 var(--k),3px -3px 0 var(--k),-3px -3px 0 var(--k),0 4px 0 var(--k),0 0 24px rgba(0,0,0,.4)}
-.co-tip,#hinw{border:3px solid var(--k)!important;background:#fff4dc!important;color:var(--tinte)!important}
+.co-tip,#hinw{border:5px solid #c07d42!important;border-radius:20px!important;background:linear-gradient(#fff8dc,#ffecc8)!important;color:var(--tinte)!important;box-shadow:0 4px 0 #5e3519,0 8px 16px rgba(20,40,10,.35)!important}
 /* Fenster */
-.box .btn{color:var(--tinte)!important;text-shadow:none!important;padding:0 8px}.box .btn.big{min-height:66px}.box .btn:not(.big){min-height:60px}
+.box .btn{color:var(--tinte)!important;text-shadow:none!important;padding:0 6px}.box .btn.big{min-height:66px}.box .btn:not(.big){min-height:60px}
 .box h2{color:var(--tinte)}.box p,#tier p,#neu p,#tier .st{color:#5a3a20}
 .box .stars{display:flex;justify-content:center;gap:6px}.box .stars i{font-size:0!important;width:66px;height:66px;background:url(../art/pfoten/stern.webp) center/contain no-repeat!important;filter:grayscale(1) opacity(.35)!important;-webkit-text-stroke:0}.box .stars i.on{filter:none!important}.box .stars i:nth-child(2){margin-top:-10px;width:76px;height:76px}
 .balk{height:26px;border:3px solid var(--k);border-radius:13px;background:#efdcb4;box-shadow:none}.balk i{background:linear-gradient(#ff8b7a,#ef454a);border-radius:0}
-#neu .gr[src*=welt]{border:4px solid var(--k)}
+#neu .gr[src*=land]{border:4px solid var(--k)}
 /* Tierliste auf der Wiese */
 #tiere{color:var(--tinte);background-position:center bottom}#tiere::before{display:none}
-#troll h3,#tliste button,#tteams button{color:var(--tinte);text-shadow:0 0 5px rgba(255,255,255,.55)}
+#troll h3,#tliste button,#tteams button{color:#fff;text-shadow:var(--rand)}
 #tliste img{filter:none}#tliste .fern img{filter:brightness(0) opacity(.3)}
 #tteams .hf{background:none!important;box-shadow:none;border-radius:0;width:92px;height:92px}#tteams .hf span{inset:0;background:none;overflow:visible}#tteams .hf span img{top:auto;bottom:0;height:auto;max-height:100%;max-width:100%}#tteams .hf em{right:-6px}
-html .lm-head.lm-head.bar{background:linear-gradient(#f0cb93,#e2b475)!important;box-shadow:inset 0 -5px 0 #b87a45,0 4px 0 var(--k)!important}.lm-total{color:var(--tinte)!important}.lm-title{color:var(--tinte)!important}
-@media(max-width:380px){.ttl{border-width:8px 11px 11px;border-image-width:8px 11px 11px;padding:0 4px}#hilf{gap:6px}#hilf .hf{width:72px;height:96px!important}#zumpark{width:66px!important}#zumpark img{width:54px!important;height:54px!important}}
+html .lm-head.lm-head.bar{background:linear-gradient(#fff8dc,#ffecc8)!important;box-shadow:0 6px 0 #c07d42,0 10px 0 #5e3519,0 14px 14px rgba(20,40,10,.35)!important}.lm-total{color:var(--tinte)!important}.lm-title{color:var(--tinte)!important}
+@media(max-width:380px){.ttl{padding:0 2px}.ttl b{font-size:21px}.platz{font-size:16px}#hilf{gap:6px}#hilf .hf{width:72px;height:96px!important}#zumpark{width:66px!important}#zumpark img{width:54px!important;height:54px!important}}
 .box .row{margin-top:14px}.box{max-height:96%}
-@media(max-height:620px){#tier .gr{height:84px}#tier h2{font-size:26px}#tier .st{margin:0 0 4px}#tier p{margin-bottom:6px;font-size:16px}#tier .balk{margin-bottom:8px}.box .btn.big,.box .btn:not(.big){min-height:54px}.box .row{margin-top:4px;gap:6px}#tier .box{padding:4px 8px}#sfuss{min-height:84px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}#hilf .hf{height:82px!important;width:66px}#ziele{border-width:9px 14px 10px;border-image-width:9px 14px 10px}#los{min-height:60px}#zumpark img{width:46px!important;height:46px!important}}
-@media (min-width:900px) and (min-aspect-ratio:5/4){#hilf .hf{width:130px;height:150px!important}html.pcwide body>footer.bar #zumpark{width:120px!important;flex-direction:column;gap:0}#zumpark img{width:96px!important;height:96px!important}html.pcwide body>footer.bar,html.pcwide body>header.bar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}body.impark::after{height:190px}}
+@media(max-height:620px){#tier .gr{height:84px}#tier h2{font-size:26px}#tier .st{margin:0 0 4px}#tier p{margin-bottom:6px;font-size:16px}#tier .balk{margin-bottom:8px}.box .btn.big,.box .btn:not(.big){min-height:54px}.box .row{margin-top:4px;gap:6px}#tier .box{padding:4px 8px}#sfuss{min-height:84px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}#hilf .hf{height:82px!important;width:66px}#ziele{border-width:6px 14px 9px}#los{min-height:60px}#zumpark img{width:46px!important;height:46px!important}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){#hilf .hf{width:130px;height:150px!important}html.pcwide body>footer.bar #zumpark{width:120px!important;flex-direction:column;gap:0}#zumpark img{width:96px!important;height:96px!important}html.pcwide body>footer.bar,html.pcwide body>header.bar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 /* ---------- Zuschauen, Spazieren, Schmücken, Fotoalbum ---------- */
 [hidden]{display:none!important}
 /* Unschärfe vorn und hinten wie bei einer Modelleisenbahn */
@@ -215,19 +215,19 @@ html .lm-head.lm-head.bar{background:linear-gradient(#f0cb93,#e2b475)!important;
 body.impark .weichz{display:block}html.grob .weichz{display:none!important}
 .weichz.o{top:0;height:24%;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask:linear-gradient(#000 25%,transparent);mask:linear-gradient(#000 25%,transparent)}
 .weichz.u{bottom:0;height:17%;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask:linear-gradient(transparent,#000 80%);mask:linear-gradient(transparent,#000 80%)}
-.pschild{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;font:700 16px/1 var(--disp);color:var(--tinte);min-width:76px;min-height:84px;cursor:pointer}
-.pschild img{width:60px;height:60px;margin-bottom:-9px;position:relative;z-index:1}
-.pschild b,#guck,#ruhezeile,#dtun button{color:var(--tinte);border:solid transparent;border-width:9px 11px 11px;border-image:url(../art/pfoten/u-leiste.webp) 40 56 52 fill/9px 13px 12px;white-space:nowrap}
-.pschild:active img{transform:scale(.93)}
-#zuschau,#schmuck{position:absolute;bottom:20px;z-index:2}#zuschau{left:10px}#schmuck{right:10px}
+.pschild{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;font:700 17px/1.1 var(--disp);color:#fff;min-width:80px;min-height:84px;cursor:pointer}
+.pschild img{width:60px;height:60px;margin-bottom:-1px;filter:drop-shadow(0 3px 4px rgba(20,40,10,.45))}
+.pschild b{text-shadow:var(--rand);white-space:nowrap}#guck,#ruhezeile,#dtun button{color:var(--tinte);white-space:nowrap}
+
+body.impark #park{z-index:auto}#zuschau,#schmuck{position:absolute;bottom:14px;z-index:3}#zuschau{left:10px}#schmuck{right:10px}
 body.bauzeit #zuschau,body.bauzeit #schmuck{opacity:0;pointer-events:none}
-#guck{position:absolute;z-index:4;top:54px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;min-height:56px;background:none;font:700 17px/1.15 var(--disp);animation:guck 1.5s ease-in-out infinite;padding:0 4px 0 0;max-width:calc(100vw - 20px)}
+#guck{position:absolute;z-index:4;top:54px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;min-height:58px;background:none;font:700 17px/1.15 var(--disp);animation:guck 1.5s ease-in-out infinite;padding:0 4px 0 0;max-width:calc(100vw - 20px)}
 #guck img{width:40px;height:40px;margin:-6px 0 -6px -4px}
 @keyframes guck{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(-5px)}}
 #schau{position:fixed;inset:0;z-index:8;pointer-events:none;display:flex;flex-direction:column}
 #schau header.bar,#swege,#dekol{pointer-events:auto;transition:opacity .5s,transform .5s}
 #schau header.bar{pointer-events:none}#schau header.bar .btn{pointer-events:auto}
-#schau .ttl{max-width:calc(100vw - 150px)}#schau .ttl b{white-space:normal}#schau .ttl span{display:block;white-space:normal;font-size:15px;line-height:1.15}
+#schau .ttl{max-width:none}#schau .ttl b{white-space:normal}#schau .ttl span{display:block;white-space:normal;font-size:15px;line-height:1.15}
 .luecke{width:58px;flex:none}
 #swege{margin-top:auto;display:flex;justify-content:center;gap:14px;padding:0 8px calc(18px + env(safe-area-inset-bottom))}
 body.inschau>header.bar,body.inschau #pfuss,body.inschau #schilder,body.inschau #herz,body.inschau #zuschau,body.inschau #schmuck{visibility:hidden}
@@ -237,14 +237,14 @@ body.ruhig #schau header.bar,body.ruhig #swege{opacity:0;pointer-events:none}bod
 #ruhezeile img{width:72px;height:63px;object-fit:cover;border:3px solid var(--k);border-radius:8px;flex:none}
 #ruhezeile b{display:block;font:700 19px/1.15 var(--disp);white-space:normal}#ruhezeile span{display:block;font-size:16px;font-weight:700;color:#8a2f1c;margin-top:2px}#ruhezeile span:empty{display:none}
 body.ruhig #ruhezeile{bottom:calc(34px + env(safe-area-inset-bottom))}
-#dekol{margin-top:auto;position:relative;padding:30px 0 calc(16px + env(safe-area-inset-bottom));background:url(../art/pfoten/u-hecke.webp) center top/auto 104px repeat-x,linear-gradient(transparent 80px,#2e672e 80px)}
+#dekol{margin-top:auto;position:relative;padding:30px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(22,52,18,.6) 30%,rgba(18,44,16,.88))}
 #dwahl{display:flex;gap:4px;overflow-x:auto;overscroll-behavior:contain;padding:0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}#dwahl::-webkit-scrollbar{display:none}
-#dwahl button{flex:none;width:108px;border:0;background:none;padding:0;color:#fff;font:700 15px/1.1 var(--disp);text-shadow:0 0 3px #16361a,0 1px 3px #16361a,0 0 6px #16361a;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:108px}
+#dwahl button{flex:none;width:108px;border:0;background:none;padding:0;color:#fff;font:700 15px/1.1 var(--disp);text-shadow:var(--rand);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:108px}
 #dwahl img{width:78px;height:78px;pointer-events:none}#dwahl button.zu img{filter:brightness(0) opacity(.45)}#dwahl button:active img{transform:scale(.93)}
 #dtun{position:absolute;left:0;right:0;bottom:100%;display:flex;justify-content:center;gap:8px;padding:0 8px 2px}
-#dtun button{min-height:56px;background:none;font:700 17px/1 var(--disp);padding:0 6px;cursor:pointer}
-#album{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;color:var(--tinte);background:#f3deb4;animation:ovin .25s ease-out}
-#aliste{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 14px calc(28px + env(safe-area-inset-bottom))}
+#dtun button{min-height:58px;background:none;font:700 17px/1 var(--disp);padding:0 2px;cursor:pointer}
+#album{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;color:var(--tinte);background:linear-gradient(#fff3d2,#f6dfb2);animation:ovin .25s ease-out}
+#album .ttl b,#album .ttl span{color:var(--tinte)!important;text-shadow:none!important}#aliste{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 14px calc(28px + env(safe-area-inset-bottom))}
 #aliste h3{margin:18px 0 10px;text-align:center;font:700 19px/1.2 var(--disp)}
 .fotos{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;max-width:1080px;margin:0 auto}
 .fotos button{border:0;padding:8px 8px 10px;background:#fffaf0;color:var(--tinte);font:700 16px/1.2 var(--disp);box-shadow:0 3px 8px rgba(74,44,28,.3);display:block;width:100%;text-align:center;border-radius:3px}
@@ -274,6 +274,6 @@ body.ruhig #ruhezeile{bottom:calc(34px + env(safe-area-inset-bottom))}
 <section id="tiere" hidden><header class="bar"><button class="btn" id="tzu"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Deine Tiere</b></div><div class="hz"><img src="../art/pfoten/herz.webp" alt="Herzen"><span id="hz2"></span></div></header><div id="troll"><h3>Diese Tiere helfen dir im Level</h3><div id="tteams"></div><h3></h3><div id="tliste"></div></div></section>
 <div class="overlay" id="tier" hidden><div class="box"><img class="gr" alt=""><h2></h2><div class="st"></div><div class="balk"><i></i><span></span></div><p></p><div class="row"><button class="btn big" id="tfut"></button><button class="btn" id="tteam">Ins Team</button><button class="btn" id="tback">Zurück</button></div></div></div>
 <div class="overlay" id="neu" hidden><div class="box"><img class="gr" alt=""><h2></h2><p></p><div class="row"><button class="btn big" id="nzu">Weiter</button></div></div></div>
-<script src="../lib/three.min.js"></script><script src="park-modelle.js?v=2"></script><script src="park-bauten.js?v=2"></script><script src="park-welt.js?v=3"></script><script src="park-leben.js?v=1"></script><script src="park-deko.js?v=1"></script><script src="park-schau.js?v=1"></script><script src="park-fx.js?v=1"></script><script src="park.js?v=6"></script>
+<script src="../lib/three.min.js"></script><script src="park-modelle.js?v=3"></script><script src="park-bauten.js?v=3"></script><script src="park-welt.js?v=4"></script><script src="park-leben.js?v=1"></script><script src="park-deko.js?v=1"></script><script src="park-schau.js?v=2"></script><script src="park-fx.js?v=1"></script><script src="park.js?v=7"></script>
 </body>
 </html>

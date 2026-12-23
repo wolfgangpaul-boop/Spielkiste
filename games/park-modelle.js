@@ -5,7 +5,10 @@
 const T=THREE,PI=Math.PI;
 const F={weiss:0xfffaf0,creme:0xffefd2,rot:0xe2483d,orange:0xf58a33,gelb:0xffc93c,gelbh:0xffe27a,gruen:0x5bb04a,gruend:0x3f8f48,gruenh:0x9bd35a,tuerkis:0x35b5a6,blau:0x3f8fd6,blauh:0x9ed7f5,lila:0x9a6fd8,lilah:0xcbb0f2,rosa:0xff94b4,pink:0xf0568f,holz:0xb87a45,holzh:0xd9a263,holzd:0x7f5030,rinde:0x8a5b3a,stein:0xc9c2b4,steind:0x9f988c,dunkel:0x3a2a30,stroh:0xe2b95a,dach:0xd9663c,eis:0xd8f2fb,schnee:0xf6fbff,bambus:0x9cc45a,bambusd:0x6f9a3e,sand:0xe9cd92};
 // ---------- Material ----------
-const stufen=(()=>{const v=[126,126,140,196,204,240,255,255],d=new Uint8Array(32);v.forEach((x,i)=>d.set([x,x,x,255],i*4));const t=new T.DataTexture(d,8,1,T.RGBAFormat);t.needsUpdate=true;return t})();
+// Weicher Verlauf von Licht zu Schatten, die Schattenseite ist ein wenig violett
+const stufen=(()=>{const n=32,d=new Uint8Array(n*4);for(let i=0;i<n;i++){let u=(i/(n-1)-.36)/.5;u=Math.max(0,Math.min(1,u));u=u*u*(3-2*u);d.set([92+163*u,88+167*u,108+147*u,255],i*4)}const t=new T.DataTexture(d,n,1,T.RGBAFormat);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t})();
+// Fleckiges Rauschen für Laub und handbemalte Flächen
+const korn={value:(()=>{const n=64,d=new Uint8Array(n*n*4);let s=7;const z=()=>(s=(s*16807)%2147483647)/2147483647,G=[8,16].map(k=>[k,Array.from({length:k*k},z)]);for(let j=0;j<n;j++)for(let i=0;i<n;i++)G.forEach(([k,v],e)=>{const x=i/n*k,y=j/n*k,a=x|0,b=y|0,f=q=>q*q*(3-2*q),u=f(x-a),w=f(y-b),h=(X,Y)=>v[(Y%k)*k+X%k];d[(j*n+i)*4+e]=255*((h(a,b)*(1-u)+h(a+1,b)*u)*(1-w)+(h(a,b+1)*(1-u)+h(a+1,b+1)*u)*w)});for(let i=0;i<n*n;i++)d[i*4+3]=255;const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.wrapS=t.wrapT=1000;t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t})()};
 const strich={value:new T.Vector2(.004,.002)},zeit={value:0};
 // Wind: alles, was hoch steht, schwankt ein wenig
 const WIND=`
@@ -15,10 +18,23 @@ const WIND=`
  float wph=modelMatrix[3].x*.03+modelMatrix[3].z*.021;
  #endif
  float wst=transformed.y*transformed.y*uWi;transformed.x+=(sin(uT*1.5+wph)+.4*sin(uT*3.7+wph*2.))*wst;transformed.z+=cos(uT*1.2+wph)*wst*.5;`;
-function toon(o,wind){const m=new T.MeshToonMaterial(Object.assign({vertexColors:true,gradientMap:stufen},o||{}));m.onBeforeCompile=s=>{
+function toon(o,wind){const m=new T.MeshToonMaterial(Object.assign({vertexColors:true,gradientMap:stufen},o||{}));m.onBeforeCompile=s=>{s.uniforms.uK=korn;
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vN0;varying float vH;').replace('#include <project_vertex>',`#include <project_vertex>
+ vO=position;vN0=abs(normal);vec4 wO=vec4(transformed,1.);
+ #ifdef USE_INSTANCING
+ wO=instanceMatrix*wO;
+ #endif
+ vH=(modelMatrix*wO).y;`);
   if(wind){s.uniforms.uT=zeit;s.uniforms.uWi={value:wind};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uWi;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+WIND)}
-  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
- vec3 hN=normalize(vNormal);float ra=1.-max(0.,dot(hN,normalize(vViewPosition)));outgoingLight+=diffuseColor.rgb*vec3(.34,.3,.22)*smoothstep(.62,.8,ra)*step(.1,hN.y);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO,vN0;varying float vH;uniform sampler2D uK;')
+  .replace('#include <color_fragment>',`#include <color_fragment>
+ vec3 kw=vN0*vN0;kw/=kw.x+kw.y+kw.z+.001;vec2 k3=texture2D(uK,vO.zy*.034).rg*kw.x+texture2D(uK,vO.xz*.034+.3).rg*kw.y+texture2D(uK,vO.xy*.034+.6).rg*kw.z;float k1=k3.r,k2=k3.g;
+ float gr=smoothstep(.02,.12,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
+ vec3 laub=mix(diffuseColor.rgb*vec3(.66,.76,.72),diffuseColor.rgb*vec3(1.3,1.2,.92),smoothstep(.36,.62,k2*.7+k1*.3));
+ diffuseColor.rgb=mix(diffuseColor.rgb*(.93+.14*k1),laub,gr*.85);
+ diffuseColor.rgb*=mix(vec3(${wind?'.84,.86,.86':'.6,.6,.72'}),vec3(1.),smoothstep(-1.,13.,vH));`)
+  .replace('#include <opaque_fragment>',`
+ vec3 hN=normalize(vNormal);float ra=1.-max(0.,dot(hN,normalize(vViewPosition)));outgoingLight+=diffuseColor.rgb*vec3(.5,.42,.28)*pow(ra,2.2)*smoothstep(-.1,.6,hN.y);
  #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'pt'+(wind||0);return m}
 function kontur(wind){const m=new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide});m.onBeforeCompile=s=>{s.uniforms.uS=strich;if(wind){s.uniforms.uT=zeit;s.uniforms.uWi={value:wind}}
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 nk;uniform vec2 uS;'+(wind?'uniform float uT,uWi;':'')).replace('#include <begin_vertex>','#include <begin_vertex>\n'+(wind?WIND:'')).replace('#include <project_vertex>',`#include <project_vertex>
@@ -31,6 +47,9 @@ function kontur(wind){const m=new T.MeshBasicMaterial({vertexColors:true,side:T.
 const MAT=toon(),KON=kontur(),WMAT=toon(null,.00016),WKON=kontur(.00016);
 // ---------- Baukasten ----------
 const C=new T.Color(),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),P=new T.Vector3(),SK=new T.Vector3();
+const LAUB=c=>{C.set(c);return C.g>C.r*1.12&&C.g>C.b*1.3||C.r>.6&&C.b>.35&&C.g<C.r*.75};
+// Kleiner Ball ohne die Dreiecke, die im großen Ball oder im Boden stecken
+function bueschel(e,r,X,Y,Z,sx,sy,sz,y0){const g=new T.IcosahedronGeometry(e,1),p=g.attributes.position.array,n=g.attributes.normal.array,P=[],N=[];for(let i=0;i<p.length;i+=9){const x=(p[i]+p[i+3]+p[i+6])/3,y=(p[i+1]+p[i+4]+p[i+7])/3,z=(p[i+2]+p[i+5]+p[i+8])/3;if(Math.hypot((x+X*sx)/sx,(y+Y*sy)/sy,(z+Z*sz)/sz)<r*.9||y+Y*sy+y0<0)continue;for(let k=0;k<9;k++){P.push(p[i+k]);N.push(n[i+k])}}const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(new Float32Array(P.length?P:9),3));q.setAttribute('normal',new T.BufferAttribute(new Float32Array(N.length?N:9),3));return q}
 class Bau{constructor(){this.l=[]}
  add(geo,col,x,y,z,o){o=o||{};geo=geo.index?geo.toNonIndexed():geo;for(const k of Object.keys(geo.attributes))if(k!=='position'&&k!=='normal')geo.deleteAttribute(k);
   E.set(o.rx||0,o.ry||0,o.rz||0,'YXZ');M.compose(P.set(x||0,y||0,z||0),Q.setFromEuler(E),SK.set(o.sx||o.s||1,o.sy||o.s||1,o.sz||o.s||1));geo.applyMatrix4(M);
@@ -39,7 +58,8 @@ class Bau{constructor(){this.l=[]}
   geo.setAttribute('color',new T.BufferAttribute(c,3));geo.userData={fein:!!o.fein,licht:col===0xffe27a&&o.v===0&&!o.fein};this.l.push(geo);return this}
  box(w,h,d,col,x,y,z,o){const r=o&&o.r!=null?o.r:Math.min(w,h,d)*.2;return this.add(r<=0?new T.BoxGeometry(w,h,d):new T.RoundedBoxGeometry(w,h,d,1,r),col,x,(y||0)+h/2,z,o)}
  zyl(r0,r1,h,col,x,y,z,o){return this.add(new T.CylinderGeometry(r1,r0,h,o&&o.n||12,1,!!(o&&o.offen)),col,x,(y||0)+h/2,z,o)}
- kugel(r,col,x,y,z,o){const n=o&&o.n||12;return this.add(new T.SphereGeometry(r,n,Math.ceil(n*.66)),col,x,y,z,o)}
+ // Laubkronen (grün, stark schattiert) bekommen Büschel, damit sie nicht wie glatte Bälle wirken
+ kugel(r,col,x,y,z,o){const n=o&&o.n||12;if(PM.glatt&&o&&o.v>=.28&&r>5&&y>0&&LAUB(col)){const sx=o.sx||1,sy=o.sy||1,sz=o.sz||1,N=r>13?11:r>8?8:5;for(let i=0;i<N;i++){const h=1-(i+.5)/N*1.45,w=i*2.4+x*.3+z*.2,q=Math.sqrt(Math.max(0,1-h*h)),e=r*(i%3?.42:.5);C.set(col);const hell=.93+.2*((i*7)%5)/5;C.multiplyScalar(hell);this.add(bueschel(e,r,Math.cos(w)*q*r*.78,h*r*.8,Math.sin(w)*q*r*.78,sx,sy,sz,y),C.getHex(),x+Math.cos(w)*q*r*.78*sx,y+h*r*.8*sy,z+Math.sin(w)*q*r*.78*sz,{v:.3})}return this.add(new T.SphereGeometry(r,8,5),col,x,y,z,o)}return this.add(new T.SphereGeometry(r,n,Math.ceil(n*.66)),col,x,y,z,o)}
  fels(r,col,x,y,z,o){const g=new T.IcosahedronGeometry(r,1),p=g.attributes.position,s=(x*7+z*13+r)%9;for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=1+.13*Math.sin(a/r*3.1+s)*Math.cos(c/r*2.7+s*2)+.07*Math.sin(b/r*4+s*3);p.setXYZ(i,a*k,b*k,c*k)}g.computeVertexNormals();return this.add(g,col,x,y,z,Object.assign({v:.34,sy:.75},o))}
  kegel(r,h,col,x,y,z,o){return this.add(new T.ConeGeometry(r,h,o&&o.n||10),col,x,(y||0)+h/2,z,o)}
  ring(R,r,col,x,y,z,o){return this.add(new T.TorusGeometry(R,r,o&&o.m||6,o&&o.n||18,o&&o.bogen||PI*2),col,x,y,z,Object.assign({rx:PI/2},o))}
@@ -53,7 +73,7 @@ function kante(p,n){const m=new Map(),N=p.length/3,id=new Int32Array(N),S=[];for
  const o=new Float32Array(N*3);for(let i=0;i<N;i++){const j=id[i],l=Math.hypot(S[j],S[j+1],S[j+2])||1;o[i*3]=S[j]/l;o[i*3+1]=S[j+1]/l;o[i*3+2]=S[j+2]/l}return o}
 // fertige Geometrien: g = Körper, k = Kontur (nur große Teile)
 function geos(b,schw){schw=schw==null?5:schw;const gross=g=>{if(g.userData.fein)return false;g.computeBoundingBox();const q=g.boundingBox;return[q.max.x-q.min.x,q.max.y-q.min.y,q.max.z-q.min.z].sort((a,b)=>b-a)[1]>schw};
- const g=T.mergeGeometries(b.l),A=b.l.filter(gross);let k=null;if(A.length){const q=T.mergeGeometries(A);k=new T.BufferGeometry();k.setAttribute('position',q.attributes.position);k.setAttribute('color',q.attributes.color);k.setAttribute('nk',new T.BufferAttribute(kante(q.attributes.position.array,q.attributes.normal.array),3))}return{g,k}}
+ const g=T.mergeGeometries(b.l),A=b.l.filter(gross);let k=null;if(A.length&&!PM.glatt){const q=T.mergeGeometries(A);k=new T.BufferGeometry();k.setAttribute('position',q.attributes.position);k.setAttribute('color',q.attributes.color);k.setAttribute('nk',new T.BufferAttribute(kante(q.attributes.position.array,q.attributes.normal.array),3))}return{g,k}}
 function netz(b,o){o=o||{};if(typeof b==='function'){const u=new Bau();b(u);b=u}const q=geos(b,o.schw),G=new T.Group(),m=new T.Mesh(q.g,o.wind?WMAT:MAT);m.castShadow=o.schatten!==0;m.receiveShadow=o.empf!==0;G.add(m);if(q.k){const k=new T.Mesh(q.k,o.wind?WKON:KON);k.raycast=()=>{};G.add(k)}return G}
 
 // ==================== TIERE ====================
