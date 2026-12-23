@@ -1,4 +1,4 @@
-// Golf: von Hand entworfene Löcher. Baumeister platz(o) und die 18 Löcher des Küstenplatzes. Läuft auch in Node.
+// Golf: von Hand entworfene Löcher. Baumeister platz(o) und die 18 Löcher des Küstenplatzes; die anderen Plätze stehen in golf-plaetze.js. Läuft auch in Node.
 // Ein Entwurf beschreibt die Bahn vom Abschlag (0,0) aus, vorwärts ist -z, 1 Einheit = 2 m. Stellen neben der Bahn stehen als [u,v]:
 // u = Anteil des Wegs (0 Abschlag, 1 Grün), v = seitlich in Einheiten (rechts positiv). Wasser liegt überall auf Höhe 0.
 (function(root){
@@ -6,7 +6,17 @@
 const K=root.GolfKern||require('./golf-kern.js'),{cl,mix,sst,Feld,stab,form,wuerfel,rauschen,GW}=K,PI=Math.PI,RAND=45,RS=5;
 // weiche Kurve durch Stützwerte [[u,Wert],...]
 function kurve(l){return u=>{if(u<=l[0][0])return l[0][1];for(let i=1;i<l.length;i++)if(u<=l[i][0]){const a=l[i-1],b=l[i],t=(u-a[0])/(b[0]-a[0]);return mix(a[1],b[1],t*t*(3-2*t))}return l[l.length-1][1]}}
-function platz(o,opt){opt=opt||{};const sp=opt.spiegel?-1:1,seed=o.seed,N=rauschen(seed+7),N2=rauschen(seed+31),R=wuerfel(seed+5),W=GW[o.w||0];
+// Was ein Platz von sich aus mitbringt; jedes Loch kann es überschreiben
+const STIL=[{},
+ {arten:['tanne','eiche','tanne','birke','tanne','tanne','busch'],wald:[.95,.95],dichte:1.7,duene:2.6,fern:15,ringsum:5},
+ {arten:['kirsch','kirsch','kirsch','bambus','busch'],wald:[.7,.7],dichte:1.5,duene:2.4,fern:13,ringsum:5},
+ {arten:['kaktus','kaktus','savbusch','akazie','savbusch'],wald:[.34,.34],duene:3.4,fern:9,ringsum:6,schnitt:1},
+ {arten:['tanne','tanne','tanne','birke','busch'],wald:[.6,.6],duene:3,fern:26,ringsum:7,mit:.8},
+ {arten:['palme','palme','dschungel','palme','busch'],wald:[.6,.6],duene:1.4,fern:7,ringsum:4,dichte:2,kliff:[[0,9]],schnitt:1}];
+// Umrisse der Bauten aus golf-kulisse.js: [vor, seitlich, Radius, Höhe]
+const FEST={huette:[[0,0,3,5]],holz:[[0,0,1.7,2.1]],hochsitz:[[0,0,1.4,5.6]],torii:[[0,-4.2,.4,6.6],[0,4.2,.4,6.6]],pagode:[[0,0,3.9,14]],teehaus:[[0,0,3.5,5]],stein:[[0,0,1.6,1.7]],bogen:[[0,6.4,2.7,4.6],[0,-6.4,2.7,4.6]],windrad:[[0,0,1.4,9]],zelt:[[0,0,3.3,4.6]],planwagen:[[0,0,1.9,3.2]],chalet:[[0,0,3.7,6]],kreuz:[[0,0,1,4.8]],heu:[[0,0,1.5,2.6]],kuh:[[0,0,.9,2]],tiki:[[0,0,.2,2.6]],laterne:[[0,0,.35,3]],schirm:[[0,0,.2,3]]};
+const BR={busch:1.5,kiefer:2.5,tanne:1.7,birke:1.6,eiche:2.6,kirsch:2.7,bambus:1.5,weide:3,palme:2.2,dschungel:2.4,akazie:3,kaktus:.9,savbusch:1.3},HO={busch:1.7,kiefer:6.6,tanne:7.4,birke:6.4,eiche:6.6,kirsch:5.6,bambus:7,weide:6,palme:7.4,dschungel:5,akazie:5.4,kaktus:3.4,savbusch:1.3};
+function platz(o,opt){opt=opt||{};o={...STIL[o.w||0],...o};const sp=opt.spiegel?-1:1,seed=o.seed,N=rauschen(seed+7),N2=rauschen(seed+31),R=wuerfel(seed+5),W=GW[o.w||0];
  // Mittellinie
  const kn=o.P.map(p=>[p[0]*sp,p[1]]),n=kn.length,P=[];for(let i=0;i<n-1;i++){const p0=kn[Math.max(0,i-1)],p1=kn[i],p2=kn[i+1],p3=kn[Math.min(n-1,i+2)];for(let k=0;k<(i===n-2?13:12);k++){const t=k/12,t2=t*t,t3=t2*t;P.push([0,1].map(c=>.5*(2*p1[c]+(p2[c]-p0[c])*t+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*t2+(3*p1[c]-p0[c]-3*p2[c]+p3[c])*t3)))}}
  const sg=[];let s=0;for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);sg.push({ax:P[i-1][0],az:P[i-1][1],bx:P[i][0],bz:P[i][1],s0:s,l});s+=l}
@@ -20,13 +30,13 @@ function platz(o,opt){opt=opt||{};const sp=opt.spiegel?-1:1,seed=o.seed,N=rausch
  const fl=(l,f)=>(l||[]).map(b=>{const[x,z,a]=punkt(b[0],b[1]);return{f:f||'oval',x,z,a:a+(b[4]||0)*sp,l:b[2],b:b[3],e:1,t:b[5]||1}});
  const bunker=fl((o.bunker||[]).map(b=>[b[0],b[1]+Math.sign(b[1])*.8,b[2]*1.22,b[3]*1.26,b[4],b[5]])),seen=fl(o.see),rau=fl(o.rau),extra=fl(o.bahn);
  const linie=l=>{const q=l.map(p=>punkt(p[0],p[1])),r=[];for(let i=1;i<q.length;i++)r.push({ax:q[i-1][0],az:q[i-1][1],bx:q[i][0],bz:q[i][1]});return r};
- const bach=o.bach?linie(o.bach):[],bb=o.bachb||2.4;
+ const bach=o.bach?(Array.isArray(o.bach[0][0])?o.bach:[o.bach]).flatMap(linie):[],bb=o.bachb||2.4,seeinsel=(o.seeinsel||[]).map(i=>{const[x,z]=punkt(i[0],i[1]);return{x,z,r:i[2]}}),tafel=(o.tafel||[]).map(i=>{const[x,z]=punkt(i[0],i[1]);return{x,z,r:i[2],h:i[3]}});
  // Küste: Linie [x,z], Land liegt links in Laufrichtung (gespiegelt rechts)
  const ku=(o.kueste||[]).map(l=>{const q=l.map(p=>[p[0]*sp,p[1]]),r=[];const a=q[0],b=q[1],y=q[q.length-2],z=q[q.length-1],e=(p,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);return[q[0]+(q[0]-p[0])/d*900,q[1]+(q[1]-p[1])/d*900]};const v=[e(b,a),...q,e(y,z)];for(let i=1;i<v.length;i++)r.push({ax:v[i-1][0],az:v[i-1][1],bx:v[i][0],bz:v[i][1]});return r});
- const inseln=(o.insel||[]).map(i=>{const[x,z]=punkt(i[0],i[1]);return{x,z,r:i[2]}});
- const meer=(x,z)=>{let m=-999;for(const l of ku){let bd=1e9,vz=0;for(const g of l){const d=stab(x,z,g),t=stab.t,k=(g.bx-g.ax)*(z-g.az)-(g.bz-g.az)*(x-g.ax);// an den Ecken entscheidet die Seite, die weiter weg vom Ende liegt
-    if(d<bd-1e-6||d<bd+1e-6&&Math.abs(k)/Math.hypot(g.bx-g.ax,g.bz-g.az)>Math.abs(vz)){bd=d;vz=k/Math.hypot(g.bx-g.ax,g.bz-g.az)}}m=Math.max(m,vz*sp>0?bd:-bd)}for(const i of inseln)m=Math.min(m,Math.hypot(x-i.x,z-i.z)-i.r);return m+N(x*.07,z*.07)*3.4+N2(x*.2,z*.2)*.9};
- const kliff=kurve(o.kliff||[[0,3]]),nass=(x,z)=>{let d=-99;for(const e of seen)d=Math.max(d,form(e,x,z));for(const g of bach)d=Math.max(d,bb-stab(x,z,g));return d>-20?d+N2(x*.13,z*.13)*1.2:d};
+ const inseln=(o.insel||[]).map(i=>{const[x,z]=punkt(i[0],i[1]);const e=i.length>3?punkt(i[3],i[4]):[x,z];return{ax:x,az:z,bx:e[0],bz:e[1],r:i[2],k:i.length>3}});
+ const meer=(x,z)=>{let m=o.atoll?999:-999;for(const l of ku){let bd=1e9,vz=0;for(const g of l){const d=stab(x,z,g),t=stab.t,k=(g.bx-g.ax)*(z-g.az)-(g.bz-g.az)*(x-g.ax);// an den Ecken entscheidet die Seite, die weiter weg vom Ende liegt
+    if(d<bd-1e-6||d<bd+1e-6&&Math.abs(k)/Math.hypot(g.bx-g.ax,g.bz-g.az)>Math.abs(vz)){bd=d;vz=k/Math.hypot(g.bx-g.ax,g.bz-g.az)}}m=Math.max(m,vz*sp>0?bd:-bd)}for(const i of inseln){const d=(i.k?stab(x,z,i):Math.hypot(x-i.ax,z-i.az))-i.r;if(o.atoll){const h=Math.max(8-Math.abs(m-d),0)/8;m=Math.min(m,d)-h*h*2}else m=Math.min(m,d)}return m+N(x*.07,z*.07)*3.4+N2(x*.2,z*.2)*.9};
+ const kliff=kurve(o.kliff||[[0,3]]),nass=(x,z)=>{let d=-99;for(const e of seen)d=Math.max(d,form(e,x,z));for(const g of bach)d=Math.max(d,bb-stab(x,z,g));for(const i of seeinsel)d=Math.min(d,Math.hypot(x-i.x,z-i.z)-i.r);return d>-20?d+N2(x*.13,z*.13)*1.2:d};
  const gruenD=(x,z)=>{const dx=x-GX,dz=z-GZ,u=(dx*gc+dz*gs)/gf[0],v=(-dx*gs+dz*gc)/gf[1],w=Math.atan2(v,u);return(gr*(1+.09*Math.sin(w*2+seed)+.06*Math.sin(w*3+seed*1.7))-Math.hypot(u,v))*Math.min(gf[0],gf[1])};
  // Abschläge: vorn der eigene, dahinter und daneben die anderen
  const tc=Math.cos(ta),ts=Math.sin(ta),tees=[{x:0,z:0,l:4.6,b:3.1,f:0xe2483d,ich:1}];for(const[u,v,f]of o.tees||(o.von>=50?[[-10,-2.5,0xfffaf0],[-3.5,-8.5,0x3f8fd6]]:[[-10,-2.5,0xfffaf0],[11,o.weg===-1?8.5:-8.5,0x3f8fd6]])){const V=v*sp;tees.push({x:tc*u-ts*V,z:ts*u+tc*V,l:3.4,b:2.5,f})}
@@ -38,23 +48,25 @@ function platz(o,opt){opt=opt||{};const sp=opt.spiegel?-1:1,seed=o.seed,N=rausch
    if([A,B,M].some(p=>meer(p[0],p[1])>-16||p[0]>x0-13&&p[0]<x1+13&&p[1]>z0-13&&p[1]<z1+13)||nb.some(k=>Math.hypot(k.M[0]-M[0],k.M[1]-M[1])<46))continue;nb.push({A,B,M,g:[{ax:A[0],az:A[1],bx:M[0],bz:M[1]},{ax:M[0],az:M[1],bx:B[0],bz:B[1]}],r:R.z(7,8.5),s:[1,-1].map(q=>({f:'oval',x:B[0]+Math.cos(w+q*1.7)*10,z:B[1]+Math.sin(w+q*1.7)*10,a:w,l:R.z(3,4.4),b:2.4}))})}}
  const nbF=(x,z)=>{let d=-9;for(const k of nb)for(const g of k.g)d=Math.max(d,k.r-stab(x,z,g)+N(x*.09,z*.09)*1.6);return d},nbG=(x,z)=>{let d=-9;for(const k of nb)d=Math.max(d,6.4-Math.hypot(x-k.B[0],z-k.B[1]));return d},nbS=(x,z)=>{let d=-9;for(const k of nb)for(const e of k.s)d=Math.max(d,form(e,x,z)+N(x*.4,z*.4)*.3);return d};
  const sandD=(x,z)=>{let d=-9;for(const b of bunker)d=Math.max(d,form(b,x,z)+N(x*.3,z*.3)*.75+N2(x*.62,z*.62)*.25);return d>-9?Math.min(d,-gruenD(x,z)-1.1):d},tiefe=(x,z)=>{let bd=-1e9,t=1;for(const b of bunker){const d=form(b,x,z);if(d>bd){bd=d;t=b.t}}return t};
- const bahnD=(x,z,d,s)=>{const u=s/lang,b0=BP(u);let f=b0*(1+.13*N(s*.05,3+(nV>0?5:0)))-d;{const v=(o.von||30)+b0;if(s<v)f=Math.min(f,b0*(1+.13*N(s*.05,3+(nV>0?5:0)))-Math.hypot(v-s,d))}f=Math.min(f,(lang-s)+gr*.6);for(const b of extra)f=Math.max(f,form(b,x,z));for(const b of rau)f=Math.min(f,-form(b,x,z)+N(x*.2,z*.2)*.8);return Math.max(f,gruenD(x,z)+3.2)};
+ const bahnD=(x,z,d,s)=>{const u=s/lang,b0=BP(u);let f=b0*(1+.13*N(s*.05,3+(nV>0?5:0)))-d;{const v=(o.von||30)+b0;if(s<v)f=Math.min(f,b0*(1+.13*N(s*.05,3+(nV>0?5:0)))-Math.hypot(v-s,d))}f=Math.min(f,(lang-s)+gr*.6);for(const b of extra)f=Math.max(f,form(b,x,z));for(const b of rau)f=Math.min(f,-form(b,x,z)+N(x*.2,z*.2)*.8);if(o.schnitt){if(bach.length||seen.length)f=Math.min(f,-nass(x,z)-4.2);if(o.atoll||ku.length)f=Math.min(f,-meer(x,z)-6)}return Math.max(f,gruenD(x,z)+3.2)};
  let hs=null;
  // ---------- Höhe, überall bekannt, auch außerhalb des Spielfelds ----------
- const hoehe=(x,z,d,s)=>{const u=s/lang,b=BP(u);let h=rh+3.4*N(x*.013,z*.013)+1.7*N2(x*.034,z*.034)+.4*N(x*.11,z*.11);h+=fern*sst(60,230,d)*(.25+Math.abs(N(x*.0085+3,z*.0085)))*1.5;h=Math.max(h,1.7);
+ const hoehe=(x,z,d,s)=>{const u=s/lang,b=BP(u);let h=rh+3.4*N(x*.013,z*.013)+1.7*N2(x*.034,z*.034)+.4*N(x*.11,z*.11);h+=fern*sst(60,230,d)*(.25+Math.abs(N(x*.0085+3,z*.0085)))*1.5;if(o.mit)h+=(HP(u)-6)*o.mit*(1-sst(26,120,d));h=Math.max(h,1.7);
   for(const e of huegel){const k=((x-e.x)**2+(z-e.z)**2)/(e.r*e.r);if(k<6)h+=e.h*Math.exp(-k*1.4)}
+  if(o.stufen&&d>b+4){const t=h/o.stufen,f=Math.floor(t);h=mix(h,o.stufen*(f+sst(.8,1,t-f)),sst(b+3,b+9,d))}
+  for(const e of tafel){const k=e.r-Math.hypot(x-e.x,z-e.z)+3*N(x*.06,z*.06)+1.4*N2(x*.17,z*.17);if(k>-3)h+=e.h*(.62*sst(0,2.6,k)+.38*sst(3.4,6,k))+1.2*sst(-3,0,k)}
   const k=1-sst(b+1,b+21,d);if(k>0){const quer=nV*(o.quer||0)*sp;h=mix(h,HP(u)+wel*N(x*.055,z*.055)+.35*wel*N2(x*.14,z*.14)+cl(quer,-3,3),k)}
   // Dünen fassen die Bahn ein
   h+=duene*sst(b+2,b+13,d)*(1-sst(b+24,b+46,d))*cl(.45+1.15*N2(x*.043,z*.043)+.35*N(x*.1,z*.1),0,1.35)*sst(6,26,s+d*.4);
   const g=gruenD(x,z);if(g>-13){const dx=x-GX,dz=z-GZ,l=dx*Math.cos(ga)+dz*Math.sin(ga),v=-dx*Math.sin(ga)+dz*Math.cos(ga);let p=gh+l*ki1+v*ki2*sp+.16*N(x*.13,z*.13);if(st)p+=st*sst(-1.6,1.6,l+v*.35*sp);h=mix(h,p,sst(-12,-1.2,g))}
-  const ms=meer(x,z);if(ms>-14){const kb=kliff(u);h=mix(h,-4,sst(-kb,kb*.55,ms));if(kb<5)h+=.9*N2(x*.33,z*.33)*sst(-kb-1,-kb*.3,ms)*(1-sst(kb*.3,kb,ms))}
+  const ms=meer(x,z);if(ms>-14){const kb=kliff(u);h=mix(h,o.atoll?-1.3-2.7*sst(4,34,ms+5*N(x*.03,z*.03)):-4,sst(-kb,kb*.55,ms));if(kb<5)h+=.9*N2(x*.33,z*.33)*sst(-kb-1,-kb*.3,ms)*(1-sst(kb*.3,kb,ms))}
   const w=nass(x,z);if(w>-15){if(!bach.length)h=mix(h,Math.min(h,1.9),sst(-15,-3,w));h=mix(h,-1.9,sst(bach.length?-3.6:-4.5,1.1,w))}
   if(hs){const e=Math.hypot(x-hs.x,z-hs.z);if(e<17)h=mix(hs.y,h,sst(10,17,e))}
   for(const t of tees){const e=teeD(t,x,z);if(e>-7)h=mix(h,t.y-.75,sst(-7,-2,e));if(e>-2)h=mix(h,t.y,sst(-1.7,-.1,e))}
   return h};
  if(o.haus){const u0=Math.min(1,o.haus[0]),[x,z,a]=punkt(u0,o.haus[1]),e=(o.haus[0]-u0)*lang,q={x:x+Math.cos(a)*e,z:z+Math.sin(a)*e,a};const d=nah(q.x,q.z);q.y=Math.max(4,hoehe(q.x,q.z,d,nS));hs=q}
  const punktH=(x,z)=>{const d=nah(x,z);return hoehe(x,z,d,nS)};
- const L={art:'golf',platz:1,hand:1,ok:true,name:o.n,seed,w:o.w||0,q,par,welt:W,lang,P,x0,z0,x1,z1,loch:{x:GX,z:GZ},start:{x:0,z:0},seen,bunker,fw:10,gr,g:17,hin:[],taler:[],inseln:[],ga,ta,tees,nb,entwurf:o,haus:hs,punkt,kueste:ku.length>0,umland:{h:punktH,F:nbF,G:nbG,S:nbS,meer,RS}};
+ const L={art:'golf',platz:1,hand:1,ok:true,name:o.n,seed,w:o.w||0,q,par,welt:W,lang,P,x0,z0,x1,z1,loch:{x:GX,z:GZ},start:{x:0,z:0},seen,bunker,fw:10,gr,g:17,hin:[],taler:[],inseln:[],ga,ta,tees,nb,entwurf:o,haus:hs,punkt,kueste:ku.length>0||!!o.atoll,umland:{h:punktH,F:nbF,G:nbG,S:nbS,meer,RS}};
  const c=1.25,NS=new Feld(x0,z0,x1,z1,c),NF=L.NF=new Feld(x0,z0,x1,z1,c),NV=new Feld(x0,z0,x1,z1,c);NF.fuelle((x,z,k)=>{const d=nah(x,z);NS.a[k]=nS;NV.a[k]=nV;return d});
  L.S=new Feld(x0,z0,x1,z1,c).fuelle(sandD);L.G=new Feld(x0,z0,x1,z1,c).fuelle((x,z)=>Math.max(-20,gruenD(x,z)));
  L.F=new Feld(x0,z0,x1,z1,c).fuelle((x,z,k)=>{nV=NV.a[k];let f=bahnD(x,z,NF.a[k],NS.a[k]);for(const t of tees)f=Math.max(f,teeD(t,x,z));return cl(f,-9,20)});
@@ -67,11 +79,21 @@ function platz(o,opt){opt=opt||{};const sp=opt.spiegel?-1:1,seed=o.seed,N=rausch
  L.weg=[];if(o.weg!==0){const v=o.weg||1,wv=[];for(let i=0;i<=40;i++){const u=-.02+i/40*1.0,b=BP(u)+4.5+2.2*N2(i*.4,1);let w=mix(6.4,b,sst(.0,.16,u));for(let k=0;k<14;k++){const[x,z]=punkt(u,v*w);if(sandD(x,z)<-2.4&&gruenD(x,z)<-4)break;w+=1}wv.push(w)}for(let r=0;r<4;r++)for(let i=1;i<40;i++)wv[i]=Math.max(wv[i],(wv[i-1]+wv[i+1])/2-.15);wv.forEach((w,i)=>L.weg.push(punkt(-.02+i/40,v*w)))}
  L.Wg=new Feld(x0,z0,x1,z1,c).fuelle((x,z,k)=>{if(!L.weg.length||NF.a[k]>40)return 9;let d=9;for(let i=1;i<L.weg.length;i++){const a=L.weg[i-1],b=L.weg[i];d=Math.min(d,stab(x,z,{ax:a[0],az:a[1],bx:b[0],bz:b[1]}))}return d});
  // ---------- Bäume ----------
- const B=L.baeume=[],frei=(x,z,ab)=>L.F.w(x,z)<-(ab||2.4)&&L.NF.w(x,z)>10.5&&L.G.w(x,z)<-5&&L.S.w(x,z)<-1.4&&L.H.w(x,z)>1.4&&L.Wg.w(x,z)>1.9&&Math.hypot(x,z)>7&&!(hs&&Math.hypot(x-hs.x,z-hs.z)<12)&&tees.every(t=>Math.hypot(x-t.x,z-t.z)>6),rein=(x,z,g,art,solo)=>{const e=[];L.H.grad(x,z,e);if(Math.hypot(e[0],e[1])>1)return;const br={busch:1.5,kiefer:2.5,tanne:1.7,birke:1.6,eiche:2.6}[art]||2,ho={busch:1.7,kiefer:6.6,tanne:7.4,birke:6.4,eiche:6.6}[art]||6;if(B.some(b=>Math.hypot(b.x-x,b.z-z)<(b.r+br*g)*.62))return;B.push({x,z,g,k:R(),r:br*g,h:ho*g,y:L.H.w(x,z),art,solo})};
+ const B=L.baeume=[],frei=(x,z,ab)=>L.F.w(x,z)<-(ab||2.4)&&L.NF.w(x,z)>10.5&&L.G.w(x,z)<-5&&L.S.w(x,z)<-1.4&&L.H.w(x,z)>1.4&&L.Wg.w(x,z)>1.9&&Math.hypot(x,z)>7&&!(hs&&Math.hypot(x-hs.x,z-hs.z)<12)&&tees.every(t=>Math.hypot(x-t.x,z-t.z)>6),rein=(x,z,g,art,solo)=>{const e=[];L.H.grad(x,z,e);if(Math.hypot(e[0],e[1])>1)return;const br=BR[art]||2,ho=HO[art]||6;if(B.some(b=>Math.hypot(b.x-x,b.z-z)<(b.r+br*g)*.62))return;B.push({x,z,g,k:R(),r:br*g,h:ho*g,y:L.H.w(x,z),art,solo})};
+ const arten=o.arten||['kiefer','kiefer','kiefer','busch','busch','tanne'],klein=a=>a==='busch'||a==='savbusch';
  // Gruppen von Hand: [u,v,Radius,Anzahl,Art]
- for(const[u,v,r,nn,art]of o.baum||[]){const[x,z]=punkt(u,v);for(let i=0;i<nn;i++){const a=R()*2*PI,d=nn===1?0:r*Math.sqrt(R()),X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(nn===1||frei(X,Z))rein(X,Z,R.z(.85,1.25),art||'kiefer',nn===1)}}
+ for(const[u,v,r,nn,art]of o.baum||[]){const[x,z]=punkt(u,v);for(let i=0;i<nn;i++){const a=R()*2*PI,d=nn===1?0:r*Math.sqrt(R()),X=x+Math.cos(a)*d,Z=z+Math.sin(a)*d;if(nn===1||frei(X,Z))rein(X,Z,R.z(.85,1.25),art||arten[0],nn===1)}}
  // Wald an den Seiten: Dichte links und rechts
- {const[wl,wr]=o.wald||[.5,.5],arten=o.arten||['kiefer','kiefer','kiefer','busch','busch','tanne'],m=Math.round((x1-x0)*(z1-z0)/52);for(let i=0;i<m;i++){const x=R.z(x0+2,x1-2),z=R.z(z0+2,z1-2),d=NF.w(x,z),k=NV.w(x,z)*sp>0?wr:wl;if(R()>k||N2(x*.045+4,z*.045)<.35-k*.9)continue;const art=R.w(arten);if(NS.w(x,z)<30&&d<9+(art==='busch'?0:3)||!frei(x,z,art==='busch'?3:5))continue;rein(x,z,R.z(.8,1.3),art)}}
+ {const[wl,wr]=o.wald||[.5,.5],m=Math.round((x1-x0)*(z1-z0)/52*(o.dichte||1));for(let i=0;i<m;i++){const x=R.z(x0+2,x1-2),z=R.z(z0+2,z1-2),d=NF.w(x,z),k=NV.w(x,z)*sp>0?wr:wl;if(R()>k||N2(x*.045+4,z*.045)<.35-k*.9)continue;const art=R.w(arten);if(NS.w(x,z)<30&&d<9+(klein(art)?0:3)||!frei(x,z,klein(art)?3:5))continue;rein(x,z,R.z(.8,1.3),art)}}
+ // Bauten und Felsen sind fest: Der Ball prallt ab, und kein Baum wächst hinein
+ L.fest=[];L.tore=[];L.pfahl=[];if(hs)L.fest.push({x:hs.x,z:hs.z,y:hs.y,r:5,h:6});
+ for(const[t,u,v,dr,gr]of o.sachen||[]){const f=FEST[t];if(!f)continue;const w=cl(u,0,1),k=gr||1,[px,pz,a]=punkt(w,v),X=px+Math.cos(a)*(u-w)*lang,Z=pz+Math.sin(a)*(u-w)*lang,ry=-a+(dr||0)+(t==='torii'?0:PI),c=Math.cos(ry),s=Math.sin(ry),in_=(x,z)=>x>x0&&x<x1&&z>z0&&z<z1;if(!in_(X,Z))continue;const y=L.H.w(X,Z);
+  for(const[lx,lz,r,h]of f)L.fest.push({x:X+(lx*c+lz*s)*k,z:Z+(-lx*s+lz*c)*k,y,r:r*k,h:h*k,t});if(t==='torii')L.tore.push({x:X,z:Z,y,a,k})}
+ // Pfahlhäuser: Ihr Steg (12 lang) zeigt zum nächsten Strand und reicht bis dorthin
+ {const land=(x,z)=>(x>x0&&x<x1&&z>z0&&z<z1?L.H.w(x,z):punktH(x,z))>.55;for(const[t,u,v]of o.sachen||[]){if(t!=='pfahl')continue;const w=cl(u,0,1),[px,pz,a]=punkt(w,v);let X=px+Math.cos(a)*(u-w)*lang,Z=pz+Math.sin(a)*(u-w)*lang,be=null;
+  for(let i=0;i<48;i++){const q=i/24*PI,c=Math.cos(q),s=Math.sin(q);for(let d=0;d<(be?be.d:70);d+=.5)if(land(X+c*d,Z+s*d)){be={d,q};break}}if(!be)continue;const c=Math.cos(be.q),s=Math.sin(be.q),e=be.d-12.2;X+=c*e;Z+=s*e;
+  if([[0,0],[4,0],[-4,0],[0,4],[0,-4]].some(k=>land(X+k[0],Z+k[1]))||L.pfahl.some(k=>Math.hypot(k.x-X,k.z-Z)<9))continue;L.pfahl.push({x:X,z:Z,a:be.q});L.fest.push({x:X,z:Z,y:.3,r:3.2,h:6,t})}}
+ if(L.fest.length)L.baeume=B.filter(b=>!L.fest.some(f=>f.t!=='torii'&&Math.hypot(b.x-f.x,b.z-f.z)<f.r+b.r*.8));
  // Ballons mit Talern, weit genug weg vom Abschlag
  for(const[u,v,h]of o.ballon||(par===3?[[.55,-3,13],[.8,4,9]]:[[.3,3,15],[.58,-4,12],[.86,3,10]])){const[x,z]=punkt(u,v);L.taler.push({x,z,y:Math.max(0,L.H.w(x,z))+h,ball:1})}
  L.nass=null;if(L.H.w(L.loch.x,L.loch.z)<.8)L.ok=false;return L}
@@ -101,6 +123,6 @@ const KUESTE=[
  {n:'Heimkehr zum Clubhaus',par:4,q:.8,P:[[0,0],[-3,-54],[10,-106],[6,-156]],H:[[0,13],[.15,10],[.35,5],[.6,4],[.8,6.4],[1,10]],B:[[0,9],[.36,13],[.6,11.5],[1,10]],see:[[.72,-19,17,9,.15]],gr:12,gf:[1.1,1,0],bunker:[[.36,15,5,3,.2],[.42,17,3.6,2.6,-.3],[.6,13,4.4,3,.3],[.9,13,5,3,.3],[1.02,-15,4.4,2.8,.1]],wald:[.45,.45],huegel:[[.5,38,18,9],[.3,-36,18,8]],baum:[[.5,26,7,6],[.88,-24,7,6]],haus:[1.2,4],loch:[3,-3],gruen:[.03,.015,.6],kueste:[[[-98,-340],[-80,-180],[-90,-90],[-78,60]]],wind:[1.8,RE],gaeste:1}
 ];
 KUESTE.forEach((o,i)=>{o.seed=90101+i*37;o.w=0;if(o.par>3){const g=p=>[p[0]*1.14,p[1]*1.14];o.P=o.P.map(g);o.kueste=o.kueste&&o.kueste.map(l=>l.map(g))}});
-K.HANDG=[...KUESTE.map(o=>opt=>platz(o,opt))];K.platz=platz;K.KUESTE=KUESTE;K.PLATZ0=[KUESTE];
+K.HANDG=[];K.LOECHER=[];K.platz=platz;K.nimmPlatz=l=>{for(const o of l){K.LOECHER.push(o);K.HANDG.push(opt=>platz(o,opt))}};K.nimmPlatz(KUESTE);
 if(typeof module!=='undefined')module.exports=K;
 })(typeof window!=='undefined'?window:globalThis);

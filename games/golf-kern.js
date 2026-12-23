@@ -300,7 +300,8 @@ class Spiel{
  trag(o,P,kg){const b=this.b;let l=0;const S=[0];for(let k=1;k<P.length;k++)S.push(l+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));this.weg={art:'trag',o,P,S,l,s:0,t:0,kg};b.vx=b.vz=b.vy=0;b.luft=false;this.ereignis('trag',{o,kg,x:b.x,z:b.z})}
  golf(h){const b=this.b,L=this.L,r=this.r,g=_g;this.lauf+=h;
   if(b.luft){const ho=cl((b.y-L.H.w(b.x,b.z))/9,0,1);b.vx+=L.wind.x*.34*ho*h;b.vz+=L.wind.z*.34*ho*h;b.vy-=L.g*h;b.x+=b.vx*h;b.z+=b.vz*h;b.y+=b.vy*h;this.nimmTaler();
-   for(const q of L.baeume){const dx=b.x-q.x,dz=b.z-q.z,dd=dx*dx+dz*dz;if(dd>9)continue;const y=b.y-q.y;if(y>q.h*1.15||y<0)continue;const kr=y>q.h*.36,rr=kr?q.r*(1-.45*(y/q.h-.36)):.32*q.g+r;if(dd<rr*rr){if(kr){if(b.krone!==q){b.krone=q;b.vx*=.3;b.vz*=.3;b.vy*=.35;this.ereignis('krone',{x:b.x,y:b.y,z:b.z,o:q})}}else this.stamm(q,dx,dz,Math.sqrt(dd),rr)}}
+   for(const q of L.baeume){const dx=b.x-q.x,dz=b.z-q.z,dd=dx*dx+dz*dz;if(dd>9)continue;const y=b.y-q.y;if(y>q.h*1.15||y<0)continue;const kr=y>q.h*.36,rr=kr?q.r*(1-.45*(y/q.h-.36)):.32*q.g+r;if(dd<rr*rr){if(kr){if(b.krone!==q&&!(q.h<3&&this.nebenBusch(q))){b.krone=q;b.vx*=.3;b.vz*=.3;b.vy*=.35;this.ereignis('krone',{x:b.x,y:b.y,z:b.z,o:q})}}else this.stamm(q,dx,dz,Math.sqrt(dd),rr)}}
+   if(L.fest)this.bauten(true);
    // Fahnenstange
    const l=L.loch,fx=b.x-l.x,fz=b.z-l.z;if(fx*fx+fz*fz<.07&&b.y<L.H.w(l.x,l.z)+4.4&&!b.stange){b.stange=1;b.vx*=-.18;b.vz*=-.18;b.vy=Math.min(b.vy*.3,0);this.ereignis('stange',{x:l.x,z:l.z,y:b.y})}
    const bo=L.H.w(b.x,b.z)+r;if(b.y<=bo){const bd=boden(L,b.x,b.z);if(bd==='wasser'||bd==='aus'){b.y=bd==='wasser'?.1:bo;this.zurueck(bd==='wasser'?'platsch':'aus');return}
@@ -312,8 +313,13 @@ class Spiel{
    if(this.lauf>16){b.luft=false}return}
   const bd=boden(L,b.x,b.z);if(bd==='wasser'){this.zurueck('platsch');return}if(bd==='aus'){this.zurueck('aus');return}
   L.H.grad(b.x,b.z,g);const q=1+g[0]*g[0]+g[1]*g[1];const gl=Math.hypot(g[0],g[1])*L.g*.62,gk=(bd==='gruen'&&gl>1.35?1.35/gl:1)*L.g*.62;/* auf dem Grün bleibt jeder Ball einmal liegen */b.vx-=gk*g[0]/q*h;b.vz-=gk*g[1]/q*h;const v=Math.hypot(b.vx,b.vz),mu=REIB[bd]*(L.platz&&bd==='bahn'?1.3:1),ab=(mu+v*.05)*h;if(v>ab){b.vx-=b.vx/v*ab;b.vz-=b.vz/v*ab}else b.vx=b.vz=0;
-  b.x+=b.vx*h;b.z+=b.vz*h;b.y=L.H.w(b.x,b.z)+r;for(const q of L.baeume){const dx=b.x-q.x,dz=b.z-q.z,dd=dx*dx+dz*dz,rr=.32*q.g+r;if(dd<rr*rr)this.stamm(q,dx,dz,Math.sqrt(dd),rr)}
+  b.x+=b.vx*h;b.z+=b.vz*h;b.y=L.H.w(b.x,b.z)+r;for(const q of L.baeume){const dx=b.x-q.x,dz=b.z-q.z,dd=dx*dx+dz*dz,rr=.32*q.g+r;if(dd<rr*rr&&!(q.h<3&&this.nebenBusch(q)))this.stamm(q,dx,dz,Math.sqrt(dd),rr)}if(L.fest)this.bauten(false);
   if(this.loch(h,7))return;const w=Math.hypot(b.vx,b.vz);if(w<.12&&(bd==='gruen'||Math.hypot(g[0],g[1])*L.g*.62<mu*1.02)||this.lauf>26){this.still+=h;if(this.still>.1)this.halt()}else this.still=0}
+ // Ein Busch, in dem Ball oder Figur beim Schlag stehen, macht für diesen Schlag Platz (die Bühne blendet ihn aus)
+ nebenBusch(q){return Math.hypot(q.x-this.alt.x,q.z-this.alt.z)<q.r+2}
+ // Feste Bauten im großen Golf: seitlich abprallen, vom Dach herunterspringen; der Balken der Tore wirft den Ball zurück
+ bauten(luft){const b=this.b,L=this.L,r=this.r;for(const q of L.fest){const dx=b.x-q.x,dz=b.z-q.z,dd=dx*dx+dz*dz,rr=q.r+r;if(dd>=rr*rr||b.y>q.y+q.h+r)continue;if(luft&&b.y>q.y+q.h-.6&&b.vy<0){const d=Math.sqrt(dd)||1;b.y=q.y+q.h+r;b.vy=Math.max(1.5,-b.vy*.35);b.vx=b.vx*.5+dx/d*1.6;b.vz=b.vz*.5+dz/d*1.6;this.ereignis('stamm',{v:3,x:b.x,z:b.z,o:q})}else this.stamm(q,dx,dz,Math.sqrt(dd),rr)}
+  if(luft)for(const q of L.tore){const c=Math.cos(q.a),s=Math.sin(q.a),dx=b.x-q.x,dz=b.z-q.z,u=dx*c+dz*s,v=-dx*s+dz*c,y=b.y-q.y,e=.45*q.k+r;if(Math.abs(u)>e||Math.abs(v)>5.8*q.k||y<4.6*q.k-r||y>7*q.k+r)continue;const vu=b.vx*c+b.vz*s;if(vu*u>0)continue;b.vx-=1.4*vu*c;b.vz-=1.4*vu*s;this.ereignis('stamm',{v:Math.abs(vu),x:b.x,z:b.z,o:q})}}
  stamm(q,dx,dz,d,rr){const b=this.b,nx=dx/(d||1),nz=dz/(d||1);b.x=q.x+nx*rr;b.z=q.z+nz*rr;const vn=b.vx*nx+b.vz*nz;if(vn<0){b.vx-=1.45*vn*nx;b.vz-=1.45*vn*nz;this.ereignis('stamm',{v:-vn,x:b.x,z:b.z,o:q})}}
 }
 // Wie weit es auf einer Schiene von Punkt i bis Punkt j noch hinaufgeht
@@ -346,10 +352,10 @@ function golfTempo(L,b,s,p){if(s.p){const d=Math.max(.4,s.c*p),bd=boden(L,b.x,b.
 // ---------- Vorschau: wohin rollt oder fliegt der Ball? ----------
 // Minigolf: Weg bis l Einheiten, Banden inbegriffen. Golf: Flugbahn ohne Wind bis zur Landung, beim Putten der Weg auf dem Grün
 function vorschau(S,dx,dz,p,k){const L=S.L,V=new Spiel(L).wie(S);V.stumm=1;V.ohne=1;V.t=S.t;V.T=[];V.leg(S.b.x,S.b.z);const P=[[S.b.x,S.b.y,S.b.z]];V.schlag(dx,dz,p,k);
- const w=L.wind,golf=L.art==='golf',putt=golf&&SCHL[k].p,B=L.baeume;if(golf){L.wind={x:0,z:0};if(!putt)L.baeume=[]}
+ const w=L.wind,golf=L.art==='golf',putt=golf&&SCHL[k].p,B=L.baeume,fe=L.fest;if(golf){L.wind={x:0,z:0};if(!putt){L.baeume=[];L.fest=null}}
  const max=putt?6+p*12:golf?1e9:3+p*3.6;let l=0,n=0;const f=L.art==='golf'&&!putt?6:4;
  while(n++<3600){V.fein(1/240);const b=V.b;if(b.ruhe||V.fertig||V.weg)break;if(n%f===0){const q=P[P.length-1];l+=Math.hypot(b.x-q[0],b.z-q[2]);P.push([b.x,b.y,b.z]);if(l>max)break}if(golf&&!putt&&b.gelandet)break}
- if(golf){L.wind=w;L.baeume=B}return P}
+ if(golf){L.wind=w;L.baeume=B;L.fest=fe}return P}
 // Schläger, der zum Ziel passt
 function schlaegerWahl(S){const L=S.L,b=S.b,bd=boden(L,b.x,b.z),d=Math.hypot(L.loch.x-b.x,L.loch.z-b.z)+(L.platz?(L.H.w(L.loch.x,L.loch.z)-L.H.w(b.x,b.z))*.9:0);/* bergauf braucht man mehr Schläger */if(bd==='gruen'||bd==='bahn'&&d<13&&L.G.w(b.x,b.z)>-3)return 6;const tee=Math.hypot(b.x-L.start.x,b.z-L.start.z)<1;let w=5;for(let i=5;i>=(tee?0:1);i--){w=i;if(SCHL[i].c*lageF(L,b,SCHL[i])>=d*.98)break}return bd==='sand'?Math.max(w,3):w}
 // Richtung, in die man vom Ball aus schauen soll
