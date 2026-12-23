@@ -13,7 +13,7 @@
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
 <script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script>
-<script src="golf-daten.js?v=2"></script><script src="golf-kern.js?v=3"></script><script src="golf-modelle.js?v=2"></script><script src="golf-welt.js?v=2"></script>
+<script src="golf-daten.js?v=2"></script><script src="golf-kern.js?v=3"></script><script src="golf-modelle.js?v=2"></script><script src="golf-welt.js?v=3"></script>
 <style>
 html{background:#4f9a45;position:fixed;inset:0;overflow:hidden}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;color:#fffaf0;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:Spielschrift,serif}
@@ -31,7 +31,7 @@ html.pcwide body>main#buehne{margin:0}#buehne{position:absolute;inset:0;overflow
 #buehne.leise #fuss{transform:translateY(120%);opacity:0}#fuss .btn{pointer-events:auto;min-height:52px;padding:0 14px;font-size:17px;white-space:nowrap}
 #schl{justify-self:center;display:grid;grid-template-columns:52px minmax(84px,auto) 52px;white-space:nowrap;align-items:center;pointer-events:auto}#schl[hidden]{display:none}#schl button{width:52px;height:52px;border:0;background:none;padding:0;display:grid;align-items:center;justify-items:end}#schl button:last-child{justify-items:start}#schl button i{width:0;height:0;border:solid transparent;border-width:13px 17px;border-left-color:var(--creme);border-right-width:0;filter:drop-shadow(0 0 1px rgb(var(--nacht))) drop-shadow(0 1px 1px rgb(var(--nacht))) drop-shadow(0 0 2px rgb(var(--nacht)))}#schl button:first-child i{transform:scaleX(-1)}#schl button:active i{opacity:.6}#schl button:disabled{opacity:0}
 #sn{text-align:center;line-height:1.1}#sn b{display:block;font-size:20px}#sn span{font-size:18px}
-#tipp{position:absolute;left:24px;right:24px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;text-align:center;font-size:20px;line-height:1.35;text-wrap:balance;pointer-events:none;transition:opacity .3s;max-width:440px;margin:auto}#tipp.weg,#tipp.zieht{opacity:0}
+#tipp{position:absolute;left:24px;right:24px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;text-align:center;font-size:20px;line-height:1.35;text-wrap:balance;pointer-events:none;transition:opacity .3s;max-width:440px;margin:auto}#zm{position:absolute;left:0;top:0;z-index:2;font-size:19px;pointer-events:none;white-space:nowrap}#zm[hidden]{display:none}#tipp.weg,#tipp.zieht{opacity:0}
 #flug{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}#flug>*{position:absolute;left:0;top:0;will-change:transform}#flug img{width:40px;height:40px}.ruf{font-size:min(54px,13vw);white-space:nowrap}.ruf.mittel{font-size:34px}.ruf.klein{font-size:30px}.ruf.gut{color:var(--sonne)}
 #lade{position:absolute;inset:0;z-index:20;background:#4f9a45;transition:opacity .4s;pointer-events:none;display:grid;place-items:center}#lade.weg{opacity:0}#lade img{width:150px;height:150px;animation:hops .7s ease-in-out infinite alternate}@keyframes hops{to{transform:translateY(-26px)}}
 /* Startbild: zwei Welten, in jede kann man direkt hineinspielen */
@@ -63,7 +63,7 @@ html.pcwide body>main#buehne{margin:0}#buehne{position:absolute;inset:0;overflow
 <main id="buehne"><canvas id="cv"></canvas>
 <header class="bar"><button class="btn" id="back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i></button><div id="kopf" class="st"><b></b><span></span></div><button class="btn" id="snd"></button></header>
 <div id="lage" class="st"><span id="weit"></span><span id="wind" hidden><svg viewBox="-24 -24 48 48" aria-hidden="true"><path d="M-17-5H2V-15L20 0 2 15V5H-17Z" fill="#fffaf0" stroke="#0a2c1e" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke"/></svg><em style="font-style:normal"></em></span></div>
-<div id="tipp" class="st weg"></div>
+<b id="zm" class="st" hidden></b><div id="tipp" class="st weg"></div>
 <div id="fuss" class="bar" style="background:none;box-shadow:none"><button class="btn" id="lvbtn">Menü</button><div id="schl" hidden><button aria-label="Längerer Schläger"><i></i></button><div id="sn" class="st"><b></b><span></span></div><button aria-label="Kürzerer Schläger"><i></i></button></div><span id="luecke" hidden></span><button class="btn" id="ueber">Überblick</button></div>
 <div id="flug"></div>
 <div id="kab" role="dialog" aria-label="Umkleide" hidden><div class="kopf bar" style="background:none;box-shadow:none"><button class="btn" id="kzu"><i class="ar" aria-hidden="true"></i>Zurück</button><span class="tal st" id="kst"></span></div><h2 class="st" id="kn"></h2><div id="tabs"><button data-t="g">Figuren</button><button data-t="b">Bälle</button></div><div id="wahl"></div><button class="rasen" id="nimm"></button></div>
@@ -94,7 +94,7 @@ const summ=ms=>{try{navigator.vibrate&&Sound.mode!==2&&navigator.vibrate(ms)}cat
 // ---------- Bahn laden ----------
 const TW={mini:4,golf:8};
 function load(a,n,cfg){art=a;level=n;save.art=a;$('win').hidden=true;if(!K.istFrei(n)){buch().level=n;save.frei=null}else{fcfg=cfg||fcfg;save.frei={a,n,...fcfg}}keep();
- L=K.level(a,n,K.istFrei(n)?fcfg:null);S=new K.Spiel(L);B.baue(L);B.ball.visible=true;stand=null;zug=null;ueb=0;pauseT=0;geld=0;B.band.visible=false;fahne.visible=false;G.jubel=G.gram=0;
+ L=K.level(a,n,K.istFrei(n)?fcfg:null);S=new K.Spiel(L);B.baue(L);B.ball.visible=true;stand=null;zug=null;ueb=0;pauseT=0;geld=0;weg();G.jubel=G.gram=0;
  $('kopf').firstChild.textContent=K.istFrei(n)?'Freies Spiel':Wn()+' '+n;$('schl').hidden=mini();$('luecke').hidden=!mini();$('weit').innerHTML='';$('wind').hidden=true;kopf();
  bereit(1);stelle(1)}
 function kopf(hops){const s=$('kopf').lastChild;s.textContent=`Par ${L.par} · ${S.schlaege===1?'1 Schlag':S.schlaege+' Schläge'}`;if(hops){s.classList.remove('neu');void s.offsetWidth;s.classList.add('neu')}}
@@ -124,6 +124,7 @@ function tipps(erst){const t=save.tips;let s='';demo=0;if(!t[art]){s=mini()?MAUS
 
 // ---------- Zielen: Finger zurückziehen wie bei einer Schleuder ----------
 const cv=$('cv'),schuss={dx:0,dz:-1,p:0};let schwT=0,schwD=.2,schlagT=0;
+function weg(){B.bandWeg();fahne.visible=false;$('zm').hidden=true}
 const fahne=(()=>{const f=M.fahne(3.2,0xffb52e,2);f.g.traverse(o=>{if(o.isMesh)o.castShadow=false});B.s.add(f.g);f.g.visible=false;return{get visible(){return f.g.visible},set visible(v){f.g.visible=v},f}})();
 // Der Ball fliegt genau entgegen dem Zug, auf dem Boden gerechnet: Was man auf dem Bild sieht, stimmt auf der Bahn.
 // Mit der Maus zeigt man zuerst auf das Ziel, dann zieht man den Schläger zurück. Seitliches Zittern beim Zurückziehen ändert die Richtung nur fein.
@@ -133,7 +134,7 @@ function ballBild(cam){const b=S.b,p=B.schirm(b.x,b.y,b.z);return p}
 function zeige(x,y){const p=ballBild();if(Math.hypot(x-p.x,y-p.y)<26)return null;const q=B.strahl(x,y,S.b.y),dx=q[0]-S.b.x,dz=q[1]-S.b.z,l=Math.hypot(dx,dz);return l>.05?[dx/l,dz/l]:null}
 function greif(id,x,y,m){const p=ballBild();zug={id,ax:x,ay:y,x,y,m,w:winkel(zi||ri),bx:p.x,by:p.y,cam:B.cam.clone(),h:[[performance.now(),x,y]],nah:!m||Math.hypot(x-p.x,y-p.y)<26};
  // so viel Weg, wie bis zum Bildrand Platz ist
- const r=nachHinten(),raum=Math.min(r[0]>.01?(innerWidth-x)/r[0]:r[0]<-.01?-x/r[0]:1e9,r[1]>.01?(innerHeight-y)/r[1]:r[1]<-.01?-y/r[1]:1e9)-10;zug.len=Math.min(m?cl(innerHeight*.36,170,320):cl(innerHeight*.25,130,215),Math.max(120,raum));demo=0;schuss.p=0;schuss.dx=Math.cos(zug.w);schuss.dz=Math.sin(zug.w)}
+ const r=nachHinten(),raum=Math.min(r[0]>.01?(innerWidth-x)/r[0]:r[0]<-.01?-x/r[0]:1e9,r[1]>.01?(innerHeight-y)/r[1]:r[1]<-.01?-y/r[1]:1e9)-10;zug.len=Math.min(m?cl(innerHeight*.36,170,320):cl(innerHeight*.25,130,215),Math.max(120,raum));zug.r=!m||zug.nah?[0,1]:r;zug.k=zug.s=0;zug.v=400;zug.lx=x;zug.ly=y;zug.lt=0;demo=0;schuss.p=0;schuss.dx=Math.cos(zug.w);schuss.dz=Math.sin(zug.w)}
 // Bildrichtung vom Ziel zum Ball
 function nachHinten(){const k=mini()?1:4,q=B.schirm(S.b.x+Math.cos(zug.w)*k,S.b.y,S.b.z+Math.sin(zug.w)*k),x=zug.bx-q.x,y=zug.by-q.y,l=Math.hypot(x,y)||1;return[x/l,y/l]}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===2&&state==='ziel'&&!zug){orbit={x:e.clientX,d:dreh,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
@@ -142,18 +143,24 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===2&&
  if(e.pointerType==='mouse'){maus=[e.clientX,e.clientY];const z=zeige(...maus);if(z)zi=z}greif(e.pointerId,e.clientX,e.clientY,e.pointerType==='mouse');cv.style.cursor='grabbing';try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 const mitte=()=>{let s=0;for(const x of finger.values())s+=x;return s/finger.size};
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')maus=[e.clientX,e.clientY];if(finger.has(e.pointerId))finger.set(e.pointerId,e.clientX);if(orbit){dreh=orbit.d-((orbit.zwei?mitte():e.clientX)-orbit.x)*.006;return}
- if(zug&&zug.id===e.pointerId){for(const q of e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e])zug.h.push([performance.now(),q.clientX,q.clientY]);if(zug.h.length>60)zug.h.splice(0,30);zug.x=e.clientX;zug.y=e.clientY;zug.neu=1}});
-function abbruch(){zug=null;B.band.visible=fahne.visible=false;schuss.p=0;cv.style.cursor=''}
+ if(zug&&zug.id===e.pointerId){for(const q of e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]){const t=q.timeStamp||performance.now();if(!mini())fein(q.clientX,q.clientY,t);zug.h.push([performance.now(),q.clientX,q.clientY,zug.k,zug.s])}if(zug.h.length>60)zug.h.splice(0,30);zug.x=e.clientX;zug.y=e.clientY;zug.neu=1}});
+function abbruch(){zug=null;weg();schuss.p=0;cv.style.cursor=''}
 const hoch=e=>{finger.delete(e.pointerId);if(orbit&&(!orbit.zwei||finger.size<2)){if(!finger.size)orbit=null;return}
  if(!zug||zug.id!==e.pointerId)return;if(e.type==='pointercancel'){abbruch();return}zug.x=e.clientX;zug.y=e.clientY;
  // Beim Loslassen zuckt die Hand: Es zählt die Stelle, an der der Zug kurz vorher ruhte
- const t=performance.now(),H=zug.h;for(let i=H.length-1;i>=0;i--)if(t-H[i][0]>=70){if(Math.hypot(H[i][1]-zug.x,H[i][2]-zug.y)<(zug.m?7:13)){zug.x=H[i][1];zug.y=H[i][2]}break}
+ const t=performance.now(),H=zug.h;for(let i=H.length-1;i>=0;i--)if(t-H[i][0]>=70){if(Math.hypot(H[i][1]-zug.x,H[i][2]-zug.y)<(zug.m?7:13)){zug.x=H[i][1];zug.y=H[i][2];if(H[i].length>3){zug.k=H[i][3];zug.s=H[i][4]}}break}
  rechne();los()};cv.addEventListener('pointerup',hoch);cv.addEventListener('pointercancel',hoch);cv.addEventListener('pointerleave',e=>{if(!zug)maus=null});cv.addEventListener('contextmenu',e=>{e.preventDefault()});addEventListener('keydown',e=>{if(e.key==='Escape'&&zug)abbruch()});
-function rechne(){const x=zug.x-zug.ax,y=zug.y-zug.ay,l=Math.hypot(x,y);let k=l;
+// Golf: Weite und Richtung getrennt. Zurückziehen macht weiter, seitlich ziehen dreht. Wer langsam zieht, steuert dreimal so fein.
+function fein(x,y,t){const g=zug,dx=x-g.lx,dy=y-g.ly,dt=g.lt?cl(t-g.lt,4,50):16;if(!dx&&!dy)return;g.lx=x;g.ly=y;g.lt=t;g.v+=(Math.hypot(dx,dy)/dt*1000-g.v)*(1-Math.exp(-dt/60));const f=.32+.68*sst(40,190,g.v);
+ g.k+=(dx*g.r[0]+dy*g.r[1])*f;g.s+=(dx*g.r[1]-dy*g.r[0])*f;
+ // Grenzen: zurück am Anfang ist immer null, ganz durchgezogen immer voll
+ const roh=(x-g.ax)*g.r[0]+(y-g.ay)*g.r[1];g.k=cl(g.k,Math.min(g.len,Math.max(0,(roh-g.len)*4)),Math.min(g.len,Math.max(0,roh*2.4)))}
+function rechneGolf(){const s=zug.s,w=zug.w-s*(kl===6?.0016:.0021)*(1+Math.pow(Math.abs(s)/105,1.6));schuss.dx=Math.cos(w);schuss.dz=Math.sin(w);schuss.p=cl((zug.k-TOT)/(zug.len-TOT),0,1)}
+function rechne(){if(!mini()){rechneGolf();return}const x=zug.x-zug.ax,y=zug.y-zug.ay,l=Math.hypot(x,y);let k=l;
  if(l>4){const q=B.strahl(zug.bx+x,zug.by+y,S.b.y,zug.cam),d=diff(winkel([S.b.x-q[0],S.b.z-q[1]]),zug.w),g=Math.abs(d);// genau zurück = 0
   const f=zug.nah?1:.22+.78*sst(.3,1.1,g);const w=zug.w+d*f*cl((l-4)/22,0,1);schuss.dx=Math.cos(w);schuss.dz=Math.sin(w);if(!zug.nah&&g<1.1)k=l*Math.cos(g*.8)}
  schuss.p=cl((k-TOT)/(zug.len-TOT),0,1)}
-function los(){B.band.visible=false;fahne.visible=false;zug=null;cv.style.cursor='';if(schuss.p<=.012){schuss.p=0;lage();return}if(von){von=null}save.tips[art]=1;$('tipp').classList.add('weg');$('buehne').classList.add('leise');state='schwung';schwT=0;schwD=mini()||kl===6?.07+.1*schuss.p:.2;if(!mini()&&kl<6)ton('whoosh',1.15)}
+function los(){weg();zug=null;cv.style.cursor='';if(schuss.p<=.012){schuss.p=0;lage();return}if(von){von=null}save.tips[art]=1;$('tipp').classList.add('weg');$('buehne').classList.add('leise');state='schwung';schwT=0;schwD=mini()||kl===6?.07+.1*schuss.p:.2;if(!mini()&&kl<6)ton('whoosh',1.15)}
 let schlagP=0;
 function schlag(){const p=schlagP=schuss.p;S.schlag(schuss.dx,schuss.dz,p,kl);state='lauf';schlagT=T;kopf(1);yaw=Math.atan2(schuss.dz,schuss.dx);if(mini()||kl===6){ton('flip',1.12-p*.22,.42+p*.85);summ(6+12*p);if(p>.45){B.wackel=.25*p;const b=S.b;B.streu(b.x,b.y-.05,b.z,{n:4+p*6|0,v:1.1*p*(mini()?1:2.2),s:mini()?.028:.07,f:[0xfffaf0,0xffe39a],l:.28,g:2})}}else{ton('launch',[.86,.92,1,1.04,1.1,1.2][kl]);B.wackel=.35*p;summ(18);const b=S.b,bd=K.boden(L,b.x,b.z),f=bd==='sand'?[0xf6e6bc,0xe2cf9a]:[0x7cc252,0x4f8f36,0x8a5a3a];B.streu(b.x,b.y,b.z,{n:bd==='sand'?26:9,v:3.2*p+1,s:.1,f,l:.6,hoch:1.3})}}
 
@@ -204,9 +211,9 @@ function kamera(dt){const b=S.b,w=WEIT();$('tipp').classList.toggle('zieht',!!zu
   const c=Math.cos(yaw),s=Math.sin(yaw),k=(w?1.02:1.04)*(state==='lauf'?1.05:1),v=Math.hypot(b.vx,b.vz),vor=zielen?2.5:2.3+Math.min(1.1,v*.16);const y=L.H.w(b.x,b.z);B.blick(b.x-c*5.7*k,y+6.1*k,b.z-s*5.7*k,b.x+c*vor,y,b.z+s*vor,zielen?5:3.6);return}
  // Golf
  const putt=kl===6;
- if(zielen){if(putt&&zug)return;const a0=winkel(ri)+dreh,s=zug||state==='schwung'?Math.atan2(schuss.dz,schuss.dx):a0,d=diff(s,a0);yaw=wd(yaw,a0+(putt?0:d*.75),dt*(orbit?14:5));const c=Math.cos(yaw),sn=Math.sin(yaw);
+ if(zielen){if(putt&&zug)return;const a0=winkel(ri)+dreh,s=zug||state==='schwung'?Math.atan2(schuss.dz,schuss.dx):a0,d=diff(s,a0);yaw=wd(yaw,a0+(putt?0:zug?Math.sign(d)*Math.max(0,Math.abs(d)-.2):d),dt*(orbit?14:4));const c=Math.cos(yaw),sn=Math.sin(yaw);
   if(putt){const D=Math.hypot(L.loch.x-b.x,L.loch.z-b.z),z=1,h=cl(3.6+D*.2,4.2,8.4)*z,k=cl(6+D*.18,6.6,9.6)*z;B.blick(b.x-c*k,b.y+h,b.z-sn*k,b.x+c*D*.42,b.y,b.z+sn*D*.42,5);return}
-  if(zug&&schuss.p>.02){const R=landung||{x:b.x+c*20,z:b.z+sn*20,y:b.y},D=Math.hypot(R.x-b.x,R.z-b.z),h=5+D*.36,k=9+D*.24;B.blick(b.x-c*k,b.y+h,b.z-sn*k,mix(b.x,R.x,.44),mix(b.y,R.y,.44),mix(b.z,R.z,.44),4.5);return}
+  if(zug&&(zug.oben||schuss.p>.02)){zug.oben=1;const g=K.SCHL[kl],C=Math.min(g.c*K.lageF(L,b,g),Math.max(30,Math.hypot(L.loch.x-b.x,L.loch.z-b.z)*1.12)),h=5+C*.3,k=10.5+C*.15,m=C*.445;B.blick(b.x-c*k,b.y+h,b.z-sn*k,b.x+c*m,B.boden(b.x+c*m,b.z+sn*m),b.z+sn*m,3.4);return}
   const tief=w||innerHeight<620;B.blick(b.x-c*(tief?9:7.4),b.y+(tief?3.9:3.5),b.z-sn*(tief?9:7.4),b.x+c*15,b.y-(tief?2.6:.2),b.z+sn*15,state==='schwung'?7:4);return}
  const v=Math.hypot(b.vx,b.vz),t=T-schlagT;if(v>1.2)yaw=wd(yaw,Math.atan2(b.vz,b.vx),dt*2);const c=Math.cos(yaw),s=Math.sin(yaw);
  if(putt){// ruhig bleiben: das Bild rückt nur halb so weit vor wie der Ball
@@ -216,11 +223,15 @@ function kamera(dt){const b=S.b,w=WEIT();$('tipp').classList.toggle('zieht',!!zu
 const wd=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*Math.min(1,k);
 let landung=null;
 // Maus ohne Taste: Figur und kurze Linie drehen sich zum Zeiger
-function zeiger(){const an=maus&&state==='ziel'&&!ueb&&!orbit&&!von;if(!an){if(state==='ziel')B.band.visible=false;return}const z=zeige(...maus);if(z)zi=z;const r=zi||ri,b=S.b,n=mini()?2.6:kl===6?4:9,P=[];for(let i=0;i<=8;i++){const u=i/8*n,x=b.x+r[0]*u,z=b.z+r[1]*u;P.push([x,B.boden(x,z)+B.br,z])}B.zeigBand(P,mini()?.09:kl===6?.16:.2,0,0);B.bu.a.value=.5}
+function zeiger(){const an=maus&&state==='ziel'&&!ueb&&!orbit&&!von;if(!an){if(state==='ziel')weg();return}const z=zeige(...maus);if(z)zi=z;const r=zi||ri,b=S.b,n=mini()?2.6:kl===6?4:9,P=[];for(let i=0;i<=8;i++){const u=i/8*n,x=b.x+r[0]*u,z=b.z+r[1]*u;P.push([x,B.boden(x,z)+B.br,z])}B.zeigBand(P,mini()?.09:kl===6?.1:.09,0,0);if(mini())B.bu.a.value=.5;else hell(.5)}
+function hell(a){B.bu.luft.value=1;B.bu.f.value.copy(B.fHell);B.bu.a.value=a}
 function zielBild(){if(demo&&state==='ziel'&&!zug&&!maus){// das Spiel macht den Zug vor: Band wächst und schrumpft
-  const u=(T%2.6)/2.6,p=u<.7?sst(0,.55,u)*.62:0;schuss.dx=(zi||ri)[0];schuss.dz=(zi||ri)[1];schuss.p=p;if(p<.03){B.band.visible=fahne.visible=false;return}}else if(!zug){zeiger();return}else if(zug.neu){rechne();zug.neu=0}
- if(schuss.p<=.015){B.band.visible=fahne.visible=false;return}
- const P=K.vorschau(S,schuss.dx,schuss.dz,schuss.p,kl),fl=!mini()&&kl<6;B.zeigBand(P,mini()?.135:kl===6?.24:.13,fl,schuss.p);const e=P[P.length-1];landung={x:e[0],y:e[1],z:e[2]};fahne.visible=fl;if(fl){const g=fahne.f.g,d=Math.hypot(e[0]-B.p.x,e[2]-B.p.z);g.position.set(e[0],B.boden(e[0],e[2]),e[2]);g.scale.setScalar(cl(d/30,.8,3));fahne.f.bild(T,-Math.atan2(L.wind.z,L.wind.x),.6)}}
+  const u=(T%2.6)/2.6,p=u<.7?sst(0,.55,u)*.62:0;schuss.dx=(zi||ri)[0];schuss.dz=(zi||ri)[1];schuss.p=p;if(p<.03){weg();return}}else if(!zug){zeiger();return}else if(zug.neu){rechne();zug.neu=0}
+ if(schuss.p<=.015){weg();return}
+ const P=K.vorschau(S,schuss.dx,schuss.dz,schuss.p,kl),fl=!mini()&&kl<6;if(fl)B.zeigFlug(P);else{B.zeigBand(P,mini()?.135:.11,0,schuss.p);if(!mini())hell(.85)}const e=P[P.length-1];landung={x:e[0],y:e[1],z:e[2]};fahne.visible=fl;if(!fl)B.band2.visible=false;if(fl){const g=fahne.f.g,d=Math.hypot(e[0]-B.p.x,e[2]-B.p.z);g.position.set(e[0],B.boden(e[0],e[2]),e[2]);g.scale.setScalar(cl(d/38,.7,2.6));fahne.f.bild(T,-yaw-PI/2+.35,.6)}
+ marke(e,fl)}
+// Weite in Metern über dem Fähnchen, beim Putten am Ende der Linie
+function marke(e,fl){const m=$('zm'),an=!mini()&&!!zug;m.hidden=!an;if(!an)return;const d=Math.hypot(e[0]-S.b.x,e[2]-S.b.z)*2,h=fl?fahne.f.g.scale.x*3.5:.5,p=B.schirm(e[0],B.boden(e[0],e[2])+h,e[2]);m.textContent=(d<20?d.toFixed(1).replace('.',','):Math.round(d))+' m';m.style.transform=`translate(${cl(p.x,44,innerWidth-44)}px,${Math.max(118,p.y-14)}px) translate(-50%,-50%)`}
 
 // ---------- Bild ----------
 let last=0,rz=0;const verdeckt=()=>LevelMap.isOpen||FreePlay.isOpen||!$('home').hidden;
@@ -258,7 +269,7 @@ function openFree(a){FreePlay.open({title:'Freies Spiel',intro:'Such dir einen P
   onStart:v=>{save.fp=v;ton('tap');spiel(v.art,neuFrei(),{q:v.q,welt:v.welt})},onClose:()=>{}})}
 const neuFrei=()=>K.FREI+1+(Math.random()*9e6|0);
 function spiel(a,n,cfg){$('home').hidden=true;$('kab').hidden=true;load(a,n,cfg);intro=mini()?1.7:2.9;state='intro';start=1;last=performance.now()}
-function home(){if(state==='kab')kabZu(1);$('win').hidden=true;$('home').hidden=false;zug=null;B.band.visible=fahne.visible=false;$('hab').innerHTML=TI+zahl(save.taler);$('figur').firstChild.src='../art/golf/f-'+save.figur+'.webp';
+function home(){if(state==='kab')kabZu(1);$('win').hidden=true;$('home').hidden=false;zug=null;weg();$('hab').innerHTML=TI+zahl(save.taler);$('figur').firstChild.src='../art/golf/f-'+save.figur+'.webp';
  for(const a of['mini','golf']){const W=a==='mini'?K.MW:K.GW,n=naechst(a),k=Math.floor((n-1)/K.JE);$('home').querySelector(`[data-a=${a}] span`).innerHTML=`${a==='mini'?'Bahn':'Loch'} ${n}<br>${W[k]?W[k].name:'Weltreise'}`}}
 const naechst=a=>{const b=save[a];return a===art&&!frei()&&state!=='sieg'&&state!=='won'&&L&&state!=='lade'?level:Math.min(b.max,save.stars[(a==='mini'?'m':'g')+b.level]?b.max:b.level)};
 let angefangen=false;
@@ -285,12 +296,12 @@ $('next').onclick=()=>{ton('tap');if(frei()){spiel(art,neuFrei(),fcfg);return}sp
 addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat||$('win').hidden||verdeckt()||document.activeElement&&document.activeElement.matches('button'))return;e.preventDefault();$('next').click()});
 Sound.button($('snd'));
 Sound.song({bpm:104,mel:[67,0,64,0,60,62,64,0,65,0,69,0,67,0,0,0,64,0,67,0,72,71,69,0,67,65,64,62,60,0,0,0],bass:[36,43,40,43,41,36,43,43]});
-document.addEventListener('visibilitychange',()=>{paused=document.hidden;zug=null;B.band.visible=fahne.visible=false;if(document.hidden){store();if(rollT){rollT=0;Sound.roll(0)}}else last=performance.now()});
+document.addEventListener('visibilitychange',()=>{paused=document.hidden;zug=null;weg();if(document.hidden){store();if(rollT){rollT=0;Sound.roll(0)}}else last=performance.now()});
 addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(groesse)});
 groesse();art=save.art==='golf'?'golf':'mini';{const f=save.frei;if(f&&f.n){load(f.a,f.n,{q:f.q,welt:f.welt})}else load(art,naechst(art))}home();
 $('lade').classList.add('weg');setTimeout(()=>$('lade').remove(),500);
 if(TEST)window.__h={get S(){return S},get L(){return L},get state(){return state},set state(v){state=v},get T(){return T},get kl(){return kl},get ri(){return ri},save,load,spiel,schritt,B,G,K,home,kab,kabZu,openMap,openFree,schuss,los,ereignis,fenster,liste,
- zieh:(x,y)=>{const p=B.schirm(S.b.x,S.b.y,S.b.z);greif(-1,p.x,p.y,0);zug.x+=x;zug.y+=y;zug.neu=1},get zug(){return zug},get zi(){return zi},lass:()=>{rechne();los()},schuss1:(w,p,k)=>{if(k!=null)kl=k;schuss.dx=Math.cos(w);schuss.dz=Math.sin(w);schuss.p=p;los()}};
+ zieh:(x,y)=>{const p=B.schirm(S.b.x,S.b.y,S.b.z);greif(-1,p.x,p.y,0);zug.x+=x;zug.y+=y;zug.k=Math.hypot(x,y);zug.s=x;zug.neu=1},get zug(){return zug},get zi(){return zi},lass:()=>{rechne();los()},schuss1:(w,p,k)=>{if(k!=null)kl=k;schuss.dx=Math.cos(w);schuss.dz=Math.sin(w);schuss.p=p;los()}};
 if(!location.hash.includes('halt')){requestAnimationFrame(frame);requestAnimationFrame(messen)}
 })();
 </script>
