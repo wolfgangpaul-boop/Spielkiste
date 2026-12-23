@@ -383,6 +383,8 @@ function level(art,n,frei){
  if(frei){const R=wuerfel(n);w=frei.welt>=0?frei.welt:R.i(0,JW.length-1);q=[.12,.45,.85][frei.q];i=R.i(1,18)}
  else if(n<=MAIN){w=Math.floor((n-1)/JE);q=cl(w*.105+(i-1)/JE*.36,0,1);if(n<4&&art==='mini')q=(n-1)*.03}
  else{const k=n-MAIN-1;w=(Math.floor(k/3)*5+3)%JW.length;q=.55+.45*Math.abs(Math.sin(k*1.7))}
+ // Minigolf ebenso: Die Weltreise spielt alle 126 handgebauten Bahnen in neuer Reihenfolge, je drei an einem Ort. Im Freien Spiel leicht = vordere, schwer = hintere Bahnen des Orts, der Reihe nach
+ if(art==='mini'&&HAND.length>=MAIN){const k=n-MAIN-1,j=Math.floor(k/3),o=frei?w:(j*5+3)%JW.length,b=frei?[0,5,9][frei.q]+n%9:((Math.floor(j/JW.length)*3+k%3)*5+7)%JE,L=HAND[o*JE+b]();L.n=n;L.i=i;L.frei=!!frei;return L}
  // Freies Spiel und Weltreise auf einem handgebauten Platz: ein Loch daraus, gespiegelt oder nicht, Fahne und Wind neu
  if(PL.length>w*JE){const R=wuerfel(n+3),L=PL[w*JE+R.i(0,JE-1)]({spiegel:R()<.5,fahne:[R.z(-4,4),R.z(-4,4)],wind:[R.z(0,.6+q*2.6),R()*2*PI]});L.n=n;L.i=i;L.frei=!!frei;return L}
  const d=!frei&&DAT&&DAT[art][n-1],par=art==='golf'?golfPar(i):0;let L;
