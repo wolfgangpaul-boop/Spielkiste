@@ -23,7 +23,7 @@ const stift=(x,y,z,a)=>new Stift(x,y+BR,z,a);
 // ---------- Bahn zusammensetzen ----------
 function bahn(o){const c=.1,F=o.form,weg=o.weg||[];let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;const punkt=(x,z,r)=>{x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);z0=Math.min(z0,z-r);z1=Math.max(z1,z+r)};
  for(const f of F)if(f.f==='stab'){punkt(f.ax,f.az,f.r);punkt(f.bx,f.bz,f.r)}else if(f.f==='kreis')punkt(f.x,f.z,f.r);else{const w=Math.abs(Math.cos(f.a))*f.l+Math.abs(Math.sin(f.a))*f.b,h=Math.abs(Math.sin(f.a))*f.l+Math.abs(Math.cos(f.a))*f.b;punkt(f.x-w,f.z-h,0);punkt(f.x+w,f.z+h,0)}
- for(const h of o.hin||[])if(h.P)for(const p of h.P)punkt(p[0],p[2],.3);
+ for(const h of o.hin||[])if(h.t==='schiene')for(const p of h.P)punkt(p[0],p[2],.3);
  x0-=.8;z0-=.8;x1+=.8;z1+=.8;const w=o.w||0,aussen=(x,z)=>{let d=-99;for(const f of F)d=Math.max(d,form(f,x,z));return d};
  const L={art:'mini',hand:1,ok:true,seed:4000+(o.nr||1),w,q:.3,welt:MW[w],name:o.name,S:[],inseln:weg,belag:[],hin:o.hin||[],loch:{x:o.loch[0],z:o.loch[1]},taler:[],x0,z0,x1,z1,plan:[],start:{x:0,z:0},g:9.8*(MW[w].g||1),aussen,sachen:o.sachen||[],strom:o.strom||null,par:o.par||2,blick:o.blick||null,fest:o.fest||0,tief:o.tief||0,farbe:o.farbe||null};
  L.D=new Feld(x0,z0,x1,z1,c).fuelle((x,z)=>{let d=aussen(x,z);for(const i of weg)d=Math.min(d,-form(i,x,z));return d});
@@ -32,7 +32,7 @@ function bahn(o){const c=.1,F=o.form,weg=o.weg||[];let x0=1e9,z0=1e9,x1=-1e9,z1=
  L.sand=o.sand?bel(o.sand):null;L.eis=o.eis?bel(o.eis):null;L.nass=o.nass?bel(o.nass):null;if(o.nass){L.belag=o.nass.f.map(f=>({t:'wasser',...f,sprung:1}));if(o.nass.steg)for(const s of o.nass.steg)L.belag.push({t:'wasser',f:'kasten',...s})}
  // Tor mit Glocke: Der Weg führt erst zur Glocke, dann zum Loch
  K.ferne(L);const gl=L.hin.find(h=>h.t==='glocke');if(gl){L.FL=L.F;K.ferne(L,{x:gl.x+(gl.vx||0),z:gl.z+(gl.vz||0)});L.FG=L.F}
- L.trag=L.hin.some(h=>h.t==='faehre'||h.t==='klappe');L.sog=o.sog||null;L.weite=L.F.w(0,0);L.taler=(o.taler||[]).map(t=>t.length>2?{x:t[0],z:t[1],y:t[2]}:{x:t[0],z:t[1]});return L}
+ L.trag=L.hin.some(h=>h.t==='faehre'||h.t==='klappe');L.sog=o.sog||null;L.wiege=o.wiege||0;if(o.strand)L.land=(x,z)=>{let d=99;for(const f of o.strand)d=Math.min(d,-form(f,x,z));return d};L.weite=L.F.w(0,0);L.taler=(o.taler||[]).map(t=>t.length>2?{x:t[0],z:t[1],y:t[2]}:{x:t[0],z:t[1]});return L}
 // Haus mit Durchgang: zwei Klötze, das Modell steht darüber
 const haus=(x,z,b,w,l)=>[-1,1].map(y=>({...ka(x+y*(w+(b+.5-w)/2),z,HO,l||.62,(b+.5-w)/2,.04),haus:1}));
 
