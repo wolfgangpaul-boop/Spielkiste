@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script><script src="../titel.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
 <script src="zahlen-kern.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#1c1410}
@@ -155,7 +155,7 @@ let lvlText=['Level 1'];function fitLvl(){[$('lvl').textContent,$('lvlz').textCo
 
 // ---------- Bilder ----------
 const IM={};const laden=(n,u)=>{const im=new Image();im.onload=()=>{IM[n]=im;SPR.clear();mal()};im.src=u};
-for(const n of['stein1','stein2','stein3','stein4','gold','glut','eis','muschel','efeu','truhe-zu','rubin','saphir','smaragd','amethyst','ui/stern','ui/stern-leer','ui/haken'])laden(n,'../art/zahlen/'+n+'.webp');
+for(const n of['stein1','stein2','stein3','stein4','gold','glut','eis','muschel','efeu','truhe-zu','truhe-auf','rubin','saphir','smaragd','amethyst','ui/stern','ui/stern-leer','ui/haken','ui/nach'])laden(n,'../art/zahlen/'+n+'.webp');
 const EDEL=['','rubin','saphir','smaragd','amethyst'],EDELF=['','#ff6a6a','#6ab4ff','#5fe39a','#c892ff'];
 const SPR=new Map();let ton='#fff';
 function toene(){const t=HOEHLEN[hoehle(level)][2];if(t!==ton){ton=t;SPR.clear()}}
@@ -365,6 +365,47 @@ function coach(){
  const l=P.find(([a,b])=>{const y=Math.floor(b/C)-Math.floor(a/C),q=Math.abs(b%C-a%C);return(y===0&&b-a>1)||(y>1&&(q===0||q===y))});if(l&&vormachen('luecke',l))return;
  if(level>2){const u=P.find(([a,b])=>a%C===C-1&&b===a+1);if(u)vormachen('rand',u)}}
 const coachBald=()=>setTimeout(coach,700);
+// ---------- Anleitung zum Nachschlagen: kleine Wände aus echten Steinen, gelöst nach den echten Regeln ----------
+// Wand: 3 × 3 Steine, „.“ = Lücke, Buchstabe hinter der Zahl = Art. zuege = Paare, die nacheinander gelöst werden
+const HZ=2.1,HE=1.7; // Sekunden je Paar, Ruhe am Ende
+function szenen(z,zuege,gem){const st=[z.split(' ').map((s,i)=>s==='.'?null:{d:+s[0],k:s[1]||'',g:i===gem?1:0,id:i})],zug=[];
+ for(const[a,b]of zuege){const v=st[st.length-1],n=v.map(c=>c&&{...c}),e=K.zug({C:3,z:[0,3,6].map(i=>v.slice(i,i+3).map(c=>c&&{...c})),hab:{},zuege:0,weg:0},a,b);
+  for(const{i}of e.weg)n[i]=null;for(const{i}of e.auf)n[i].k='';for(const i of e.eis)n[i].k='';st.push(n);zug.push({p:[a,b],e})}
+ return{st,zug,dauer:zuege.length*HZ+HE}}
+// Scherben als Funktion der Zeit (0 bis 1), damit das Bild ohne Gedächtnis auskommt
+function scherben(c,im,x,y,s,u,nr){const P=[[0,0],[.5,0],[1,0],[1,.5],[1,1],[.5,1],[0,1],[0,.5]],m=[.42+.16*(nr%2),.4+.2*(nr%3)/2];for(let i=0;i<8;i++){const a=P[i],b=P[(i+1)%8],ox=(a[0]+b[0]+m[0])/3,oy=(a[1]+b[1]+m[1])/3;
+  c.save();c.globalAlpha=Math.max(0,1-u)**.8;c.translate(x+s*(ox+(ox-.5)*u*2),y+s*(oy+(oy-.5)*u*2-.5*u+1.5*u*u));c.rotate((i%2?1:-1)*u*2.2);c.beginPath();for(const p of[a,b,m])c.lineTo((p[0]-ox)*s,(p[1]-oy)*s);c.clip();c.drawImage(im,-ox*s,-oy*s,s,s);c.restore()}}
+function wandBild(z,zuege,o={}){const D=szenen(z,zuege,o.gem),f=(c,t,w,h,d)=>{const s=Math.floor(Math.min(w,h)/3.4),x0=(w-3*s)/2,y0=(h-3*s)/2,px=Math.round((s-2)*d),X=i=>x0+i%3*s,Y=i=>y0+Math.floor(i/3)*s,still=t<0,T=still?.75:t%D.dauer,n=Math.min(zuege.length-1,Math.floor(T/HZ)),u=T-n*HZ,Z=D.zug[n],los=u>=1.15;
+  c.imageSmoothingQuality='high';c.fillStyle='rgba(12,7,3,.6)';c.beginPath();c.roundRect(x0-5,y0-5+(o.ab||0)*s,3*s+10,(3-(o.ab||0))*s+10,12);c.fill();
+  // am Ende blendet die Wand weich in den Anfang zurück
+  const weg=still?0:Math.max(0,(T-D.dauer+.35)/.35),her=still||t<D.dauer?1:Math.min(1,T/.35),sicht=(1-weg)*her;
+  const stein=(k,i,hop,hell)=>{const g=(s-2)*(1+.12*hop),mx=X(i)+s/2,my=Y(i)+s/2-s*.09*hop,im=spr(k,px);c.drawImage(im,mx-g/2,my-g/2,g,g);if(hell>0){c.globalCompositeOperation='lighter';c.globalAlpha=sicht*hell*.35;c.drawImage(im,mx-g/2,my-g/2,g,g);c.globalCompositeOperation='source-over';c.globalAlpha=sicht}
+   if(k.g){const r=s*.4;c.fillStyle='rgba(40,20,6,.5)';c.beginPath();c.arc(mx+g*.3,my-g*.29+1,r*.56,0,7);c.fill();stelle(c,'rubin',mx+g*.3,my-g*.29,r)}};
+  c.globalAlpha=sicht;const vor=D.st[n],nach=D.st[n+1],hop=i=>{const j=Z.p.indexOf(i),v=u-.25-j*.12;return still?.5:v>0&&v<.84?Math.abs(Math.sin(v/.42*Math.PI)):0};
+  if(o.kopf)o.kopf(c,still?0:n*HZ+u,x0,y0,s);
+  const L=los?nach:vor;L.forEach((k,i)=>k&&!(!los&&Z.p.includes(i))&&stein(k,i,0,los&&vor[i].k!==k.k?Math.max(0,1-(u-1.15)/.6):0));
+  if(!los)Z.p.forEach(i=>stein(vor[i],i,hop(i),still?.6:Math.min(1,Math.max(0,(u-.2)*3))));
+  if(los&&u<1.95){const q=(u-1.15)/.8;for(const{i}of Z.e.weg)scherben(c,spr(vor[i],px),X(i)+1,Y(i)+1,s-2,q,i);
+   // Lichtstrahl zwischen beiden, am Zeilenende hinaus und vorn wieder herein
+   const a=1-q*1.9;if(a>0){const[A,B]=Z.p,p=i=>[X(i)+s/2,Y(i)+s/2],rand=B===A+1&&A%3===2;c.globalCompositeOperation='lighter';c.lineCap='round';for(const[b,g]of[[.4,.2],[.18,.4],[.07,.95]]){c.globalAlpha=1;c.strokeStyle=`rgba(255,${g>.9?246:206},${g>.9?210:110},${a*g})`;c.lineWidth=s*b;c.beginPath();c.moveTo(...p(A));if(rand){c.lineTo(X(2)+s*1.12,Y(A)+s/2);c.moveTo(X(0)-s*.12,Y(B)+s/2)}c.lineTo(...p(B));c.stroke()}c.globalCompositeOperation='source-over'}}
+  c.globalAlpha=1};f.D=D;return f}
+const stelle=(c,n,x,y,s)=>{const im=IM[n];if(im){const q=s/Math.max(im.width,im.height);c.drawImage(im,x-im.width*q/2,y-im.height*q/2,im.width*q,im.height*q)}};
+// Der Edelstein fliegt in die Truhe, dann springt sie auf
+const truheBild=wandBild('. . . 3 5 1 2 5 4',[[4,7]],{gem:4,ab:1,kopf(c,t,x,y,s){const v=(t-1.2)/.6,auf=v>=1,p=auf?1+.14*Math.sin(Math.min(1,(t-1.8)/.3)*Math.PI):1;stelle(c,auf?'truhe-auf':'truhe-zu',x+1.5*s,y+s*.42,s*1.12*p);
+  if(v>0&&v<1){const e=v*v*(3-2*v);stelle(c,'rubin',x+1.8*s+(-.3*s)*e+Math.sin(e*Math.PI)*s*.5,y+1.2*s-(.8*s)*e,s*(.42-.1*e))}}});
+// Eine Reihe ohne Paar, der Nachschub-Knopf, dann rücken zwei Reihen von unten nach
+const NR='3 1 5 7 2 4 1 9 6'.split(' ').map((s,i)=>({d:+s,k:'',g:0,id:i}));
+function nachBild(c,t,w,h,d){const s=Math.floor(Math.min(w,h)/3.4),x=(w-3*s)/2,y=(h-3*s)/2,px=Math.round((s-2)*d),D=4.6,still=t<0,T=still?.5:t%D,sicht=still?1:Math.min(t<D?1:Math.min(1,T/.35),Math.max(0,Math.min(1,(D-T)/.35)));
+ c.imageSmoothingQuality='high';c.fillStyle='rgba(12,7,3,.6)';c.beginPath();c.roundRect(x-5,y-5,3*s+10,3*s+10,12);c.fill();c.save();c.clip();c.globalAlpha=sicht;const u=Math.max(0,Math.min(1,(T-1.5)/.6)),e=1-Math.pow(1-u,3);
+ NR.forEach((k,i)=>{const r=Math.floor(i/3);if(r&&!u)return;c.drawImage(spr(k,px),x+i%3*s+1,y+r*s+1+(r?(1-e)*2.2*s:0),s-2,s-2)});
+ if(u<1){const dr=T>1.2?Math.sin(Math.min(1,(T-1.2)/.3)*Math.PI)*.16:0;c.globalAlpha=sicht*(1-u);stelle(c,'ui/nach',x+1.5*s,y+2*s,s*1.25*(1-dr))}c.restore()}
+const HILFE=[{t:'Tippe zwei gleiche Zahlen an.',mal:wandBild('1 5 2 3 4 4 2 1 3',[[4,5]])},{t:'Oder zwei, die zusammen zehn ergeben.',mal:wandBild('1 3 5 4 7 2 5 1 4',[[1,4]])},
+ {t:'Schräg und über Lücken geht es auch.',mal:wandBild('6 1 2 3 . 5 4 2 6',[[0,8]])},{t:'Der letzte Stein einer Zeile passt auch zum ersten der nächsten.',mal:wandBild('1 5 8 8 3 1 5 4 5',[[2,3]])},
+ {t:'Sammle die Edelsteine, dann geht die Truhe auf.',mal:truheBild},{t:'Passt nichts mehr, hol Nachschub. Je seltener, desto mehr Sterne.',mal:nachBild},
+ {ueber:'Besondere Steine'},{n:'Goldstein',t:'Er passt zu jeder Zahl.',mal:wandBild('1 2 3 4 5j 7 5 1 2',[[4,5]])},{n:'Glutstein',t:'Er reißt alle Steine rundherum mit.',mal:wandBild('1 3 2 5 6b 4 2 1 3',[[4,5]])},
+ {n:'Efeu',t:'Löse einen Stein daneben, dann ist er frei.',mal:wandBild('3 9m 1 4 8 8 5 3 4',[[4,5],[1,2]])},{n:'Eis',t:'Hier brauchst du zwei Paare.',mal:wandBild('1 2 3 6 4i 4 3 5 1',[[4,5],[3,4]])},
+ {n:'Muschel',t:'Löse einen Stein daneben, dann siehst du die Zahl.',mal:wandBild('2 2 1 5 7v 3 4 1 5',[[0,1],[4,5]])}];
+const anleitung=()=>Hilfe.open({bg:bild(hoehle(level)),teile:HILFE});
 // ---------- Knöpfe ----------
 const icon=n=>'../art/zahlen/ui/'+n+'.webp';
 document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url(${icon(e.dataset.i)})`);
@@ -397,8 +438,9 @@ document.fonts&&document.fonts.ready.then(()=>{G.key='';layout();SPR.clear();mal
 const anfang=()=>{started=true;layout();setTimeout(coach,500)};
 GameStart.open({szene:Titel.zahlen,title:'Zahlenschatz',bg:bild(hoehle(level)),label:()=>({t:save.max>1||S.zuege||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+save.max:isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),
  play:anfang,resume:()=>{if(!gsWon){if(!S.z.length)go(level);else coach();return}if(isFree(level))openFree();else go(isDaily(level)?save.level:Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),
+ hilfe:anleitung,
  daily:()=>{const td=DAILY+today(),ds=save.daily[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td,!offenes(td))}}},free:()=>openFree()});
-if(location.hash==='#test')window.__zs={load:(n,f=true)=>go(n,f),S:()=>S,K,pt:i=>stPt(i),paar,schub,save,kammer,siegen:()=>{for(const k in S.ziel)S.hab[k]=S.ziel[k];anz={...S.hab};if(S.art==='leer')S.z=[];sieg()}};
+if(location.hash==='#test')window.__zs={HILFE,load:(n,f=true)=>go(n,f),S:()=>S,K,pt:i=>stPt(i),paar,schub,save,kammer,siegen:()=>{for(const k in S.ziel)S.hab[k]=S.ziel[k];anz={...S.hab};if(S.art==='leer')S.z=[];sieg()}};
 }
 </script>
 </body>

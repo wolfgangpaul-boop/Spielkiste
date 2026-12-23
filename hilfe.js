@@ -1,0 +1,20 @@
+// Anleitung zum Nachschlagen: Knopf „So geht’s“ auf dem Startbildschirm (GameStart-Option hilfe), dahinter ein Blatt mit kleinen,
+// bewegten Bildern und je einem kurzen Satz. Jedes Spiel malt die Bilder mit seinen eigenen Teilen.
+// Hilfe.open({bg:'…webp', hoch:Höhe zur Breite (1), teile:[{ueber:'Besondere Steine'}, {n:'Eis', t:'Satz', mal(c, sekunden, w, h, d)}]})
+window.Hilfe=(()=>{let el=null;
+const zu=()=>{if(!el)return;const e=el;el=null;e.classList.add('gs-out');setTimeout(()=>e.remove(),220);const b=document.querySelector('.gs-hilfe');b&&b.focus({preventScroll:true})};
+function open(o){if(el)el.remove();const d=el=document.createElement('div'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,B=[];
+ d.className='hilfe';d.setAttribute('role','dialog');d.setAttribute('aria-label','So geht’s');if(o.bg)d.style.setProperty('--hi-bg',`url("${new URL(o.bg,location.href).href}")`);
+ d.innerHTML='<header class="bar"><button class="btn lm-back"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>So geht’s</h2><span class="hi-gegen" aria-hidden="true"></span></header><div class="hi-roll" tabindex="-1"></div>';
+ const R=d.querySelector('.hi-roll');let G=null;
+ for(const t of o.teile){if(t.ueber){const h=document.createElement('h3');h.textContent=t.ueber;R.append(h);G=null;continue}
+  if(!G){G=document.createElement('div');G.className='hi-reihe';R.append(G)}
+  const f=document.createElement('figure');f.innerHTML='<canvas aria-hidden="true"></canvas><figcaption></figcaption>';const k=f.lastChild;if(t.n){const b=document.createElement('b');b.textContent=t.n;k.append(b)}k.append(t.t);G.append(f);
+  const cv=f.firstChild;cv.style.aspectRatio='1 / '+(o.hoch||1);B.push({cv,c:cv.getContext('2d'),mal:t.mal,v:B.length*.45})}
+ d.querySelector('.lm-back').onclick=()=>{window.Sound&&Sound.play('tap');zu()};
+ document.body.append(d);R.focus({preventScroll:true});
+ const t0=performance.now(),lauf=t=>{if(!d.isConnected)return;requestAnimationFrame(lauf);if(document.hidden)return;const q=window.Perf?Perf.dpr(2.5):Math.min(devicePixelRatio||1,2.5),H=innerHeight;
+  for(const b of B){const r=b.cv.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>H)continue;const w=b.cv.clientWidth,h=b.cv.clientHeight,W=Math.round(w*q),h2=Math.round(h*q);if(b.cv.width!==W||b.cv.height!==h2){b.cv.width=W;b.cv.height=h2}
+   b.c.setTransform(1,0,0,1,0,0);b.c.clearRect(0,0,W,h2);b.c.setTransform(q,0,0,q,0,0);b.mal(b.c,still?-1:Math.max(0,(t-t0)/1000-b.v),w,h,q)}};requestAnimationFrame(lauf)}
+addEventListener('keydown',e=>{if(el&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();el.querySelector('.lm-back').click()}},true);
+return{open,close:zu,get isOpen(){return!!el}}})();

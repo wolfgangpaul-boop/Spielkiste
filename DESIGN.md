@@ -121,6 +121,12 @@ Ein neuer Anstrich reicht nicht. Kopf, Fuß, Knöpfe und Startbild sind **Teile 
 - Leisten im laufenden Spiel: Pfeilwege sind Bretter wie das Spielbrett, Blockregen Stücke des Felds in der Farbe der Welt (`--feld`, `--holz`), Wortgarten kleine Blütenkränze, Igelschleuder glatte Holzknöpfe, die Levelnummer steht frei am Himmel. Keine dunklen Streifen über dem Bild.
 - Hinweise (`.co-tip`, `#toast`, `#tip`) tragen das Material des Spiels, nicht überall Weiß.
 
+## 5d. Anleitung zum Nachschlagen
+
+- Spiele mit eigenen Regeln oder besonderen Teilen haben auf dem Startbildschirm oben rechts den Knopf **„So geht’s“** (`GameStart.open({hilfe})`, Blatt in `hilfe.js`), im Material des Spiels wie der Zurück-Knopf. Im Level gibt es ihn nicht.
+- Dahinter stehen kleine, bewegte Bilder aus den **echten Teilen des Spiels**, darunter je ein kurzer Satz. Was sich im Bild löst, rechnet der Spielkern aus, damit die Anleitung nie etwas anderes zeigt als das Spiel. Zuerst die Regeln, dann die besonderen Teile mit Namen.
+- Zurück führt immer zum Startbildschirm. Muster: Zahlenschatz.
+
 ## 6. Fenster (Ergebnis, Pause, Bestenliste, Anleitung)
 
 - Helles Papier, Ecken 26 px, Innenabstand 22–28 px, Breite höchstens 460 px, mittig. Hintergrund dahinter abgedunkelt.
