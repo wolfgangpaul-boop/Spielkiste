@@ -7,7 +7,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script><script src="../titel.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
 <meta name="claude:search" content="Laternenfest: Ein Tipp setzt einen Funken in den Nachthimmel, jede berührte Laterne platzt und zündet weitere. 60 Level in sechs Welten.">
 <style>
 html{--scene-pos:center bottom}
@@ -484,7 +484,20 @@ let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnima
 if(save.fp)fcfg={...fcfg,...save.fp};
 layout();load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level||1));requestAnimationFrame(frame);
 if(location.hash==='#test')window.__lf={load,update,cfg,sterneAb,finish:()=>finish(),setz:n=>{popped=n;state='end'},lan:()=>lan,state:()=>state,popped:()=>popped,L:()=>L,setFails:f=>fails=f,tap:(x,y)=>{started=true;cv.dispatchEvent(new PointerEvent('pointerdown',{clientX:x+cv.getBoundingClientRect().left,clientY:y+cv.getBoundingClientRect().top}))}};
-GameStart.open({szene:Titel.laternen,title:'Laternenfest',bg:'../art/laternen/welt1.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro()},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
+// Anleitung zum Nachschlagen: kurze Aufnahmen aus dem Spiel
+const HILFE=(()=>{const f=(n,t,film)=>({n,t,film:'../art/hilfe/laternen-'+film+'.webp'});return[
+ f('Zünden','Tipp in den Himmel. Lass den Finger kurz liegen, dann siehst du, wen der Funke trifft.','zuenden'),
+ f('Kette','Jede Laterne zündet die Laternen in ihrer Nähe. Der Balken muss bis zur Marke kommen.','ziel'),
+ f('Pusten','Wisch über den Himmel und schieb die Laternen zusammen. Du kannst dreimal pusten.','pusten'),
+ f('Gleiche Farbe','Zündet eine Laterne ihre eigene Farbe an, wird der nächste Ring größer.','farbe'),
+ {ueber:'Besondere Laternen'},
+ f('Große Laterne','Sie braucht zwei Treffer. Dafür reicht ihr Ring weiter.','gross'),
+ f('Sternlaterne','Sie schenkt dir einen neuen Funken.','stern'),
+ f('Dunkle Laterne','Dein Funke zündet sie nicht. Das kann nur eine andere Laterne.','dunkel'),
+ f('Zwei an einer Schnur','Geht eine auf, geht die andere auch auf.','schnur'),
+ f('Wind','Er treibt die Laternen vor sich her. Warte auf den richtigen Moment.','wind')]})();
+const anleitung=()=>Hilfe.open({bg:'../art/laternen/welt1.webp',hoch:328/300,teile:HILFE});
+GameStart.open({szene:Titel.laternen,hilfe:anleitung,title:'Laternenfest',bg:'../art/laternen/welt1.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro()},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 }
 </script>
 </body>
