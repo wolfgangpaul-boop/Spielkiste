@@ -2,16 +2,20 @@
 // bewegten Bildern und je einem kurzen Satz. Jedes Spiel malt die Bilder mit seinen eigenen Teilen.
 // Hilfe.open({bg:'…webp', hoch:Höhe zur Breite (1), teile:[{ueber:'Besondere Steine'}, {n:'Eis', t:'Satz', mal(c, sekunden, w, h, d)}]})
 // Spiele, die nicht auf eine Leinwand malen, geben statt der Leinwand ein eigenes Element: {t, dom:()=>Element, mal(element, sekunden)}. Sekunden = -1: Standbild (wenig Bewegung gewünscht)
+// Spiele, deren Szenen sich nicht einzeln malen lassen, zeigen eine kurze Aufnahme aus dem Spiel: {t, film:'…webp'}
 window.Hilfe=(()=>{let el=null;
 const zu=()=>{if(!el)return;const e=el;el=null;e.classList.add('gs-out');setTimeout(()=>e.remove(),220);const b=document.querySelector('.gs-hilfe');b&&b.focus({preventScroll:true})};
+// Aufnahme als Bild; ist wenig Bewegung gewünscht, steht nur ihr erstes Bild auf einer Leinwand
+const film=(url,still)=>{const i=new Image();i.decoding='async';i.className='hi-film';if(!still){i.alt='';i.src=url;return i}
+ const c=document.createElement('canvas');c.className='hi-film';i.onload=()=>{c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0)};i.src=url;return c};
 function open(o){if(el)el.remove();const d=el=document.createElement('div'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,B=[];
  d.className='hilfe';d.setAttribute('role','dialog');d.setAttribute('aria-label','So geht’s');if(o.bg)d.style.setProperty('--hi-bg',`url("${new URL(o.bg,location.href).href}")`);
  d.innerHTML='<header class="bar"><button class="btn lm-back"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>So geht’s</h2><span class="hi-gegen" aria-hidden="true"></span></header><div class="hi-roll" tabindex="-1"></div>';
  const R=d.querySelector('.hi-roll');let G=null;
  for(const t of o.teile){if(t.ueber){const h=document.createElement('h3');h.textContent=t.ueber;R.append(h);G=null;continue}
   if(!G){G=document.createElement('div');G.className='hi-reihe';R.append(G)}
-  const f=document.createElement('figure');const cv=t.dom?t.dom():document.createElement('canvas');cv.classList.add('hi-bild');cv.setAttribute('aria-hidden','true');f.append(cv,document.createElement('figcaption'));const k=f.lastChild;if(t.n){const b=document.createElement('b');b.textContent=t.n;k.append(b)}k.append(t.t);G.append(f);
-  cv.style.aspectRatio='1 / '+(o.hoch||1);B.push({cv,c:t.dom?null:cv.getContext('2d'),mal:t.mal,v:B.length*.45})}
+  const f=document.createElement('figure');const cv=t.dom?t.dom():t.film?film(t.film,still):document.createElement('canvas');cv.classList.add('hi-bild');cv.setAttribute('aria-hidden','true');f.append(cv,document.createElement('figcaption'));const k=f.lastChild;if(t.n){const b=document.createElement('b');b.textContent=t.n;k.append(b)}k.append(t.t);G.append(f);
+  cv.style.aspectRatio='1 / '+(o.hoch||1);if(!t.film)B.push({cv,c:t.dom?null:cv.getContext('2d'),mal:t.mal,v:B.length*.45})}
  d.querySelector('.lm-back').onclick=()=>{window.Sound&&Sound.play('tap');zu()};
  document.body.append(d);R.focus({preventScroll:true});
  const t0=performance.now(),lauf=t=>{if(!d.isConnected)return;requestAnimationFrame(lauf);if(document.hidden)return;const q=window.Perf?Perf.dpr(2.5):Math.min(devicePixelRatio||1,2.5),H=innerHeight;

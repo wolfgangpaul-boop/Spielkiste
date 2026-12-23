@@ -686,6 +686,7 @@ html[data-spiel=igel] :is(.gs,.lm,.fp) .bar{padding-left:max(14px,var(--sl,0px),
 .hi-reihe figure{margin:0;text-align:center}
 .hi-reihe figure:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 7px);margin:0 auto}
 .hi-reihe .hi-bild{display:block;width:100%;max-width:210px;margin:0 auto}
+.hi-reihe .hi-film{object-fit:cover;-webkit-mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000),linear-gradient(#0000,#000 7%,#000 93%,#0000);mask:linear-gradient(90deg,#0000,#000 7%,#000 93%,#0000),linear-gradient(#0000,#000 7%,#000 93%,#0000);-webkit-mask-composite:source-in;mask-composite:intersect}
 .hi-reihe figcaption{margin:4px auto 0;max-width:210px;font:600 17px/1.3 var(--font);text-wrap:balance;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .hi-reihe figcaption b{display:block;font-weight:800;font-size:18px;color:#f0cf84}
 @media(min-width:900px) and (min-aspect-ratio:5/4){.hi-gegen{width:120px}.hi-roll{display:flex;flex-direction:column}.hi-roll::before,.hi-roll::after{content:"";margin:auto}
