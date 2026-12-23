@@ -10,7 +10,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script>window.SPIEL='hafen';window.MUSIKPAUSE=1</script>
-<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../hilfe.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen drei Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
 <script src="hafen3d-core.js?v=317"></script><script src="hafen3d-modelle.js?v=289"></script>
@@ -86,6 +86,7 @@ header.bar .btn{pointer-events:auto;min-height:44px;height:44px;min-width:46px}
 #start h1{position:absolute;left:0;right:0;top:calc(76px + env(safe-area-inset-top));margin:0;font-size:min(13.2vw,10.5vh,84px);line-height:.95;font-weight:800;color:#ffd95e;-webkit-text-stroke:.2em var(--lin);paint-order:stroke fill;text-shadow:0 .09em 0 var(--lin);hyphens:manual;transform:rotate(-2deg);animation:auf2 .5s cubic-bezier(.3,1.6,.6,1)}@keyframes auf2{from{transform:rotate(-2deg) scale(.7);opacity:0}}
 #sw,#sf{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:12px}#sw[hidden],#sf[hidden]{display:none}
 #start button{pointer-events:auto;min-height:52px;padding:0 26px;border:3px solid var(--lin);border-radius:999px;font:800 19px Spielschrift,serif;color:var(--lin);background:var(--creme);box-shadow:0 5px 0 var(--lin)}#start #weiter,#start #nein{min-height:60px;padding:0 34px;font-size:23px;background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%)}#start button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lin)}
+#start #shilfe{position:absolute;top:calc(7px + env(safe-area-inset-top));right:76px;min-height:42px;padding:0 16px;font-size:17px;box-shadow:0 4px 0 var(--lin)}html[data-skin=hafen]{--hi-tint:rgba(24,30,84,.66)}.hilfe header.bar.bar{position:relative;pointer-events:auto}@media(min-width:1000px){.hilfe .hi-reihe.hi-reihe{flex-wrap:wrap}.hilfe .hi-reihe.hi-reihe figure{flex:0 0 190px}}
 #sf p{margin:0 0 4px;font-size:21px;font-weight:800;line-height:1.3;text-shadow:2px 0 var(--lin),-2px 0 var(--lin),0 2px var(--lin),0 -2px var(--lin),1.5px 1.5px var(--lin),-1.5px 1.5px var(--lin),1.5px -1.5px var(--lin),-1.5px -1.5px var(--lin),0 4px var(--lin)}
 body:has(#start:not([hidden])) :is(#hab,#ziel,#best,#wun,#kb,#fb,#fund,#flug,.co-tip,.co-dot,#wahl){visibility:hidden!important}
 /* Seekarte */
@@ -145,7 +146,7 @@ body:has(#wahl:not([hidden])) #fb{visibility:hidden}@media(max-width:999px){body
 <button id="kb" hidden aria-label="Seekarte"><img src="../art/hafen3d/karte.webp" alt=""><span id="kn"></span></button><button id="fb" hidden aria-label="Fischbuch"><img src="../art/hafen3d/fischbuch.webp" alt=""><span id="fn" hidden></span></button><div id="fund" hidden></div><section id="buch" hidden><h2>Fischbuch</h2><div id="reiter"><button data-s="fische">Fische</button><button data-s="ausbau">Ausbau</button></div><div id="seiten"></div></section><section id="karte" hidden><h2>Seekarte</h2><div id="feld"></div></section>
 <button id="ziel" hidden></button><div id="best" hidden></div><div id="wun" hidden></div><div id="fang" hidden></div>
 <section id="wahl" hidden><svg id="wolke" aria-hidden="true"></svg><div id="reihe"></div><div id="was"></div><div id="wie"></div><div id="mehr"></div><div id="schritte" hidden></div><button id="tun"></button></section>
-<section id="start" hidden><h1>Leuchtturm&shy;hafen</h1><div id="sw"><button id="weiter">Weiterspielen</button><button id="vorn">Neues Spiel</button></div><div id="sf" hidden><p>Willst du von vorn anfangen?<br>Dein Hafen ist dann weg.</p><button id="ja">Von vorn anfangen</button><button id="nein">Hafen behalten</button></div></section>
+<section id="start" hidden><button id="shilfe" class="gs-hilfe">So geht’s</button><h1>Leuchtturm&shy;hafen</h1><div id="sw"><button id="weiter">Weiterspielen</button><button id="vorn">Neues Spiel</button></div><div id="sf" hidden><p>Willst du von vorn anfangen?<br>Dein Hafen ist dann weg.</p><button id="ja">Von vorn anfangen</button><button id="nein">Hafen behalten</button></div></section>
 <section id="anfang" hidden><svg id="wolke2" aria-hidden="true"></svg><h2>Moin, ich bin Fiete!</h2><p>Hier soll mal eine Stadt stehen.<br>Hilfst du mir?</p><img src="../art/hafen3d/ziel.webp?v=252" alt="Die fertige Hafenstadt"><button id="los">Los geht’s</button></section>
 <div id="flug"></div>
 </main>
@@ -528,11 +529,39 @@ let last=0,takt=0,sek=0,nt=0;
 function schritt(dt){T+=dt;DT=dt;Welt.malen(6);ruhe+=((start?1:0)-ruhe)*Math.min(1,dt*(start?3:2.6));if(!start&&ruhe<.002)ruhe=0;w.halt=!!zug;w.still=zug?zug.i:null;C.tick(s,w,dt);ereignisse();laufen(dt);dorf();if(strahl>0){strahl=Math.max(0,strahl-dt/3.6);s.nebel+=(C.NEBEL[s.turm]-s.nebel)*Math.min(1,dt*1.3);if(!strahl)s.nebel=C.NEBEL[s.turm]}
  boote(dt);handel(dt);teilchen(dt);rauch(dt);welt.wolken.setz(s.nebel,T,dt,w.boote);bojen(dt);if(welt.eis)welt.eis.setz(dt);if(welt.sturm){const q=w.sturm;welt.sturm.setz(q,T,dt,q&&q.x>-60&&q.x<1180&&C.hell(s,q.x,q.y,-60));if(welt.sturm.blitz&&!document.hidden)setTimeout(()=>Sound.play('bump',{rate:.36}),260)}if(kam.auf>0)kam.auf=Math.max(0,kam.auf-dt/2.4);kam.schub*=Math.exp(-dt*5);if(kam.d!==kam.zd){const k=Math.min(1,dt*1.6);kam.d+=(kam.zd-kam.d)*k;kam.z+=(kam.zz-kam.z)*k;if(Math.abs(kam.d-kam.zd)<1){kam.d=kam.zd;kam.z=kam.zz}}if((sek+=dt)>1){sek=0;{const k=tippt();$('ziel').classList.toggle('wink',k==='flotte');$('best').classList.toggle('wink',k==='schiff');$('wun').classList.toggle('wink',k==='wunsch');$('kb').classList.toggle('wink',k==='stueck');$('fb').classList.toggle('wink',k==='stern')}{const a=$('ziel').getBoundingClientRect(),k=$('kb');const tf=!!a.width&&a.right>VW-(k.offsetWidth||100)-14;k.classList.toggle('tief',tf);$('fb').classList.toggle('tief',tf);$('fb').hidden=!C.kennt(s,'selten')&&!C.kennt(s,'stern');const kp=C.kannPfad(s)&&C.kennt(s,'stern');$('fn').hidden=!kp;$('fn').textContent=C.sterneFrei(s)}knopf();anleitung();if(++nt%8===0)store()}}
 function zeichne(){takt++;const e=kam.auf*kam.auf*kam.auf,wo=strahl>0?Math.sin((1-strahl)*Math.PI)*.1:0;kamera(kam.d*(1+e*.55+wo-kam.schub*.02),kam.z-e*620-wo*500+Math.sin(T*46)*kam.schub*5);welt.wasser.userData.u.uT.value=T;haeuser();licht();truhe();dinge();stroemen();schneit();wege();marken();moewen();if(takt%STUFEN[st][2]===0||takt<3)rd.shadowMap.needsUpdate=true;rd.render(sz,cam);kopf()}
-function lauf(t){if(fort)return;requestAnimationFrame(lauf);const ms=t-last,dt=Math.min(.1,ms/1000||0);last=t;if(document.hidden||!$('karte').hidden||!$('buch').hidden)return;schritt(dt);zeichne();tempo(ms)}
+function lauf(t){if(fort)return;requestAnimationFrame(lauf);const ms=t-last,dt=Math.min(.1,ms/1000||0);last=t;if(document.hidden||Hilfe.isOpen||!$('karte').hidden||!$('buch').hidden)return;schritt(dt);zeichne();tempo(ms)}
 addEventListener('resize',layout);document.addEventListener('visibilitychange',()=>{warm=mess=mz=0;if(document.hidden){s.at=Date.now();store()}else{const z=C.weg(s,(Date.now()-s.at)/1000);if(z)heim(z);s.at=Date.now();last=performance.now()}});addEventListener('pagehide',store);addEventListener('message',e=>{if(e.data==='spielkiste:leave'){store();melde(1)}});
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();store()});cv.addEventListener('webglcontextrestored',()=>location.reload());
 let wartet=null;function heim(z){if(start){wartet=wartet?wartet.map((v,j)=>v+z[j]):z;return}setTimeout(()=>{const a={x:VW/2,y:VH*.52};ruf('Willkommen zurück',a,2600);z.forEach((v,j)=>v&&fliegt(['taler','bretter','block'][j],{x:VW*(.35+j*.15),y:a.y+40},['ht','hh','hs'][j],8,500))},900)}
-$('back').onclick=()=>{if(!$('buch').hidden){buchZu();return}if(!$('karte').hidden){karteZu();return}if(!start){Sound.play('tap');startZeig();return}store();melde(1);if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};Zurueck.an({tiefe:()=>start&&$('buch').hidden&&$('karte').hidden?1:2,schritt:()=>$('back').click()});Sound.button($('snd'));
+// Anleitung zum Nachschlagen: kurze Aufnahmen aus dem Spiel
+const NACHLESEN=(()=>{const f=(n,t,film)=>({n,t,film:'../art/hilfe/hafen-'+film+'.webp'});return[
+ {ueber:'Fischen und bauen'},
+ f('Losfahren','Zieh vom Boot aus einen Weg durch die Fische. Zurück fährt es allein.','fahren'),
+ f('Drei Gleiche','Fahr gleiche Fische hintereinander ab. Zwei zählen doppelt, drei zählen dreifach.','kette'),
+ f('Bauen','Tipp auf ein Plus. Im Fenster steht, was das Haus kostet und was es dir bringt.','bauen'),
+ f('Dorf','Holz, Stein und Miete kommen von allein in deine Kasse.','dorf'),
+ f('Werft','Sie baut dir neue Boote. In große Boote passt mehr Fang.','werft'),
+ f('Kapitän','Tipp auf das Plus am Boot. Mit Kapitän fährt es auch ohne dich hinaus.','heuer'),
+ f('Leuchtturm','Je höher der Turm, desto weiter weicht der Nebel. Dahinter gibt es mehr zu fangen.','turm'),
+ {ueber:'Aufträge und Funde'},
+ f('Fietes Wunsch','Oben steht, was Fiete gern hätte. Nach drei Wünschen bekommst du eine Truhe.','wunsch'),
+ f('Truhe','Tipp sie an, dann gehört der Schatz dir.','truhe'),
+ f('Handelsschiff','Oben steht, was das Schiff kaufen will. Hast du alles gebracht, wird gut bezahlt.','schiff'),
+ f('Goldfisch','Er bringt viele Taler, bleibt aber nicht lange.','gold'),
+ f('Flaschenpost','Tipp sie an. Drin steckt ein Schwarm, eine Spur aus Münzen oder eine Truhe.','flasche'),
+ f('Seltener Fisch','Fang ihn selbst, ein Kapitän holt ihn nicht.','selten'),
+ f('Fischbuch','Hier sammelst du die seltenen Fische. Fängst du einen öfter, gibt es Sterne.','buch'),
+ f('Ausbau','Mit Sternen machst du deinen Hafen im Buch stärker.','ausbau'),
+ {ueber:'Neue Küsten'},
+ f('Seekarte','Handelsschiffe bringen dir Kartenstücke. Fünf davon zeigen dir die nächste Küste.','karte'),
+ f('Insel','Ist der Leuchtturm fertig, bau auf der Insel weiter. Danach geht es zur nächsten Küste.','werk'),
+ f('Kiste','Deine anderen Häfen schicken dir Vorräte. Hol die Kiste mit dem Boot.','kiste'),
+ f('Strömung','Sie zieht dein Boot zur Seite. Halt beim Ziehen ein bisschen dagegen.','strom'),
+ f('Leuchtboje','Fahr an der Boje vorbei, dann geht der Nebel weg.','boje'),
+ f('Eis','Fahr ruhig hindurch, dein Boot bricht es auf.','eis'),
+ f('Gewitter','Boote verlieren darin ihren letzten Fang. Danach treibt Silber bei den Wracks.','sturm')]})();
+$('shilfe').onclick=()=>{Sound.play('tap');Hilfe.open({bg:'../art/hafen3d/meer.webp',hoch:1.1,teile:NACHLESEN})};
+$('back').onclick=()=>{if(!$('buch').hidden){buchZu();return}if(!$('karte').hidden){karteZu();return}if(!start){Sound.play('tap');startZeig();return}store();melde(1);if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};Zurueck.an({tiefe:()=>!Hilfe.isOpen&&start&&$('buch').hidden&&$('karte').hidden?1:2,schritt:()=>(document.querySelector('.hilfe:not(.gs-out) .lm-back')||$('back')).click()});Sound.button($('snd'));
 if(HALT||s.zeit>20)kam.auf=HALT?0:start?0:.45;if(start){ruhe=1;$('start').hidden=false}
 layout();stellen();leute();helfer();kleid(sz);stadt();Welt.boden(s);kopf();w.boote.forEach(b=>{bootNetz(b.i).da=0});schritt(0);zeichne();requestAnimationFrame(()=>$('lade').classList.add('weg'));if(zuhause)heim(zuhause);
 if(TEST)window.__p={C,plus:()=>PLUS,get wahl(){return wahl},get s(){return s},get w(){return w},rd,sz,cam,get schiffNetz(){return HS_},schritt,zeichne,px,layout,auswahl,nimm,zu,get zug(){return zug},get stufe(){return st},startZeig,buchAuf,buchZu,fund,get wz(){return wz},get ruhe(){return ruhe},karteAuf,karteZu,reise,setz(o){Object.assign(s,o);s.nebel=C.NEBEL[s.turm];while(s.boote.length<1+C.stufe(s,'werft'))s.boote.push({});w=C.welt(s);stellen();stadt();Welt.boden(s);leute();for(const o of AR.values())sz.remove(o);AR.clear();helfer();layout()}};
