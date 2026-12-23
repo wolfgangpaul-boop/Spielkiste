@@ -215,7 +215,7 @@ class Spiel{
  fein(h){this.t+=h;const b=this.b;if(b.ruhe||this.fertig)return;if(this.weg){this.reise(h);return}this.L.art==='golf'?this.golf(h):this.mini(h)}
  ereignis(t,o){if(!this.stumm)this.ev.push(Object.assign({t},o))}
  // Auf der Schiene zählt nur noch das Gefälle: Wer zu langsam ist, rollt zurück
- gleit(h){const w=this.weg,b=this.b,o=w.o,P=o.P,n=P.length-1;w.t+=h;const i=cl(w.s/SA|0,0,n-1),p=P[i],q=P[i+1],st=(q[1]-p[1])/SA,vor=w.v;w.v-=this.L.g*st*h;const ab=(.22+Math.abs(w.v)*.05)*h;w.v=Math.abs(w.v)>ab?w.v-Math.sign(w.v)*ab:0;
+ gleit(h){const w=this.weg,b=this.b,o=w.o,P=o.P,n=P.length-1;w.t+=h;const i=cl(w.s/SA|0,0,n-1),p=P[i],q=P[i+1],st=(q[1]-p[1])/SA,vor=w.v;w.v-=this.L.g*st*h;const ab=(.22+Math.abs(w.v)*.05)*h;w.v=Math.abs(w.v)>ab?w.v-Math.sign(w.v)*ab:0;if(o.motor)w.v=Math.max(w.v,o.motor);
   if(Math.abs(w.v)<.2&&Math.abs(st)<.08){w.st=(w.st||0)+h;if(w.st>.35)w.v=anstieg(P,i,n)<.08||anstieg(P,i,0)>.08?1.1:-1.1}else w.st=0;if(o.stil==='bahn'&&w.v>0&&w.v<1.9&&w.s>1.5&&Math.abs(st)<.12)w.v+=5*h;
   // Umgekehrt in einer Senke, aus der es zu keiner Seite hinausgeht: Schwung nach vorn, statt endlos zu pendeln
   if(w.v*vor<=0&&w.v!==vor){const auf=anstieg(P,i,n);if(auf>.05&&(anstieg(P,i,0)>.05||w.s>o.len*.3)){w.v=Math.sqrt(2*this.L.g*auf)*1.25+.6;this.ereignis('schwung',{o,x:b.x,z:b.z})}}
@@ -245,7 +245,7 @@ class Spiel{
    if(bod==='wasser'&&!tr){this.zurueck('platsch');return}
    const q=1+g[0]*g[0]+g[1]*g[1];b.vx-=L.g*g[0]/q*h;b.vz-=L.g*g[1]/q*h;
    // Unterlage, die sich dreht, nimmt den Ball mit
-   let ux=0,uz=0,mu=REIB[bod];if(tr){mu=tr.t==='faehre'?5:REIB.filz;ux=tr.vx||0;uz=tr.vz||0;if(tr.t==='klappe'&&Math.hypot(b.vx,b.vz)<1.15){ux=Math.cos(tr.a)*1.2;uz=Math.sin(tr.a)*1.2}if(tr.an>0){ux+=Math.cos(tr.a)*2.2;uz+=Math.sin(tr.a)*2.2}}if(L.sog)for(const o of L.sog){const k=sogKraft(o,this.t,b.x,b.z);if(k){const q=cl(1-(this.t-(this.ts||0)-4.5)/2.5,0,1);/* nach ein paar Sekunden lässt der Wind den Ball in Ruhe */b.vx+=k[0]*h*q;b.vz+=k[1]*h*q}}for(const o of L.hin)if(o.t==='ameisen'){const dx=b.x-o.x,dz=b.z-o.z,d=Math.hypot(dx,dz),v=Math.hypot(b.vx,b.vz);if(Math.abs(d-o.r)<.5&&v<.7){b.vx+=dx/d*2.6*h;b.vz+=dz/d*2.6*h}}if(L.strom){const s=stroemt(L,b.x,b.z);if(s){ux=s[0];uz=s[1];mu=3.4}}for(const o of L.hin)if(o.t==='teller'){const dx=b.x-o.x,dz=b.z-o.z;if(dx*dx+dz*dz<o.r*o.r){ux=-dz*o.w;uz=dx*o.w;mu=2.6}}
+   let ux=0,uz=0,mu=REIB[bod];if(tr){mu=tr.t==='faehre'?5:REIB.filz;ux=tr.vx||0;uz=tr.vz||0;if(tr.t==='klappe'&&Math.hypot(b.vx,b.vz)<1.15){ux=Math.cos(tr.a)*1.2;uz=Math.sin(tr.a)*1.2}if(tr.an>0){ux+=Math.cos(tr.a)*2.2;uz+=Math.sin(tr.a)*2.2}}if(L.sog)for(const o of L.sog){const k=sogKraft(o,this.t,b.x,b.z);if(k){const q=cl(1-(this.t-(this.ts||0)-4.5)/2.5,0,1);/* nach ein paar Sekunden lässt der Wind den Ball in Ruhe */b.vx+=k[0]*h*q;b.vz+=k[1]*h*q}}for(const o of L.hin)if(o.t==='ameisen'){const dx=b.x-o.x,dz=b.z-o.z,d=Math.hypot(dx,dz),v=Math.hypot(b.vx,b.vz);if(Math.abs(d-o.r)<.5&&v<.7){b.vx+=dx/d*2.6*h;b.vz+=dz/d*2.6*h}}if(L.strom){const s=stroemt(L,b.x,b.z);if(s){ux=s[0];uz=s[1];mu=3.4}}for(const o of L.hin)if(o.t==='teller'){const dx=b.x-o.x,dz=b.z-o.z;if(dx*dx+dz*dz<o.r*o.r){ux=-dz*o.w;uz=dx*o.w;mu=2.6;if(o.raus){const d=Math.hypot(dx,dz)+.01;ux+=dx/d*o.raus;uz+=dz/d*o.raus-.5}}}
    let rx=b.vx-ux,rz=b.vz-uz;const v=Math.hypot(rx,rz),ab=(mu+v*.16)*h;if(v>ab){rx-=rx/v*ab;rz-=rz/v*ab}else{rx=rz=0}b.vx=rx+ux;b.vz=rz+uz;
    for(const o of L.hin)if(o.t==='boost'&&FORM.kasten({x:o.x,z:o.z,a:o.a,l:o.l,b:o.b},b.x,b.z)>0){const c=Math.cos(o.a),s=Math.sin(o.a),w=b.vx*c+b.vz*s;if(w<o.v){b.vx+=c*34*h;b.vz+=s*34*h}const e=-b.vx*s+b.vz*c;b.vx+=s*e*5*h;b.vz-=c*e*5*h;if(!(o.an>this.t)){this.ereignis('boost',{o})}o.an=this.t+.3}
   }else b.vy-=L.g*h;
@@ -325,7 +325,7 @@ function stroemt(L,x,z){let bd=1e9,r=null;for(const o of L.strom){if(o.ohne&&o.o
 const wurfHoch=(o,t)=>cl(.5+1.5*Math.sin(o.p+t*o.w),0,1),bluetOffen=(o,t)=>cl(.62+1.5*Math.sin(o.p+t*o.w),0,1);
 // Floß: pendelt zwischen zwei Ufern und wartet dort kurz
 function faehre(o,t){const f=t=>o.A*cl(1.45*Math.sin(o.p+t*o.w),-1,1),s=f(t);faehre.v=(f(t+.01)-s)/.01;faehre.an=s>o.A*.995?1:0;return s}
-const klappe=(o,t)=>cl(.62+1.7*Math.sin(o.p+t*o.w),0,1),schranke=(o,t)=>cl(.5+(o.s||0)+2*Math.sin(o.p+t*o.w),0,1);
+const klappe=(o,t)=>cl((o.s||.62)+1.7*Math.sin(o.p+t*o.w),0,1),schranke=(o,t)=>cl(.5+(o.s||0)+2*Math.sin(o.p+t*o.w),0,1);
 // Punkt auf einem Pfad: rund (zu:1), hin und her, oder immer von vorn (vor:1). Ergebnis x, z, vx, vz, Größe
 function pfad(o,t){const P=o.P;if(!o.S){let l=0;o.S=[0];for(let i=1;i<P.length;i++)o.S.push(l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));o.len=l}
  const L=o.len;let u=t*o.v+(o.p||0),r=1,k=1;if(o.zu)u=((u%L)+L)%L;else if(o.vor){const G=L+(o.pause||0);u=((u%G)+G)%G;if(u>L)return[P[0][0],P[0][1],0,0,0];k=Math.min(1,u*3,(L-u)*3)}else{u=((u%(2*L))+2*L)%(2*L);if(u>L){u=2*L-u;r=-1}}
