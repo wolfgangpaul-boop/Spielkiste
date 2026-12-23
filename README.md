@@ -1,6 +1,6 @@
 # Spielkiste
 
-Kleine Spiele in einer Web-App: Pfeilwege, Farbröhrchen, Kugelwirbel (Flipper), Steinschlag, Blockregen, Perlenpfad, Bilderpuzzle, Malen nach Zahlen, Murmelbahn, Laternenfest, Sudoku, Igelschleuder, Bienenhof, Wortgarten, Leuchtturmhafen, Happs und Pfotenpark.
+Kleine Spiele in einer Web-App: Pfeilwege, Farbröhrchen, Kugelwirbel (Flipper), Steinschlag, Blockregen, Perlenpfad, Bilderpuzzle, Malen nach Zahlen, Murmelbahn, Laternenfest, Sudoku, Igelschleuder, Bienenhof, Wortgarten, Leuchtturmhafen, Happs, Golfglück und Pfotenpark.
 
 Auf dem iPhone in Safari öffnen, dann **Teilen → Zum Home-Bildschirm**. Danach startet die Spielkiste wie eine eigene App im Vollbild und funktioniert auch offline.
 
