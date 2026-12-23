@@ -112,6 +112,7 @@ Ein neuer Anstrich reicht nicht. Kopf, Fuß, Knöpfe und Startbild sind **Teile 
 - **Knopf oder Anzeige** erkennt man am Relief: Erhaben und hell kann man drücken, eingelassen und dunkel zeigt nur etwas an.
 - **Startbild** malt das Spiel selbst (`GameStart.open({szene(canvas, el)})`), mit der Welt des aktuellen Levels als `bg`. Der Name des Spiels steckt in den Spielteilen (Buchstaben auf Steinen, auf Perlen), der Startknopf ist das wichtigste Teil des Spiels. Kein App-Symbol, kein Schriftzug darüber.
 - **Startbilder** der Spiele stehen gesammelt in `titel.js` (`szene:Titel.sudoku`): Der Name wird aus den Teilen des Spiels gebaut und kommt so herein, wie sich die Teile im Spiel bewegen. Kein App-Symbol. Neues Spiel: eigene Szene dort ergänzen.
+- **Ruhe geht vor:** Der Name muss auf einen Blick lesbar sein: große Buchstaben, eine Farbe, eine ruhige Fläche dahinter, höchstens drei bis vier Spielteile als Beiwerk. Keine Fotos hinter Buchstaben, keine Buchstaben auf gemusterten oder bunt gemischten Teilen.
 - **Welten** färben alles mit: Steinschlag über `data-welt`, Perlenpfad über `data-mat`.
 - Muster: `games/steine.html`, `games/perlen.html` und der letzte Block in `common.css`.
 - Startseiten mit Liste (Bilderpuzzle, Malen nach Zahlen, Blockregen): Name als Streifen aus Spielteilen über `Titel.puzzle/malen/bloecke`, der Grund ist Tisch oder Spielfeld.
