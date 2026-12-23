@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Golfglück</title>
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script>
+<script src="../lib/three.min.js"></script>
+<!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
+<script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script>
+<script src="golf-daten.js?v=1"></script><script src="golf-kern.js?v=1"></script><script src="golf-modelle.js?v=1"></script><script src="golf-welt.js?v=1"></script>
+<style>
+html{background:#4f9a45;position:fixed;inset:0;overflow:hidden}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;color:#fffaf0;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:Spielschrift,serif}
+/* Schrift steht frei im Bild, dunkelgrün umrissen wie aufgestickt. Knöpfe sind Kunstrasen mit heller Bande. */
+:root{--creme:#fffaf0;--sonne:#ffe27a;--nacht:10,44,30;--ts:0 1px 2px rgba(var(--nacht),.95),0 0 9px rgba(var(--nacht),.8),0 0 3px rgba(var(--nacht),.8);--rand:.2em rgba(var(--nacht),.92);--filz:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px),linear-gradient(#2c7d48,#1d6237)}
+html.pcwide body>main#buehne{margin:0}#buehne{position:absolute;inset:0;overflow:hidden}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.st{font-weight:800;color:var(--creme);-webkit-text-stroke:var(--rand);paint-order:stroke fill;font-variant-numeric:tabular-nums}
+#buehne>header.bar{position:absolute;top:0;left:0;right:0;z-index:3;display:grid;grid-template-columns:56px 1fr 56px;align-items:start;padding:calc(8px + env(safe-area-inset-top)) 10px 0;pointer-events:none;background:none;box-shadow:none}
+#buehne>header.bar .btn{pointer-events:auto;width:56px;min-width:56px;height:52px;min-height:52px;padding:0;display:grid;place-items:center}#buehne>header.bar .btn .ar{margin:0}#back .wt{display:none}
+#kopf{justify-self:center;text-align:center;line-height:1.1;padding-top:2px}#kopf b{display:block;font-size:26px}#kopf span{display:block;font-size:18px;margin-top:3px}#kopf .neu{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.25)}}@keyframes auf{from{transform:scale(.6);opacity:0}}
+#lage{position:absolute;left:14px;right:14px;top:calc(72px + env(safe-area-inset-top));z-index:3;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-size:22px}
+#lage>span{display:flex;align-items:center;gap:7px}#lage img{width:28px;height:28px;filter:drop-shadow(0 2px 2px rgba(var(--nacht),.6))}#wind svg{width:44px;height:44px;overflow:visible;filter:drop-shadow(0 2px 2px rgba(var(--nacht),.7))}#wind[hidden]{display:none}
+#fuss{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:end;pointer-events:none;transition:transform .3s,opacity .25s}
+#buehne.leise #fuss{transform:translateY(120%);opacity:0}#fuss .btn{pointer-events:auto;min-height:52px;padding:0 14px;font-size:17px;white-space:nowrap}
+#schl{justify-self:center;display:grid;grid-template-columns:52px minmax(84px,auto) 52px;white-space:nowrap;align-items:center;pointer-events:auto}#schl[hidden]{display:none}#schl button{width:52px;height:52px;border:0;background:none;padding:0;display:grid;align-items:center;justify-items:end}#schl button:last-child{justify-items:start}#schl button i{width:0;height:0;border:solid transparent;border-width:13px 17px;border-left-color:var(--creme);border-right-width:0;filter:drop-shadow(0 0 1px rgb(var(--nacht))) drop-shadow(0 1px 1px rgb(var(--nacht))) drop-shadow(0 0 2px rgb(var(--nacht)))}#schl button:first-child i{transform:scaleX(-1)}#schl button:active i{opacity:.6}#schl button:disabled{opacity:0}
+#sn{text-align:center;line-height:1.1}#sn b{display:block;font-size:20px}#sn span{font-size:18px}
+#tipp{position:absolute;left:24px;right:24px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:3;text-align:center;font-size:20px;line-height:1.35;text-wrap:balance;pointer-events:none;transition:opacity .3s;max-width:440px;margin:auto}#tipp.weg,#tipp.zieht{opacity:0}
+#flug{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}#flug>*{position:absolute;left:0;top:0;will-change:transform}#flug img{width:40px;height:40px}.ruf{font-size:min(54px,13vw);white-space:nowrap}.ruf.mittel{font-size:34px}.ruf.klein{font-size:30px}.ruf.gut{color:var(--sonne)}
+#lade{position:absolute;inset:0;z-index:20;background:#4f9a45;transition:opacity .4s;pointer-events:none;display:grid;place-items:center}#lade.weg{opacity:0}#lade img{width:150px;height:150px;animation:hops .7s ease-in-out infinite alternate}@keyframes hops{to{transform:translateY(-26px)}}
+/* Startbild: zwei Welten, in jede kann man direkt hineinspielen */
+#home{position:absolute;inset:0;z-index:10;display:grid;grid-template-rows:1fr 1fr auto;background:#1d6237;color:var(--creme)}#home[hidden]{display:none}
+#home .teil{position:relative;overflow:hidden;min-height:0}#home .teil>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zieh 26s ease-in-out infinite alternate}@keyframes zieh{to{transform:scale(1.09) translateY(-1.5%)}}
+#home .teil::after{content:'';position:absolute;inset:auto 0 0;height:66%;background:linear-gradient(rgba(var(--nacht),0),rgba(var(--nacht),.82));pointer-events:none}
+#home .teil+.teil{border-top:7px solid var(--creme);box-shadow:0 -5px 0 #d84a40}
+#home .los{position:absolute;inset:0;z-index:1;border:0;background:none;color:inherit;font-family:inherit;text-align:left;padding:0 16px 14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}#home .los b{font-size:40px;line-height:1.05}#home .los span{font-size:19px;font-weight:700;text-shadow:var(--ts);margin-top:4px;padding-right:150px}#home .los:active b{transform:scale(.97)}
+#home .karte{position:absolute;right:12px;bottom:14px;z-index:2;min-height:52px;padding:0 15px;font:800 17px/1 Spielschrift,serif}
+#home .kopf{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 0;pointer-events:none}#home .kopf .btn{pointer-events:auto}
+.tal{display:inline-flex;align-items:center;gap:7px}.tal img{width:30px;height:30px}#hab{font-size:23px;margin-right:6px}
+#home .unten{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:var(--filz);border-top:7px solid var(--creme);box-shadow:0 -5px 0 #3f8fd6;z-index:2}#home .unten button{min-height:54px;border:0;background:none;color:var(--creme);font:800 19px/1.1 Spielschrift,serif;text-shadow:var(--ts);display:flex;align-items:center;justify-content:center;gap:9px}#home .unten button:active{transform:scale(.96)}#home .unten img{height:50px;width:50px;object-fit:contain;margin:-4px 0;filter:drop-shadow(0 3px 3px rgba(var(--nacht),.5))}
+.rasen{border:3px solid var(--creme);border-radius:15px;background:var(--filz);color:var(--creme);text-shadow:0 1px 2px rgba(var(--nacht),.8);box-shadow:0 4px 0 #c9b89a,0 7px 12px rgba(0,0,0,.3)}.rasen:active{transform:translateY(3px);box-shadow:0 1px 0 #c9b89a}
+/* Umkleide: Figur steht im Bild, ausgesucht wird unten */
+#kab{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;pointer-events:none;padding-bottom:calc(12px + env(safe-area-inset-bottom))}#kab[hidden]{display:none}#kab::before{content:'';position:absolute;inset:auto 0 0;height:330px;background:linear-gradient(rgba(var(--nacht),0),rgba(var(--nacht),.8) 45%,rgba(var(--nacht),.92))}#kab>*{position:relative;pointer-events:auto}
+#kab .kopf{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 0;pointer-events:none}#kab .kopf>*{pointer-events:auto}#kst{font-size:23px;margin-right:6px}
+#kab h2{margin:0;font-size:31px;line-height:1.1}#tabs{display:flex;gap:26px;margin-top:8px}#tabs button{border:0;background:none;color:var(--creme);opacity:.72;font:800 19px/1 Spielschrift,serif;min-height:46px;padding:0 6px;text-shadow:var(--ts)}#tabs .an{opacity:1;color:var(--sonne)}
+#wahl{display:flex;gap:4px;width:100%;box-sizing:border-box;overflow-x:auto;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:none;padding:6px calc(50% - 46px)}#wahl::-webkit-scrollbar{display:none}#wahl button{flex:none;width:92px;height:118px;border:0;background:none;padding:0;color:var(--creme);font:800 16px/1 Spielschrift,serif;text-shadow:var(--ts);display:flex;flex-direction:column;align-items:center}#wahl .b{width:82px;height:82px;object-fit:contain;transform:scale(.78);transition:transform .2s cubic-bezier(.3,1.6,.6,1);filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}#wahl .an .b{transform:scale(1.1)}#wahl .p{display:flex;align-items:center;gap:4px;margin-top:9px}#wahl .p img{width:19px;height:19px}
+#nimm{min-width:min(300px,80vw);min-height:60px;font:800 20px/1 Spielschrift,serif;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}#nimm img{width:26px;height:26px}#nimm:disabled{background:rgba(var(--nacht),.55);border-color:transparent;box-shadow:none}
+.box .stars{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:-4px 0 6px}.box .stars i{display:inline-block;font:58px/1 var(--disp);transform:scale(0)}.box .stars i.show{animation:star .5s cubic-bezier(.2,1.6,.4,1) forwards}.box .stars i:nth-child(2){font-size:70px;margin-top:-10px}@keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.box .geld{display:flex;align-items:center;justify-content:center;gap:7px;font-size:24px;font-weight:800;color:#7a4e0c;margin:2px 0 14px;font-variant-numeric:tabular-nums}.box .geld img{width:32px;height:32px}
+@media(max-height:620px){#home .los b{font-size:32px}#wahl button{height:104px}#wahl .b{width:68px;height:68px}#kab h2{font-size:26px}#tabs{margin-top:0}#nimm{min-height:54px;margin-top:0}}
+@media(max-width:360px){#fuss .btn{padding:0 10px;font-size:16px}#schl{grid-template-columns:44px minmax(78px,auto) 44px}#schl button{width:44px}#fuss{gap:2px}#sn b{font-size:18px}#home .unten button{font-size:17px;gap:5px}#home .unten img{width:42px}}
+@media(min-width:900px) and (min-aspect-ratio:5/4){#home{grid-template:1fr auto/1fr 1fr}#home .teil+.teil{border-top:0;border-left:7px solid var(--creme);box-shadow:-5px 0 0 #d84a40}#home .unten{grid-column:1/3;grid-template-columns:auto auto;justify-content:center;gap:70px}#home .los b{font-size:54px}#home .los span{font-size:23px}#home .los{padding:0 26px 22px}#home .karte{right:24px;bottom:24px}#wahl{justify-content:center;padding:6px 0}#lage{left:22px;right:22px}}
+@media(prefers-reduced-motion:reduce){#home .teil>img{animation:none}}
+</style>
+</head>
+<body>
+<main id="buehne"><canvas id="cv"></canvas>
+<header class="bar"><button class="btn" id="back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i></button><div id="kopf" class="st"><b></b><span></span></div><button class="btn" id="snd"></button></header>
+<div id="lage" class="st"><span id="weit"></span><span id="wind" hidden><svg viewBox="-24 -24 48 48" aria-hidden="true"><path d="M-17-5H2V-15L20 0 2 15V5H-17Z" fill="#fffaf0" stroke="#0a2c1e" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke"/></svg><em style="font-style:normal"></em></span></div>
+<div id="tipp" class="st weg"></div>
+<div id="fuss" class="bar" style="background:none;box-shadow:none"><button class="btn" id="lvbtn">Menü</button><div id="schl" hidden><button aria-label="Längerer Schläger"><i></i></button><div id="sn" class="st"><b></b><span></span></div><button aria-label="Kürzerer Schläger"><i></i></button></div><span id="luecke" hidden></span><button class="btn" id="ueber">Überblick</button></div>
+<div id="flug"></div>
+<div id="kab" role="dialog" aria-label="Umkleide" hidden><div class="kopf bar" style="background:none;box-shadow:none"><button class="btn" id="kzu"><i class="ar" aria-hidden="true"></i>Zurück</button><span class="tal st" id="kst"></span></div><h2 class="st" id="kn"></h2><div id="tabs"><button data-t="g">Figuren</button><button data-t="b">Bälle</button></div><div id="wahl"></div><button class="rasen" id="nimm"></button></div>
+<div id="home"><div class="teil"><img src="../art/golf/mini.webp" alt=""><button class="los" data-a="mini"><b class="st">Minigolf</b><span></span></button><button class="rasen karte" data-k="mini">Alle Bahnen</button></div><div class="teil"><img src="../art/golf/platz.webp" alt=""><button class="los" data-a="golf"><b class="st">Golf</b><span></span></button><button class="rasen karte" data-k="golf">Alle Löcher</button></div>
+<div class="unten"><button id="frei"><img src="../art/golf/fahne.webp" alt="">Freies Spiel</button><button id="figur"><img alt="">Umkleide</button></div>
+<div class="kopf bar" style="background:none;box-shadow:none"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><span class="tal st" id="hab"></span></div></div>
+<div id="lade"><img src="../art/golf/b-weiss.webp" alt=""></div></main>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint"></h2><div class="geld" id="wtal"></div><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<script>
+(async()=>{
+const K=GolfKern,M=GolfModelle,$=id=>document.getElementById(id),PI=Math.PI,{cl,mix,sst}=K,TEST=location.hash.startsWith('#test');
+const KEY='spielkiste.golf.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
+// stars: m<n> = Minigolf-Bahn, g<n> = Golfloch
+let save={art:'mini',mini:{level:1,max:1},golf:{level:1,max:1},stars:{},taler:0,figur:'fuchs',ball:'weiss',figuren:['fuchs'],baelle:['weiss'],tips:{}};try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s}}catch(e){}
+const punkte=()=>save.mini.max+save.golf.max-2,keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const store=()=>{keep();if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'golf',save,score:punkte()},'*')};
+const zahl=n=>Math.floor(n).toLocaleString('de-DE'),TB='../art/bienen3d/taler.webp',TI=`<img src="${TB}" alt="Taler">`;
+const figur=()=>M.GOLFER.find(l=>l.id===save.figur)||M.GOLFER[0],ballArt=()=>M.BAELLE.find(l=>l.id===save.ball)||M.BAELLE[0];
+const B=new GolfWelt.Buehne($('cv')),G=B.golfer;G.zeige(figur());B.ballArt(ballArt());
+let S=null,L=null,art='mini',level=1,fcfg=null,state='lade',paused=false,T=0,neu=true;
+const mini=()=>art==='mini',buch=()=>save[art],Wn=()=>mini()?'Bahn':'Loch',sk=n=>(mini()?'m':'g')+n,frei=()=>K.istFrei(level);
+
+// ---------- Schrift, die fliegt ----------
+function ruf(t,cls,dauer){const e=document.createElement('b');e.className='st ruf '+(cls||'');e.textContent=t;for(const x of document.querySelectorAll('.ruf'))x.remove();$('flug').appendChild(e);const w=e.offsetWidth,x=(innerWidth-w)/2,y=innerHeight*.27;e.animate([{transform:`translate(${x}px,${y+20}px) scale(.3)`,opacity:0},{transform:`translate(${x}px,${y}px) scale(1.12)`,opacity:1,offset:.14},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1,offset:.24},{transform:`translate(${x}px,${y-8}px) scale(1)`,opacity:1,offset:.82},{transform:`translate(${x}px,${y-40}px) scale(.96)`,opacity:0}],{duration:dauer||1300,easing:'ease-out'}).onfinish=()=>e.remove()}
+function plus(x,y,z,n){const p=B.schirm(x,y,z),e=document.createElement('b');e.className='st ruf klein gut';e.textContent='+'+n;$('flug').appendChild(e);const w=e.offsetWidth,a=cl(p.x-w/2,8,innerWidth-w-8),b=Math.max(120,p.y-50);e.animate([{transform:`translate(${a}px,${b}px) scale(.4)`,opacity:0},{transform:`translate(${a}px,${b-24}px) scale(1.1)`,opacity:1,offset:.25},{transform:`translate(${a}px,${b-66}px)`,opacity:0}],{duration:950,easing:'ease-out'}).onfinish=()=>e.remove()}
+const summ=ms=>{try{navigator.vibrate&&Sound.mode!==2&&navigator.vibrate(ms)}catch(e){}},ton=(n,r)=>Sound.play(n,r?{rate:r}:undefined);
+
+// ---------- Bahn laden ----------
+const TW={mini:4,golf:8};
+function load(a,n,cfg){art=a;level=n;save.art=a;$('win').hidden=true;if(!K.istFrei(n)){buch().level=n;save.frei=null}else{fcfg=cfg||fcfg;save.frei={a,n,...fcfg}}keep();
+ L=K.level(a,n,K.istFrei(n)?fcfg:null);S=new K.Spiel(L);B.baue(L);B.ball.visible=true;stand=null;zug=null;ueb=0;pauseT=0;geld=0;B.band.visible=false;fahne.visible=false;G.jubel=G.gram=0;
+ $('kopf').firstChild.textContent=K.istFrei(n)?'Freies Spiel':Wn()+' '+n;$('schl').hidden=mini();$('luecke').hidden=!mini();$('weit').innerHTML='';$('wind').hidden=true;kopf();
+ bereit(1);stelle(1)}
+function kopf(hops){const s=$('kopf').lastChild;s.textContent=`Par ${L.par} · ${S.schlaege===1?'1 Schlag':S.schlaege+' Schläge'}`;if(hops){s.classList.remove('neu');void s.offsetWidth;s.classList.add('neu')}}
+// Vor jedem Schlag: Blickrichtung, Schläger, Entfernung
+let ri=[0,-1],yaw=-PI/2,kl=0,zug=null,ueb=0,ub=0,pauseT=0,geld=0,stand=null,intro=0,laufT=0,von=null;
+function bereit(erst){const b=S.b;ri=K.richtung(L,b.x,b.z);if(!mini()){const q=K.rat(S);ri=q.r;kl=q.k;schl()}state='ziel';lage();tipps(erst);$('buehne').classList.remove('leise')}
+function schl(){const s=K.SCHL[kl],w=s.p?s.c:s.c*K.lageF(L,S.b,s);$('sn').firstChild.textContent=s.name;$('sn').lastChild.textContent=(s.p?'rollt ':'')+Math.round(w*2)+' m';const[a,,c]=$('schl').children;$('wind').hidden=!(L.wind.v>.15)||kl===6;a.disabled=kl<=0;c.disabled=kl>=6;G.schlaeger(kl===0?'driver':kl===1?'holz':kl===6?'putter':'eisen')}
+function lage(){if(mini()){G.schlaeger('putter');$('weit').innerHTML=S.taler||L.taler.length?`${TI}${S.taler}/${L.taler.length}`:'';return}const d=Math.hypot(L.loch.x-S.b.x,L.loch.z-S.b.z)*2;$('weit').textContent=d<20?d.toFixed(1).replace('.',',')+' m':Math.round(d)+' m';const v=L.wind.v;$('wind').hidden=!(v>.15)||kl===6;if(v>.15)$('wind').lastChild.textContent=v.toFixed(1).replace('.',',')+' m/s'}
+// Figur neben den Ball stellen: links vom Ball, bei Platzmangel gespiegelt rechts, sonst neben die Bahn
+function platz(x,z,r){const m=mini(),q=m?.52:1.02;let s=1,y=null;if(m){const ok=k=>L.D.w(x+r[1]*q*k,z-r[0]*q*k)>.1&&K.boden(L,x+r[1]*q*k,z-r[0]*q*k)!=='wasser'&&!L.hin.some(o=>o.x!=null&&o.t!=='boost'&&o.t!=='teller'&&Math.hypot(o.x-x-r[1]*q*k,o.z-z+r[0]*q*k)<.5);if(!ok(1))s=ok(-1)?-1:1;if(!ok(s))y=-.5}const X=x+r[1]*q*s,Z=z-r[0]*q*s;return{x:X,z:Z,y:y!=null?y:B.boden(X,Z),w:-Math.atan2(r[1],r[0])+(s<0?PI:0),s}}
+function stelle(hart){const p=platz(S.b.x,S.b.z,ri);if(hart||!stand){stand=p;von=null}else{von={x:stand.x,y:stand.y,z:stand.z};stand=p;laufT=0;const d=Math.hypot(von.x-p.x,von.z-p.z);if(d>(mini()?14:26))von=null;else von.d=cl(d/(mini()?4.6:11),.25,1.5);if(d<.05)von=null}}
+function figurBild(dt){G.W.visible=!(state==='kab'&&kabT==='b');const k=mini()?.0235:.044,W=G.W;if(!stand)return;let lauf=0;if(von){laufT+=dt/von.d;if(laufT>=1)von=null}if(von){lauf=1;const u=laufT;W.position.set(mix(von.x,stand.x,u),mix(von.y,stand.y,u),mix(von.z,stand.z,u));if(!mini())W.position.y=B.boden(W.position.x,W.position.z);W.rotation.y=PI/2-Math.atan2(stand.z-von.z,stand.x-von.x);W.scale.setScalar(k)}
+ else{const a=zug||state==='schwung'?Math.atan2(schuss.dz,schuss.dx):Math.atan2(ri[1],ri[0]);if(zug||state==='schwung'){stand=platz(S.b.x,S.b.z,[schuss.dx,schuss.dz])}W.position.set(stand.x,stand.y,stand.z);W.rotation.y=state==='kab'?kabW:state==='sieg'||state==='won'?-yaw+PI/2+PI:stand.w;W.scale.set(k*stand.s,k,k)}
+ const m=mini()?.72:1.9;let phi=0,hart=0,blick=0;if(zug)phi=-schuss.p*m;else if(state==='schwung'){const u=schwT/schwD;phi=u<.55&&!mini()?-Math.max(.5,schuss.p)*m:mix(-Math.max(.35,schuss.p)*m,m*1.05,sst(mini()?.1:.55,1,u));hart=1;blick=0}else if(state==='lauf'&&T-schlagT<(mini()?.7:1.6)){phi=m*1.05;blick=1}else if(state==='lauf'){blick=1}
+ G.bild(dt,{phi,hart,lauf,blick,steht:state==='kab'||state==='lauf'&&T-schlagT>=(mini()?.7:1.6)||state==='sieg'||state==='won'})}
+
+// ---------- Tipps: einmal, kurz, verschwinden mit dem ersten Schlag ----------
+const TIP={muehle:'Warte, bis die Flügel den Weg freigeben.',tor:'Triff, wenn das Gitter oben ist.',schieber:'Warte auf die Lücke.',pendel:'Der Weg ist frei, wenn es zur Seite schwingt.',dreh:'Pass den richtigen Augenblick ab.',pilz:'Pilze federn den Ball zurück.',rohr:'Triff die Röhre. Sie führt weiter.',kanone:'Roll den Ball in die Kanone.',boost:'Der Streifen macht den Ball schnell.',teller:'Die Scheibe dreht den Ball mit.',schanze:'Mit Schwung über das Wasser.',sand:'Im Sand rollt der Ball schwer.',eis:'Auf Eis rollt er weiter, als du denkst.'};
+let demo=0;const MAUS=matchMedia('(hover:hover) and (pointer:fine)').matches;
+function tipps(erst){const t=save.tips;let s='';demo=0;if(!t[art]){s=mini()?(MAUS?'Zieh mit der Maus':'Zieh mit dem Finger')+' zurück und lass los.':'Zieh zurück und ziele mit dem Fähnchen.';demo=1}
+ else if(!mini()&&kl===6&&!t.putt){s='Auf dem Grün rollt der Ball. Achte auf das Gefälle.';t.putt=1}
+ else if(!mini()&&L.wind.v>1.2&&kl<6&&!t.wind){s='Der Wind schiebt den Ball. Ziel ein wenig dagegen.';t.wind=1;Wink(()=>{const r=$('wind').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},{el:()=>$('wind')})}
+ else if(!mini()&&!t.schl&&level>1&&kl<6){s='Mit den Pfeilen wechselst du den Schläger.';t.schl=1}
+ else if(mini()&&erst){const l=[...L.hin.map(o=>o.t==='pilz'&&L.welt.id==='winter'?'':o.t),L.sand?'sand':'',L.eis?'eis':''];for(const k of l)if(TIP[k]&&!t[k]){s=TIP[k];t[k]=1;break}}
+ $('tipp').textContent=s;$('tipp').classList.toggle('weg',!s)}
+
+// ---------- Zielen: Finger zurückziehen wie bei einer Schleuder ----------
+const cv=$('cv'),schuss={dx:0,dz:-1,p:0};let schwT=0,schwD=.2,schlagT=0;
+const fahne=(()=>{const f=M.fahne(3.2,0xffb52e,2);f.g.traverse(o=>{if(o.isMesh)o.castShadow=false});B.s.add(f.g);f.g.visible=false;return{get visible(){return f.g.visible},set visible(v){f.g.visible=v},f}})();
+const LEN=()=>cl(innerHeight*.27,130,230);
+cv.addEventListener('pointerdown',e=>{if(e.button>0||zug)return;if(state==='intro'){intro=0;state='ziel';return}if(state!=='ziel')return;if(ueb){ueb=0;return}zug={id:e.pointerId,ax:e.clientX,ay:e.clientY,x:e.clientX,y:e.clientY,w:Math.atan2(ri[1],ri[0])};demo=0;schuss.p=0;schuss.dx=ri[0];schuss.dz=ri[1];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(zug&&zug.id===e.pointerId){zug.x=e.clientX;zug.y=e.clientY;zug.neu=1}});
+cv.addEventListener('pointerup',e=>{if(!zug||zug.id!==e.pointerId)return;zug.x=e.clientX;zug.y=e.clientY;rechne();los()});cv.addEventListener('pointercancel',()=>{zug=null;B.band.visible=false;fahne.visible=false});
+function rechne(){const x=zug.x-zug.ax,y=zug.y-zug.ay,l=Math.hypot(x,y),TOT=16;schuss.p=cl((l-TOT)/(LEN()-TOT),0,1);if(l<5)return;let a=Math.atan2(-x,y);// 0 = gerade nach unten gezogen
+ // kleine Winkel feiner, damit man genau zielen kann
+ const k=mini()?.62:.34;a*=k+(1-k)*Math.pow(Math.abs(a)/PI,1.1);const w=zug.w+a;schuss.dx=Math.cos(w);schuss.dz=Math.sin(w)}
+function los(){B.band.visible=false;fahne.visible=false;zug=null;if(schuss.p<=.015){lage();return}if(von){von=null}save.tips[art]=1;$('tipp').classList.add('weg');$('buehne').classList.add('leise');state='schwung';schwT=0;schwD=mini()?.13:.62;if(!mini())ton('whoosh',1.15)}
+function schlag(){const p=schuss.p;S.schlag(schuss.dx,schuss.dz,p,kl);state='lauf';schlagT=T;kopf(1);yaw=Math.atan2(schuss.dz,schuss.dx);if(mini()||kl===6)ton('flip',.92+p*.25);else{ton('launch',[.86,.92,1,1.04,1.1,1.2][kl]);B.wackel=.35*p;summ(18);const b=S.b,bd=K.boden(L,b.x,b.z),f=bd==='sand'?[0xf6e6bc,0xe2cf9a]:[0x7cc252,0x4f8f36,0x8a5a3a];B.streu(b.x,b.y,b.z,{n:bd==='sand'?26:9,v:3.2*p+1,s:.1,f,l:.6,hoch:1.3})}}
+
+// ---------- Ereignisse aus dem Kern ----------
+const KONF=[0xe2483d,0xffc93c,0x3f8fd6,0x58b04a,0xf0568f,0xffffff];
+function ereignis(e){const b=S.b,h=B.golf?GolfWelt.GK[L.welt.id]:GolfWelt.MK[L.welt.id];
+ if(e.t==='bande'){ton('brick',.85+Math.min(.45,e.v*.06));if(e.v>3)B.streu(e.x,b.y,e.z,{n:4,v:1.2,s:.03,f:[h.k,h.k2],l:.35})}
+ else if(e.t==='hin'){const o=e.o;if(o.bild&&o.bild.stups)o.bild.stups();if(o.t==='pilz'){ton('bumper',.95+Math.random()*.15);summ(12);B.streu(e.x,b.y+.2,e.z,{n:8,v:1.6,s:.05,f:[0xffffff,0xe2483d],l:.45})}else ton('brick',.68)}
+ else if(e.t==='boost'){ton('whoosh',1.4);B.streu(b.x,b.y,b.z,{n:14,v:1.4,s:.05,f:[0xffb52e,0xf0568f,0xfff0a0],l:.5})}
+ else if(e.t==='taler'){const w=TW[art];geld+=w;ton('ding',1+S.taler*.12);const i=S.T.indexOf(e.o),m=B.tal[i];m.visible=false;m.userData.weg=1;if(e.ball){ton('pop',1.1);B.streu(e.x,e.y,e.z,{n:26,v:7,s:.28,f:KONF,l:.9,kugel:1,g:6})}else B.streu(e.x,e.y,e.z,{n:12,v:1.8,s:.05,f:[0xffd84f,0xffb52e,0xfff3c0],l:.5});plus(e.x,e.y,e.z,w);if(mini())lage();G.jubel=Math.max(G.jubel,.5)}
+ else if(e.t==='platsch'||e.t==='aus'){const g=B.golf?1:.32,w=e.t==='platsch';if(w){ton('pour');B.streu(e.x,B.golf?.1:b.y-.15,e.z,{n:34,v:5.5*g,s:.16*g,f:[0xffffff,0xbfeef5,h.w||0x6fd0d8],l:.8,hoch:1.5})}else ton('lose');ruf(w?'Platsch!':'Im Aus','',1100);G.gram=1.4;pauseT=1.05;B.ball.visible=false;platschO={x:e.x,z:e.z};B.sp.length=0}
+ else if(e.t==='rein'){ton('pop',.7);if(e.o.bild.lade)e.o.bild.lade();B.ball.visible=false;B.sp.length=0}
+ else if(e.t==='knall'){ton('bump');summ(40);B.wackel=1;if(e.o.bild.knall)e.o.bild.knall();B.ball.visible=true;B.streu(e.x,b.y+.5,e.z,{n:22,v:2.4,s:.12,f:[0xffffff,0xe6e0da,0xffc93c],l:.7,g:1,br:3,kugel:1})}
+ else if(e.t==='raus'){ton('pop',1.15);B.ball.visible=true;yaw=Math.atan2(b.vz,b.vx)}else if(e.t==='lande'){ton('bounce',.8);yaw=Math.atan2(b.vz,b.vx)}
+ else if(e.t==='auf'){if(!B.golf){ton('bounce',1.1);return}const v=Math.min(1,e.v/12);if(e.b==='sand'){ton('pop',.6);B.streu(e.x,e.y,e.z,{n:26,v:2+v*4,s:.12,f:[h.s,0xe8d5a4],l:.6,hoch:1.5})}else{if(v>.08)ton('bounce',1.2-v*.35);if(v>.25)B.streu(e.x,e.y,e.z,{n:8,v:1+v*2.4,s:.09,f:[h.f,h.f2,h.r],l:.5})}if(e.erst)landeT=T}
+ else if(e.t==='krone'){ton('pop',.85);B.streu(e.x,e.y,e.z,{n:24,v:3.4,s:.24,f:L.welt.id==='kirsch'?[0xffc2d6,0xff9fc0,0xffffff]:[0x5c9c42,0x7cc252,0x3f7a34],l:1.3,g:4,br:1.5,flach:1,kugel:1})}
+ else if(e.t==='stamm'){ton('bump',1.5);B.wackel=Math.max(B.wackel,.3)}else if(e.t==='stange'){ton('ding',.6);ruf('An die Fahne!','gut')}else if(e.t==='kante'){ton('cork',1.35)}
+ else if(e.t==='ruhe'){ruheT=T}else if(e.t==='loch')sieg()}
+let platschO=null,landeT=0,ruheT=0;
+
+// ---------- Eingelocht ----------
+const lob=()=>{const n=S.schlaege,d=n-L.par;return n===1?(mini()?'Ass!':'Hole-in-one!'):d<=-3?'Albatros!':d===-2?'Eagle!':d===-1?'Birdie!':d===0?'Par!':d===1?'Bogey':'Geschafft!'},sterne=()=>{const d=S.schlaege-L.par;return S.schlaege===1||d<0?3:d===0?2:1};
+let siegT=0,feuer=0,erst=false,gewinn=0;
+function sieg(){state='sieg';siegT=T;const n=S.schlaege,d=n-L.par,s=sterne();ton('cork');summ(30);setTimeout(()=>{ton('win');ruf(lob(),d<=0||n===1?'gut':'',2000)},260);feuer=n===1?7:d<0?4:d===0?2:1;Etappe.sieg();G.jubel=d<=1||n===1?3.2:1.4;
+ // Figur steht zur Feier neben dem Loch
+ const a=yaw+PI/2,q=mini()?.85:2.4;let X=L.loch.x+Math.cos(a)*q,Z=L.loch.z+Math.sin(a)*q;if(mini()&&L.D.w(X,Z)<.15){X=L.loch.x-Math.cos(a)*q;Z=L.loch.z-Math.sin(a)*q}stand={x:X,z:Z,y:B.boden(X,Z),w:0,s:1};von=null;
+ const l=B.golf?1:.32;B.streu(L.loch.x,B.ly+.2*l,L.loch.z,{n:46,v:7*l,s:.17*l,f:KONF,l:1.6,hoch:1.7,g:9*l,flach:1});
+ erst=false;gewinn=geld+(mini()?1:1.6)*[8,16,28][s-1];if(!frei()){const k=sk(level),b=buch();erst=!save.stars[k];save.stars[k]=Math.max(save.stars[k]||0,s);b.max=Math.max(b.max,level+1);gewinn*=1+Math.min(2.5,level/60);b.level=level;if(!erst)gewinn*=.5}else gewinn*=.6;gewinn=Math.round(gewinn);save.taler+=gewinn;save.nach=!frei();store()}
+function siegBild(){if(feuer>0&&T-siegT>.5+(7-feuer)*.0+feuerN*.24){feuerN++;feuer--;const k=B.golf?1:.34,a=yaw+(Math.random()-.5)*1.5,d=(5+Math.random()*4)*k;B.streu(L.loch.x+Math.cos(a)*d,B.ly+(4+Math.random()*3.5)*k,L.loch.z+Math.sin(a)*d,{n:26,v:8*k,s:.2*k,f:[KONF[feuerN%5],0xffffff,KONF[feuerN%5]],l:.95,kugel:1,g:5*k,br:1.8});ton('pop',.8+Math.random()*.3)}if(T-siegT>2.15&&state==='sieg')fenster()}
+let feuerN=0;
+function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=lob();if(frei())Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:welten(art),level,stars:n=>save.stars[sk(n)]||0,first:erst});$('win').hidden=false;const e=[...document.querySelectorAll('#win .stars i')];e.forEach(x=>x.className='');e.forEach((x,k)=>setTimeout(()=>{x.className=(k<st?'on ':'')+'show';if(k<st)ton('ding',1+k*.16)},250+k*260));
+ const t0=performance.now(),el=$('wtal'),f=t=>{const k=cl((t-t0-300)/800,0,1);el.innerHTML=TI+'+'+zahl(gewinn*k);if(k<1&&!$('win').hidden)requestAnimationFrame(f)};f(t0)}
+
+// ---------- Kamera ----------
+let kabW=0,start=1;const WEIT=()=>B.cam.aspect>1.2;
+function uebersicht(v){const l=L.loch,s=L.start;if(mini()){const cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2,h=Math.max((L.z1-L.z0)*(WEIT()?1.3:.98),(L.x1-L.x0+1.5)/B.cam.aspect*1.05,6);B.blick(cx,h*.98,cz+h*.6,cx,0,cz+h*.02,v)}
+ else{const dx=l.x-s.x,dz=l.z-s.z,d=Math.hypot(dx,dz)||1,u=T*.12,h=Math.max(34,d*(WEIT()?.62:.78)),cx=(l.x+s.x)/2,cz=(l.z+s.z)/2;B.blick(cx-dx/d*d*.62+Math.sin(u)*8,h,cz-dz/d*d*.62,cx+dx/d*d*.05,0,cz+dz/d*d*.05,v)}}
+function kamera(dt){const b=S.b,w=WEIT();$('tipp').classList.toggle('zieht',!!zug&&schuss.p>.04);B.fok=null;B.intro=state==='intro';
+ if(state==='kab'){const k=mini()?1:2.05,a=kabW-.12,x=stand.x,z=stand.z,y=stand.y,n=kabT==='b';if(n){B.blick(b.x+Math.sin(a)*1.5*k,b.y+.75*k,b.z+Math.cos(a)*1.5*k,b.x,b.y-.26*k,b.z,5)}else B.blick(x+Math.sin(a)*3.1*k,y+.95*k,z+Math.cos(a)*3.1*k,x,y+(innerHeight<620?.2:.3)*k,z,5);return}
+ if(state==='intro'){const D=mini()?1.7:2.9,u=cl(1-intro/D,0,1),e=u*u*(3-2*u);intro-=dt;if(intro<=0){state='ziel';return}
+  if(mini()){const x=mix(L.loch.x,b.x,e),z=mix(L.loch.z,b.z,e),r=ri,h=mix(5.4,6.2,e);B.blick(x-r[0]*(5.2+e*.8),h,z-r[1]*(5.2+e*.8),x+r[0]*2.4*e,B.boden(x,z),z+r[1]*2.4*e,7,!start&&u<.02||start);start=0;return}
+  const P=L.P,q=(1-e)*(P.length-1),i=Math.min(P.length-2,q|0),t=q-i,x=mix(P[i][0],P[i+1][0],t),z=mix(P[i][1],P[i+1][1],t),j=Math.max(0,i-4),dx=P[i+1][0]-P[j][0],dz=P[i+1][1]-P[j][1],l=Math.hypot(dx,dz)||1,H=mix(9,4,e)+Math.sin(e*PI)*13;B.blick(x-dx/l*17,B.boden(x,z)+H,z-dz/l*17,x+dx/l*4,B.boden(x,z)+1,z+dz/l*4,u<.02?99:4.2,start||u<.02);start=0;return}
+ if(ueb&&state==='ziel'){uebersicht(4.5);return}
+ if(state==='sieg'||state==='won'){const l=L.loch,u=(T-siegT)*.35,a=yaw+PI+.35+u*.5,r=mini()?(w?4.6:4.3):11,f=innerWidth<innerHeight?.55:.2;B.blick(l.x+Math.cos(a)*r,B.ly+r*.52,l.z+Math.sin(a)*r,l.x,B.ly+(state==='won'?-f*r*.35:.25*r*.2),l.z,2.6);return}
+ if(pauseT>0){if(!mini())return;return}
+ const zielen=state==='ziel'||state==='schwung';let r=ri;
+ if(mini()){if(zielen){let a=Math.atan2(ri[1],ri[0]);if(zug){const s=Math.atan2(schuss.dz,schuss.dx);let d=Math.atan2(Math.sin(s-a),Math.cos(s-a));a+=d*.28}yaw=wd(yaw,a,dt*(zug?3:5.5))}
+  const c=Math.cos(yaw),s=Math.sin(yaw),z=zug?1+schuss.p*.32:state==='lauf'?1.12:1,k=(w?.98:1)*z,vor=zielen?2.5:1.6+Math.min(1.6,Math.hypot(b.vx,b.vz)*.22);const y=L.H.w(b.x,b.z);B.blick(b.x-c*5.7*k,y+6.1*k,b.z-s*5.7*k,b.x+c*vor,y,b.z+s*vor,zielen?5:5.5);return}
+ // Golf
+ const putt=kl===6;
+ if(zielen){const a0=Math.atan2(ri[1],ri[0]),s=zug||state==='schwung'?Math.atan2(schuss.dz,schuss.dx):a0,d=Math.atan2(Math.sin(s-a0),Math.cos(s-a0));yaw=wd(yaw,a0+d*.75,dt*5);const c=Math.cos(yaw),sn=Math.sin(yaw);
+  if(putt){const D=Math.hypot(L.loch.x-b.x,L.loch.z-b.z),z=zug?1.12:1,h=cl(3.6+D*.2,4.2,8.4)*z,k=cl(6+D*.18,6.6,9.6)*z;B.blick(b.x-c*k,b.y+h,b.z-sn*k,b.x+c*D*.42,b.y,b.z+sn*D*.42,5);return}
+  if(zug&&schuss.p>.02){const R=landung||{x:b.x+c*20,z:b.z+sn*20,y:b.y},D=Math.hypot(R.x-b.x,R.z-b.z),h=5+D*.36,k=9+D*.24;B.blick(b.x-c*k,b.y+h,b.z-sn*k,mix(b.x,R.x,.44),mix(b.y,R.y,.44),mix(b.z,R.z,.44),4.5);return}
+  const tief=w||innerHeight<620;B.blick(b.x-c*(tief?9:7.4),b.y+(tief?3.9:3.5),b.z-sn*(tief?9:7.4),b.x+c*15,b.y-(tief?2.6:.2),b.z+sn*15,state==='schwung'?7:4);return}
+ const v=Math.hypot(b.vx,b.vz),t=T-schlagT;if(v>1.2)yaw=wd(yaw,Math.atan2(b.vz,b.vx),dt*2);const c=Math.cos(yaw),s=Math.sin(yaw);
+ if(putt){const D=Math.hypot(L.loch.x-b.x,L.loch.z-b.z),k=cl(5+D*.12,5,8);B.blick(b.x-c*k,b.y+cl(3+D*.12,3,6),b.z-s*k,mix(b.x,L.loch.x,.35),b.y,mix(b.z,L.loch.z,.35),4);return}
+ if(t<.42){B.zb.set(b.x,b.y,b.z);B.kv=9;return}
+ const fall=b.luft?cl(-b.vy/12,0,1):1,k=mix(9.5,12,fall);B.blick(b.x-c*k,b.y+mix(2.6,6.4,fall),b.z-s*k,b.x+c*mix(3,2,fall),b.y,b.z+s*mix(3,2,fall),cl(1.6+t*1.3,1.6,5))}
+const wd=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*Math.min(1,k);
+let landung=null;
+function zielBild(){if(demo&&state==='ziel'&&!zug){// das Spiel macht den Zug vor: Band wächst und schrumpft
+  const u=(T%2.6)/2.6,p=u<.7?sst(0,.55,u)*.62:0;schuss.dx=ri[0];schuss.dz=ri[1];schuss.p=p;if(p<.03){B.band.visible=fahne.visible=false;return}}else if(!zug){return}else if(zug.neu){rechne();zug.neu=0}
+ if(schuss.p<=.015){B.band.visible=fahne.visible=false;return}
+ const P=K.vorschau(S,schuss.dx,schuss.dz,schuss.p,kl),fl=!mini()&&kl<6;B.zeigBand(P,mini()?.135:kl===6?.24:.13,fl,schuss.p);const e=P[P.length-1];landung={x:e[0],y:e[1],z:e[2]};fahne.visible=fl;if(fl){const g=fahne.f.g,d=Math.hypot(e[0]-B.p.x,e[2]-B.p.z);g.position.set(e[0],B.boden(e[0],e[2]),e[2]);g.scale.setScalar(cl(d/30,.8,3));fahne.f.bild(T,-Math.atan2(L.wind.z,L.wind.x),.6)}}
+
+// ---------- Bild ----------
+let last=0,rz=0;const verdeckt=()=>LevelMap.isOpen||FreePlay.isOpen||!$('home').hidden;
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(!S||paused||verdeckt()&&!TEST)return;schritt(dt)}
+function schritt(dt,still){T+=dt;
+ if(state==='schwung'){schwT+=dt;if(schwT>=schwD*(mini()?.55:.8))schlag()}
+ if(pauseT>0){pauseT-=dt;if(pauseT<=0){B.ball.visible=true;ton('pop',1.2);if(state==='lauf')ruheT=T}}
+ // Im Kern läuft die Zeit immer weiter, damit sich Mühlen und Tore drehen
+ else if(state!=='home'){S.schritt(dt);for(const e of S.ev.splice(0))ereignis(e)}
+ if(state==='lauf'&&S.b.ruhe&&pauseT<=0&&!S.fertig&&T-ruheT>.12){const w=von;bereit();stelle();if(!mini()&&S.schlaege&&kl===6&&!w)ruf('Auf dem Grün','mittel',1000)}
+ if(state==='sieg'||state==='won')siegBild();
+ B.spielT=S.t;figurBild(dt);zielBild();kamera(dt);
+ if(!mini()&&L.wind.v>.15&&!$('wind').hidden){const a=Math.atan2(L.wind.z,L.wind.x),k=Math.atan2(B.b.z-B.p.z,B.b.x-B.p.x);$('wind').firstChild.style.transform=`rotate(${(a-k-PI/2)*180/PI}deg)`}
+ const b=S.b;if(!mini()&&state==='lauf'&&!pauseT)lage();
+ B.bild(dt,pauseT>0?{...b,ruhe:true}:b,still);if(S.fertig){const u=(T-siegT)*5;B.ball.position.y=B.ly+B.br-Math.min(1,u)*B.br*2.4;B.ball.visible=u<1.3}}
+const GK='spielkiste.golf.guete';let gu=/Android/i.test(navigator.userAgent)?1:0;try{const g=JSON.parse(localStorage.getItem(GK));if(g&&Date.now()-g.t<14*864e5)gu=g.s}catch(e){}
+const DPR=[2.5,2,1.5,1.2];let gm=0,gn=0,gl=0;
+// Ruckelt es zwei Sekunden lang, wird erst die Auflösung, dann der Schatten kleiner
+function messen(t){requestAnimationFrame(messen);if(paused||verdeckt()||!$('win').hidden){gl=0;return}if(gl&&t-gl<200){gm+=t-gl;gn++;if(gm>2000){const f=gm/gn;gm=gn=0;if(f>23&&gu<3&&!window.__noPerfAuto){gu++;try{localStorage.setItem(GK,JSON.stringify({s:gu,t:Date.now()}))}catch(e){}groesse()}}}gl=t}
+function groesse(){B.guete(gu);B.groesse(innerWidth,innerHeight,Math.min(devicePixelRatio||1,DPR[gu]))}
+
+// ---------- Menüs ----------
+const KB=(a,i)=>`../art/golf/${a==='mini'?'m':'g'}${i+1}.webp`,WF={mini:['#4f9a45','#2c8f96','#7d7566','#c98d3a','#5f8fb8','#d8628c','#5a4aa0'],golf:['#3f8fa8','#4a7f3a','#c07a96','#b8793f','#5a80b0','#2a9aa0']};
+function welten(a){const W=a==='mini'?K.MW:K.GW,J=K.JE,w=W.map((x,k)=>({name:x.name,from:k*J+1,to:k*J+J,color:WF[a][k],bg:KB(a,k)}));w.push({name:'Weltreise',from:W.length*J+1,to:1e9,color:'#3f6f8f',bg:KB(a,3),bgs:W.map((x,k)=>KB(a,(k*5+3)%W.length))});return w}
+function openMap(a){const b=save[a],p=a==='mini'?'m':'g';LevelMap.open({title:a==='mini'?'Minigolf':'Golf',worlds:welten(a),stars:n=>save.stars[p+n]||0,max:b.max,current:Math.min(b.level||1,b.max),totalStars:(a==='mini'?K.MMAIN:K.GMAIN)*3,free:{onClick:()=>openFree(a)},onPick:n=>{ton('tap');spiel(a,n)},onClose:()=>{}})}
+function openFree(a){FreePlay.open({title:'Freies Spiel',intro:'Such dir einen Platz aus.',value:{...save.fp,...(a?{art:a}:{})},groups:[
+  {id:'art',label:'Was spielst du?',choices:[{v:'mini',t:'Minigolf'},{v:'golf',t:'Golf'}],def:'mini'},
+  {id:'q',label:'Wie schwer?',choices:[{v:0,t:'Leicht'},{v:1,t:'Mittel'},{v:2,t:'Schwer'}],def:1},
+  {id:'welt',label:'Platz',pics:true,def:-1,choices:v=>[{v:-1,t:'Überraschung',bg:'linear-gradient(135deg,#7cc252,#1d6237)'},...(v.art==='golf'?K.GW:K.MW).map((w,k)=>({v:k,t:w.name,img:KB(v.art,k),bg:'#4f9a45'}))]}],
+  onStart:v=>{save.fp=v;ton('tap');spiel(v.art,neuFrei(),{q:v.q,welt:v.welt})},onClose:()=>{}})}
+const neuFrei=()=>K.FREI+1+(Math.random()*9e6|0);
+function spiel(a,n,cfg){$('home').hidden=true;$('kab').hidden=true;load(a,n,cfg);intro=mini()?1.7:2.9;state='intro';start=1;last=performance.now()}
+function home(){if(state==='kab')kabZu(1);$('win').hidden=true;$('home').hidden=false;zug=null;B.band.visible=fahne.visible=false;$('hab').innerHTML=TI+zahl(save.taler);$('figur').firstChild.src='../art/golf/f-'+save.figur+'.webp';
+ for(const a of['mini','golf']){const W=a==='mini'?K.MW:K.GW,n=naechst(a),k=Math.floor((n-1)/K.JE);$('home').querySelector(`[data-a=${a}] span`).textContent=`${a==='mini'?'Bahn':'Loch'} ${n} · ${W[k]?W[k].name:'Weltreise'}`}}
+const naechst=a=>{const b=save[a];return a===art&&!frei()&&state!=='sieg'&&state!=='won'&&L&&state!=='lade'?level:Math.min(b.max,save.stars[(a==='mini'?'m':'g')+b.level]?b.max:b.level)};
+let angefangen=false;
+for(const b of document.querySelectorAll('.los'))b.onclick=()=>{ton('tap');const a=b.dataset.a,n=naechst(a);if(angefangen&&a===art&&n===level&&state!=='won'&&state!=='sieg'){$('home').hidden=true;last=performance.now();return}angefangen=true;spiel(a,n)};
+for(const b of document.querySelectorAll('.karte'))b.onclick=()=>{ton('tap');angefangen=true;openMap(b.dataset.k)};
+$('frei').onclick=()=>{ton('tap');angefangen=true;openFree()};
+// Umkleide: Antippen probiert sofort an, bezahlt wird erst mit dem Knopf
+let kabT='g',probe=null,vorher='';
+function kab(){if(state==='sieg'||state==='won'||!L||frei()&&state==='lade')load(art,naechst(art));vorher='ziel';ueb=0;zug=null;stelle(1);state='kab';kabW=PI-yaw+PI/2+.0;kabW=-Math.atan2(ri[1],ri[0])-PI/2;$('home').hidden=true;$('kab').hidden=false;$('buehne').classList.add('leise');$('kopf').style.visibility=$('lage').style.visibility=$('back').style.visibility=$('snd').style.visibility='hidden';$('tipp').classList.add('weg');last=performance.now();liste('g')}
+function liste(t){kabT=t;probe=t==='g'?figur():ballArt();for(const b of $('tabs').children)b.classList.toggle('an',b.dataset.t===t);const w=$('wahl');w.innerHTML='';for(const l of t==='g'?M.GOLFER:M.BAELLE){const b=document.createElement('button');b.dataset.l=l.id;b.setAttribute('aria-label',l.name);b.innerHTML=`<img class="b" src="../art/golf/${t==='g'?'f':'b'}-${l.id}.webp" alt=""><span class="p"></span>`;b.onclick=()=>{if(probe===l)return;ton('pop');probe=l;zeigProbe()};w.appendChild(b)}zeigProbe(1)}
+function zeigProbe(sofort){const g=kabT==='g',l=probe,habe=g?save.figuren:save.baelle,an=(g?save.figur:save.ball)===l.id,hat=habe.includes(l.id),ok=save.taler>=l.p;if(g){G.zeige(l);G.jubel=sofort?0:.9}else B.ballArt(l);$('kn').textContent=l.name;$('kst').innerHTML=TI+zahl(save.taler);
+ for(const b of $('wahl').children){const q=(g?M.GOLFER:M.BAELLE).find(x=>x.id===b.dataset.l);b.classList.toggle('an',q===l);b.lastChild.innerHTML=habe.includes(q.id)?'':TI+zahl(q.p);if(q===l){const w=$('wahl');w.scrollTo({left:b.offsetLeft-w.offsetLeft-(w.clientWidth-b.offsetWidth)/2,behavior:sofort?'auto':'smooth'})}}
+ const n=$('nimm');n.disabled=!hat&&!ok;n.innerHTML=an?'Fertig':hat?'Nehmen':ok?`Kaufen ${TI}${zahl(l.p)}`:`Noch ${TI}${zahl(l.p-save.taler)} sammeln`}
+$('nimm').onclick=()=>{const g=kabT==='g',l=probe,k=g?'figuren':'baelle';if((g?save.figur:save.ball)===l.id){ton('tap');kabZu();return}if(!save[k].includes(l.id)){if(save.taler<l.p)return;save.taler-=l.p;save[k]=[...save[k],l.id];ton('win');G.jubel=2;B.streu(stand.x,stand.y+.6*(mini()?1:2),stand.z,{n:36,v:mini()?2.2:4.5,s:mini()?.055:.11,f:KONF,l:1.2,hoch:1.5,g:mini()?3:8,flach:1})}else ton('ding');if(g)save.figur=l.id;else save.ball=l.id;store();zeigProbe()};
+for(const b of $('tabs').children)b.onclick=()=>{if(b.dataset.t===kabT)return;ton('tap');zurueck();liste(b.dataset.t)};
+function zurueck(){G.zeige(figur());B.ballArt(ballArt())}
+function kabZu(nur){zurueck();state='ziel';$('kab').hidden=true;$('buehne').classList.remove('leise');$('kopf').style.visibility=$('lage').style.visibility=$('back').style.visibility=$('snd').style.visibility='';if(!mini())schl();if(!nur)home()}
+$('figur').onclick=()=>{ton('tap');angefangen=true;kab()};$('kzu').onclick=()=>{ton('tap');kabZu()};
+const raus=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};$('back').onclick=raus;$('hback').onclick=raus;
+$('lvbtn').onclick=()=>{ton('tap');home()};$('ueber').onclick=()=>{if(state!=='ziel')return;ton('whoosh',.8);ueb=ueb?0:1};
+const[sl,,sr]=$('schl').children;const wechsel=d=>{if(state!=='ziel')return;kl=cl(kl+d,0,6);ton('tap');schl()};sl.onclick=()=>wechsel(-1);sr.onclick=()=>wechsel(1);
+$('again').onclick=()=>{ton('tap');const c=fcfg;load(art,level,c);start=1};
+$('next').onclick=()=>{ton('tap');if(frei()){spiel(art,neuFrei(),fcfg);return}spiel(art,Math.min(level+1,buch().max))};
+addEventListener('keydown',e=>{if(e.key!=='Enter'||e.repeat||$('win').hidden||verdeckt()||document.activeElement&&document.activeElement.matches('button'))return;e.preventDefault();$('next').click()});
+Sound.button($('snd'));
+Sound.song({bpm:104,mel:[67,0,64,0,60,62,64,0,65,0,69,0,67,0,0,0,64,0,67,0,72,71,69,0,67,65,64,62,60,0,0,0],bass:[36,43,40,43,41,36,43,43]});
+document.addEventListener('visibilitychange',()=>{paused=document.hidden;zug=null;B.band.visible=fahne.visible=false;if(document.hidden)store();else last=performance.now()});
+addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(groesse)});
+groesse();art=save.art==='golf'?'golf':'mini';{const f=save.frei;if(f&&f.n){load(f.a,f.n,{q:f.q,welt:f.welt})}else load(art,naechst(art))}home();
+$('lade').classList.add('weg');setTimeout(()=>$('lade').remove(),500);
+if(TEST)window.__h={get S(){return S},get L(){return L},get state(){return state},set state(v){state=v},get T(){return T},get kl(){return kl},get ri(){return ri},save,load,spiel,schritt,B,G,K,home,kab,kabZu,openMap,openFree,schuss,los,ereignis,fenster,liste,
+ zieh:(x,y)=>{zug={id:-1,ax:0,ay:0,x,y,w:Math.atan2(ri[1],ri[0]),neu:1};demo=0;schuss.p=0},lass:()=>{rechne();los()},schuss1:(w,p,k)=>{if(k!=null)kl=k;schuss.dx=Math.cos(w);schuss.dz=Math.sin(w);schuss.p=p;los()}};
+if(!location.hash.includes('halt')){requestAnimationFrame(frame);requestAnimationFrame(messen)}
+})();
+</script>
+</body>
+</html>
