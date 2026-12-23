@@ -692,3 +692,6 @@ html[data-spiel=igel] :is(.gs,.lm,.fp) .bar{padding-left:max(14px,var(--sl,0px),
 @media(min-width:900px) and (min-aspect-ratio:5/4){.hi-gegen{width:120px}.hi-roll{display:flex;flex-direction:column}.hi-roll::before,.hi-roll::after{content:"";margin:auto}
  .hi-reihe{display:flex;justify-content:center;gap:26px;max-width:1280px;width:100%}.hi-reihe figure,.hi-reihe figure:last-child:nth-child(odd){flex:0 1 186px;width:auto;margin:0}.hilfe h3{margin:34px 0 14px}
  .hi-reihe:not(:has(figure:nth-child(5))) figure{flex-basis:230px!important}.hi-reihe:not(:has(figure:nth-child(5))) :is(.hi-bild,figcaption){max-width:230px}}
+
+/* Perlenpfad: Die Perle in der Rinne trägt kein Wort, darum ist dieser Knopf ein länglicher Glasstein aus demselben Blau */
+html.p3d[data-skin=perlen] .bar .btn.gs-hilfe:not(#bh):not(#bd){width:auto!important;min-width:0!important;max-width:none!important;height:42px!important;min-height:0!important;padding:0 17px!important;border:0!important;border-radius:21px!important;font-size:17px!important;background:radial-gradient(60% 34% at 40% 20%,rgba(255,255,255,.75),rgba(255,255,255,0)),linear-gradient(#5aa6ff,#1f6df0 48%,#1449b4)!important;box-shadow:inset 0 -5px 9px rgba(5,25,95,.5),inset 0 2px 3px rgba(255,255,255,.45),0 4px 6px rgba(40,15,5,.5)!important}
