@@ -109,7 +109,7 @@ class Welt{
  weg(R){if(!R)return;for(const o of R.weg)o&&o.dispose&&o.dispose();R.sz.traverse(m=>{if(m.isInstancedMesh)m.dispose()});R.so.shadow.map&&R.so.shadow.map.dispose()}
  neuerRaum(A,x0,x1,saat,hills){const sz=new T.Scene(),R=Object.assign({sz},landschaft(sz,A,x0,x1,saat));const G=gras(sz,A,x0,x1,hills||[],R.R);if(G)R.weg.push(G.geometry,G.material);
   licht.uL.value.set(-.38,.72,.52).normalize();licht.uLi.value.copy(hex(A.li));
-  R.staub=new Punkte(sz,260,{});R.glanz=new Punkte(sz,120,{hell:1,ro:6});R.ziel=new Punkte(sz,140,{tief:0,ro:20});R.teile=[];R.x0=x0;R.x1=x1;R.t=0;
+  R.staub=new Punkte(sz,260,{});R.glanz=new Punkte(sz,120,{hell:1,ro:6});R.ziel=new Punkte(sz,260,{tief:0,ro:20});R.teile=[];R.x0=x0;R.x1=x1;R.t=0;
   if(A.te)R.flocken=Array.from({length:A.te[1]},()=>[R.R.z(x0-6,x1+10),R.R()*11,R.R.z(-8,5),R.R()*6.28]);return R}
 
  // ---------- Level ----------
@@ -155,7 +155,10 @@ class Welt{
   // Warteschlange
   while(R.warte.length>e.queue.length){R.sz.remove(R.warte.shift().n)}e.queue.forEach((t,i)=>{let w=R.warte[i];if(!w||w.t!==t){if(w)R.sz.remove(w.n);w=R.warte[i]={t,n:IM.igelNetz(t),x:e.qPos(i).x};R.sz.add(w.n)}const q=e.qPos(i),r=K.HEDGE[t].r*.95,hu=e.state==='won'?Math.abs(Math.sin(z*6+i))*.35:Math.max(0,Math.sin(z*2.2-i*.9))**6*.12;w.x+=(q.x-w.x)*Math.min(1,dt*7);w.n.position.set(w.x,r*.9+hu,(i%2?-.28:.22));w.n.scale.set(r,r*(1+hu*.3),r);w.n.rotation.y=-.45+Math.sin(z*.8+i*2)*.15});
   // Ziellinie und Spuren
-  const Z=R.ziel;Z.leer();const klein=Math.max(.85,Math.min(2,this.k.weit||1));if(e.alteSpur)e.alteSpur.forEach(p=>Z.neu(p.x,p.y,0,.13*klein,WEISS,.42,3));if(e.spur)e.spur.slice(0,-3).forEach(p=>Z.neu(p.x,p.y,0,.16*klein,WEISS,.8,3));if(e.bahn)e.bahn.forEach(([x,y],i)=>Z.neu(x,y,0,(.3-.12*i/e.bahn.length)*klein,CREME,1-.35*i/e.bahn.length,3));Z.fertig();
+  const Z=R.ziel;Z.leer();const klein=Math.max(.85,Math.min(2,this.k.weit||1));
+  // Tipp: goldene Bahn, Sterne zeigen, wo man tippt
+  if(e.weiser){const B=e.weiser.bahn;for(let i=5;i<B.length;i+=3)Z.neu(B[i][0],B[i][1],0,(.2+.05*Math.sin(z*5-i*.16))*klein,GOLD,.95,3);e.weiser.tipp.forEach(([x,y])=>Z.neu(x,y,.1,(.72+.08*Math.sin(z*4))*klein,GOLD,1,1,Math.sin(z*1.6)*.2))}
+if(e.alteSpur)e.alteSpur.forEach(p=>Z.neu(p.x,p.y,0,.13*klein,WEISS,.42,3));if(e.spur)e.spur.slice(0,-3).forEach(p=>Z.neu(p.x,p.y,0,.16*klein,WEISS,.8,3));if(e.bahn)e.bahn.forEach(([x,y],i)=>Z.neu(x,y,0,(.3-.12*i/e.bahn.length)*klein,CREME,1-.35*i/e.bahn.length,3));Z.fertig();
   this._bruch(R,dt);this._teile(R,dt);R.staub.fertig();R.glanz.fertig();this._male(R)}
  _male(R){const c=this.cam,k=this.k;GM.zeit.value+=1/60;_v.set(k.x+Math.sin(k.yaw)*1e4,k.y,k.z-Math.cos(k.yaw)*1e4).project(c);R.hu.uH.value=_v.y;R.hu.uX.value=k.yaw*.8+k.x*.004;R.hu.uV.value=this.B/this.H;const d=Math.hypot(k.y,k.z)/Math.cos(k.yaw);R.sz.fog.near=d+4;R.sz.fog.far=d+56;
   if(this.pr>1.2||++this.bildNr%2===0||this.gross!==R){this.gross=R;this.r.shadowMap.needsUpdate=true}this.r.render(R.sz,c)}
