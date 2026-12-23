@@ -29,7 +29,7 @@ HIN.schiene=(o,w,L)=>{const G=new T.Group(),f=o.f||F.blau,h=C.set(f).clone().mul
  else if(o.stil==='bahn'){for(const x of[-.15,.15]){const q=[];for(let i=0;i<=6;i++){const w=i/6*2*PI;q.push([x+Math.cos(w)*.035,-.1+Math.sin(w)*.035,Math.cos(w),Math.sin(w)])}an(zug(o,q,()=>F.rot))}
   // Schwellen
   const S=[],t=new T.Vector3(),u=new T.Vector3(),b=new T.Vector3(),mt=new T.Matrix4();for(let i=1;i<n;i+=3){const p=o.P[i];t.set(o.P[i+1][0]-o.P[i-1][0],o.P[i+1][1]-o.P[i-1][1],o.P[i+1][2]-o.P[i-1][2]).normalize();u.set(...o.N[i]);u.addScaledVector(t,-u.dot(t)).normalize();b.crossVectors(t,u);const g=geo(q=>q.box(.1,.05,.46,i%2?F.holz:0xc98d52,0,-.19,0,{r:0,v:.1}));mt.makeBasis(t,u,b);mt.setPosition(p[0],p[1],p[2]);g.applyMatrix4(mt);S.push(g)}const m=netz(T.mergeGeometries(S));m.userData.frei=1;G.add(m)}
- else an(zug(o,bogen(.22,.05,-1.75,1.75,14),i=>i%6<2?F.gruen:f));
+ else an(zug(o,bogen(.22,.05,-1.75,1.75,14),i=>i%6<2?o.f2||F.gruen:f));
  // Pfosten stehen nur neben der Bahn
  if(L&&!o.frei){const B=[];let letzt=-99;for(let i=4;i<n-3;i++){const p=o.P[i];if(o.N[i][1]<.9||i-letzt<(o.stil==='bahn'?8:13)||L.D.w(p[0],p[2])>-.3||p[1]<.35)continue;letzt=i;B.push([p[0],p[1]-.24,p[2]])}
   if(B.length){const m=netz(b=>B.forEach(([x,y,z],i)=>{b.stab([x,-.5,z],[x,y,z],.055,o.stil==='bahn'?F.creme:F.holz);if(o.stil==='bahn'){b.stab([x-.32,-.5,z],[x,y,z],.035,F.creme);b.stab([x+.32,-.5,z],[x,y,z],.035,F.creme)}}));m.userData.frei=1;G.add(m)}}
