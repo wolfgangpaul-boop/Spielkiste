@@ -693,7 +693,7 @@ function szene3(cv,el){el.prepend(gl);const c=cv.getContext('2d'),ruhig=matchMed
  function malen(t){if(!cv.isConnected||el.classList.contains('gs-out'))return;requestAnimationFrame(malen);if(document.hidden||!G3||gl.parentNode!==el||!bau())return;if(!t0)t0=t;const u=ruhig?1:Math.min(1,(t-t0)/2600),e=1-Math.pow(1-u,3),R=G3.raum.start,P=R.perlen,{T,kette}=S,fern=(1-e)*(T.len+60);P.leer();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);const q=S.d*S.s;c.setTransform(q,0,0,q,0,0);
   c.textAlign='center';c.textBaseline='alphabetic';c.font=`800 ${D*.7}px Spielschrift,serif`;
   for(const o of kette){const s=o.s-fern;if(s<-4)continue;const[x,z]=at(T,s),hu=u>=1&&!ruhig?Math.max(0,Math.sin(t/420-o.s/70))**12*5:0;P.neu(x,hu,z,BR,o.c,dreh(T,s),s/BR);if(o.b){c.fillStyle='rgba(255,255,255,.8)';c.fillText(o.b,x,z-hu*.35+D*(/[pfd]/.test(o.b)?.2:.24)+.7);c.fillStyle='#4a1530';c.fillText(o.b,x,z-hu*.35+D*(/[pfd]/.test(o.b)?.2:.24))}}
-  const[x0,by,kb]=S.start;P.neu(x0,0,by,BR*kb*1.02,0,0,ruhig?0:Math.sin(t/900)*.5);P.fertig();G3.ruck=null;R.loch[0].uG.value=0;G3.bild(t)}
+  const[x0,by,kb]=S.start;P.neu(x0,0,by,BR*kb*1.02,0,0,ruhig?0:Math.sin(t/900)*.5);P.fertig();G3.ruck=null;R.loch[0].uG.value=0;G3.zeige('start');/* nach Drehen oder Größenändern liegt sonst das Spielfeld vorn */G3.bild(t)}
  requestAnimationFrame(malen)}
 const szeneBild=(film,t,n)=>({film:'../art/hilfe/perlen-'+film+'.webp',t,n});
 const HILFE=[szeneBild('schuss','Ziel auf Perlen in der gleichen Farbe. Ab drei nebeneinander verschwinden sie.'),
