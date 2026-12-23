@@ -142,7 +142,7 @@ let feuerN=0;
 function rolle(k){const b=$('next').lastChild,w=$('next').clientWidth-96,u=cl(k/.94,0,1),x=u*w,f=cl((k-.94)/.06,0,1);b.style.transform=`translate(${x}px,${f*9}px) rotate(${x/17}rad) scale(${1-f*.75})`;b.style.opacity=1-f*f}
 let weiterT=0,weiterD=4;
 function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=lob();if(frei())Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:welten(art,1),level,stars:n=>save.stars[sk(n)]||0,first:erst});$('win').hidden=false;$('buehne').classList.add('fertig');const e=[...document.querySelectorAll('#win .stars i')];e.forEach(x=>x.className='');e.forEach((x,k)=>setTimeout(()=>{x.className=(k<st?'on ':'')+'show';if(k<st)ton('ding',1+k*.16)},250+k*260));
- const n=frei()?0:Math.min(level+1,buch().max),w=WL[Math.floor((n-1)/K.JE)];$('next').querySelector('b').textContent=n?Wn()+' '+n:'Weiter';$('next').querySelector('em').textContent=n?(mini()?K.NAME[n-1]:K.KUESTE[n-1]&&K.KUESTE[n-1].n)||(w?w.name:'Weltreise'):'Freies Spiel';$('next').lastChild.src='../art/golf/b-'+save.ball+'.webp';weiterT=0;rolle(0);
+ const n=frei()?0:Math.min(level+1,buch().max),w=WL[Math.floor((n-1)/K.JE)];$('next').querySelector('b').textContent=n?Wn()+' '+n:'Weiter';$('next').querySelector('em').textContent=n?(mini()?K.NAME[n-1]:K.LOECHER[n-1]&&K.LOECHER[n-1].n)||(w?w.name:'Weltreise'):'Freies Spiel';$('next').lastChild.src='../art/golf/b-'+save.ball+'.webp';weiterT=0;rolle(0);
  // Am Ende eines Platzes bleibt mehr Zeit zum Feiern
  weiterD=n&&erst&&level%K.JE===0?7:4.2;
  const t0=performance.now(),el=$('wtal'),f=t=>{const k=cl((t-t0-300)/800,0,1);el.innerHTML=TI+'+'+zahl(gewinn*k);if(k<1&&!$('win').hidden)requestAnimationFrame(f)};f(t0)}
@@ -212,7 +212,7 @@ function schritt(dt,still){T+=dt;
  B.spielT=S.t;B.spiel=S;figurBild(dt);zielBild();kamera(dt);
  if(!mini()&&L.wind.v>.15&&!$('wind').hidden){const a=Math.atan2(L.wind.z,L.wind.x),k=Math.atan2(B.b.z-B.p.z,B.b.x-B.p.x);$('wind').firstChild.style.transform=`rotate(${(a-k-PI/2)*180/PI}deg)`}
  const b=S.b;if(!mini()&&state==='lauf'&&!pauseT)lage();
- rollen(b);const s=b.sink>0?Math.min(1,b.sink)*B.br*.7:0;if(rein&&S.fertig)fallen(dt);B.bild(dt,pauseT>0?{...b,ruhe:true}:rein&&S.fertig?rein:s?{...b,y:b.y-s}:b,still)}
+ rollen(b);const s=b.sink>0?Math.min(1,b.sink)*B.br*.7:0;if(rein&&S.fertig)fallen(dt);B.liegt=mini()?null:state==='lauf'?S.alt:S.b;B.bild(dt,pauseT>0?{...b,ruhe:true}:rein&&S.fertig?rein:s?{...b,y:b.y-s}:b,still)}
 // Leises Rollen auf dem Filz, solange der Ball läuft
 let rollT=0;function rollen(b){const v=state==='lauf'&&!b.ruhe&&!b.luft&&!pauseT&&!S.weg?Math.hypot(b.vx,b.vz):0,z=v>.15?cl(v/(mini()?9:14),0,1)**.7*(mini()||kl===6?.42:.2):0;if(z||rollT){rollT=z;Sound.roll(z)}}
 function jubelKonfetti(){const l=B.golf?1:.32;B.streu(L.loch.x,B.ly+.2*l,L.loch.z,{n:46,v:7*l,s:.17*l,f:KONF,l:1.6,hoch:1.7,g:9*l,flach:1});}
@@ -225,9 +225,9 @@ function messen(t){requestAnimationFrame(messen);if(paused||LevelMap.isOpen||Fre
 function groesse(){B.guete(gu);B.groesse(innerWidth,innerHeight,Math.min(devicePixelRatio||1,DPR[gu]))}
 
 // ---------- Menüs ----------
-const KB=(a,i)=>`../art/golf/${a==='mini'?'m':i?'g':'k'}${i+1}.webp`,WF={mini:['#4f9a45','#2c8f96','#7d7566','#c98d3a','#5f8fb8','#d8628c','#5a4aa0'],golf:['#3f8fa8','#4a7f3a','#c07a96','#b8793f','#5a80b0','#2a9aa0']};
+const KB=(a,i)=>`../art/golf/${a==='mini'?'m':'k'}${i+1}.webp`,WF={mini:['#4f9a45','#2c8f96','#7d7566','#c98d3a','#5f8fb8','#d8628c','#5a4aa0'],golf:['#3f8fa8','#4a7f3a','#c07a96','#b8793f','#5a80b0','#2a9aa0']};
 // Karte: am Handy eine lange Bahn von unten nach oben, am PC ein breites Bild. klein = kleines Bild für das Siegbild
-const KARTE=(a,i)=>`../art/golf/karte/${a==='mini'?'m':i?'g':'k'}${i+1}${innerWidth>innerHeight*.8?'-pc':''}.webp`;
+const KARTE=(a,i)=>`../art/golf/karte/${a==='mini'?'m':'k'}${i+1}${innerWidth>innerHeight*.8?'-pc':''}.webp`;
 function welten(a,klein){const BG=klein?KB:KARTE;const W=a==='mini'?K.MW:K.GW,J=K.JE,w=W.map((x,k)=>({name:x.name,from:k*J+1,to:k*J+J,color:WF[a][k],bg:BG(a,k)}));w.push({name:'Weltreise',from:W.length*J+1,to:1e9,color:'#3f6f8f',bg:BG(a,3),bgs:W.map((x,k)=>BG(a,(k*5+3)%W.length))});return w}
 const WL=ART==='mini'?K.MW:K.GW;
 // spiel: aus einer Bahn heraus geöffnet. Dann führt Zurück von der Karte zur Spielkiste, und die laufende Bahn geht weiter, wenn man sie wieder antippt
