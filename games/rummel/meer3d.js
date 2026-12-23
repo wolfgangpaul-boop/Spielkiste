@@ -244,7 +244,7 @@ B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;wrackBild(dt,G);strudelBild(dt);B.
  schl=mix(schl,wach?0:TB.drops.some(d=>!d.up)?.45:1,Math.min(1,dt*7));wachS=mix(wachS,G.lock||mb?1:0,Math.min(1,dt*4));
  const f=friss>0?(friss>2||spuck>0?3:1):spuck>0?3:G.lock||G.sup?3:kitz>0?2:mb?1:0,b=ziel(KR.x,KZ),kk=gross.k,lach=f===2;gross.gesicht(f);gross.blick(b.x,b.y,KR.x,KZ,dt,schl);
  const atm=Math.sin(t*(wach?2.4:1.3)),sq=ruck*.1*Math.sin(t*28)+atm*.018+(friss>0?.03*Math.sin(t*12):0);
- kk.scale.set(41*(1+sq),41*(1-sq),41*(1+sq));kk.position.set(lach?Math.sin(t*30)*1.3:0,27+wachS*5+atm*.9,(friss>2?6:0)+spuck*4);kk.rotation.x=-.86+(schl>.5?.10:0)+(lach?.05*Math.sin(t*14):0);kk.rotation.z=(1-schl)*.05*Math.sin(t*1.3)+ruck*.09*Math.sin(t*21);
+ kk.scale.set(41*(1+sq),41*(1-sq),41*(1+sq));kk.position.set(lach?Math.sin(t*30)*1.3:0,27+wachS*5+atm*.9,(friss>2?6:0)+spuck*4);kk.rotation.x=-.86+.42*(B.flach||0)+(schl>.5?.10:0)+(lach?.05*Math.sin(t*14):0);kk.rotation.z=(1-schl)*.05*Math.sin(t*1.3)+ruck*.09*Math.sin(t*21);
  // Arme: vorn zwei um die Schalen, seitlich über die Kunststoffinseln, hinten in die Lagune; wach heben sie sich
  const RI=[[2.35,74,1],[.79,74,-1],[2.95,70,1],[.24,98,-1],[3.55,92,1],[-.41,92,-1],[4.3,56,-1],[-1.16,56,1]];
  RI.forEach(([a0,len,s],i)=>{const L=[];let x=Math.cos(a0)*12,z=Math.sin(a0)*8+4,an=a0+.07*Math.sin(t*1.2+i);const hb=wachS*(8+6*Math.sin(t*3.2+i*1.7))+(mb?5*Math.sin(t*7+i):0),l=len*(1+.1*wachS);for(let q=0;q<=10;q++){const u=q/10;L.push([x,24+10*Math.sin(Math.min(1,u*1.8)*PI)*(1-u*.4)+hb*u+sst(.75,1,u)*7,z]);an+=s*(.02+.52*u*u)+.06*Math.sin(t*2-q*.6+i)*(1+wachS);x+=Math.cos(an)*l/10;z+=Math.sin(an)*l/10}gross.arme[i].leg(L,1,s)});

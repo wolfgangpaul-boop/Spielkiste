@@ -78,6 +78,7 @@ header.bar{gap:8px}
 .awahl .areihe button{flex:0 1 min(250px,calc((100dvh - 270px)*.58));min-width:0;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;touch-action:manipulation;transition:transform .15s}.awahl .areihe button:active{transform:scale(.97)}
 .awahl img{display:block;width:100%;aspect-ratio:360/616;object-fit:cover;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.55)}.awahl .cur img{box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 3px #f0cf84}
 .awahl b{display:block;margin-top:12px;font:800 clamp(17px,4.6vw,24px)/1.15 var(--disp)}.awahl span{display:block;margin-top:4px;font-size:clamp(15px,3.9vw,18px);line-height:1.25;color:#d5dcff}
+.awahl.pc .areihe button{flex-basis:min(480px,44vw)}.awahl.pc img{aspect-ratio:16/9}
 .awahl p{margin:0;font-size:16px;color:#d5dcff}.awahl .azu{min-height:48px;padding:0 22px;border:0;background:none;color:#fff4de;font:800 18px var(--disp);cursor:pointer}
 @media (hover:hover){.awahl .areihe button:hover{transform:translateY(-4px)}}@media (max-height:480px){.awahl p{display:none}.awahl .areihe button{flex-basis:calc((100dvh - 190px)*.58)}}
 </style>
@@ -109,14 +110,16 @@ document.documentElement.append(Lade.el); // neben dem Body, denn main.js baut d
 if(KW_NEW)Lade.zeig(KW_NEW);
 const KW_NEU=['meer','kirsch','vulkan','wueste','rummel'];const KW_3D=KW_NEU.includes(KW_NEW)&&!/[?&]flach/.test(location.search)&&(()=>{try{return!!document.createElement('canvas').getContext('webgl2')}catch(e){return false}})(); // Tische, die schon als 3D-Automat gebaut sind
 // Ansicht des Tischs: wird beim ersten Öffnen einmal gefragt (save.ansGefragt) und lässt sich bei den Tischen und in der Pause ändern
-const Ansicht={LISTE:[['ganz','Ganzer Tisch','Alles auf einen Blick'],['nah','Nah dran','Folgt der Kugel'],['flach','Flach','Wie am echten Flipper']],
+// Am PC gibt es zwei: nah am Tisch über die ganze Breite (Vorgabe, ohne Frage) oder der ganze Tisch. Sie stehen für sich in save.ansichtPC
+const Ansicht={get pc(){return innerWidth>=900&&innerWidth>innerHeight*1.25},get feld(){return this.pc?'ansichtPC':'ansicht'},
+ get LISTE(){return this.pc?[['flach','Nah am Tisch','Folgt der Kugel'],['ganz','Ganzer Tisch','Alles auf einen Blick']]:[['ganz','Ganzer Tisch','Alles auf einen Blick'],['nah','Nah dran','Folgt der Kugel'],['flach','Flach','Wie am echten Flipper']]},
  name(a){return(this.LISTE.find(l=>l[0]===a)||this.LISTE[0])[1]},
- gut(a){return this.LISTE.some(l=>l[0]===a)?a:'ganz'},
+ gut(a){return this.LISTE.some(l=>l[0]===a)?a:this.LISTE[0][0]},
  offen(){return document.querySelector('.awahl')},
- frag(jetzt,erst,wahl){if(this.offen())return;const e=document.createElement('div');e.className='awahl';e.setAttribute('role','dialog');
-  e.innerHTML='<h2>Wie möchtest du den Tisch sehen?</h2><div class="areihe">'+this.LISTE.map(([a,n,t])=>`<button type="button" data-a="${a}" class="${!erst&&a===jetzt?'cur':''}"><img src="../assets/flipper/ansicht-${a}-1.webp" alt="" draggable="false"><b>${n}</b><span>${t}</span></button>`).join('')+'</div>'+(erst?'<p>Du kannst das jederzeit ändern.</p>':'<button type="button" class="azu">Zurück</button>');
+ frag(jetzt,erst,wahl){if(this.offen())return;const e=document.createElement('div');e.className='awahl'+(this.pc?' pc':'');e.setAttribute('role','dialog');
+  e.innerHTML='<h2>Wie möchtest du den Tisch sehen?</h2><div class="areihe">'+this.LISTE.map(([a,n,t])=>`<button type="button" data-a="${a}" class="${!erst&&a===jetzt?'cur':''}"><img src="../assets/flipper/ansicht-${this.pc?'pc-':''}${a}-1.webp" alt="" draggable="false"><b>${n}</b><span>${t}</span></button>`).join('')+'</div>'+(erst?'<p>Du kannst das jederzeit ändern.</p>':'<button type="button" class="azu">Zurück</button>');
   e.addEventListener('click',x=>{const b=x.target.closest('[data-a]');if(!b&&!x.target.closest('.azu'))return;e.remove();Sound.play('tap');if(b)wahl(b.dataset.a)});document.body.append(e)}};
-if(KW_NEW){window.RP_TABLE=KW_NEW;try{window.RP_FREE=JSON.parse(sessionStorage.getItem('kw.free')||'null')}catch(e){}[...(KW_NEW==='rummel'&&!KW_3D?[]:['t-'+KW_NEW+(KW_NEU.includes(KW_NEW)&&!KW_3D?'-alt':'')]),...(KW_3D?['../../lib/three.min']:[]),'core',...(KW_3D?['klang']:[]),'rules','dmd','draw',...(KW_3D?['buehne3d','teile3d',KW_NEW+'3d']:[]),...(KW_NEW==='meer'&&!KW_3D?['gast-krake']:[]),'main'].forEach((n,i,alle)=>{const e=document.createElement('script');e.onload=()=>Lade.teil(alle.length);e.onerror=()=>Lade.fehler();e.src='rummel/'+n+'.js?t='+Math.floor(Date.now()/6e4);e.async=false;document.body.appendChild(e)})}else
+if(KW_NEW){window.RP_TABLE=KW_NEW;try{window.RP_FREE=JSON.parse(sessionStorage.getItem('kw.free')||'null')}catch(e){}[...(KW_NEW==='rummel'&&!KW_3D?[]:['t-'+KW_NEW+(KW_NEU.includes(KW_NEW)&&!KW_3D?'-alt':'')]),...(KW_3D?['../../lib/three.min']:[]),'core',...(KW_3D?['klang']:[]),'rules','dmd','draw',...(KW_3D?['buehne3d','teile3d',KW_NEW+'3d',...(innerWidth>=900?['welten3d']:[])]:[]),...(KW_NEW==='meer'&&!KW_3D?['gast-krake']:[]),'main'].forEach((n,i,alle)=>{const e=document.createElement('script');e.onload=()=>Lade.teil(alle.length);e.onerror=()=>Lade.fehler();e.src='rummel/'+n+'.js'+(/three/.test(n)?'':'?t='+Math.floor(Date.now()/6e4));e.async=false;document.body.appendChild(e)})}else
 {
 // Ohne gewählten Tisch: nur die Tischauswahl. Gespielt wird immer mit der Technik in games/rummel/ (Seite lädt dafür neu).
 const KEY='spielkiste.flipper.'+(localStorage.getItem('spielkiste.profile')||'').replace(/"/g,'');
@@ -143,7 +146,7 @@ function openFree(){
   onStart:v=>{save.fp=v;play(v.t,{balls:v.balls,g:v.g,saver:v.saver})}});
 }
 const DREID=(()=>{try{return!!document.createElement('canvas').getContext('webgl2')}catch(e){return false}})();
-const ansFrage=erst=>Ansicht.frag(Ansicht.gut(save.ansicht),erst,a=>{save.ansicht=a;save.ansGefragt=1;store()});
+const ansFrage=erst=>Ansicht.frag(Ansicht.gut(save[Ansicht.feld]),erst,a=>{save[Ansicht.feld]=a;if(!Ansicht.pc)save.ansGefragt=1;store()});
 $('pans').hidden=!DREID;$('pans').onclick=()=>{Sound.play('tap');ansFrage(false)};
 $('pfree').onclick=()=>{Sound.play('tap');openFree()};
 // Anleitung zum Nachschlagen: erst die Bedienung, dann jeder Tisch mit seiner Figur, dem Loch dahinter, der oberen Ebene und den Aufträgen
@@ -153,7 +156,7 @@ const HILFE=[
  film('Flipper',MAUS?'Die Pfeiltasten links und rechts bewegen die Flipper.':'Tippe links oder rechts, dann schlägt der Flipper.','kirsch-flipper'),
  film('Kugel halten',MAUS?'Halte die Taste gedrückt, dann bleibt die Kugel liegen. So kannst du in Ruhe zielen.':'Halte den Finger, dann bleibt die Kugel liegen. So kannst du in Ruhe zielen.','wueste-halten'),
  film('Rütteln',(MAUS?'Der Pfeil nach oben stupst':'Ein schneller Wisch nach oben stupst')+' den Tisch an, damit die Kugel nicht durchfällt. Aber nicht zu oft.','kirsch-ruetteln'),
- film('Ansicht','Über den Tischen und in der Pause stellst du ein, wie du den Tisch siehst.','ansichten'),
+ film('Ansicht','Über den Tischen und in der Pause stellst du ein, wie du den Tisch siehst.',Ansicht.pc?'ansichten-pc':'ansichten'),
  {ueber:'Kirschgarten'},
  film('Igel','Stups ihn an, dann fallen Kirschen in seinen Korb.','kirsch-figur'),
  film('Astloch','Bei vier Kirschen geht es auf. Triff hinein, dann spielst du mit zwei Kugeln.','kirsch-loch'),
