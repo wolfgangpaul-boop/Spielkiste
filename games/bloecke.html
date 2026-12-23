@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Ein Puzzle mit fallenden Blöcken aus vier Steinen im Holzspielzeug-Look: Blöcke schieben, drehen und festhalten, volle Reihen verschwinden mit Funkeln. Mit großen Knöpfen, Wischsteuerung, drei Vorschausteinen, Halten-Fach, Schattenstein, Kombos, steigendem Tempo und Startlevel-Auswahl.">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
-<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script><script src="../titel.js"></script>
 <style>
 html{--scene-tint:rgba(0,0,0,.18)}
 body{display:flex;flex-direction:column;background:#2a1543;color:#fff;overflow:hidden}
@@ -354,6 +354,7 @@ function draw(dt,now){
  bgHue+=(bgHueT-bgHue)*Math.min(1,dt*2);
  // Gemalte Welt liegt randlos hinter der ganzen Seite (Scene), auch unter den Leisten; ohne Bild der Farbverlauf.
  const IM=artOf(theme);if(IM)Scene.set(IM.src);
+ {const T=THEMES[theme],r=document.documentElement.style;r.setProperty('--feld',T.w[0]);r.setProperty('--holz',T.f[1]);r.setProperty('--holzd',T.f[2])} // Leisten in der Farbe der Welt
  if(IM&&Scene.ready&&Scene.url===IM.src)c.clearRect(0,0,W,H);
  else{const g0=c.createLinearGradient(0,0,0,H);g0.addColorStop(0,`hsl(${bgHue},46%,25%)`);g0.addColorStop(1,`hsl(${bgHue-10},52%,12%)`);c.fillStyle=g0;c.fillRect(0,0,W,H);
   if(IM){const k=Math.max(W/IM.naturalWidth,H/IM.naturalHeight),iw=IM.naturalWidth*k,ih=IM.naturalHeight*k;c.drawImage(IM,(W-iw)/2,(H-ih)/2,iw,ih)}}
@@ -523,8 +524,8 @@ function showModes(){const L=$('modelist');L.innerHTML='';for(const k in MODES){
   const rec=k==='free'?'':k==='tasks'?'Aufgabe '+Math.min(save.task||1,TASKN)+' von '+TASKN:k==='marathon'?(save.best?'Rekord '+fmt(save.best):''):k==='zen'?(save.zen?'Rekord '+fmt(save.zen):''):k==='sprint'?(save.sprint?'Bestzeit '+tfmt(save.sprint):''):((save.tst||{})[dailyTask()]?'Heute geschafft':'Aufgabe '+dailyTask());
   b.innerHTML=`<img alt="" src="${cardArt(k)}"><span><b></b><small></small>${rec?'<em></em>':''}</span>`;b.querySelector('b').textContent=M.n;b.querySelector('small').textContent=M.d;if(rec)b.querySelector('em').textContent=rec;
   b.onclick=()=>{$('modes').hidden=true;if(k==='free'){openFree();return}dailyRun=k==='daily';if(dailyRun){start(dailyTask(),'tasks');banner.s='Tagesaufgabe';return}start(k==='marathon'?startLevel:k==='tasks'?Math.min(save.task||1,TASKN):1,k)};L.appendChild(b)}
- $('mpill').textContent='Rekord '+fmt(save.best);$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=false;
- requestAnimationFrame(()=>{const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'center'})})}
+ $('mpill').textContent='Rekord '+fmt(save.best);$('over').hidden=true;$('pause').hidden=true;$('modes').hidden=false;Titel.bloecke(L,sprite,COLORS);
+ requestAnimationFrame(()=>{const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})})}
 function openFree(){
  FreePlay.open({title:'Freies Spiel',intro:'Stell dir dein Spiel selbst zusammen.',value:save.fp,
   groups:[

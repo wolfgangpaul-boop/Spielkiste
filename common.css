@@ -612,3 +612,43 @@ html.p3d[data-spiel=perlen] .gs-szene .gs-weg{background:none}
 html.p3d[data-spiel=perlen] .gs-szene .gs-weg .ic{filter:drop-shadow(0 1px 2px #000)}
 @media (min-width:900px) and (min-aspect-ratio:5/4){html.p3d[data-skin=perlen] body>footer.bar.zone{display:none}html.p3d[data-spiel=perlen] .gs-szene .gs-play{width:min(440px,100%);min-width:400px}}
 @media(max-width:340px){html[data-spiel=pfeile] .gs-szene .gs-play .gs-tx b{font-size:20px}}
+
+/* Startseiten mit Liste aus einem Guss: Der Name kommt als Streifen aus Spielteilen (Titel.puzzle, .malen, .bloecke), der Grund ist der Tisch oder das Feld des Spiels */
+.titelband{margin:0 -8px 10px;padding:0;line-height:0;text-shadow:none!important;grid-column:1/-1}.titelband canvas{display:block;width:100%}
+html:is([data-spiel=puzzle],[data-spiel=malen]) #home header.bar .ttl b,html[data-spiel=bloecke] #modes header.bar .ttl b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-spiel=puzzle] #home{background:#25392c radial-gradient(120% 70% at 50% 25%,#456a51 0%,#33523f 45%,#21362a 100%)}
+html[data-spiel=puzzle] #home header.bar{background:linear-gradient(#33523f 60%,rgba(51,82,63,0))!important;box-shadow:none!important}
+html[data-spiel=malen] #home{background:linear-gradient(rgba(34,18,8,.5),rgba(34,18,8,.66)),url(art/malen/atelier.webp) 50% 0/cover #3a2412}
+html[data-spiel=malen] #home#home header.bar{background:linear-gradient(rgba(34,18,8,.85) 55%,rgba(34,18,8,0))!important;box-shadow:none!important}
+html[data-spiel=bloecke] .modescreen{background:linear-gradient(rgba(20,8,38,.28) 2px,transparent 2px) 0 0/100% 26px,linear-gradient(90deg,rgba(20,8,38,.28) 2px,transparent 2px) 50% 0/26px 100%,linear-gradient(#432068,#2c144b)}
+
+/* Leisten im laufenden Spiel aus einem Guss (DESIGN.md 5c) */
+/* Pfeilwege: Kopf und Fuß sind Bretter aus demselben Kasten wie das Spielbrett */
+html[data-skin=pfeile] body>:is(header,footer).bar.bar{margin:0;border:13px solid transparent;border-radius:0;border-image:url(art/pfeile/brett.webp) 78 fill/13px;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;filter:drop-shadow(0 4px 6px rgba(20,24,0,.4));color:#4a230c}
+html[data-skin=pfeile] body>header.bar.bar{margin-top:env(safe-area-inset-top);padding:0 2px;text-shadow:none}
+html[data-skin=pfeile] body>footer.bar.bar{padding:0 2px;margin-bottom:env(safe-area-inset-bottom)}html.android[data-skin=pfeile] body>footer.bar.bar{margin-bottom:max(14px,env(safe-area-inset-bottom))}
+html[data-skin=pfeile] body>header.bar .ttl :is(b,span){color:#4a230c;text-shadow:0 1px 0 rgba(255,240,205,.8);opacity:1}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html[data-skin=pfeile] body>:is(header,footer).bar.bar{margin:14px;padding:8px 6px}}
+html[data-skin=pfeile] #prog{background:#5e2c10;box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 0 0 2px #8a4e28}
+/* Igelschleuder: Der Himmel bleibt frei, das Level steht auf einem Holzbalken aus dem Turm */
+html[data-skin=igel] body>:is(header,footer).bar.bar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-skin=igel] body>header.bar .ttl b{display:inline-block;padding:5px 20px 6px;border:0 solid transparent;border-image:url(art/igel/holz-lang.webp) 18 fill/9px;color:#fff6df;text-shadow:0 0 3px #3a1a06,0 1px 2px #3a1a06,0 0 6px #3a1a06;filter:drop-shadow(0 3px 4px rgba(20,10,0,.35))}
+/* Wortgarten: kleine Blütenkränze wie der große, das Menü ist ein Buchstabenstein */
+html[data-skin=wortgarten] body>header.bar #lvbtn.btn:not(#bh):not(#bd){border:0;border-radius:14px;background:none;border-image:url(art/wortgarten/kachel.webp) 34 fill/15px;box-shadow:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));color:#2f4a16}
+@media (max-width:899px),(max-aspect-ratio:5/4){html[data-skin=wortgarten] body>footer.bar .tb.tb{flex:1 1 0;min-width:0;max-width:92px;height:84px;padding:0;justify-content:flex-start;gap:0;border:0;border-radius:20px;background:url(art/wortgarten/kranz.webp) 50% 0/66px 66px no-repeat;box-shadow:none;color:#fff8e2;text-shadow:0 1px 3px #000,0 0 7px rgba(0,0,0,.8);filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+html[data-skin=wortgarten] body>footer.bar .tb.tb>:is(.ic,svg):first-child{flex:none;margin:18px 0;color:#2f4a16}}
+/* Blockregen: Die Leisten sind Stücke des Spielfelds mit derselben Holzkante, die Farben kommen aus der Welt */
+html[data-skin=bloecke] body>:is(header,footer).bar.bar{background:linear-gradient(rgba(0,0,0,.2) 2px,transparent 2px) 0 0/100% 22px,linear-gradient(90deg,rgba(0,0,0,.2) 2px,transparent 2px) 50% 0/22px 100%,var(--feld,#3a1c59)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 2px var(--holzd,#c98a45),0 0 0 6px var(--holz,#e6b06a),0 0 0 7px var(--holzd,#c98a45),0 6px 14px rgba(0,0,0,.45)!important}
+@media (max-width:899px),(max-aspect-ratio:5/4){html[data-skin=bloecke] body>header.bar.bar{padding-top:calc(7px + env(safe-area-inset-top));padding-bottom:8px;margin-bottom:8px}html[data-skin=bloecke] body>footer.bar.bar{margin-top:8px;padding-top:10px}}
+/* Kurze Hinweise tragen das Material des Spiels statt überall Weiß */
+html:is([data-spiel=pfeile],[data-spiel=igel],[data-spiel=murmeln],[data-spiel=sudoku]) :is(.co-tip,#toast,#tip){background:#f6d6a2!important;color:#43200a!important;border:4px solid #8a4e28}
+html:is([data-spiel=farben],[data-spiel=puzzle]) :is(.co-tip,#toast,#tip){background:#123f3c!important;color:#fff4de!important;border:4px solid #b9793f}
+html[data-spiel=wortgarten] :is(.co-tip,#toast,#tip){background:#fdf0cf!important;color:#2c4a14!important;border:4px solid #7f9f43}
+html[data-spiel=laternen] :is(.co-tip,#toast,#tip){background:#3a1a3c!important;color:#ffeccb!important;border:3px solid #ffa94a}
+html[data-spiel=bloecke] :is(.co-tip,#toast,#tip){background:var(--feld,#3a1c59)!important;color:#fff!important;border:4px solid var(--holz,#e6b06a)}
+html[data-spiel=puzzle] :is(.co-tip,#toast,#tip){background:#2a4a38!important}
+html:is([data-spiel=farben],[data-spiel=puzzle],[data-spiel=laternen],[data-spiel=bloecke]) .co-tip small{color:#ffe0a8!important}
+html[data-spiel=zahlen] :is(.co-tip,#toast){background:#e9dcc0!important;color:#35241a!important;border:4px solid #7b6650}
+/* Laternenfest: Der Zähler schwebt frei am Nachthimmel */
+html[data-spiel=laternen] #hud{background:none!important;border:0!important;box-shadow:none!important;text-shadow:0 0 5px #14081f,0 1px 3px #14081f}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html:is([data-skin=wortgarten],[data-skin=laternen]) body>:is(header,footer).bar.bar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}html:is([data-skin=wortgarten],[data-skin=laternen]) body>header.bar .ttl{text-shadow:0 0 6px #000,0 1px 3px #000}html[data-skin=wortgarten] body>footer.bar .tb{overflow:visible}}

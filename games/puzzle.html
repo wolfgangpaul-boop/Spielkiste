@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#5a3a22 radial-gradient(120% 90% at 50% 35%,#8a5b35 0%,#6a4326 50%,#3e2614 100%)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 9px),repeating-linear-gradient(90deg,rgba(255,220,170,.12) 0 1px,transparent 1px 23px)}
@@ -643,6 +643,7 @@ function openHome(toFree){
  $('mmot').innerHTML=SHOW.map(c=>{const ms=c.m.filter(m=>READY.has(m[0]));return ms.length?`<h4>${c.name}</h4><div class="mot">${ms.map(m=>`<button type="button" data-id="${m[0]}" aria-label="${m[1]}"><img src="${thumb(m[0])}" alt="" loading="lazy"><span>${m[1]}</span></button>`).join('')}</div>`:''}).join('');
  renderOwn();
  $('win').hidden=true;$('home').hidden=false;$('home').scrollTop=toFree?$('hfree').offsetTop-70:0;
+ Titel.puzzle($('hcont').parentNode,'../art/puzzle/ballone.webp');
 }
 const closeHome=()=>{$('home').hidden=true};
 // Großansicht: durch alle geschafften Bilder wischen (oder ‹ › / Pfeiltasten), Antippen schließt
