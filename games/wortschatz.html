@@ -154,7 +154,7 @@ function load(n,fresh){
  if(!fresh&&c&&c.n===n&&c.w===P.w&&c.put)cur=c;
  else{cur={...(isFree(n)?c:{}),n,w:P.w,b:buchstaben(P,n).join(''),put:Array(P.w.length).fill(-1),fest:[],weg:0,h:0,bo:P.art==='D'?[0,1]:shuffle([0,1,2,3],rng(n*17))};}
  save[slot]=cur;save.mode=isFree(n)?'free':'lv';if(!isFree(n)&&!isDaily(n))save.level=n;local();
- busy=false;gross=-1;Scene.set(weltBild(n));$('lvl').textContent=isDaily(n)?'Tagesrätsel':isFree(n)?'Freies Spiel':'Level '+n;
+ Coach.stop();busy=false;gross=-1;Scene.set(weltBild(n));$('lvl').textContent=isDaily(n)?'Tagesrätsel':isFree(n)?'Freies Spiel':'Level '+n;
  bauen();layout();tippUI();if(started)los();
  // die Bilder des nächsten Levels schon holen
  if(!isFree(n)&&!isDaily(n))setTimeout(()=>raetsel(n+1).b.forEach(b=>{new Image().src=BILD(b)}),1500)}
@@ -208,7 +208,7 @@ const spaeter=(f,ms)=>{const hier=cur;setTimeout(()=>{if(cur===hier)f()},ms)};
 function pruefe(){busy=true;
  if(cur.put.map(i=>cur.b[i]).join('')===P.w){spaeter(geloest,slow?0:230);return}
  spaeter(()=>{stage.classList.add('falsch');Sound.play('bump')},220);
- spaeter(()=>{stage.classList.remove('falsch');cur.put=cur.put.map((x,k)=>cur.fest.includes(k)?x:-1);setze();local();busy=false;
+ spaeter(()=>{stage.classList.remove('falsch');cur.put=cur.put.map((x,k)=>cur.fest.includes(k)?x:-1);setze();local();busy=false;tippZeigen();
   if(++daneben%3===0){const h=$('hint');h.classList.remove('ruf');void h.offsetWidth;h.classList.add('ruf')}},760)}
 // ---------- Tipps: 1. ein Buchstabe, 2. nur die richtigen bleiben liegen, 3. zwei Buchstaben; danach löst der Knopf das Rätsel auf ----------
 function tippUI(){const aus=cur.h>=Tipps.MAX;Tipps.show($('hint'),Tipps.MAX-cur.h,true);$('hintt').textContent=aus?'Lösen':'Tipp';const p=$('hint').querySelector('.tipn');if(p)p.hidden=aus;if(aus)$('hint').setAttribute('aria-label','Lösen')}
@@ -280,7 +280,10 @@ function coach(){
  if(P.art==='D'&&!Coach.seen('wortschatz-paar'))return Coach.run('wortschatz-paar',[{id:'legen',at:()=>mitte($('plus')),text:'Beide Bilder ergeben ein Wort.',tip:'head'}]);
  if(P.art==='N'&&!Coach.seen('wortschatz-nah'))return Coach.run('wortschatz-nah',[{id:'legen',at:()=>mitte(bilder[0]),text:'Diese Bilder gehen langsam auf.',tip:'head'}]);
  if(P.art==='V'&&!Coach.seen('wortschatz'))return Coach.run('wortschatz',[{id:'legen',at:naechster,text:'Welches Wort passt zu allen?',tip:'head'}]);
- if(level>=2&&!Coach.seen('wortschatz-tipp'))Coach.run('wortschatz-tipp',[{id:'tipp',at:()=>mitte($('hint')),text:'Der Tipp hilft dir weiter.',tip:'head'}])}
+ if(!Coach.seen('wortschatz-tipp'))spaeter(tippZeigen,25000)}
+// Auf den Tipp weist das Spiel ein einziges Mal hin, und zwar erst, wenn jemand festhängt: nach 25 Sekunden oder nach einem falschen Wort
+function tippZeigen(){if(busy||cur.h||Coach.active()||Coach.seen('wortschatz-tipp')||LevelMap.isOpen||document.hidden)return;
+ Coach.run('wortschatz-tipp',[{id:'tipp',key:'wortschatz-tipp',at:()=>mitte($('hint')),text:'Der Tipp hilft dir weiter.',tip:'head'}])}
 // ---------- Knöpfe ----------
 const icon=n=>`../art/wortschatz/i-${{mix:'mix',hint:'tipp',music:'musik',sound:'ton',mute:'stumm'}[n]}.webp`;
 document.querySelectorAll('.ic[data-i]').forEach(e=>e.style.backgroundImage=`url(${icon(e.dataset.i)})`);
