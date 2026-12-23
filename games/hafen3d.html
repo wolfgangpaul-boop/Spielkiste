@@ -13,7 +13,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen drei Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="hafen3d-core.js?v=289"></script><script src="hafen3d-modelle.js?v=289"></script>
+<script src="hafen3d-core.js?v=317"></script><script src="hafen3d-modelle.js?v=289"></script>
 <script>
 /* Spielstand vor der Szene laden: die Küste bestimmt Inseln, Strömungen und Hausfarben. #klippen, #nebel, #winter und #sturm sind eigene Proben direkt an der zweiten bis fünften Küste */
 window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen')?2:h.includes('nebel')?3:h.includes('winter')?4:h.includes('sturm')?5:h.includes('fern')?6:0,ALT='spielkiste.hafen3d',KEY=ALT+(kl?['.klippen','.nebel','.winter','.sturm','.fern'][kl-2]:ich());
@@ -408,7 +408,7 @@ cv.addEventListener('pointermove',e=>{if(!tip||e.pointerId!==tip.id)return;const
  if(!zug){if(Math.hypot(e.clientX-tip.px,e.clientY-tip.py)<(tip.plus!=null?26:9))return;tip.plus=null;const i=tip.boot>=0?tip.boot:tip.see;if(i==null)return;zu();akt=i;const b=w.boote[i];zug={i,P:[[b.x,b.y]],roh:[],L:0,vor:[],n:0};if(BO[i])BO[i].stups=T;Sound.play('pop',{rate:.8})}
  malpunkt(p);fangZeig(e)});
 function malpunkt(p){const z=zug,q=C.schieb(...C.abtrieb(p[0],p[1]),s),l=z.P[z.P.length-1],d=C.dist(...l,...q);if(d<13)return;const W=C.pfad(l,q),L=C.muehe(W);if(z.L+L>C.BOOTE[z.i].weit){if(!z.voll)Sound.play('bump');z.voll=1;return}z.voll=0;z.L+=L;for(let i=1;i<W.length;i++)z.P.push(W[i]);z.vor=C.vorschau(s,w,z.i,z.P);if(z.vor.length>z.n){const k=z.vor[z.vor.length-1],m=C.ertrag(s,[...w.boote[z.i].fr,...z.vor.map(d=>d.k)]).n.pop(),a=px(k.x,k.y,30);spritz(X(k.x),Z(k.y),5,.8);klang(m);if(m>1)mal2(m,a)}z.n=z.vor.length}
-function ende(e){if(!tip||e.pointerId!==tip.id)return;const t=tip;tip=null;if(zug){const z=zug;zug=null;for(const b of C.BANK)b.vor=0;if(C.EIS)for(const p of C.EIS.P)p.vor=0;fangZeig();if(z.L>110&&e.type==='pointerup'){C.schick(s,w,z.i,z.P.slice(1));s.gefahren=Math.max(s.gefahren||0,z.i+1);Coach.did('weg');store()}return}
+function ende(e){if(!tip||e.pointerId!==tip.id)return;const t=tip;tip=null;if(zug){const z=zug;zug=null;for(const b of C.BANK)b.vor=0;if(C.EIS)for(const p of C.EIS.P)p.vor=0;fangZeig();if(z.L>110&&e.type==='pointerup'){C.schick(s,w,z.i,z.P.slice(1));s.gefahren=Math.max(s.gefahren||0,z.i+1);if(parent!==window&&!START.probe)parent.postMessage({t:'spielkiste:sieg'},'*');Coach.did('weg');store()}return}
  if(e.type!=='pointerup')return;const q={x:e.clientX,y:e.clientY};if(t.plus!=null){if(t.plus==='truhe')oeffne();else if(t.plus==='flasche'){C.flascheAuf(s,w,w.dinge.find(d=>d.k==='flasche'&&d.da));Coach.did('post')}else auswahl(t.plus);return}if(turmDa(q)){auswahl('t');return}if(werkDa(q)){if(wahl==='w')zu();else auswahl('w');return}
  let best=-1,bd=1e9;for(let i=0;i<8;i++){if(!C.offen(s,i))continue;const[x,y]=C.PLOTS[i],a=px(x-98,y+12,BODEN),b=px(x+98,y-60,s.plots[i]?95:20);if(q.x>a.x&&q.x<b.x&&q.y<a.y&&q.y>b.y){const d=nah(q,px(x,y-40,BODEN+30));if(d<bd){bd=d;best=i}}}
  if(best>=0){if(wahl===best)zu();else auswahl(best);return}if(wahl!==null){zu();return}if(t.boot>=0){akt=t.boot;if(w.boote[akt].st==='liegt'&&!s.boote[akt].kap&&s.fahrten>1&&akt){auswahl('b'+akt);return}BO[akt].stups=T;Sound.play('tap');return}
