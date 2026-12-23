@@ -24,7 +24,7 @@ B.PERLEN=[[128,470],[161,492],[215,492],[248,470]];B.XZ=566;
 const riff=new Image();riff.onload=()=>B.neuDruck&&B.neuDruck();riff.src='../art/tiefe/riff.webp';
 B.platte=k=>{const D=RP.druck,W=RP.W,HT=RP.HT,c=document.createElement('canvas');Y0=TB.y0||0;c.width=W*k;c.height=(HT-Y0)*k;const g=c.getContext('2d');g.scale(k,k);g.translate(0,-Y0);
  const v=g.createLinearGradient(0,0,0,HT);v.addColorStop(0,'#1fb8d8');v.addColorStop(.5,'#0c6fb0');v.addColorStop(1,'#0a2f66');g.fillStyle=v;g.fillRect(0,Y0,W,HT-Y0);
- if(riff.naturalWidth){const h=W*riff.naturalHeight/riff.naturalWidth;g.drawImage(riff,-6,HT-h*1.12,W+12,h*1.12);const o=g.createLinearGradient(0,0,0,380);o.addColorStop(0,'rgba(6,64,140,.74)');o.addColorStop(.6,'rgba(6,64,140,.5)');o.addColorStop(1,'rgba(6,64,140,0)');g.fillStyle=o;g.fillRect(0,Y0,W,380-Y0)}
+ if(riff.naturalWidth){const h=W*riff.naturalHeight/riff.naturalWidth;const H=Math.max(h*1.12,HT-Y0+4),B=Math.max(W+12,H*(W+12)/(h*1.12));g.drawImage(riff,(W-B)/2,HT-H,B,H);const o=g.createLinearGradient(0,0,0,380);o.addColorStop(0,'rgba(6,64,140,.74)');o.addColorStop(.6,'rgba(6,64,140,.5)');o.addColorStop(1,'rgba(6,64,140,0)');g.fillStyle=o;g.fillRect(0,Y0,W,380-Y0)}
  // Ruhe in der Mitte, damit die Kugel zu sehen ist; unten sandiger Grund
  let r=g.createRadialGradient(CX,470,30,CX,470,250);r.addColorStop(0,'rgba(4,44,92,.72)');r.addColorStop(.6,'rgba(4,44,92,.4)');r.addColorStop(1,'rgba(4,44,92,0)');g.fillStyle=r;g.fillRect(0,0,W,HT);
  // Strahlen, die zu den Schüssen führen
@@ -172,38 +172,44 @@ function kraken(){hautKarte();augeKarte();gross=new Krake(41,Array.from({length:
 // Das kleine Loch, in dem die Kugel bei der Krake verschwindet, sitzt vor ihr
 const ziel=(x,z)=>{let b=null,d=1e9;for(const q of S.balls)if(q.st!=='lost'){const e=hyp(q.x-x,q.y-z);if(e<d){d=e;b=q}}return b||{x:188,y:900}};
 
-// ---------- Das Wrack: Zwischenebene aus Glas und Holz mit Schiffsglocke, Laternen und Steuerrad ----------
+// ---------- Das Wrack: Zwischenebene aus Glas und Holz mit Laternen, Glocke und Luke, hängt über der Krake ----------
 const OB=TB.oben,WR={lat:[],gl:0,glv:0};
-function wrackBau(){const h=OB.h,P=OB.rand,holz=(a,b)=>(q,x,y,z)=>q.set(Math.sin((x*.35+z*1.1)+y*1.7)>.35?a:b),cx=188;
- // Glasboden mit Planken aus Licht
- const um=[...P,[240,80],[205,92],[171,92],[136,80]],s=new T.Shape();um.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.lineTo(um[0][0],um[0][1]);
- const g=new T.ShapeGeometry(s),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);u.setXY(i,(x-80)/216,1-(z+45)/140);p.setXYZ(i,x,h,z)}for(let I=g.index,i=0;i<I.count;i+=3){const a=I.getX(i);I.setX(i,I.getX(i+1));I.setX(i+1,a)}g.computeVertexNormals();
- const t=B.schild(216,140,(q,w,H)=>{q.fillStyle='rgba(30,110,140,.5)';q.fillRect(0,0,w,H);for(let i=0;i<=11;i++){const x=i*20-2;q.fillStyle=i%2?'rgba(226,150,82,.62)':'rgba(190,114,58,.66)';q.fillRect(x,0,18.6,H);q.strokeStyle='rgba(70,32,14,.75)';q.lineWidth=.8;q.beginPath();q.moveTo(x,0);q.lineTo(x,H);q.stroke()}
-  q.strokeStyle='rgba(255,232,170,.95)';q.lineWidth=2;q.beginPath();q.arc(108,49,25,0,TAU);q.stroke();q.lineWidth=1.2;for(let i=0;i<16;i++){const a=i/16*TAU,r=i%2?29:35;q.beginPath();q.moveTo(108+26*Math.cos(a),49+26*Math.sin(a));q.lineTo(108+r*Math.cos(a),49+r*Math.sin(a));q.stroke()}},4);
- const gm=std({map:t.t,transparent:true,roughness:.12,envMapIntensity:.7,depthWrite:false,side:T.DoubleSide,emissiveMap:t.t,emissive:0xffc890,emissiveIntensity:.12});B.belicht(gm,.5,160);WR.gm=gm;const bo=netz(g,gm,{wirf:false});bo.renderOrder=2;
+function wrackBau(){const h=OB.h,P=OB.rand,holz=(a,b)=>(q,x,y,z)=>q.set(Math.sin((x*.35+z*1.1)+y*1.7)>.35?a:b),cx=188,LO=OB.loch;
+ // Boden: klares Glas, damit man Kugel und Spielfeld darunter sieht; Planken nur am Rand
+ const um=[...P,[240,208],[136,208]],s=new T.Shape();um.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.lineTo(um[0][0],um[0][1]);
+ {const l=new T.Shape();for(let i=0;i<=28;i++){const a=-i/28*TAU,x=LO.x+LO.r*Math.cos(a),y=LO.y+LO.r*Math.sin(a);i?l.lineTo(x,y):l.moveTo(x,y)}s.holes.push(l)}
+ const g=new T.ShapeGeometry(s),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);u.setXY(i,(x-80)/216,1-(z-100)/108);p.setXYZ(i,x,h,z)}for(let I=g.index,i=0;i<I.count;i+=3){const a=I.getX(i);I.setX(i,I.getX(i+1));I.setX(i+1,a)}g.computeVertexNormals();
+ const t=B.schild(216,108,(q,w,H)=>{q.fillStyle='rgba(60,170,200,.16)';q.fillRect(0,0,w,H);const pl=(x,b)=>{for(let i=0;i<b;i++){q.fillStyle=i%2?'rgba(214,138,74,.92)':'rgba(180,106,54,.94)';q.fillRect(x+i*9,0,8.4,H)}};pl(0,2);pl(w-18,2);q.fillStyle='rgba(180,106,54,.9)';q.fillRect(0,0,w,7);
+  q.strokeStyle='rgba(200,245,255,.22)';q.lineWidth=.8;for(let i=1;i<5;i++){q.beginPath();q.moveTo(18+i*36,7);q.lineTo(18+i*36,H);q.stroke()}},4);
+ const gm=std({map:t.t,transparent:true,roughness:.1,envMapIntensity:.6,depthWrite:false,side:T.DoubleSide,emissiveMap:t.t,emissive:0xffc890,emissiveIntensity:.12});B.belicht(gm,.5,160);WR.gm=gm;const bo=netz(g,gm,{wirf:false});bo.renderOrder=2;
  // Bordwand: Holz mit goldener Reling
- const wand=[[136,68],...P,[240,68]].map(q=>[q[0],h,q[1]]);rein(M.lack,B.zug(wand,[[4,-7],[4,9],[2.5,10.5],[-2.5,10.5],[-4,9],[-4,-7]]),holz('#7a4420','#a5622f'));rein(M.gold,rohr(wand.map(q=>[q[0],h+11,q[2]]),1.9,8));
- for(const q of[wand[0],wand[wand.length-1]])rein(M.gold,at(new T.SphereGeometry(3.4,14,10),q[0],h+11,q[2]));
- rein(M.lack,B.zug([[136,h-3,80],[171,h-3,92],[205,h-3,92],[240,h-3,80]],[[2,-3],[2,3],[-2,3],[-2,-3]]),holz('#6a3a1a','#8a5226'));
- // Stützen auf den Schienen und an der Außenwand
- for(const[x,z]of[[132,84],[244,84],[94,-6],[282,-6]])rein(M.gold,at(new T.CylinderGeometry(2.4,2.8,h-6,12),x,(h-6)/2,z));
+ const wand=[[136,208],...P,[240,208]].map(q=>[q[0],h,q[1]]);rein(M.lack,B.zug(wand,[[4,-7],[4,7],[2.5,8.5],[-2.5,8.5],[-4,7],[-4,-7]]),holz('#7a4420','#a5622f'));rein(M.gold,rohr(wand.map(q=>[q[0],h+9,q[2]]),1.8,8));
+ for(const q of[wand[0],wand[wand.length-1]])rein(M.gold,at(new T.SphereGeometry(3.2,14,10),q[0],h+9,q[2]));
+ // Stützen
+ for(const[x,z]of[[106,102],[270,102]])rein(M.gold,at(new T.CylinderGeometry(2.4,2.8,h-6,12),x,(h-6)/2,z));
  // Weiche von der Welle herauf: Drahtbahn
  {const r=TB.ramps.A,n=40,L=Array.from({length:n+1},(_,i)=>{const s=i/n*r.alt.len,q=RP.at(r.alt,s);return[q[0],B.hoeheAlt(r,s),q[1]]});for(const k of[-8,8]){const z=B.zug(L,[[k,2.2],[k,2.21]]).attributes.position,Q=[];for(let i=0;i<z.count;i+=2)Q.push([z.getX(i),z.getY(i),z.getZ(i)]);rein(M.gold,rohr(Q,1.6,8))}
   for(let i=5;i<n;i+=6){const a=L[i-1],b=L[i+1],l=hyp(b[0]-a[0],b[2]-a[2])||1,tx=(b[0]-a[0])/l,tz=(b[2]-a[2])/l,c=[];for(let j=0;j<=8;j++){const w=PI+PI*j/8;c.push([L[i][0]+tz*8*Math.cos(w),L[i][1]+2.2+4*Math.sin(w),L[i][2]-tx*8*Math.cos(w)])}rein(M.gold,rohr(c,1,6))}
-  WR.tor=netz(new T.SphereGeometry(4.6,18,14),std({color:0xffd98a,emissive:0xffa030,emissiveIntensity:0,roughness:.2}),{wirf:false});WR.tor.position.set(44,64,176);rein(M.gold,at(new T.CylinderGeometry(1.2,1.2,58,8),40,33,178))}
+  WR.tor=netz(new T.SphereGeometry(4.6,18,14),std({color:0xffd98a,emissive:0xffa030,emissiveIntensity:0,roughness:.2}),{wirf:false});WR.tor.position.set(44,64,192);rein(M.gold,at(new T.CylinderGeometry(1.2,1.2,58,8),40,33,194))}
  // Laternen hinter den Zielen
- OB.segs.filter(q=>q.tag==='luke').sort((a,b)=>a.i-b.i).forEach(q=>{const x=(q.ax+q.bx)/2,z=(q.ay+q.by)/2,dx=q.bx-q.ax,dz=q.by-q.ay,l=hyp(dx,dz);let nx=dz/l,nz=-dx/l;if(nx*(x-cx)+nz*(z-20)<0){nx=-nx;nz=-nz}
+ OB.segs.filter(q=>q.tag==='luke').sort((a,b)=>a.i-b.i).forEach(q=>{const x=(q.ax+q.bx)/2,z=(q.ay+q.by)/2,dx=q.bx-q.ax,dz=q.by-q.ay,l=hyp(dx,dz);let nx=dz/l,nz=-dx/l;if(nx*(x-cx)+nz*(z-170)<0){nx=-nx;nz=-nz}
   const zi=netz(farbe(new T.RoundedBoxGeometry(l*.86,11,3.4,2,1.2),'#ffce62'),M.lack);zi.position.set(x-nx*4,h+7,z-nz*4);zi.rotation.y=Math.atan2(nx,nz);
-  const g=new T.Group(),m=std({color:0xffe9b8,emissive:0xff9a2a,emissiveIntensity:.05,roughness:.2,transparent:true,opacity:.92}),X=x+nx*7,Z=z+nz*7;netz(new T.CylinderGeometry(5,5.6,10,14),m,{in:g});netz(new T.ConeGeometry(7,5,14),M.gold,{in:g}).position.y=7.5;netz(new T.CylinderGeometry(6.6,6.6,2,14),M.gold,{in:g}).position.y=-5.6;netz(new T.TorusGeometry(2.4,.7,6,14),M.gold,{in:g}).position.y=11.4;g.position.set(X,h+19,Z);g.rotation.x=-.3;scene.add(g);WR.lat.push({m,x:X,z:Z,zi,l:0,nx,nz,bx:x-nx*4,bz:z-nz*4,s:0})});
- // Glocke am Balken, dahinter das Steuerrad
- const K=OB.kreise[0];rein(M.lack,at(new T.RoundedBoxGeometry(62,5,6,2,1.6),cx,h+34,-34),holz('#7a4420','#a5622f'));
- const gk=WR.gk=new T.Group();netz(dreh([[0,17],[4,16.5],[6.2,13],[7.2,6],[9.2,1.5],[11.4,-1],[11.4,-2.4],[9.6,-2.4]],34),M.gold,{in:gk});netz(new T.TorusGeometry(2.8,.9,8,16),M.gold,{in:gk}).position.y=19;netz(new T.SphereGeometry(3,14,10),M.chrom,{in:gk}).position.y=-3;gk.position.set(K.x,h+5,K.y);scene.add(gk);
- rein(M.gold,rohr([[K.x,h+36,-34],[K.x,h+37,-18],[K.x,h+27,K.y-2]],1.3,8));
- const ra=WR.rad=new T.Group(),ho=std({color:0x9a5a2c,roughness:.45});B.belicht(ho,.6);netz(new T.TorusGeometry(15,2.6,10,36),ho,{in:ra});netz(new T.TorusGeometry(15,1,8,36),M.gold,{in:ra}).position.z=2.2;for(let i=0;i<8;i++){const a=i/8*TAU,q=netz(rohr([[3*Math.cos(a),3*Math.sin(a),0],[21*Math.cos(a),21*Math.sin(a),0]],1.7,8),ho,{in:ra});netz(new T.SphereGeometry(2.2,10,8),M.gold,{in:ra}).position.set(22*Math.cos(a),22*Math.sin(a),0)}netz(new T.SphereGeometry(4.4,16,12),M.gold,{in:ra});ra.position.set(cx,h+10,-47);ra.rotation.x=-.85;scene.add(ra)}
-function wrackBild(dt,G){const o=G.ob,t=B.uhr,da=S.balls.some(b=>b.ob||b.alt),voll=o.an.every(Boolean);WR.lat.forEach((q,i)=>{const an=o.an[i];q.l=mix(q.l,an?1:da?(.18+.16*Math.sin(t*5+i)):.04,Math.min(1,dt*9));q.s=Math.max(0,q.s-dt*5);q.m.emissiveIntensity=q.l*2.4;q.zi.position.x=q.bx+q.nx*q.s*4;q.zi.position.z=q.bz+q.nz*q.s*4;if(q.l>.1){licht('#ffb040',q.x,OB.h+22,q.z,30,q.l*.6);licht('#ffb040',q.bx-q.nx*10,OB.h+1.5,q.bz-q.nz*10,26,q.l*.3,true)}});
- WR.glv+=(-WR.gl*90-WR.glv*2.2)*dt;WR.gl+=WR.glv*dt;WR.gk.rotation.set(-.35+WR.gl*.4,0,WR.gl);if(voll){licht('#ffe08a',188,OB.h+18,8,54,.5+.3*Math.sin(t*9));if(da)B.strahl('#ffd23f',188,OB.h+50,10,150,1.6)}
- WR.gm.emissiveIntensity=mix(WR.gm.emissiveIntensity,da?.42:.14,Math.min(1,dt*5));WR.dreh=mix(WR.dreh||0,da?1.6:.12,Math.min(1,dt*2));WR.rad.rotation.z+=dt*WR.dreh;const auf=o.offen&&!G.mb;WR.tor.material.emissiveIntensity=auf?1.3+Math.sin(t*6):.05;if(auf)licht('#ffb040',44,66,176,30,.5+.25*Math.sin(t*6));
- if(da)B.strahl('#ffe2b0',188,OB.h+70,20,190,.9)}
+  const g=new T.Group(),m=std({color:0xffe9b8,emissive:0xff9a2a,emissiveIntensity:.05,roughness:.2,transparent:true,opacity:.92}),X=x+nx*7,Z=z+nz*7;netz(new T.CylinderGeometry(5,5.6,10,14),m,{in:g});netz(new T.ConeGeometry(7,5,14),M.gold,{in:g}).position.y=7.5;netz(new T.CylinderGeometry(6.6,6.6,2,14),M.gold,{in:g}).position.y=-5.6;netz(new T.TorusGeometry(2.4,.7,6,14),M.gold,{in:g}).position.y=11.4;g.position.set(X,h+17,Z);g.rotation.x=-.3;scene.add(g);WR.lat.push({m,x:X,z:Z,zi,l:0,nx,nz,bx:x-nx*4,bz:z-nz*4,s:0})});
+ // Zwei Fässer, die die Kugel zurückstoßen
+ WR.fass=OB.kreise.filter(k=>k.tag==='fass').map(k=>{const f=new T.Group();netz(dreh([[0,0],[k.r-2,0],[k.r+.6,6],[k.r+1,9],[k.r+.6,12],[k.r-2,18],[k.r-3.4,18],[k.r-3.4,16.6],[0,16.6]],26),std({color:0xb06a34,roughness:.5}),{in:f});for(const y of[4,14])netz(new T.TorusGeometry(k.r-.1,1.1,8,30),M.gold,{in:f}).rotation.x=PI/2;f.position.set(k.x,h,k.y);scene.add(f);return{g:f,k,s:0}});
+ // Glocke am Balken; ist die Luke offen, schwingt sie nach hinten hoch
+ const K=OB.kreise[0],gk=WR.gk=new T.Group();netz(dreh([[0,17],[4,16.5],[6.2,13],[7.2,6],[9.2,1.5],[11.4,-1],[11.4,-2.4],[9.6,-2.4]],34),M.gold,{in:gk});netz(new T.TorusGeometry(2.8,.9,8,16),M.gold,{in:gk}).position.y=19;netz(new T.SphereGeometry(3,14,10),M.chrom,{in:gk}).position.y=-3;gk.position.set(K.x,h+5,K.y);scene.add(gk);WR.gy=K.y;
+ // Luke: goldener Ring, zwei Holzklappen, darunter grünes Licht wie beim offenen Maul
+ rein(M.gold,at(new T.TorusGeometry(LO.r+1.5,1.7,10,40).rotateX(PI/2),LO.x,h+.8,LO.y));
+ const kl=std({color:0xa8642e,roughness:.45});B.belicht(kl,.6);WR.klappen=[-1,1].map(k=>{const a=new T.Group(),f=new T.Shape();for(let i=0;i<=16;i++){const w=-PI/2+PI*i/16,x=LO.r*Math.cos(w)-LO.r,y=LO.r*Math.sin(w);i?f.lineTo(x*1,y):f.moveTo(x,y)}
+  const d=netz(new T.ShapeGeometry(f),kl,{in:a});kl.side=T.DoubleSide;d.rotation.x=-PI/2;if(k<0)d.rotation.z=PI;a.position.set(LO.x+k*LO.r,h+1.2,LO.y);scene.add(a);return{a,k}});WR.auf=0}
+function wrackBild(dt,G){const o=G.ob,t=B.uhr,da=S.balls.some(b=>b.ob||b.alt),voll=o.an.every(Boolean);WR.lat.forEach((q,i)=>{const an=o.an[i];q.l=mix(q.l,an?1:da?(.18+.16*Math.sin(t*5+i)):.04,Math.min(1,dt*9));q.s=Math.max(0,q.s-dt*5);q.m.emissiveIntensity=q.l*2.4;q.zi.position.x=q.bx+q.nx*q.s*4;q.zi.position.z=q.bz+q.nz*q.s*4;if(q.l>.1){licht('#ffb040',q.x,OB.h+20,q.z,28,q.l*.55);licht('#ffb040',q.bx-q.nx*10,OB.h+1.5,q.bz-q.nz*10,24,q.l*.3,true)}});
+ for(const f of WR.fass){f.s=Math.max(0,f.s-dt*5);f.g.scale.set(1+f.s*.16,1-f.s*.14,1+f.s*.16);if(f.s>.05)licht('#ffd28a',f.k.x,OB.h+12,f.k.y,44,f.s*.7)}
+ WR.auf=mix(WR.auf,o.luk?1:0,Math.min(1,dt*6));WR.klappen.forEach(q=>q.a.rotation.z=-q.k*1.45*WR.auf);WR.gk.position.set(188,OB.h+5+WR.auf*20,WR.gy-WR.auf*54);
+ WR.glv+=(-WR.gl*90-WR.glv*2.2)*dt;WR.gl+=WR.glv*dt;WR.gk.rotation.set(-.35+WR.gl*.4,0,WR.gl);if(voll&&!o.luk){licht('#ffe08a',188,OB.h+18,WR.gy,54,.5+.3*Math.sin(t*9));if(da)B.strahl('#ffd23f',188,OB.h+50,WR.gy,120,1.6)}
+ if(o.luk){licht('#7ee081',OB.loch.x,OB.h-6,OB.loch.y,46,.6+.35*Math.sin(t*9));if(da)B.strahl('#7ee081',OB.loch.x,OB.h+40,OB.loch.y,90,1.4)}
+ WR.gm.emissiveIntensity=mix(WR.gm.emissiveIntensity,da?.4:.14,Math.min(1,dt*5));const auf=o.offen&&!G.mb;WR.tor.material.emissiveIntensity=auf?1.3+Math.sin(t*6):.05;if(auf)licht('#ffb040',44,66,192,30,.5+.25*Math.sin(t*6));
+ if(da)B.strahl('#ffe2b0',188,OB.h+70,160,170,.9)}
 
 // ---------- Luftblasen ----------
 let blasen,BL;function blasenBau(){const n=30;blasen=new T.InstancedMesh(new T.SphereGeometry(1,12,9),glas('#dffcff',.1,{rand:.9}),n);blasen.frustumCulled=false;blasen.renderOrder=7;scene.add(blasen);BL=Array.from({length:n},()=>({x:20+rnd()*340,z:rnd()*RP.HT,y:rnd()*120,s:1.4+rnd()*2.6,p:rnd()*TAU,v:.6+rnd()}))}
@@ -213,7 +219,7 @@ B.TH.schlBild=(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0
 // Rückwand mit dem Namen des Tisches
 B.tisch=()=>{quallenBau();schmuck();truhe();nautilusBau();anzeigen();kraken();blasenBau();wrackBau()};
 const mB=new T.Matrix4();let kitz=0,ruck=0,friss=0,spuck=0,wachS=0,schl=1;
-RP.fxHook=(n,a)=>{if(n==='glocke'){WR.glv=(Math.random()<.5?-1:1)*7;B.blitz('#ffe08a',188,4,130,1.6,.4)}else if(n==='luke'){WR.lat[a].s=1;B.blitz('#ffb040',WR.lat[a].x,WR.lat[a].z,120,1.6,.4)}else if(n==='oben')B.show('hoch',1.6);if(n==='kitzel'){kitz=.9;ruck=1}else if(n==='wach')B.show('hoch',1.8);else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1}};
+RP.fxHook=(n,a)=>{if(n==='glocke'){WR.glv=(Math.random()<.5?-1:1)*7;B.blitz('#ffe08a',188,150,130,1.6,.4)}else if(n==='fass'){WR.fass[a].s=1}else if(n==='luke'){WR.lat[a].s=1;B.blitz('#ffb040',WR.lat[a].x,WR.lat[a].z,120,1.6,.4)}else if(n==='oben')B.show('hoch',1.6);if(n==='kitzel'){kitz=.9;ruck=1}else if(n==='wach')B.show('hoch',1.8);else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1}};
 B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;wrackBild(dt,G);B.dunkel=mix(B.dunkel,friss>0?.75:0,Math.min(1,dt*4));
  // Quallen pulsieren; ein Treffer lässt sie aufleuchten und zusammenzucken
  quallen.forEach((q,i)=>{const b=q.b,f=b.flash,p=Math.sin(t*2.2+i*2);q.g.position.set(b.x,0,b.y);const s=1+f*.16;q.dom.scale.set(s+.025*p,1-f*.24-.04*p,s+.025*p);q.dom.position.y=13+p*.8;q.kern.material.emissiveIntensity=.6+.2*p+f*2.6;licht('#ff6fc0',b.x,1.2,b.y,b.r*2.3,.3+.08*p,true);if(f>.02){licht('#ff8fd0',b.x,1.4,b.y,105,f*.7,true);B.strahl('#ff6fd0',b.x,30,b.y,150,f*3);licht('#ffd0ec',b.x,24,b.y+4,34,f*.8)}});
