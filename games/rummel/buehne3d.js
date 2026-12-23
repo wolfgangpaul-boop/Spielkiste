@@ -250,6 +250,7 @@ const LAUF={};function lauflicht(dt){const G=RP.G;for(const id in TB.ramps){cons
 // ---------- Kamera ----------
 // TH.blick: Neigung und Öffnung der Kamera je Tisch, [quer, hochkant]
 const BLICK=TH.blick||[[.5,22],[.5,22]];let NEIG=.5;const kam=new T.PerspectiveCamera(22,1,200,6000);qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));
+B3.ansicht=(/ansicht=(\w+)/.exec(location.search)||[])[1]||'ganz';
 const cam=RP.cam;let vh=800,breit=0,hoehe=0,dpr=1;const maxY=0,UNT=HT-3,HI=Y0-25,OBEN=36,MX0=191,BR=211;
 // Der ganze Tisch passt immer ins Bild: unten stößt er an den Rand, oben an die Kopfleiste. Auf hohen Bildschirmen schaut die Kamera steiler, dann füllt er sie auch in der Höhe
 function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const[ng,fv]=BLICK[w/h<.68?1:0];kam.fov=fv;const v=new T.Vector3(),pr=(x,y,z)=>v.set(x,y,z).project(kam);
@@ -259,10 +260,23 @@ function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const[ng,fv]=BLICK[w/h<.68?1:
  const oben=()=>Math.max(pr(MX0,OBEN,HI).y,-1);
  const passt=()=>{let lo=300,hi=6000;for(let i=0;i<26;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR,20,(HT+Y0)/2).x<1&&pr(397,0,HT-30).x<1&&oben()<1)hi=d;else lo=d}unten(hi);return 1-oben()};
  for(NEIG=ng;passt()>.012&&NEIG>.24;)NEIG-=.02;
- qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));kam.userData.z=kam.position.z;vh=HT}
-function kamera(dt){cam.y=0;RP.tour=null;if(cam.shake>0){cam.sx=(Math.random()-.5)*cam.shake;cam.sy=(Math.random()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-dt*30)}else cam.sx=cam.sy=0;
- kam.position.x=MX0+cam.sx;kam.position.z=kam.userData.z+cam.sy;
+ // Ansicht flach: Blick wie am echten Automaten, die Neigung bleibt fest
+ if(B3.ansicht==='flach'){NEIG=w/h<.68?.84:.94;kam.fov=w/h<.68?42:38;passt()}
+ qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));vh=HT;
+ // Ansicht nah: gleiche Neigung, näher dran. Gemerkt werden Kamerahöhe und die Grenzen, zwischen denen das Bild der Kugel folgt
+ const G0={y:kam.position.y,zo:kam.position.z,zu:kam.position.z,xr:0},z=B3.ansicht==='flach'?(w/h<.68?1.5:1.42):w/h<.68?1.34:1.5,d=kam.position.y/Math.cos(NEIG)/z;unten(d);const zu=kam.position.z;let a=zu-1500,b=zu;for(let i=0;i<30;i++){const m=(a+b)/2;kam.position.z=m;kam.updateMatrixWorld();if(pr(MX0,OBEN,HI).y<1)a=m;else b=m}
+ kam.position.z=zu;kam.updateMatrixWorld();let xr=0;while(xr<120&&pr(MX0+BR-xr,20,(HT+Y0)/2+120).x>1)xr+=2;
+ kam.userData={ganz:G0,nah:{y:d*Math.cos(NEIG),zo:Math.min(a,zu),zu,xr}};fahrt.neu=true}
+// Das Bild folgt der Kugel nur in der oberen Tischhälfte. Unten steht es still, damit man in Ruhe zielen kann. Beim Abschuss, bei mehreren Kugeln und im Becherspiel geht es auf den ganzen Tisch zurück
+const fahrt={k:0,vk:0,u:1,vu:0,x:0,vx:0,neu:true};
+function kamera(dt){const G=RP.G,K0=kam.userData.ganz,K1=kam.userData.nah;cam.y=0;RP.tour=null;if(cam.shake>0){cam.sx=(Math.random()-.5)*cam.shake;cam.sy=(Math.random()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-dt*30)}else cam.sx=cam.sy=0;
+ const im=S.balls.filter(b=>b.st!=='lost'),b=im[0],nah=B3.ansicht!=='ganz'&&!G.mb&&!G.cup&&im.length<2&&G.state!=='over'&&!(b&&b.st==='plunger')?1:0;let zu=1,zx=0;
+ if(b&&b.st!=='plunger'){zu=b.ob||b.alt?0:sst(120,420,b.y);zx=cl((b.x-188)/150,-1,1)}else if(b)zx=1;
+ if(fahrt.neu){fahrt.neu=false;Object.assign(fahrt,{k:nah,vk:0,u:zu,vu:0,x:zx,vx:0})}
+ const feder=(w,v,ziel,s)=>{const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){fahrt[v]+=((ziel-fahrt[w])*s*s-2*s*fahrt[v])*h;fahrt[w]+=fahrt[v]*h}};feder('k','vk',nah,3.4);feder('u','vu',zu,9);feder('x','vx',zx,3.2);
+ const k=fahrt.k;kam.position.y=mix(K0.y,K1.y,k);kam.position.x=MX0+K1.xr*k*cl(fahrt.x,-1,1)+cam.sx;kam.position.z=mix(K0.zu,mix(K1.zo,K1.zu,cl(fahrt.u,0,1)),k)+cam.sy;
  key.target.position.set(W/2,0,(HT+Y0)/2);key.position.set(W/2-260,640,(HT+Y0)/2-300);const s=key.shadow.camera;if(!s._v){s._v=1;s.left=-300;s.right=300;s.top=470-Y0/2;s.bottom=-470+Y0/2;s.near=100;s.far=1500;s.updateProjectionMatrix()}}
+B3.ansichtSetzen=a=>{B3.ansicht=a;if(breit)sicht(breit,hoehe)};
 B3.kam=kam;
 
 // ---------- Effekte ----------
@@ -300,6 +314,7 @@ B3.zahl=()=>lampen.count;
 B3.info=()=>({guete,calls:ren.info.render.calls,tri:ren.info.render.triangles});
 
 // ---------- Ein Bild ----------
+let vorlauf=typeof Lade!=='undefined'; // erst nach dem Aufwärmen wird ganz gezeichnet
 RP.draw=(g0,alpha,dt)=>{if(!gebaut)return;const G=RP.G;uhr+=dt;B3.uhr=uhr;ln=0;messen(dt);kamera(dt);
  // Lampen
  lichtspiel(dt);for(const e of EIN){const l=Math.max(B3.lit(e.kind,e.i),welle(e.z,e.x));e.m.opacity=l;e.q.visible=l>.01;if(l>.05){licht(e.c,e.x,.8,e.z,e.r*1.25,l*.5,true)}}
@@ -325,5 +340,18 @@ RP.draw=(g0,alpha,dt)=>{if(!gebaut)return;const G=RP.G;uhr+=dt;B3.uhr=uhr;ln=0;m
  for(let i=funk.length-1;i>=0;i--){const p=funk[i];p.t+=dt;if(p.t>=p.d){funk.splice(i,1);continue}if(p.zz){const k=1-p.zz*dt;p.vx*=k;p.vz*=k}p.vy-=p.g*dt;p.x+=p.vx*dt;p.y=Math.max(2,p.y+p.vy*dt);p.z+=p.vz*dt;const a=1-p.t/p.d;licht(p.c,p.x,p.y,p.z,p.r*(.7+a),a)}
  for(const p of POP){if(!p.m.visible)continue;p.t+=dt;if(p.t>1){p.m.visible=false;continue}const s=p.t<.14?.5+p.t/.14*.6:1;p.m.position.set(cl(p.x,60,320),60+p.t*46,p.z-20);p.m.quaternion.copy(qB);p.m.scale.setScalar(s);p.m.material.opacity=1-sst(.65,1,p.t)}
  strahlenSetzen();lampen.count=ln;lampen.instanceMatrix.needsUpdate=true;if(lampen.instanceColor)lampen.instanceColor.needsUpdate=true;
- ren.render(scene,kam)};
+ if(vorlauf)return;if(spaeter.length)nachbereiten();ren.render(scene,kam)};
+// Beim Laden: die sichtbaren Teile des Tischs in kleinen Gruppen einmal zeichnen, damit die Grafikkarte sie kennt.
+// Zwischen den Gruppen kommt das Ladebild dran, melde(0..1) zeigt den echten Fortschritt. Was erst später im Spiel auftaucht, kommt danach dran, ein Werkstoff je Bild
+const zeichenbar=o=>o.isMesh||o.isPoints||o.isLine||o.isSprite,stoff=o=>(Array.isArray(o.material)?o.material[0]:o.material).uuid+(o.isInstancedMesh?'i':'')+(o.castShadow?'s':'');
+const kennt=new Set(),spaeter=[];
+// Nur die Teile aus G zeichnen; ein winziger Ausschnitt genügt, es geht nur ums Vorbereiten
+function vorbereiten(G){const alt=[];scene.traverse(o=>{if(o.isLight||o===scene)return;alt.push([o,o.layers.mask]);if(zeichenbar(o))o.layers.mask=0});const an=[];for(const o of G){for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible){q.visible=true;an.push(q)}o.layers.mask=1}
+ const fc=G.map(o=>o.frustumCulled);G.forEach(o=>o.frustumCulled=false);const sch=ren.shadowMap.autoUpdate;ren.setScissor(0,0,8,8);ren.setScissorTest(true);
+ try{ren.render(scene,kam)}finally{ren.setScissorTest(false);ren.shadowMap.autoUpdate=sch;G.forEach((o,i)=>o.frustumCulled=fc[i]);an.forEach(q=>q.visible=false);for(const[o,m]of alt)o.layers.mask=m}}
+B3.aufwaermen=async melde=>{const A=[];scene.traverse(o=>{if(!zeichenbar(o))return;let v=true;for(let q=o;q;q=q.parent)v=v&&q.visible;const k=stoff(o);if(v){if(!kennt.has(k)){kennt.add(k);A.push(o)}}else spaeter.push(o)});
+ // Die erste Gruppe bringt Schatten und Spiegelung mit und zählt deshalb extra
+ const n=A.length+24;vorlauf=true;try{for(let i=0,g=4;i<A.length;){const t0=performance.now();vorbereiten(A.slice(i,i+g));ren.shadowMap.autoUpdate=false;i+=g;const t=performance.now()-t0;g=t>110?Math.max(1,g>>1):t<60?Math.min(24,g*2):g;melde((Math.min(i,A.length)+20)/n);
+  await new Promise(r=>{let f=0;const h=()=>{if(!f){f=1;r()}};requestAnimationFrame(()=>setTimeout(h,0));setTimeout(h,120)})}}finally{ren.shadowMap.autoUpdate=true;vorlauf=false}};
+function nachbereiten(){while(spaeter.length){const o=spaeter.pop(),k=stoff(o);if(kennt.has(k))continue;kennt.add(k);const a=ren.shadowMap.autoUpdate;ren.shadowMap.autoUpdate=false;vorbereiten([o]);ren.shadowMap.autoUpdate=a;return}}
 })();
