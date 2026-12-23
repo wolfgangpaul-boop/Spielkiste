@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script><script src="../titel.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#0f3440 radial-gradient(120% 80% at 50% 30%,#1f5a66 0%,#123c48 45%,#0a2430 100%)}
 #bgimg{position:fixed;inset:0;z-index:0;pointer-events:none;background:url(../art/farben/labor-b.webp) center bottom/cover no-repeat;opacity:0;transition:opacity .6s,filter .8s}
@@ -804,7 +804,19 @@ if(save.fp)fcfg={...fcfg,...save.fp};
 load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level||1));
 if(location.hash==='#test')window.__fr={nospr:v=>noSpr=v,sol:()=>solve(T,1.5,150000,moves),won:()=>won,T:()=>T,A:()=>A,tw:()=>tw,L:()=>L,load,tap,intro,first:{f:firstF,l:firstL,c:firstC}};
 requestAnimationFrame(frame);
-GameStart.open({szene:Titel.farben,title:'Farbröhrchen',bg:'../art/farben/abend-b.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro(level)},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
+// Anleitung zum Nachschlagen: kurze Aufnahmen aus dem echten Spiel
+const HILFE=(()=>{const f=(n,t,film)=>({n,t,film:'../art/hilfe/farben-'+film+'.webp'});return[
+ f('Umgießen','Tipp ein Glas an, dann das Glas, in das du gießen willst. Es geht nur auf die gleiche Farbe.','giessen'),
+ f('Leeres Glas','In ein leeres Glas passt jede Farbe.','leer'),
+ f('Fertig','Ist ein Glas voll mit einer Farbe, kommt der Korken drauf.','fertig'),
+ f('+1 Glas','Wenn nichts mehr geht, holst du dir ein Glas dazu. Dann gibt es höchstens zwei Sterne.','glas'),
+ {ueber:'Besondere Gläser'},
+ f('Verdeckt','Die Farbe siehst du erst, wenn darüber nichts mehr liegt.','verdeckt'),
+ f('Eingefroren','Die Zahl sagt, nach wie vielen Zügen das Eis schmilzt.','eis'),
+ f('Schloss','Es geht auf, wenn die Farbe des Schlosses fertig sortiert ist.','schloss'),
+ f('Klein und groß','In kleine Gläser passt weniger, in große mehr.','groesse')]})();
+const anleitung=()=>Hilfe.open({bg:'../art/farben/abend-b.webp',hoch:1.043,teile:HILFE});
+GameStart.open({szene:Titel.farben,hilfe:anleitung,title:'Farbröhrchen',bg:'../art/farben/abend-b.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro(level)},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 }
 </script>
 </body>
