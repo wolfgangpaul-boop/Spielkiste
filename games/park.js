@@ -79,7 +79,7 @@ let Schau=null;
 function starteWelt(){if(!/flach/.test(location.search))try{welt=new ParkWelt($('welt'));new Alma.Figur(welt);new ParkPersonal(welt);new ParkAlltag(welt);if(/Android/i.test(navigator.userAgent))welt.stufe=1}catch(e){console.warn(e);welt=null}
  if(!welt){welt=FLACH;$('welt').hidden=true}else $('welt').addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(wraf);if(Schau)Schau.schluss();welt=FLACH;Schau=null;$('welt').hidden=true;baut=null;if(ansicht==='park')zeigPark()})}
 function masse(){if(!welt||welt.flach)return;const k=$('park').getBoundingClientRect();if(!k.height)return;welt.o1=k.top;welt.o2=innerHeight-k.bottom;welt.groesse(innerWidth,innerHeight,welt.o1,welt.o2);schilderHin()}
-const verdeckt=()=>document.hidden||ansicht!=='park'||!$('tiere').hidden||!$('album').hidden||!!document.querySelector('.lm');
+const verdeckt=()=>document.hidden||ansicht!=='park'||!$('tiere').hidden||!$('album').hidden||!!document.querySelector('.lm,.hilfe');
 function weltTakt(t){wraf=requestAnimationFrame(weltTakt);if(welt.flach||verdeckt()){wvor=0;return}if(wvor&&t-wvor<13)return;const roh=wvor?t-wvor:16;wvor=t;welt.bild(Math.min(.05,roh/1000));if(Schau)Schau.bild(Math.min(.05,roh/1000));if(!$('welt').classList.contains('da'))$('welt').classList.add('da');
  // Zu langsam: eine Stufe gröber zeichnen
  bilder++;if(bilder>30&&roh<200){traege=traege*.96+roh*.04;if(bilder>110&&traege>25&&welt.stufe<3){welt.guete(welt.stufe+1);document.body.parentNode.classList.toggle('grob',welt.stufe>1);bilder=0;traege=16}}
@@ -361,8 +361,31 @@ $('los').onclick=()=>{if(baut)return;Sound.play('tap');Coach.did('los');lade(ruh
 $('wkarte').onclick=()=>{Sound.play('tap');karte()};$('wtiere').onclick=()=>{Sound.play('tap');zeigTiere()};$('wtag').onclick=()=>{Sound.play('tap');lade(TAG+heute())};$('wfrei').onclick=()=>{Sound.play('tap');oeffneFrei()};
 $('zumpark').onclick=()=>{Sound.play('tap');zeigPark()};
 $('back').onclick=()=>{if(ansicht==='spiel'){Sound.play('tap');zeigPark();return}store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-Zurueck.an({tiefe:()=>ansicht==='spiel'||LevelMap.isOpen||!$('tiere').hidden||!$('schau').hidden?2:1,schritt:()=>{const b=[...document.querySelectorAll('.lm:not(.lm-out) .lm-back')].pop();(b||(!$('tier').hidden?$('tback'):!$('tiere').hidden?$('tzu'):!$('schau').hidden?$('sback'):$('back'))).click()}});
+Zurueck.an({tiefe:()=>Hilfe.isOpen||ansicht==='spiel'||LevelMap.isOpen||!$('tiere').hidden||!$('schau').hidden?2:1,schritt:()=>{const b=[...document.querySelectorAll('.lm:not(.lm-out) .lm-back,.hilfe:not(.gs-out) .lm-back')].pop();(b||(!$('tier').hidden?$('tback'):!$('tiere').hidden?$('tzu'):!$('schau').hidden?$('sback'):$('back'))).click()}});
 Sound.button($('snd'));Sound.song({bpm:84,mel:[72,0,76,79,0,76,74,0,71,0,74,77,0,74,72,0,69,0,72,76,0,72,71,0,67,71,74,0,72,0,0,0],bass:[48,55,43,50,45,52,43,48]});
+// Anleitung zum Nachschlagen: kurze Aufnahmen aus dem echten Spiel
+const NACHLESEN=(()=>{const f=(n,t,film)=>({n,t,film:'../art/hilfe/park-'+film+'.webp'});return[
+ f('Tauschen','Tausche zwei Früchte. Drei gleiche in einer Reihe verschwinden.','tausch'),
+ f('Aufgabe','Oben steht, was du sammeln sollst und wie viele Züge du noch hast.','ziel'),
+ f('Bauen','Für jedes Level bekommst du Herzen. Tipp im Park auf einen Hammer, dann wird gebaut.','bauen'),
+ f('Tiere helfen','Sammle die Frucht, die dein Tier mag. Ist der Balken voll, tipp es an.','helfer'),
+ f('Füttern','Tipp ein Tier im Park an und gib ihm sein Futter. Dann hilft es dir schneller.','futter'),
+ {ueber:'Besondere Steine'},
+ f('Rakete','Vier in einer Reihe. Tipp sie an, dann räumt sie eine ganze Reihe oder Spalte.','rakete'),
+ f('Hummel','Vier im Viereck. Tipp sie an, dann fliegt sie dorthin, wo du sie brauchst.','hummel'),
+ f('Knallkugel','Fünf über Eck. Tipp sie an, dann macht sie rundherum Platz.','kugel'),
+ f('Zauberkugel','Fünf in einer Reihe. Tausche sie mit einer Frucht, dann verschwinden alle davon.','zauber'),
+ f('Zwei zusammen','Tausche zwei besondere Steine miteinander, dann kracht es richtig.','doppelt'),
+ {ueber:'Was im Weg liegt'},
+ f('Kiste','Räum Früchte direkt daneben weg, dann geht sie auf. Mit Schloss braucht sie zwei Treffer.','kiste'),
+ f('Eis','Räum Früchte direkt daneben weg, dann schmilzt es.','eis'),
+ f('Stein','Er braucht drei Treffer.','stein'),
+ f('Knospe','Nach drei Treffern schwärmen Hummeln aus.','knospe'),
+ f('Laub','Räum die Früchte weg, die darauf liegen.','laub'),
+ f('Ranken','Sie halten Früchte fest, bis du sie darunter wegräumst.','ranke'),
+ f('Eicheln','Bring sie ganz nach unten.','nuss'),
+ f('Honig','Er breitet sich aus, wenn du ihn in Ruhe lässt.','honig')]})();
+$('philfe').onclick=()=>{if(baut)return;Sound.play('tap');futterWeg();Hilfe.open({bg:lichtung(levelGebiet(save.max)).slice(4,-1),hoch:1.093,teile:NACHLESEN})};
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ansicht==='park')masse();else masseS()})});
 addEventListener('visibilitychange',()=>{last=0});
 gebiet=jetzt();starteWelt();
