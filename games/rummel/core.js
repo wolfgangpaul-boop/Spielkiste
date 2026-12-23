@@ -193,7 +193,8 @@ function free(b){
  b.x+=b.vx*DT;b.y+=b.vy*DT;
  const k=clamp(Math.floor(b.y/BAND),0,grid.length-1),g=grid[k];for(let i=0;i<g.length;i++)if(g[i].on)hitSeg(b,g[i]);
  if(b.y<400){for(const c of S.bumpers)hitCircle(b,c,.4,560,'bumper');for(const c of S.gondolas)hitCircle(b,c,.45,0,'gondola')}
- if(S.extra)for(const c of S.extra)if(c.on)hitCircle(b,c,c.e,0,c.tag); // Gast in der Tischmitte (gast-*.js)
+ if(S.extra)for(const c of S.extra)if(c.on)hitCircle(b,c,c.e,c.kick||0,c.tag); // Hauptfigur und was in der Tischmitte auftaucht
+ if(T.feld)T.feld(b,DT);
  if(T.flips[3]&&!T.oben&&b.y>300&&b.y<420&&(b.x-188)*sg>60)hitFlip(b,T.flips[3]);
  if(b.y>HT-200){hitFlip(b,T.flips[0]);hitFlip(b,T.flips[1])}
  else if(T.flips[2]&&!T.oben&&b.y>570&&b.y<710&&(b.x-188)*sg>92)hitFlip(b,T.flips[2]);
