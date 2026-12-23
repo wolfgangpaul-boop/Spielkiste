@@ -113,8 +113,8 @@ function ereignis(e){const b=S.b,h=B.golf?GolfWelt.GK[L.welt.id]:GolfWelt.MK[L.w
  else if(e.t==='platsch'||e.t==='aus'){const g=B.golf?1:.32,w=e.t==='platsch';if(w){ton('pour');B.streu(e.x,B.golf?.1:b.y-.15,e.z,{n:34,v:5.5*g,s:.16*g,f:[0xffffff,0xbfeef5,h.w||0x6fd0d8],l:.8,hoch:1.5})}else ton('lose');ruf(w?'Platsch!':'Im Aus','',1100);G.gram=1.4;pauseT=1.05;B.ball.visible=false;platschO={x:e.x,z:e.z};B.sp.length=0}
  else if(e.t==='gleit'){ton('whoosh',.9);if(e.o.zu){B.ball.visible=false;B.sp.length=0}}
  else if(e.t==='zurueck'){B.ball.visible=true;ton('lose',1.3,.5);G.gram=Math.max(G.gram,.8)}
- else if(e.t==='kegel'){e.o.bild.fall(e);ton('brick',1.1+Math.random()*.3);summ(10);B.streu(e.x,b.y+.1,e.z,{n:7,v:1.4,s:.045,f:[0xd9764a,0x7a4e34,0x5bb04a],l:.5})}
- else if(e.t==='alleneune'){const w=20;geld+=w;ruf('Alle neune!','gut',1500);ton('win');G.jubel=2;plus(e.x,b.y+.5,e.z,w)}
+ else if(e.t==='kegel'){e.o.bild.fall(e);ton('brick',1.1+Math.random()*.3);summ(10);B.streu(e.x,b.y+.1,e.z,{n:7,v:1.4,s:.045,f:e.o.m==='schneemann'?[0xffffff,0xe4eff8,0xd6e6f4]:[0xd9764a,0x7a4e34,0x5bb04a],l:.5})}
+ else if(e.t==='alleneune'){const w=20;geld+=w;ruf(L.alle||'Alle neune!','gut',1500);ton('win');G.jubel=2;plus(e.x,b.y+.5,e.z,w)}
  else if(e.t==='glocke'){e.o.bild.knall();ton('ding',.7);ton('ding',1.05);summ(20);ruf('Das Tor ist offen','mittel',1200);B.streu(e.x,b.y+1,e.z,{n:16,v:1.6,s:.05,f:[0xffc93c,0xfff3c0],l:.7,kugel:1,g:2})}
  else if(e.t==='erwischt'){const w=5;geld+=w;ton('bumper',1.25);plus(e.x,b.y+.5,e.z,w);G.jubel=Math.max(G.jubel,.6);B.streu(e.x,b.y+.2,e.z,{n:14,v:1.8,s:.06,f:[0x7a4e34,0x9a6a48,0xffc93c],l:.6})}
  else if(e.t==='abgesetzt'){if(e.o.kg)ton('bounce',1)}
@@ -150,7 +150,7 @@ function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=
 // ---------- Kamera ----------
 // Steht eine Bande oder eine höhere Bahn vor dem Punkt? Dann schaut die Kamera steiler hinein.
 function verdecktP(px,py,pz,x,y,z){const l=Math.hypot(px-x,py-y,pz-z),n=Math.ceil(l/.09);for(let i=2;i<n;i++){const u=i/n,X=mix(x,px,u),Y=mix(y,py,u),Z=mix(z,pz,u);if(Y>py-.4)break;const d=L.D.w(X,Z);if(d>-.3&&Y<L.H.w(X,Z)+(d<.03?.24:0)||B.vor&&B.vor(X,Y,Z))return true}return false}
-let heb=0,hebZ=0,hebW=0;function hebe(dt,c,s,k,y,zielen){const b=S.b,P=[[b.x,b.y+.05,b.z]];if(zielen&&stand&&!von)P.push([stand.x,stand.y+.28,stand.z]);let z=1.12,nurBall=null;for(const h of[0,.3,.6,.9]){const r=5.7*k*(1-.72*h),H=6.1*k*(1+.22*h),v=p=>verdecktP(b.x-c*r,y+H,b.z-s*r,...p);if(v(P[0]))continue;if(nurBall==null)nurBall=h;if(h<.8&&!(P[1]&&v(P[1]))){z=h;break}}if(z>1&&nurBall!=null)z=nurBall;
+let heb=0,hebZ=0,hebW=0;function hebe(dt,c,s,k,y,zielen){const b=S.b,P=[[b.x,b.y-.04,b.z]];if(zielen&&stand&&!von)P.push([stand.x,stand.y+.28,stand.z]);let z=1.12,nurBall=null;for(const h of[0,.3,.6,.9]){const r=5.7*k*(1-.72*h),H=6.1*k*(1+.22*h),v=p=>verdecktP(b.x-c*r,y+H,b.z-s*r,...p);if(v(P[0]))continue;if(nurBall==null)nurBall=h;if(h<.8&&!(P[1]&&v(P[1]))){z=h;break}}if(z>1&&nurBall!=null)z=nurBall;
  // Beim Rollen nicht auf und ab pumpen: erst wieder flacher, wenn die Sicht eine Weile frei ist
  if(z>=hebZ||zielen||(hebW-=dt)<0){hebZ=z;hebW=.8}heb+=(hebZ-heb)*Math.min(1,dt*3)}
 let siegH=null,kabW=0,start=1,schW=0;const WEIT=()=>B.cam.aspect>1.2;

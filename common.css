@@ -570,8 +570,10 @@ html[data-skin=perlen][data-mat=stone]{--rinne:url(art/perlen/teile/stone-kopf.w
 html[data-skin=perlen][data-mat=sand]{--rinne:url(art/perlen/teile/sand-kopf.webp);--rinne-v:url(art/perlen/teile/sand-rinne-v.webp);--kapsel:url(art/perlen/teile/sand-kapsel.webp);--teller:url(art/perlen/teile/sand-knoten.webp);--rink:#332810;--lm-bar:#1d5d94}
 html[data-skin=perlen][data-mat=sandstone]{--rinne:url(art/perlen/teile/sandstone-kopf.webp);--rinne-v:url(art/perlen/teile/sandstone-rinne-v.webp);--kapsel:url(art/perlen/teile/sandstone-kapsel.webp);--teller:url(art/perlen/teile/sandstone-knoten.webp);--rink:#2c0e07;--rts:none;--lm-bar:#6a2e1a}
 html[data-skin=perlen][data-mat=night]{--rinne:url(art/perlen/teile/night-kopf.webp);--rinne-v:url(art/perlen/teile/night-rinne-v.webp);--kapsel:url(art/perlen/teile/night-kapsel.webp);--teller:url(art/perlen/teile/night-knoten.webp);--rink:#fff;--rts:0 1px 3px #000;--lm-bar:#2c1e5c}
-html[data-skin=perlen] .bar .btn:not(#bh):not(#bd){background:var(--perle) center/100% 100% no-repeat!important;width:58px;min-width:58px!important;height:58px;min-height:58px;padding:0!important;flex:none;font-size:16px;letter-spacing:0;filter:drop-shadow(0 4px 4px rgba(20,8,0,.5))}
-html[data-skin=perlen] .bar .btn:not(#bh):not(#bd):has(>.ar){font-size:0!important}html[data-skin=perlen] .bar .btn>.ar{margin:0;width:27px;height:27px}
+/* Die Knopfperle ist so groß wie die Rinne breit ist, die Tippfläche darum bleibt 58 px */
+html[data-skin=perlen] .bar .btn:not(#bh):not(#bd){background:var(--perle) center/43px 43px no-repeat!important;width:58px;min-width:58px!important;height:58px;min-height:58px;padding:0!important;flex:none;font-size:16px;letter-spacing:0;filter:drop-shadow(0 4px 4px rgba(20,8,0,.5))}
+html[data-skin=perlen] .bar .btn:not(#bh):not(#bd):has(>.ar){font-size:0!important}html[data-skin=perlen] .bar .btn>.ar{margin:0;width:21px;height:21px}html[data-skin=perlen] .bar #snd svg{width:22px;height:22px}
+html[data-skin=perlen] body>header .ttl i{font-style:normal}html[data-skin=perlen] body>header .ttl em{font-style:normal;font-weight:800}
 html[data-skin=perlen] .bar #snd.btn{--perle:url(art/perlen/teile/knopf-gruen.webp)}
 html[data-skin=perlen] .bar .btn:not(#bh):not(#bd):active{transform:translateY(2px) rotate(-8deg)}
 html[data-skin=perlen] body>header.bar{height:calc(76px + env(safe-area-inset-top));gap:4px;padding:env(safe-area-inset-top) 10px 0;background:var(--rinne) 0 100%/auto 76px repeat-x!important;box-shadow:0 7px 12px rgba(20,10,0,.4)!important}
@@ -593,13 +595,14 @@ html[data-spiel=perlen] .gs-szene .gs-weg{background:var(--teller) center 8px/68
  html[data-skin=steine].pcwide body>header.bar::after{content:'';flex:1;width:100%;box-sizing:border-box;border:14px solid transparent;border-radius:14px;background:var(--tgrund);border-image:var(--tief) 38 fill/14px}
  html[data-skin=perlen].pcwide body>header .ttl span{font-size:18px}
  html[data-skin=perlen].pcwide body>header.bar{align-self:stretch;height:auto;width:172px;margin:0 auto;padding:18px 0;border-radius:0;gap:16px;background:var(--rinne-v) 50% 0/172px auto repeat-y!important;box-shadow:0 0 16px rgba(20,10,0,.45)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
- html[data-skin=perlen].pcwide body>header.bar .btn:not(#bh):not(#bd){width:92px;height:92px;min-height:92px;font-size:22px}html[data-skin=perlen].pcwide body>header.bar .btn>.ar{width:40px;height:40px}
+ html[data-skin=perlen].pcwide body>header.bar .btn:not(#bh):not(#bd){width:86px;height:86px;min-height:86px;background-size:80px 80px!important}html[data-skin=perlen].pcwide body>header.bar .btn>.ar{width:36px;height:36px}html[data-skin=perlen].pcwide body>header.bar #snd svg{width:36px;height:36px}
+ html[data-skin=perlen].pcwide body>header .ttl :is(i,em){display:block}html[data-skin=perlen].pcwide body>header .ttl{line-height:1.1;margin-bottom:10px}html[data-skin=perlen].pcwide body>header .ttl i{font-size:19px;font-weight:700}html[data-skin=perlen].pcwide body>header .ttl span{display:block;margin-top:22px}html[data-skin=perlen].pcwide body>header .ttl em{font-size:32px}
 }
 @media(max-width:360px){html[data-skin=perlen] body>header.bar{padding-left:5px;padding-right:5px}html[data-spiel=perlen] .gs-szene .gs-wege{gap:8px}}
 @media(max-height:620px){html[data-spiel=perlen] .gs-szene .gs-play{height:78px}}
 html[data-skin=steine] .bar #snd.btn.btn:not(#bh):not(#bd){width:52px;min-width:46px}
 @media(max-width:360px){html[data-skin=steine] body>header .ttl b{font-size:19px}html[data-skin=steine] body>header .ttl{border-width:14px 4px!important}html[data-skin=steine] .bar .btn:not(#bh):not(#bd):has(>.ar){width:48px;min-width:48px!important}html[data-skin=steine] .bar #snd.btn.btn:not(#bh):not(#bd){width:46px}html[data-spiel=perlen] .gs-play .gs-tx b{font-size:21px}}
-@media (min-width:900px) and (min-aspect-ratio:5/4){html[data-skin=steine].pcwide body>header.bar #snd.btn.btn:not(#bh):not(#bd){width:100%}html[data-skin=perlen].pcwide body>header.bar .ttl b{font-size:27px}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html[data-skin=steine].pcwide body>header.bar #snd.btn.btn:not(#bh):not(#bd){width:100%}html[data-skin=perlen].pcwide body>header.bar .ttl b{font-size:32px}}
 /* Perlenpfad in 3D (html.p3d, perlen-welt.js): Rinnen, Mulden und Startperle stehen in der Welt, die Seite legt nur Schrift und Knopfperlen darauf */
 html.p3d body{background:none!important}
 html.p3d[data-skin=perlen] :is(body>header.bar,body>footer.bar.zone){background:none!important;box-shadow:none!important}

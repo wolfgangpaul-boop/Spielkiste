@@ -122,7 +122,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   if(pulling&&G.state==='plunge'){if(keys.up){G.pull=Math.max(0,(G.pull||0)-dt/.9);less=true}else if(!(drag&&drag.on))G.pull=Math.min(1,(G.pull||0)+dt/1.5)}}
  if(RP.klangBild)started&&!paused?RP.klangBild():RP.klangAus();
  RP.draw(g,started&&!paused?acc/RP.TICK:1,paused?0:dt);dmdDraw(paused?0:dt)}
-function pause(on){if(!started||G.state==='over')return;paused=on;touches.clear();RP.flip(0,false);RP.flip(1,false);pulling=false;if(on)saveProgress()}
+function pause(on){if(!started||G.state==='over')return;paused=on;touches.clear();tasten.clear();upd.l=upd.r=false;RP.flip(0,false);RP.flip(1,false);pulling=false;if(on)saveProgress()}
 function saveProgress(){if(window.RP_FREE)return;if(started&&G.score>(save.rec[ID]||0)){save.rec[ID]=G.score;save.best=Math.max(save.best,G.score);store()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused&&G.state!=='over')openMenu()});
 addEventListener('pagehide',saveProgress);
@@ -130,7 +130,7 @@ RP.onOver=score=>{if(parent!==window)parent.postMessage({t:'spielkiste:sieg'},'*
  setTimeout(()=>{$('overtext').textContent=RP.fmt(score)+' Punkte'+(rec&&!window.RP_FREE?' · Neuer Rekord!':'');$('over').dataset.win=rec?'1':'';$('over').hidden=false;RP.sfx(rec?'win':'lose')},1400)};
 
 // ----- Eingaben -----
-const touches=new Map(),swipe=new Map();let pulling=false,drag=null,less=false,block=false;const keys={l:false,r:false,p:false,up:false};
+const touches=new Map(),swipe=new Map();let pulling=false,drag=null,less=false,block=false;const tasten=new Set();const keys={get l(){return hat(KL)},get r(){return hat(KR)},get p(){return hat(KP)},up:false},hat=f=>{for(const c of tasten)if(f({code:c}))return true;return false};
 // Abschuss wie ein Kolben: halten lädt, Finger nach unten = mehr, nach oben = weniger; ganz zurückgenommen loslassen bricht ab (PC: Pfeil hoch nimmt Kraft weg, Esc bricht ab)
 function cancelPull(){pulling=false;drag=null;less=false;G.pull=0;block=true}
 function upd(){const v=[...touches.values()],l=v.includes(0)||keys.l,r=v.includes(1)||keys.r;if(l!==upd.l){upd.l=l;RP.flip(0,l)}if(r!==upd.r){upd.r=r;RP.flip(1,r)}
@@ -148,11 +148,12 @@ addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.t
  if(e.code==='Escape'){if(e.repeat)return;if(pulling&&started&&!paused)cancelPull();else openMenu();return}
  if(!started||paused||document.querySelector('.overlay:not([hidden])'))return;
  if(KL(e)||KR(e)||KP(e)||e.code==='ArrowUp'||e.code==='KeyX')e.preventDefault();if(e.repeat)return;RP.kbd=true;if(RP.tour){RP.tour=null;return}
- if(e.code==='ArrowUp'||e.code==='KeyX'){if(pulling&&G.state==='plunge')keys.up=true;else RP.nudge()}if(KL(e))keys.l=true;if(KR(e))keys.r=true;if(KP(e))keys.p=true;upd()});
-addEventListener('keyup',e=>{if(e.code==='ArrowUp'||e.code==='KeyX')keys.up=false;if(KL(e))keys.l=false;if(KR(e))keys.r=false;if(KP(e))keys.p=false;
- if(e.key==='Shift'&&!e.getModifierState('Shift')&&!e.getModifierState('Control')){keys.l=false;keys.r=false} // Windows meldet das Loslassen der zweiten Umschalttaste nicht immer
- upd()});
-addEventListener('blur',()=>{keys.l=keys.r=keys.p=keys.up=false;if(pulling)cancelPull();touches.clear();upd()});
+ if(e.code==='ArrowUp'||e.code==='KeyX'){if(pulling&&G.state==='plunge')keys.up=true;else RP.nudge()}umschalt(e);if(KL(e)||KR(e)||KP(e))tasten.add(e.code);upd()});
+addEventListener('keyup',e=>{if(e.code==='ArrowUp'||e.code==='KeyX')keys.up=false;tasten.delete(e.code);umschalt(e);upd()});
+// Windows meldet das Loslassen einer Umschalttaste nicht immer: Sobald ein Ereignis sagt, dass keine mehr gedrückt ist, gilt sie als losgelassen
+function umschalt(e){let weg=false;for(const[k,n,m]of[['ShiftLeft','Shift','shiftKey'],['ShiftRight','Shift','shiftKey'],['ControlLeft','Control','ctrlKey'],['ControlRight','Control','ctrlKey']])if(!e[m]&&e.code!==k&&tasten.delete(k))weg=true;return weg}
+addEventListener('pointermove',e=>{if(tasten.size&&umschalt(e))upd()});
+addEventListener('blur',()=>{tasten.clear();keys.up=false;if(pulling)cancelPull();touches.clear();upd()});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ----- Menü -----

@@ -42,7 +42,7 @@ function Builder(){
  const col=(x,y,n,m,s=.5)=>{for(let i=0;i<n;i++)box(x,y+i*s,s,s,m);return y+n*s};
  const pyr=(x,y,n,m,s=.56)=>{for(let r=0;r<n;r++)for(let i=0;i<n-r;i++)box(x+(i-(n-r-1)/2)*s,y+r*s,s,s,m);return y+n*s};
  // Wippe: Brett, in der Mitte drehbar auf einem Felssockel
- const seesaw=(x,y,w,m,ph=.8)=>{hill(x-.22,x+.22,y+ph);box(x,y+ph,w,.26,m,{pin:1});return y+ph+.26};
+ const seesaw=(x,y,w,m,ph=.8)=>{hill(x-.22,x+.22,y+ph,{bock:1});box(x,y+ph,w,.26,m,{pin:1});return y+ph+.26};
  // Gitterbau: cols × rows Kammern (Breite cw, Höhe ch), Pfosten und Balken; mats = Baustoff je Stockwerk ('h','e','s'), Dächer wie das Stockwerk
  // liefert cell(c,r) = [Mitte x, Boden y] einer Kammer
  const MM={h:'holz',e:'eis',s:'stein'};
@@ -210,7 +210,7 @@ const OUT=[
  // 3 Tal mit Turm zwischen zwei Hängen
  (b,g,a)=>{const c=b.grid(18.4,0,1,3,1.4,1.15,g);b.rac(...c(0,0),0);b.rac(...c(0,2),0,1);b.ramp(20.6,21.6,0,1.6);b.hill(21.6,23,1.6);b.rac(22.3,1.6,1)},
  // 4 Höhlenberg
- (b,g,a)=>{b.hill(20.4,22.8,3.2);b.plat(18,20.4,3.2,.6);b.rac(19,0,1);b.hut(18.8,3.2,1.4,1.1,a);b.rac(18.8,3.2,0);b.rac(21.4,3.2,0)},
+ (b,g,a)=>{b.hill(20.4,22.8,3.2);b.plat(18,20.4,3.2,.6);b.rac(18.2,0,1);b.hut(18.8,3.2,1.4,1.1,a);b.rac(18.8,3.2,0);b.rac(21.4,3.2,0)},
  // 5 schwebende Inseln
  (b,g,a)=>{b.plat(16.8,18.4,1.4,.4);b.plat(18.9,20.4,2.6,.4);b.plat(20.9,22.4,3.4,.4);b.hut(17.6,1.4,1.3,1,a);b.rac(17.6,1.4,0);b.rac(19.6,2.6,1);b.rac(21.6,3.4,0)},
  // 6 Knallkisten-Lager
@@ -230,7 +230,7 @@ const OUT=[
  // 13 Doppelbrücke zwischen zwei Felsen
  (b,g,a)=>{b.hill(17,17.8,2.4);b.hill(21.4,22.8,2.4);b.beam(19.6,2.4,4,a);b.rac(18.9,2.66,0);b.rac(20.3,2.66,0);b.tnt(19.6,0);b.rac(20.6,0,0);b.rac(22.1,2.4,1)},
  // 14 Hochsitz über der Rampe
- (b,g,a)=>{b.hill(16.6,18.4,1.4);b.ball(18,1.4,.4,a);b.rac(17.1,1.4,0);b.post(20.2,0,2.8,a);b.post(21.6,0,2.8,a);const t=b.beam(20.9,2.8,1.8,a);b.hut(20.9,t,1.3,1,a);b.rac(20.9,t,0);b.tnt(20.9,0)},
+ (b,g,a)=>{b.hill(16.6,18.2,1.4);b.ramp(18.2,19.7,1.4,0);b.ball(17.8,1.4,.4,a);b.rac(17.1,1.4,0);b.post(20.2,0,2.8,a);b.post(21.6,0,2.8,a);const t=b.beam(20.9,2.8,1.8,a);b.hut(20.9,t,1.3,1,a);b.rac(20.9,t,0);b.tnt(20.9,0)},
  // 15 Kellergewölbe, vorne offen, mit Turm obenauf
  (b,g,a)=>{b.plat(18.6,22,1.9,.4);b.hill(22,22.4,1.9);b.rac(19.2,0,1);b.tnt(20.4,0);const c=b.grid(19,1.9,2,2,1.3,1.1,g);b.rac(...c(0,0),0);b.rac(...c(1,1),0,1)},
  // 16 Treppe hinauf
@@ -246,12 +246,12 @@ const NEU=[
  b=>{[[9.6,1],[12,3],[14.4,2]].forEach(([x,k])=>{const g=b.grid(x-.65,0,1,k,1.3,1.2,'h');for(let i=0;i<k;i++)b.rac(...g(0,i),i===k-1?1:0);})},
  // 1 Heuwagen am Hang
  b=>{b.hill(9.2,10.8,.8);b.hill(10.8,12.4,1.6);b.ball(11.9,1.6,.4,H);b.rac(10,.8,0);b.ramp(12.4,13.8,1.6,0);b.hut(14.8,0,1.2,1.1,H);b.rac(14.8,0,0);b.plat(12.8,14.6,4,.4);b.hut(13.7,4,1.4,1.1,H);b.rac(13.7,4,1)},
- // 2 Fässerlager
- b=>{b.wall(9.6,0,1.5,H);for(let i=0;i<3;i++)b.ball(10.4+i*.8,0,.38,H);b.wall(12.8,0,1.5,H);const t=b.slab(11.2,1.5,3.8,H);b.hut(10.4,t,1.3,1.1,H);b.rac(10.4,t,0);b.rac(12,t,1);const g=b.grid(13.5,0,1,2,1.5,1.2,'h');b.rac(...g(0,0),1);b.rac(...g(0,1),0,1)},
+ // 2 Fässerlager: ein Brett hält die Fässer oben am Hang
+ b=>{b.hill(8.8,11.6,1.7);for(let i=0;i<3;i++)b.ball(9.5+i*.74,1.7,.36,H);b.post(11.42,1.7,1,H);b.ramp(11.6,13.2,1.7,0);const g=b.grid(13.9,0,1,2,1.5,1.2,'h');b.rac(...g(0,0),1);b.rac(...g(0,1),0);b.rac(13.9+.75,g.top,0,1);b.plat(10.4,12,4,.4);b.hut(11.2,4,1.4,1.1,H);b.rac(11.2,4,0)},
  // 3 Pilzhäuser: schmaler Stiel, breites Dach
  b=>{for(const [x,h] of [[9.8,1.6],[12.2,2.6],[14.6,1.8]]){b.box(x,0,.6,h,H);const t=b.slab(x,h,1.7,H);b.rac(x,t,x===12.2?1:0)}b.rac(11,0,0);b.rac(13.4,0,0,1)},
  // 4 Eisturm auf Schneebällen
- b=>{b.hill(10.6,11,.9,{ice:1});b.hill(13.6,14,.9,{ice:1});b.ball(11.5,0,.42,E);b.ball(12.3,0,.42,E);b.ball(13.1,0,.42,E);const t=b.slab(12.3,.9,3.4,E);const g=b.grid(11,t,2,2,1.3,1.1,'ee');b.rac(...g(0,0),0);b.rac(...g(1,0),1);b.rac(...g(0,1),0,1);b.rac(9.4,0,0);b.rac(15.1,0,0)},
+ b=>{b.box(10.8,0,.4,.9,E);b.box(13.8,0,.4,.9,E);b.ball(11.5,0,.42,E);b.ball(12.3,0,.42,E);b.ball(13.1,0,.42,E);const t=b.slab(12.3,.9,3.4,E);const g=b.grid(11,t,2,2,1.3,1.1,'ee');b.rac(...g(0,0),0);b.rac(...g(1,0),1);b.rac(...g(0,1),0,1);b.rac(9.4,0,0);b.rac(15.1,0,0)},
  // 5 Eiszapfenhalle
  b=>{b.plat(9.6,15,4,.5,{ice:1});b.hill(15,15.6,4,{ice:1});for(const x of [10.4,12.3,14.2])b.col(x,0,4,E);b.rac(11.35,0,1);b.rac(13.25,0,0,1);for(const x of [10.4,14.2])b.rac(x,2,0);b.hut(12.3,4,1.8,1.2,E);b.rac(12.3,4,1)},
  // 6 Mondtor
@@ -263,7 +263,7 @@ const NEU=[
  // 9 Himmelsleiter
  b=>{b.plat(9.2,10.6,1.4,.35);b.plat(10.8,12.2,2.8,.35);b.plat(12.4,13.8,4.2,.35);b.plat(14,15.6,5.6,.35);b.rac(9.9,1.4,0);b.hut(11.5,2.8,1.1,1,H);b.rac(11.5,2.8,0);b.rac(13.1,4.2,1);b.hut(14.8,5.6,1.3,1.1,E);b.rac(14.8,5.6,0,1);b.rac(12.6,0,1);b.tnt(13.9,0);b.rac(14.9,0,0)},
  // 10 Thronsaal
- b=>{b.wall(9.4,0,1.8,S);b.plat(10.8,14,1.5,.4);b.hill(12.2,12.6,1.1);b.rac(12.4,1.5,2,1);b.post(11.1,1.5,1.8,H);b.post(13.7,1.5,1.8,H);const t=b.beam(12.4,3.3,3.2,H);b.rac(11.7,t,0);b.rac(13.1,t,0,1);b.rac(10.6,0,0);b.rac(15,0,0)},
+ b=>{b.wall(9.4,0,1.8,S);b.hill(10.8,14,1.5);b.rac(12.4,1.5,2,1);b.post(11.1,1.5,1.8,H);b.post(13.7,1.5,1.8,H);const t=b.beam(12.4,3.3,3.2,H);b.rac(11.7,t,0);b.rac(13.1,t,0,1);b.rac(10.3,0,0);b.rac(15,0,0)},
  // 11 letzte Festung: König im Kern, Knallkisten am Rand
  b=>{b.tnt(9.2,0);b.wall(10,0,3,S);const t=b.bunker(12.3,0,3,2.1,S);b.rac(12.3,0,3,1);const g=b.grid(10.9,t,2,2,1.4,1.2,'eh');b.rac(...g(0,0),1);b.rac(...g(1,0),0,1);b.rac(...g(0,1),0,1);b.rac(...g(1,1),0);b.rac(12.3,g.top,1,1);b.tnt(14.4,0);b.rac(15.3,0,0,1)},
 ];
@@ -277,7 +277,7 @@ const PLAN=[
  ['n8',5,1,'o'],[41,14,1,'e'],[44,17,1,'o'],[42,16,4,'h'],['n9',13,0,'o'],[46,12,3,'o'],[43,15,4,'s'],[49,8,1,'e'],[48,11,3,'o'],[50,16,5,'w'],
  ['n10',15,3,'o'],[52,13,4,'o'],[54,17,3,'o'],[51,12,3,'w'],[55,16,5,'o'],['n10',9,3,'e'],[57,14,3,'s'],[56,17,5,'o'],[58,7,5,'w'],['n11',15,4,'o']];
 function runde2(b,[f,o,m,t]){
- (typeof f==='string'?NEU[+f.slice(1)]:LEVELS[f-1])(b);const T=SW[t];for(const k of b.L.blocks)k.m=T[k.m]||k.m;
+ (typeof f==='string'?NEU[+f.slice(1)]:LEVELS[f-1])(b);const T=SW[t];for(const k of b.L.blocks)if(!k.pin)k.m=T[k.m]||k.m;
  OUT[o](b,...EXM[m])}
 // welcher Vorposten zu welchem Level gehört (Welt 1 bleibt auf einem Bildschirm, nur das Waldfort hat einen)
 const EX={10:0,12:18,13:7,14:3,16:0,17:5,18:9,19:8,20:7,
@@ -287,9 +287,9 @@ const EX={10:0,12:18,13:7,14:3,16:0,17:5,18:9,19:8,20:7,
  51:6,52:2,53:8,54:5,55:9,56:7,57:4,58:10,59:1,60:6};
 const EXM=[['h',H],['hh',H],['ee',E],['ss',S],['sh',H],['se',S]];
 // Sterne-Ziel (3 Sterne) je Level: einer weniger als das Mittel des Rechenspielers unten
-const PAR=[0,1,2,2,3,1,1,3,3,2,6,1,3,4,3,1,5,4,3,3,5,6,3,5,3,4,3,4,4,5,5,5,5,7,5,5,6,6,3,4,5,4,5,5,5,4,6,3,6,6,5,4,6,4,6,4,6,6,7,6,3,5,3,3,5,4,5,4,5,4,5,4,3,4,3,3,4,4,4,4,5,6,5,3,4,4,6,3,5,3,5,4,4,4,6,5,3,7,5,5,5,5,3,5,4,5,5,5,4,6,6,5,5,6,4,5,4,4,5,6,4];
+const PAR=[0,1,2,1,2,1,1,3,3,2,6,1,2,4,3,2,4,4,5,3,5,6,3,5,3,3,3,4,3,6,5,5,6,7,4,5,6,6,4,3,5,4,4,6,4,4,5,3,6,5,5,3,7,4,6,4,5,6,7,5,3,5,3,4,4,4,5,4,4,4,5,5,3,5,3,5,4,4,4,3,5,3,5,2,4,4,6,2,6,2,4,3,4,4,5,6,3,7,4,5,4,5,4,5,4,4,5,5,4,6,5,4,5,6,4,5,4,4,4,6,4];
 // Igelreihe je Level, abgestimmt mit einem Rechenspieler, der so ungenau zielt wie ein Mensch (plan/igel-tests/opt.js)
-const REIHE='iiii iiiiii iiiiii iiiii iiiiii iiiiii iiiiii iiiiii iiii iiiiiiiiii did iiddd didddi dddid ddd idddidd iddddd diddd ddddid dddddid siisdsisd sddid siiddddi sdddd sdidid diddd dsdsiid ssdssd sdiiidd iddisss kiiksski kikiksk ksiiiisisi sssskki kkiksksk ikikkikks kikkisks kskkk kiksik skkisikk pippkki iipkpkk ppkpkppk ikpkikk ikpkiki ppikipkk piikpk piiikkkik ipipppkpk kkpkkpkpi ksddskk ssssipssk kkkikk kipkkskkk kddiidi kkdisdkk didkskpdd kskssiddppk dkpspkipk ddskik dddiidi sddids diiii siididd ddddddd iisidii issdddd isdsdsd dsdids dissdiis dikkdi ddkdi kkiddd ddiiid dkdddd iidddk didkdik dkdkdik ddkdkdk dddddid spdsppdpd siddpsd sddsp ssssss dsddsp siddsppdd ddddp sdidddd dsddd sdddsdd kskksk kissss kpskpkp pkkkssppp pspkksskp sksks kkkpspkpkk sspkksk kkkpskkk kpkksssk ppddkpd piddd pkpppdd dkkkkdk ddpdddk pkdpkkd ppkkddk ipdddk dkpkdkkdd pkpkpkkk dkdpsssk kdksdss kippdpkki ksdddd dskpsdkp dspddddddpp ddskpdd dssdpspk ksksddsk ddddkd'.split(' ');
+const REIHE='iiii iiiiii iiiiii iiiii iiiiii iiiiii iiiiii iiiiii iiiiiii iiiiiiiii did iidd didddi dddid dddi idddidd iddddd diddddd ddddi dddddid siisdsisd sddid siidddd sdddd sdidid diddd dsdsiid ssdssd sdiiidds iddisss kiikssk kikiksks ksiiiisisi sssskk kkiksks ikikkikks kikkisks kskkkks kiksik skkisikk pippkki iipkpkk ppkpkppkpi ikpkikk ikpkiki ppikipkk piikpk piiikkkik ipipppkpk kkpkkpkpi ksddsk ssssipssk kkkikk kipkkskk kddiid kkdisdk didkskpdd kskssiddppk dkpspkip ddskik dddiidi sddids diiiis siididd dddddd iisidii issddd isdsds dsdids dissdiis dikkdid ddkdi kkidddi ddiii dkddddk iidddk didkdik dkdkdi ddkdkd dddddid spdsp siddpsd sdds ssssss dsddsp siddsppdd dddd sdidddds dsdd sdddsd kskksk kissss kpskpkp pkkksspp pspkksskp sksks kkkpspkpkk sspkksk kkkpskkk kpkksss ppddkpdk pidddd pkpppdd dkkkkd ddpddd pkdpkkd ppkkddk ipdddki dkpkdkkdd pkpkpkk dkdpsss kdksdss kippdpkki ksdddd dskpsdkp dspdddd ddskpdds dssdpspk ksksddsk ddddkd'.split(' ');
 
 function finish(L){L.wx=Math.max(15.6,...L.blocks.map(o=>o.x+o.w/2+.4),...L.hills.map(h=>h.x1),...L.rac.map(o=>o.x+1));L.top=Math.max(2,...L.blocks.map(o=>o.y+o.h/2),...L.rac.map(o=>o.y+RAC[o.s].r),...L.hills.map(h=>Math.max(h.hl,h.hr)),...L.tnt.map(o=>o.y+.35));return L}
 function level(n){
@@ -324,31 +324,39 @@ function freeLevel(seed,f){
 }
 
 // ---------- Simulation ----------
+const ROLL={rac:9,block:3.5};
 function Sim(L,ev){
  const S=this;S.L=L;S.ev=ev||(()=>{});S.t=0;S.k=0;S.armed=false;S.us=[];S.kill=[];S.shot=null;S.booms=[];
  const w=S.world=new pl.World({gravity:V(0,-G)});
  const ground=w.createBody();ground.createFixture(pl.Edge(V(-40,0),V(60,0)),{friction:.9});ground.setUserData({kind:'ground'});
- for(const h of L.hills){const b=w.createBody();b.createFixture(pl.Polygon([V(h.x0,h.bot),V(h.x1,h.bot),V(h.x1,h.hr),V(h.x0,h.hl)]),{friction:h.ice?.04:.9});b.setUserData({kind:'hill',...h})}
+ let bock=[];for(const h of L.hills){const b=w.createBody();b.createFixture(pl.Polygon([V(h.x0,h.bot),V(h.x1,h.bot),V(h.x1,h.hr),V(h.x0,h.hl)]),{friction:h.ice?.04:.9});b.setUserData({kind:'hill',...h});if(h.bock)bock.push({x:(h.x0+h.x1)/2,b})}
  const add=(u,b)=>{u.b=b;b.setUserData(u);S.us.push(u);u.px=u.x=b.getPosition().x;u.py=u.y=b.getPosition().y;u.pa=u.a=b.getAngle();return u};
  for(const o of L.blocks){const M=MAT[o.m],b=w.createDynamicBody({position:V(o.x,o.y),angle:0,angularDamping:o.round?.15:0});b.createFixture(o.round?pl.Circle(o.w/2):pl.Box(o.w/2,o.h/2),{density:M.d,friction:M.f,restitution:M.r});
   add({kind:'block',m:o.m,w:o.w,h:o.h,round:o.round,pin:o.pin,hp:M.hp*Math.sqrt(o.w*o.h*(o.round?.785:1)/.13)*.7,hp0:0},b);
-  // Wippe: Brett dreht sich um seine Mitte
-  if(o.pin)w.createJoint(pl.RevoluteJoint({},ground,b,V(o.x,o.y)))}
+  // Wippe: Das Brett dreht sich auf seinem Bock (beide berühren sich nicht, sonst klemmt es). Eine Bremse hält es
+  // waagerecht, bis etwas dagegen stößt.
+  if(o.pin){const u=S.us[S.us.length-1],k=bock.find(q=>Math.abs(q.x-o.x)<.05);u.lager=w.createJoint(pl.RevoluteJoint({enableMotor:true,motorSpeed:0,maxMotorTorque:60,enableLimit:true,lowerAngle:-.62,upperAngle:.62},k?k.b:ground,b,V(o.x,o.y)))}}
  for(const o of L.tnt){const b=w.createDynamicBody({position:V(o.x,o.y)});b.createFixture(pl.Box(.35,.35),{density:.8,friction:.7});add({kind:'tnt',w:.7,h:.7,hp:.6,hp0:.6},b)}
  for(const o of L.rac){const R=RAC[o.s],b=w.createDynamicBody({position:V(o.x,o.y),angularDamping:2});b.createFixture(pl.Circle(R.r),{density:.9,friction:.8,restitution:.1});add({kind:'rac',s:o.s,r:R.r,hat:o.hat,hp:R.hp+(o.hat?5:0),hp0:0},b)}
  for(const u of S.us)if(!u.hp0)u.hp0=u.hp;
  // Stachel-Igel sticht durch Holz und Eis
  w.on('pre-solve',c=>{const a=c.getFixtureA().getBody().getUserData(),b=c.getFixtureB().getBody().getUserData();
-  for(const [h,o] of [[a,b],[b,a]])if(h&&h.kind==='hedge'&&h.pierce>0&&o&&!o.dead&&((o.kind==='block'&&o.m!=='stein')||o.kind==='rac'||o.kind==='tnt')){c.setEnabled(false);if(!o.dying){o.dying=1;S.kill.push(o);h.pierce--;const v=h.b.getLinearVelocity();h.b.setLinearVelocity(V(v.x*.9,v.y*.9))}}});
+  for(const [h,o] of [[a,b],[b,a]])if(h&&h.kind==='hedge'&&h.pierce>0&&o&&!o.dead&&((o.kind==='block'&&o.m!=='stein'&&!o.round&&!o.pin)||o.kind==='rac'||o.kind==='tnt')){c.setEnabled(false);if(!o.dying){o.dying=1;S.kill.push(o);h.pierce--;const v=h.b.getLinearVelocity();h.b.setLinearVelocity(V(v.x*.9,v.y*.9))}}});
  // Neue Berührungen tun weh, dauerhaftes Aufliegen (Gewicht) nur bei starkem Druck
  w.on('begin-contact',c=>{c.__t=S.k});
  w.on('post-solve',(c,imp)=>{if(!S.armed)return;const n=imp.normalImpulses,I=(n[0]||0)+(n[1]||0);if(I<(S.k-(c.__t||0)>3?1.4:.3))return;
   const a=c.getFixtureA().getBody().getUserData(),b=c.getFixtureB().getBody().getUserData();hurt(a,I,b);hurt(b,I,a)});
  function hurt(u,I,o){if(!u||u.dead||u.dying||!u.hp)return;let d=I-.3;
   if(o&&o.kind==='hedge'){d*=1.05;if(o.heavy&&u.m==='stein')d*=2.6}
-  if(u.kind==='rac')d*=!o||o.kind==='ground'||o.kind==='hill'?.55:o.kind==='hedge'?1.3:.7;
+  // Was rollt oder kippt (Stamm, Schneeball, Felsbrocken, Wippe), zerbricht nie, sondern bewegt sich
+  if(u.round||u.pin){if(I>1.2){S.ev('hit',u,Math.min(I,2));if(u.pin)u.los=1}return}
+  // Rollendes räumt ab, was im Weg steht
+  if(o&&o.round){d=I*(u.kind==='rac'?ROLL.rac:ROLL.block)}
+  else if(u.kind==='rac')d*=!o||o.kind==='ground'||o.kind==='hill'?.55:o.kind==='hedge'?1.3:.7;
   // dem Waschbärkönig tun nur Igel und Knallkisten weh, keine Trümmer
   if(u.kind==='rac'&&u.s===3){if(o&&o.kind!=='hedge')return;if(!o)d*=.5}
+  // Tiefer Sturz: ab gut einem Meter tut es weh, ab etwa zweieinhalb Metern ist jeder Waschbär weg
+  if(u.kind==='rac'&&o&&o.kind!=='hedge'){const v=Math.max(I/u.b.getMass(),u.fall||0);if(v>5)d+=(v-5)*u.hp0*.45}
   if(d<=0)return;u.hp-=d;u.hit=Math.min(1,(u.hit||0)+d/u.hp0);if(I>1.2)S.ev('hit',u,I);
   if(u.hp<=0){u.dying=1;S.kill.push(u)}}
  S.hurt=hurt;
@@ -385,8 +393,10 @@ Sim.prototype.step=function(quiet){
     // Schirm: fast schwerelos, sanftes Absinken, Luft bremst
     const vx=v.x*.992,vy=Math.max(v.y*.96-G*.12*DT,-1.6);u.b.setLinearVelocity(V(vx,vy+G*DT))}
    if(u.spikeT>0){u.spikeT-=DT;if(u.spikeT<=0)u.pierce=0}}}
+ for(const u of this.us)if(u.kind==='rac'&&!u.dead)u.fall=-u.b.getLinearVelocity().y;
  this.world.step(DT,8,3);this.t++;this.k++;
  for(const u of this.us){if(u.dead)continue;const p=u.b.getPosition();u.x=p.x;u.y=p.y;u.a=u.b.getAngle()}
+ for(const u of this.us)if(u.lager&&!u.frei&&(u.los||Math.abs(u.a)>.1)){u.frei=1;u.lager.setMaxMotorTorque(.4);u.b.setAwake(true)}
  // Gefallen, getroffen, aus der Welt
  while(this.kill.length){const u=this.kill.shift();if(u.dead)continue;if(u.kind==='tnt'){this.removeU(u,true);this.explode(u.x,u.y);continue}this.removeU(u)}
  for(const u of this.us){if(u.dead)continue;if(u.y<-3||u.x>this.L.wx+9||u.x<-6||(u.kind==='rac'&&u.x>this.L.wx+.8)){if(u.kind==='hedge')this.removeU(u,true);else{u.dying=1;this.removeU(u)}}}

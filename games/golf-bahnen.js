@@ -25,7 +25,7 @@ function bahn(o){const c=.1,F=o.form,weg=o.weg||[];let x0=1e9,z0=1e9,x1=-1e9,z1=
  for(const f of F)if(f.f==='stab'){punkt(f.ax,f.az,f.r);punkt(f.bx,f.bz,f.r)}else if(f.f==='kreis')punkt(f.x,f.z,f.r);else{const w=Math.abs(Math.cos(f.a))*f.l+Math.abs(Math.sin(f.a))*f.b,h=Math.abs(Math.sin(f.a))*f.l+Math.abs(Math.cos(f.a))*f.b;punkt(f.x-w,f.z-h,0);punkt(f.x+w,f.z+h,0)}
  for(const h of o.hin||[])if(h.t==='schiene')for(const p of h.P)punkt(p[0],p[2],.3);
  x0-=.8;z0-=.8;x1+=.8;z1+=.8;const w=o.w||0,aussen=(x,z)=>{let d=-99;for(const f of F)d=Math.max(d,form(f,x,z));return d};
- const L={art:'mini',hand:1,ok:true,seed:4000+(o.nr||1),w,q:.3,welt:MW[w],name:o.name,S:[],inseln:weg,belag:[],hin:o.hin||[],loch:{x:o.loch[0],z:o.loch[1]},taler:[],x0,z0,x1,z1,plan:[],start:{x:0,z:0},g:9.8*(MW[w].g||1),aussen,sachen:o.sachen||[],strom:o.strom||null,par:o.par||2,blick:o.blick||null,fest:o.fest||0,tief:o.tief||0,farbe:o.farbe||null};
+ const L={art:'mini',hand:1,ok:true,seed:4000+(o.nr||1),w,q:.3,welt:MW[w],name:o.name,S:[],inseln:weg,belag:[],hin:o.hin||[],loch:{x:o.loch[0],z:o.loch[1]},taler:[],x0,z0,x1,z1,plan:[],start:{x:0,z:0},g:9.8*(MW[w].g||1),aussen,sachen:o.sachen||[],strom:o.strom||null,par:o.par||2,blick:o.blick||null,leer:o.leer||null,alle:o.alle||'',fest:o.fest||0,tief:o.tief||0,farbe:o.farbe||null};
  L.D=new Feld(x0,z0,x1,z1,c).fuelle((x,z)=>{let d=aussen(x,z);for(const i of weg)d=Math.min(d,-form(i,x,z));return d});
  const H=o.H?Array.isArray(o.H)?o.H:[o.H]:[];L.H=new Feld(x0,z0,x1,z1,c).fuelle((x,z)=>{let h=0;for(const f of H)h+=f(x,z);return Math.max(0,h)});
  const bel=(b)=>new Feld(x0,z0,x1,z1,c).fuelle((x,z)=>{let d=-9;for(const f of b.f)d=Math.max(d,form(f,x,z));for(const f of b.ohne||[])d=Math.min(d,-form(f,x,z));return d});
