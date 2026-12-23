@@ -74,7 +74,7 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
  <div id="pad" role="group" aria-label="Wischfeld: nach links oder rechts wischen schiebt den Stein, antippen dreht ihn"><canvas id="padcv"></canvas><span id="knob"></span></div>
  <button class="btn" id="bd" aria-label="Ganz fallen lassen"></button>
 </footer>
-<div class="overlay" id="over" hidden><div class="box"><h2 id="overh">Spiel vorbei</h2><div class="rec" id="overrec" hidden>Neuer Rekord!</div><div class="stats" id="stats"></div><div class="row"><button class="btn" id="omodes">Spielart</button><button class="btn" data-board id="oboard">Bestenliste</button><button class="btn big" id="again">Nochmal</button></div></div></div>
+<div class="overlay" id="over" hidden><div class="box"><h2 id="overh">Spiel vorbei</h2><div class="rec" id="overrec" hidden>Neuer Rekord!</div><div class="stats" id="stats"></div><div class="row"><button class="btn" id="omodes">Spielart</button><button class="btn big" id="again">Nochmal</button></div></div></div>
 <div class="overlay" id="levels" hidden><div class="box"><h2>Startlevel</h2><p>Je höher, desto schneller.</p><div class="lvgrid" id="lvgrid"></div><button class="btn" id="lvclose">Schließen</button></div></div>
 <div class="overlay" id="pause" hidden><div class="box"><h2>Pause</h2><p id="pmode"></p><div class="col"><button class="btn big" id="pgo">Weiter</button><button class="btn" id="pnew">Neu starten</button><button class="btn" id="pmodes">Andere Spielart</button><button class="btn" id="plv">Startlevel wählen</button><button class="btn" id="pend">Beenden und auswerten</button></div></div></div>
 <div class="modescreen" id="modes" hidden><header class="bar"><button class="btn" id="mclose"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Blockregen</b></div><span class="pill" id="mpill"></span></header><div class="modes" id="modelist"></div></div>
@@ -250,7 +250,7 @@ function finish(why){if(state==='over')return;state='over';if(parent!==window)pa
  store();
  setTimeout(()=>{if(rec){Sound.play('win');confetti(80)}
   $('overh').textContent=rec?'Super gespielt!':head;$('over').dataset.win=rec||(mode==='tasks'&&taskWon)||(mode==='sprint'&&why==='goal')?'1':'';$('overrec').hidden=!rec;$('overrec').textContent=mode==='sprint'?'Neue Bestzeit!':'Neuer Rekord!';
-  $('oboard').hidden=mode!=='marathon';$('again').textContent=mode==='tasks'&&taskWon&&task<TASKN&&!dailyRun?'Weiter':'Nochmal';
+  $('again').textContent=mode==='tasks'&&taskWon&&task<TASKN&&!dailyRun?'Weiter':'Nochmal';
   $('stats').innerHTML=mode==='tasks'?(taskWon?extra:`<div>Aufgabe<b>${task}</b></div><div>${tdef.kind==='clear'?'Noch grau':'Reihen'}<b>${tdef.kind==='clear'?grayLeft():lines+' von '+tdef.N}</b></div>`):(mode==='sprint'&&why==='goal'?extra:`<div>Punkte<b>${fmt(score)}</b></div><div>Reihen<b>${lines}</b></div>`)+(mode==='daily'?extra:'');
   $('over').hidden=false},why==='topout'?1400:700)}
 // Einmalige Mini-Anleitung: zeigt am Wischfeld, was der Finger tut.
