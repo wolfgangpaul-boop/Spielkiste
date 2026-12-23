@@ -196,7 +196,7 @@ function makeBg(){
  const Wo=WORLDS[L?L.w:0],im=IMG[L?L.w:0];
  lakeY=H*.84;
  // Gemalter Nachtsee liegt randlos hinter der ganzen Seite (Scene); die Uferlinie wird im Seitenbild gemessen.
- if(Scene.ready){const q=Scene.cover(cv);lakeY=Math.min(H-20,q.y+q.h*(LAKE[L?L.w:0]||.9));return}
+ if(Scene.ready){const q=Scene.cover(cv);lakeY=Math.min(H-20,q.y+q.h*(LAKE[L?L.w:0]||.9));bg=null;return}
  if(im&&im.complete&&im.naturalWidth){const sc=Math.max(W/im.naturalWidth,H/im.naturalHeight),oy=(H-im.naturalHeight*sc)/2;x.drawImage(im,(W-im.naturalWidth*sc)/2,oy,im.naturalWidth*sc,im.naturalHeight*sc);lakeY=Math.min(H-20,oy+im.naturalHeight*sc*(LAKE[L?L.w:0]||.9));return}
  const s=x.createLinearGradient(0,0,0,H);s.addColorStop(0,Wo.sky[0]);s.addColorStop(.55,Wo.sky[1]);s.addColorStop(.8,Wo.sky[2]);s.addColorStop(1,'#140f30');x.fillStyle=s;x.fillRect(0,0,W,H);
  const r=rng(7);
@@ -416,7 +416,7 @@ function draw(){
  // Laternen
  // Warmes Licht der Laternen auf den Nachthimmel: weiter, weicher Schein, der sich zwischen nahen Laternen zu einem Leuchten verbindet
  // (weicher Schein in einer kleinen Zwischenebene gesammelt und einmal hochskaliert: sieht gleich aus, spart viel Füllarbeit)
- {const k=.75,bw=Math.ceil(W*k),bh=Math.ceil(H*k);if(ambC.width!==bw||ambC.height!==bh){ambC.width=bw;ambC.height=bh}
+ {const k=.25,bw=Math.ceil(W*k),bh=Math.ceil(H*k);if(ambC.width!==bw||ambC.height!==bh){ambC.width=bw;ambC.height=bh}
   const x=ambC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,bw,bh);x.setTransform(k,0,0,k,0,0);x.globalCompositeOperation='lighter';let any=false;
   for(const o of lan){if(!o.alive||o.dark)continue;const A=ambSprite(COLS[o.col]&&COLS[o.col].g);const fl=.8+.12*Math.sin(clock*7+o.ph*5)+.08*Math.sin(clock*19+o.x),S=R0*(o.big?20:15);x.globalAlpha=.6*fl;x.drawImage(A,o.x-S/2,o.y-S/2,S,S);any=true}
   if(any){c.save();c.globalCompositeOperation='lighter';c.drawImage(ambC,0,0,bw/k,bh/k);c.restore()}}
