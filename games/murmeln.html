@@ -672,14 +672,14 @@ load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level|
 requestAnimationFrame(frame);
 if(location.hash==='#test')window.__mb={load,cfg,sws:()=>sws,srcs:()=>srcs,cups:()=>cups,marbles:()=>marbles,edges:()=>edges,route,state:()=>state,errors:()=>errors,errLog:()=>errLog,done:()=>done,start:()=>{started=true;state='play'},
  speed:k=>{C.speed*=k;C.gap/=k;speedPx=C.speed*bh},setGap:v=>{C.gap=v},geo:()=>({W,H,ox,oy,bw,bh,tw,sr,cw,chh})};
-const szene=(film,t,n)=>({film:'../art/hilfe/murmeln-'+film+'.webp',t,n});
+const szene=(film,t,n)=>({film:'../art/hilfe/murmeln-'+film+'-3.webp',t,n});
 const HILFE=[szene('weiche','Tippe auf die Weiche und schick jede Murmel in den Becher mit ihrer Farbe.'),
- szene('trichter-2','Oben im Trichter siehst du, welche als Nächste kommt.'),
+ szene('trichter','Oben im Trichter siehst du, welche als Nächste kommt.'),
  szene('herz','Ein falscher Becher kostet ein Herz.'),
  {ueber:'Besondere Teile'},
  szene('kipp','Sie klappt nach jeder Murmel von selbst um.','Kippweiche'),
  szene('topf','Graue Murmeln bekommen hier ihre Farbe.','Farbtopf'),
- szene('zwei-2','Die Murmeln kommen von beiden Seiten.','Zwei Trichter')];
+ szene('zwei','Die Murmeln kommen von beiden Seiten.','Zwei Trichter')];
 const anleitung=()=>Hilfe.open({bg:Scene.url||'../art/murmeln/welt1.webp',hoch:1.09,teile:HILFE});
 GameStart.open({hilfe:anleitung,szene:Titel.murmeln,title:'Murmelbahn',bg:'../art/murmeln/welt1.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro()},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 }
