@@ -18,7 +18,7 @@ B.platte=k=>{const W=RP.W,HT=RP.HT,Y0=TB.y0||0,c=document.createElement('canvas'
  g.save();g.beginPath();g.moveTo(98,712);g.bezierCurveTo(124,684,160,700,190,690);g.bezierCurveTo(222,698,254,686,278,712);g.lineTo(306,HT);g.lineTo(70,HT);g.closePath();g.lineWidth=11;g.strokeStyle='#e8bd74';g.stroke();g.lineWidth=4;g.strokeStyle='#5aa84a';g.stroke();v=g.createLinearGradient(0,690,0,HT);v.addColorStop(0,'#46d6d2');v.addColorStop(1,'#0d6f8c');g.fillStyle=v;g.fill();g.clip();g.strokeStyle='rgba(230,255,250,.45)';g.lineWidth=1.6;for(let i=0;i<9;i++){const x=96+R()*180,y=704+i*8;g.beginPath();g.moveTo(x-16,y);g.quadraticCurveTo(x-8,y-4,x,y);g.quadraticCurveTo(x+8,y+4,x+16,y);g.stroke()}g.restore();
  // Zeichen: Lokomotivrad vor der Sonne
  g.save();g.translate(188,452);for(let i=0;i<16;i++){g.rotate(TAU/16);g.fillStyle=i%2?'#ffb52e':'#f0672a';g.beginPath();g.moveTo(-5,-24);g.lineTo(0,-36);g.lineTo(5,-24);g.fill()}g.fillStyle='#3a1220';g.beginPath();g.arc(0,0,27,0,TAU);g.fill();g.strokeStyle='#ffcf6a';g.lineWidth=4;g.beginPath();g.arc(0,0,22,0,TAU);g.stroke();g.strokeStyle='#e8402a';g.lineWidth=3.6;for(let i=0;i<8;i++){const a=i/8*TAU+.2;g.beginPath();g.moveTo(5*Math.cos(a),5*Math.sin(a));g.lineTo(20*Math.cos(a),20*Math.sin(a));g.stroke()}g.fillStyle='#ffcf6a';g.beginPath();g.arc(0,0,6.5,0,TAU);g.fill();g.fillStyle='#3a1220';g.beginPath();g.arc(0,0,2.4,0,TAU);g.fill();g.restore();
- K.druck(g,{rand:'rgba(50,12,14,.95)',gasse:'#4a1c1a',namen:[['PISTE',56,425,7.5],['DÜNE',98,416,7.5],['ZUG',162,411,9],['RINNE',236,417,7.5],['BAHNHOF',287,415,7],['PISTE',324,425,7.5]]});return c};
+ K.druck(g,{rand:'rgba(50,12,14,.95)',gasse:'#4a1c1a',namen:[['PISTE',56,425,7.5],['BRÜCKE',96,416,7.5],['ZUG',162,411,9],['RINNE',236,417,7.5],['BAHNHOF',287,415,7],['PISTE',324,425,7.5]]});return c};
 
 // ---------- Kugelkakteen als Schlagpilze ----------
 const kak=[];function kakteen(){S.bumpers.forEach((b,i)=>{const g=new T.Group(),r=b.r,k=new T.Group();K.pilzfuss(g,r);g.add(k);const m=std({color:0x3fa04c,roughness:.5,emissive:0x2fd05a,emissiveIntensity:.06}),fm=std({color:0xff6fae,roughness:.4,emissive:0xff2f86,emissiveIntensity:.4});B.belicht(m,.6);
@@ -64,7 +64,7 @@ let zeig=[],turmW,signal,laterne;function bauten(){const x=291.5,z=236;rein(M.du
  const uh=B.schild(24,24,g=>{g.fillStyle='#fffaf0';g.beginPath();g.arc(12,12,12,0,TAU);g.fill();for(let i=0;i<12;i++){const a=i/12*TAU;g.strokeStyle='#3a1a1a';g.lineWidth=i%3?1:2;g.beginPath();g.moveTo(12+8*Math.cos(a),12+8*Math.sin(a));g.lineTo(12+10.6*Math.cos(a),12+10.6*Math.sin(a));g.stroke()}}),uhr=new T.Group();netz(new T.CircleGeometry(9,30),std({map:uh.t,roughness:.25}),{in:uhr,wirf:false});netz(new T.TorusGeometry(9.4,1.5,8,30),M.gold,{in:uhr});for(const[l,b]of[[5,1.7],[7.4,1.1]]){const w=new T.Group();netz(at(new T.BoxGeometry(b,l,.7),0,l/2-.6,.8),M.dunkel,{in:w,wirf:false});uhr.add(w);zeig.push(w)}uhr.position.set(x,48,z+16);uhr.rotation.x=-.75;scene.add(uhr);
  // Wasserturm über der Rinne
  const t=new T.Group(),ho=std({color:0xb8763a,roughness:.55}),dk=std({color:0x7a4a28,roughness:.7}),dach=std({color:0x1f8f8a,roughness:.3});for(const m of[ho,dk,dach])B.belicht(m,.5);const fa=new T.CylinderGeometry(17,16,26,28,1),p=fa.attributes.position;farbe(fa,'#fff');netz(fa,ho,{in:t});for(let i=0;i<14;i++){const a=i/14*TAU,q=netz(new T.BoxGeometry(1,26,1),dk,{in:t,wirf:false});q.position.set(Math.cos(a)*16.8,0,Math.sin(a)*16.8)}for(const y of[-8,8]){const q=netz(new T.TorusGeometry(17.3,1.1,8,32),M.dunkelblech,{in:t,wirf:false});q.rotation.x=PI/2;q.position.y=y}netz(new T.ConeGeometry(21,13,20),dach,{in:t}).position.y=19;netz(new T.SphereGeometry(2.4,12,8),M.gold,{in:t}).position.y=27;netz(rohr([[0,-6,16],[2,-6,24],[4,-12,29]],3,10),M.gold,{in:t});t.position.set(366,60,-86);t.rotation.set(-.12,0,.05);t.scale.setScalar(.95);scene.add(t);turmW=t;for(const[X,ZZ]of[[352,-98],[382,-94],[360,-70]])rein(M.matt,at(new T.CylinderGeometry(1.6,2,50,8),X,25,ZZ),'#7a4a28');
- // Signal an der Düne: Der Arm geht hoch, wenn die Rampe zählt
+ // Signal an der linken Rampe: Der Arm geht hoch, wenn sie auf die Brücke führt
  rein(M.chrom,at(new T.CylinderGeometry(1.7,2.2,44,10),22,22,-76));signal=new T.Group();netz(new T.RoundedBoxGeometry(30,7,2.4,2,1),std({color:0xe8402a,roughness:.3}),{in:signal}).position.x=13;netz(new T.RoundedBoxGeometry(5,7.2,2.6,2,1),std({color:0xfff4e0,roughness:.3}),{in:signal}).position.x=21;const la=std({color:0xff5a3a,emissive:0xff3a1a,emissiveIntensity:1});laterne=la;netz(new T.SphereGeometry(4,14,10),la,{in:signal}).position.set(-2,0,2);signal.position.set(22,44,-74);scene.add(signal);
  // Ränder: Fels, Kakteen, Gras
  const h=B.H,P=[[1,350],[8,356],[23,390],[29,414],[29,436],[12,478],[8,492],[1,492]];K.wangen(P,h,'#a84e26');for(const s of[0,1]){const m=v=>s?376-v:v;K.auf(h+2,()=>{K.stein(m(8),374,7,'#d9905a');K.gras(m(18),398,12,'#8a7a2a','#e8d070',6,6);kaktus(m(5),424,.7);K.stein(m(7),438,5,'#d9905a');K.gras(m(10),454,11,'#8a7a2a','#e8d070',6,6);K.stein(m(8),472,7,'#c4703a')})}
@@ -80,29 +80,52 @@ let treib;B.tisch=()=>{kakteen();zug();schlucht();bauten();ebeneBau();K.ziele(la
  };
 let ruck=0,friss=0,spuck=0,hub=0,dampf=0;const wolken=[];
 RP.fxHook=(n,a)=>{ebeneFx(n,a);if(n==='kitzel'){ruck=1;hub=1;dampf=1}else if(n==='wach'){B.show('hoch',1.8);dampf=1.6}else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1;RP.fx('firework',162,290)}};
-// ---------- Hängebrücke: Zwischenebene über der Schlucht. Sie neigt sich mit den Flippertasten, die Kisten fallen auf den Zug ----------
-const OB=TB.oben,HB={gl:0,auf:0,fl:[],n:23};
-function ebeneBau(){const h=OB.h,[xa,xb]=OB.E,z=OB.y,n=HB.n,fk='#c9743c';
- // Felspfeiler an beiden Enden
- for(const s of[-1,1]){const x=s<0?xa-13:xb+13;for(let i=3;i<5;i++){B.hebe=i*10.5-4;K.stein(x+Math.sin(i*2.3)*2,z+Math.cos(i*1.7)*3,15-i*.6,i%2?fk:'#a85a30',.9)}B.hebe=0;for(const e of[-1,1])rein(M.matt,at(new T.CylinderGeometry(2.6,3,26,10),x+s*-6,h+10,z+e*14),'#7a4a28')}
- const ho=std({color:0xc98a4a,roughness:.6}),se=std({color:0xf0d8a0,roughness:.8});B.belicht(ho,.6);B.belicht(se,.6);HB.ho=ho;
- const inst=(g,m,k)=>{const q=new T.InstancedMesh(g,m,k);q.frustumCulled=false;q.castShadow=true;q.receiveShadow=true;scene.add(q);return q};
- HB.br=inst(new T.RoundedBoxGeometry((xb-xa)/n-1.2,3,27,2,.9),ho,n);HB.pf=inst(new T.CylinderGeometry(1,1.2,11,7),ho,2*n);HB.se=inst(new T.CylinderGeometry(1.1,1.1,1,7),se,2*(n+1));
- // Kiste mit Eisenbändern
- const ki=()=>{const g=new T.Group(),m=std({color:0xe0a04a,roughness:.45,emissive:0xff9a20,emissiveIntensity:.18});B.belicht(m,.6);netz(new T.RoundedBoxGeometry(15,13,15,2,1.2),m,{in:g});for(const x of[-4.6,4.6])netz(new T.RoundedBoxGeometry(2.2,13.8,15.8,1,.4),M.gold,{in:g,wirf:false}).position.x=x;g.visible=false;scene.add(g);return g};HB.ki=ki();HB.fl=[0,1,2].map(()=>({g:ki(),t:9}));K.weiche(44,190,.76);K.rinne(.15,.93)}
-const hm=new T.Matrix4(),hq=new T.Quaternion(),hv=new T.Vector3(),hs=new T.Vector3(1,1,1),he=new T.Euler(),yA=new T.Vector3(0,1,0);
-function ebeneFx(n){if(n==='obenPlus'){const f=HB.fl.find(f=>f.t>=1)||HB.fl[0];f.t=0;f.x=OB.K.weg;f.y=OB.h+OB.hoehe(f.x)+9;B.blitz('#ffc24a',f.x,OB.y,110,1.5,.35)}else if(n==='oben')B.show('hoch',1.6)}
-function ebeneBild(dt,G){const t=B.uhr,da=K.obenDa(),n=HB.n,[xa,xb]=OB.E,M0=OB.loch.x;K.weicheBild(G);HB.gl=mix(HB.gl,da?1:0,Math.min(1,dt*5));HB.auf=mix(HB.auf,G.ob.luk?1:0,Math.min(1,dt*6));if(!da)OB.n*=1-Math.min(1,dt*3);HB.ho.emissive.set(0xffb060);HB.ho.emissiveIntensity=.05+.16*HB.gl;
- const wi=(OB.wind||0)*(da?1:0)*.0025+.015*Math.sin(t*1.1),y=x=>OB.h+OB.hoehe(x)-3,P=[[],[]];
- for(let i=0;i<n;i++){const x=xa+(i+.5)*(xb-xa)/n,st=(y(x+4)-y(x-4))/8,weg=Math.abs(x-M0)<17?HB.auf:0;he.set(wi*6+weg*1.5,0,Math.atan(st));hm.compose(hv.set(x,y(x)-weg*14,OB.y-weg*14),hq.setFromEuler(he),hs);HB.br.setMatrixAt(i,hm);
-  for(const e of[0,1]){const z=OB.y+(e?13:-13),Y=y(x)+(e?-1:1)*wi*40;he.set(wi*6,0,0);hm.compose(hv.set(x,Y+6,z),hq.setFromEuler(he),hs);HB.pf.setMatrixAt(i*2+e,hm);P[e].push([x,Y+11.5,z])}}
- P.forEach((L,e)=>{const Q=[[xa-7,OB.h+16,L[0][2]],...L,[xb+7,OB.h+16,L[0][2]]];for(let i=0;i<=n;i++){const a=Q[i],b=Q[i+1],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d);hv.set(d[0]/l,d[1]/l,d[2]/l);hq.setFromUnitVectors(yA,hv);hm.compose(new T.Vector3((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),hq,new T.Vector3(1,l+.6,1));HB.se.setMatrixAt(i*2+e,hm)}});
- for(const q of[HB.br,HB.pf,HB.se])q.instanceMatrix.needsUpdate=true;
- const k=OB.K;HB.ki.visible=!!(da&&k.da);if(HB.ki.visible){HB.ki.position.set(k.x,y(k.x)+9+Math.abs(Math.sin(t*4))*1.5,OB.y);licht('#ffc24a',k.x,OB.h,OB.y+4,34,.5+.2*Math.sin(t*6),true)}
+// ---------- Hängebrücke: Zwischenebene über der Schlucht. Links schlägt der obere Flipper, die Kisten fallen auf den Zug ----------
+const OB=TB.oben,HB={gl:0,fl:[],ki:[],wind:0};
+const oberkante=x=>x<104?56+(104-x)*28/24:x>226?56+(x-226)*22/24:56,unterkante=x=>x<136?150+(x-84)*.52:x<157?148:147-(x-156)*41/94;
+function ebeneBau(){const h=OB.h,LO=OB.loch,P=OB.rand;
+ HB.ho=std({color:0xd29a58,roughness:.55,emissive:0xffa850,emissiveIntensity:.05,transparent:true,opacity:.72});B.belicht(HB.ho,.6);
+ const bal=std({color:0xa8662e,roughness:.6,emissive:0xff9040,emissiveIntensity:.04}),se=std({color:0xf4dfae,roughness:.8,emissive:0xffd090,emissiveIntensity:.05});B.belicht(bal,.6);B.belicht(se,.6);HB.bal=bal;HB.se=se;
+ // Planken quer zur Brücke, mit Lücken: Rollt unten eine Kugel durch, sieht man sie. Um das Loch herum sind sie ausgespart
+ const pl=(x,a,b)=>{if(b-a>4)netz(new T.RoundedBoxGeometry(8.4,2.4,b-a,2,.7),HB.ho,{wirf:false}).position.set(x,h-1.4,(a+b)/2)};
+ for(let x=88;x<248;x+=11.4){const a=oberkante(x)+1,b=unterkante(x)-1,d=LO.r+3.5,q=Math.abs(x-LO.x);if(q<d){const w=Math.sqrt(d*d-q*q);pl(x,a,LO.y-w);pl(x,LO.y+w,b)}else pl(x,a,b)}
+ // Balken an den Rändern, darüber das Seil an Pfosten
+ for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),q=netz(new T.CylinderGeometry(3.3,3.3,l+3,12),bal);q.position.set((a[0]+b[0])/2,h+6,(a[1]+b[1])/2);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3((b[0]-a[0])/l,0,(b[1]-a[1])/l))}
+ const po=[[80,122],[80,84],[104,56],[145,56],[186,56],[226,56],[250,78],[250,106],[204,126],[156,147]];for(const p of po){netz(new T.CylinderGeometry(2,2.6,20,10),bal).position.set(p[0],h+9,p[1]);netz(new T.SphereGeometry(2.7,12,8),M.gold,{wirf:false}).position.set(p[0],h+20,p[1])}
+ const seil=(a,b,ya,yb,d)=>netz(rohr(Array.from({length:9},(_,i)=>{const u=i/8;return[mix(a[0],b[0],u),mix(ya,yb,u)-d*4*u*(1-u),mix(a[1],b[1],u)]}),1.1,7),se,{wirf:false});
+ for(let i=0;i<po.length-1;i++)seil(po[i],po[i+1],h+17,h+17,5);
+ // Tragseile zu den Tischwänden links und rechts
+ for(const[a,b]of[[po[1],[49,66]],[po[2],[54,38]],[po[5],[319,30]],[po[6],[327,70]]])seil(a,b,h+17,B.H+4,-3);
+ // Kisten mit Eisenbändern, vorn ein Stern
+ const st=new T.Shape();for(let i=0;i<10;i++){const a=i/10*TAU+PI/2,r=i%2?2:4.6;st[i?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}
+ const ki=()=>{const g=new T.Group(),m=std({color:0xe8a848,roughness:.42,emissive:0xff9a20,emissiveIntensity:.22});B.belicht(m,.6);netz(new T.RoundedBoxGeometry(16,14,16,2,1.3),m,{in:g});for(const x of[-5,5])netz(new T.RoundedBoxGeometry(2.4,14.8,16.8,1,.4),M.gold,{in:g,wirf:false}).position.x=x;const q=netz(new T.ExtrudeGeometry(st,{depth:.8,bevelEnabled:false}),std({color:0xe0301f,roughness:.3,emissive:0xe0301f,emissiveIntensity:.25}),{in:g,wirf:false});q.rotation.x=-PI/2;q.position.y=7;scene.add(g);return g};
+ HB.ki=OB.kreise.map(k=>({k,g:ki(),s:1}));HB.fl=[0,1,2].map(()=>({g:ki(),t:9}));HB.fl.forEach(f=>f.g.visible=false);
+ const kl=std({color:0xb8763a,roughness:.5});B.belicht(kl,.6);K.klappe(h,kl);K.weiche(42,186,.92,.04);
+ // Bahn in die Mine: Sie kommt erst zum Vorschein, wenn das Loch in der Brücke offen ist
+ {const F=TB.lukeFall,g=HB.luk=new T.Group(),m=std({color:0x8fe08a,metalness:.7,roughness:.25,emissive:0x4fe060,emissiveIntensity:.35}),Q=[];for(let i=0;i<=36;i++){const u=(.2+.73*i/36)*F.len,q=RP.at(F,u);Q.push([q[0],RP.hoehe(F,u),q[1]])}
+  for(const k of[-8,8])netz(rohr(Q.map((q,i)=>{const a=Q[Math.max(0,i-1)],b=Q[Math.min(36,i+1)],l=Math.hypot(b[0]-a[0],b[2]-a[2])||1;return[q[0]-(b[2]-a[2])/l*k,q[1]+2.2,q[2]+(b[0]-a[0])/l*k]}),1.6,8),m,{in:g});g.visible=false;scene.add(g)}
+ // Rückweg: sichtbare Bahn vom Ende des Flippers auf die Wasserrinne
+ const r=TB.ramps.B,W=RP.mkPath3([[146,184,60],...OB.weg]),L=[];for(let i=0;i<=30;i++){const s=i/30*W.len,q=RP.at(W,s);L.push([q[0],RP.hoehe(W,s),q[1]])}K.draht(L.slice(0,22));HB.weg=L;
+ // Lichtwege: hinauf über die linke Rampe, zurück über die rechte
+ const a=TB.ramps.A;HB.auf=[];for(let i=0;i<9;i++){const s=6+i/8*(a.crest-10),q=RP.at(a.path,s);HB.auf.push([q[0],B.hoehe.A(s)+3,q[1]])}for(let i=1;i<6;i++){const s=i/6*a.alt.len,q=RP.at(a.alt,s);HB.auf.push([q[0],RP.hoehe(a.alt,s)+3,q[1]])}
+ HB.ab=L.filter((_,i)=>i%4===0);for(let i=0;i<12;i++){const s=mix(r.crest,r.path.len-4,i/11),q=RP.at(r.path,s);HB.ab.push([q[0],B.hoehe.B(s)+3,q[1]])}}
+function ebeneFx(n,a){if(n==='kirsche'){const k=OB.kreise[a],f=HB.fl.find(f=>f.t>=1)||HB.fl[0];f.t=0;f.x=k.x;f.y=OB.h+8;f.z=k.y;HB.ki[a].s=0;B.blitz('#ffc24a',k.x,k.y,110,1.5,.35)}else if(n==='oben')B.show('hoch',1.2)}
+const lauf=(L,c,t,k)=>L.forEach((p,i)=>{const w=((t-i/L.length)%1+1)%1,e=Math.pow(1-w,3);licht(c,p[0],p[1],p[2],15,k*(.16+e),true)});
+// Während oben gespielt wird, tritt der untere Tisch zurück
+const stimmung0=B.stimmung;B.stimmung=G=>S.balls.some(b=>b.ob)&&S.balls.length===1&&!G.tilt?['#ffb878',.45,.3]:stimmung0(G);
+// Die ersten Male steht unten, welcher Flipper dran ist
+B.wink=G=>(G.ob.wie||0)>4?'':S.balls.some(b=>b.ob)?'Jetzt der linke Flipper':S.balls.some(b=>b.heim)?'Gleich der rechte Flipper':'';
+function ebeneBild(dt,G){const t=B.uhr,ob=S.balls.find(b=>b.ob),da=!!ob||S.balls.some(b=>b.st==='ride'&&b.alt),heim=S.balls.some(b=>b.heim||b.fall&&b.path!==TB.lukeFall),f=OB.flips[0];
+ K.weicheBild(G);K.klappeBild(dt,G,da);HB.luk.visible=G.ob.luk||S.balls.some(b=>b.path===TB.lukeFall);HB.gl=mix(HB.gl,da?1:0,Math.min(1,dt*6));HB.ho.emissiveIntensity=.05+.42*HB.gl;HB.bal.emissiveIntensity=.04+.2*HB.gl;HB.se.emissiveIntensity=.05+.35*HB.gl;
+ for(const q of HB.ki){const an=q.k.on&&!G.ob.luk;q.s=mix(q.s,an?1:0,Math.min(1,dt*(an?5:16)));q.g.visible=q.s>.03;q.g.scale.setScalar(Math.max(.01,q.s));q.g.position.set(q.k.x,OB.h+7.5,q.k.y);q.g.rotation.y=.12*Math.sin(q.k.k*2.3);if(da&&an)licht('#ffc24a',q.k.x,OB.h+1,q.k.y+3,27,.5+.2*Math.sin(t*5+q.k.k),true)}
  // Kisten fallen im Bogen auf die Lok
- for(const f of HB.fl){f.t+=dt*1.5;f.g.visible=f.t<1;if(f.t<1){const u=f.t,zx=Z.w?cl(Z.w[0].x,Z.von+10,Z.bis-10):162;f.g.position.set(mix(f.x,zx,u),mix(f.y,24,u*u)+22*Math.sin(u*PI),mix(OB.y,Z.y,u));f.g.rotation.set(u*4,u*2,0);f.g.scale.setScalar(1-.25*u)}}
- if(G.ob.luk&&da){licht('#7ee081',M0,OB.h-6,OB.y,48,.6+.35*Math.sin(t*9),true);B.strahl('#7ee081',M0,OB.h+40,OB.y,90,1.4)}if(da)B.strahl('#ffe0b0',188,OB.h+75,OB.y+10,190,1)}
-B.bild=(dt,G)=>{const t=B.uhr;B.dunkel=mix(B.dunkel,friss>0?.6:0,Math.min(1,dt*4));K.zieleBild(dt,G);ebeneBild(dt,G);K.schildBild(G);treib(dt*(G.mb==='finale'?5:1));
+ for(const f of HB.fl){f.t+=dt*1.5;f.g.visible=f.t<1;if(f.t<1){const u=f.t,zx=Z.w?cl(Z.w[0].x,Z.von+10,Z.bis-10):162;f.g.position.set(mix(f.x,zx,u),mix(f.y,24,u*u)+34*Math.sin(u*PI),mix(f.z,Z.y,u));f.g.rotation.set(u*4,u*2,0);f.g.scale.setScalar(1-.25*u)}}
+ // Einladung: Licht läuft die linke Rampe hinauf bis zum oberen Flipper
+ if(!da&&!heim&&!S.balls.some(b=>b.st==='held'||b.path===TB.lukeFall)&&G.ob.offen&&!G.mb&&(G.state==='play'||G.state==='plunge'))lauf(HB.auf,'#ffc24a',t*.9,.75);
+ // Oben: Scheinwerfer auf Flipper und Kisten. Rückweg: Licht läuft voraus, am rechten Flipper geht es hell an
+ if(da){B.strahl('#fff0c8',f.px+22,OB.h+45,f.py+12,95,2);B.strahl('#ffd9a0',175,OB.h+75,95,150,1.2)}
+ if(heim){lauf(HB.ab,'#7ff0ff',t*1.4,.9);B.strahl('#9ff4ff',240,46,690,95,2.2+.8*Math.sin(t*10))}}
+B.bild=(dt,G)=>{const t=B.uhr;B.dunkel=mix(B.dunkel,friss>0?.6:S.balls.length===1&&S.balls[0].ob?.62:0,Math.min(1,dt*4));K.zieleBild(dt,G);ebeneBild(dt,G);K.schildBild(G);treib(dt*(G.mb==='finale'?5:1));
  ruck=Math.max(0,ruck-dt*2.2);friss=Math.max(0,friss-dt);spuck=Math.max(0,spuck-dt*1.5);hub=Math.max(0,hub-dt*2.6);dampf=Math.max(0,dampf-dt);
  kak.forEach((q,i)=>{const b=q.b,f=b.flash;q.g.position.set(b.x,0,b.y);const s=1+f*.17;q.k.scale.set(s,1-f*.24,s);q.k.rotation.set(.04*Math.sin(t*1.7+i),.1*Math.sin(t*.8+i*2),0);q.m.emissiveIntensity=.06+f*1.1;q.fm.emissiveIntensity=.4+f*2.4;licht('#ff8fb0',b.x,1.2,b.y,b.r*2.2,.24,true);if(f>.02){licht('#ffd08a',b.x,1.4,b.y,105,f*.7,true);B.strahl('#ff9a7a',b.x,32,b.y,150,f*3)}});
  // Zug

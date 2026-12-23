@@ -28,7 +28,7 @@ RP.CFG={g:.98,HT:790,y0:-129,rampe:42,fall:5,schuss:1250,fp:{assist:.8,fenster:.
   T.topPosts=[];for(const x of[126,166,210,250]){wall([[x,-43],[x,-23]],{style:'rail',r:3.5});T.topPosts.push([x,-43],[x,-23])}
   T.lanes=[146,188,230].map((x,i)=>({x,y:-32,r:12,i}));T.pins=[];T.extra=[];
   T.loopGate=seg(190,-115,190,-59,{r:2,e:.12,pass:[1,0],tag:'lgate'});
-  T.bumpC={mode:'pts',br:16,x:188,y:168,w:0,a:0,pts:[[130,174,0,0,0,0],[188,156,0,0,0,0],[246,162,0,0,0,0]]};
+  T.bumpC={mode:'pts',br:16,x:188,y:168,w:0,a:0,pts:[[116,178,0,0,0,0],[168,160,0,0,0,0],[250,160,0,0,0,0]]};
   T.wheel={mode:'pts',pts:[],x:162,y:290,w:0,a:0,gr:10};
   T.krake={x:162,y:ZUG.y,r:18};T.drops=[];
   const gl=[[37,556],[37,637.6],[106,668.5]],sl=[[80,528],[123,628],[120,638],[79,610],[79,532]];
@@ -45,21 +45,15 @@ RP.CFG={g:.98,HT:790,y0:-129,rampe:42,fall:5,schuss:1250,fp:{assist:.8,fenster:.
   T.ramps={A:{id:'A',mx:84.5,my:356,hw:18,dx:0,dy:-1,vmin:520,exit:[60,556,0,200],path:P},B:{id:'B',mx:240,my:356,hw:18,dx:0,dy:-1,vmin:520,exit:[316,556,0,200],path:Q}};
   T.ramps.A.crest=sNear(P,69,172);T.ramps.B.crest=sNear(Q,316,158);
   T.toTop=mkPath([[291,262],[320,180],[318,20],[250,-56],[196,-58]]);T.lift=T.toTop;
-  // Zwischenebene: die Hängebrücke über der Schlucht. Links halten neigt sie nach links, rechts halten nach rechts. Jede Kiste, an die die Kugel rollt, fällt unten auf den Zug.
-  // Wer zu schnell über das Ende rollt, fällt herunter. Ist der Zug voll, geht in der Mitte eine Planke auf, darunter liegt die Mine
-  {const E=[66,310],K={x:0,da:0,t:0},M=188;
-   T.oben={h:60,E,K,y:84,n:0,alt:0,loch:{x:M,y:84,r:15,on:false},
-    kiste(x){const l=[92,124,156,220,252,284].filter(q=>Math.abs(q-x)>58);K.x=l[Math.floor(Math.random()*l.length)];K.da=1},
-    hoehe(x){const u=(x-M)/122;return-9*(1-u*u)-T.oben.n*u*12},
-    start(b){const O=T.oben;O.n=0;O.alt=0;O.wind=0;K.da=0;K.t=.5;b.vx=70},
-    step(b,dt,q){const O=T.oben;O.alt+=dt;const soll=(q.rechts?1:0)-(q.links?1:0);O.n+=(soll-O.n)*Math.min(1,dt*5);
-     const wind=Math.max(0,O.alt-9)*14*Math.sin(O.alt*1.5);O.wind=wind;b.vx+=(O.n*250-(b.x-M)*.7+wind-b.vx*.45)*dt;b.x+=b.vx*dt;b.y=O.y;b.vy=0;b.oh=O.hoehe(b.x);
-     if((b.x<E[0]+5&&b.vx<0||b.x>E[1]-5&&b.vx>0)&&Math.abs(b.vx)<50)b.vx*=-.35;
-     if(b.x<E[0]-4||b.x>E[1]+4)return RP.obenAus(b,b.x<M?[[44,96,58],[47,112,48],[66,115,32],[86,115,12],[100,120,0]]:[[331,92,60],[330,108,51],[308,114,38],[284,115,15],[268,117,0]],b.x<M?50:-50,40);
-     if(O.loch.on){K.da=0;if(Math.abs(b.x-M)<12&&Math.abs(b.vx)<190){b.oh=0;RP.hold(b,M,O.y);q.emit('obenLoch',b)}return}
-     if(!K.da){K.t-=dt;if(K.t<=0)O.kiste(b.x)}else if(Math.abs(b.x-K.x)<13){K.da=0;K.t=.45;K.weg=K.x;b.vx*=.6;q.emit('obenPlus',b,1)}}};
-   const r=T.ramps.A;r.divAt=r.crest;r.alt=RP.mkPath3([[69,172,42],[67,166,52],[70,156,60],[74,138,64],[76,112,67],[78,96,67],[74,84,59]]);r.altEnde=(b,emit)=>{RP.release(b,0,0);b.ob=true;T.oben.start(b);emit('oben',b)}}
-  T.lukeFall=RP.mkPath3([[188,84,55],[188,85,31],[194,108,27],[201,136,26],[207,165,27],[207,201,26],[211,228,25],[211,250,24],[195,273,12],[173,282,3],[162,284,0]]);
+  // Zwischenebene: die Hängebrücke über der Schlucht. Die Düne führt immer hinauf und legt die Kugel auf den oberen linken Flipper (linke Taste).
+  // Damit schießt man die Kisten von der Brücke, sie fallen auf den Zug. Wer nicht trifft, rollt über die Rinne zurück zum rechten Flipper unten
+  {const s=(ax,ay,bx,by)=>({ax,ay,bx,by,r:3,e:.35,tag:null,on:true,pass:null,kick:0,i:0}),RD=[[88,134],[80,122],[80,84],[104,56],[226,56],[250,78],[250,106],[156,147]],f={px:97,py:141,len:46,rest:.55,up:-.32,r0:7,r1:4.5,side:0,mini:true,oben:true,roll:25};
+   f.a=f.rest;f.w=0;f.down=false;f.pa=f.a;T.flips.push(f);
+   T.oben={h:62,g:.5,vmax:560,rand:RD,segs:RD.slice(1).map((p,i)=>s(RD[i][0],RD[i][1],p[0],p[1])),flips:[f],
+    kreise:[[122,78],[156,72],[190,78],[222,86]].map(([x,y],k)=>({x,y,r:9,e:.3,kick:120,tag:'kirsche',k,on:true})),loch:{x:192,y:108,r:15,on:false},
+    aus:180,ausX:[120,160],gleis:'B',weg:[[150,194,60],[168,203,60],[200,204,60],[232,194,60],[258,178,60],[280,167,59],[300,161,52],[316,158,42]]};
+   const r=T.ramps.A;r.divAt=r.crest;r.alt=RP.mkPath3([[69,172,42],[67,157,50],[66,140,58],[66,120,64],[72,106,68],[86,102,67],[98,104,61]]);r.altEnde=(b,emit)=>{RP.release(b,20,20);b.ob=true;emit('oben',b)}}
+  T.lukeFall=RP.mkPath3([[192,108,55],[192,109,31],[197,122,27],[203,140,26],[207,165,27],[207,201,26],[211,228,25],[211,250,24],[195,273,12],[173,282,3],[162,284,0]]);
   T.sensors=[{id:'spin',x:29,y:300,r:16},{id:'orbL',x:29,y:190,r:17},{id:'orbR',x:347,y:235,r:17},{id:'inL',x:60,y:596,r:13},{id:'inR',x:316,y:596,r:13},{id:'outL',x:26,y:620,r:12},{id:'outR',x:351,y:620,r:12},...T.lanes.map(q=>({id:'lane',i:q.i,x:q.x,y:q.y,r:q.r}))];
   T.magnet={x:188,y:452,r:26};
   T.aims=[[28.5,350],[84.5,350],[162,322],[240,350],[291.5,350],[347.5,350]];
@@ -75,15 +69,15 @@ RP.CFG={g:.98,HT:790,y0:-129,rampe:42,fall:5,schuss:1250,fp:{assist:.8,fenster:.
   Z.w.forEach((c,i)=>{const p=Z.s-(i?5+35*i:0);c.p=p;c.x=Z.d>0?Z.von+p:Z.bis-p;c.y=Z.y;c.da=i<=Z.n;c.on=!weg&&c.da&&p>4&&p<B-4})}};
 RP.TH={id:'wueste',sprites:{},idx:2,title:'Wüstenrallye',sub:'Mit der Blechlok zur Oase',
  d3:{pc:'assets/flipper/wueste-boden.webp',key:'#ffe2b8',keyI:1.9,sky:'#b9a8ff',ground:'#7a2c10',hemi:.42,env:.8,gi:'#ffcf94',giI:.95,wand:'#14707a',kante:'#ffe9c2',tisch:'#7a2418',akzent:'#e8402a',flip:'#fff3dc',schl:['#ffb52e','#e8402a'],grund:'#3a140c',wach:'#ffd23f',fest:['#ffb52e','#ff6a3a','#4fd8d0'],rampe:{A:'#ffb21f',B:'#1fc8d8'}},
- rule:{saver:9,own:'express',neu:true,held:[4,2],oben:3},shots:['orbL','A','bank','B','zelt','orbR'],
- modes:[{name:'KAKTEEN',intro:'KAKTEENSLALOM',hint:'TRIFF DIE KAKTEEN',n:9,t:60,anim:'kaktus'},{name:'RALLYE',intro:'WÜSTENRALLYE',hint:'FAHR DÜNE UND RINNE',n:3,t:50,anim:'lok'},
+ rule:{saver:9,own:'express',neu:true,held:[5,2],oben:1,immer:true},shots:['orbL','A','bank','B','zelt','orbR'],
+ modes:[{name:'KAKTEEN',intro:'KAKTEENSLALOM',hint:'TRIFF DIE KAKTEEN',n:9,t:60,anim:'kaktus'},{name:'RALLYE',intro:'WÜSTENRALLYE',hint:'FAHR BRÜCKE UND RINNE',n:3,t:50,anim:'lok'},
   {name:'KOHLEN',intro:'KOHLEN SCHIPPEN',hint:'TRIFF DEN ZUG',n:4,t:60,anim:'lok'},{name:'WASSER',intro:'WASSER HOLEN',hint:'TRIFF DAS BLINKLICHT',n:3,t:60,anim:'wasser'}],
  tx:{start:'AUF ZUR OASE! HÄNG DIE WAGGONS AN!',startAnim:'lok',done:' GESCHAFFT!',allDone:'VIER ETAPPEN! AB ZUM BAHNHOF!',next:'NÄCHSTER AUFTRAG AM BAHNHOF',finale:'SANDSTURM-RENNEN!',mb:'GOLDRAUSCH-MULTIBALL',
-  booth:'HÜTCHENSPIEL! AB ZUM BAHNHOF',lock:'ZUG VOLL – AB IN DIE MINE',rampA:['DÜNE','DÜNEN'],rampAAnim:'lok',rampB:'WASSER MARSCH!',rampBAnim:'wasser',kicks:'DAMPF BEREIT',kick:'DAMPFSTOSS!',
+  booth:'HÜTCHENSPIEL! AB ZUM BAHNHOF',lock:'ZUG VOLL – AB IN DIE MINE',rampA:['BRÜCKE','BRÜCKEN'],rampAAnim:'lok',rampB:'WASSER MARSCH!',rampBAnim:'wasser',kicks:'DAMPF BEREIT',kick:'DAMPFSTOSS!',
   hole:'BAHNHOF 1.000',hub:'MINE 1.500',fort:'DIE LUFT FLIMMERT ...',fortAnim:'kaktus',boothOpen:'HÜTCHENSPIEL OFFEN',lanes:'OASE IN SICHT',bell:'DAMPF BEREIT',bellAnim:'lok',timeUp:'ZEIT UM – AM BAHNHOF GEHT ES WEITER',
-  oben:'AUF DER HÄNGEBRÜCKE!',obenWie:'HALTEN KIPPT DIE BRÜCKE',obenZu:'ZURÜCK IN DEN SAND',obenOffen:'DIE HÄNGEBRÜCKE IST OFFEN',luk:'ROLL IN DIE MITTE!',doppelt:'JACKPOTS ZÄHLEN DOPPELT',held:'WAGGON ',sup:'AUF IN DIE MINE!',supJack:'SUPER-JACKPOT ',sSup:'SUPER-JACKPOT IN DER MINE',ringJack:'ZUG-JACKPOT',ringAnim:'lok',bonus:['KAKTEEN','DÜNEN','WAGGONS','ETAPPEN'],word:'WAGEN',sBooth:'BAHNHOF: HÜTCHENSPIEL',sLock:'MINE OFFEN',sFinale:'BAHNHOF: SANDSTURM',sHole:'BAHNHOF: ',cup:'HÜTCHENSPIEL'},
- lbl:{A:'DÜNE',B:'RINNE',mag:'OASE',hole:'BAHNHOF',booth:'BAHNHOF',ring:'BLECHLOK',kick:'DAMPF'},
- help:['Tippe links oder rechts, dann schlägt der Flipper. Wenn du den Finger hältst, bleibt die Kugel liegen.','Zum <b>Abschießen</b> hältst du den Finger und lässt dann los.','Wischst du schnell nach oben, <b>rüttelst</b> du am Tisch. Aber nicht zu oft.','Die <b>Blechlok</b> fährt in der Mitte durch die Schlucht. Triffst du sie oder einen Waggon, wird der Zug länger. Ist er voll, geht dahinter die <b>Mine</b> auf. Schieß hinein, dann spielst du mit zwei Kugeln.','Triffst du verschiedene Ziele kurz hintereinander, gibt es mehr Punkte. Dafür hast du acht Sekunden.','Sind mehrere Kugeln unterwegs, gibt jede <b>Rampe</b> einen Jackpot. Hast du beide getroffen, wartet in der Mine der <b>Super-Jackpot</b>.','Leuchtet die Laterne an der <b>Düne</b>, rollt die Kugel auf die <b>Hängebrücke</b>. Halte links oder rechts, dann neigt sich die Brücke. Roll zu den Kisten, sie fallen unten auf den Zug. Pass auf, dass die Kugel nicht über das Ende rollt. Ist der Zug voll, fällt in der Mitte eine Planke weg. Roll hin, dann fällt die Kugel in die Mine, und alle Jackpots zählen doppelt.','Am <b>Bahnhof</b> rechts beginnt ein Auftrag. Nach vier Etappen startet dort das <b>Sandsturm-Rennen</b> mit drei Kugeln.','Düne und Wasserrinne legen dir die Kugel genau richtig für die andere Seite hin.','Triffst du alle vier <b>Laternen</b> an den Seiten, wartet am Bahnhof das Hütchenspiel.'],
+  oben:'AUF DER HÄNGEBRÜCKE!',obenWie:'SCHIESS DIE KISTEN AB!',obenZu:'GLEICH RECHTS SCHIESSEN!',obenOffen:'',luk:'SCHIESS INS LOCH!',doppelt:'JACKPOTS ZÄHLEN DOPPELT',held:'WAGGON ',sup:'AUF IN DIE MINE!',supJack:'SUPER-JACKPOT ',sSup:'SUPER-JACKPOT IN DER MINE',ringJack:'ZUG-JACKPOT',ringAnim:'lok',bonus:['KAKTEEN','BRÜCKEN','WAGGONS','ETAPPEN'],word:'WAGEN',sBooth:'BAHNHOF: HÜTCHENSPIEL',sLock:'MINE OFFEN',sFinale:'BAHNHOF: SANDSTURM',sHole:'BAHNHOF: ',cup:'HÜTCHENSPIEL'},
+ lbl:{A:'BRÜCKE',B:'RINNE',mag:'OASE',hole:'BAHNHOF',booth:'BAHNHOF',ring:'BLECHLOK',kick:'DAMPF'},
+ help:['Tippe links oder rechts, dann schlägt der Flipper. Wenn du den Finger hältst, bleibt die Kugel liegen.','Zum <b>Abschießen</b> hältst du den Finger und lässt dann los.','Wischst du schnell nach oben, <b>rüttelst</b> du am Tisch. Aber nicht zu oft.','Die <b>Blechlok</b> fährt in der Mitte durch die Schlucht. Triffst du sie oder einen Waggon, wird der Zug länger. Ist er voll, geht dahinter die <b>Mine</b> auf. Schieß hinein, dann spielst du mit zwei Kugeln.','Triffst du verschiedene Ziele kurz hintereinander, gibt es mehr Punkte. Dafür hast du acht Sekunden.','Sind mehrere Kugeln unterwegs, gibt jede <b>Rampe</b> einen Jackpot. Hast du beide getroffen, wartet in der Mine der <b>Super-Jackpot</b>.','Die linke Rampe bringt die Kugel immer auf die <b>Hängebrücke</b>. Dort liegt sie auf einem kleinen Flipper, er gehört zur linken Seite. Schieß damit die Kisten ab, sie fallen unten auf den Zug. Danach rollt die Kugel über die Wasserrinne zurück zum rechten Flipper. Ist der Zug voll, geht in der Brücke ein Loch auf. Triffst du es, fällt die Kugel in die Mine, und alle Jackpots zählen doppelt.','Am <b>Bahnhof</b> rechts beginnt ein Auftrag. Nach vier Etappen startet dort das <b>Sandsturm-Rennen</b> mit drei Kugeln.','Nach der Wasserrinne und nach der Brücke liegt die Kugel rechts, genau richtig für den nächsten Schuss auf die Brücke.','Triffst du alle vier <b>Laternen</b> an den Seiten, wartet am Bahnhof das Hütchenspiel.'],
  C:{night1:'#3a1f5c',night2:'#b5493a',cream:'#fff1d0',gold:'#ffd23f',red:'#d9482b',redD:'#7a1f10',redL:'#ffb199',pink:'#ffb347',insOff:'#5a2a14',clear:'#1e0e08',frame:'#2a1408',lane:'#4a2412',ink:'rgba(60,24,8,.85)',hole:'#1a0a04'},
  pal:{magR:69,ringLbl:[254,182],floorFit:'slice',floorFile:'wueste-platte.webp',tint:{wand_holz:22,sling:22},mood:'dust',noBulbs:true,pat:'dunes',floorShade:'rgba(40,10,6,.1)',stars:false,dark:.26,darkC:'40,14,4',bg:['#3a1f5c','#b5493a','#e08a3c','#c9742e'],pools:[[106,288,110,'rgba(255,200,120,.22)'],[230,270,125,'rgba(255,240,200,.2)'],[188,690,210,'rgba(255,220,120,.16)'],[30,610,70,'rgba(255,214,90,.2)']],
   orn:['rgba(120,60,20,.3)','rgba(255,240,200,.4)'],crown:['rgba(60,170,120,.5)','rgba(90,200,230,.45)'],magLbl:'#d8fff0',mag:['#7fd0c0','#2a8f7a','#0f3a30','#ffffff','#a8fff0','#2ab8a0','cyan'],side:['#c9742e','#e8a85a'],

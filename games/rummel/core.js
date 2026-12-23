@@ -154,7 +154,7 @@ const RY=T.ramps.A.my,AIMS=T.aims||[[68,520],[X(107),514],[X(230),446],[X(269),5
 // Zwischenebene (T.oben): eigene Wände, Ziele und kleine Flipper über dem Tisch. Wer dort durchfällt, landet wieder auf dem Tisch
 // O.step ersetzt die Flipper-Physik, wenn eine Ebene ihr eigenes Spiel hat (Feuerkessel, Hängebrücke, Trapez)
 // Von der Ebene herunter: auf einer freien Bahn (Punkte mit Höhe), unten rollt die Kugel mit vx, vy weiter
-RP.obenAus=(b,weg,vx=0,vy=60)=>{const h=T.oben.h+(b.oh||0)-1;b.ob=false;b.oh=0;RP.ride(b,mkPath3([[b.x,b.y,h],...weg]),{v:130,done:q=>{q.fall=false;q.cool=.1;q.vx=vx;q.vy=vy}});b.fall=true;emit('obenAus',b)};
+RP.obenAus=(b,weg,vx=0,vy=60)=>{const h=T.oben.h+(b.oh||0)-1;b.ob=false;b.oh=0;RP.ride(b,mkPath3([[b.x,b.y,h],...weg]),{v:130,done:q=>{q.fall=false;const r=T.ramps[T.oben.gleis];if(r){q.st='ride';q.path=r.path;q.ramp=r;q.s=r.crest;q.rv=330;q.heim=true;return}q.cool=.1;q.vx=vx;q.vy=vy}});b.fall=true;emit('obenAus',b)};
 // Neu gedrückte Tasten: links -1, rechts 1, sonst 0
 const tast=[false,false];function druck(){let r=0;for(const i of[0,1]){const d=T.flips[i].down;if(d&&!tast[i])r=i?1:-1;tast[i]=d}return r}
 function freeOben(b){const O=T.oben;if(O.step){O.step(b,DT,{emit,tipp:druck(),links:T.flips[0].down,rechts:T.flips[1].down});return}b.vy+=G*O.g*DT;b.vx+=S.nudge.x*DT;b.vy+=S.nudge.y*DT;const sp=hyp(b.vx,b.vy);if(sp>O.vmax){b.vx*=O.vmax/sp;b.vy*=O.vmax/sp}b.x+=b.vx*DT;b.y+=b.vy*DT;
@@ -209,7 +209,7 @@ function ride(b,dt){const r=b.ramp;
  b.s+=b.rv*dt;const p=at(b.path,b.s);b.x=p[0];b.y=p[1];b.vx=p[2];b.vy=p[3];
  const L=b.path.len;b.z=r?clamp(Math.min(b.s/70,(b.alt?1e9:(L-b.s)/90)),0,1):0;
  if(b.s>=L){const done=b.done,rr=b.ramp,alt=b.alt;b.path=null;b.ramp=null;b.hidden=false;b.z=0;
-  if(rr&&!alt){const e=rr.exit;b.st='free';b.x=e[0];b.y=e[1];b.vx=e[2]*GS;b.vy=e[3]*GS;b.cool=.2;emit('rampOut',b,rr.id)}
+  if(rr&&!alt){const e=rr.exit;b.st='free';b.x=e[0];b.y=e[1];b.vx=e[2]*GS;b.vy=e[3]*GS;b.cool=.2;if(b.heim){b.heim=false;emit('obenHeim',b)}else emit('rampOut',b,rr.id)}
   else if(rr&&alt&&rr.altEnde)rr.altEnde(b,emit);
   else if(rr&&alt){RP.hold(b,p[0],p[1]);emit('scoop',b,'zelt',true)}
   else{b.st='free';b.vx=0;b.vy=120;done&&done(b)}}}
