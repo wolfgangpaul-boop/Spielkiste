@@ -393,7 +393,7 @@ function step(rdt){
  for(const r of rings)r.t-=rdt;rings=rings.filter(r=>r.t>0);
  for(const b of bricks)if(b.f>0)b.f-=rdt;
  if(intro>0){intro-=rdt;if(intro<=0&&state==='play'){intro=0;$('tip').hidden=!stuck}}
- const k=stun>0?0:mouseMode?1:Math.min(1,rdt*28);/* Maus: Schläger sitzt genau unter dem Zeiger */const ox=pad.x;if(!mouseMode&&stuck&&touchId==null&&Coach.zeigt('launch'))pad.tx=W/2+Math.sin(clock*2.2)*W*.16; /* macht das Ziehen vor */pad.x+=(pad.tx-pad.x)*k;if(stun>0)stun-=rdt;
+ const k=stun>0?0:mouseMode?1:Math.min(1,rdt*28);/* Maus: Schläger sitzt genau unter dem Zeiger */const ox=pad.x;const vor=!mouseMode&&stuck&&touchId==null&&Coach.zeigt('launch',8.56);if(vor)pad.tx=W/2+Math.sin(vor*2.2)*W*.16; /* macht das Ziehen vor */pad.x+=(pad.tx-pad.x)*k;if(stun>0)stun-=rdt;
  stepAmb(rdt);
  pad.w+=((T.W>0?Math.min(W*.45,padW()+[0,48,84,112][wideN||1]):padW())-pad.w)*Math.min(1,rdt*8);pad.x=Math.max(pad.w/2+FR,Math.min(W-pad.w/2-FR,pad.x));pad.vx=pad.vx*.7+((pad.x-ox)/rdt)*.3;pad.sq=Math.max(0,pad.sq-rdt*5);
  if(state!=='play'||paused)return;
