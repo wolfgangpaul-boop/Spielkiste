@@ -36,7 +36,7 @@ class Bau{constructor(){this.l=[];this.g=[]}
  add(geo,col,x,y,z,o){o=o||{};geo=geo.index?geo.toNonIndexed():geo;for(const k of Object.keys(geo.attributes))if(k!=='position'&&k!=='normal')geo.deleteAttribute(k);
   E.set(o.rx||0,o.ry||0,o.rz||0,'YXZ');M.compose(P.set(x||0,y||0,z||0),Q.setFromEuler(E),SK.set(o.sx||o.s||1,o.sy||o.s||1,o.sz||o.s||1));geo.applyMatrix4(M);
   const p=geo.attributes.position,n=p.count,c=new Float32Array(n*3);geo.computeBoundingBox();const y0=geo.boundingBox.min.y,h=Math.max(1,geo.boundingBox.max.y-y0),v=o.v==null?.16:o.v;
-  for(let i=0;i<n;i++){C.set(col);const f=1-v+v*Math.min(1,(p.getY(i)-y0)/h*1.3);c[i*3]=C.r*f;c[i*3+1]=C.g*f;c[i*3+2]=C.b*f}
+  C.set(col);for(let i=0;i<n;i++){const f=1-v+v*Math.min(1,(p.getY(i)-y0)/h*1.3);c[i*3]=C.r*f;c[i*3+1]=C.g*f;c[i*3+2]=C.b*f}
   geo.setAttribute('color',new T.BufferAttribute(c,3));(o.glut?this.g:this.l).push(geo);return this}
  box(w,h,d,col,x,y,z,o){const r=Math.min(w,h,d)*.5,k=o&&o.r!=null?o.r:Math.min(4,r*.45);return this.add(k<.8?new T.BoxGeometry(w,h,d):new T.RoundedBoxGeometry(w,h,d,Math.min(w,h,d)>22?2:1,k),col,x,(y||0)+h/2,z,o)}
  zyl(r0,r1,h,col,x,y,z,o){return this.add(new T.CylinderGeometry(r1,r0,h,o&&o.n||18,1,o&&o.offen),col,x,(y||0)+h/2,z,o)}

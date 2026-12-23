@@ -29,7 +29,7 @@ function gelaende(){const xs=[],ys=[];for(let v=-1900;v<-540;v+=Math.max(20,(-54
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vW;uniform float uSn;uniform vec3 uTon;').replace('#include <color_fragment>',`#include <color_fragment>
   diffuseColor.rgb*=uTon;float fl=.5+.25*sin(vW.x*.021+sin(vW.z*.017)*2.)+.25*sin(vW.z*.026+sin(vW.x*.013)*2.3);
   vec3 we=mix(vec3(.60,.74,.90),vec3(.80,.88,.96),smoothstep(.2,.62,fl));diffuseColor.rgb=mix(diffuseColor.rgb,we,step(.01,uSn)*mix(1.,.4,smoothstep(.02,.1,diffuseColor.r-diffuseColor.g))*step(-4.,vW.y)*.93);`)};
- const o=new T.Mesh(g,m);o.receiveShadow=true;return o}
+ const o=new T.Mesh(g,m);o.receiveShadow=true;o.renderOrder=1;return o}
 // ---------- Bodenkarte ----------
 // Ein Weg am Talrand: vom Hof an den Feldern entlang, über den Steg und durchs Tor in den Wald. Ein zweiter Arm führt nach vorn hinaus
 const [stx,sty]=BL.find(p=>p[0]>462),WEG=[[-290,770],[-190,772],[-60,726],[110,742],[250,716],[372,668],[452,560],[470,400],[448,230],[464,90],[474,-60],[stx+2,sty+110],[stx,sty],[stx-4,sty-110],[462,-440],[448,-560],[372,-628],[322,-690],[270,-770],[210,-822],[120,-822]].filter((p,k)=>k<11?p[1]>sty+170:k<14||p[1]<sty-170),ARM=[[250,716],[300,840],[270,1000],[330,1250],[335,1500]],PFAD=[WEG,ARM].map(p=>kurve(p,9));
