@@ -7,7 +7,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script><script src="../titel.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
 <script src="../lib/planck.min.js"></script>
 <script src="igel-kern.js?v=4"></script>
 <script src="../lib/three.min.js"></script>
@@ -52,9 +52,6 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 #gesch{background:rgba(30,16,6,.82);padding:calc(10px + env(safe-area-inset-top)) max(14px,var(--sr,0px),env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,var(--sl,0px),env(safe-area-inset-left))}
 .gb{display:grid;justify-items:center;gap:14px;width:100%;max-width:1060px;color:#fff1d2}
 .gb h2{margin:0;font-size:28px;line-height:1.1;color:#ffe2a4}
-#gwahl{display:none}.alle #gwahl{display:flex;gap:8px}
-#gwahl button{width:58px;height:58px;padding:0;border:0;background:none;opacity:.5;transition:transform .2s,opacity .2s}#gwahl button[aria-current]{opacity:1;transform:scale(1.22)}
-#gwahl img{width:100%;height:100%;object-fit:contain;display:block}
 #gbild{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%}
 #gbild figure{margin:0;display:grid;gap:8px;align-content:start;animation:gbild .4s calc(var(--i)*.45s) both}
 #gbild div{position:relative;border:4px solid #8a4e28;border-radius:16px;overflow:hidden;aspect-ratio:16/11;background:#8a4e28}
@@ -64,8 +61,15 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 @keyframes gbild{from{opacity:0;transform:translateY(14px)}}@keyframes gtipp{0%,55%,100%{transform:translate(14%,22%)}25%,35%{transform:scale(.9)}}@keyframes gzieh{0%{transform:translateX(120%)}60%,100%{transform:none}}
 #gzu.btn{min-width:190px;min-height:52px;background:none;border:0;border-image:url(../art/igel/knopf-holz.webp) 34 fill/16px;color:#fff4dc;text-shadow:0 1px 2px #3a1a06;box-shadow:none}
 @media (orientation:portrait) and (max-width:700px){.gb{gap:12px}#gbild{grid-template-columns:1fr;gap:12px;max-width:440px}#gbild figure{grid-template-columns:55% 1fr;align-items:center;gap:14px}#gbild figcaption{text-align:left}}
-@media (max-height:520px) and (orientation:landscape){.gb{gap:8px;max-width:760px}.alle .gb{grid-template-columns:1fr auto}.gb h2{font-size:22px}.alle .gb h2{justify-self:start}#gwahl button{width:42px;height:42px}.alle :is(#gbild,#gzu){grid-column:1/-1}#gbild{gap:10px}#gbild figure{gap:5px}#gbild figcaption{font-size:15px}#gzu.btn{min-height:46px}}
+@media (max-height:520px) and (orientation:landscape){.gb{gap:8px;max-width:760px}.gb h2{font-size:22px}#gbild{gap:10px}#gbild figure{gap:5px}#gbild figcaption{font-size:15px}#gzu.btn{min-height:46px}}
 @media (prefers-reduced-motion:reduce){#gbild figure,#gbild span{animation:none}}
+/* „So geht’s“: Filme breiter als hoch, bei den Igeln steht jeder groß vor seinem Film */
+.hilfe .hi-reihe :is(.hi-bild,figcaption){max-width:280px}
+.ig-brief{position:relative;aspect-ratio:auto!important;padding-top:58px}.ig-brief img{display:block;width:100%}.ig-brief .hi-film{aspect-ratio:16/11}
+.ig-brief img:first-child{position:absolute;z-index:1;top:0;left:50%;width:96px;margin-left:-48px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.hilfe figcaption span{display:block;text-wrap:balance}.hilfe small{display:block;font:600 15px/1.3 var(--font);opacity:.85}
+@media (orientation:landscape){.hilfe .hi-reihe{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 16px;max-width:1320px;width:100%}.hilfe .hi-reihe figure:nth-child(n){flex:0 1 calc(25% - 12px);max-width:280px;width:auto;margin:0}.hilfe .hi-reihe:has(.ig-brief) figure:nth-child(n){flex-basis:calc(33.3% - 11px)}}
+@media (orientation:landscape) and (min-width:900px){.hilfe .hi-reihe:has(.ig-brief) figure:nth-child(n){flex-basis:calc(20% - 13px)!important}.hilfe .hi-reihe:not(:has(.ig-brief)) figure:nth-child(n){flex-basis:calc(25% - 12px)!important}}
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 </style>
 </head>
@@ -73,10 +77,10 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 <canvas id="bgc"></canvas>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b></div><button class="btn" id="snd"></button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
-<footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="igelb">Igel</button><button class="btn" id="hint">Tipp</button></footer>
+<footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="hint">Tipp</button></footer>
 <div id="toast"></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i></i><i></i><i></i></div><h2 id="wint">Geschafft!</h2><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
-<div class="overlay" id="gesch" hidden><div class="gb"><h2 id="gname"></h2><nav id="gwahl"></nav><div id="gbild"></div><button class="btn big" id="gzu"></button></div></div>
+<div class="overlay" id="gesch" hidden><div class="gb"><h2 id="gname"></h2><div id="gbild"></div><button class="btn big" id="gzu">Ausprobieren</button></div></div>
 <div class="overlay" id="lose" hidden><div class="box"><h2>Fast!</h2><p id="losetext"></p><div class="row"><button class="btn" id="lmap">Karte</button><button class="btn big" id="retry">Nochmal</button></div></div></div>
 <script>
 // Handy quer (auch breite Android-Handys über 900 px): keine PC-Seitenleisten, sonst bleibt fürs Spiel kaum Platz
@@ -436,7 +440,7 @@ const release=e=>{if(!aim||(e&&e.pointerId!==aim.id))return;const a=aim;aim=null
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{aim=null});
 
 // ---------- Anleitungen ----------
-// Kleine Bildergeschichten: drei Bilder je Igel, beim ersten Auftritt und jederzeit über den Knopf „Igel“
+// Kleine Bildergeschichten: drei Bilder je Igel, beim ersten Auftritt. Zum Nachschlagen gibt es „So geht’s“ auf dem Startbildschirm
 // f = wo der Finger tippt (Prozent im Bild), je Bild einer oder keiner
 const GESCH={
  igel:{n:'Der Igel',t:['Zieh ihn nach hinten und lass los.','Er wirft Balken und Kisten um.','Weg sind die Waschbären.'],f:[[31,51,'zieh']]},
@@ -445,14 +449,27 @@ const GESCH={
  kastanie:{n:'Die Kastanie',t:['Tippe, wenn sie über dem Ziel ist.','Sie fällt gerade nach unten.','Dabei knackt sie sogar Stein.'],f:[[48,22]]},
  puste:{n:'Die Pusteblume',t:['Tippe, während sie fliegt. Dann schwebt sie.','Tippe noch einmal über dem Ziel.','Sie fällt genau darauf.'],f:[[41,33],[56,23]]}};
 const HAND='<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M17 4c3 0 5 2 5 5v16l14 3c5 1 8 4 7 9l-2 11c-1 4-3 6-7 6H21c-3 0-5-1-7-4L4 36c-2-3 1-7 5-5l3 2V9c0-3 2-5 5-5z" fill="#fff4dc" stroke="#4a2510" stroke-width="3" stroke-linejoin="round"/></svg>';
-function geschichte(k,alle){const o=$('gesch'),g=GESCH[k];o.classList.toggle('alle',!!alle);
- $('gname').textContent=g.n;$('gwahl').innerHTML=alle?K.KINDS.map(x=>`<button data-k="${x}" aria-label="${GESCH[x].n}"${x===k?' aria-current="true"':''}><img src="${ART}3d-${x}.webp" alt=""></button>`).join(''):'';
+function geschichte(k){const o=$('gesch'),g=GESCH[k];
+ $('gname').textContent=g.n;
  $('gbild').innerHTML=g.t.map((t,i)=>{const f=g.f[i];return`<figure style="--i:${i}"><div><img src="${ART}geschichte-${k}-${i+1}.webp" alt="">${f?`<span class="${f[2]||'tipp'}" style="left:${f[0]}%;top:${f[1]}%">${HAND}</span>`:''}</div><figcaption>${t}</figcaption></figure>`}).join('');
- $('gzu').textContent=alle?'Weiter':'Ausprobieren';$('toast').classList.remove('on');o.hidden=false}
+ $('toast').classList.remove('on');o.hidden=false}
 const geschZu=()=>{if($('gesch').hidden)return;$('gesch').hidden=true;Sound.play('tap')};
 $('gzu').onclick=geschZu;$('gesch').onclick=e=>{if(e.target===$('gesch'))geschZu()};
-$('gwahl').onclick=e=>{const b=e.target.closest('button');if(b){Sound.play('tap');geschichte(b.dataset.k,true)}};
-$('igelb').onclick=()=>{Sound.play('tap');geschichte(cur||'igel',true)};
+// „So geht’s“: kleine Filme aus dem Spiel (art/hilfe/igel-*.webp), zuerst das Zielen, dann alle fünf Igel mit Bild
+const FILM='../art/hilfe/igel-',ruhig=matchMedia('(prefers-reduced-motion:reduce)');
+const steckbrief=(k,n,ab,t)=>({n,mal(){},t:Object.assign(document.createElement('span'),{innerHTML:`<small>${ab}</small>${t}`}),
+ dom:()=>Object.assign(document.createElement('div'),{className:'ig-brief',innerHTML:`<img src="${ART}3d-${k}.webp" alt=""><img class="hi-film" src="${ruhig.matches?`${ART}geschichte-${k}-2`:FILM+k}.webp" alt="">`})});
+const anleitung=()=>Hilfe.open({bg:ART+'karte3d-'+((L&&L.sc||0)+1)+'.webp',hoch:.6875,teile:[
+ {film:FILM+'zug.webp',t:'Zieh den Igel mit dem Finger oder der Maus nach hinten und lass ihn los.'},
+ {film:FILM+'kraft.webp',t:'Je weiter du ziehst, desto weiter fliegt er.'},
+ {film:FILM+'hoehe.webp',t:'Ziehst du nach unten, fliegt er höher. Die Punkte zeigen den Weg.'},
+ {film:FILM+'wahl.webp',t:'Tippe auf einen wartenden Igel, dann ist er als Nächster dran.'},
+ {ueber:'Die fünf Igel'},
+ steckbrief('igel','Igel','Von Anfang an dabei','Er wirft Kisten und Balken um.'),
+ steckbrief('drei','Drillinge','Ab Level 11','Tippe im Flug, dann rollen sie auseinander und treffen mehr.'),
+ steckbrief('stachel','Stachel-Igel','Ab Level 21','Tippe im Flug, dann schießt er durch Holz und Eis.'),
+ steckbrief('kastanie','Kastanie','Ab Level 31','Tippe über dem Ziel, dann fällt sie herunter und knackt sogar Stein.'),
+ steckbrief('puste','Pusteblume','Ab Level 41','Tippe im Flug, dann schwebt sie. Tippe noch einmal, dann fällt sie.')]});
 function introHedge(){if(!window.Coach||!started)return;const R=()=>cv.getBoundingClientRect();
  if(!Coach.seen('igel'))return Coach.run('igel',[{id:'pull',tip:'top',text:'Zieh den Igel nach hinten und lass los. Die Punkte zeigen, wohin er fliegt.'}]);
  if(cur!=='igel'&&!(save.gesch||{})[cur]){save.gesch={...save.gesch,[cur]:1};store();geschichte(cur)}
@@ -503,7 +520,7 @@ function szene3(cv,el){if(!W3)return Titel.igel(cv,el);cv.remove();el.prepend(gl
  const bild=t=>{if(!W3||!el.isConnected||el.classList.contains('gs-out')){if(gl.parentNode===el&&W3)document.body.prepend(gl);return}requestAnimationFrame(bild);if(document.hidden)return;if(document.fonts&&document.fonts.status!=='loaded'&&!la)return;
   if(sc!==(L.sc||0)){sc=L.sc||0;W3.titel(sc)}if(W3.B!==innerWidth||W3.H!==innerHeight)W3.groesse(innerWidth,innerHeight);const O=el.getBoundingClientRect().top-el.scrollTop,Z=el.querySelector('.lm-back').getBoundingClientRect().bottom-O;let y=0,e=el.querySelector('.gs-play');while(e&&e!==el){y+=e.offsetTop;e=e.offsetParent}
   const dt=la?Math.min(.05,(t-la)/1000):.016;la=t;W3.titelBild(dt,LANDQ.matches?[16,innerWidth-(el.querySelector('.gs-in')||el).getBoundingClientRect().left+14,26,Math.max(14,el.querySelector('.lm-back').getBoundingClientRect().left+20)]:[Z*.6,14,Math.max(40,innerHeight-y+16),14],ruhig)};requestAnimationFrame(bild)}
-GameStart.open({szene:szene3,title:'Igelschleuder',bg:()=>ART+'karte3d-'+((L&&L.sc||0)+1)+'.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;$('gesch').hidden=true;if(camMax||W3)tourT=2.4;intro();introHedge();querBitte()},begin:()=>{started=true;$('gesch').hidden=true;querBitte()},map:()=>openMap(),free:()=>openFree()});
+GameStart.open({hilfe:anleitung,szene:szene3,title:'Igelschleuder',bg:()=>ART+'karte3d-'+((L&&L.sc||0)+1)+'.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;$('gesch').hidden=true;if(camMax||W3)tourT=2.4;intro();introHedge();querBitte()},begin:()=>{started=true;$('gesch').hidden=true;querBitte()},map:()=>openMap(),free:()=>openFree()});
 }
 </script>
 </body>
