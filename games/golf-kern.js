@@ -219,7 +219,9 @@ class Spiel{
   if(Math.abs(w.v)<.2&&Math.abs(st)<.08){w.st=(w.st||0)+h;if(w.st>.35)w.v=1.1}else w.st=0;w.v=cl(w.v,-13,13);w.s+=w.v*h;const zur=w.s<=0,aus=w.s>=o.len;
   if(zur||aus||w.t>16){const e=zur||!aus?0:n,a=P[e?n-1:0],c=P[e?n:1],l=SA,dx=(c[0]-a[0])/l,dy=(c[1]-a[1])/l,dz=(c[2]-a[2])/l,v=e?Math.max(w.v,.9):-Math.max(1,Math.abs(w.v));b.x=P[e][0]+dx*(e?.03:-.03);b.z=P[e][2]+dz*(e?.03:-.03);b.y=P[e][1];b.vx=dx*v;b.vz=dz*v;b.vy=dy*v;b.luft=b.y>this.L.H.w(b.x,b.z)+this.r+.06;if(!b.luft)b.vy=0;b.vyb=0;this.weg=null;this.sperr=e?.25:.5;this.ereignis(e?'raus':'zurueck',{x:b.x,z:b.z,o});return}
   const u=cl(w.s/SA-i,0,1);b.x=mix(p[0],q[0],u);b.y=mix(p[1],q[1],u);b.z=mix(p[2],q[2],u);b.vx=(q[0]-p[0])/SA*w.v;b.vz=(q[2]-p[2])/SA*w.v;this.nimmTaler()}
- reise(h){if(this.weg.art==='schiene'){this.gleit(h);return}const w=this.weg,b=this.b;w.t+=h;const u=w.t/w.d;if(w.art==='kanone'){if(w.t<w.lad){b.x=w.ax;b.z=w.az;b.y=w.ay+.25;return}if(!w.knall){w.knall=1;this.ereignis('knall',{x:w.ax,z:w.az,o:w.o})}const v=cl((w.t-w.lad)/(w.d-w.lad),0,1);b.x=mix(w.ax,w.bx,v);b.z=mix(w.az,w.bz,v);b.y=mix(w.ay+.5,w.by,v)+4*(w.o.bogen||2.1)*v*(1-v)}
+ // Ameisen tragen den Ball: die Arbeiterinnen zurück zum Anfang, die Königin hinauf zum Loch
+ trage(h){const w=this.weg,b=this.b,P=w.P;w.t+=h;w.s=Math.min(w.l,w.s+(w.kg?1.5:3.4)*h*sst(0,.5,w.t));let i=1;while(i<P.length-1&&w.S[i]<w.s)i++;const u=(w.s-w.S[i-1])/Math.max(1e-6,w.S[i]-w.S[i-1]);b.x=mix(P[i-1][0],P[i][0],u);b.z=mix(P[i-1][1],P[i][1],u);w.a=Math.atan2(P[i][1]-P[i-1][1],P[i][0]-P[i-1][0]);b.y=this.L.H.w(b.x,b.z)+this.r+.24;this.nimmTaler();if(w.s>=w.l){this.weg=null;b.vyb=0;if(w.kg)this.imLoch();else this.halt()}}
+ reise(h){if(this.weg.art==='schiene'){this.gleit(h);return}if(this.weg.art==='trag'){this.trage(h);return}const w=this.weg,b=this.b;w.t+=h;const u=w.t/w.d;if(w.art==='kanone'){if(w.t<w.lad){b.x=w.ax;b.z=w.az;b.y=w.ay+.25;return}if(!w.knall){w.knall=1;this.ereignis('knall',{x:w.ax,z:w.az,o:w.o})}const v=cl((w.t-w.lad)/(w.d-w.lad),0,1);b.x=mix(w.ax,w.bx,v);b.z=mix(w.az,w.bz,v);b.y=mix(w.ay+.5,w.by,v)+4*(w.o.bogen||2.1)*v*(1-v)}
   else{b.x=mix(w.ax,w.bx,u);b.z=mix(w.az,w.bz,u);b.y=mix(w.ay,w.by,u)-.9}
   if(u>=1){b.x=w.bx;b.z=w.bz;b.y=w.by;const v=w.art==='kanone'?1.6:Math.max(2.2,Math.min(3.6,w.v*.7));b.vx=Math.cos(w.a)*v;b.vz=Math.sin(w.a)*v;b.vy=0;b.luft=false;this.ereignis(w.art==='kanone'?'lande':'raus',{x:b.x,z:b.z});this.weg=null;this.sperr=.4}}
  zurueck(t){const b=this.b;this.ereignis(t,{x:b.x,z:b.z,y:b.y});this.leg(this.alt.x,this.alt.z)}
@@ -255,7 +257,7 @@ class Spiel{
   if(b.luft)b.vyb=0;
   if(this.hindernisse(h))return;
   this.nimmTaler();if(this.loch(h,this.L.welt.g?3.6:4.3))return;
-  const w=Math.hypot(b.vx,b.vz);L.H.grad(b.x,b.z,g);const steil=Math.hypot(g[0],g[1])*L.g>REIB[bod]*1.02,aufT=L.strom&&!!stroemt(L,b.x,b.z)||L.hin.some(o=>o.t==='teller'&&(b.x-o.x)**2+(b.z-o.z)**2<o.r*o.r);
+  const w=Math.hypot(b.vx,b.vz);L.H.grad(b.x,b.z,g);const steil=Math.hypot(g[0],g[1])*L.g>REIB[bod]*1.02,aufT=L.hin.some(o=>o.t==='ameisen'&&Math.abs(Math.hypot(b.x-o.x,b.z-o.z)-o.r)<.4)||L.strom&&!!stroemt(L,b.x,b.z)||L.hin.some(o=>o.t==='teller'&&(b.x-o.x)**2+(b.z-o.z)**2<o.r*o.r);
   if(!b.luft&&w<.09&&!steil&&!aufT){this.still+=h;if(this.still>.12)this.halt()}else this.still=0;
   if(this.lauf>14)this.halt()}
  halt(){const b=this.b;b.ruhe=true;b.vx=b.vy=b.vz=0;b.luft=false;b.y=this.L.H.w(b.x,b.z)+this.r;b.kante=0;b.vyb=0;this.ereignis('ruhe')}
@@ -266,13 +268,14 @@ class Spiel{
    const pu=l-Math.abs(u),pv=bb-Math.abs(v);if(pu<pv){const n=Math.sign(u)||1;b.x+=c*n*(pu+.001);b.z+=s*n*(pu+.001)}else{const n=Math.sign(v)||1;b.x-=s*n*(pv+.001);b.z+=c*n*(pv+.001)}return this.stoss(x+qu*c-qv*s,z+qu*s+qv*c,0,vx,vz,.6,o)}
   return this.stoss(x+qu*c-qv*s,z+qu*s+qv*c,0,vx,vz,.6,o)}
  hindernisse(h){const b=this.b,L=this.L,t=this.t;for(const o of L.hin){const c=Math.cos(o.a||0),s=Math.sin(o.a||0);
-   if(this.ohne&&(o.t==='maulwurf'||o.t==='bluete'||o.t==='muehle'||o.t==='tor'||o.t==='schieber'||o.t==='pendel'||o.t==='dreh'))continue;
+   if(this.ohne&&(o.t==='ameisen'||o.t==='maulwurf'||o.t==='bluete'||o.t==='muehle'||o.t==='tor'||o.t==='schieber'||o.t==='pendel'||o.t==='dreh'))continue;
    if(b.luft&&b.y>L.H.w(b.x,b.z)+1)continue;
    switch(o.t){
    case'pilz':this.stoss(o.x,o.z,o.r,0,0,.9,o,3.1);break;
    case'dreh':for(let i=0;i<(o.n||1);i++){const w=o.p+t*o.w+i*PI/(o.n||1),e=[Math.cos(w)*o.l,Math.sin(w)*o.l],q=stab(b.x,b.z,{ax:o.x-e[0],az:o.z-e[1],bx:o.x+e[0],bz:o.z+e[1]});if(q<o.r+this.r){const k=stab.t*2-1,px=o.x+e[0]*k,pz=o.z+e[1]*k;this.stoss(px,pz,o.r,-(pz-o.z)*o.w,(px-o.x)*o.w,.55,o)}}break;
    case'schiene':{if(this.sperr>0||b.luft)break;const P=o.P,dx=P[0][0]-b.x,dz=P[0][2]-b.z,d=Math.hypot(dx,dz);if(d>.8||Math.abs(b.y-P[0][1])>.45)break;const ex=(P[1][0]-P[0][0])/SA,ez=(P[1][2]-P[0][2])/SA,v=b.vx*ex+b.vz*ez;if(v<.12)break;const q=-dx*ez+dz*ex,u=-(dx*ex+dz*ez);if(u>-.08&&u<.5&&Math.abs(q)<(o.r||.42)){this.weg={art:'schiene',o,s:Math.max(0,u),v:Math.hypot(b.vx,b.vz),t:0};this.ereignis('gleit',{o,x:o.x,z:o.z});return true}else if(u<=0&&Math.abs(q)<.5){b.vx+=-ez*q*7*h;b.vz+=ex*q*7*h}break}
-   case'maulwurf':if(wurfHoch(o,t)>.35)this.stoss(o.x,o.z,o.r,0,0,.7,o,1.2);break;
+   case'maulwurf':if(!this.um.has(o)&&wurfHoch(o,t)>.35&&this.stoss(o.x,o.z,o.r,0,0,.7,o,1.2)){this.um.add(o);this.ereignis('erwischt',{o,x:o.x,z:o.z})}break;
+   case'ameisen':{if(b.luft)break;const i=ameise(o,t,b.x,b.z);if(i<0)break;const kg=i===o.A.length-1,P=ameisenWeg(o,b.x,b.z,kg);let l=0;const S=[0];for(let k=1;k<P.length;k++)S.push(l+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));this.weg={art:'trag',o,P,S,l,s:0,t:0,kg};b.vx=b.vz=0;this.ereignis('trag',{o,kg,x:b.x,z:b.z});return true}
    case'kegel':if(!this.um.has(o)){const dx=b.x-o.x,dz=b.z-o.z;if(dx*dx+dz*dz<(o.r+this.r)**2&&b.y<L.H.w(o.x,o.z)+1){this.um.add(o);const v=Math.hypot(b.vx,b.vz),d=Math.hypot(dx,dz)||1,n=(b.vx*dx+b.vz*dz)/d;this.ereignis('kegel',{o,v,vx:b.vx,vz:b.vz,x:o.x,z:o.z});if(n<0){b.vx-=.35*n*dx/d;b.vz-=.35*n*dz/d}b.vx*=.93;b.vz*=.93;if(!L.hin.some(k=>k.t==='kegel'&&!this.um.has(k)))this.ereignis('alleneune',{x:o.x,z:o.z})}}break;
    case'glocke':if(this.stoss(o.x,o.z,o.r,0,0,.6,o)&&!this.offen){this.offen=true;if(!this.stumm)L.F=L.FL;this.ereignis('glocke',{o,x:o.x,z:o.z})}break;
    case'pforte':if(!this.offen)this.kasten(o.x,o.z,o.a,.1,o.b,0,0,o);break;
@@ -305,6 +308,9 @@ const _g=[0,0],SA=.1; // SA: Punktabstand auf Schienen
 // Bach: trägt den Ball entlang seiner Mittellinie, außer auf der Brücke
 function stroemt(L,x,z){let bd=1e9,r=null;for(const o of L.strom){if(o.ohne&&o.ohne.some(f=>form(f,x,z)>0))continue;for(let i=0;i<o.P.length-1;i++){const a=o.P[i],b=o.P[i+1],d=stab(x,z,{ax:a[0],az:a[1],bx:b[0],bz:b[1]});if(d<o.b&&d<bd){bd=d;const l=Math.hypot(b[0]-a[0],b[1]-a[1]);r=[(b[0]-a[0])/l*o.v,(b[1]-a[1])/l*o.v]}}}return r}
 const wurfHoch=(o,t)=>cl(.5+1.5*Math.sin(o.p+t*o.w),0,1),bluetOffen=(o,t)=>cl(.62+1.5*Math.sin(o.p+t*o.w),0,1);
+// Ameisen im Kreis: A = Winkel in der Kolonne, die letzte ist die Königin
+function ameise(o,t,x,z){const dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz);if(Math.abs(d-o.r)>.3)return-1;const a=Math.atan2(dz,dx);for(let i=0;i<o.A.length;i++){const e=a-o.A[i]-o.p-t*o.w;if(Math.abs(Math.atan2(Math.sin(e),Math.cos(e)))*o.r<(i===o.A.length-1?.42:.3))return i}return-1}
+function ameisenWeg(o,x,z,kg){const P=[[x,z]];if(kg){P.push([o.x,o.z]);return P}const a=Math.atan2(z-o.z,x-o.x);let e=PI/2-a;e=Math.atan2(Math.sin(e),Math.cos(e));const n=Math.ceil(Math.abs(e)/.12);for(let i=1;i<=n;i++)P.push([o.x+Math.cos(a+e*i/n)*o.r,o.z+Math.sin(a+e*i/n)*o.r]);for(const q of o.heim)P.push(q);return P}
 function schieb(o,t){const u=o.p+t*o.w;schieb.v=o.A*o.w*Math.cos(u);return o.A*Math.sin(u)}
 // Flügel unten vor dem Tor?
 const muehleW=(o,t)=>o.p+t*o.w,muehleZu=(o,t)=>{const w=((muehleW(o,t)%(PI/2))+PI/2)%(PI/2);return Math.min(w,PI/2-w)<.3};

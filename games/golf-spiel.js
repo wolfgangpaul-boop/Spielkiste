@@ -39,7 +39,7 @@ function load(a,n,cfg){art=a;level=n;$('win').hidden=true;$('buehne').classList.
 function kopf(hops){const s=$('kopf').lastChild;s.textContent=`Par ${L.par} · ${S.schlaege===1?'1 Schlag':S.schlaege+' Schläge'}`;if(hops){s.classList.remove('neu');void s.offsetWidth;s.classList.add('neu')}}
 // Vor jedem Schlag: Blickrichtung, Schläger, Entfernung
 let zi=null,maus=null,dreh=0,rein=null;let ri=[0,-1],yaw=-PI/2,kl=0,zug=null,ueb=0,ub=0,pauseT=0,geld=0,stand=null,intro=0,laufT=0,von=null;
-function bereit(erst){const b=S.b;ri=L.blick&&Math.hypot(b.x,b.z)<.5?L.blick:K.richtung(L,b.x,b.z);zi=null;dreh=0;rein=null;if(!mini()){const q=K.rat(S);ri=q.r;kl=q.k;schl()}state='ziel';lage();tipps(erst);$('buehne').classList.remove('leise')}
+function bereit(erst){const b=S.b;ri=L.blick&&(L.fest||Math.hypot(b.x,b.z)<.5)?L.blick:K.richtung(L,b.x,b.z);zi=null;dreh=0;rein=null;if(!mini()){const q=K.rat(S);ri=q.r;kl=q.k;schl()}state='ziel';lage();tipps(erst);$('buehne').classList.remove('leise')}
 function schl(){const s=K.SCHL[kl],w=s.p?s.c:s.c*K.lageF(L,S.b,s);$('sn').firstChild.textContent=s.name;$('sn').lastChild.textContent=Math.round(w*2)+' m';const[a,,c]=$('schl').children;$('wind').hidden=!(L.wind.v>.15)||kl===6;a.disabled=kl<=0;c.disabled=kl>=6;G.schlaeger(kl===0?'driver':kl===1?'holz':kl===6?'putter':'eisen')}
 function lage(){if(mini()){G.schlaeger('putter');$('weit').innerHTML=S.taler||L.taler.length?`${TI}${S.taler}/${L.taler.length}`:'';return}const d=Math.hypot(L.loch.x-S.b.x,L.loch.z-S.b.z)*2;$('weit').textContent=d<20?d.toFixed(1).replace('.',',')+' m':Math.round(d)+' m';const v=L.wind.v;$('wind').hidden=!(v>.15)||kl===6;if(v>.15)$('wind').lastChild.textContent=v.toFixed(1).replace('.',',')+' m/s'}
 // Figur neben den Ball stellen: links vom Ball, bei Platzmangel gespiegelt rechts, sonst neben die Bahn
@@ -52,7 +52,7 @@ function figurBild(dt){G.W.visible=!(state==='kab'&&kabT==='b');const k=mini()?.
  G.bild(dt,{phi,hart,lauf,blick,zieht:!!zug,steht:state==='kab'||state==='lauf'&&T-schlagT>=(mini()||kl===6?.75:1.6)||state==='sieg'||state==='won'})}
 
 // ---------- Tipps: einmal, kurz, verschwinden mit dem ersten Schlag ----------
-const TIP={muehle:'Warte auf die Lücke zwischen den Flügeln.',tor:'Triff, wenn das Gitter oben ist.',schieber:'Warte auf die Lücke.',pendel:'Der Weg ist frei, wenn es zur Seite schwingt.',dreh:'Warte auf die Lücke.',pilz:'Pilze federn den Ball zurück.',rohr:'Triff die Röhre.',kanone:'Roll den Ball in die Kanone.',boost:'Der Streifen macht den Ball schnell.',teller:'Die Scheibe dreht den Ball mit.',schanze:'Mit Schwung über das Wasser.',frosch:'Der Frosch spuckt den Ball über den Teich.',schlauch:'Mit viel Schwung durch den Looping.',glocke:'Die Glocke öffnet das Tor.',bluete:'Warte, bis die Rose aufgeht.',kelchmitte:'',sand:'Im Sand rollt der Ball schwer.',eis:'Auf Eis rollt er weiter.'};
+const TIP={muehle:'Warte auf die Lücke zwischen den Flügeln.',tor:'Triff, wenn das Gitter oben ist.',schieber:'Warte auf die Lücke.',pendel:'Der Weg ist frei, wenn es zur Seite schwingt.',dreh:'Warte auf die Lücke.',pilz:'Pilze federn den Ball zurück.',rohr:'Triff die Röhre.',kanone:'Roll den Ball in die Kanone.',boost:'Der Streifen macht den Ball schnell.',teller:'Die Scheibe dreht den Ball mit.',schanze:'Mit Schwung über das Wasser.',ameisen:'Durch die Lücke. Die Ameisen tragen den Ball sonst zurück.',frosch:'Der Frosch spuckt den Ball über den Teich.',schlauch:'Mit viel Schwung durch den Looping.',glocke:'Die Glocke öffnet das Tor.',bluete:'Warte, bis die Rose aufgeht.',kelchmitte:'',sand:'Im Sand rollt der Ball schwer.',eis:'Auf Eis rollt er weiter.'};
 let demo=0;const MAUS=matchMedia('(hover:hover) and (pointer:fine)').matches;
 function tipps(erst){const t=save.tips;let s='';demo=0;if(!t[art]){s=mini()?MAUS?'Zeig auf dein Ziel, zieh zurück und lass los.':'Zieh mit dem Finger zurück und lass los.':MAUS?'Zeig auf dein Ziel, zieh zurück und lass los.':'Zieh zurück und ziele mit dem Fähnchen.';demo=1}
  else if(!mini()&&kl===6&&!t.putt){s='Achte auf das Gefälle.';t.putt=1}
@@ -116,6 +116,8 @@ function ereignis(e){const b=S.b,h=B.golf?GolfWelt.GK[L.welt.id]:GolfWelt.MK[L.w
  else if(e.t==='kegel'){e.o.bild.fall(e);ton('brick',1.1+Math.random()*.3);summ(10);B.streu(e.x,b.y+.1,e.z,{n:7,v:1.4,s:.045,f:[0xd9764a,0x7a4e34,0x5bb04a],l:.5})}
  else if(e.t==='alleneune'){const w=20;geld+=w;ruf('Alle neune!','gut',1500);ton('win');G.jubel=2;plus(e.x,b.y+.5,e.z,w)}
  else if(e.t==='glocke'){e.o.bild.knall();ton('ding',.7);ton('ding',1.05);summ(20);ruf('Das Tor ist offen','mittel',1200);B.streu(e.x,b.y+1,e.z,{n:16,v:1.6,s:.05,f:[0xffc93c,0xfff3c0],l:.7,kugel:1,g:2})}
+ else if(e.t==='erwischt'){const w=5;geld+=w;ton('bumper',1.25);plus(e.x,b.y+.5,e.z,w);G.jubel=Math.max(G.jubel,.6);B.streu(e.x,b.y+.2,e.z,{n:14,v:1.8,s:.06,f:[0x7a4e34,0x9a6a48,0xffc93c],l:.6})}
+ else if(e.t==='trag'){if(e.kg){geld+=10;ton('ding',1.3);ton('win');ruf('Die Königin hilft','mittel gut',1500);plus(e.x,b.y+.5,e.z,10);G.jubel=2}else{ton('lose',1.35,.6);G.gram=1.4;ruf('Hiergeblieben!','',1100)}summ(16)}
  else if(e.t==='rein'){ton('pop',.7);if(e.o.bild.lade)e.o.bild.lade();if(e.o.m==='frosch')ton('bump',1.2);B.ball.visible=false;B.sp.length=0}
  else if(e.t==='knall'){ton('bump');summ(40);B.wackel=1;if(e.o.bild.knall)e.o.bild.knall();B.ball.visible=true;B.streu(e.x,b.y+.5,e.z,{n:22,v:2.4,s:.12,f:[0xffffff,0xe6e0da,0xffc93c],l:.7,g:1,br:3,kugel:1})}
  else if(e.t==='raus'){ton('pop',1.15);B.ball.visible=true;schW=0;yaw=Math.atan2(b.vz,b.vx)}else if(e.t==='lande'){ton('bounce',.8);yaw=Math.atan2(b.vz,b.vx)}
@@ -128,7 +130,7 @@ let platschO=null,landeT=0,ruheT=0;
 // ---------- Eingelocht ----------
 const lob=()=>{const n=S.schlaege,d=n-L.par;return n===1?(mini()?'Ass!':'Hole-in-one!'):d<=-3?'Albatros!':d===-2?'Eagle!':d===-1?'Birdie!':d===0?'Par!':d===1?'Bogey':'Geschafft!'},sterne=()=>{const d=S.schlaege-L.par;return S.schlaege===1||d<0?3:d===0?2:1};
 let siegT=0,feuer=0,erst=false,gewinn=0;
-function sieg(){state='sieg';siegT=T;const n=S.schlaege,d=n-L.par,s=sterne();{const e=S.b.ein,g=B.golf?1.5:1;rein={x:e.x,z:e.z,y:B.ly+B.br,vx:e.vx*.75,vz:e.vz*.75,vy:Math.min(0,e.vy)-.6*g,n:0}}setTimeout(()=>{ton('win');ruf(lob(),d<=0||n===1?'gut':'',1450)},260);feuer=n===1?7:d<0?4:d===0?2:1;Etappe.sieg();G.jubel=d<=1||n===1?3.2:1.4;
+function sieg(){state='sieg';siegH=null;siegT=T;const n=S.schlaege,d=n-L.par,s=sterne();{const e=S.b.ein,g=B.golf?1.5:1;rein={x:e.x,z:e.z,y:B.ly+B.br,vx:e.vx*.75,vz:e.vz*.75,vy:Math.min(0,e.vy)-.6*g,n:0}}setTimeout(()=>{ton('win');ruf(lob(),d<=0||n===1?'gut':'',1450)},260);feuer=n===1?7:d<0?4:d===0?2:1;Etappe.sieg();G.jubel=d<=1||n===1?3.2:1.4;
  // Figur steht zur Feier neben dem Loch
  const a=yaw+PI/2,q=mini()?.85:2.4;let X=L.loch.x+Math.cos(a)*q,Z=L.loch.z+Math.sin(a)*q;if(mini()&&L.D.w(X,Z)<.15){X=L.loch.x-Math.cos(a)*q;Z=L.loch.z-Math.sin(a)*q}stand={x:X,z:Z,y:B.boden(X,Z),w:0,s:1};von=null;
  erst=false;gewinn=geld+(mini()?1:1.6)*[8,16,28][s-1];if(!frei()){const k=sk(level),b=buch();erst=!save.stars[k];save.stars[k]=Math.max(save.stars[k]||0,s);b.max=Math.max(b.max,level+1);gewinn*=1+Math.min(2.5,level/60);b.level=level;if(!erst)gewinn*=.5}else gewinn*=.6;gewinn=Math.round(gewinn);save.taler+=gewinn;save.nach=!frei();store()}
@@ -145,7 +147,10 @@ function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=
  const t0=performance.now(),el=$('wtal'),f=t=>{const k=cl((t-t0-300)/800,0,1);el.innerHTML=TI+'+'+zahl(gewinn*k);if(k<1&&!$('win').hidden)requestAnimationFrame(f)};f(t0)}
 
 // ---------- Kamera ----------
-let kabW=0,start=1,schW=0;const WEIT=()=>B.cam.aspect>1.2;
+// Steht eine Bande oder eine höhere Bahn vor dem Punkt? Dann schaut die Kamera steiler hinein.
+function verdecktP(px,py,pz,x,y,z){for(let i=1;i<18;i++){const u=i/18*.985,X=mix(px,x,u),Y=mix(py,y,u),Z=mix(pz,z,u),d=L.D.w(X,Z);if(d>-.3&&Y<L.H.w(X,Z)+(d<.03?.24:0))return true}return false}
+let heb=0;function hebe(dt,c,s,k,y,zielen){const b=S.b,P=[[b.x,b.y+.05,b.z]];if(zielen&&stand&&!von)P.push([stand.x,stand.y+.28,stand.z]);let z=.9;for(const h of[0,.3,.6]){const r=5.7*k*(1-.72*h),H=6.1*k*(1+.22*h);if(!P.some(p=>verdecktP(b.x-c*r,y+H,b.z-s*r,...p))){z=h;break}}heb+=(z-heb)*Math.min(1,dt*3)}
+let siegH=null,kabW=0,start=1,schW=0;const WEIT=()=>B.cam.aspect>1.2;
 function ueKnopf(){$('ueber').textContent=ueb?'Zum Ball':'Überblick';$('tipp').style.visibility=$('schl').style.visibility=ueb?'hidden':''}
 function uebersicht(v){const l=L.loch,s=L.start;if(mini()){const cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2,h=Math.max((L.z1-L.z0)*(WEIT()?1.3:.98),(L.x1-L.x0+1.5)/B.cam.aspect*1.05,6);B.blick(cx,h*.98,cz+h*.6,cx,0,cz+h*.02,v)}
  else{const dx=l.x-s.x,dz=l.z-s.z,d=Math.hypot(dx,dz)||1,u=T*.12,h=Math.max(34,d*(WEIT()?.62:.78)),cx=(l.x+s.x)/2,cz=(l.z+s.z)/2;B.blick(cx-dx/d*d*.62+Math.sin(u)*8,h,cz-dz/d*d*.62,cx+dx/d*d*.05,0,cz+dz/d*d*.05,v)}}
@@ -155,14 +160,14 @@ function kamera(dt){const b=S.b,w=WEIT();$('tipp').classList.toggle('zieht',!!zu
   if(mini()){const x=mix(L.loch.x,b.x,e),z=mix(L.loch.z,b.z,e),r=ri,h=mix(5.4,6.2,e);B.blick(x-r[0]*(5.2+e*.8),h,z-r[1]*(5.2+e*.8),x+r[0]*2.4*e,B.boden(x,z),z+r[1]*2.4*e,7,!start&&u<.02||start);start=0;return}
   const P=L.P,q=(1-e)*(P.length-1),i=Math.min(P.length-2,q|0),t=q-i,x=mix(P[i][0],P[i+1][0],t),z=mix(P[i][1],P[i+1][1],t),j=Math.max(0,i-4),dx=P[i+1][0]-P[j][0],dz=P[i+1][1]-P[j][1],l=Math.hypot(dx,dz)||1,H=mix(9,4,e)+Math.sin(e*PI)*13;B.blick(x-dx/l*17,B.boden(x,z)+H,z-dz/l*17,x+dx/l*4,B.boden(x,z)+1,z+dz/l*4,u<.02?99:4.2,start||u<.02);start=0;return}
  if(ueb&&state==='ziel'){uebersicht(4.5);return}
- if(state==='sieg'||state==='won'){const l=L.loch,u=(T-siegT)*.35,a=yaw+PI+.35+u*.5,r=mini()?(w?4.6:4.3):11,f=innerWidth<innerHeight?.55:.2;B.blick(l.x+Math.cos(a)*r,B.ly+r*.52,l.z+Math.sin(a)*r,l.x,B.ly+(state==='won'?-f*r*.35:.25*r*.2),l.z,2.6);return}
+ if(state==='sieg'||state==='won'){const l=L.loch,u=(T-siegT)*.35,a=yaw+PI+.35+u*.5,r=mini()?(w?4.6:4.3):11,f=innerWidth<innerHeight?.55:.2;if(siegH==null){siegH=.52;if(mini()&&stand)for(const h of[.52,.8,1.1,1.5]){siegH=h;const q=1-(h-.52)*.4;if(![a,a+.4,a+.9].some(w=>verdecktP(l.x+Math.cos(w)*r*q,B.ly+r*h,l.z+Math.sin(w)*r*q,stand.x,stand.y+.25,stand.z)))break}}const rq=r*(1-(siegH-.52)*.4);B.blick(l.x+Math.cos(a)*rq,B.ly+r*siegH,l.z+Math.sin(a)*rq,l.x,B.ly+(state==='won'?-f*r*.35:.25*r*.2),l.z,2.6);return}
  if(pauseT>0){if(!mini())return;return}
  const zielen=state==='ziel'||state==='schwung';let r=ri;
  // Beim Zielen steht das Bild still, damit Hand und Schläger zusammenpassen
  if(mini()){if(zielen&&!zug)yaw=wd(yaw,winkel(ri)+dreh,dt*(orbit?14:5));if(zug)return;
   // Auf einer Schiene schaut die Kamera schräg von der Seite, sonst sähe man den Looping nur als Strich
   const auf=S.weg&&S.weg.art==='schiene'&&!S.weg.o.zu?1:0;schW+=(auf-schW)*Math.min(1,dt*3);
-  const c=Math.cos(yaw+schW*.55),s=Math.sin(yaw+schW*.55),k=(w?1.02:1.04)*(state==='lauf'?1.05:1)*(1+schW*.12),v=Math.hypot(b.vx,b.vz),vor=zielen?2.5:2.3+Math.min(1.1,v*.16);const y=S.weg?Math.max(L.H.w(b.x,b.z),b.y-.2):L.H.w(b.x,b.z);B.blick(b.x-c*5.7*k,y+6.1*k,b.z-s*5.7*k,b.x+c*vor,y,b.z+s*vor,zielen?5:3.6);return}
+  const c=Math.cos(yaw+schW*.55),s=Math.sin(yaw+schW*.55),k=(w?1.02:1.04)*(state==='lauf'?1.05:1)*(1+schW*.12),v=Math.hypot(b.vx,b.vz),vor=zielen?2.5:2.3+Math.min(1.1,v*.16);const y=S.weg?Math.max(L.H.w(b.x,b.z),b.y-.2):L.H.w(b.x,b.z);hebe(dt,c,s,k,y,zielen);const zr=5.7*k*(1-.72*heb),zv=vor*(1-.45*heb);B.blick(b.x-c*zr,y+6.1*k*(1+.22*heb),b.z-s*zr,b.x+c*zv,y,b.z+s*zv,zielen?5:3.6);return}
  // Golf
  const putt=kl===6;
  if(zielen){if(putt&&zug)return;const a0=winkel(ri)+dreh,s=zug||state==='schwung'?Math.atan2(schuss.dz,schuss.dx):a0,d=diff(s,a0);yaw=wd(yaw,a0+(putt?0:zug?Math.sign(d)*Math.max(0,Math.abs(d)-.2):d),dt*(orbit?14:4));const c=Math.cos(yaw),sn=Math.sin(yaw);
