@@ -305,7 +305,7 @@ function draw(al){
 }
 function heldPos(){if(!cur)return null;if(state==='load'&&hop){const q=hop.from,t=Math.min(1,hop.t/.45),x=lerp(q.x,SX,t),y=lerp(q.y,SY,t)+Math.sin(t*Math.PI)*1.2;return{x,y}}
  if(aim)return K.pullPos(aim.p,aim.a);
- if(state==='ready'&&window.Coach&&Coach.zeigt('pull')){const q=(clock%2.4)/2.4,w=q<.45?q/.45:q<.7?1:Math.max(0,1-(q-.7)/.12);return K.pullPos(.75*w*w*(3-2*w),.6)} // macht das Ziehen vor
+ const vor=state==='ready'&&window.Coach&&Coach.zeigt('pull',7.2);if(vor){const q=(vor%2.4)/2.4,w=q<.45?q/.45:q<.7?1:Math.max(0,1-(q-.7)/.12);return K.pullPos(.75*w*w*(3-2*w),.6)} // macht das Ziehen vor
  return{x:SX,y:SY}}
 
 // ---------- Ablauf ----------
