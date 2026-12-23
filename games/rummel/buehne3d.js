@@ -4,12 +4,12 @@
 (()=>{
 const RP=globalThis.RP,T=globalThis.THREE;if(!T||/[?&]flach/.test(location.search))return;
 const D=RP.druck,TB=RP.T,S=RP.S,W=RP.W,HT=RP.HT,R=RP.R,PI=Math.PI,TAU=PI*2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
-const cvs=document.createElement('canvas');let ren;try{ren=new T.WebGLRenderer({canvas:cvs,antialias:true,powerPreference:'high-performance'})}catch(e){return}
+const cvs=document.createElement('canvas');let ren;try{ren=new T.WebGLRenderer({canvas:cvs,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return}
 cvs.id='cv3';cvs.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
 const AND=/Android/i.test(navigator.userAgent);let guete=/[?&]guete=(\d)/.test(location.search)?+RegExp.$1:AND?1:0;const FEST=/[?&]guete=/.test(location.search);
 const col=h=>new T.Color(h),B3=RP.b3={T,ren,cvs};
 ren.toneMapping=T.NeutralToneMapping;ren.toneMappingExposure=1.02;ren.outputColorSpace=T.SRGBColorSpace;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;
-const scene=new T.Scene();scene.background=col('#03131d');
+const scene=new T.Scene();
 const TH=Object.assign({key:'#cfe6ff',keyI:1.55,sky:'#a9dcff',ground:'#0b3a4c',hemi:.3,env:.8,gi:'#ffc078',giI:2.3,wand:'#0f7f8c',schl:['#ffd97a','#ff7fa0'],tisch:'#0a3a48',akzent:'#ff7f7a',grund:'#062a38'},(RP.TH||{}).d3);
 
 // ---------- Umgebung: dunkle Halle mit Lichtleisten, darin spiegeln sich Chrom, Lack und Kugel ----------
@@ -93,8 +93,9 @@ B3.netz=(g,m,o={})=>{const q=new T.Mesh(g,m);q.castShadow=o.wirf!==false;q.recei
 // ---------- Platte ----------
 const LOCH=B3.loch=[]; // runde Öffnungen in der Platte: [x,z,r]
 let platteT=null,platte=null;const platteM=B3.platteM=std({roughness:.24,metalness:0,envMapIntensity:.4,transparent:true,opacity:.86});platteM.depthWrite=true;
-function druck(){const c=D.platte(guete>1?2:2.7);if(platteT){platteT.image=c;platteT.dispose();platteT.needsUpdate=true;return}
+function druck(){const c=B3.platte(guete>1?2:2.7);if(platteT){platteT.image=c;platteT.dispose();platteT.needsUpdate=true;return}
  platteT=new T.CanvasTexture(c);platteT.colorSpace=T.SRGBColorSpace;platteT.anisotropy=8;platteT.flipY=false;platteM.map=platteT;platteM.needsUpdate=true}
+B3.neuDruck=()=>{if(gebaut)druck()};
 function bauPlatte(){const s=new T.Shape();s.moveTo(-14,-14);s.lineTo(W+14,-14);s.lineTo(W+14,HT+30);s.lineTo(-14,HT+30);s.lineTo(-14,-14);for(const[x,z,r]of LOCH){const h=new T.Shape();for(let i=0;i<=40;i++){const a=-i/40*TAU;i?h.lineTo(x+r*Math.cos(a),z+r*Math.sin(a)):h.moveTo(x+r,z)}s.holes.push(h)}
  const g=new T.ShapeGeometry(s,1),p=g.attributes.position,u=g.attributes.uv,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);p.setXYZ(i,x,0,z);u.setXY(i,x/W,z/HT);n.setXYZ(i,0,1,0)}const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i);I.setX(i,I.getX(i+1));I.setX(i+1,a)}
  platte=new T.Mesh(g,platteM);platte.receiveShadow=true;platte.renderOrder=-5;scene.add(platte)}
@@ -119,11 +120,11 @@ function waende(){const kante=(r,h)=>[[r,0],[r,h-1.6],[r*.82,h-.5],[r*.45,h],[-r
   if(w.style==='rail'){ // Kugelführung aus poliertem Blech mit zwei Drähten
    rein(M.dunkelblech,zug(pts,[[1.1,0],[1.1,14],[-1.1,14],[-1.1,0]]));rein(M.chrom,rohr(w.pts.map(p=>p3(p,15)),2,8));
    for(const q of[a,b])rein(M.chrom,at(new T.SphereGeometry(2.3,10,8),q[0],15.5,q[2]));continue}
-  rein(M.lack,zug(pts,kante(w.r+1.2,H)),(q,x,y,z,ny)=>{q.set(TH.wand);q.multiplyScalar(ny<.5?.3+.5*y/H:.8)});
-  for(const q of[a,b]){rein(M.lack,at(new T.CylinderGeometry(w.r+1.2,w.r+1.2,H,14),q[0],H/2-.1,q[2]),TH.wand);}}
+  rein(M.lack,zug(pts,kante(w.r+1.2,H)),(q,x,y,z,ny)=>{if(y>H-2){q.set(TH.kante||TH.wand);if(y<H-1)q.multiplyScalar(.7)}else q.set(TH.wand).multiplyScalar(.35+.55*y/H)});
+  for(const q of[a,b]){rein(M.lack,at(new T.CylinderGeometry(w.r+1.2,w.r+1.2,H,14),q[0],H/2-.1,q[2]),(c,x,y)=>c.set(y>H-2?TH.kante||TH.wand:TH.wand).multiplyScalar(y>H-2?1:.35+.55*y/H));}}
  for(const q of TB.posts)B3.pfosten(q[0],q[1],q[2]*.8);
  for(const q of TB.topPosts)B3.pfosten(q[0],q[1],4.6);
- for(const[x,z]of[[87,518],[289,518],[127,512],[250,512],[41,862],[335,862],[212,448]])B3.pfosten(RP.X(x),z,4.6);
+ for(const[x,z]of[[41,556],[335,556]])B3.pfosten(x,z,4.4);for(const[x,z]of[[57,357],[319,357],[108,353],[236,347],[277,353]]){rein(M.gummi,at(new T.TorusGeometry(5.6,2.6,10,22),x,10,z,PI/2));rein(M.gold,at(dreh([[0,3.4],[2.6,2.8],[4.4,0]],18),x,H,z))}
  // Tore: Drahtbügel
  for(const t of[TB.loopGate,TB.plungeGate])rein(M.chrom,rohr([[t.ax,2,t.ay],[t.ax,20,t.ay],[(t.ax+t.bx)/2,24,(t.ay+t.by)/2],[t.bx,20,t.by],[t.bx,2,t.by]],1,6))}
 // Gehäuse: Seitenwangen mit Chromleiste, Rückwand, Schürze unten
@@ -132,20 +133,20 @@ function kasten(){const c=TH.tisch;
   for(let z=30;z<HT;z+=130)rein(M.gold,at(dreh([[0,2],[2.2,1.6],[3,0]],14),x,35.4,z))}
  rein(M.lack,at(new T.RoundedBoxGeometry(W+54,80,16,3,4),W/2,8,-18),c);rein(M.chrom,at(new T.RoundedBoxGeometry(W+54,6,12,3,3),W/2,49,-18));
  // Schürze: schräges Schild unter den Flippern, links Hinweistext, rechts Abschuss
- const sc=new T.Shape();sc.moveTo(12,1108);sc.lineTo(12,1036);sc.lineTo(104,1066);sc.lineTo(272,1066);sc.lineTo(362,1036);sc.lineTo(362,1108);sc.lineTo(12,1108);
+ const sc=new T.Shape();sc.moveTo(12,HT+50);sc.lineTo(12,HT-64);sc.lineTo(104,HT-34);sc.lineTo(272,HT-34);sc.lineTo(362,HT-64);sc.lineTo(362,HT+50);sc.lineTo(12,HT+50);
  const g=new T.ExtrudeGeometry(sc,{depth:9,bevelEnabled:true,bevelSize:2.5,bevelThickness:2.5,bevelSegments:4});g.applyMatrix4(new T.Matrix4().makeRotationX(PI/2));g.translate(0,22,0);const I=index(g);rein(M.lack,I,c);
- rein(M.chrom,rohr([[10,24.5,1036],[104,24.5,1064.5],[272,24.5,1064.5],[364,24.5,1036]],1.7,8));
- for(const[x,z]of[[22,1050],[352,1050]])rein(M.gold,at(dreh([[0,2.2],[2.4,1.7],[3.4,0]],14),x,24,z));
+ rein(M.chrom,rohr([[10,24.5,HT-64],[104,24.5,HT-35.5],[272,24.5,HT-35.5],[364,24.5,HT-64]],1.7,8));
+ for(const[x,z]of[[22,HT-50],[352,HT-50]])rein(M.gold,at(dreh([[0,2.2],[2.4,1.7],[3.4,0]],14),x,24,z));
 }
-function birnen(){const L=[[70,868,88,0],[92,914,80,0],[25,930,78,0],[70,985,86,0],[24,790,92,0],[30,720,96,0]];for(const[x,z,r,g]of L){BIRNEN.push([x,z,r,g],[MX(x),z,r,g])}
- for(const[x,z,r]of[[78,528,92],[136,520,84],[242,520,84],[299,528,92],[62,600,88],[312,600,88],[90,372,70],[70,452,66],[288,455,72],[300,385,66],[146,372,46],[200,430,44]])BIRNEN.push([RP.X(x),z,r,1]);
- for(const[x,z,r]of[[66,300,105],[310,300,105],[64,215,95],[312,215,95],[112,96,92],[264,96,92],[188,62,96],[26,330,80],[348,330,80]])BIRNEN.push([RP.X(x),z,r,2]);
+function birnen(){for(const[x,z,r]of[[70,558,92],[92,604,84],[25,620,80],[70,675,90],[22,520,80]])BIRNEN.push([x,z,r,0],[MX(x),z,r,0]);
+ for(const[x,z,r]of[[57,380,84],[319,380,84],[108,374,78],[277,374,80],[236,368,60],[152,352,60],[224,352,50],[22,450,80],[354,450,80],[129,330,40]])BIRNEN.push([x,z,r,1]);
+ for(const[x,z,r]of[[72,205,110],[304,205,110],[112,90,96],[264,90,96],[188,150,100],[100,232,70],[290,236,70],[26,320,76],[350,320,76],[188,40,90],[256,280,50]])BIRNEN.push([x,z,r,2]);
  for(const[x,z]of BIRNEN){rein(M.birne,at(new T.SphereGeometry(1.7,12,8),x,2.4,z));rein(M.dunkelblech,at(dreh([[1.6,1.8],[2.4,1],[2.8,0]],12),x,0,z))}}
 const MX=x=>376-x;
 function schleudern(){TB.slingPoly.forEach((p,k)=>{const cx=(p[0][0]+p[1][0]+p[3][0])/3,cy=(p[0][1]+p[1][1]+p[3][1])/3,ein=(q,f)=>[cx+(q[0]-cx)*f,cy+(q[1]-cy)*f];
  const s=new T.Shape(),Q=[p[0],p[1],p[2],p[3]].map(q=>ein(q,.96));Q.forEach((q,i)=>i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1]));s.lineTo(Q[0][0],Q[0][1]);
  const dk=(z,h,m,f,c)=>{const g=new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSize:1.6,bevelThickness:1.4,bevelSegments:3});g.applyMatrix4(new T.Matrix4().makeRotationX(PI/2));g.translate(0,z+h,0);rein(m,g,c)};
- dk(1.5,3,M.lack,1,TH.tisch);dk(H-3,2.2,M.kante,1,TH.akzent);{const g=new T.ShapeGeometry(s),p=g.attributes.position,u=g.attributes.uv,x0=Math.min(...Q.map(q=>q[0])),x1=Math.max(...Q.map(q=>q[0]));for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);u.setXY(i,k?(x1-x)/(x1-x0):(x-x0)/(x1-x0),1-(z-838)/110);p.setXYZ(i,x,H+1.75,z)}const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i);I.setX(i,I.getX(i+1));I.setX(i+1,a)}g.computeVertexNormals();const m=B3.netz(g,B3.schlM[k],{wirf:false});}
+ dk(1.5,3,M.lack,1,TH.tisch);dk(H-3,2.2,M.kante,1,TH.akzent);{const g=new T.ShapeGeometry(s),p=g.attributes.position,u=g.attributes.uv,x0=Math.min(...Q.map(q=>q[0])),x1=Math.max(...Q.map(q=>q[0]));for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);u.setXY(i,k?(x1-x)/(x1-x0):(x-x0)/(x1-x0),1-(z-528)/110);p.setXYZ(i,x,H+1.75,z)}const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i);I.setX(i,I.getX(i+1));I.setX(i+1,a)}g.computeVertexNormals();const m=B3.netz(g,B3.schlM[k],{wirf:false});}
  const e=[p[0],p[1],p[3]];e.forEach(q=>rein(M.chrom,at(dreh([[0,H+6],[1.8,H+5.6],[2.8,H+4],[2.4,H+2],[1.9,1],[3.6,0]],14),ein(q,.9)[0],0,ein(q,.9)[1])));
  // Gummiband
  const g0=e.map(q=>ein(q,1.03)),L=[...g0,g0[0]],P=[];for(let i=0;i<3;i++)for(let j=0;j<8;j++)P.push([mix(L[i][0],L[i+1][0],j/8),11,mix(L[i][1],L[i+1][1],j/8)]);P.push(P[0].slice());
@@ -160,38 +161,37 @@ function flipperBau(){for(const f of TB.flips){const g=new T.Group(),h=15,Lf=f.l
 // Beschriftete Fallziele
 function schild(w,h,mal,sc=6){const c=document.createElement('canvas');c.width=w*sc;c.height=h*sc;const g=c.getContext('2d');g.scale(sc,sc);mal(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return{t,c,g,mal:f=>{g.clearRect(0,0,w,h);f(g,w,h);t.needsUpdate=true}}}
 B3.schild=schild;
-function zieleBau(){const wd=D.WORD;TB.drops.forEach((d,i)=>{const s=schild(14,20,(g,w,h)=>{const r=g.createLinearGradient(0,0,0,h);r.addColorStop(0,'#ffffff');r.addColorStop(1,'#ffe3cf');g.fillStyle=r;g.fillRect(0,0,w,h);g.fillStyle=TH.akzent;g.fillRect(0,0,w,2.4);g.fillRect(0,h-2.4,w,2.4);g.fillStyle='#7a2433';g.font='800 12.5px Spielschrift,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(wd[i],w/2,h/2+.8)},8);
+function zieleBau(){if(B3.schalen)return B3.schalen(drops);const wd=D.WORD;TB.drops.forEach((d,i)=>{const s=schild(14,20,(g,w,h)=>{const r=g.createLinearGradient(0,0,0,h);r.addColorStop(0,'#ffffff');r.addColorStop(1,'#ffe3cf');g.fillStyle=r;g.fillRect(0,0,w,h);g.fillStyle=TH.akzent;g.fillRect(0,0,w,2.4);g.fillRect(0,h-2.4,w,2.4);g.fillStyle='#7a2433';g.font='800 12.5px Spielschrift,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(wd[i],w/2,h/2+.8)},8);
   const m=std({map:s.t,roughness:.25,envMapIntensity:.7}),box=new T.Group();B3.netz(farbe(new T.RoundedBoxGeometry(14,21,4.5,2,1.2),'#fff'),M.lack,{in:box});const v=B3.netz(new T.PlaneGeometry(12.6,18.6),m,{in:box,wirf:false});v.position.z=2.35;
   // leicht nach hinten geneigt, damit der Buchstabe von oben lesbar ist
   const top=B3.netz(new T.PlaneGeometry(12.6,4),m,{in:box,wirf:false});top.visible=false;box.position.set(d.x,11,448);box.rotation.x=-.32;scene.add(box);drops.push(box)})}
 // Rampen: eigene Höhenlinie, die Kugel fährt genau darauf
 const HO=B3.hoehe={};
-function rampen(){for(const id in TB.ramps){const r=TB.ramps[id],P=r.path,top=id==='A'?62:74,cr=r.crest,Lg=P.len,end=id==='A'?22:9;
- HO[id]=s=>s<cr?top*sst(-cr*.12,cr*1.02,s)-top*sst(-cr*.12,cr*1.02,0)*(1-s/cr):mix(top,end,Math.pow((s-cr)/(Lg-cr),id==='A'?.75:.9));
- const n=Math.round(Lg/4),pt=(i,dy=0)=>{const s=i/n*Lg,p=RP.at(P,s);return[p[0],HO[id](s)+dy,p[1]]},bis=id==='A'?Math.round(cr/Lg*n)+6:n,all=Array.from({length:n+1},(_,i)=>pt(i));
- const bahn=all.slice(0,bis+1),w=12.5,wh=13;
+function rampen(){for(const id in TB.ramps){const r=TB.ramps[id],P=r.path,top=58,cr=r.crest,Lg=P.len,end=20;
+ HO[id]=s=>s<cr?top*sst(-cr*.12,cr*1.02,s)-top*sst(-cr*.12,cr*1.02,0)*(1-s/cr):mix(top,end,Math.pow((s-cr)/(Lg-cr),.8));
+ const n=Math.round(Lg/4),pt=(i,dy=0)=>{const s=i/n*Lg,p=RP.at(P,s);return[p[0],HO[id](s)+dy,p[1]]},bis=Math.round(cr/Lg*n)+10,all=Array.from({length:n+1},(_,i)=>pt(i));
+ const bahn=all.slice(0,bis+1),w=14.5,wh=14;
  const wanne=[];for(let j=0;j<=14;j++){const a=-PI/2*1.0+PI*j/14;wanne.push([w*Math.cos(a+PI/2),wh*(1-Math.sin(a+PI/2))+1])}wanne.reverse();
- const gl=B3.glas((TH.rampe||{})[id]||'#36d6cf',.4,{side:T.DoubleSide,rand:.4,envMapIntensity:.8});
+ const gl=B3.glas((TH.rampe||{})[id]||'#36d6cf',.5,{side:T.DoubleSide,rand:.5,envMapIntensity:.9,emissive:col((TH.rampe||{})[id]||'#36d6cf'),emissiveIntensity:.42});
  rein(gl,zug(bahn,[[w,wh+2],[w,4],[w*.72,1.2],[w*.3,.3],[-w*.3,.3],[-w*.72,1.2],[-w,4],[-w,wh+2]]));
- for(const k of[-1,1])rein(M.kante,rohr(zug(bahn,[[k*w,wh+2.6]]).attributes.position.array.reduce((o,v,i)=>{i%3?o[o.length-1].push(v):o.push([v]);return o},[]),1.15,8),(TH.rampe||{})[id]||'#36d6cf');
+ for(const k of[-1,1])rein(M.kante,rohr(zug(bahn,[[k*w,wh+2.6]]).attributes.position.array.reduce((o,v,i)=>{i%3?o[o.length-1].push(v):o.push([v]);return o},[]),1.7,8),(TH.rampe||{})[id]||'#36d6cf');
  // Einfahrt: Chromklappe und Bogen
  const e=RP.at(P,2),an=Math.atan2(e[2],-e[3]);const bg=[];for(let j=0;j<=16;j++){const a=PI*j/16;bg.push([Math.cos(a)*(w+4),4+Math.sin(a)*32,0])}
  const bo=rohr(bg,2.4,10);at(bo,r.mx,0,r.my-8,0,-an,0);rein(M.gold,bo);
- if(id==='A'){ // Rückweg als Drahtbahn: vier Drähte und Bügel
+ { // Rückweg als Drahtbahn: vier Drähte und Bügel
   const lauf=all.slice(bis-1);for(const[a,b]of[[8,2.2],[-8,2.2]])rein(M.chrom,rohr(zug(lauf,[[a,b]]).attributes.position.array.reduce((o,v,i)=>{i%3?o[o.length-1].push(v):o.push([v]);return o},[]),1.7,8));
   for(let i=8;i<lauf.length;i+=17){const c=[];for(let j=0;j<=10;j++){const a=PI+PI*j/10;c.push([8*Math.cos(a),2.2+4*Math.sin(a)])}const q=[lauf[i-1],lauf[i],lauf[i+1]||lauf[i]],l=hyp(q[2][0]-q[0][0],q[2][2]-q[0][2])||1,tx=(q[2][0]-q[0][0])/l,tz=(q[2][2]-q[0][2])/l;rein(M.chrom,rohr(c.map(v=>[q[1][0]+tz*v[0],q[1][1]+v[1],q[1][2]-tx*v[0]]),1,6))}}
  // Stützen
- const st=(id==='A'?[.3,.52,.72,.93]:[.33,.62,.97]);for(const u of st){const i=Math.round(u*n),q=all[i];if(q[1]<14)continue;rein(M.chrom,at(new T.CylinderGeometry(1.5,1.5,q[1],10),q[0]+(id==='A'?-10:10),q[1]/2,q[2]))}}}
+ const st=[.34,.56,.78,.95];for(const u of st){const i=Math.round(u*n),q=all[i];if(q[1]<14)continue;rein(M.chrom,at(new T.CylinderGeometry(1.5,1.5,q[1],10),q[0]+(id==='A'?10:-10),q[1]/2,q[2]))}}}
 
 // Tafeln: Lampeneinsätze, die an sind, liegen als leuchtende Folie auf dem Druck
 const EIN=[];
 function einsaetze(){const f=(kind,i,x,z,w,h,mal,licht0,r)=>{const s=schild(w,h,(g)=>{g.translate(w/2,h/2);mal(g)},5),m=new T.MeshBasicMaterial({map:s.t,transparent:true,opacity:0,depthWrite:false,toneMapped:false}),q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.rotation.x=-PI/2;q.position.set(x,.35,z);q.renderOrder=1;scene.add(q);EIN.push({kind,i,x,z,m,q,c:licht0,r})};
- const I=D.insert;for(const[id,x,y,rot]of D.ARROWS)f('shot',id,x,y,46,46,g=>I(g,'arrow',0,0,D.SHOTC[id],true,{rot,s:.88}),D.SHOTC[id],34);
- D.RIDES.forEach(([x,y],i)=>f('ride',i,x,y,48,48,g=>{I(g,'dot',0,0,D.P.rideCols[i],true,{r:15});D.icon(g,i,0,0,'#fff')},D.P.rideCols[i],36));
- for(let i=2;i<=6;i++)f('x',i,148+(i-2)*20,870,24,24,g=>{I(g,'dot',0,0,D.C.gold,true,{r:7.5});D.label(g,i+'x',0,.5,{size:8,col:'#5a2e0c',lw:0,sp:0})},D.C.gold,14);
- f('saver',0,188,966,34,34,g=>I(g,'dot',0,0,'#7ee081',true,{r:11}),'#7ee081',24);for(const k of[0,1])f('kick',k,k?350:26,892,26,26,g=>I(g,'dot',0,0,D.C.red,true,{r:8}),D.C.red,20);
- TB.lanes.forEach((l,i)=>f('lane',i,l.x,l.y+26,24,24,g=>I(g,'dot',0,0,D.C.gold,true,{r:7}),D.C.gold,18));
- TB.drops.forEach((d,i)=>f('drop',i,d.x,470,22,22,g=>I(g,'dot',0,0,'#7ee081',true,{r:6.5}),'#7ee081',13))}
+ const I=D.insert;for(const[id,x,y,rot,c]of B3.PFEILE)f('shot',id,x,y,42,46,g=>I(g,'arrow',0,0,c,true,{rot,s:.8}),c,32);
+ B3.PERLEN.forEach(([x,y],i)=>f('ride',i,x,y,44,44,g=>{I(g,'dot',0,0,D.P.rideCols[i],true,{r:14});D.icon(g,i,0,0,'#fff')},D.P.rideCols[i],34));
+ for(let i=2;i<=6;i++)f('x',i,148+(i-2)*20,B3.XZ,24,24,g=>{I(g,'dot',0,0,D.C.gold,true,{r:7.5});D.label(g,i+'x',0,.5,{size:8,col:'#5a2e0c',lw:0,sp:0})},D.C.gold,14);
+ f('saver',0,188,HT-134,34,34,g=>I(g,'dot',0,0,'#7ee081',true,{r:11}),'#7ee081',24);for(const k of[0,1])f('kick',k,k?350:26,HT-208,26,26,g=>I(g,'dot',0,0,D.C.red,true,{r:8}),D.C.red,20);
+ TB.lanes.forEach((l,i)=>f('lane',i,l.x,l.y+26,24,24,g=>I(g,'dot',0,0,D.C.gold,true,{r:7}),D.C.gold,18))}
 
 // ---------- Kugel: Chrom, in dem sich die Platte unter ihr mitbewegt ----------
 const BV=R*1.2; // Kugel etwas größer als in der Physik, damit sie immer gut zu sehen ist
@@ -207,10 +207,10 @@ let feder,knauf,mess;
 function abschuss(){const P=[];for(let i=0;i<=150;i++){const a=i/150*TAU*10;P.push([6.2*Math.cos(a),i/150,6.2*Math.sin(a)])}
  const g=rohr(P.map(p=>[p[0],p[2],p[1]*60]),1.1,6);feder=B3.netz(g,M.chrom);feder.position.set(TB.plunger.x,9,0);
  knauf=B3.netz(at(dreh([[0,5],[5,4.6],[8,2.6],[8.6,0],[8,-2],[0,-3]],24),0,0,0,PI/2),M.gummi);
- mess=schild(12,120,()=>{},4);mess.m=new T.Mesh(new T.PlaneGeometry(12,120),new T.MeshBasicMaterial({map:mess.t,transparent:true,toneMapped:false,depthWrite:false}));mess.m.rotation.x=-PI/2;mess.m.position.set(TB.plunger.x,24,958);mess.m.renderOrder=5;scene.add(mess.m)}
+ mess=schild(12,120,()=>{},4);mess.m=new T.Mesh(new T.PlaneGeometry(12,120),new T.MeshBasicMaterial({map:mess.t,transparent:true,toneMapped:false,depthWrite:false}));mess.m.rotation.x=-PI/2;mess.m.position.set(TB.plunger.x,24,HT-142);mess.m.renderOrder=5;scene.add(mess.m)}
 // Hinweis auf der Schürze
 let hin,hinK='';
-function hinweis(){hin=schild(236,38,()=>{},5);const m=new T.Mesh(new T.PlaneGeometry(236,38),new T.MeshBasicMaterial({map:hin.t,transparent:true,toneMapped:false,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(188,26,1086);m.renderOrder=2;scene.add(m);hin.m=m}
+function hinweis(){hin=schild(236,38,()=>{},5);const m=new T.Mesh(new T.PlaneGeometry(236,38),new T.MeshBasicMaterial({map:hin.t,transparent:true,toneMapped:false,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(188,26,HT-14);m.renderOrder=2;scene.add(m);hin.m=m}
 const HTX=()=>{const G=RP.G,k=RP.kbd;if(RP.tour)return[k?'Taste drücken zum Spielen':'Tippen zum Spielen',''];if(G.state==='plunge')return G.pull?[k?'Pfeil hoch nimmt Kraft weg':'Runter ist stärker, hoch sanfter',k?'Esc bricht ab':'Ganz zurück bricht ab']:[k?'Leertaste halten':'Tippen und halten','Kurz ist sanft, lang ist stark'];
  if(G.state==='play'&&G.ball===1&&S.time<9&&!k)return['Links tippen      Rechts tippen',''];return[(RP.TH||{}).title||'Rummelplatz','']};
 function hinUpd(){const[a,b]=HTX(),k=a+b;if(k===hinK)return;hinK=k;hin.mal((g,w,h)=>{g.textAlign='center';g.textBaseline='middle';const f=(t,y,s,c)=>{g.font='800 '+s+'px Spielschrift,serif';while(g.measureText(t).width>w-8&&s>7){s-=.5;g.font='800 '+s+'px Spielschrift,serif'}g.fillStyle='rgba(0,16,24,.75)';g.fillText(t,w/2,y+1);g.fillStyle=c;g.fillText(t,w/2,y)};if(b){f(a,11,16,'#fff3d2');f(b,28,12.5,'#ffd98a')}else f(a,18,17,'#ffe3a0')})}
@@ -226,17 +226,21 @@ function lichtspiel(dt){let a=1,b=1,c=1;if(show){show.t+=dt;const u=show.t/show.
 const welle=(z,x)=>{if(!show)return 0;const u=show.t/show.d,f=Math.min(1,(1-u)*3);if(show.art==='blitz')return f*(.5+.5*Math.cos(show.t*15+((x+z)|0)%2*PI));const p=((show.t*1.5+z/HT)%1+1)%1;return f*Math.exp(-Math.pow((p-.5)*7,2))};
 
 // ---------- Kamera ----------
-const NEIG=.46,FOV=24,kam=new T.PerspectiveCamera(FOV,1,200,6000);qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));
-const cam=RP.cam;let vh=800,hoch=1500,maxY=300,breit=0,hoehe=0,dpr=1,lx=0;const UNT=1114,OB=-34;
-function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const f=FOV*PI/360,q=Math.tan(f)*kam.aspect;hoch=(RP.wide?214:201)/q*Math.cos(NEIG-f)/Math.cos(f);vh=hoch*(Math.tan(NEIG+f)-Math.tan(NEIG-f));if(vh>UNT-OB){hoch*=(UNT-OB)/vh;hoch*=1;vh=UNT-OB}kam.updateProjectionMatrix();maxY=Math.max(0,UNT-OB-vh)}
-function kamera(dt){const G=RP.G;let ty=maxY,live;const H0=1.2,H1=1.6,UP=1.3;
- if(RP.tour&&maxY<60)RP.tour=null;
- if(RP.tour){const u=RP.tour;u.t+=dt;const c=u.t%(H0+u.dur+H1+UP);let p=c<H0?0:c<H0+u.dur?(c-H0)/u.dur:c<H0+u.dur+H1?1:1-(c-H0-u.dur-H1)/UP;cam.y=maxY*sst(0,1,p);cam.vy=0;cam.sx=cam.sy=0}
- else{live=S.balls.filter(b=>b.st!=='lost'&&!(b.st==='plunger'&&S.balls.length>1));if(G.cup)ty=cam.y;else if(live.length){let low=live[0];for(const b of live)if(b.y>low.y)low=b;const lead=low.st==='free'?cl(low.vy*.1,-90,90):low.st==='ride'?-40:0;ty=low.y-OB+lead-vh*.5;if(low.y>HT-vh*.62||low.st==='plunger')ty=maxY}
-  ty=cl(ty,0,maxY);cam.vy+=((ty-cam.y)*38-cam.vy*12.5)*dt;cam.y+=cam.vy*dt;if(cam.y<0){cam.y=0;cam.vy=0}if(cam.y>maxY){cam.y=maxY;cam.vy=0}
-  if(cam.shake>0){cam.sx=(Math.random()-.5)*cam.shake;cam.sy=(Math.random()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-dt*30)}else cam.sx=cam.sy=0}
- const zo=cam.y+OB,f=FOV*PI/360,cz=zo+hoch*Math.tan(NEIG+f);kam.position.set(W/2-6+cam.sx,hoch,cz+cam.sy);kam.rotation.set(-PI/2+NEIG,0,0);
- const mz=zo+vh*.5;key.target.position.set(W/2,0,mz);key.position.set(W/2-250,620,mz-330);const s=key.shadow.camera;if(s._v!==vh){s._v=vh;s.left=-330;s.right=330;s.top=vh*.62;s.bottom=-vh*.6;s.near=100;s.far=1500;s.updateProjectionMatrix()}}
+const NEIG=.50,FOV=22,kam=new T.PerspectiveCamera(FOV,1,200,6000);qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));
+const cam=RP.cam;let vh=800,breit=0,hoehe=0,dpr=1;const maxY=0,UNT=HT+12,HI=-14,MX0=191;
+// Der ganze Tisch passt immer ins Bild: unten stößt er an den Rand, oben ist Platz für die Rückwand
+function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const f=FOV*PI/360,tf=Math.tan(f),c=Math.cos(NEIG),s=Math.sin(NEIG);
+ // Kamera über Punkt p auf der Platte: Abstand d entlang der Blickrichtung
+ const setz=d=>{kam.position.set(MX0,d*c,0+d*s);kam.rotation.set(-PI/2+NEIG,0,0);kam.updateProjectionMatrix();kam.updateMatrixWorld()};
+ const v=new T.Vector3(),pr=(x,y,z)=>v.set(x,y,z).project(kam);let lo=600,hi=6000;
+ for(let i=0;i<40;i++){const d=(lo+hi)/2;setz(d);const u=pr(MX0,0,UNT-400).y,o=pr(MX0,w>h*.62?B3.RUECK+26:B3.RUECK,HI-400).y,br=Math.abs(pr(MX0+212,20,UNT-400).x);if(br<1&&(o-u)<2)hi=d;else lo=d}
+ setz(hi);let a=-900,b=900;for(let i=0;i<40;i++){const z=(a+b)/2;kam.position.z=hi*s+z;kam.updateMatrixWorld();if(pr(MX0,0,UNT).y<-1)a=z;else b=z}
+ {const o=pr(MX0,B3.RUECK,HI).y,rest=1-o;if(rest>0&&w>h*.7)kam.position.z-=0}
+ kam.userData.z=kam.position.z;vh=HT}
+function kamera(dt){cam.y=0;RP.tour=null;if(cam.shake>0){cam.sx=(Math.random()-.5)*cam.shake;cam.sy=(Math.random()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-dt*30)}else cam.sx=cam.sy=0;
+ kam.position.x=MX0+cam.sx;kam.position.z=kam.userData.z+cam.sy;
+ key.target.position.set(W/2,0,HT/2);key.position.set(W/2-260,640,HT/2-300);const s=key.shadow.camera;if(!s._v){s._v=1;s.left=-300;s.right=300;s.top=470;s.bottom=-470;s.near=100;s.far=1500;s.updateProjectionMatrix()}}
+B3.RUECK=60;
 B3.kam=kam;
 
 // ---------- Effekte ----------
@@ -260,7 +264,7 @@ function groesse(){const w=breit,h=hoehe,p=Math.min(dpr,GU[guete][1]),k=w+'x'+h+
 RP.prerender=(w,h,d)=>{D.merk(w,h,d);sicht(w,h);dpr=d;if(!cvs.parentNode){const c=document.getElementById('cv');c.parentNode.insertBefore(cvs,c);c.style.display='none'}
  druck();if(!gebaut){gebaut=true;belicht(platteM,2.6);B3.schlDruck();rampen();waende();schleudern();birnen();if(B3.tisch)B3.tisch(B3);bauPlatte();backen(true);kasten();backen(false);lichtkarte();flipperBau();zieleBau();einsaetze();abschuss();hinweis();for(let i=0;i<4;i++)baelle.push(kugel());baelle.forEach(b=>b.userData.u.uPl.value=platteT);gueteSetzen()}
  hinK='';groesse();cam.y=Math.min(cam.y,maxY)};
-RP.view=()=>({w:breit,h:hoehe,vh});
+RP.view=()=>({w:breit,h:hoehe,vh:HT});
 // Höhe der Kugel über der Platte
 function kugelY(b,x,z){if(b.st==='ride'&&b.ramp&&!b.alt&&HO[b.ramp.id])return HO[b.ramp.id](cl(b.s,0,b.path.len))+R+1;if(b.st==='held')return-2;return R}
 
@@ -272,11 +276,11 @@ B3.info=()=>({guete,calls:ren.info.render.calls,tri:ren.info.render.triangles});
 // ---------- Ein Bild ----------
 RP.draw=(g0,alpha,dt)=>{if(!gebaut)return;const G=RP.G;uhr+=dt;B3.uhr=uhr;ln=0;messen(dt);kamera(dt);
  // Lampen
- lichtspiel(dt);for(const e of EIN){const l=Math.max(D.lit(e.kind,e.i),welle(e.z,e.x));e.m.opacity=l;e.q.visible=l>.01;if(l>.05){licht(e.c,e.x,.8,e.z,e.r*1.25,l*.5,true)}}
+ lichtspiel(dt);for(const e of EIN){const l=Math.max(B3.lit(e.kind,e.i),welle(e.z,e.x));e.m.opacity=l;e.q.visible=l>.01;if(l>.05){licht(e.c,e.x,.8,e.z,e.r*1.25,l*.5,true)}}
  // Flipper
  TB.flips.forEach((f,i)=>{flips[i].rotation.y=-(f.pa+(f.a-f.pa)*alpha)});
  // Fallziele
- TB.drops.forEach((d,i)=>{const q=drops[i],z=d.up?11:-13;q.position.y+=(z-q.position.y)*Math.min(1,dt*(d.up?9:26))});
+ TB.drops.forEach((d,i)=>{const q=drops[i],z=d.up?B3.schalen?0:11:B3.schalen?-34:-13;q.position.y+=(z-q.position.y)*Math.min(1,dt*(d.up?9:26))});
  // Schleudergummi schlägt aus
  for(const q of HA){if(q.t<=0&&!q.an)continue;q.an=q.t>0;B3.schlM[q.k].emissiveIntensity=.3*B3.gi.x+Math.max(0,q.t)*1.2;const a=q.q.geometry.attributes.position,s=TB.slings[q.k],dx=s.bx-s.ax,dz=s.by-s.ay,L=dx*dx+dz*dz,l=Math.sqrt(L),nx=(q.k?-1:1)*Math.abs(dz)/l,nz=-Math.abs(dx)/l,k=Math.max(0,q.t);for(let i=0;i<a.count;i++){const x=q.P0[i*3],z=q.P0[i*3+2],u=((x-s.ax)*dx+(z-s.ay)*dz)/L,ab=Math.abs((x-s.ax)*nx+(z-s.ay)*nz),v=u>0&&u<1&&ab<9?Math.sin(u*PI)*8*Math.sin(k*PI):0;a.setXYZ(i,x+nx*v,q.P0[i*3+1],z+nz*v)}a.needsUpdate=true;q.t-=dt*6}
  // Abschuss
