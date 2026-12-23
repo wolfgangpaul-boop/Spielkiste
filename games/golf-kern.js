@@ -256,7 +256,7 @@ class Spiel{
   // Banden
   let d=L.D.w(b.x,b.z);if(d<r){L.D.grad(b.x,b.z,g);const l=Math.hypot(g[0],g[1])||1,nx=g[0]/l,nz=g[1]/l,vn=b.vx*nx+b.vz*nz;b.x+=nx*(r-d);b.z+=nz*(r-d);if(vn<0){b.vx-=1.76*vn*nx;b.vz-=1.76*vn*nz;if(vn<-.35)this.ereignis('bande',{v:-vn,x:b.x-nx*r,z:b.z-nz*r})}}
   // Höhe: fliegt, wenn der Boden schneller wegfällt als der Ball
-  const bo=L.H.w(b.x,b.z)+r;if(b.luft){b.y+=b.vy*h;if(b.y<=bo){L.H.grad(b.x,b.z,g);const vb=b.vx*g[0]+b.vz*g[1],re=b.vy-vb;b.y=bo;if(re<-1.1){b.vy=vb-re*.34;b.vx*=.94;b.vz*=.94;this.ereignis('auf',{v:-re,x:b.x,z:b.z})}else{b.luft=false;b.vy=0}if(boden(L,b.x,b.z)==='wasser'&&!(L.trag&&this.traeger(b.x,b.z))){this.zurueck('platsch');return}}}
+  const bo=L.H.w(b.x,b.z)+r;if(b.luft){b.y+=b.vy*h;if(b.y<=bo){L.H.grad(b.x,b.z,g);const vb=b.vx*g[0]+b.vz*g[1],re=b.vy-vb;b.y=bo;if(re<-1.1){if(L.hand){const q=1.34*re/(1+g[0]*g[0]+g[1]*g[1]);b.vy-=q;b.vx=(b.vx+q*g[0])*.94;b.vz=(b.vz+q*g[1])*.94}else{b.vy=vb-re*.34;b.vx*=.94;b.vz*=.94}this.ereignis('auf',{v:-re,x:b.x,z:b.z})}else{b.luft=false;b.vy=0}if(boden(L,b.x,b.z)==='wasser'&&!(L.trag&&this.traeger(b.x,b.z))){this.zurueck('platsch');return}}}
   else{const vy=(bo-b.y)/h,frei=(b.vyb||0)-L.g*h;// Auf den handgebauten Bahnen bleibt der Ball am Boden; er fliegt nur von einer Schanze und fällt an Stufen hinunter
    const kante=L.hand&&!schanzt(L,b.x,b.z);if(kante?b.y-bo>.045:vy<frei-.12&&v>1.4){b.luft=true;b.vy=kante?0:frei;b.y+=b.vy*h}else{b.y=bo;b.vyb=cl(vy,-8,8)}}
   if(b.luft)b.vyb=0;
