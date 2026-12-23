@@ -78,7 +78,7 @@ Jedes Spiel darf eigene Weltfarben für Bild und Holz haben. Text- und Knopffarb
 ## 5. Knöpfe
 
 - **Größe:** mindestens 52 × 52 px Tippfläche (Apple verlangt 44), Hauptknopf 60 px hoch. Zwischen zwei Knöpfen mindestens 8 px Luft.
-- **Ein Hauptknopf pro Ansicht** (Gold). Alles andere ist Nebenknopf (Material des Spiels bzw. Papier). Wenn zwei Knöpfe gleich wichtig aussehen, weiß niemand, wohin.
+- **Ein Hauptknopf pro Ansicht**, der größte und kräftigste. Auf der Startseite ist er Gold, in jedem Spiel aus dem Material des Spiels (Abschnitt 5b). Alles andere ist Nebenknopf (Material des Spiels bzw. Papier). Wenn zwei Knöpfe gleich wichtig aussehen, weiß niemand, wohin.
 - **Beschriftung mit Wort.** Ein Symbol allein nur bei allgemein bekannten Zeichen (Ton, Pause) und dann mit `aria-label`. Unter Symbolknöpfen in der Fußleiste steht das Wort.
 - **Rückmeldung beim Tippen:** Knopf sinkt 2 px ein (`translateY(2px)`) oder schrumpft auf 96 %. Gesperrte Knöpfe: 40 % Deckkraft, nicht unsichtbar.
 - **Symbole sind gezeichnet** (CSS/Canvas oder gemalte Bilder im gleichen Stil), **keine Emojis** und keine Schriftzeichen als Symbol (kein „‹“, „★“ als Knopfbild).
@@ -99,13 +99,14 @@ Zurück, Ton, Menü, Pfeile und Leisten kommen aus der Welt des jeweiligen Spiel
 - Vorbild ist immer ein Teil, das im Spiel schon zu sehen ist: Zahlenschatz Steinplatte, Wortschatz Samt mit Goldrand, Sudoku Täfelchen im Honigholzrahmen, Farbröhrchen Laborgläser mit Farbe, Steinschlag genietete Stahlplatte, Bilderpuzzle grünes Tuch mit Holzrand, Malen nach Zahlen Malpapier, Wortgarten Schild mit Blattrand, Kugelwirbel schwarzer Lack ohne Rand, Pfeilwege Ahornholz, Perlenpfad das Material der Rinne im jeweiligen Gebiet, Laternenfest Papierlaternen, Murmelbahn Ahornscheiben im Messingring, Igelschleuder Baumscheiben und Bretter, Blockregen farbige Spielsteine.
 - Pfeil, Wort und Ton-Symbol haben dieselbe Tinte. Kontrast wie in Abschnitt 3 (Ziel 7 : 1), gemessen gegen das gemalte Material.
 - **Nicht nur die Farbe:** Auch Form, Bewegung und Klang gehören zum Spiel. Form: Puzzleteil mit Nase, Blüte und Blatt, Holzpfeil, loses Malpapier, runder Taster. Beim Drücken klappert Stahl, wiegt sich die Blüte, klickt das Puzzleteil; der Klang passt zum Material. Bewegung höchstens eine halbe Sekunde, bei `prefers-reduced-motion` keine. Beides steht je Spiel in `KNOPF`, `MAT` und `WEG` in `sound.js`. Der allgemeine Tipp-Klang entfällt dann von selbst.
-- Auch der Kopf der Levelkarte trägt die Farbe des Spiels. Papierfenster und der eine Goldknopf bleiben, wie sie sind.
+- Auch der Kopf der Levelkarte trägt die Farbe des Spiels. Fenster bleiben helles Papier, bekommen aber die Kante des Spiels.
+- **Auch der große Knopf gehört zum Spiel** (Weiterspielen, Weiter, Los geht's): grüner Pfeil, roter Schläger, Perle in der Rinne, Pinselstrich, Goldbarren, rote Laterne und so weiter. Werte `--p-*`, `--w`, `--t` je `html[data-spiel=SPIEL]` am Ende von `common.css`.
 - **Technik:** `sound.js` setzt `html[data-skin=SPIEL]`, die Werte (`--k-face`, `--k-ink`, `--k-border`, `--k-sh`, `--lm-bar`, `--lm-ink` …) stehen gesammelt in `common.css`. Gemalte Flächen liegen als `border-image` über dem Knopf, `--k-grund` darunter. Neues Spiel: Namen in die Liste in `sound.js` eintragen und einen Block in `common.css` anlegen, keine Knopffarben aus einem anderen Spiel kopieren.
 
 ## 6. Fenster (Ergebnis, Pause, Bestenliste, Anleitung)
 
 - Helles Papier, Ecken 26 px, Innenabstand 22–28 px, Breite höchstens 460 px, mittig. Hintergrund dahinter abgedunkelt.
-- Aufbau von oben nach unten: **Überschrift → kurzer Satz → Inhalt → Knöpfe**. Höchstens zwei Knöpfe nebeneinander; der Hauptknopf ist Gold.
+- Aufbau von oben nach unten: **Überschrift → kurzer Satz → Inhalt → Knöpfe**. Höchstens zwei Knöpfe nebeneinander; der Hauptknopf steht oben und ist aus dem Material des Spiels.
 - Jedes Fenster hat einen klaren Ausgang („Schließen“, „Weiter“), unten, gut erreichbar mit dem Daumen.
 - Fenster blenden sanft ein (≈ 0,3 s), springen nicht.
 
@@ -130,7 +131,7 @@ Eine Ansicht ist gut, wenn alle Punkte mit Ja beantwortet sind:
 1. **Fünf-Sekunden-Probe:** Weiß man nach fünf Sekunden, was das ist und wohin man tippen soll?
 2. **Lesen ohne Brille:** Ist jeder Text ≥ Mindestgröße und ≥ Zielkontrast (Abschnitt 2 und 3)? Auch im Dunkelmodus?
 3. **Eine Schrift:** Kommt nur die eine Familie vor, in höchstens zwei Gewichten pro Ansicht plus Überschrift?
-4. **Ein Hauptknopf:** Gibt es genau einen goldenen Knopf (oder keinen)?
+4. **Ein Hauptknopf:** Gibt es genau einen großen Knopf (oder keinen), und ist er aus der Welt des Spiels?
 5. **Ruhe:** Höchstens drei Farben für Text pro Ansicht, Abstände aus dem Raster, nichts klebt am Rand.
 6. **Stimmig:** Zurück oben links mit gezeichnetem Pfeil, Fenster als Papier. Sehen Knöpfe, Pfeile, Ton-Symbol und Leisten aus, als gehörten sie zu genau diesem Spiel (Abschnitt 5b)?
 7. **Alle Geräte:** angeschaut auf kleinem iPhone (320 × 568), großem iPhone (430 × 932) und PC (1366 × 820), dazu Windows-Dunkelmodus.
