@@ -113,8 +113,8 @@ function ereignis(e){const b=S.b,h=B.golf?GolfWelt.GK[L.welt.id]:GolfWelt.MK[L.w
  else if(e.t==='platsch'||e.t==='aus'){const g=B.golf?1:.32,w=e.t==='platsch';if(w){ton('pour');B.streu(e.x,B.golf?.1:b.y-.15,e.z,{n:34,v:5.5*g,s:.16*g,f:[0xffffff,0xbfeef5,h.w||0x6fd0d8],l:.8,hoch:1.5})}else ton('lose');ruf(w?'Platsch!':'Im Aus','',1100);G.gram=1.4;pauseT=1.05;B.ball.visible=false;platschO={x:e.x,z:e.z};B.sp.length=0}
  else if(e.t==='gleit'){ton('whoosh',.9);if(e.o.zu){B.ball.visible=false;B.sp.length=0}}
  else if(e.t==='zurueck'){B.ball.visible=true;ton('lose',1.3,.5);G.gram=Math.max(G.gram,.8)}
- else if(e.t==='kegel'){e.o.bild.fall(e);ton('brick',1.1+Math.random()*.3);summ(10);B.streu(e.x,b.y+.1,e.z,{n:7,v:1.4,s:.045,f:[0xd9764a,0x7a4e34,0x5bb04a],l:.5})}
- else if(e.t==='alleneune'){const w=20;geld+=w;ruf('Alle neune!','gut',1500);ton('win');G.jubel=2;plus(e.x,b.y+.5,e.z,w)}
+ else if(e.t==='kegel'){e.o.bild.fall(e);ton('brick',1.1+Math.random()*.3);summ(10);B.streu(e.x,b.y+.1,e.z,{n:7,v:1.4,s:.045,f:e.o.m==='schneemann'?[0xffffff,0xe4eff8,0xd6e6f4]:[0xd9764a,0x7a4e34,0x5bb04a],l:.5})}
+ else if(e.t==='alleneune'){const w=20;geld+=w;ruf(L.alle||'Alle neune!','gut',1500);ton('win');G.jubel=2;plus(e.x,b.y+.5,e.z,w)}
  else if(e.t==='glocke'){e.o.bild.knall();ton('ding',.7);ton('ding',1.05);summ(20);ruf('Das Tor ist offen','mittel',1200);B.streu(e.x,b.y+1,e.z,{n:16,v:1.6,s:.05,f:[0xffc93c,0xfff3c0],l:.7,kugel:1,g:2})}
  else if(e.t==='erwischt'){const w=5;geld+=w;ton('bumper',1.25);plus(e.x,b.y+.5,e.z,w);G.jubel=Math.max(G.jubel,.6);B.streu(e.x,b.y+.2,e.z,{n:14,v:1.8,s:.06,f:[0x7a4e34,0x9a6a48,0xffc93c],l:.6})}
  else if(e.t==='abgesetzt'){if(e.o.kg)ton('bounce',1)}
