@@ -354,6 +354,40 @@ $('weiter').onclick=()=>{Sound.play('launch',{rate:.8});start=false;$('start').h
 $('vorn').onclick=()=>{Sound.play('tap');$('sw').hidden=true;$('sf').hidden=false};$('nein').onclick=()=>{Sound.play('tap');$('sw').hidden=false;$('sf').hidden=true};
 $('ja').onclick=()=>{fort=1;Sound.play('launch',{rate:.7});localStorage.setItem(KEY,JSON.stringify(C.fresh()));ss.setItem('b3d','vorn');$('lade').classList.remove('weg');$('lade').style.zIndex=9;setTimeout(()=>location.reload(),650)};
 addEventListener('hashchange',()=>{store();fort=1;location.reload()});addEventListener('pageshow',e=>{if(e.persisted&&location.hash.includes('neu'))location.reload()});
+// ---------- Anleitung zum Nachschlagen: kurze Aufnahmen aus dem Spiel ----------
+const film=(f,t,n)=>({film:'../art/hilfe/bienen-'+f+'.webp',t,n});
+$('sogehts').onclick=()=>{Sound.play('tap');Hilfe.open({bg:A+'wiese1.webp',hoch:1.09,teile:[
+ {ueber:'Bedienung'},
+ film('finger','Zieh eine Blume auf eine gleiche. Daraus wächst die nächste, schönere Blume.','Mit dem Finger'),
+ film('maus','Halte die Blume mit der Maustaste fest, zieh sie auf eine gleiche und lass los.','Mit der Maus'),
+ film('glas','Tippe oder klicke ein volles Glas an. Dann gibt es doppelt Taler. Sonst leert es sich nach ein paar Sekunden selbst.','Honig ernten'),
+ film('wiese','Zieh am Gras, dann siehst du den Rest vom Tal.','Das Tal verschieben'),
+ film('nah','Zieh zwei Finger auseinander. Am Computer drehst du am Mausrad.','Näher heran'),
+ {ueber:'So wächst dein Hof'},
+ film('blume','Mit dem ersten Knopf unten kaufst du eine Blume. Je schöner deine Blumen sind, desto mehr Taler bringt der Honig.','Neue Blumen'),
+ film('stock','Mit dem zweiten Knopf kaufst du einen Bienenstock. Acht Stöcke haben Platz.','Neue Bienenstöcke'),
+ film('stoecke','Auch zwei gleiche Stöcke kannst du zusammenschieben. Der neue bringt mehr und macht wieder Platz.','Bessere Bienenstöcke'),
+ film('land','Mit dem dritten Knopf kaufst du das nächste Stück Wiese.','Mehr Land'),
+ film('baum','Hier lässt du für Taler Äste wachsen. Jeder Ast hilft dir für immer.','Der Honigbaum'),
+ film('gebiete','Gehört dir alles Land, öffnest du mit Talern das Tor zum nächsten Gebiet. Das Schild oben links zeigt dir die Karte.','Das nächste Gebiet'),
+ {ueber:'Überraschungen'},
+ film('kette','Liegt neben der neuen Blume noch eine gleiche, schieben sich die beiden von selbst zusammen. Dafür gibt es Taler extra.','Kette'),
+ film('glueck','Manchmal wächst eine Blume gleich zwei Stufen auf einmal.','Glücksblüte'),
+ film('korb','Jedes Zusammenschieben füllt den Korb. Ist er voll, tippst du ihn an. Darin steckt eine Überraschung.','Der Korb'),
+ film('wunsch','Oben links steht, welche Blume Rosa gerne hätte. Schieb sie zusammen, dann bekommst du Taler.','Rosas Wunsch'),
+ film('falter','Tippe einen Schmetterling an, dann kommt er in dein Album.','Schmetterlinge'),
+ film('gold','Tippe sie an, dann regnet es Taler. Sie kommt erst, wenn ihr Ast am Honigbaum gewachsen ist.','Goldene Biene'),
+ {ueber:'In den Gebieten'},
+ film('wolke','Tippe sie an, dann wachsen deine kleinsten Beete.','Regenwolke im Wald'),
+ film('traktor','Tippe ihn an, dann holt er die Ernte.','Traktor am Bauernhof'),
+ film('ei','Sammle sie ein, sie bringen Taler.','Eier am Bauernhof'),
+ film('trauben','Tippe die vollen Körbe an.','Trauben im Weinberg'),
+ film('wolle','Tippe ein Schaf an, dann wird es geschoren.','Schafe auf der Bergalm'),
+ {ueber:'Später im Spiel'},
+ film('waben','Ab dem Bauernhof kannst du im Tal neu anfangen. Dafür bekommst du Goldwaben und kommst danach schneller voran.','Goldwaben'),
+ film('bau','Ab dem zweiten Tal baust du daran in zehn Teilen. Jeder Teil macht deine Bienen fleißiger.','Das große Bauwerk'),
+ film('tier','Ab dem zweiten Tal zieht in jedem neuen Tal ein Tier ein. Die Hummel lässt kleine Beete von allein wachsen.','Tiere, die helfen'),
+]})};
 let wackel=-9;let last=0,takt=0,sek=0,sich=0;
 function schritt(dt){T+=dt;ruhe+=((start?1:0)-ruhe)*Math.min(1,dt*(start?3:2.6));if(!start&&ruhe<.002)ruhe=0;for(let i=0;i<PLAN.length;i++)if(PLAN[i][0]<=T){const f=PLAN[i][1];PLAN.splice(i--,1);f()}
  if(roll&&dt){schiebe(roll.x*dt,roll.z*dt);const q=Math.exp(-dt*5);roll.x*=q;roll.z*=q;if(Math.abs(roll.x)+Math.abs(roll.z)<12)roll=null}
@@ -361,10 +395,10 @@ function schritt(dt){T+=dt;ruhe+=((start?1:0)-ruhe)*Math.min(1,dt*(start?3:2.6))
  if(zieh&&zieh.weg&&zieh.e&&kam.g){const{clientX:a,clientY:b}=zieh.e,v=(q,n)=>Math.max(0,Math.min(1,(n-q)/n)),un=VH-$('beet').offsetHeight,dx=v(VW-a,52)-v(a,52),dz=v(un-b,56)-v(b-112,56);if(dx||dz){schiebe(dx*620*dt,dz*620*dt);kamera(kam.d,kam.x,kam.z);ort(zieh.e)}}
  const k=1-Math.exp(-dt*1.7);kam.d+=(kam.zd-kam.d)*k;kam.x+=(kam.zx-kam.x)*k;kam.z+=(kam.zz-kam.z)*k;if(offen&&offen.fest||fertig){}else{lauf0.lern=!!tk&&tk.k==='voll1';C.tick(s,lauf0,dt)}ereignisse();zaehler(dt);if(sicht)BILDER[sicht].schritt(T,dt,s);blumen();schwarm(dt);gehen(dt);huehner(dt);tiere(dt);handgriff(dt);falterFlug(dt);luft(dt);teilchen(dt);rauch(dt);if(kam.auf>0)kam.auf=Math.max(0,kam.auf-dt/2.4);if((sich+=dt)>8){sich=0;store()}if((sek+=dt)>.4){sek=0;anleitung()}}
 function zeichne(){takt++;const e=kam.auf*kam.auf*kam.auf;const wk=T-wackel<.35?(1-(T-wackel)/.35)*7:0;kamera(kam.d*(1+e*.4),kam.x+Math.sin(T*70)*wk,kam.z-e*300+Math.cos(T*57)*wk);welt.uT.value=T;for(const i in HA)federn(HA[i],i);wildnis();faltern();schafe();marken();glaeser();tippBild();randKnopf();if(takt%STUFEN[st][2]===0||takt<3)rd.shadowMap.needsUpdate=true;const B=sicht&&BILDER[sicht];if(B){if(takt%3===0)schilder();schildern()}rd.render(B?B.sz:sz,B?B.cam:cam)}
-function lauf(t){if(fort)return;requestAnimationFrame(lauf);const ms=t-last,dt=Math.min(.1,ms/1000||0);last=t;if(document.hidden)return;schritt(dt);zeichne();tempo(ms)}
+function lauf(t){if(fort)return;requestAnimationFrame(lauf);const ms=t-last,dt=Math.min(.1,ms/1000||0);last=t;if(document.hidden)return;schritt(dt);if(Hilfe.isOpen){warm=0;return}zeichne();tempo(ms)}
 addEventListener('resize',layout);document.addEventListener('visibilitychange',()=>{warm=mess=mz=0;if(document.hidden)store();else{last=performance.now();heim((Date.now()-s.at)/1e3)}});addEventListener('pagehide',store);
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();store()});cv.addEventListener('webglcontextrestored',()=>location.reload());
-$('back').onclick=()=>{if(fertig)return;if(offen&&offen.buch){Sound.play('tap');zu();return}if(!start&&offen&&offen.fest){$('wahl').querySelector('.tun').click();return}if(sicht&&!(offen&&offen.fest)){Sound.play('tap');if(offen)zu();else sichtZu();return}if(!start&&!(offen&&offen.fest)){Sound.play('tap');startZeig();return}store();melde(1);if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};Zurueck.an({tiefe:()=>start?1:2,schritt:()=>$('back').click()});Sound.button($('snd'));
+$('back').onclick=()=>{if(fertig)return;if(offen&&offen.buch){Sound.play('tap');zu();return}if(!start&&offen&&offen.fest){$('wahl').querySelector('.tun').click();return}if(sicht&&!(offen&&offen.fest)){Sound.play('tap');if(offen)zu();else sichtZu();return}if(!start&&!(offen&&offen.fest)){Sound.play('tap');startZeig();return}store();melde(1);if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};Zurueck.an({tiefe:()=>start&&!Hilfe.isOpen?1:2,schritt:()=>(document.querySelector('.hilfe:not(.gs-out) .lm-back')||$('back')).click()});Sound.button($('snd'));
 if(HALT)kam.auf=0;else kam.auf=start?0:s.schub?.45:1;if(start){ruhe=1;$('start').hidden=false}
 // Nach einem Neuanfang oder Umzug: ein goldener Schub, und da steht, wie viel stärker man geworden ist
 if(s.schwung){const b=C.bonus(s),v=b/(s.lb||1);s.lb=b;delete s.schwung;s.at=Date.now();lauf0.turbo=40;dann(2.7,()=>{const x=VW/2,y=VH*.36;if(v>1.04)ruf(`${mal(v)}-mal so stark!`,{x,y},3200,38);ruf('Die Bienen legen los wie der Blitz',{x,y:y+46},3200,19);Sound.play('win');for(const i in HA)konfetti(HA[i].position.x,60,HA[i].position.z,40);wackel=T})}

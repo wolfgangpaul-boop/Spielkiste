@@ -10,7 +10,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script>window.SPIEL='bienen'</script>
-<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../hilfe.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
 <script src="bienen3d-core.js?v=20"></script><script>
@@ -102,6 +102,9 @@ body:has(#album:not([hidden])) header.bar{z-index:8}body:has(#album:not([hidden]
 #tipp{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 28px);box-sizing:border-box;min-height:64px;padding:8px 18px 8px 8px;border:3px solid var(--lin);border-radius:22px;background:var(--creme);color:var(--lin);font-weight:700;font-size:17px;line-height:1.3;box-shadow:0 4px 0 var(--lin);animation:auf .26s cubic-bezier(.3,1.6,.6,1)}#tipp[hidden]{display:none}#tipp img{width:52px;height:52px;object-fit:contain;flex:none}
 #flug{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}#flug>*{position:absolute;left:0;top:0;will-change:transform}#flug img{width:34px;height:34px;object-fit:contain}#flug b img{width:58px;height:58px;vertical-align:middle;margin-right:4px}
 #flug b{z-index:2;font-size:27px;font-weight:800;color:#ffe27a;text-shadow:2px 0 var(--lin),-2px 0 var(--lin),0 2px var(--lin),0 -2px var(--lin),1.5px 1.5px var(--lin),-1.5px 1.5px var(--lin),1.5px -1.5px var(--lin),-1.5px -1.5px var(--lin),0 4px var(--lin);white-space:nowrap}
+/* Anleitung zum Nachschlagen (hilfe.js), Knopf nur auf dem Startbild */
+#sogehts{display:none;flex:none;padding:0 16px;font-size:17px;white-space:nowrap}body:has(#start:not([hidden])) #sogehts{display:block}body:has(.hilfe) #buehne>:not(#cv){visibility:hidden!important}
+.hilfe{--hi-tint:rgba(24,52,28,.7);color:var(--creme)}.hilfe .btn{min-height:44px;height:44px}.hi-roll{touch-action:pan-y}.hilfe :is(h3,b){color:#ffd95e!important}.hilfe header.bar{position:relative}
 /* Ladebild: eine Biene trägt Honig über die Wiese. Bewegt wird nur mit transform, das läuft auch weiter, während die Szene gebaut wird */
 #lade{position:absolute;inset:0;z-index:2;overflow:hidden;background:linear-gradient(#a9dcf2,#d9f0d8 52%,#a6d870 66%,#7cc04f);transition:opacity .6s;pointer-events:none}#lade.weg{opacity:0}
 #lade .flug{position:absolute;left:50%;top:43%;width:min(56vw,34vh,270px);aspect-ratio:1;translate:-50% -50%;animation:wieg 1.5s ease-in-out infinite alternate}#lade .bild{position:absolute;inset:0;overflow:hidden}#lade .bild img{display:block;width:400%;height:100%;animation:schlag .2s steps(4) infinite}
@@ -114,7 +117,7 @@ body:has(#lade:not(.weg)) #buehne>:not(#lade,#cv){visibility:hidden!important}
 </head>
 <body>
 <main id="buehne"><canvas id="cv"></canvas><div id="lade"><img class="wiese" src="../art/bienen3d/ladewiese.webp" alt=""><div class="flug"><div class="bild"><img src="../art/bienen3d/ladebiene.webp" alt=""></div></div></div>
-<header class="bar"><button class="btn" id="back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i></button><div id="hab" role="img"></div><button class="btn" id="snd"></button></header>
+<header class="bar"><button class="btn" id="back" aria-label="Zurück"><i class="ar" aria-hidden="true"></i></button><div id="hab" role="img"></div><button class="btn gs-hilfe" id="sogehts">So geht’s</button><button class="btn" id="snd"></button></header>
 <button id="ziel"></button><button id="kb" aria-label="Deine Blumen"></button>
 <button id="bk" hidden aria-label="Honigbaum"><img src="../art/bienen3d/baum.webp" alt=""></button><button id="wb" hidden aria-label="Das große Bauwerk"></button><button id="wabe" hidden></button><button id="wunsch" hidden aria-label="Rosas Wunsch"></button><button id="rand" hidden aria-label="Im Hof wartet etwas"></button><button id="korb" hidden></button><div id="schilder" hidden></div>
 <div id="tipp" hidden><img src="../art/bienen3d/rosa.webp" alt="Rosa"><span></span></div>
@@ -124,6 +127,6 @@ body:has(#lade:not(.weg)) #buehne>:not(#lade,#cv){visibility:hidden!important}
 <section id="start" hidden><h1>Bienenhof</h1><div id="sw"><button id="weiter">Weiterspielen</button><button id="vorn">Neues Spiel</button></div><div id="sf" hidden><p>Willst du von vorn anfangen?<br>Dein jetziges Tal ist dann weg.</p><button id="ja">Von vorn anfangen</button><button id="nein">Tal behalten</button></div></section>
 <div id="flug"></div>
 </main>
-<script src="bienen3d.js?v=21"></script>
+<script src="bienen3d.js?v=22"></script>
 </body>
 </html>
