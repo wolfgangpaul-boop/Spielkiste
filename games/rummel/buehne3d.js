@@ -205,13 +205,17 @@ function einsaetze(){const f=(kind,i,x,z,w,h,mal,licht0,r)=>{const s=schild(w,h,
  TB.lanes.forEach((l,i)=>f('lane',i,l.x,l.y+26,24,24,g=>I(g,'dot',0,0,D.C.gold,true,{r:7}),D.C.gold,18))}
 
 // ---------- Kugel: Chrom, in dem sich die Platte unter ihr mitbewegt ----------
+// Wo ein Aufbau vor der Kugel steht, scheint sie hindurch: gezeichnet wird nur, was hinter etwas anderem liegt. depthFunc 6 ist GreaterDepth, der Name fehlt in unserer three-Datei
+const durchM=new T.ShaderMaterial({transparent:true,depthWrite:false,depthFunc:6,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8,
+ vertexShader:'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'varying vec3 n;void main(){vec3 m=normalize(n);float h=.62+.38*m.y,g=pow(max(dot(m,normalize(vec3(-.35,.6,.72))),0.),24.),r=1.-m.z;gl_FragColor=vec4(vec3(.78,.88,1.)*h+g,.5+.35*r*r+.3*g);}'});
 const BV=R*1.2; // Kugel etwas größer als in der Physik, damit sie immer gut zu sehen ist
 function kugel(){const u={uP:{value:new T.Vector3()},uPl:{value:null}},m=std({color:0xf4f7fa,metalness:1,roughness:.2,envMapIntensity:1.15});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWn,vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;vWn=normalize(mat3(modelMatrix)*normal);');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWn,vWp;uniform vec3 uP;uniform sampler2D uPl;').replace('#include <opaque_fragment>',`vec3 rr=reflect(normalize(vWp-cameraPosition),normalize(vWn));
    {float dn=smoothstep(.02,-.25,rr.y);vec2 h=vWp.xz+rr.xz*(vWp.y/max(.08,-rr.y));vec2 hu=(h-vec2(0.,${Y0}.))/vec2(${W}.,${HT-Y0}.);vec3 bo=texture2D(uPl,clamp(hu,0.,1.),2.).rgb*1.25+vec3(.02,.05,.06);float far=smoothstep(260.,40.,length(h-vWp.xz));outgoingLight=mix(outgoingLight,bo*far*.8+outgoingLight*.35,dn*.7);float ob=dot(normalize(vWn),normalize(vec3(-.35,.8,-.1)));outgoingLight+=vec3(.50,.54,.58)*pow(smoothstep(-.35,1.,ob),1.7)+vec3(.05,.07,.08);outgoingLight+=vec3(1.3)*smoothstep(.955,.985,ob);}
    #include <opaque_fragment>`)};
- const q=B3.netz(new T.SphereGeometry(BV,32,24),m,{nimm:false});q.visible=false;q.userData.u=u;return q}
+ const q=B3.netz(new T.SphereGeometry(BV,32,24),m,{nimm:false});q.visible=false;q.userData.u=u;const d=new T.Mesh(q.geometry,durchM);d.renderOrder=9;q.add(d);q.userData.durch=d;return q}
 
 // ---------- Abschuss ----------
 let feder,knauf,mess;
@@ -348,7 +352,7 @@ RP.draw=(g0,alpha,dt)=>{if(!gebaut)return;const G=RP.G;uhr+=dt;B3.uhr=uhr;ln=0;m
  hinUpd();
  lauflicht(dt);for(let i=blitze.length-1;i>=0;i--){const q=blitze[i];q.t+=dt;if(q.t>=q.d){blitze.splice(i,1);continue}const e=1-q.t/q.d;B3.strahl(q.c,q.x,34,q.z,q.r,q.a*e*e)}
  // Kugeln
- let bi=0;for(const b of S.balls){if(b.st==='lost'||bi>=baelle.length)continue;const x=b.px+(b.x-b.px)*alpha,z=b.py+(b.y-b.py)*alpha;if(b.hidden){licht('#8dffd0',x,14,z,24,.9);continue}const q=baelle[bi++],y=kugelY(b);q.userData.y=q.userData.b===b?mix(q.userData.y,y,b.st==='ride'?1:OB&&b.st==='free'&&!b.ob?Math.min(1,dt*11):.35):y;q.userData.b=b;q.visible=true;q.position.set(x,q.userData.y+BV-R,z);B3.strahl('#dcefff',x,q.userData.y+20,z,85,b.st==='plunger'?.3:1.1);licht('#dff6ff',x,b.st==='ride'?q.userData.y-R:b.ob?OB.h+1.6:1.2,z+1,30,.42,true);
+ let bi=0;for(const b of S.balls){if(b.st==='lost'||bi>=baelle.length)continue;const x=b.px+(b.x-b.px)*alpha,z=b.py+(b.y-b.py)*alpha;if(b.hidden){licht('#8dffd0',x,14,z,24,.9);continue}const q=baelle[bi++],y=kugelY(b);q.userData.y=q.userData.b===b?mix(q.userData.y,y,b.st==='ride'?1:OB&&b.st==='free'&&!b.ob?Math.min(1,dt*11):.35):y;q.userData.b=b;q.visible=true;q.userData.durch.visible=(RP.wide||B3.ansicht==='flach')&&z<690&&(b.st==='free'||b.st==='ride');q.position.set(x,q.userData.y+BV-R,z);B3.strahl('#dcefff',x,q.userData.y+20,z,85,b.st==='plunger'?.3:1.1);licht('#dff6ff',x,b.st==='ride'?q.userData.y-R:b.ob?OB.h+1.6:1.2,z+1,30,.42,true);
   if(b.st==='free'){const sp=hyp(b.vx,b.vy);if(sp>750)for(let k=1;k<4;k++)licht('#bfeeff',x-b.vx*.006*k,R,z-b.vy*.006*k,11-k*2,.16)}}
  for(;bi<baelle.length;bi++)baelle[bi].visible=false;
  if(B3.bild)B3.bild(dt,G,alpha);
