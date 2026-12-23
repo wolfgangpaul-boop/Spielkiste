@@ -124,30 +124,40 @@ const FX={
 };
 function play(n,o){if(st.mode===2||!ac())return;
  if(n==='tap'&&performance.now()-druck<700){druck=-1e4;return} // der Knopf hat beim Drücken schon geklungen
+ if(n==='tap'&&KNOPF[GAME]&&(!own.has('tap')||performance.now()-menueT<900)){material(MAT[KNOPF[GAME][0]]);return}
  const b=buf[n];
  if(b){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;let v=VOL[n]||.7;if(o&&o.rate){s.playbackRate.value=o.rate*(.995+Math.random()*.01);v*=.9+Math.random()*.15}else if(VARY[n]){s.playbackRate.value=.92+Math.random()*.16;v*=.82+Math.random()*.3}
  const now=ctx.currentTime,gap=now-(lastT[n]||-9);lastT[n]=now;if(gap<.35)v*=.55+gap;g.gain.value=v;s.connect(g);g.connect(master);s.start();return}
  if(raw[n])dec(n);if(FX[n])FX[n](ctx.currentTime)}
 // ---------- Drückgefühl und Klang der Knöpfe je Spiel (DESIGN.md 5b) ----------
 // Teiltöne [Hz, Ausklang in s, Lautstärke] plus Anschlag [Filterfrequenz, Dauer, Lautstärke]: so klingt ein Knopf nach seinem Material.
-const HOLZ=[[430,.07,.5],[1010,.045,.3],[1720,.025,.14]];
+// Regel: Knöpfe klopfen, knacken, rascheln oder ploppen. Kein langer, hoher Ton (Pling): Teiltöne über 1500 Hz klingen höchstens 30 ms.
+// Jedes Material hat mehrere Klangarten [Tonlage, Abstand eines zweiten Schlags in s oder 0], die sich abwechseln.
+// t: Teiltöne [Hz, Ausklang s, Lautstärke, Beginn, Ziel-Tonhöhe als Faktor], a/a2: Geräusch [Filter Hz, Dauer s, Lautstärke, Beginn].
+const HOLZ=[[230,.05,.6],[610,.03,.34],[1240,.014,.14]];
 const MAT={
- stein:{t:[[310,.05,.5],[740,.035,.32],[1480,.02,.16]],a:[1500,.05,.5]},
- stahl:{t:[[820,.16,.26],[1930,.22,.16],[3270,.15,.09],[4610,.09,.05]],a:[3200,.02,.3]},
- glas:{t:[[1680,.13,.2],[3010,.11,.1],[540,.06,.2,.05],[760,.07,.16,.11]],a:[4200,.01,.14]},
- papier:{t:[],a:[2600,.13,.55],a2:[4200,.07,.3,.07]},
- samt:{t:[[185,.09,.6],[2350,.12,.07,.05],[3520,.09,.04,.05]],a:[600,.05,.3]},
- holz:{t:HOLZ,a:[1900,.018,.3]},
- rahmen:{t:HOLZ.map(m=>[m[0]*1.35,m[1]*.9,m[2]]),a:[2400,.015,.28]},
- puzzle:{t:[[620,.04,.42],[1380,.03,.24],[760,.045,.4,.06],[1690,.03,.22,.06]],a:[2400,.012,.3]},
- blatt:{t:[[540,.09,.42],[810,.12,.2,.03]],a:[3000,.06,.16]},
- perle:{t:[[2150,.06,.2],[3420,.05,.12],[2380,.06,.13,.08],[3760,.05,.07,.08]],a:[4000,.008,.2]},
- taster:{t:[[120,.07,.6],[1560,.03,.2]],a:[2800,.014,.5]},
- laterne:{t:[[660,.2,.22],[990,.24,.12,.03]],a:[900,.12,.2]},
- stein8:{t:[[392,.07,.36],[588,.08,.26,.03]],a:[1600,.012,.2]}
+ stein:{t:[[190,.045,.6],[470,.03,.34]],a:[1300,.045,.6],v:[[1,0],[.86,.07],[1.12,0]]},
+ stahl:{t:[[260,.05,.45],[690,.035,.3],[1410,.02,.14]],a:[2300,.03,.5],v:[[1,.055],[.88,0],[1.1,.055]]},
+ glas:{t:[[300,.05,.55,0,1.9],[880,.02,.12]],a:[1700,.012,.22],v:[[1,0],[1.22,.09],[.86,0]]},
+ papier:{t:[],a:[2600,.13,.6],a2:[3900,.07,.35,.07],v:[[1,0],[.8,0],[1.2,0]]},
+ samt:{t:[[125,.07,.8],[250,.04,.3]],a:[480,.06,.5],v:[[1,0],[.88,0],[1.1,.1]]},
+ holz:{t:HOLZ,a:[1500,.016,.4],v:[[1,0],[.86,.085],[1.14,0]]},
+ rahmen:{t:HOLZ.map(m=>[m[0]*1.3,m[1]*.8,m[2]]),a:[2000,.014,.36],v:[[1,0],[1.12,.07],[.9,0]]},
+ puzzle:{t:[[360,.028,.5],[820,.018,.26],[440,.03,.5,.055],[960,.018,.24,.055]],a:[2000,.012,.36],v:[[1,0],[1.1,0],[.9,0]]},
+ blatt:{t:[[210,.05,.4]],a:[1900,.09,.4],a2:[3200,.05,.24,.05],v:[[1,0],[1.15,0],[.88,.09]]},
+ perle:{t:[[520,.024,.5],[1080,.014,.24],[600,.024,.3,.06],[660,.02,.18,.1]],a:[2400,.008,.28],v:[[1,0],[1.1,0],[.88,0]]},
+ taster:{t:[[105,.06,.7],[420,.025,.3]],a:[1900,.016,.55],v:[[1,0],[.92,.06],[1.08,0]]},
+ laterne:{t:[[165,.07,.5,0,.8]],a:[850,.11,.55],a2:[1900,.05,.2,.03],v:[[1,0],[1.15,0],[.88,0]]},
+ stein8:{t:[[215,.04,.6],[520,.026,.36],[1050,.012,.14]],a:[1700,.012,.36],v:[[1,0],[1.16,.06],[.88,0]]},
+ planke:{t:[[150,.07,.7],[395,.04,.36],[820,.018,.16]],a:[1000,.025,.42],v:[[1,.1],[1.1,0],[.9,0]]},
+ wabe:{t:[[250,.055,.6,0,.62],[500,.025,.2]],a:[900,.03,.3],v:[[1,0],[1.18,.08],[.88,0]]},
+ happ:{t:[[290,.075,.75,0,.42],[150,.05,.4,.07,.8]],a:[700,.03,.3],v:[[1,0],[1.16,0],[.88,.13]]},
+ pfote:{t:[[170,.05,.65,0,.8],[340,.025,.2]],a:[620,.05,.4],v:[[1,.095],[1.14,0],[.9,.095]]}
 };
 const KNOPF={zahlen:['stein','ruck'],steine:['stahl','klapper'],farben:['glas','schaukel'],malen:['papier','blatt'],wortschatz:['samt','sink'],sudoku:['rahmen','kipp'],puzzle:['puzzle','klick'],
- wortgarten:['blatt','wieg'],perlen:['perle','roll'],flipper:['taster','blitz'],pfeile:['holz','schub'],igel:['holz','kipp'],murmeln:['holz','kipp'],laternen:['laterne','schweb'],bloecke:['stein8','quetsch']};
+ wortgarten:['blatt','wieg'],perlen:['perle','roll'],flipper:['taster','blitz'],pfeile:['holz','schub'],igel:['holz','kipp'],murmeln:['holz','kipp'],laternen:['laterne','schweb'],bloecke:['stein8','quetsch'],
+ // ohne eigene Bewegung: nur der Klang (statt des gemeinsamen „tap“)
+ hafen:['planke'],hafen3d:['planke'],bienen:['wabe'],bienen3d:['wabe'],happs:['happ'],park:['pfote']};
 const WEG={ // eigene Eigenschaften scale/rotate/translate, damit sie sich mit vorhandenem CSS nicht beißen
  ruck:[{translate:'0 0'},{translate:'-1.5px 3px'},{translate:'1.5px 3px'},{translate:'-1px 2px'},{translate:'0 0'}],
  klapper:[{rotate:'0deg',translate:'0 0'},{rotate:'-2.5deg',translate:'0 2px'},{rotate:'2deg',translate:'0 2px'},{rotate:'-1deg'},{rotate:'.6deg'},{rotate:'0deg',translate:'0 0'}],
@@ -165,16 +175,21 @@ const WEG={ // eigene Eigenschaften scale/rotate/translate, damit sie sich mit v
 };
 const LANG={sink:420,wieg:460,schweb:480,schaukel:460,klapper:300,ruck:220};
 let rausch=null,druck=-1e4;const still=matchMedia('(prefers-reduced-motion:reduce)');
-function material(m){if(st.mode===2||!ac())return false;const t0=ctx.currentTime+.002,v=(.92+Math.random()*.16)*.5,p=.97+Math.random()*.06;
+let artNr=-1;
+function material(m){if(st.mode===2||!ac())return false;const V=m.v||[[1,0]];artNr=(artNr+1+(Math.random()*(V.length-1)|0))%V.length;const[lage,zwei]=V[artNr],t0=ctx.currentTime+.002;
  if(!rausch){rausch=ctx.createBuffer(1,ctx.sampleRate*.3|0,ctx.sampleRate);const d=rausch.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
- for(const[f,d,l,w=0]of m.t){const o=ctx.createOscillator(),g=ctx.createGain(),t=t0+w;o.frequency.value=f*p;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l*v,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+d*2.2);o.connect(g).connect(master);o.start(t);o.stop(t+d*2.2+.02)}
+ schlag(m,t0,(.92+Math.random()*.16)*.62,lage*(.97+Math.random()*.06));if(zwei)schlag(m,t0+zwei,.36,lage*1.08);return true}
+function schlag(m,t0,v,p){
+ for(const[f,d,l,w=0,z=0]of m.t){const o=ctx.createOscillator(),g=ctx.createGain(),t=t0+w;o.frequency.setValueAtTime(f*p,t);if(z)o.frequency.exponentialRampToValueAtTime(f*p*z,t+d*1.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l*v,t+.002);g.gain.exponentialRampToValueAtTime(.0008,t+d*2.2);o.connect(g).connect(master);o.start(t);o.stop(t+d*2.2+.02)}
  for(const a of[m.a,m.a2])if(a){const[f,d,l,w=0]=a,s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain(),t=t0+w;s.buffer=rausch;b.type='bandpass';b.frequency.value=f*p;b.Q.value=.8;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l*v,t+Math.min(.02,d*.25));g.gain.exponentialRampToValueAtTime(.0008,t+d*1.6);s.connect(b).connect(g).connect(master);s.start(t);s.stop(t+d*1.6+.02)}
- return true}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l*v,t+Math.min(.02,d*.25));g.gain.exponentialRampToValueAtTime(.0008,t+d*1.6);s.connect(b).connect(g).connect(master);s.start(t);s.stop(t+d*1.6+.02)}}
+// War der letzte Druck auf einem Knopf in Leiste, Fenster, Karte oder Startbild? Dann gilt dort der Klang des Materials, sonst der des Spiels.
+let menueT=-1e4;
+addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');menueT=b&&b.closest('.bar,.gs,.lm,.fp,.overlay,.co-tip,#home')?performance.now():-1e4},true);
 addEventListener('pointerdown',e=>{const k=KNOPF[GAME];if(!k||e.button>0)return;const b=e.target.closest&&e.target.closest('button');
  if(!b||b.disabled||!b.matches('.bar .btn:not(#bh):not(#bd),.bar .tb,.pg,.pp,#zbtn,.rpbtn,.gs-play,.box .btn,.fp-go,.hbig'))return;
  if(material(MAT[k[0]]))druck=performance.now();
- if(!still.matches&&b.animate)b.animate(WEG[k[1]],{duration:LANG[k[1]]||340,easing:'ease-out'})},true);
+ if(k[1]&&!still.matches&&b.animate)b.animate(WEG[k[1]],{duration:LANG[k[1]]||340,easing:'ease-out'})},true);
 const mf=m=>440*2**((m-69)/12);
 function sched(){
  if(!song)return;const e=60/(song.bpm*mrate)/2;
