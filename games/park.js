@@ -358,7 +358,8 @@ function oeffneFrei(){FreePlay.open({map:karte,title:'Freies Spiel',intro:'Stell
 $('los').onclick=()=>{if(baut)return;Sound.play('tap');Coach.did('los');lade(save.max)};
 $('wkarte').onclick=()=>{Sound.play('tap');karte()};$('wtiere').onclick=()=>{Sound.play('tap');zeigTiere()};$('wtag').onclick=()=>{Sound.play('tap');lade(TAG+heute())};$('wfrei').onclick=()=>{Sound.play('tap');oeffneFrei()};
 $('zumpark').onclick=()=>{Sound.play('tap');zeigPark()};
-$('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+$('back').onclick=()=>{if(ansicht==='spiel'){Sound.play('tap');zeigPark();return}store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+Zurueck.an({tiefe:()=>ansicht==='spiel'||LevelMap.isOpen||!$('tiere').hidden||!$('schau').hidden?2:1,schritt:()=>{const b=[...document.querySelectorAll('.lm:not(.lm-out) .lm-back')].pop();(b||(!$('tier').hidden?$('tback'):!$('tiere').hidden?$('tzu'):!$('schau').hidden?$('sback'):$('back'))).click()}});
 Sound.button($('snd'));Sound.song({bpm:84,mel:[72,0,76,79,0,76,74,0,71,0,74,77,0,74,72,0,69,0,72,76,0,72,71,0,67,71,74,0,72,0,0,0],bass:[48,55,43,50,45,52,43,48]});
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ansicht==='park')masse();else masseS()})});
 addEventListener('visibilitychange',()=>{last=0});

@@ -589,8 +589,8 @@ $('bmodes').onclick=e=>{const b=e.target.closest('button');if(b){bmode=b.dataset
 $('rang').onclick=()=>{tab='alle';drawBoard();$('board').hidden=false};
 $('bclose').onclick=()=>$('board').hidden=true;
 // Spiele öffnen
-function route(){
- const g=GAMES.find(x=>x.id===jetzt(location.hash.slice(1)));
+function route(h){
+ const g=GAMES.find(x=>x.id===jetzt(typeof h==='string'?h:location.hash.slice(1)));
  if(g){
   if(!profiles[me]){history.replaceState(null,'','#start');route();openPick();return}
   const sp=profiles[me].progress&&profiles[me].progress[g.id],key=`spielkiste.${g.id}.${me}`;
@@ -626,12 +626,26 @@ function unmount(){
  play=null;querformat();
 }
 list.addEventListener('click',e=>{const b=e.target.closest('.game');if(!b)return;if(b.id==='ablegen'){Ablage.tipp();return}if(b.id==='bigbest'){drawBoard();$('board').hidden=false}else go(b.dataset.id)});
-function go(h){if(GAMES.some(g=>g.id===h))LS.set('spielkiste.last',h);if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);route()}
-addEventListener('hashchange',route);addEventListener('popstate',route);
+function go(h){
+ if(GAMES.some(g=>g.id===h)){if(!stufe())history.replaceState(null,'','#start');if(!profiles[me]){route('start');openPick();return}LS.set('spielkiste.last',h);tiefe(1,h)}
+ else{tiefe(0);if(!stufe()&&location.hash!=='#start')history.replaceState(null,'','#start')}
+ route(h)}
+// Verlauf: Startseite 0, Auswahl eines Spiels 1, im Spiel 2. So führen Wischgeste und Zurück-Taste dieselben Schritte zurück wie der Knopf.
+let ziel=0,richt=0;const stufe=()=>history.state&&history.state.sk||0,imLink=()=>{const h=jetzt(location.hash.slice(1));return GAMES.some(g=>g.id===h)?h:''};
+function tiefe(n,h){ziel=n;const s=stufe();for(let k=s+1;k<=n;k++)history.pushState({sk:k},'','#'+(h||location.hash.slice(1)));if(s>n){history.go(n-s);richten(6)}}
+// Spiele können eigene Schritte im Verlauf haben, dann reicht ein Sprung nicht bis zum Ziel
+function richten(n){clearTimeout(richt);richt=setTimeout(()=>{richt=0;if(stufe()>ziel){history.go(ziel-stufe());if(n)richten(n-1)}},250)}
+addEventListener('popstate',()=>{const s=stufe();
+ if(!play){if(s&&!richt&&imLink())go(imLink());return}
+ if(s>=ziel){if(s>ziel&&!richt)tiefe(ziel);return}
+ ziel=s;try{play.contentWindow.Zurueck.schritt()}catch(e){}
+ if(!s)go('start')});
+addEventListener('hashchange',()=>{if(!play&&!stufe()&&imLink())go(imLink())});
 addEventListener('pageshow',e=>{if(e.persisted)route()});
 addEventListener('message',e=>{
  const d=e.data;if((d==='spielkiste:home'||d==='spielkiste:board')&&play&&e.source!==play.contentWindow)return;
  if(d==='spielkiste:home'){go('start');return}
+ if(d&&d.t==='spielkiste:tiefe'){if(play&&e.source===play.contentWindow)tiefe(d.n>1?2:1);return}
  if(d==='spielkiste:board'){go('start');drawBoard();$('board').hidden=false;return}
  if(d&&d.t==='spielkiste:sieg'){if(play&&e.source===play.contentWindow&&profiles[me])sieg(play.dataset.id,d.tag);return}
  if(d&&d.t==='spielkiste:save'&&profiles[me]&&GAMES.some(g=>g.id===d.game)){
@@ -694,7 +708,7 @@ if(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.host
  setInterval(()=>{if(!document.hidden)Upd.check()},30*60000);
 }
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-render();route();
+render();go(imLink()||'start');
 Ablage.start({me:()=>profiles[me]?me:null,sichern:()=>{if(voraus)push(me)},neu:()=>{if(!play)render()}});
 if(!profiles[me]){if(Ablage.kommt)setTimeout(()=>{Ablage.aufgeben();if(!profiles[me]&&$('pick').hidden)openPick()},7000);else openPick()}
 }

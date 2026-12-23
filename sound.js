@@ -326,7 +326,7 @@ window.Wink=(at,o={})=>{const T=1300,RUHE=4500,RUNDEN=3,still=matchMedia('(prefe
   tip.innerHTML=`${run.steps.length>1?`<small>${run.i+1} von ${run.steps.length}</small>`:''}<span>${st.text}</span><br><button type="button">Verstanden</button>`;
   tip.classList.toggle('row',(st.tip==='foot'||st.tip==='head')&&st.text.length<70);
   tip.querySelector('button').onclick=e=>{e.stopPropagation();next()};
-  const place=()=>{if(!run)return;const cov=document.querySelector('.lm,.splash,.gs,.overlay:not([hidden])')||run.wink&&run.wink.zu();tip.style.visibility=cov?'hidden':'';if(cov){run.raf=requestAnimationFrame(place);return}let p=null;try{p=st.at&&st.at()}catch(e){finish();return}
+  const place=()=>{if(!run)return;const cov=document.querySelector('.lm,.splash,.gs,#home:not([hidden]),.modescreen:not([hidden]),.overlay:not([hidden])')||run.wink&&run.wink.zu();tip.style.visibility=cov?'hidden':'';if(cov){run.raf=requestAnimationFrame(place);return}let p=null;try{p=st.at&&st.at()}catch(e){finish();return}
    const y=p?p.ty||p.y:innerHeight/2;if(st.tip==='top'||st.tip==='head'){tip.style.bottom='';tip.style.top='calc(10px + env(safe-area-inset-top))'}else if(st.tip==='foot'){tip.style.top='';tip.style.bottom='calc(10px + env(safe-area-inset-bottom))'}else if(st.tip==='bottom'){tip.style.top='';tip.style.bottom='calc(96px + env(safe-area-inset-bottom))'}else if(st.tip==='bild'||y>innerHeight*.55){tip.style.top='';tip.style.bottom=(innerHeight-y+52)+'px'}else{tip.style.bottom='';tip.style.top=(y+52)+'px'}
    run.raf=requestAnimationFrame(place)};
   cancelAnimationFrame(run.raf);place()}
@@ -406,3 +406,10 @@ window.Perf=(()=>{
 window.Tipps={MAX:3,show(btn,left,free){if(!btn)return;left=Math.max(0,left);let b=btn.querySelector('.tipn');if(!b){b=document.createElement('b');b.className='tipn';b.setAttribute('aria-hidden','true');btn.appendChild(b);if(getComputedStyle(btn).position==='static')btn.style.position='relative'}
  b.textContent=left;btn.classList.toggle('tip-out',left<=0&&!free);btn.setAttribute('aria-label','Tipp, noch '+left)},
  text:'Alle drei Tipps sind verbraucht.'};
+// Zurück in zwei Schritten: Spiel → Karte oder Auswahl des Spiels → Spielkiste, auch mit Wischgeste und Zurück-Taste.
+// Ein Spiel meldet sich mit an({tiefe, schritt}) an: tiefe() ist 1 in der Auswahl, von der aus es zur Spielkiste geht, sonst 2;
+// schritt() geht einen Schritt zurück wie der Knopf. Die Startseite (index.html) führt danach den Verlauf des Browsers.
+window.Zurueck=(()=>{let S=null,alt=0;
+ const melde=()=>{if(!S||parent===window)return;const n=S.tiefe();if(n!==alt){alt=n;parent.postMessage({t:'spielkiste:tiefe',n},'*')}},bald=()=>[0,80,500].forEach(z=>setTimeout(melde,z));
+ document.addEventListener('click',bald,true);
+ return{an(o){S=o;bald()},schritt(){if(!S)return;alt=0;S.schritt();bald()}}})();

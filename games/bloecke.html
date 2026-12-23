@@ -520,7 +520,9 @@ function cardArt(k){const w=124,h=104,o=document.createElement('canvas');o.width
  if(k==='sprint'){const cx2=w-24,cy2=28;c.fillStyle='#fff';c.beginPath();c.arc(cx2,cy2,18,0,7);c.fill();c.fillStyle='#e8e2f4';c.fillRect(cx2-4,cy2-25,8,6);
   c.strokeStyle='#ff5a5f';c.lineWidth=3;c.beginPath();c.arc(cx2,cy2,14,-Math.PI/2,Math.PI*.9);c.stroke();c.fillStyle='#2b1a3d';c.font='800 14px Spielschrift,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('40',cx2,cy2+1)}
  return o.toDataURL()}
-function showModes(){const L=$('modelist');L.innerHTML='';for(const k in MODES){const M=MODES[k],b=document.createElement('button');b.className='mode'+(k===mode?' on':'');
+function showModes(){const L=$('modelist');L.innerHTML='';
+ if(state==='pause'){const b=document.createElement('button');b.className='mode';b.innerHTML=`<img alt="" src="${cardArt(mode)}"><span><b>Weiterspielen</b><small></small></span>`;b.querySelector('small').textContent=MODES[mode].n;b.onclick=()=>{$('modes').hidden=true;resume()};L.appendChild(b)}
+ for(const k in MODES){const M=MODES[k],b=document.createElement('button');b.className='mode'+(k===mode?' on':'');
   const rec=k==='free'?'':k==='tasks'?'Aufgabe '+Math.min(save.task||1,TASKN)+' von '+TASKN:k==='marathon'?(save.best?'Rekord '+fmt(save.best):''):k==='zen'?(save.zen?'Rekord '+fmt(save.zen):''):k==='sprint'?(save.sprint?'Bestzeit '+tfmt(save.sprint):''):((save.tst||{})[dailyTask()]?'Heute geschafft':'Aufgabe '+dailyTask());
   b.innerHTML=`<img alt="" src="${cardArt(k)}"><span><b></b><small></small>${rec?'<em></em>':''}</span>`;b.querySelector('b').textContent=M.n;b.querySelector('small').textContent=M.d;if(rec)b.querySelector('em').textContent=rec;
   b.onclick=()=>{$('modes').hidden=true;if(k==='free'){openFree();return}dailyRun=k==='daily';if(dailyRun){start(dailyTask(),'tasks');banner.s='Tagesaufgabe';return}start(k==='marathon'?startLevel:k==='tasks'?Math.min(save.task||1,TASKN):1,k)};L.appendChild(b)}
@@ -543,7 +545,8 @@ $('pend').onclick=()=>{state=pausedFrom||'play';finish('quit')};
 $('plv').onclick=()=>{$('pause').hidden=true;openLevels()};
 $('pgo').onclick=resume;$('pnew').onclick=()=>{$('pause').hidden=true;mode==='tasks'?(start(task,'tasks'),dailyRun&&(banner.s='Tagesaufgabe')):start(startLevel)};
 const goHome=()=>{if(mode==='marathon'&&state!=='idle'&&state!=='over'&&score>save.best){save.best=score;store()}if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-$('back').onclick=goHome; // Zurück im Spiel: mit einem Tipp zur Spielkiste
+$('back').onclick=()=>{Sound.play('tap');if(state==='play'||state==='clear')pause();modesHome=true;showModes()}; // Zurück im Spiel: zu den Spielarten, von dort zur Spielkiste
+Zurueck.an({tiefe:()=>!$('modes').hidden&&modesHome&&!FreePlay.isOpen?1:2,schritt:()=>{const b=document.querySelector('.lm:not(.lm-out) .lm-back');(b||($('modes').hidden?$('back'):$('mclose'))).click()}});
 $('lvbtn').onclick=()=>{if(state==='play'||state==='clear')pause();else if(state!=='pause'){modesHome=false;showModes()}};
 function openLevels(){if(mode==='tasks'){const mx=save.task||1,ts=save.tst||{};let s='';for(let n=1;n<=TASKN;n++)s+=`<button data-n="${n}" class="${ts[n]?'done':''} ${n===task?'cur':''}" ${n>mx?'disabled':''}>${n}<small>${ts[n]?'★'.repeat(ts[n]):taskDef(n).kind==='clear'?'Schutt':'Reihen'}</small></button>`;$('lvgrid').innerHTML=s;$('levels').querySelector('h2').textContent='Aufgaben';$('levels').querySelector('p').textContent='Weniger Steine verbraucht, mehr Sterne.';$('levels').hidden=false;return}
  $('levels').querySelector('h2').textContent='Startlevel';$('levels').querySelector('p').textContent='Je höher, desto schneller.';const top=Math.max(10,Math.ceil(save.max/10)*10);let s='';for(let n=1;n<=top;n++)s+=`<button data-n="${n}" class="${n<=save.max?'done':''} ${n===startLevel?'cur':''}" ${n>save.max?'disabled':''}>${n}</button>`;$('lvgrid').innerHTML=s;$('levels').hidden=false}
