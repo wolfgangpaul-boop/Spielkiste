@@ -91,7 +91,7 @@ footer #nach.zu{opacity:.55}
 </head>
 <body>
 <div id="bg"></div>
-<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Zahlenschatz</b><span id="lvl">Level 1</span></div><button class="btn" id="lvbtn">Menü</button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Zahlenschatz</b><span id="lvl">Level 1</span></div><span class="gegen" aria-hidden="true"></span></header>
 <main id="stage"><canvas id="cv" aria-label="Steinwand mit Zahlen"></canvas></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
@@ -380,7 +380,6 @@ function openMap(celebrate){persist();const td=DAILY+today(),ds=save.daily[td]||
   special:n=>n%5===0?{kind:'end',img:'../art/zahlen/truhe-klein.webp'}:null,
   daily:{title:'Tagesrätsel',text:ds?`${ds} von 3 Sternen geschafft`:'Heute noch offen',done:!!ds,onClick:()=>go(td,!offenes(td))},
   celebrate,free:{onClick:()=>openFree()},onPick:n=>go(n,!offenes(n))})}
-$('lvbtn').onclick=()=>{Sound.play('tap');persist();GameStart.show()};
 $('back').onclick=()=>{persist();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 function openFree(){persist();const c=save.fcur;
  FreePlay.open({title:'Freies Spiel',intro:' ',value:{a:save.free.a||'gold',s:save.free.s??1,h:save.free.h||0},

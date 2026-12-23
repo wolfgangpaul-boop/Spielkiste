@@ -10,6 +10,8 @@ button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .bar{display:flex;align-items:center;gap:10px;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left))}
 header.bar{padding-top:calc(10px + env(safe-area-inset-top))}
+/* Gegengewicht zum Zurück-Knopf, damit der Titel mittig steht */
+header.bar>.gegen{flex:none;width:52px}@media(min-width:700px){header.bar>.gegen{width:120px}}html.pcwide header.bar>.gegen{display:none}
 footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-content:center}
 .btn{min-height:52px;min-width:52px;padding:0 18px;border:0;border-radius:18px;background:var(--btnbg,rgba(255,255,255,.16));color:var(--btnink,inherit);font-weight:700;font-size:18px;white-space:nowrap}
 .btn:active{transform:scale(.96)}
@@ -443,10 +445,9 @@ html[data-skin=pfeile] .bar .btn:has(>.ar){background:none!important;box-shadow:
 html[data-skin=puzzle] :is(.bar .btn,footer.bar .tb:not(:last-child)){position:relative;overflow:visible}
 html[data-skin=puzzle] :is(.bar .btn,footer.bar .tb:not(:last-child))::after{content:'';position:absolute;z-index:1;top:50%;right:-13px;box-sizing:border-box;width:23px;height:23px;margin-top:-12px;border-radius:50%;background:#2c5641;border:3px solid #d29a5c;box-shadow:0 2px 0 #6a3e1a;clip-path:inset(-3px -3px -5px 9.5px);pointer-events:none}
 @media(max-width:699px){html[data-skin=puzzle] .bar .btn:has(>.ar){margin-right:10px}}
-html[data-skin=puzzle] .bar #lvbtn::after{right:auto;left:-13px;clip-path:inset(-3px 9.5px -5px -3px)}
 /* Malen nach Zahlen: lose Blätter mit Eselsohr, jedes liegt ein wenig anders */
 html[data-skin=malen] :is(.bar .btn,#tools .tb){position:relative;border-top-right-radius:0;clip-path:none;transform:rotate(-1.6deg)}
-html[data-skin=malen] :is(.bar #lvbtn,#tools .tb:nth-child(even)){transform:rotate(1.4deg)}
+html[data-skin=malen] #tools .tb:nth-child(even){transform:rotate(1.4deg)}
 html[data-skin=malen] :is(.bar .btn,#tools .tb:not(#hint))::after{content:'';position:absolute;top:-1px;right:-1px;width:13px;height:13px;background:linear-gradient(45deg,#e2d6bd 48%,#a89a82 50%,transparent 52%);box-shadow:-1px 1px 2px rgba(60,45,30,.3);pointer-events:none}
 /* Wortgarten: Blattform; Zurück ist am Handy eine Blüte wie die Buchstaben */
 html[data-skin=wortgarten]{--k-r:26px 9px}
@@ -483,7 +484,7 @@ html[data-skin=farben]{--fl:#1f5fae;--fd:#17427f;--k-ink:#fff;--k-ts:0 1px 2px r
  --k-sh:0 -2px 0 1px rgba(235,246,250,.55),0 5px 10px rgba(0,0,0,.35);--k-sh-down:0 -2px 0 1px rgba(235,246,250,.55),0 2px 5px rgba(0,0,0,.35)}
 html[data-skin=farben] :is(.bar .btn:not(#bh):not(#bd),footer.bar .tb){background:linear-gradient(90deg,transparent 5px,rgba(255,255,255,.42) 5px 8px,transparent 9px),linear-gradient(rgba(215,235,240,.34) 0 8px,rgba(255,255,255,.6) 8px 10px,var(--fl) 10px,var(--fd))}
 html[data-skin=farben] footer.bar .tb{border-radius:9px 9px 24px 24px;padding-top:9px}
-html[data-skin=farben] .bar :is(#lvbtn,#undo){--fl:#7a45ad;--fd:#55297f}
+html[data-skin=farben] .bar #undo{--fl:#7a45ad;--fd:#55297f}
 html[data-skin=farben] .bar #hint{--fl:#944a09;--fd:#6e3404}
 html[data-skin=farben] .bar #add{--fl:#1d6a34;--fd:#114a22}
 html[data-skin=farben] .bar #restart{--fl:#b5303a;--fd:#7f1c26}
@@ -571,7 +572,7 @@ html[data-skin=perlen][data-mat=sandstone]{--rinne:url(art/perlen/teile/sandston
 html[data-skin=perlen][data-mat=night]{--rinne:url(art/perlen/teile/night-kopf.webp);--rinne-v:url(art/perlen/teile/night-rinne-v.webp);--kapsel:url(art/perlen/teile/night-kapsel.webp);--teller:url(art/perlen/teile/night-knoten.webp);--rink:#fff;--rts:0 1px 3px #000;--lm-bar:#2c1e5c}
 html[data-skin=perlen] .bar .btn:not(#bh):not(#bd){background:var(--perle) center/100% 100% no-repeat!important;width:58px;min-width:58px!important;height:58px;min-height:58px;padding:0!important;flex:none;font-size:16px;letter-spacing:0;filter:drop-shadow(0 4px 4px rgba(20,8,0,.5))}
 html[data-skin=perlen] .bar .btn:not(#bh):not(#bd):has(>.ar){font-size:0!important}html[data-skin=perlen] .bar .btn>.ar{margin:0;width:27px;height:27px}
-html[data-skin=perlen] .bar #snd.btn{--perle:url(art/perlen/teile/knopf-gruen.webp)}html[data-skin=perlen] .bar #lvbtn.btn{--perle:url(art/perlen/teile/knopf-rot.webp)}
+html[data-skin=perlen] .bar #snd.btn{--perle:url(art/perlen/teile/knopf-gruen.webp)}
 html[data-skin=perlen] .bar .btn:not(#bh):not(#bd):active{transform:translateY(2px) rotate(-8deg)}
 html[data-skin=perlen] body>header.bar{height:calc(76px + env(safe-area-inset-top));gap:4px;padding:env(safe-area-inset-top) 10px 0;background:var(--rinne) 0 100%/auto 76px repeat-x!important;box-shadow:0 7px 12px rgba(20,10,0,.4)!important}
 html[data-skin=perlen] .gs-head.bar{height:calc(76px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0}
@@ -603,7 +604,7 @@ html[data-skin=steine] .bar #snd.btn.btn:not(#bh):not(#bd){width:52px;min-width:
 html.p3d body{background:none!important}
 html.p3d[data-skin=perlen] :is(body>header.bar,body>footer.bar.zone){background:none!important;box-shadow:none!important}
 html.p3d[data-skin=perlen]{--rink:#fff;--rts:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);--perle:var(--perle-blau)}
-html.p3d[data-skin=perlen] .bar #snd.btn{--perle:var(--perle-gruen)}html.p3d[data-skin=perlen] .bar #lvbtn.btn{--perle:var(--perle-rot)}
+html.p3d[data-skin=perlen] .bar #snd.btn{--perle:var(--perle-gruen)}
 html.p3d[data-skin=perlen] .bar .btn:not(#bh):not(#bd){color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7)}
 html.p3d[data-spiel=perlen]{--p-face:linear-gradient(color-mix(in srgb,var(--p3f) 82%,#000),color-mix(in srgb,var(--p3f) 62%,#000));--p-ink:#fff;--p-ts:0 1px 2px rgba(0,0,0,.6);--p-border:3px solid var(--p3g);--p-bi:none;--p-sh:0 0 0 5px var(--p3r),0 8px 14px rgba(20,8,0,.35);--p-f:none}
 html.p3d[data-spiel=perlen] :is(.box .btn.big,.fp-go,.hbig){border-width:3px!important}
@@ -637,7 +638,6 @@ html[data-skin=pfeile] #prog{background:#5e2c10;box-shadow:inset 0 2px 3px rgba(
 html[data-skin=igel] body>:is(header,footer).bar.bar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-skin=igel] body>header.bar .ttl b{color:#fff6df;-webkit-text-stroke:5px #4a2510;paint-order:stroke fill;text-shadow:0 2px 0 #4a2510}
 /* Wortgarten: kleine Blütenkränze wie der große, das Menü ist ein Buchstabenstein */
-html[data-skin=wortgarten] body>header.bar #lvbtn.btn:not(#bh):not(#bd){border:0;border-radius:14px;background:none;border-image:url(art/wortgarten/kachel.webp) 34 fill/15px;box-shadow:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));color:#2f4a16}
 @media (max-width:899px),(max-aspect-ratio:5/4){html[data-skin=wortgarten] body>footer.bar .tb.tb{flex:1 1 0;min-width:0;max-width:92px;height:84px;padding:0;justify-content:flex-start;gap:0;border:0;border-radius:20px;background:url(art/wortgarten/kranz.webp) 50% 0/66px 66px no-repeat;box-shadow:none;color:#fff8e2;text-shadow:0 1px 3px #000,0 0 7px rgba(0,0,0,.8);filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 html[data-skin=wortgarten] body>footer.bar .tb.tb>:is(.ic,svg):first-child{flex:none;margin:18px 0;color:#2f4a16}}
 /* Blockregen: Die Leisten sind Stücke des Spielfelds mit derselben Holzkante, die Farben kommen aus der Welt */
