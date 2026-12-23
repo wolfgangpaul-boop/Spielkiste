@@ -194,7 +194,7 @@ class Buehne{
    {const n=g.attributes.position.count,c=new Float32Array(n*3).fill(1);if(art==='falter')for(const i of[0,3,6,9])c.set([.25,.18,.2],i*3);g.setAttribute('color',new T.BufferAttribute(c,3))}const u=zeit;m=new T.InstancedMesh(g,new T.MeshBasicMaterial({side:T.DoubleSide,color:0xffffff,vertexColors:true}),n);m.material.onBeforeCompile=s=>{s.uniforms.uT=u;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>',`#include <begin_vertex>\ntransformed.y+=abs(position.x)*sin(uT*${art==='falter'?'15.':'5.'}+instanceMatrix[3].x*3.)*${art==='falter'?'1.1':'.45'};`)};for(let i=0;i<n;i++)m.setColorAt(i,C.set(art==='falter'?R.w([0xffc93c,0xff94b4,0xffffff,0x9ed7f5]):0xffffff))}
   m.frustumCulled=false;this.lev.add(m);this.fl={m,art,p:Array.from({length:n},()=>({x:R.z(L.x0,L.x1),z:R.z(L.z0,L.z1),y:R(),a:R()*6.28,v:R.z(.7,1.3),h:R.z(.5,1.4)}))}}
  _flugBild(dt){const f=this.fl;if(!f)return;const o=this.o,t=this.t,b=this.b,g=this.golf;f.p.forEach((p,i)=>{if(f.art==='schnee'||f.art==='bluete'){const br=g?26:9,ho=g?14:6;p.y-=dt*(f.art==='schnee'?.13:.07)*p.v;if(p.y<0)p.y+=1;const x=((p.a*7+t*.15*p.v)%2-1)*br+Math.sin(t+p.a)*.4,z=((p.a*13)%2-1)*br*1.2;o.position.set(b.x+x,(g?this.boden(b.x,b.z):-.5)+p.y*ho,b.z+z);o.rotation.set(t*p.v+p.a,t*.7*p.v,0);o.scale.setScalar(g?2:1)}
-   else{p.a+=(Math.sin(t*.7*p.v+i*3)*(f.art==='falter'?2.2:.3))*dt+(f.art==='moewe'?.12*dt:0);const v=f.art==='falter'?.8:g?6:2.4;p.x+=Math.sin(p.a)*v*dt;p.z+=Math.cos(p.a)*v*dt;const L=this.L;if(p.x<L.x0-6)p.x=L.x1+5;if(p.x>L.x1+6)p.x=L.x0-5;if(p.z<L.z0-6)p.z=L.z1+5;if(p.z>L.z1+6)p.z=L.z0-5;o.position.set(p.x,f.art==='falter'?p.h+Math.sin(t*2.3*p.v+i)*.25:(g?this.boden(p.x,p.z)+13+p.h*6:4+p.h*2),p.z);o.rotation.set(0,p.a,f.art==='moewe'?Math.sin(t*.7+i)*.3:0);o.scale.setScalar(f.art==='moewe'?(g?1.5:.5):1)}
+   else{p.a+=(Math.sin(t*.7*p.v+i*3)*(f.art==='falter'?2.2:.3))*dt+(f.art==='moewe'?.12*dt:0);const v=f.art==='falter'?.8:g?6:2.4;p.x+=Math.sin(p.a)*v*dt;p.z+=Math.cos(p.a)*v*dt;const L=this.L;if(p.x<L.x0-6)p.x=L.x1+5;if(p.x>L.x1+6)p.x=L.x0-5;if(p.z<L.z0-6)p.z=L.z1+5;if(p.z>L.z1+6)p.z=L.z0-5;o.position.set(p.x,f.art==='falter'?p.h+Math.sin(t*2.3*p.v+i)*.25:(g?this.boden(p.x,p.z)+13+p.h*6:4+p.h*2),p.z);if(g)o.visible=f.art!=='moewe'||o.position.distanceTo(this.cam.position)>26;o.rotation.set(0,p.a,f.art==='moewe'?Math.sin(t*.7+i)*.3:0);o.scale.setScalar(f.art==='moewe'?(g?1.5:.5):1)}
    o.updateMatrix();f.m.setMatrixAt(i,o.matrix)});f.m.instanceMatrix.needsUpdate=true}
  boden(x,z){return this.golf?Math.max(0,this.L.H.w(x,z)):this.L.H.w(x,z)}
  // ---------- Golf ----------
@@ -263,7 +263,7 @@ class Buehne{
  guete(s){this.stufe=s;const m=[2048,1024,1024,0][s];this.r.shadowMap.enabled=!!m;this.l.castShadow=!!m;if(m&&this.l.shadow.mapSize.x!==m){this.l.shadow.mapSize.set(m,m);if(this.l.shadow.map){this.l.shadow.map.dispose();this.l.shadow.map=null}}M.MAT.needsUpdate=M.WMAT.needsUpdate=true}
  _schatten(neu){const e=this.golf?30:9,sc=this.l.shadow.camera;if(neu){sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=1;sc.far=this.golf?150:50;sc.updateProjectionMatrix();this.l.shadow.normalBias=this.golf?.09:.02}
   // Schattenfeld liegt zwischen Kamera und Blickpunkt, rastet ein, damit Kanten nicht flimmern
-  const F=this.fok||this.b,ra=e*2/1024*4,k=this.golf?70:24,x=Math.round(F.x/ra)*ra,z=Math.round(F.z/ra)*ra,y=this.golf?this.boden(x,z):0;this.l.position.set(x-k*.45,y+k*.8,z-k*.16+k*.3);this.l.target.position.set(x,y,z)}
+  const F=this.fok||this.b,ra=e*2/1024*4,k=this.golf?70:24,x=Math.round(F.x/ra)*ra,z=Math.round(F.z/ra)*ra,y=this.golf?this.boden(x,z):0;const so=this.sonne||[-.45,.8,.14];this.l.position.set(x+k*so[0],y+k*so[1],z+k*so[2]);this.l.target.position.set(x,y,z)}
  bild(dt,B,still){this.t+=dt;zeit.value+=dt;const f=1-Math.exp(-dt*this.kv);this.p.lerp(this.zp,f);this.b.lerp(this.zb,1-Math.exp(-dt*this.kv*1.25));if(this.golf){const y=this.boden(this.p.x,this.p.z)+1.3;if(this.p.y<y)this.p.y=y}
   const w=this.wackel=Math.max(0,this.wackel-dt*2.6),q=w*w*(this.golf?.5:.12);this.cam.position.set(this.p.x+Math.sin(this.t*61)*q,this.p.y+Math.cos(this.t*53)*q,this.p.z);this.cam.lookAt(this.b.x,this.b.y,this.b.z);
   // Ball: rollt sichtbar und bleibt auch in der Ferne zu sehen
@@ -283,5 +283,5 @@ class Buehne{
  schirm(x,y,z){const v=new T.Vector3(x,y,z).project(this.cam);return{x:(v.x+1)/2*this.VW,y:(1-v.y)/2*this.VH,z:v.z}}
 }
 const G2=(a,b)=>a.add(b);
-window.GolfWelt={Buehne,MK,GK};
+window.GolfWelt={Buehne,MK,GK,bodenMat,gitter,hex,bunteSache,korn};
 })();
