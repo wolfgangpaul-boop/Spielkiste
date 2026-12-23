@@ -265,7 +265,7 @@ function kabZu(nur){zurueck();state='ziel';$('kab').hidden=true;$('buehne').clas
 $('figur').onclick=()=>{ton('tap');kab()};$('kzu').onclick=()=>{ton('tap');kabZu()};
 const raus=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};$('back').onclick=()=>{ton('tap');zug=null;home()};$('hback').onclick=raus;
 // Zurück-Taste und Wischgeste gehen dieselben Schritte wie der Knopf: Bahn, Startbild, Spielkiste; die Karte führt zum Startbild. Den Verlauf führt index.html (Zurueck in sound.js)
-if(window.Zurueck)Zurueck.an({tiefe:()=>LevelMap.isOpen||FreePlay.isOpen?2:$('home').hidden?2:1,schritt:()=>{const k=LevelMap.isOpen||FreePlay.isOpen?document.querySelector('.lm-back'):null;if(k)k.click();else if(state==='kab')kabZu();else if($('home').hidden)$('back').click();else raus()}});
+if(window.Zurueck)Zurueck.an({tiefe:()=>LevelMap.isOpen||FreePlay.isOpen||window.Hilfe&&Hilfe.isOpen?2:$('home').hidden?2:1,schritt:()=>{const k=LevelMap.isOpen||FreePlay.isOpen||window.Hilfe&&Hilfe.isOpen?document.querySelector('.lm-back'):null;if(k)k.click();else if(state==='kab')kabZu();else if($('home').hidden)$('back').click();else raus()}});
 $('ueber').onclick=()=>{if(state!=='ziel')return;ton('whoosh',.8);ueb=ueb?0:1;ueKnopf()};
 const[sl,,sr]=$('schl').children;const wechsel=d=>{if(state!=='ziel')return;kl=cl(kl+d,0,6);ton('tap');schl()};sl.onclick=()=>wechsel(-1);sr.onclick=()=>wechsel(1);
 $('again').onclick=e=>{e.stopPropagation();ton('tap');const c=fcfg;load(art,level,c);start=1};

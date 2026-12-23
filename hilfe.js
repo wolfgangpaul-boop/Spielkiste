@@ -6,7 +6,7 @@
 window.Hilfe=(()=>{let el=null;
 const zu=()=>{if(!el)return;const e=el;el=null;e.classList.add('gs-out');setTimeout(()=>e.remove(),220);const b=document.querySelector('.gs-hilfe');b&&b.focus({preventScroll:true})};
 // Aufnahme als Bild; ist wenig Bewegung gewünscht, steht nur ihr erstes Bild auf einer Leinwand
-const film=(url,still)=>{const i=new Image();i.decoding='async';i.className='hi-film';if(!still){i.alt='';i.src=url;return i}
+const film=(url,still)=>{const i=new Image();i.decoding='async';i.className='hi-film';if(!still){i.alt='';i.loading='lazy';i.src=url;return i}
  const c=document.createElement('canvas');c.className='hi-film';i.onload=()=>{c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0)};i.src=url;return c};
 function open(o){if(el)el.remove();const d=el=document.createElement('div'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,B=[];
  d.className='hilfe';d.setAttribute('role','dialog');d.setAttribute('aria-label','So geht’s');if(o.bg)d.style.setProperty('--hi-bg',`url("${new URL(o.bg,location.href).href}")`);
