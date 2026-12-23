@@ -58,7 +58,8 @@ header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:var(--
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 #win .tip{font-size:15px;margin:-8px 0 16px}
 @media(max-width:380px){#win h2{font-size:36px}}
-#win .row>.btn:not(.big){flex:1 1 40%;padding:0 10px}
+#win .row>.btn:not(.big){flex:1 1 auto;padding:0 10px}
+@media(max-width:340px){#win h2{font-size:26px}}
 #win.low{place-items:end center;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 /* Startseite: Level weitermalen oder freies Malen mit Bild und Farbanzahl (wie beim Bilderpuzzle) */
 #home{position:fixed;inset:0;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#5a3a22 radial-gradient(120% 90% at 50% 35%,#8a5b35 0%,#6a4326 50%,#3e2614 100%);color:#fff}
@@ -150,7 +151,7 @@ html #viewer .pp[hidden]{display:none}
 <div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Malen nach Zahlen</b></div><span class="hsp"></span></header>
 <div class="hw"><div id="hcont"></div><div id="halb"></div><h3 id="hfree">Freies Malen</h3><p class="mh">Wie viele Farben?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><div id="mmot"></div></div></div>
 <div id="viewer" hidden><div class="vrow"><button class="pp" id="vprev" type="button" aria-label="Voriges Bild"></button><img id="vimg" alt="" draggable="false"><button class="pp" id="vnext" type="button" aria-label="Nächstes Bild"></button></div><p id="vcap"></p><p class="vh" id="vhint">Antippen zum Schließen</p></div>
-<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div></div>
 
 <script>
 {
