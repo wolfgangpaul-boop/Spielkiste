@@ -11,7 +11,7 @@
 <script src="../lib/planck.min.js"></script>
 <script src="igel-kern.js"></script>
 <script src="../lib/three.min.js"></script>
-<script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=2"></script><script src="igel-modelle.js?v=1"></script><script src="igel-welt.js?v=1"></script>
+<script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=2"></script><script src="igel-modelle.js?v=1"></script><script src="igel-welt.js?v=2"></script>
 <meta name="claude:search" content="Igelschleuder: Igel mit der Schleuder auf Bauten aus Holz, Eis und Stein schießen, bis kein Waschbär mehr übrig ist. 60 Level in sechs Welten, fünf Igel mit Sonderkräften.">
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#2c3a2a}
@@ -274,19 +274,19 @@ function heldHedge(c,type,p,G){const R=HEDGE[type].r*s,F=hedgeFig(type,R,''),q=G
 // gemalter Leuchtpunkt (Ziellinie, Flugspur)
 function dot(c,x,y,r,a){const im=img('punkt');if(im){c.globalAlpha=a;c.drawImage(im,x-r*1.6,y-r*1.6,r*3.2,r*3.2);c.globalAlpha=1;return}c.fillStyle=`rgba(255,255,255,${a})`;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 // ---------- Bild in 3D ----------
-// Kamera: Blick schräg von der Schleuder her. Hochkant steht sie weiter links, so passen Schleuder und Burg zusammen ins Bild.
+// Kamera: gerade von der Seite, damit Winkel und Weite so zu sehen sind, wie der Igel fliegt. Nur beim Überblick und nach dem Sieg schwenkt sie leicht.
 let kx=null,bw=0;
 function kamera3(dt){const hoch=innerWidth<innerHeight*.95,B=innerWidth,Hh=innerHeight,kopf=document.querySelector('header.bar').getBoundingClientRect(),fuss=document.querySelector('footer.bar').getBoundingClientRect(),
-  oben=hoch?kopf.bottom+34:18,unten=hoch?Hh-fuss.top+Hh*.12:Math.max(26,Hh*.07),wx=L.wx+.3,VW=Math.min(wx,hoch?15.9:24.5),frei=Math.max(0,wx-VW);
- let yaw=hoch?.74:.24,pit=hoch?.33:.19,a=0,b=VW,ho=Math.max(4.4,L.top+.5),tempo=3.6;
+  oben=hoch?kopf.bottom+34:18,unten=hoch?Hh-fuss.top+Hh*.17:Math.max(26,Hh*.07),wx=!hoch||L.wx>17?L.wx+.3:(L.rx=L.rx||Math.min(L.wx+.3,Math.max(...L.hills.map(h=>h.x1),...sim.us.map(u=>u.x+1.5)))),VW=Math.min(wx,hoch?16.2:24.5),frei=Math.max(0,wx-VW);
+ let yaw=0,pit=hoch?.15:.13,a=0,b=VW,ho=Math.max(4.4,L.top+.5),tempo=3.6;
  const igel=state==='fly'?sim.us.filter(u=>!u.dead&&u.kind==='hedge'&&u.x<L.wx+1):[];
- if(tourT>0){if(started)tourT-=dt;if(tourT>1.3){a=Math.max(6,wx-(hoch?8.5:14));b=wx;yaw-=.18;tempo=1.6}else tempo=2.2}
- else if(state==='fly'){if(igel.length){let m=-9;for(const u of igel)m=Math.max(m,u.x);kx=m}if(kx!=null){const br=VW*(hoch?.74:.82);a=Math.max(0,Math.min(wx-br,kx-br*.36));b=a+br;yaw=hoch?.62:.17;tempo=hoch?3:2.2;ho=Math.max(4.2,Math.min(9,ho,Math.max(L.top+.4,...igel.map(u=>u.y+.8))))}}
+ if(tourT>0){if(started)tourT-=dt;if(tourT>1.3){a=Math.max(6,wx-(hoch?10:15));b=wx;yaw=-.16;tempo=1.6}else tempo=2.2}
+ else if(state==='fly'){if(igel.length){let m=-9;for(const u of igel)m=Math.max(m,u.x);kx=m}if(kx!=null){const br=VW*(hoch?.74:.95);a=Math.max(0,Math.min(wx-br,kx-br*.36));b=a+br;tempo=hoch?3:2.2;ho=Math.max(4.2,Math.min(9,ho,Math.max(L.top+.4,...igel.map(u=>u.y+.8))))}}
  else if(state==='won'||state==='lost'){a=Math.max(5,wx-(hoch?9.5:15));b=wx;yaw+=Math.sin(clock*.3)*.09;tempo=1.1}
  else if(state==='ready'&&aim&&aim.p>.15&&frei>0){b=Math.max(VW,Math.min(wx,landX(aim)+3.4))}
- else if(holdT>0){holdT-=dt;if(kx!=null){const br=VW*(hoch?.74:.82);a=Math.max(0,Math.min(wx-br,kx-br*.36));b=a+br}}
- const li=a<.5?-.55:a,P=[[li,0,.5],[b,0,.5],[b,Math.min(ho,L.top+.7),0],[(a+b)/2,ho,0]];if(a<.5)P.push([SX,3.1,.6],[-.35,.8,.3],[SX-1.95,SY-.6,0]);
- W3.kamera(W3.lage(P,yaw,pit,[oben,10,unten,10],hoch?34:28),dt,tempo);W3.k.weit=(b-a)/(hoch?13:21)*(hoch?1.25:1);W3.wackel=shake>.4?shake*.45:0}
+ else if(holdT>0){holdT-=dt;if(kx!=null){const br=VW*(hoch?.74:.95);a=Math.max(0,Math.min(wx-br,kx-br*.36));b=a+br}}
+ const li=a<.5?-.7:a,P=[[li,0,.5],[b,0,.5],[b,Math.min(ho,L.top+.7),0],[(a+b)/2,ho,0]];if(a<.5)P.push([SX,3.1,.6],[-.6,.8,.3],[SX-1.95,SY-.6,0]);
+ W3.kamera(W3.lage(P,yaw,pit,[oben,10,unten,10],hoch?34:28),dt,tempo);W3.k.weit=(b-a)/(hoch?13:21)*(hoch?1.7:1);W3.wackel=shake>.4?shake*.45:0}
 function draw3(al,dt){const hp=heldPos(),held=cur&&hp&&state!=='fly',bahn=[];
  if(aim&&aim.p>.12){const v=aim.p*VMAX;let x=hp.x,y=hp.y,vx=Math.cos(aim.a)*v,vy=Math.sin(aim.a)*v;for(let i=1;i<=54;i++){vy-=G*DT;x+=vx*DT;y+=vy*DT;if(y<0)break;if(i%4===0&&i>=8)bahn.push([x,y])}}
  const m=sim.shot&&sim.shot.main;kamera3(dt);
@@ -338,7 +338,7 @@ function schrift3(c){
   if(state==='ready'&&((level<=2&&!isFree(level))||idleT>7))msg='Igel nach hinten ziehen und loslassen';
   else if(state==='fly'&&sh&&!sh.dead){if(sh.sp==='ready')msg={drei:'Jetzt tippen, dann teilt er sich',stachel:'Jetzt tippen, dann sticht er durch',kastanie:'Jetzt tippen, dann plumpst sie',puste:'Jetzt tippen, dann schwebt sie'}[sh.type]||'';else if(sh.sp==='glide')msg='Tippen, dann fällt sie'}}
  if(msg){let fs=Math.max(17,Math.min(21,W*.05));c.font=`800 ${fs}px Spielschrift,serif`;let mw=c.measureText(msg).width;if(mw>W-48){fs*=(W-48)/mw;c.font=`800 ${fs}px Spielschrift,serif`;mw=c.measureText(msg).width}
-  const pulse=.8+.2*Math.sin(clock*4),py=W3?(W<H?H-fs*1.3:26):H-oy>fs*2.2?oy+(H-oy)/2:26;c.globalAlpha=pulse;c.fillStyle='rgba(20,16,8,.62)';c.beginPath();c.roundRect(W/2-mw/2-16,py-fs*.85,mw+32,fs*1.7,fs*.85);c.fill();c.fillStyle='#fff4de';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,W/2,py);c.globalAlpha=1}
+  const pulse=1,py=W3?(W<H?H-fs*1.3:26):H-oy>fs*2.2?oy+(H-oy)/2:26;c.globalAlpha=pulse;c.fillStyle='rgba(20,16,8,.62)';c.beginPath();c.roundRect(W/2-mw/2-16,py-fs*.85,mw+32,fs*1.7,fs*.85);c.fill();c.fillStyle='#fff4de';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,W/2,py);c.globalAlpha=1}
 }
 function heldPos(){if(!cur)return null;if(state==='load'&&hop){const q=hop.from,t=Math.min(1,hop.t/.45),x=lerp(q.x,SX,t),y=lerp(q.y,SY,t)+Math.sin(t*Math.PI)*1.2;return{x,y}}
  if(aim)return K.pullPos(aim.p,aim.a);
