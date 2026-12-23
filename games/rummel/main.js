@@ -93,7 +93,7 @@ function musWake(){if(!MUS.ctx){const C=window.AudioContext||window.webkitAudioC
 ['pointerdown','touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,()=>{if(!MUS.on)return;musWake();if(MUS.node)try{Sound.stop()}catch(e){}},true));
 document.addEventListener('visibilitychange',()=>{if(!MUS.ctx)return;if(document.hidden)MUS.ctx.suspend();else MUS.ctx.resume()});
 RP.music=k=>{MUS.want=k;musApply()};RP._mus=MUS;
-const say0=RP.say;RP.say=(t,o={})=>{say0(t,o);if(o.big&&t){const b=$('banner');b.textContent=t.replace(/AE/g,'Ä');b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}if(window.__rpLog)window.__rpLog.push(t)};
+const say0=RP.say;RP.say=(t,o={})=>{say0(t,o);if(o.big&&t&&!RP.b3){const b=$('banner');b.textContent=t.replace(/AE/g,'Ä');b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}if(window.__rpLog)window.__rpLog.push(t)};
 
 // ----- Punktanzeige -----
 const small=document.createElement('canvas');small.width=RP.DW;small.height=RP.DH;const sg=small.getContext('2d'),img=sg.createImageData(RP.DW,RP.DH);let mask=null;

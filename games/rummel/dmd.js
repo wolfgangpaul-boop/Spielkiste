@@ -34,6 +34,8 @@ function fireworks(t,dt){if(Math.random()<dt*5)bursts.push({x:8+Math.random()*11
 
 // ----- Meldungen -----
 let cur=null,queue=[],clock=0;
+// lange Meldungen groß auf zwei Zeilen verteilen, wenn beide passen
+const gross2=(t,w)=>{const q=t.split(' ');for(let i=1;i<q.length;i++){const a=[q.slice(0,i).join(' '),q.slice(i).join(' ')];if(a.every(z=>tw(z,2)<=w))return a}return null};
 RP.say=(t,o={})=>{if(o.dur===0){cur=null;queue=[];return}if(cur&&!cur.big&&!o.big&&cur.t.split(' ')[0]===t.split(' ')[0]&&cur.age>.16){cur.t=t;cur.dur=cur.age+(o.dur||2);return}const m={t,dur:o.dur||2,big:!!o.big,anim:o.anim||null,age:0};
  if(cur&&cur.age<.5&&!m.big&&queue.length<2)queue.push(m);else{cur=m;queue=[]}};
 function fit(s,maxW){ // in höchstens zwei Zeilen umbrechen
@@ -42,7 +44,7 @@ function drawMsg(m,dt){const G=RP.G,slide=Math.max(0,1-m.age/.16),oy=Math.round(
  if(m.anim==='feuer')fireworks(clock,dt);
  let hasPic=m.anim&&m.anim!=='feuer'&&!!ANIM[m.anim];if(hasPic&&!(m.big&&tw(m.t,2)<=92)&&Math.max(...fit(m.t,92).map(s=>tw(s)))>92)hasPic=false;const x0=hasPic?34:0,w=DW-x0-2;
  if(hasPic&&oy===0)ANIM[m.anim](m.age);
- if(m.big&&tw(m.t,2)<=w){const blink=m.age%.5<.38;text(m.t,x0+(w-tw(m.t,2))/2+1,9+oy,blink?3:2,2)}
+ const zwei=m.big&&tw(m.t,2)>w&&gross2(m.t,w);if(zwei){const c=m.age%.5<.38?3:2;zwei.forEach((t,i)=>text(t,x0+(w-tw(t,2))/2+1,1+i*16,c,2))}else if(m.big&&tw(m.t,2)<=w){const blink=m.age%.5<.38;text(m.t,x0+(w-tw(m.t,2))/2+1,9+oy,blink?3:2,2)}
  else{const l=fit(m.t,w);if(l.length===1&&tw(l[0])>w){const off=Math.max(0,m.age-.4)*46;text(l[0],x0+w-off<x0?x0-(off-w)%(tw(l[0])+20)+20:x0+4-Math.min(off,tw(l[0])-w+8),12+oy,3)}
   else l.forEach((s,i)=>text(s,x0+(w-tw(s))/2+1,(l.length===1?12:7+i*10)+oy,3))}}
 function drawStatus(){const G=RP.G,S=RP.S,M=RP.MODES;

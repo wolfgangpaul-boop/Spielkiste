@@ -80,7 +80,7 @@ const fmt=n=>Math.round(n).toLocaleString('de-DE');
 const TABLES=[{name:'Kirschgarten',sub:'Gemütlich · Hilf dem Igel bei der Kirschernte'},{name:'Meeresgrund',sub:'Mittel · Bring die Krake zum Lachen'},{name:'Wüstenrallye',sub:'Schwer · Mit der Blechlok zur Oase'},{name:'Vulkan',sub:'Profi · Bring dem Drachen sein Feuer zurück'},{name:'Rummelplatz',sub:'Mittel · Mach mit Knopf die Lichter an'}];
 function openPick(){
  $('tlist').innerHTML=TABLES.map((t,i)=>{const id=KW_IDS[i],sp=t.sub.split(' · '),rec=(save.rec||{})[id]||(i===4&&save.tables[4])||save.tables[i]||0;
-  return `<button class="tcard ${i===save.table?'cur':''}" data-i="${i}"><span class="tin"><img src="../assets/flipper/${id==='meer'?'meer-karte-3d':id+'-karte'}.webp" alt="" draggable="false"><span class="tglass"></span><span class="tinfo"><span class="tlvl">${sp[0]}</span><b>${t.name}</b><span class="tsub">${sp[1]||''}</span><span class="trow"><span class="trec">${rec?'Rekord '+fmt(rec):'Noch kein Rekord'}</span><span class="tgo">Spielen</span></span></span></span></button>`}).join('');
+  return `<button class="tcard ${i===save.table?'cur':''}" data-i="${i}"><span class="tin"><img src="../assets/flipper/${id==='meer'?'meer-karte-3d-2':id+'-karte'}.webp" alt="" draggable="false"><span class="tglass"></span><span class="tinfo"><span class="tlvl">${sp[0]}</span><b>${t.name}</b><span class="tsub">${sp[1]||''}</span><span class="trow"><span class="trec">${rec?'Rekord '+fmt(rec):'Noch kein Rekord'}</span><span class="tgo">Spielen</span></span></span></span></button>`}).join('');
  $('pick').hidden=false;
  const cur=$('tlist').querySelector('.tcard.cur');if(cur)cur.scrollIntoView({inline:'center',block:'nearest'});
 }

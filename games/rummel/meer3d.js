@@ -22,7 +22,7 @@ const CX=188,CY=662,BR=61;let wasser,scheibe;
 function bullauge(){B.loch.push([CX,CY,BR]);
  rein(M.gold,at(dreh([[BR-3,-3],[BR-3,2.4],[BR-1,3.8],[BR+6,3.8],[BR+9,2.2],[BR+10,0]],72),CX,0,CY));
  for(let i=0;i<14;i++){const a=i/14*TAU;rein(M.chrom,at(dreh([[0,2],[1.6,1.6],[2.4,0]],10),CX+(BR+3)*Math.cos(a),3.7,CY+(BR+3)*Math.sin(a)))}
- rein(M.lack,at(dreh([[BR-2,-70],[BR-2,0]],48),CX,0,CY),(q,x,y)=>q.set('#0a6a86').multiplyScalar(cl(1+y/75,.15,1)));
+ netz(at(farbe(dreh([[BR-2,-70],[BR-2,0]],48),(q,x,y)=>q.set('#0a6a86').multiplyScalar(cl(1+y/75,.15,1))),CX,0,CY),M.lack,{wirf:false});
  // Wassertrichter
  const P=[];for(let i=0;i<=26;i++){const u=i/26,r=mix(3,BR-2,u);P.push([r,-6-58*Math.pow(1-u,2.3)])}
  const m=new T.ShaderMaterial({uniforms:{uZ:zeit,uD:{value:0},uK:{value:0}},vertexShader:`varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){vP=position;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
@@ -69,14 +69,9 @@ function koralle(x,z,h,c1,c2,n=7,gross=1){const A=col(c1),Z=col(c2),fc=(q,X,y)=>
   rein(M.matt,rohr(P,u=>h*.105*(1-.25*u),8),fc);const e=P[6];rein(M.matt,at(new T.SphereGeometry(h*.125,10,8),e[0],e[1],e[2]),c2)}}
 function stein(x,z,r,c='#5b7f86'){const g=new T.IcosahedronGeometry(r,2),p=g.attributes.position,w=rnd()*9;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),k=1+.13*Math.sin(X/r*3+w)+.1*Math.sin(Z/r*4+w*2)+.08*Math.sin(Y/r*5);p.setXYZ(i,X*k,Y*k*.62,Z*k)}g.computeVertexNormals();rein(M.matt,at(g,x,r*.3,z),(q,X,Y,Z,n)=>q.set(c).multiplyScalar(.62+.5*Math.max(0,n)))}
 function gras(x,z,h,c='#2fbf8a'){for(let k=0;k<4;k++){const P=[],w=rnd()*6,a=rnd()*TAU,ox=(rnd()-.5)*7,oz=(rnd()-.5)*6;for(let i=0;i<=8;i++){const u=i/8;P.push([x+ox+Math.sin(u*4+w)*3*u+Math.cos(a)*u*6,h*(.7+.1*k)*u,z+oz+Math.cos(u*3+w)*2*u])}rein(M.lack,rohr(P,u=>1.7*(1-u*.85),6),(q,X,y)=>q.set('#0f6f63').lerp(col(c),sst(0,h,y)))}}
-function schmuck(){for(const p of TB.pins)koralle(p.x,p.y,17,p.y===112?'#e8a13a':'#ef4f74',p.y===112?'#ffe9a6':'#ffc3c9',7,.72);
+function schmuck(){for(const p of TB.pins)B.pfosten(p.x,p.y,5);
  // Randstreifen außerhalb der Bauchwände
- for(const[x,z,h,a,b]of[[8,520,22,'#d8426c','#ffb0bf'],[24,552,15,'#e08b2e','#ffe19a'],[352,545,16,'#7a4fd0','#d7c0ff'],[6,470,15,'#7a4fd0','#d7c0ff']])koralle(x,z,h,a,b,8);
- for(const[x,z,r]of[[5,560,9],[20,500,7],[342,556,6],[359,664,7],[6,668,7]])stein(x,z,r);
- for(const[x,z,h]of[[16,578,24],[5,496,26],[349,572,22],[8,652,22],[358,646,20]])gras(x,z,h);
- // Hof unter der Welle
- stein(70,438,8);stein(112,452,6);gras(63,452,20);gras(116,380,18);koralle(76,462,13,'#e08b2e','#ffe19a',7);
- stein(264,440,6);gras(266,452,18);koralle(262,425,11,'#7a4fd0','#d7c0ff',6)}
+ for(const[x,z,h,a,b]of[[8,520,22,'#d8426c','#ffb0bf'],[24,552,15,'#e08b2e','#ffe19a']])koralle(x,z,h,a,b,8);}
 
 // ---------- Schatztruhe ----------
 let truheL=0;
@@ -92,6 +87,13 @@ let hoehle;
 function bude(){const s=TB.scoops[1];rein(M.dunkel,at(new T.CylinderGeometry(13,13,.6,30),s.x,.5,s.y));rein(M.gold,at(new T.TorusGeometry(13.6,1.6,10,34),s.x,1.1,s.y,PI/2));
  hoehle=new T.Group();const g=netz(schale(31,11),schalM,{in:hoehle});g.position.set(0,0,14);hoehle.position.set(168,5,388);hoehle.rotation.set(-1.2,0,0);scene.add(hoehle);
  for(const[x,z]of[[140,384],[200,408],[146,372]]){const p=netz(new T.SphereGeometry(4.2,18,14),perlM(),{});p.position.set(x,4.5,z)}}
+
+// ---------- Nautilus: großes Schneckenhaus über der Windung der blauen Bahn, die Kugel taucht hinein und kommt vorn heraus ----------
+let nautilus;function nautilusBau(){const N=150,win=2.35*TAU,P=[],rf=u=>1.6+17*Math.pow(u,1.55);for(let i=0;i<=N;i++){const u=i/N,a=-.35-win*(1-u),q=1+25*Math.pow(u,1.45);P.push([Math.cos(a)*q,9*(1-u),Math.sin(a)*q])}
+ const g=rohr(P,rf,26),m=27;const cr=col('#fff0d8'),br=col('#c4431f'),go=col('#f0a94a');farbe(g,(c,x,y,z,n,i)=>{const u=Math.floor(i/m)/N,j=(i%m)/26*TAU,st=Math.sin(Math.pow(u,1.15)*64+Math.sin(j)*1.1);c.copy(cr).lerp(go,.25+.2*Math.sin(j));c.lerp(br,sst(.05,.4,st)*sst(1,.72,u)*(.55+.45*Math.sin(j)))});
+ nautilus=new T.Group();const h=netz(g,M.perl,{in:nautilus});h.scale.y=.82;
+ const e=P[N],w=-.35+PI/2;const ri=netz(new T.TorusGeometry(rf(1),1.7,10,34),M.gold,{in:nautilus});ri.position.set(e[0],e[1],e[2]);ri.rotation.y=-w+PI/2;ri.scale.y=.82;const du=netz(new T.CircleGeometry(rf(1)-.4,30),M.dunkel,{in:nautilus,wirf:false});du.position.copy(ri.position);du.rotation.y=-w+PI/2;du.scale.y=.82;
+ nautilus.position.set(322,80,430);nautilus.rotation.y=-1.35;scene.add(nautilus)}
 
 // ---------- Tiefenmesser rechts, Perlenziele, Drehschild ----------
 let saeule,glocke,schildR;const ziele=[];
@@ -170,9 +172,11 @@ const ziel=(x,z)=>{let b=null,d=1e9;for(const q of S.balls)if(q.st!=='lost'){con
 // ---------- Luftblasen ----------
 let blasen,BL;function blasenBau(){const n=30;blasen=new T.InstancedMesh(new T.SphereGeometry(1,12,9),glas('#dffcff',.1,{rand:.9}),n);blasen.frustumCulled=false;blasen.renderOrder=7;scene.add(blasen);BL=Array.from({length:n},()=>({x:20+rnd()*340,z:rnd()*1100,y:rnd()*120,s:1.4+rnd()*2.6,p:rnd()*TAU,v:.6+rnd()}))}
 
-B.tisch=()=>{bullauge();quallenBau();muschelnBau();schmuck();truhe();bude();anzeigen();kraken();blasenBau()};
+for(const m of[schalM])B.belicht(m);
+B.TH.schlBild=(g,w,h)=>{const b=RP.druck.boden;g.fillStyle='#062c3c';g.fillRect(0,0,w,h);if(b){g.save();g.translate(w/2,h*.62);g.rotate(-.35);g.drawImage(b,0,70,430,290,-66,-62,150,101);g.restore()}const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(3,30,46,.75)');q.addColorStop(.4,'rgba(3,30,46,0)');g.fillStyle=q;g.fillRect(0,0,w,h);g.strokeStyle='#ffcf6b';g.lineWidth=1.3;g.beginPath();g.moveTo(3,10);g.lineTo(3,92);g.lineTo(41,107);g.closePath();g.stroke()};
+B.tisch=()=>{bullauge();quallenBau();muschelnBau();schmuck();truhe();bude();nautilusBau();anzeigen();kraken();blasenBau()};
 const mB=new T.Matrix4();
-B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;const K=RP.gast||{ph:'weg',k:0,charge:0,need:1,spin:t*.3,arms:[],face:0,wob:0},da=K.ph!=='weg'&&K.k>.01;
+B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;const K=RP.gast||{ph:'weg',k:0,charge:0,need:1,spin:t*.3,arms:[],face:0,wob:0},da=K.ph!=='weg'&&K.k>.01;B.dunkel=mix(B.dunkel,da&&K.ph!=='lacht'?.5:0,Math.min(1,dt*3));if(K.ph==='lacht'&&K._p!=='lacht')B.show('blitz',1.6);if(K.ph!==K._p&&K._p==='weg')B.show('hoch',1.8);K._p=K.ph;
  // Strudel
  const la=da?1:Math.min(1,K.charge/K.need);wasser.material.uniforms.uD.value=K.spin;wasser.material.uniforms.uK.value=la;wasser.position.y=da?Math.min(4,K.k*9)-1:0;wasser.scale.y=da?1-.93*K.k:1;scheibe.visible=!da;
  if(la>.3)licht('#4de3e3',CX,1.5,CY,120,(la-.3)*.5*(.8+.2*Math.sin(t*6)),true);
@@ -184,6 +188,7 @@ B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;const K=RP.gast||{ph:'weg',k:0,cha
  for(const z of ziele){const on=G.shoot[z.t.i];z.m.emissiveIntensity=mix(z.m.emissiveIntensity,on?1:0,Math.min(1,dt*10));if(on)licht('#35ffb0',z.g.position.x,14,z.g.position.z,24,.5)}
  schildR.rotation.x=G.spinA||0;{const l=TB.lukas,h=G.lukH||0;saeule.scale.y=Math.max(2,(l.ty0-l.ty1-6)*h);if(h>=.98){licht('#ffd76a',l.tx,16,l.ty1-14,44,.9);glocke.rotation.z=.25*Math.sin(t*30)}else glocke.rotation.z*=.9}
  {const z=G.zelt&&!G.mode?.5+.4*Math.sin(t*4):.18;licht('#ffd76a',22,24,612,40,z)}hoehle.rotation.x=mix(hoehle.rotation.x,G.lose?-1.0:-1.35,Math.min(1,dt*4));if(G.lose)licht('#ff9fd0',170,8,412,40,.6+.2*Math.sin(t*5));
+ {const k=S.balls.some(b=>b.st==='ride'&&b.ramp&&b.ramp.id==='B');nautilus.k=mix(nautilus.k||0,k?1:0,Math.min(1,dt*9));const q=1+.05*nautilus.k*Math.sin(t*24);nautilus.scale.set(q,2-q,q)}
  // kleine Krake oben, solange sie nicht unten zu Besuch ist
  klein.g.visible=!da;if(!da){const b=ziel(HUB.x,HUB.y),l=G.lock;klein.gesicht(l?3:S.gondolas.every(q=>q.lit)?2:G.bumpF>0?1:0);klein.blick(b.x,b.y,HUB.x,HUB.y,dt);klein.k.position.y=15+Math.sin(t*1.8)*.7;klein.k.rotation.z=.06*Math.sin(t*1.3);
   if(l)licht('#6fd8ff',HUB.x,30,HUB.y+6,52,.5+.35*Math.sin(t*8));

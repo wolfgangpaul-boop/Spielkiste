@@ -172,11 +172,11 @@ function paintGround(g){
  // Schmuckflächen außen
  const L=[[10,385],[14,440],[28,485],[50,526],[10,690]];if(P.floorFit!=='slice')stripes(g,[[0,385],...L,[0,690]],P.side[0],P.side[1],11,.5);if(P.floorFit!=='slice')stripes(g,[[400,385],[367,385],[363,440],[349,485],[326,526],[366,690],[400,690]],P.side[0],P.side[1],11,-.5);
  // Hof unter der ersten Rampe
- const yard=[[51,347],[125,360],[125,466],[72,480],[58,440],[51,400]];g.save();path(g,yard,true);const yg=g.createLinearGradient(0,350,0,480);yg.addColorStop(0,P.yard[0]);yg.addColorStop(1,P.yard[1]);g.fillStyle=yg;g.fill();g.clip();
- if(A.yard)A.yard(g,api);else if(api.spr(g,'sterneP',88,413,200,{rot:PI/2})){}else{g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=2;for(let y=330;y<500;y+=26){g.beginPath();g.moveTo(40,y);g.lineTo(140,y+44);g.moveTo(140,y);g.lineTo(40,y+44);g.stroke()}}g.restore();
+ const yard=[[51,347],[125,360],[125,466],[72,480],[58,440],[51,400]];g.save();path(g,yard,true);const yg=g.createLinearGradient(0,350,0,480);yg.addColorStop(0,P.yard[0]);yg.addColorStop(1,P.yard[1]);g.fillStyle=RP.flach?'rgba(2,14,26,.55)':yg;g.fill();g.clip();
+ if(RP.flach){}else if(A.yard)A.yard(g,api);else if(api.spr(g,'sterneP',88,413,200,{rot:PI/2})){}else{g.strokeStyle='rgba(255,255,255,.1)';g.lineWidth=2;for(let y=330;y<500;y+=26){g.beginPath();g.moveTo(40,y);g.lineTo(140,y+44);g.moveTo(140,y);g.lineTo(40,y+44);g.stroke()}}g.restore();
  // Becken unter der zweiten Rampe
- const pond=[[251,416],[326,358],[326,430],[310,472],[251,464]];g.save();path(g,pond,true);const pg=g.createLinearGradient(0,360,0,470);pg.addColorStop(0,P.pond[0]);pg.addColorStop(1,P.pond[1]);g.fillStyle=pg;g.fill();g.clip();
- if(A.pond)A.pond(g,api);else if(api.spr(g,'wasserP',288,415,200,{rot:PI/2})){}else{g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5;for(let y=370;y<475;y+=12){g.beginPath();for(let x=245;x<335;x+=4)g.lineTo(x,y+2*Math.sin(x*.3+y));g.stroke()}}g.restore();
+ const pond=[[251,416],[326,358],[326,430],[310,472],[251,464]];g.save();path(g,pond,true);const pg=g.createLinearGradient(0,360,0,470);pg.addColorStop(0,P.pond[0]);pg.addColorStop(1,P.pond[1]);g.fillStyle=RP.flach?'rgba(2,14,26,.55)':pg;g.fill();g.clip();
+ if(RP.flach){}else if(A.pond)A.pond(g,api);else if(api.spr(g,'wasserP',288,415,200,{rot:PI/2})){}else{g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5;for(let y=370;y<475;y+=12){g.beginPath();for(let x=245;x<335;x+=4)g.lineTo(x,y+2*Math.sin(x*.3+y));g.stroke()}}g.restore();
  // Schussfeld vor der Bude
  if(!RP.flach){g.fillStyle='rgba(10,4,34,.45)';g.fillRect(130,450,82,64)}
 
@@ -192,7 +192,7 @@ function paintGround(g){
  if(!RP.flach){g.save();g.translate(5,9);g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(4,2,18,.26)';g.lineWidth=14;for(const id in T.ramps){path(g,T.ramps[id].path.pts);g.stroke()}g.restore()}
  // Einsätze (aus)
  for(const[id,x,y,rot,dim]of ARROWS)if(!dim)insert(g,'arrow',x,y,SHOTC[id],false,{rot,s:.88});
- RIDES.forEach(([x,y],i)=>{insert(g,'dot',x,y,P.rideCols[i],false,{r:15});(A.icon||rideIcon)(g,i,x,y,'rgba(255,255,255,.4)')});
+ RIDES.forEach(([x,y],i)=>{insert(g,'dot',x,y,P.rideCols[i],false,{r:15});if(RP.flach){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.4;insert(g,'dot',x,y,P.rideCols[i],false,{r:15});g.restore()}(A.icon||rideIcon)(g,i,x,y,RP.flach?'rgba(255,255,255,.75)':'rgba(255,255,255,.4)')});
  for(let i=2;i<=6;i++){const x=148+(i-2)*20;insert(g,'dot',x,870,C.gold,false,{r:7.5});label(g,i+'x',x,870.5,{size:8,col:'rgba(255,255,255,.55)',lw:0,sp:0})}
  insert(g,'dot',188,966,'#7ee081',false,{r:11});insert(g,'dot',26,892,C.red,false,{r:8});insert(g,'dot',350,892,C.red,false,{r:8});
  T.lanes.forEach(l=>insert(g,'dot',l.x,l.y+26,C.gold,false,{r:7}));
@@ -485,7 +485,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  else if(G.state==='play'&&G.ball===1&&S.time<9&&!RP.kbd){g.globalAlpha=.8;label(g,'LINKS TIPPEN',78,1030,{size:11,col:'#fff',lw:4});label(g,'RECHTS TIPPEN',298,1030,{size:11,col:'#fff',lw:4});g.globalAlpha=1}
 };
 // Bausteine für die 3D-Bühne
-RP.druck={merk:(...a)=>{lastFit=a},lit,insert,label,ARROWS,RIDES,SHOTC,P,C,LB,WORD,get icon(){return A.icon||rideIcon},platte(k){RP.flach=true;K=k;const c=mk(W*k,HT*k),g=c.getContext('2d');g.scale(k,k);paintGround(g);RP.flach=false;return c}};
+RP.druck={get boden(){return floor},merk:(...a)=>{lastFit=a},lit,insert,label,ARROWS,RIDES,SHOTC,P,C,LB,WORD,get icon(){return A.icon||rideIcon},platte(k){RP.flach=true;K=k;const c=mk(W*k,HT*k),g=c.getContext('2d');g.scale(k,k);paintGround(g);RP.flach=false;return c}};
 RP.view=()=>view;
 // Vorschaubild für die Tischauswahl (unterer Tischteil)
 RP.thumb=(w,h,y0=380)=>{const c=mk(w,h),g=c.getContext('2d'),sh=HT-y0;g.drawImage(ground,0,y0*K,W*K,sh*K,0,0,w,h);g.drawImage(rampL,0,y0*K,W*K,sh*K,0,0,w,h);return c};
