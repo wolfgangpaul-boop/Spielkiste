@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script><script src="../titel.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#5a3a22 radial-gradient(120% 90% at 50% 35%,#8a5b35 0%,#6a4326 50%,#3e2614 100%)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 9px),repeating-linear-gradient(90deg,rgba(255,220,170,.12) 0 1px,transparent 1px 23px)}
@@ -49,7 +49,8 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 /* Puzzle-Startseite */
 #home{position:fixed;inset:0;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#5a3a22 radial-gradient(120% 90% at 50% 35%,#8a5b35 0%,#6a4326 50%,#3e2614 100%);color:#fff}
 #home header.bar{position:sticky;top:0;z-index:2;background:linear-gradient(#4a2e18,#5a3820);box-shadow:0 6px 14px rgba(0,0,0,.25)}
-#home .hsp{min-width:96px}
+.hilfe{--hi-tint:transparent;--hi-bg:radial-gradient(120% 70% at 50% 25%,#456a51 0%,#33523f 45%,#21362a 100%)}
+#sogehts{margin:0 6px 0 auto;width:auto;padding:0 16px;font-size:17px;white-space:nowrap}
 #home .hw{max-width:760px;margin:0 auto;padding:6px 14px calc(30px + env(safe-area-inset-bottom))}
 #home h3{font:800 26px/1.1 var(--disp);margin:22px 0 6px;text-shadow:0 2px 4px rgba(0,0,0,.4)}
 #home h4{font:800 19px/1.1 var(--disp);margin:16px 0 8px;opacity:.9}
@@ -141,7 +142,7 @@ footer .tb:disabled{filter:grayscale(.6) brightness(.85);opacity:.65}
 </footer>
 <div id="toast"></div>
 
-<div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Bilderpuzzle</b></div><span class="hsp"></span></header>
+<div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Bilderpuzzle</b></div><button class="btn gs-hilfe" id="sogehts" type="button">So geht’s</button></header>
 <div class="hw"><div id="hcont"></div><div id="halb"></div><h3 id="hfree">Freies Puzzle</h3><p class="mh">Wie viele Teile?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><h4>Eigene Fotos</h4><p class="mh">Deine Fotos bleiben nur auf diesem Gerät.</p><div class="mot" id="mown"></div><input type="file" id="fpick" accept="image/*" hidden><div id="mmot"></div></div></div>
 <div id="crop" hidden><h3>Ausschnitt wählen</h3><p>Den hellen Rahmen verschieben, bis der Ausschnitt passt.</p><canvas id="ccv"></canvas><div class="row"><button class="btn" id="cno" type="button">Abbrechen</button><button class="btn big" id="cok" type="button">Puzzeln</button></div><div class="busy" id="cbusy" hidden>Einen Moment …</div></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div>
@@ -618,7 +619,23 @@ setInterval(()=>{if(introT>2)introT=-1},200);
 $('next').onclick=()=>{if(mode==='free'){openHome()}else{load(level+1);intro()}};
 $('again').onclick=()=>{if(mode==='free'){save.free=null;loadFree(info.id,info.k)}else{save.cur=null;load(level)}intro()};
 $('back').onclick=()=>{Sound.play('tap');openHome()}; // Zurück im Spiel: zur Auswahl des Spiels, von dort zur Spielkiste
-Zurueck.an({tiefe:()=>$('home').hidden||LevelMap.isOpen?2:1,schritt:()=>(document.querySelector('.lm:not(.lm-out) .lm-back')||($('home').hidden?$('back'):$('hback'))).click()});
+// ---- Anleitung zum Nachschlagen: kurze Aufnahmen aus dem Spiel ----
+const szene=(film,n,t)=>({film:'../art/hilfe/puzzle-'+film+'.webp',t,n});
+$('sogehts').onclick=()=>{Sound.play('tap');Hilfe.open({hoch:1.09,teile:[
+ {ueber:'Bedienung'},
+ szene('finger','Mit dem Finger','Zieh ein Teil ins Bild. Es schwebt ein Stück über deinem Finger, damit du es gut siehst.'),
+ szene('maus','Mit der Maus','Halte die Maustaste gedrückt und zieh das Teil ins Bild. Am richtigen Platz rastet es ein.'),
+ szene('tippen','Ohne Ziehen','Tippe zuerst das Teil an und dann die Stelle im Bild, wo es hingehört.'),
+ szene('lose','Teile verbinden','Du kannst Teile auch irgendwo ablegen. Passen zwei zusammen, bleiben sie aneinander und du ziehst sie gemeinsam weiter.'),
+ szene('seiten','Weitere Teile','Mit den Pfeilen blätterst du durch die Teile. Wischen geht auch.'),
+ {ueber:'Die Knöpfe unten'},
+ szene('vorlage','Vorlage','Sie zeigt dir das fertige Bild blass im Rahmen.'),
+ szene('raender','Ränder','Damit siehst du nur die Teile mit geradem Rand.'),
+ szene('tipp','Tipp','Er legt ein Teil an seinen Platz. In jedem Puzzle hast du drei Tipps.'),
+ {ueber:'Freies Puzzle'},
+ szene('frei','Bild aussuchen','Wähle zuerst, wie viele Teile es sein sollen, und dann ein Bild. Du kannst auch ein eigenes Foto nehmen.'),
+]})};
+Zurueck.an({tiefe:()=>$('home').hidden||LevelMap.isOpen||Hilfe.isOpen?2:1,schritt:()=>(document.querySelector('.hilfe:not(.gs-out) .lm-back,.lm:not(.lm-out) .lm-back')||($('home').hidden?$('back'):$('hback'))).click()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
 function worldList(){const bg=k=>'../art/puzzle/welt'+k+'.webp';
  return[...WORLDS.map((w,k)=>({name:w.name,from:k*8+1,to:k*8+8,color:w.color,bg:bg(k+1)})),{name:'Endlos puzzeln',from:MAIN+1,to:1e9,color:'#6a4fb0',bg:bg(1),bgs:WORLDS.map((w,k)=>bg(k+1))}]}
