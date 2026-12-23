@@ -21,7 +21,7 @@ function dort(s,x,y,r){
 function wuerfe(s,type){const R=s.us.filter(u=>u.kind==='rac'&&lebt(u)),B=[];
  for(let ad=-8;ad<=76;ad+=3)for(const p of [.6,.7,.8,.9,1]){const a=ad*D,q=K.pullPos(p,a),P=[];let x=q.x,y=q.y,vx=Math.cos(a)*p*K.VMAX,vy=Math.sin(a)*p*K.VMAX,hit=null,i=0;
   for(;i<300&&!hit;i++){vy-=K.G*DT;x+=vx*DT;y+=vy*DT;P.push([x,y]);if(i>8&&i%2===0)hit=dort(s,x,y,.3)}
-  const t=i*DT,nah=Math.min(...R.map(u=>Math.hypot(u.x-x,u.y-y)));let v=hit&&hit.kind==='rac'?4:hit&&hit.kind==='tnt'?3:2-nah*.6-(hit&&hit.kind==='boden'?.6:0);
+  const t=i*DT,nah=Math.min(...R.map(u=>Math.hypot(u.x-x,u.y-y)));let v=hit&&hit.kind==='rac'?4:hit&&hit.kind==='tnt'?3:hit&&(hit.round||hit.pin)?2.5:2-nah*.6-(hit&&hit.kind==='boden'?.6:0);
   const neu=(taps,w)=>B.push({a,p,taps,v:w});
   if(type==='drei')neu([Math.max(.3,t-.3)],v);else if(type==='stachel')neu([Math.max(.25,t-.2)],v);else if(type==='puste'){neu([],v);neu([.5,1.7],v-1.2)}
   else if(type==='kastanie'){neu([],v-.5);for(let j=20;j<P.length;j+=5){const [X,Y]=P[j],u=R.find(u=>Math.abs(u.x-X)<.35&&u.y<Y-1);if(u)neu([j*DT],3)}}
