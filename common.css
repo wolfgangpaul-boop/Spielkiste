@@ -596,3 +596,18 @@ html[data-spiel=perlen] .gs-szene .gs-weg{background:var(--teller) center 8px/68
 html[data-skin=steine] .bar #snd.btn.btn:not(#bh):not(#bd){width:52px;min-width:46px}
 @media(max-width:360px){html[data-skin=steine] body>header .ttl b{font-size:19px}html[data-skin=steine] body>header .ttl{border-width:14px 4px!important}html[data-skin=steine] .bar .btn:not(#bh):not(#bd):has(>.ar){width:48px;min-width:48px!important}html[data-skin=steine] .bar #snd.btn.btn:not(#bh):not(#bd){width:46px}html[data-spiel=perlen] .gs-play .gs-tx b{font-size:21px}}
 @media (min-width:900px) and (min-aspect-ratio:5/4){html[data-skin=steine].pcwide body>header.bar #snd.btn.btn:not(#bh):not(#bd){width:100%}html[data-skin=perlen].pcwide body>header.bar .ttl b{font-size:27px}}
+/* Perlenpfad in 3D (html.p3d, perlen-welt.js): Rinnen, Mulden und Startperle stehen in der Welt, die Seite legt nur Schrift und Knopfperlen darauf */
+html.p3d body{background:none!important}
+html.p3d[data-skin=perlen] :is(body>header.bar,body>footer.bar.zone){background:none!important;box-shadow:none!important}
+html.p3d[data-skin=perlen]{--rink:#fff;--rts:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);--perle:var(--perle-blau)}
+html.p3d[data-skin=perlen] .bar #snd.btn{--perle:var(--perle-gruen)}html.p3d[data-skin=perlen] .bar #lvbtn.btn{--perle:var(--perle-rot)}
+html.p3d[data-skin=perlen] .bar .btn:not(#bh):not(#bd){color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7)}
+html.p3d[data-spiel=perlen]{--p-face:linear-gradient(color-mix(in srgb,var(--p3f) 82%,#000),color-mix(in srgb,var(--p3f) 62%,#000));--p-ink:#fff;--p-ts:0 1px 2px rgba(0,0,0,.6);--p-border:3px solid var(--p3g);--p-bi:none;--p-sh:0 0 0 5px var(--p3r),0 8px 14px rgba(20,8,0,.35);--p-f:none}
+html.p3d[data-spiel=perlen] :is(.box .btn.big,.fp-go,.hbig){border-width:3px!important}
+html.p3d[data-spiel=perlen] .gs-szene .gs-play{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;filter:none!important;color:#fff;text-shadow:0 2px 4px #000,0 0 10px rgba(0,0,0,.6)}
+html.p3d[data-spiel=perlen] .gs-szene .gs-play .gs-tx,html.p3d[data-spiel=perlen] .gs-szene .gs-play .gs-tx *{color:#fff!important;opacity:1;text-shadow:0 2px 4px #000,0 0 8px rgba(0,0,0,.6)!important}
+html.p3d[data-spiel=perlen] .gs-szene .gs-tri{background:none!important;box-shadow:none!important;width:74px;height:74px;margin:0 4px 0 10px}
+html.p3d[data-spiel=perlen] .gs-szene .gs-tri::after{left:27px;top:24px;border-left-color:#fff;border-width:13px 0 13px 22px;filter:drop-shadow(0 1px 2px rgba(60,0,0,.8))}
+html.p3d[data-spiel=perlen] .gs-szene .gs-weg{background:none}
+html.p3d[data-spiel=perlen] .gs-szene .gs-weg .ic{filter:drop-shadow(0 1px 2px #000)}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.p3d[data-skin=perlen] body>footer.bar.zone{display:none}html.p3d[data-spiel=perlen] .gs-szene .gs-play{width:min(440px,100%);min-width:400px}}

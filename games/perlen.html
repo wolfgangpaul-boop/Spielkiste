@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../levelmap.js"></script>
+<script src="../lib/three.min.js"></script>
+<script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=2"></script><script src="perlen-welt.js?v=1"></script>
 <style>
 :root{--bar1:#d9772e;--bar2:#c2561a}
 body{display:flex;flex-direction:column;background:var(--bar2);color:#fff;overflow:hidden;transition:background .4s}
@@ -34,6 +36,9 @@ header #snd{flex:none;padding:0}
 @media (hover:hover) and (pointer:fine){footer.bar.zone{display:none}}
 header .ttl span{white-space:nowrap}
 @media(max-width:390px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}header #snd{min-width:46px}header .ttl b{font-size:22px}header .ttl span{font-size:14px}}
+/* 3D-Welt: liegt hinter allem, Kopf und Fuß sind Rinnen darin */
+#welt{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.gs>#welt{position:absolute;z-index:0}
 </style>
 </head>
 <body>
@@ -139,7 +144,7 @@ const AREAS=[
 const ART=['sonnenwiese','waldsee','meeresbucht','wuestentempel','sternennacht','kirschbluetental','eisgipfel','vulkaninsel','zauberwald','regenbogenschloss'],artImg={};
 // Gemalte Bauteile je Material (art/perlen/teile/<mat>-rinne|hoehle|loch.webp). Fehlt ein Bild, bleibt die gezeichnete Fassung.
 const PARTS={};function partOf(m,k){const key=m+'-'+k;let im=PARTS[key];if(!im){im=PARTS[key]=new Image();im.onload=()=>fit();im.src='../art/perlen/teile/'+key+'.webp'}return im.complete&&im.naturalWidth?im:null}
-function artOf(A){const k=ART[AREAS.indexOf(A)];if(!k)return null;let im=artImg[k];if(!im){im=artImg[k]=new Image();im.onload=()=>fit();im.src='../art/perlen/'+k+'.webp'}return im.complete&&im.naturalWidth?im:null}
+function artOf(A){const k=ART[AREAS.indexOf(A)];if(!k)return null;let im=artImg[k];if(!im){im=artImg[k]=new Image();im.onload=()=>fit();im.src='../art/perlen/w-'+k+'.webp'}return im.complete&&im.naturalWidth?im:null}
 const MATS={
  wood:{rim:['#e4bd84','#fbe7c2','#f2d6a4'],tr:['#b97a3c','#cf9555','#d9a364'],hole:['#f6dfb2','#d6a868']},
  stone:{rim:['#9da694','#e6ebdf','#c6cdbd'],tr:['#646b5c','#7a8370','#8b947f'],hole:['#d8ddd0','#8f9887']},
@@ -324,6 +329,37 @@ function end(won){
 
 // ---------- Zeichnen ----------
 let scale=1,dpr=1,bg=null,fg=null,SPR=null;
+// ---------- 3D-Welt (perlen-welt.js). Ohne WebGL bleibt das gemalte Feld. ----------
+let G3=null;const gl=document.createElement('canvas');gl.id='welt';gl.setAttribute('aria-hidden','true');
+if(window.PerlenWelt&&PerlenWelt.geht()&&!/[?&]flach/.test(location.search))try{G3=new PerlenWelt.Welt(gl);document.body.prepend(gl);document.documentElement.classList.add('p3d');
+ gl.addEventListener('webglcontextlost',e=>{e.preventDefault();ohne3();fit()})}catch(e){G3=null}
+function ohne3(){G3=null;gl.remove();document.documentElement.classList.remove('p3d')}
+const PC=()=>matchMedia('(min-width:900px) and (min-aspect-ratio:5/4)').matches,gebiet=()=>AREAS.indexOf(cfg.area);
+let key3='',knopf3='';
+// Rinnen für Kopf und Fuß: genau dort, wo die Leisten der Seite liegen
+function leisten(s,l,o,els){const aus=[],x0=-l/s,x1=(innerWidth-l)/s,z0=-o/s,z1=(innerHeight-o)/s;for(const e of els){if(!e)continue;const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;const st=getComputedStyle(e),t=r.top+parseFloat(st.paddingTop),b=r.bottom-parseFloat(st.paddingBottom);
+  if(r.height>r.width){const x=((r.left+r.right)/2-l)/s;aus.push({p:[[x,z0-60],[x,z1+60]],k:132/39.2/s})}else aus.push({p:[[x0-60,((t+b)/2-o)/s],[x1+60,((t+b)/2-o)/s]],k:Math.min(76,b-t)/39.2/s})}return aus}
+const stueck=T=>{const o=[];let st=(T.cave||0)/2|0;for(const u of T.tun.slice().sort((p,q)=>p.a-q.a)){if(u.b/2<=st)continue;if(u.a/2>st)o.push(T.s.slice(st,(u.a/2|0)+1));st=Math.max(st,u.b/2|0)}if(st<T.s.length-1)o.push(T.s.slice(st));/* vor dem Loch endet die Rinne unter dessen Ring */const e=o[o.length-1];if(e&&e[e.length-1]===T.s[T.s.length-1]&&e.length>24)o[o.length-1]=e.slice(0,-15);return o.filter(p=>p.length>1)};
+const dreh=(T,s,v)=>{const[x,y]=at(T,s-3),[X,Y]=at(T,s+3);return Math.atan2(Y-y,X-x)+(v?Math.PI:0)};
+function farben3(){const A=PerlenWelt.O[gebiet()],r=document.documentElement.style,h=n=>'#'+n.toString(16).padStart(6,'0');r.setProperty('--p3r',h(A.r));r.setProperty('--p3d',h(A.r2));r.setProperty('--p3f',h(A.f));r.setProperty('--p3g',h(A.g));
+ if(knopf3===gebiet()+'')return;knopf3=gebiet()+'';for(const[n,c]of[['blau',3],['gruen',2],['rot',0]])r.setProperty('--perle-'+n,`url(${G3.perlbild(c,230,A,1).toDataURL('image/webp',.92)})`)}
+function feld3(){const r=cv.getBoundingClientRect(),B=innerWidth,Hh=innerHeight,k=[map.name,gebiet(),B,Hh,scale.toFixed(3),r.left|0,r.top|0].join();if(!G3.B||G3.B!==B||G3.H!==Hh)G3.groesse(B,Hh);if(k===key3&&G3.raum.feld)return;key3=k;farben3();
+ const lage={s:scale,l:r.left,o:r.top},sterne=[],mu=[];for(const T of map.tr){const c=T.cave||0;mu.push({x:at(T,c)[0],z:at(T,c)[1],w:dreh(T,c),gr:1});for(const u of T.tun){if(u.a>c)mu.push({x:at(T,u.a)[0],z:at(T,u.a)[1],w:dreh(T,u.a,1),gr:.95,klein:1});if(u.b>c&&u.b<T.len)mu.push({x:at(T,u.b)[0],z:at(T,u.b)[1],w:dreh(T,u.b),gr:.95,klein:1})}
+  for(const[f,g]of[[.6,2],[.85,1]])if(!hidden(T,T.len*f)){const[x,z]=at(T,T.len*f);sterne.push({x,z,g})}}
+ const sperr=[{x0:14,x1:386,z0:10,z1:42}];if(map.rail)sperr.push({x0:0,x1:400,z0:RAILY-52,z1:RAILY+44});else sperr.push({x:map.sh[0],z:map.sh[1],r:54});
+ G3.baue('feld',{gebiet:gebiet(),saat:map.name.length*7+map.name.charCodeAt(0),lage,linien:map.tr.flatMap(stueck),muscheln:mu,loecher:map.tr.map(T=>{const[x,z]=T.s[T.s.length-1];return{x,z}}),sterne,sperr,feld:[0,0,W,H],leisten:leisten(scale,r.left,r.top,[document.querySelector('body>header.bar'),PC()?null:document.querySelector('body>footer.bar')]),stange:map.rail?[30,370,RAILY]:null,kroete:{}});G3.zeige('feld')}
+const weg3=(T,s)=>{if(s<(T.cave||0)-10)return true;for(const u of T.tun)if(s>u.a+2&&s<u.b-2)return true;return false};
+function draw3(now){if(gl.parentNode!==document.body){document.body.prepend(gl)}G3.zeige('feld');const R=G3.raum.feld;if(!R)return;const P=R.perlen;P.leer();let gefahr=0;
+ chains.forEach((ch,i)=>{const T=ch.T,h=headF(ch),k=state==='play'?Math.max(0,Math.min(1,(h-.72)/.28)):state==='lost'?1:0;R.loch[map.tr.indexOf(T)].uG.value=k;gefahr=Math.max(gefahr,k);
+  for(const b of ch.balls){const vs=L(b)+(b.vo||0);if(vs<-D/2||!(b.ft>0)&&weg3(T,vs))continue;let[x,z]=at(T,vs),y=0,r=BR;const w=dreh(T,vs);if(b.ft>0){const q=b.ft/7;x+=(b.fx-x)*q;z+=(b.fy-z)*q;y=6*q}
+   if(vs>T.len-26){const q=(vs-T.len+26)/26;r=BR*Math.max(.25,1-q*.75);y-=q*10}P.neu(x,y,z,r,b.c,w,vs/BR)}});
+ R.sterne.forEach((m,i)=>{m.visible=stars>R.o.sterne[i].g});
+ for(const p of pops){const q=Math.max(0,Math.min(1,p.t/8));if(q>0)P.neu(p.x,4+(1-q)*16,p.y,BR*(q<1?.35+.65*q+.5*q*(1-q)*2:1),p.c,0,p.y/BR,p.t>8?0:.15+.6*(1-q))}
+ const[sx,sy]=shPos(),rk=recoil/8,sw=swapAnim/10,dx=Math.cos(aim),dz=Math.sin(aim),e=(47-rk*9)*(1-sw);
+ if(state!=='won'&&state!=='over'){P.neu(sx+dx*e,12+8*sw,sy+dz*e,BR,cur,aim,frame*.01);P.neu(sx+dx*47*sw,15+5*sw,sy+dz*47*sw,7.6+sw*4,nxt,aim,0)}
+ if(shot){const X=shot.px==null?shot.x:shot.px+(shot.x-shot.px)*A,Y=shot.py==null?shot.y:shot.py+(shot.y-shot.py)*A,w=Math.atan2(shot.vy,shot.vx);P.neu(X,8,Y,BR,shot.c,w,frame*.55)}
+ P.fertig();R.kr.bild(FN/60,{x:sx,z:sy,aim,stoss:rk,froh:state==='won'||state==='bonus',bang:gefahr>.55,zu:state==='lost'||state==='over'&&!$('overh').textContent.startsWith('G')&&!$('overh').textContent.startsWith('P')});R.krs.position.x=sx+8;R.krs.position.z=sy+10;
+ G3.ruck=shake?[(Math.random()-.5)*shake*1.6,(Math.random()-.5)*shake*1.6]:null;G3.bild(now)}
 function rr(b,x,y,w,h,r){b.beginPath();b.roundRect?b.roundRect(x,y,w,h,r):b.rect(x,y,w,h)}
 function perleKoerper(g,C){const gr=g.createRadialGradient(-3,-4,1,0,0,BR);gr.addColorStop(0,C.l);gr.addColorStop(.45,C.m);gr.addColorStop(1,C.d);g.beginPath();g.arc(0,0,BR,0,TAU);g.fillStyle=gr;g.fill();
   g.save();g.clip();g.globalAlpha=.35;g.strokeStyle=C.l;g.lineWidth=3.2;g.beginPath();g.ellipse(0,0,BR*1.05,BR*.38,0,0,TAU);g.stroke();g.globalAlpha=.25;g.strokeStyle=C.d;g.lineWidth=2;g.beginPath();g.ellipse(0,0,BR*.4,BR*1.1,0,0,TAU);g.stroke();g.restore()}
@@ -342,6 +378,7 @@ function makeSprites(){
    else if(k==='back'){for(const dx of[-3.2,1.2]){g.beginPath();g.moveTo(dx,0);g.lineTo(dx+3.6,-3.4);g.lineTo(dx+3.6,3.4);g.closePath();g.fill()}}
    else{g.lineWidth=1.3;g.beginPath();g.moveTo(-3,-4.2);g.lineTo(3,-4.2);g.lineTo(-3,4.2);g.lineTo(3,4.2);g.closePath();g.stroke();g.beginPath();g.moveTo(-1.6,3.4);g.lineTo(1.6,3.4);g.lineTo(0,1.2);g.closePath();g.fill()}})])),
   shadow:mk(perleSchatten),sz:sz/k};
+ if(G3)SPR.v3=null;
 }
 // kleine Verzierungen auf dem Filz, je Gebiet
 function deco(b,kind){
@@ -411,6 +448,7 @@ function malRinne(b,pts,mat,RW,trs){const RAIL=partOf(mat,'rinne'),KNOT=partOf(m
 function fit(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!map)return;scale=Math.min(w/W,h/H);dpr=Perf.dpr(3);
  cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cv.width=W*scale*dpr;cv.height=H*scale*dpr;makeSprites();
+ if(G3)try{bg=cv;feld3();return}catch(e){console.error(e);ohne3()}
  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;const b=bg.getContext('2d');b.setTransform(scale*dpr,0,0,scale*dpr,0,0);
  const A=cfg.area;
  const IM=artOf(A);
@@ -479,28 +517,29 @@ function traceAim(){const[sx,sy]=shPos(),dx=Math.cos(aim),dy=Math.sin(aim),R=(D-
   for(let i=0;i<m;i+=2){const ex=x-PX[i],ey=y-PX[i+1];if(ex*ex+ey*ey<R)return{x,y,hit:true}}}return{x,y,hit:false}}
 let A=1;const L=b=>b.ps==null||Math.abs(b.s-b.ps)>30?b.s:b.ps+(b.s-b.ps)*A;
 function draw(){
- if(!bg)return;const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(bg,0,0);
+ if(!bg)return;const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);if(G3)draw3(performance.now());else c.drawImage(bg,0,0);
  const sk=shake?[(Math.random()-.5)*shake,(Math.random()-.5)*shake]:[0,0];c.setTransform(scale*dpr,0,0,scale*dpr,sk[0]*scale*dpr,sk[1]*scale*dpr);
  for(const ch of chains){const T=ch.T,[hx,hy]=T.s[T.s.length-1],h=headF(ch);
-  [[.6,2],[.85,1]].forEach(([f,s])=>{if(hidden(T,T.len*f))return;const[x,y]=at(T,T.len*f),on=stars>s;star(c,x,y,on?9+Math.sin(frame*.08)*.8:8,on?'#ffd23f':'rgba(90,50,20,.45)',on?'#b86f00':null)});
-  if(h>.75&&state==='play'){const k=(h-.75)/.25;Schein(c,hx,hy,62,'#ff3a1e',(.6+.35*Math.sin(frame*.25))*Math.min(1,k*1.5))}
-  for(const b of ch.balls){const vs=L(b)+(b.vo||0);if(vs<-D/2||!(b.ft>0)&&drawHidden(T,vs))continue;let[x,y]=at(T,vs);if(b.ft>0){const k=b.ft/7;x+=(b.fx-x)*k;y+=(b.fy-y)*k}
+  if(!G3)[[.6,2],[.85,1]].forEach(([f,s])=>{if(hidden(T,T.len*f))return;const[x,y]=at(T,T.len*f),on=stars>s;star(c,x,y,on?9+Math.sin(frame*.08)*.8:8,on?'#ffd23f':'rgba(90,50,20,.45)',on?'#b86f00':null)});
+  if(!G3&&h>.75&&state==='play'){const k=(h-.75)/.25;Schein(c,hx,hy,62,'#ff3a1e',(.6+.35*Math.sin(frame*.25))*Math.min(1,k*1.5))}
+  for(const b of ch.balls){const vs=L(b)+(b.vo||0);if(vs<-D/2||!(b.ft>0)&&(G3?!b.pw||weg3(T,vs):drawHidden(T,vs)))continue;let[x,y]=at(T,vs);if(b.ft>0){const k=b.ft/7;x+=(b.fx-x)*k;y+=(b.fy-y)*k}
    let sc=1;if(vs>T.len-30)sc=Math.max(.3,1-(vs-(T.len-30))/40);
-   pearl(c,x,y,b.c,vs/BR,sc);if(b.pw){const s=SPR.sz*sc;c.drawImage(SPR.pw[b.pw],x-s/2,y-s/2,s,s)}}}
- if(fg){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(fg,0,0);c.restore()}
+   if(!G3)pearl(c,x,y,b.c,vs/BR,sc);if(b.pw){const s=SPR.sz*sc;c.drawImage(SPR.pw[b.pw],x-s/2,y-s/2,s,s)}}}
+ if(fg&&!G3){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(fg,0,0);c.restore()}
  for(const q of coins){const a=Math.min(1,q.t/30),sp=Math.cos(frame*.12),bob=Math.sin(frame*.08)*2;c.globalAlpha=a;c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(q.x+2,q.y+16,13,4,0,0,TAU);c.fill();
   const cg=c.createLinearGradient(q.x-14,0,q.x+14,0);cg.addColorStop(0,'#b8860b');cg.addColorStop(.5,'#fff1a0');cg.addColorStop(1,'#c99412');c.fillStyle=cg;c.beginPath();c.ellipse(q.x,q.y+bob,Math.max(2,15*Math.abs(sp)),15,0,0,TAU);c.fill();c.strokeStyle='#8a6008';c.lineWidth=2;c.stroke();
   if(Math.abs(sp)>.4){c.fillStyle='#9a6a08';c.font='800 15px Spielschrift,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('★',q.x,q.y+bob+1);c.textBaseline='alphabetic'}c.globalAlpha=1}
- pops=pops.filter(p=>{if(p.t>8)pearl(c,p.x,p.y,p.c);else if(p.t>0){const k=p.t/8;c.globalAlpha=k;pearl(c,p.x,p.y,p.c,0,1+(1-k)*.6);c.globalAlpha=1}return p.t>0});
+ pops=pops.filter(p=>{if(G3)return p.t>0;if(p.t>8)pearl(c,p.x,p.y,p.c);else if(p.t>0){const k=p.t/8;c.globalAlpha=k;pearl(c,p.x,p.y,p.c,0,1+(1-k)*.6);c.globalAlpha=1}return p.t>0});
  // Lichtschein beim Platzen: jede Perle leuchtet kurz in ihrer Farbe auf die Bahn
  {c.save();c.globalCompositeOperation='lighter';for(const p of pops){if(p.t>9||p.t<=0)continue;const k=p.t/9,R=26+(1-k)*22,m=/^#([0-9a-f]{6})$/i.exec(COLS[p.c]&&COLS[p.c].m||'');const rgb=m?[parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4),16)].join(','):'255,240,200';const gr=c.createRadialGradient(p.x,p.y,0,p.x,p.y,R);gr.addColorStop(0,`rgba(255,255,255,${.55*k})`);gr.addColorStop(.3,`rgba(${rgb},${.4*k})`);gr.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=gr;c.beginPath();c.arc(p.x,p.y,R,0,7);c.fill()}c.restore()}
  const[sx,sy]=shPos();
  const vor=!aiming&&!shot&&state==='play'&&!map.rail&&Coach.zeigt('shot',6.98);if(vor)aim=-Math.PI/2+Math.sin(vor*1.8)*.55; // der Werfer macht das Zielen vor
  // Finger auf dem Werfer: keine Ziellinie, der Schuss ist abgebrochen
  if(state==='play'&&!shot&&!abort){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
-  for(let d=46+(frame*.8)%14;d<len-8;d+=14){c.beginPath();c.arc(sx+dx*d,sy+dy*d,2.6,0,TAU);c.fill()}
-  if(t.hit){c.globalAlpha=.6+.15*Math.sin(frame*.12);pearl(c,t.x,t.y,cur);c.globalAlpha=1}}
+  for(let d=(G3?64:46)+(frame*.8)%14;d<len-8;d+=14){c.beginPath();c.arc(sx+dx*d,sy+dy*d,2.6,0,TAU);c.fill()}
+  if(t.hit){c.globalAlpha=.6+.15*Math.sin(frame*.12);if(G3){const v=(SPR.v3=SPR.v3||[]),im=v[cur]||(v[cur]=G3.perlbild(cur,Math.ceil(D*scale*dpr),PerlenWelt.O[gebiet()]));c.drawImage(im,t.x-BR,t.y-BR,D,D)}else pearl(c,t.x,t.y,cur);c.globalAlpha=1}}
  // Werfer
+ if(!G3){
  c.save();c.translate(sx,sy);
  c.beginPath();c.arc(2,5,34,0,TAU);c.fillStyle='rgba(40,15,0,.35)';c.fill();
  if(map.rail){c.fillStyle='#5e3a16';[-22,22].forEach(x=>{c.beginPath();c.arc(x,22,7,0,TAU);c.fill()})}
@@ -515,12 +554,12 @@ function draw(){
  c.restore();
  const sw=swapAnim/10;
  pearl(c,sx+Math.cos(aim)*(38-recoil/8*6)*(1-sw),sy+Math.sin(aim)*(38-recoil/8*6)*(1-sw),cur);
- if(!partOf('werfer','sockel')){c.beginPath();c.arc(sx,sy,11,0,TAU);c.fillStyle='#0a4f4b';c.fill()}pearl(c,sx,sy,nxt,0,.62);
- if(shot){c.globalAlpha=.3;pearl(c,shot.x-shot.vx*1.1,shot.y-shot.vy*1.1,shot.c,0,.85);c.globalAlpha=1;const qx=shot.px==null?shot.x:shot.px+(shot.x-shot.px)*A,qy=shot.py==null?shot.y:shot.py+(shot.y-shot.py)*A;pearl(c,qx,qy,shot.c,frame*.4)}
+ if(!partOf('werfer','sockel')){c.beginPath();c.arc(sx,sy,11,0,TAU);c.fillStyle='#0a4f4b';c.fill()}pearl(c,sx,sy,nxt,0,.62);}
+ if(shot&&!G3){c.globalAlpha=.3;pearl(c,shot.x-shot.vx*1.1,shot.y-shot.vy*1.1,shot.c,0,.85);c.globalAlpha=1;const qx=shot.px==null?shot.x:shot.px+(shot.x-shot.px)*A,qy=shot.py==null?shot.y:shot.py+(shot.y-shot.py)*A;pearl(c,qx,qy,shot.c,frame*.4)}
  rings=rings.filter(r=>{r.t-=FN;const k=Math.max(0,r.t/r.T);r.r+=(3+(1-k)*2)*FN;Schein(c,r.x,r.y,r.r*.8+22,r.c,k*Math.min(.8,r.w*.11));return r.t>0});
  parts=parts.filter(p=>{for(let i=0;i<FN;i++){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.96;p.vy*=.96;p.t--}c.globalAlpha=Math.max(0,p.t/p.T);
   if(p.star)star(c,p.x,p.y,p.r+1.5,p.c);else{c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r*(.5+p.t/p.T*.5),0,TAU);c.fill()}c.globalAlpha=1;return p.t>0});
- if(flash){c.fillStyle=`rgba(255,250,220,${flash/40})`;c.fillRect(0,0,W,H)}
+ if(flash&&!G3){c.fillStyle=`rgba(255,250,220,${flash/40})`;c.fillRect(0,0,W,H)}
  c.textAlign='center';c.lineJoin='round';
  texts=texts.filter(t=>{t.t-=FN;const age=t.T-t.t;c.globalAlpha=Math.min(1,t.t/18);
   if(t.big){const sc=age<10?.4+age/10*.75-(age>7?(age-7)*.05:0):1;c.save();c.translate(t.x,t.y-age*.25);c.scale(sc,sc);c.font='800 40px Spielschrift,sans-serif';c.lineWidth=8;c.strokeStyle='rgba(60,20,0,.75)';c.strokeText(t.s,0,0);c.fillStyle='#fff3a0';c.fillText(t.s,0,0);c.restore()}
@@ -530,15 +569,16 @@ function draw(){
  // Schrift am Handy mindestens 14 Bildpunkte; der Balken füllt den Platz dazwischen
  const px=n=>Math.max(n,14.5/scale),lt=left?'noch '+left:'';c.font=`700 ${px(14)}px Spielschrift,sans-serif`;
  const b0=Math.max(140,24+c.measureText(map.name).width+12),bw=Math.max(30,Math.min(260,W-24-c.measureText(lt).width-12)-b0);
- c.fillStyle='rgba(0,0,0,.28)';rr(c,b0,22,bw,9,5);c.fill();c.fillStyle='#ffe27a';rr(c,b0,22,Math.max(9,bw*pr),9,5);c.fill();
- c.fillStyle='rgba(255,250,235,.95)';c.textAlign='left';c.fillText(map.name,24,32);c.textAlign='right';c.fillText(lt,W-24,32);
- const rv=chains.some(ch=>ch.rev>0);c.textAlign='center';if(slow>0||rv){c.font='800 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText([slow>0?'Langsam':'',rv?'Zurück':''].filter(Boolean).join(' · '),W/2,map.rail?H-70:H-24)}
+ c.lineJoin='round';c.lineWidth=5;c.strokeStyle='rgba(30,14,8,.72)';const schr=(s,x,y)=>{if(G3)c.strokeText(s,x,y);c.fillText(s,x,y)};
+ c.fillStyle=G3?'rgba(30,14,8,.62)':'rgba(0,0,0,.28)';rr(c,b0,22,bw,9,5);c.fill();c.fillStyle='#ffe27a';rr(c,b0,22,Math.max(9,bw*pr),9,5);c.fill();
+ c.fillStyle='rgba(255,250,235,.95)';c.textAlign='left';schr(map.name,24,32);c.textAlign='right';schr(lt,W-24,32);
+ const rv=chains.some(ch=>ch.rev>0);c.textAlign='center';if(slow>0||rv){c.font='800 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.lineWidth=5;c.strokeStyle='rgba(30,14,8,.72)';schr([slow>0?'Langsam':'',rv?'Zurück':''].filter(Boolean).join(' · '),W/2,map.rail?H-70:H-24)}
  if(intro>0&&state==='play'){const age=140-intro,a=Math.min(1,age/12,intro/20),sc=age<14?.6+age/14*.4:1;c.globalAlpha=a;c.save();c.translate(W/2,H*.36);c.scale(sc,sc);
   c.fillStyle='rgba(40,15,0,.6)';rr(c,-150,-62,300,124,26);c.fill();
   c.font=`700 ${px(18)}px Spielschrift,sans-serif`;c.fillStyle='#ffe27a';c.fillText((isFree(level)&&fround===1?'Freies Spiel · ':'')+cfg.area.name+(cfg.round?' · Runde '+(cfg.round+1):''),0,-30);
   c.font='800 44px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText(isFree(level)?'Runde '+fround:'Level '+level,0,12);c.font=`700 ${px(19)}px Spielschrift,sans-serif`;c.fillStyle='#fff';
   c.fillText(map.name+(chains.length>1?' · zwei Ketten!':map.rail?' · Werfer fährt mit':''),0,42);c.restore();c.globalAlpha=1}
- if(paused){c.fillStyle='rgba(30,10,0,.55)';c.fillRect(0,0,W,H);c.textAlign='center';c.font='800 46px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText('Pause',W/2,H*.44);c.font='700 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText('Tippe zum Weiterspielen',W/2,H*.44+40)}
+ if(paused){c.fillStyle='rgba(30,10,0,.62)';if(G3){rr(c,30,H*.44-62,W-60,124,28);c.fill()}else c.fillRect(0,0,W,H);c.textAlign='center';c.font='800 46px Spielschrift,sans-serif';c.fillStyle='#fff3a0';c.fillText('Pause',W/2,H*.44);c.font='700 22px Spielschrift,sans-serif';c.fillStyle='#fff';c.fillText('Tippe zum Weiterspielen',W/2,H*.44+40)}
 }
 let last=performance.now(),acc=0,paused=false;
 function keep(){if(!isFree(level)&&score>save.best){save.best=score;store()}}
@@ -571,7 +611,7 @@ $('again').onclick=()=>{if($('again').dataset.won){if(!isFree(level)&&level%10==
 const restartLevel=()=>{keep();start(level)};
 $('back').onclick=()=>{keep();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 // Levelkarte (gemeinsam für alle Spiele): zehn Gebiete, danach die Weltreise in Runden
-const worldList=()=>[...AREAS.map((A,i)=>({name:A.name,from:i*10+1,to:i*10+10,color:A.felt[1],bg:'../art/perlen/'+ART[i]+'.webp'})),{name:'Weltreise',from:NL+1,to:1e9,color:'#7a5ad6',bgs:ART.map(a=>'../art/perlen/'+a+'.webp')}];
+const worldList=()=>[...AREAS.map((A,i)=>({name:A.name,from:i*10+1,to:i*10+10,color:A.felt[1],bg:'../art/perlen/w-'+ART[i]+'.webp'})),{name:'Weltreise',from:NL+1,to:1e9,color:'#7a5ad6',bgs:ART.map(a=>'../art/perlen/w-'+a+'.webp')}];
 function openMap(celebrate){keep();
  LevelMap.open({title:'Levelkarte',
   worlds:worldList(),
@@ -586,7 +626,7 @@ function openFree(onClose){
    {id:'tempo',label:'Tempo',choices:[{v:0,t:'Gemütlich'},{v:1,t:'Normal'},{v:2,t:'Schnell'}],def:1},
    {id:'len',label:'Kette',choices:[{v:0,t:'Kurz'},{v:1,t:'Mittel'},{v:2,t:'Lang'}],def:1},
    {id:'pw',label:'Sonderperlen',choices:[{v:1,t:'Mit'},{v:0,t:'Ohne'}]},
-   {id:'area',label:'Gebiet',pics:true,choices:AREAS.map((A,i)=>({v:i,t:A.name,img:'../art/perlen/'+ART[i]+'.webp',bg:A.felt[1]}))}],
+   {id:'area',label:'Gebiet',pics:true,choices:AREAS.map((A,i)=>({v:i,t:A.name,img:'../art/perlen/w-'+ART[i]+'.webp',bg:A.felt[1]}))}],
   onStart:v=>{save.fp=v;fcfg={...fcfg,...v};keep();$('over').hidden=true;start(FREE+1+(Math.random()*9e6|0))},onClose});
 }
 const ro=new ResizeObserver(fit);ro.observe(stage);
@@ -596,6 +636,7 @@ if(save.fp)fcfg={...fcfg,...save.fp};
 level=save.mode==='free'&&isFree(save.fseed||0)?save.fseed:save.level||1;cfg=isFree(level)?freeCfg(level):levelCfg(level);map=cfg.map;chains=[];cur=0;nxt=1;theme();fit();hud();requestAnimationFrame(loop);
 // ---------- Startbild: die Rinne der Kopfleiste läuft weiter ins Bild, die Perlen rollen herein und bleiben als Name des Spiels liegen ----------
 function szene(cv,el){
+ if(G3)return szene3(cv,el);
  const c=cv.getContext('2d'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;let bahn=null,key='',t0=0,S=null;
  function kugel(g,x,y,i,D,dreh,b){const k=S.spr[i];g.drawImage(S.schatten,x-D*.54,y-D*.46,D*1.12,D*1.12);g.save();g.translate(x,y);g.rotate(dreh);g.drawImage(k,-D/2,-D/2,D,D);g.restore();
   if(b){g.font=`800 ${D*.66|0}px Spielschrift,serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#4a1d0c';g.fillText(b,x,y+D*(/[pfd]/.test(b)?.2:.22))}
@@ -628,7 +669,32 @@ function szene(cv,el){
   for(const o of kette){const s=o.s-fern;if(s<0)continue;let a=0,z=p.length-1;while(a<z){const m=(a+z)>>1;p[m][2]<s?a=m+1:z=m}const[x,y]=p[a];kugel(c,x,y,o.c,D,-fern/(D/2),o.b)}
   if(u>=1)S.fertig=key}
  requestAnimationFrame(malen)}
-GameStart.open({title:'Perlenpfad',bg:()=>'../art/perlen/'+ART[AREAS.indexOf(cfg.area)]+'.webp',szene,label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1,true)},map:()=>openMap(),free:()=>openFree()});
+// Startbild in 3D: Die Kette rollt aus der Muschel und bleibt als Name liegen. Startknopf und Wege sind Rinne und Mulden derselben Welt.
+function szene3(cv,el){el.prepend(gl);const c=cv.getContext('2d'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;let key='',t0=0,S=null;
+ function bau(){const w=el.clientWidth,h=el.clientHeight,d=Math.min(devicePixelRatio||1,3),O=el.getBoundingClientRect(),q=s=>el.querySelector(s),rc=e=>{const r=e.getBoundingClientRect();return{x:(r.left+r.right)/2-O.left,y:(r.top+r.bottom)/2-O.top,w:r.width,h:r.height,l:r.left-O.left,r:r.right-O.left,t:r.top-O.top}};if(!w)return false;
+  const Z=rc(q('.lm-back')),Bt=q('.gs-play'),B={x:Bt.offsetLeft+Bt.offsetWidth/2,y:0,w:Bt.offsetWidth,h:Bt.offsetHeight};{let e=Bt,y=0;while(e&&e!==el){y+=e.offsetTop;e=e.offsetParent}B.y=y+B.h/2;const r=rc(Bt);B.x=r.x}
+  const k=[w,h,d,gebiet(),Z.y|0,B.y|0,B.x|0].join();if(k===key)return true;key=k;t0=0;cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';
+  const oben=Z.y+Z.h/2+10,unten=B.y-B.h/2-16,frei=unten-oben,Dp=Math.min(62,(Math.min(w,620)-40)/8.3,frei/4.3),s=Dp/D,K=1/s,px=(x,y)=>[x*K,y*K];
+  // Weg: oben rechts aus der Muschel, nach links („Perlen“), Bogen links hinunter, nach rechts („pfad“) ins Loch. Einheiten = Spieleinheiten
+  const cx=w/2*K,hb=Math.min(w/2*K-26,125),y1=(oben+frei*.27)*K,y2=(oben+frei*.76)*K,r=(y2-y1)/2,lx=cx-hb+r*.55,rx=cx+hb,p=[];const add=(x,y)=>p.push([x,y]);
+  for(let x=rx-6;x>lx;x-=2)add(x,y1);for(let i=0;i<=40;i++){const a=-Math.PI/2-i/40*Math.PI;add(lx+Math.cos(a)*r*.55,(y1+y2)/2+Math.sin(a)*r)}for(let x=lx+2;x<=rx-14;x+=2)add(x,y2);
+  const T={s:sample(p)};T.len=(T.s.length-1)*2;const mi=y=>{let b=0,bd=1e9;T.s.forEach((q,i)=>{const e=Math.abs(q[1]-y)*9+Math.abs(q[0]-cx);if(e<bd){bd=e;b=i*2}});return b},m1=mi(y1)-3,m2=mi(y2)-10;
+  // Kette ab dem Loch: „pfad“ unten, „Perlen“ oben, dazwischen bunte Perlen
+  const kette=[],n=[...'pfad'],P=[...'Perlen'];n.forEach((b,i)=>kette.push({s:m2+(i-1.5)*D,b,c:5}));P.forEach((b,i)=>kette.push({s:m1+(2.5-i)*D*1,b,c:5}));const a0=m1+2.5*D+D,a1=m2-1.5*D-D,nz=Math.max(0,Math.floor((a1-a0)/D)+1);for(let i=0;i<nz;i++)kette.push({s:a0+(nz>1?i*(a1-a0)/(nz-1):0),c:[0,1,3,2,4][i%5]});
+  for(let q=m2+2.5*D,i=0;q<T.len-26-BR;q+=D)kette.push({s:q,c:[1,4,0][i++%3]});for(let q=m1-3.5*D,i=0;q>8;q-=D)kette.push({s:q,c:[3,0,2][i++%3]});
+  // „Perlen“ steht auf einer Bahn, die nach links läuft: erster Buchstabe liegt vorn
+  if(G3.B!==innerWidth||G3.H!==innerHeight)G3.groesse(innerWidth,innerHeight);farben3();
+  const kb=B.h*.94/39.2*K,x0=(B.x-B.w/2)*K+19.6*kb,x1=(B.x+B.w/2)*K-19.6*kb,by=B.y*K,ls=[{p:[[x0,by],[x1,by]],k:kb}],mul=[];
+  for(const e of el.querySelectorAll('.gs-weg .ic')){const r0=e.getBoundingClientRect(),m={x:((r0.left+r0.right)/2-O.left)*K,y:0};let y=0,f=e.closest('.gs-weg');const wr=f.getBoundingClientRect();y=(r0.top+r0.bottom)/2-wr.top;while(f&&f!==el){y+=f.offsetTop;f=f.offsetParent}m.y=y*K;const kk=68/39.2*K;ls.push({p:[[m.x,m.y]],k:kk});mul.push(m)}
+  const hk=66/39.2*K;ls.push({p:[[-90*K,Z.y*K],[(w+90)*K,Z.y*K]],k:hk});
+  G3.baue('start',{gebiet:gebiet(),saat:3,lage:{s,l:O.left,o:O.top},linien:[T.s.slice(0,-15)],muscheln:[{x:T.s[0][0],z:T.s[0][1],w:Math.PI,gr:1}],loecher:[{x:T.s[T.s.length-1][0],z:y2}],leisten:ls,sperr:[{x0:(B.x-B.w/2)*K-14,x1:(B.x+B.w/2)*K+14,z0:(B.y-B.h/2)*K-14,z1:h*K}],perlen:90});G3.zeige('start');
+  S={T,kette,s,d,K,Dp,start:[x0,by,kb],n:Bt};return true}
+ function malen(t){if(!cv.isConnected||el.classList.contains('gs-out'))return;requestAnimationFrame(malen);if(document.hidden||!G3||gl.parentNode!==el||!bau())return;if(!t0)t0=t;const u=ruhig?1:Math.min(1,(t-t0)/2600),e=1-Math.pow(1-u,3),R=G3.raum.start,P=R.perlen,{T,kette}=S,fern=(1-e)*(T.len+60);P.leer();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);const q=S.d*S.s;c.setTransform(q,0,0,q,0,0);
+  c.textAlign='center';c.textBaseline='alphabetic';c.font=`800 ${D*.7}px Spielschrift,serif`;
+  for(const o of kette){const s=o.s-fern;if(s<-4)continue;const[x,z]=at(T,s),hu=u>=1&&!ruhig?Math.max(0,Math.sin(t/420-o.s/70))**12*5:0;P.neu(x,hu,z,BR,o.c,dreh(T,s),s/BR);if(o.b){c.fillStyle='rgba(255,255,255,.8)';c.fillText(o.b,x,z-hu*.35+D*(/[pfd]/.test(o.b)?.2:.24)+.7);c.fillStyle='#4a1530';c.fillText(o.b,x,z-hu*.35+D*(/[pfd]/.test(o.b)?.2:.24))}}
+  const[x0,by,kb]=S.start;P.neu(x0,0,by,BR*kb*1.02,0,0,ruhig?0:Math.sin(t/900)*.5);P.fertig();G3.ruck=null;R.loch[0].uG.value=0;G3.bild(t)}
+ requestAnimationFrame(malen)}
+GameStart.open({title:'Perlenpfad',bg:()=>'../art/perlen/w-'+ART[AREAS.indexOf(cfg.area)]+'.webp',szene,label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1,true)},map:()=>openMap(),free:()=>openFree()});
 // zum Testen: window.__perlen
 window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,shPos,
  win(){chains.forEach(c=>{c.balls=[];c.toSpawn=0})},
