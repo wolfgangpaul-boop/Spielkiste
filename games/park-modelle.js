@@ -2,7 +2,7 @@
 // Maße: Ein Gebiet ist 400 breit und 600 tief. Alles steht auf y = 0, vorn ist +z.
 (function(){
 'use strict';
-const T=THREE,PI=Math.PI;
+const T=THREE,PI=Math.PI,dicht=T.dicht||(g=>g);
 const F={weiss:0xfffaf0,creme:0xffefd2,rot:0xe2483d,orange:0xf58a33,gelb:0xffc93c,gelbh:0xffe27a,gruen:0x5bb04a,gruend:0x3f8f48,gruenh:0x9bd35a,tuerkis:0x35b5a6,blau:0x3f8fd6,blauh:0x9ed7f5,lila:0x9a6fd8,lilah:0xcbb0f2,rosa:0xff94b4,pink:0xf0568f,holz:0xb87a45,holzh:0xd9a263,holzd:0x7f5030,rinde:0x8a5b3a,stein:0xc9c2b4,steind:0x9f988c,dunkel:0x3a2a30,stroh:0xe2b95a,dach:0xd9663c,eis:0xd8f2fb,schnee:0xf6fbff,bambus:0x9cc45a,bambusd:0x6f9a3e,sand:0xe9cd92};
 // ---------- Material ----------
 // Weicher Verlauf von Licht zu Schatten, die Schattenseite ist ein wenig violett
@@ -51,10 +51,12 @@ const LAUB=c=>{C.set(c);return C.g>C.r*1.12&&C.g>C.b*1.3||C.r>.6&&C.b>.35&&C.g<C
 // Kleiner Ball ohne die Dreiecke, die im großen Ball oder im Boden stecken
 function bueschel(e,r,X,Y,Z,sx,sy,sz,y0){const g=new T.IcosahedronGeometry(e,1),p=g.attributes.position.array,n=g.attributes.normal.array,P=[],N=[];for(let i=0;i<p.length;i+=9){const x=(p[i]+p[i+3]+p[i+6])/3,y=(p[i+1]+p[i+4]+p[i+7])/3,z=(p[i+2]+p[i+5]+p[i+8])/3;if(Math.hypot((x+X*sx)/sx,(y+Y*sy)/sy,(z+Z*sz)/sz)<r*.9||y+Y*sy+y0<0)continue;for(let k=0;k<9;k++){P.push(p[i+k]);N.push(n[i+k])}}const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(new Float32Array(P.length?P:9),3));q.setAttribute('normal',new T.BufferAttribute(new Float32Array(N.length?N:9),3));return q}
 class Bau{constructor(){this.l=[]}
- add(geo,col,x,y,z,o){o=o||{};geo=geo.index?geo.toNonIndexed():geo;for(const k of Object.keys(geo.attributes))if(k!=='position'&&k!=='normal')geo.deleteAttribute(k);
+ add(geo,col,x,y,z,o){o=o||{};for(const k of Object.keys(geo.attributes))if(k!=='position'&&k!=='normal')geo.deleteAttribute(k);
+  // Ohne Kontur bleiben gemeinsame Ecken gemeinsam, das spart beim Bauen und beim Zeichnen; die Kontur braucht jedes Dreieck einzeln
+  if(!PM.glatt)geo=geo.index?geo.toNonIndexed():geo;else if(!geo.index&&!dicht(geo).index)geo.setIndex(Array.from({length:geo.attributes.position.count},(_,i)=>i));
   E.set(o.rx||0,o.ry||0,o.rz||0,'YXZ');M.compose(P.set(x||0,y||0,z||0),Q.setFromEuler(E),SK.set(o.sx||o.s||1,o.sy||o.s||1,o.sz||o.s||1));geo.applyMatrix4(M);
   const p=geo.attributes.position,n=p.count,c=new Float32Array(n*3);geo.computeBoundingBox();const y0=geo.boundingBox.min.y,h=Math.max(.01,geo.boundingBox.max.y-y0),v=o.v==null?.2:o.v;
-  for(let i=0;i<n;i++){C.set(col);const f=1-v+v*Math.min(1,(p.getY(i)-y0)/h*1.25);c[i*3]=C.r*f;c[i*3+1]=C.g*f;c[i*3+2]=C.b*f}
+  C.set(col);for(let i=0;i<n;i++){const f=1-v+v*Math.min(1,(p.getY(i)-y0)/h*1.25);c[i*3]=C.r*f;c[i*3+1]=C.g*f;c[i*3+2]=C.b*f}
   geo.setAttribute('color',new T.BufferAttribute(c,3));geo.userData={fein:!!o.fein,licht:col===0xffe27a&&o.v===0&&!o.fein};this.l.push(geo);return this}
  box(w,h,d,col,x,y,z,o){const r=o&&o.r!=null?o.r:Math.min(w,h,d)*.2;return this.add(r<=0?new T.BoxGeometry(w,h,d):new T.RoundedBoxGeometry(w,h,d,1,r),col,x,(y||0)+h/2,z,o)}
  zyl(r0,r1,h,col,x,y,z,o){return this.add(new T.CylinderGeometry(r1,r0,h,o&&o.n||12,1,!!(o&&o.offen)),col,x,(y||0)+h/2,z,o)}
@@ -73,7 +75,7 @@ function kante(p,n){const m=new Map(),N=p.length/3,id=new Int32Array(N),S=[];for
  const o=new Float32Array(N*3);for(let i=0;i<N;i++){const j=id[i],l=Math.hypot(S[j],S[j+1],S[j+2])||1;o[i*3]=S[j]/l;o[i*3+1]=S[j+1]/l;o[i*3+2]=S[j+2]/l}return o}
 // fertige Geometrien: g = Körper, k = Kontur (nur große Teile)
 function geos(b,schw){schw=schw==null?5:schw;const gross=g=>{if(g.userData.fein)return false;g.computeBoundingBox();const q=g.boundingBox;return[q.max.x-q.min.x,q.max.y-q.min.y,q.max.z-q.min.z].sort((a,b)=>b-a)[1]>schw};
- const g=T.mergeGeometries(b.l),A=b.l.filter(gross);let k=null;if(A.length&&!PM.glatt){const q=T.mergeGeometries(A);k=new T.BufferGeometry();k.setAttribute('position',q.attributes.position);k.setAttribute('color',q.attributes.color);k.setAttribute('nk',new T.BufferAttribute(kante(q.attributes.position.array,q.attributes.normal.array),3))}return{g,k}}
+ const g=T.mergeGeometries(b.l),A=b.l.filter(gross);let k=null;if(A.length&&!PM.glatt){const q=T.mergeGeometries(A);k=new T.BufferGeometry();k.setAttribute('position',q.attributes.position);k.setAttribute('color',q.attributes.color);k.setAttribute('nk',new T.BufferAttribute(kante(q.attributes.position.array,q.attributes.normal.array),3))}return{g:dicht(g),k:dicht(k)}}
 function netz(b,o){o=o||{};if(typeof b==='function'){const u=new Bau();b(u);b=u}const q=geos(b,o.schw),G=new T.Group(),m=new T.Mesh(q.g,o.wind?WMAT:MAT);m.castShadow=o.schatten!==0;m.receiveShadow=o.empf!==0;G.add(m);if(q.k){const k=new T.Mesh(q.k,o.wind?WKON:KON);k.raycast=()=>{};G.add(k)}return G}
 
 // ==================== TIERE ====================
