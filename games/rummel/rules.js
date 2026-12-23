@@ -133,7 +133,7 @@ RP.onEvent((n,b,a,c)=>{
 // Dafür zählt der Multiball doppelt. Die Glocke schwingt nach oben, solange die Luke offen ist
 function luke(auf){const O=T.oben;if(!O||!O.loch)return;G.ob.luk=auf;O.loch.on=false;if(auf)after(.9,()=>{O.loch.on=G.ob.luk});else G.ob.an=[0,0,0,0];(O.kreise||[]).forEach(c=>{if(c.tag==='glocke')c.on=!auf})}
 RP.obenZiele=()=>{const O=T.oben;if(G.ob.luk)return[[O.loch.x,O.loch.y]];const L=O.segs.filter(s=>s.tag==='luke'&&!G.ob.an[s.i]);return L.length?L.map(s=>[(s.ax+s.bx)/2,(s.ay+s.by)/2]):O.kreise.filter(c=>c.tag==='glocke'||c.tag==='kirsche'&&c.on).map(c=>[c.x,c.y])};
-function lukeFall(b){sfx('whoosh');fx('obenLoch');RP.slow=.4;b.fall=true;b.ob=false;RP.ride(b,T.lukeFall,{v:170,done:q=>{q.fall=false;RP.hold(q,T.krake.x,T.krake.y);scoop(q,'hub')}})}
+function lukeFall(b){sfx('whoosh');fx('obenLoch');RP.slow=.4;b.fall=true;b.ob=false;RP.ride(b,T.lukeFall,{v:T.lukeFall.z?110:170,done:q=>{q.fall=false;RP.hold(q,T.krake.x,T.krake.y);scoop(q,'hub')}})}
 function scoop(b,id,viaRamp){
  if(id==='zelt'){sfx('cork');if(G.mode&&G.target==='zelt')modeHit('schiessbude',b.x,b.y);
   if(G.mb){jackpot(b.x,b.y)}else if(RU.neu&&G.lose){cupStart(b);return}else if(G.zelt&&!G.mode){if(G.done.every(Boolean)){startMB('finale',b)}else modeStart()}else{add(1000);say(TX.hole,{dur:1})}

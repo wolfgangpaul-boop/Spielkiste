@@ -55,11 +55,11 @@ RP.CFG={g:.98,HT:790,y0:-129,rampe:42,fall:5,schuss:1250,fp:{assist:.8,fenster:.
     step(b,dt,q){const O=T.oben;O.alt+=dt;const soll=(q.rechts?1:0)-(q.links?1:0);O.n+=(soll-O.n)*Math.min(1,dt*5);
      const wind=Math.max(0,O.alt-9)*14*Math.sin(O.alt*1.5);O.wind=wind;b.vx+=(O.n*250-(b.x-M)*.7+wind-b.vx*.45)*dt;b.x+=b.vx*dt;b.y=O.y;b.vy=0;b.oh=O.hoehe(b.x);
      if((b.x<E[0]+5&&b.vx<0||b.x>E[1]-5&&b.vx>0)&&Math.abs(b.vx)<50)b.vx*=-.35;
-     if(b.x<E[0]-4||b.x>E[1]+4)return RP.obenAus(b,b.x<M?66:308,O.y+8,b.x<M?30:-30,40);
+     if(b.x<E[0]-4||b.x>E[1]+4)return RP.obenAus(b,b.x<M?[[44,96,58],[47,112,48],[66,115,32],[86,115,12],[100,120,0]]:[[331,92,60],[330,108,51],[308,114,38],[284,115,15],[268,117,0]],b.x<M?50:-50,40);
      if(O.loch.on){K.da=0;if(Math.abs(b.x-M)<12&&Math.abs(b.vx)<190){b.oh=0;RP.hold(b,M,O.y);q.emit('obenLoch',b)}return}
      if(!K.da){K.t-=dt;if(K.t<=0)O.kiste(b.x)}else if(Math.abs(b.x-K.x)<13){K.da=0;K.t=.45;K.weg=K.x;b.vx*=.6;q.emit('obenPlus',b,1)}}};
-   const r=T.ramps.A;r.divAt=r.crest;r.alt=mkPath([[69,172],[54,148],[50,116],[56,92],[72,84]]);r.altEnde=(b,emit)=>{RP.release(b,0,0);b.ob=true;T.oben.start(b);emit('oben',b)}}
-  T.lukeFall=mkPath([[188,84],[186,140],[174,210],[162,276]]);
+   const r=T.ramps.A;r.divAt=r.crest;r.alt=RP.mkPath3([[69,172,42],[67,166,52],[70,156,60],[74,138,64],[76,112,67],[78,96,67],[74,84,59]]);r.altEnde=(b,emit)=>{RP.release(b,0,0);b.ob=true;T.oben.start(b);emit('oben',b)}}
+  T.lukeFall=RP.mkPath3([[188,84,55],[188,85,31],[194,108,27],[201,136,26],[207,165,27],[207,201,26],[211,228,25],[211,250,24],[195,273,12],[173,282,3],[162,284,0]]);
   T.sensors=[{id:'spin',x:29,y:300,r:16},{id:'orbL',x:29,y:190,r:17},{id:'orbR',x:347,y:235,r:17},{id:'inL',x:60,y:596,r:13},{id:'inR',x:316,y:596,r:13},{id:'outL',x:26,y:620,r:12},{id:'outR',x:351,y:620,r:12},...T.lanes.map(q=>({id:'lane',i:q.i,x:q.x,y:q.y,r:q.r}))];
   T.magnet={x:188,y:452,r:26};
   T.aims=[[28.5,350],[84.5,350],[162,322],[240,350],[291.5,350],[347.5,350]];

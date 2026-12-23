@@ -19,6 +19,10 @@ function smooth(p,n=8){const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.m
 function mkPath(raw,n){const pts=smooth(raw,n),cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+hyp(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{pts,cum,len:cum[cum.length-1]}}
 function at(path,s){const c=path.cum;s=clamp(s,0,path.len);let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=s)lo=m;else hi=m}
  const t=(s-c[lo])/((c[hi]-c[lo])||1),a=path.pts[lo],b=path.pts[hi];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,b[0]-a[0],b[1]-a[1]]}
+// Bahn mit echter Höhe: Punkte [x,y,Höhe], Länge im Raum gemessen, damit die Kugel auch senkrecht fallen kann
+function mkPath3(raw,n=10){const P=[],m=raw.length;for(let i=0;i<m-1;i++){const a=raw[Math.max(0,i-1)],b=raw[i],c=raw[i+1],d=raw[Math.min(m-1,i+2)];for(let j=0;j<n;j++){const t=j/n;P.push([0,1,2].map(k=>{const v0=(c[k]-a[k])*.4,v1=(d[k]-b[k])*.4;return(2*t**3-3*t*t+1)*b[k]+(t**3-2*t*t+t)*v0+(3*t*t-2*t**3)*c[k]+(t**3-t*t)*v1}))}}P.push(raw[m-1].slice());
+ const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.max(.01,Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1],P[i][2]-P[i-1][2])));return{pts:P,cum,len:cum[cum.length-1],z:true}}
+RP.mkPath3=mkPath3;RP.hoehe=(p,s)=>{const c=p.cum;s=clamp(s,0,p.len);let i=1;while(i<c.length-1&&c[i]<s)i++;const t=(s-c[i-1])/(c[i]-c[i-1]);return p.pts[i-1][2]+(p.pts[i][2]-p.pts[i-1][2])*t};
 RP.at=at;RP.mkPath=mkPath;RP.arc=arc;
 
 // ---------- Tisch ----------
@@ -149,12 +153,14 @@ function hitFlip(b,f){const dx=Math.cos(f.a),dy=Math.sin(f.a);let t=((b.x-f.px)*
 const RY=T.ramps.A.my,AIMS=T.aims||[[68,520],[X(107),514],[X(230),446],[X(269),514],[308,520]];
 // Zwischenebene (T.oben): eigene Wände, Ziele und kleine Flipper über dem Tisch. Wer dort durchfällt, landet wieder auf dem Tisch
 // O.step ersetzt die Flipper-Physik, wenn eine Ebene ihr eigenes Spiel hat (Feuerkessel, Hängebrücke, Trapez)
-RP.obenAus=(b,x,y,vx=0,vy=60)=>{b.ob=false;b.oh=0;b.cool=.1;b.x=x;b.y=y;b.vx=vx;b.vy=vy;emit('obenAus',b)};
+// Von der Ebene herunter: auf einer freien Bahn (Punkte mit Höhe), unten rollt die Kugel mit vx, vy weiter
+RP.obenAus=(b,weg,vx=0,vy=60)=>{const h=T.oben.h+(b.oh||0)-1;b.ob=false;b.oh=0;RP.ride(b,mkPath3([[b.x,b.y,h],...weg]),{v:130,done:q=>{q.fall=false;q.cool=.1;q.vx=vx;q.vy=vy}});b.fall=true;emit('obenAus',b)};
 // Neu gedrückte Tasten: links -1, rechts 1, sonst 0
 const tast=[false,false];function druck(){let r=0;for(const i of[0,1]){const d=T.flips[i].down;if(d&&!tast[i])r=i?1:-1;tast[i]=d}return r}
 function freeOben(b){const O=T.oben;if(O.step){O.step(b,DT,{emit,tipp:druck(),links:T.flips[0].down,rechts:T.flips[1].down});return}b.vy+=G*O.g*DT;b.vx+=S.nudge.x*DT;b.vy+=S.nudge.y*DT;const sp=hyp(b.vx,b.vy);if(sp>O.vmax){b.vx*=O.vmax/sp;b.vy*=O.vmax/sp}b.x+=b.vx*DT;b.y+=b.vy*DT;
  for(const s of O.segs)hitSeg(b,s);for(const c of O.kreise)if(c.on)hitCircle(b,c,c.e,c.kick||0,c.tag);for(const f of O.flips)hitFlip(b,f);if(b.aim&&!b.onFlip)assistOben(b);
  const l=O.loch;if(l&&l.on&&!b.cool&&(b.x-l.x)**2+(b.y-l.y)**2<l.r*l.r){RP.hold(b,l.x,l.y);emit('obenLoch',b);return}
+ if(b.y>O.aus&&O.weg)return RP.obenAus(b,O.weg,30,60);
  if(b.y>O.aus){b.ob=false;b.cool=.1;b.y=O.aus;b.x=clamp(b.x,O.ausX[0],O.ausX[1]);b.vx*=.3;b.vy=Math.min(b.vy,120);emit('obenAus',b)}}
 // Der kleine Flipper zielt aufs Zelt: Wer ungefähr richtig liegt, trifft (mit Vorhalt für die Fallkurve)
 function assistMini(b){if((b.x-188)*sg<104||b.y>720)b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<500||b.vx*sg>-200)return;const z=T.scoops[0],d=hyp(z.x-b.x,z.y-b.y),drop=.5*G*(d/sp)*(d/sp);
@@ -199,7 +205,7 @@ function ride(b,dt){const r=b.ramp;
  if(r&&!b.alt){if(b.s<r.crest)b.rv-=640*dt;else b.rv+=(560-b.rv)*2.2*dt+60*dt;
   if(b.rv<0&&b.s<=2){b.st='free';b.x=r.mx;b.y=r.my+4;b.vx=-r.dx*120;b.vy=140;b.z=0;b.cool=.3;emit('rampFail',b,r.id);return}
   if(r.divAt&&b.s<r.divAt&&b.s+b.rv*dt>=r.divAt&&RP.divert&&RP.divert(r,b)){b.alt=true;b.hidden=!r.altEnde;b.path=r.alt;b.s=0;b.rv=Math.max(b.rv,420)}}
- else if(!r)b.rv+=(b.vEnd||b.rv-b.rv)*0;
+ else if(!r&&b.fall&&b.path.z)b.rv=Math.min(b.rv+520*dt,460);
  b.s+=b.rv*dt;const p=at(b.path,b.s);b.x=p[0];b.y=p[1];b.vx=p[2];b.vy=p[3];
  const L=b.path.len;b.z=r?clamp(Math.min(b.s/70,(b.alt?1e9:(L-b.s)/90)),0,1):0;
  if(b.s>=L){const done=b.done,rr=b.ramp,alt=b.alt;b.path=null;b.ramp=null;b.hidden=false;b.z=0;

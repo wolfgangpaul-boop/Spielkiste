@@ -45,9 +45,9 @@ RP.CFG={g:.84,HT:790,y0:-129,rampe:42,fall:5,schuss:1250,fp:{assist:.85,fenster:
    M(80,130,80,72);M(80,72,112,38);s(112,38,264,38);M(80,130,136,150);
    const fl=[{px:138,py:154,len:37,rest:.42,up:-.5,r0:6.5,r1:4.5,side:0,mini:true,oben:true,roll:4},{px:238,py:154,len:37,rest:PI-.42,up:PI+.5,r0:6.5,r1:4.5,side:1,mini:true,oben:true,roll:4}];
    for(const f of fl){f.a=f.rest;f.w=0;f.down=false;f.pa=f.a;T.flips.push(f)}
-   T.oben={h:62,g:.5,vmax:560,segs:S,flips:fl,kreise:[[108,98],[140,66],[188,56],[236,66],[268,98]].map(([x,y],k)=>({x,y,r:9.5,e:.5,kick:210,tag:'kirsche',k,on:true})),loch:{x:188,y:98,r:17,on:false},aus:174,ausX:[186,196],rand:[[80,130],[80,72],[112,38],[264,38],[296,72],[296,130]]};
-   const r=T.ramps.A;r.divAt=r.crest;r.alt=mkPath([[60,150],[48,128],[48,96],[62,78],[84,80],[104,84]]);r.altEnde=(b,emit)=>{RP.release(b,30,10);b.ob=true;emit('oben',b)}}
-  T.lukeFall=mkPath([[188,98],[196,150],[204,220],[205,284]]);
+   T.oben={h:62,g:.5,vmax:560,segs:S,flips:fl,kreise:[[108,98],[140,66],[188,56],[236,66],[268,98]].map(([x,y],k)=>({x,y,r:9.5,e:.5,kick:210,tag:'kirsche',k,on:true})),loch:{x:188,y:98,r:17,on:false},weg:[[172,185,60],[150,189,58],[128,190,61],[111,198,61],[95,212,49],[86,217,32],[84,218,14],[88,218,0]],aus:174,ausX:[186,196],rand:[[80,130],[80,72],[112,38],[264,38],[296,72],[296,130]]};
+   const r=T.ramps.A;r.divAt=r.crest;r.alt=RP.mkPath3([[60,150,42],[61,147,53],[63,137,66],[71,118,75],[80,98,76],[94,81,72],[112,76,61]]);r.altEnde=(b,emit)=>{RP.release(b,30,10);b.ob=true;emit('oben',b)}}
+  T.lukeFall=RP.mkPath3([[188,98,56],[188,101,37],[190,120,34],[214,136,32],[247,148,30],[265,171,27],[267,200,25],[264,234,24],[251,262,21],[228,279,11],[205,287,0]]);T.lukeFall.von=[190,100];
   T.sensors=[{id:'spin',x:29,y:300,r:16},{id:'orbL',x:29,y:235,r:17},{id:'inL',x:60,y:596,r:13},{id:'inR',x:316,y:596,r:13},{id:'outL',x:26,y:620,r:12},{id:'outR',x:351,y:620,r:12},{id:'gap',x:88,y:300,r:17},...T.lanes.map(q=>({id:'lane',i:q.i,x:q.x,y:q.y,r:q.r}))];
   T.magnet={x:188,y:452,r:26};
   T.aims=[[28,350],[88,346],[128.5,350],[205,320],[280.5,350],[347.5,350]];

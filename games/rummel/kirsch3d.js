@@ -67,11 +67,11 @@ let ig;function igel(){const g=new T.Group(),k=new T.Group(),r=new T.Group();g.a
 
 // ---------- Vogelhaus, Wasserrad, Gießkanne ----------
 let vogel,rad,kanne,hecke=[];function haeuser(){const rot='#d9303f',x=347.5,z=236;rein(M.dunkel,at(new T.CylinderGeometry(15,15,.6,28),x,.5,262));rein(M.gold,at(new T.TorusGeometry(15.6,1.8,10,30),x,1.2,262,PI/2));
- rein(M.lack,at(new T.RoundedBoxGeometry(34,30,24,3,3),x,36,z),(q,X,Y)=>q.set(rot).multiplyScalar(.86+.14*Math.sin(X*1.9)));rein(M.lack,at(new T.RoundedBoxGeometry(40,4,30,2,1.5),x,20,z+2),'#f4e2c0');
- for(const s of[-1,1])rein(M.matt,at(new T.RoundedBoxGeometry(27,4,34,2,1.5),x+s*10.5,58,z+1,0,0,-s*.72),(q,X,Y,Z)=>q.set(Math.sin(Z*.9)>0?'#8a5a34':'#a8713f'));
- rein(M.dunkel,at(new T.CylinderGeometry(8,8,1,26),x,38,z+12.2,PI/2));rein(M.lack,at(new T.TorusGeometry(8.6,1.8,8,26),x,38,z+12.4),'#f4e2c0');rein(M.lack,at(new T.CylinderGeometry(1.2,1.2,10,8),x,25,z+16,PI/2),'#f4e2c0');for(const s of[-13,13])rein(M.matt,at(new T.CylinderGeometry(2,2.4,20,8),x+s,10,z-4),'#8a5a34');
+ rein(M.lack,at(new T.RoundedBoxGeometry(34,17,24,3,3),x,21.5,z),(q,X,Y)=>q.set(rot).multiplyScalar(.86+.14*Math.sin(X*1.9)));rein(M.lack,at(new T.RoundedBoxGeometry(40,3,30,2,1.4),x,12.5,z+2),'#f4e2c0');
+ for(const s of[-1,1])rein(M.matt,at(new T.RoundedBoxGeometry(24,3,32,2,1.4),x+s*10.8,29.6,z+1,0,0,-s*.36),(q,X,Y,Z)=>q.set(Math.sin(Z*.9)>0?'#8a5a34':'#a8713f'));
+ rein(M.dunkel,at(new T.CylinderGeometry(6.6,6.6,1,26),x,21,z+12.2,PI/2));rein(M.lack,at(new T.TorusGeometry(7,1.4,8,26),x,21,z+12.4),'#f4e2c0');rein(M.lack,at(new T.CylinderGeometry(1.1,1.1,8,8),x,12.6,z+16,PI/2),'#f4e2c0');for(const s of[-13,13])rein(M.matt,at(new T.CylinderGeometry(2,2.4,12,8),x+s,6,z-4),'#8a5a34');
  // Meise schaut heraus, wenn hier etwas wartet
- vogel=new T.Group();const bl=std({color:0x3f8fd8,roughness:.5}),ge=std({color:0xffe07a,roughness:.5}),sw=std({color:0x1a2030,roughness:.2});netz(new T.SphereGeometry(6.4,18,14),ge,{in:vogel});const ka=netz(new T.SphereGeometry(6.6,18,10,0,TAU,0,PI*.42),bl,{in:vogel});ka.rotation.x=-.25;netz(at(new T.ConeGeometry(1.7,5,8),0,0,8,PI/2),std({color:0xff9a2e}),{in:vogel});for(const s of[-1,1])netz(new T.SphereGeometry(1.3,10,8),sw,{in:vogel}).position.set(s*2.8,1.7,5.4);vogel.position.set(x,38,z+6);vogel.scale.setScalar(1.35);scene.add(vogel);
+ vogel=new T.Group();const bl=std({color:0x3f8fd8,roughness:.5}),ge=std({color:0xffe07a,roughness:.5}),sw=std({color:0x1a2030,roughness:.2});netz(new T.SphereGeometry(6.4,18,14),ge,{in:vogel});const ka=netz(new T.SphereGeometry(6.6,18,10,0,TAU,0,PI*.42),bl,{in:vogel});ka.rotation.x=-.25;netz(at(new T.ConeGeometry(1.7,5,8),0,0,8,PI/2),std({color:0xff9a2e}),{in:vogel});for(const s of[-1,1])netz(new T.SphereGeometry(1.3,10,8),sw,{in:vogel}).position.set(s*2.8,1.7,5.4);vogel.position.set(x,21,z+7);vogel.scale.setScalar(.95);scene.add(vogel);
  // Wasserrad am Bach
  rad=new T.Group();const ho=std({color:0xa8713f,roughness:.6}),hd=std({color:0x7a4a28,roughness:.7});B.belicht(ho,.4);for(const s of[-1,1]){const q=netz(new T.TorusGeometry(23,2.2,8,34),ho,{in:rad});q.position.z=s*7;}for(let i=0;i<10;i++){const a=i/10*TAU,q=netz(new T.RoundedBoxGeometry(9,1.8,17,1,.6),hd,{in:rad});q.position.set(Math.cos(a)*22,Math.sin(a)*22,0);q.rotation.z=a;if(i<5){const sp=netz(new T.CylinderGeometry(1.1,1.1,46,8),ho,{in:rad});sp.rotation.z=a;sp.position.z=7}}netz(at(new T.CylinderGeometry(4,4,20,16),0,0,0,PI/2),M.gold,{in:rad});rad.position.set(368,30,-84);rad.rotation.set(-.62,-.35,0);scene.add(rad);
  // Gießkanne über der Rinne
@@ -79,7 +79,7 @@ let vogel,rad,kanne,hecke=[];function haeuser(){const rot='#d9303f',x=347.5,z=23
  // Hecken in den Außenbahnen
  for(const x of[24,352]){const g=new T.Group();for(let i=0;i<7;i++){const q=netz(new T.SphereGeometry(6.4-i%3,14,10),heM(),{in:g});q.position.set((i%3-1)*6.4,3+(i>4?6:0),(i%2)*6-3)}g.position.set(x,0,668);scene.add(g);hecke.push(g)}}
 let hem;const heM=()=>hem||(hem=std({color:0x3f9a3e,roughness:.8}));
-function schmuck(){const h=B.H,P=[[1,360],[8,362],[22,396],[29,420],[29,440],[13,482],[8,498],[1,498]];K.wangen(P,h,'#2f7a3a');for(const s of[0,1]){const m=x=>s?376-x:x;K.auf(h+2,()=>{K.busch(m(9),384,9,'#1f6a30','#7cc84a',7);K.blume(m(19),412,13,'#ff8fc0');K.blume(m(9),420,16,'#fff6ea');K.blume(m(18),438,12,s?'#9a7af0':'#ffb13a');K.gras(m(10),452,13);K.stein(m(8),478,7,'#a8a890');K.blume(m(11),466,11,'#ff6f7f')})}
+function schmuck(){const h=B.H,P=[[1,360],[8,362],[22,396],[29,420],[29,440],[13,482],[8,498],[1,498]];K.wangen(P,h,'#2f7a3a');for(const s of[0,1]){const m=x=>s?376-x:x;K.auf(h+2,()=>{K.busch(m(9),384,9,'#1f6a30','#7cc84a',7);K.blume(m(6),406,12,'#ff8fc0');K.blume(m(7),423,13,'#fff6ea');K.blume(m(6),440,12,s?'#9a7af0':'#ffb13a');K.gras(m(10),452,13);K.stein(m(8),478,7,'#a8a890');K.blume(m(11),466,11,'#ff6f7f')})}
  // Wiese oben
  K.gras(70,250,12);K.gras(196,226,10);K.blume(290,212,12,'#fff6ea');K.gras(268,222,11);K.blume(62,206,12,'#ffb13a',undefined,3.6);K.gras(312,300,18);K.busch(313,318,9,'#1f6a30','#7cc84a',7);K.blume(313,290,16,'#ff8fc0');
  // Pilze neben der Schürze
@@ -108,7 +108,7 @@ function ebeneBau(){const h=OB.h,P=OB.rand,LO=OB.loch,borke=(c,x,y,z)=>c.set('#6
  BH.fe=std({color:0xffe0a0,emissive:0xffb040,emissiveIntensity:.5});for(const x of[-13,13])netz(new T.RoundedBoxGeometry(9,9,1.4,2,.6),BH.fe,{wirf:false}).position.set(188+x,h+12,32.6);
  // Kirschen als Ziele
  OB.kreise.forEach(k=>{const q=new T.Group(),i=kirsche(9,q);i.rotation.y=k.k*1.7;q.position.set(k.x,h+9,k.y);scene.add(q);BH.ki.push({q,k,s:1,w:0})});
- const kl=std({color:0xa8642e,roughness:.5});B.belicht(kl,.6);K.klappe(h,kl);K.weiche(42,176)}
+ const kl=std({color:0xa8642e,roughness:.5});B.belicht(kl,.6);K.klappe(h,kl);K.weiche(42,176,.66);K.rinne(.17,.93)}
 function ebeneFx(n,a){if(n==='kirsche'){BH.ki[a].w=1;wirf();B.blitz('#ff6f8f',OB.kreise[a].x,OB.kreise[a].y,110,1.4,.35)}else if(n==='oben')B.show('hoch',1.6)}
 function ebeneBild(dt,G){const t=B.uhr,da=K.obenDa();K.weicheBild(G);K.klappeBild(dt,G,da);BH.gl=mix(BH.gl,da?1:0,Math.min(1,dt*5));BH.m.emissiveIntensity=.12+.3*BH.gl;BH.fe.emissiveIntensity=.5+BH.gl;
  for(const q of BH.ki){const an=q.k.on&&!G.ob.luk;q.s=mix(q.s,an?1:0,Math.min(1,dt*(an?4:14)));q.w=Math.max(0,q.w-dt*3);q.q.scale.setScalar(Math.max(.01,q.s*(1+.25*q.w)));q.q.visible=q.s>.03;q.q.rotation.z=.12*Math.sin(t*1.7+q.k.k);if(da&&an)licht('#ff5a78',q.k.x,OB.h+1.5,q.k.y+3,24,.4+.15*Math.sin(t*4+q.k.k),true)}

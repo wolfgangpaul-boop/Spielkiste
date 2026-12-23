@@ -173,7 +173,7 @@ function zieleBau(){if(B3.schalen)return B3.schalen(drops);const wd=D.WORD;TB.dr
 const HO=B3.hoehe={};
 function rampen(){for(const id in TB.ramps){const r=TB.ramps[id],P=r.path,top=(RP.CFG||{}).rampe||58,cr=r.crest,Lg=P.len,end=20;
  HO[id]=s=>s<cr?top*sst(-cr*.12,cr*1.02,s)-top*sst(-cr*.12,cr*1.02,0)*(1-s/cr):mix(top,end,Math.pow((s-cr)/(Lg-cr),.8));
- const n=Math.round(Lg/4),pt=(i,dy=0)=>{const s=i/n*Lg,p=RP.at(P,s);return[p[0],HO[id](s)+dy,p[1]]},bis=Math.round(cr/Lg*n)+10,all=Array.from({length:n+1},(_,i)=>pt(i));
+ const n=Math.round(Lg/4),pt=(i,dy=0)=>{const s=i/n*Lg,p=RP.at(P,s);return[p[0],HO[id](s)+dy,p[1]]},bis=Math.round(cr/Lg*n)+(((RP.CFG||{}).glas||{})[id]??10),all=Array.from({length:n+1},(_,i)=>pt(i));
  const bahn=all.slice(0,bis+1),w=14.5,wh=14;
  const wanne=[];for(let j=0;j<=14;j++){const a=-PI/2*1.0+PI*j/14;wanne.push([w*Math.cos(a+PI/2),wh*(1-Math.sin(a+PI/2))+1])}wanne.reverse();
  const gl=B3.glas((TH.rampe||{})[id]||'#36d6cf',.6,{side:T.DoubleSide,rand:.5,envMapIntensity:.9,emissive:col((TH.rampe||{})[id]||'#36d6cf'),emissiveIntensity:.42});
@@ -286,8 +286,8 @@ RP.prerender=(w,h,d)=>{D.merk(w,h,d);sicht(w,h);dpr=d;if(!cvs.parentNode){const 
 RP.view=()=>({w:breit,h:hoehe,vh:HT});
 // Höhe der Kugel über der Platte
 // Weiche der Rampe zur Zwischenebene: vom Scheitel hinauf auf deren Boden
-B3.hoeheAlt=(r,s)=>mix(HO[r.id](r.divAt),OB.h+7,cl(s/r.alt.len,0,1));
-function kugelY(b,x,z){if(b.fall&&b.path)return mix(OB.h-4,(RP.CFG||{}).fall||40,(b.s/b.path.len)**2);if(b.ob)return b.st==='held'?OB.h-5:OB.h+R+(b.oh||0);if(OB&&b.st==='ride'&&b.alt&&b.ramp)return B3.hoeheAlt(b.ramp,b.s)+R+1;if(b.st==='ride'&&b.ramp&&!b.alt&&HO[b.ramp.id])return HO[b.ramp.id](cl(b.s,0,b.path.len))+R+1;if(b.st==='held')return-2;return R}
+B3.hoeheAlt=(r,s)=>r.alt.z?RP.hoehe(r.alt,s):mix(HO[r.id](r.divAt),OB.h+7,cl(s/r.alt.len,0,1));
+function kugelY(b,x,z){if(b.st==='ride'&&b.path&&b.path.z)return RP.hoehe(b.path,b.s)+R+1;if(b.fall&&b.path)return mix(OB.h-4,(RP.CFG||{}).fall||40,(b.s/b.path.len)**2);if(b.ob)return b.st==='held'?OB.h-(OB.loch.zu?-R:5):OB.h+R+(b.oh||0);if(OB&&b.st==='ride'&&b.alt&&b.ramp)return B3.hoeheAlt(b.ramp,b.s)+R+1;if(b.st==='ride'&&b.ramp&&!b.alt&&HO[b.ramp.id])return HO[b.ramp.id](cl(b.s,0,b.path.len))+R+1;if(b.st==='held')return-2;return R}
 
 // ---------- Tempo ----------
 let mt=0,mn=0,ruhe=0;

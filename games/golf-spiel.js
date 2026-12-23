@@ -150,7 +150,7 @@ function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=
 // ---------- Kamera ----------
 // Steht eine Bande oder eine höhere Bahn vor dem Punkt? Dann schaut die Kamera steiler hinein.
 function verdecktP(px,py,pz,x,y,z){const l=Math.hypot(px-x,py-y,pz-z),n=Math.ceil(l/.09);for(let i=2;i<n;i++){const u=i/n,X=mix(x,px,u),Y=mix(y,py,u),Z=mix(z,pz,u);if(Y>py-.4)break;const d=L.D.w(X,Z);if(d>-.3&&Y<L.H.w(X,Z)+(d<.03?.24:0)||B.vor&&B.vor(X,Y,Z))return true}return false}
-let heb=0,hebZ=0,hebW=0;function hebe(dt,c,s,k,y,zielen){const b=S.b,P=[[b.x,b.y+.05,b.z]];if(zielen&&stand&&!von)P.push([stand.x,stand.y+.28,stand.z]);let z=1.12,nurBall=null;for(const h of[0,.3,.6,.9]){const r=5.7*k*(1-.72*h),H=6.1*k*(1+.22*h),v=p=>verdecktP(b.x-c*r,y+H,b.z-s*r,...p);if(v(P[0]))continue;if(nurBall==null)nurBall=h;if(h<.8&&!(P[1]&&v(P[1]))){z=h;break}}if(z>1&&nurBall!=null)z=nurBall;
+let heb=0,hebZ=0,hebW=0;function hebe(dt,c,s,k,y,zielen){const b=S.b,P=[[b.x,b.y-.04,b.z]];if(zielen&&stand&&!von)P.push([stand.x,stand.y+.28,stand.z]);let z=1.12,nurBall=null;for(const h of[0,.3,.6,.9]){const r=5.7*k*(1-.72*h),H=6.1*k*(1+.22*h),v=p=>verdecktP(b.x-c*r,y+H,b.z-s*r,...p);if(v(P[0]))continue;if(nurBall==null)nurBall=h;if(h<.8&&!(P[1]&&v(P[1]))){z=h;break}}if(z>1&&nurBall!=null)z=nurBall;
  // Beim Rollen nicht auf und ab pumpen: erst wieder flacher, wenn die Sicht eine Weile frei ist
  if(z>=hebZ||zielen||(hebW-=dt)<0){hebZ=z;hebW=.8}heb+=(hebZ-heb)*Math.min(1,dt*3)}
 let siegH=null,kabW=0,start=1,schW=0;const WEIT=()=>B.cam.aspect>1.2;
