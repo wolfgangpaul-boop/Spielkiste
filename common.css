@@ -69,11 +69,11 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 .lm-banner small{font:800 17px var(--disp);color:#ffe07a}
 .lm-banner i{grid-column:1/-1;height:8px;border-radius:5px;background:rgba(0,0,0,.3);overflow:hidden}
 .lm-banner u{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffe07a,#ffc93a)}
-.lm-lane{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;width:min(100%,540px)}
-/* PC: Weg als ruhige Bahn in der Mitte, Bild bis zum Rand, Seiten leicht abgedunkelt */
-@media(min-width:700px){.lm-banner,.lm-daily{max-width:540px;margin-left:auto;margin-right:auto}.lm-daily{width:calc(100% - 28px)}.lm-world::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(0,0,0,0) calc(50% - 330px),rgba(0,0,0,0) calc(50% + 330px),rgba(0,0,0,.28))}.lm-head{padding-left:max(14px,calc(50% - 400px));padding-right:max(14px,calc(50% - 400px))}}
+.lm-lane{position:absolute;top:0;bottom:0;left:0;right:0;margin:0 auto;width:min(100%,540px)}@media(min-width:900px){.lm-lane{width:min(100%,1100px)}}
+/* PC: Weg in breiten Schwüngen, Bild bis zum Rand */
+@media(min-width:700px){.lm-banner,.lm-daily{max-width:540px;margin-left:auto;margin-right:auto}.lm-daily{width:calc(100% - 28px)}.lm-head{padding-left:max(14px,calc(50% - 400px));padding-right:max(14px,calc(50% - 400px))}}
 .lm-road{position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
-.lm-road path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.lm-road path{fill:none;stroke-linecap:round}
 .lm-painted svg.lm-road{display:none}
 .lm-r0{stroke:rgba(60,30,5,.35);stroke-width:40px;transform:translate(0,5px)}
 .lm-r1{stroke:#c98d4e;stroke-width:36px}
@@ -85,7 +85,7 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 .lm-node.done .lm-num{color:#6a3a00;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .lm-node.cur .lm-disc{width:80px;height:80px;border-color:#ffd23f;background:radial-gradient(circle at 35% 30%,#fff 0 10%,transparent 32%),radial-gradient(circle at 50% 60%,#fffdf3,#ffe9a8);animation:lmcur 1.3s ease-in-out infinite}
 .lm-node.cur .lm-num{font-size:30px;color:color-mix(in srgb,var(--wc) 80%,#000);text-shadow:0 1px 0 #fff}
-@keyframes lmcur{50%{box-shadow:0 5px 0 rgba(60,30,5,.35),0 0 0 10px rgba(255,210,63,.55),inset 0 -5px 0 rgba(0,0,0,.18)}}
+@keyframes lmcur{50%{transform:scale(1.06)}}
 .lm-node.lock .lm-disc{background:radial-gradient(circle at 50% 60%,#ddd2bd,#b9a98c);border-color:#efe6d3;box-shadow:0 4px 0 rgba(60,30,5,.25),inset 0 -4px 0 rgba(0,0,0,.12)}
 .lm-node.lock .lm-num{position:absolute;bottom:7px;font-size:14px;color:#7a6a50;text-shadow:none}
 .lm-lock{position:relative;width:24px;height:18px;margin-top:-6px;border-radius:5px;background:#7a6a50}
@@ -106,15 +106,17 @@ footer.bar{padding-bottom:calc(12px + env(safe-area-inset-bottom));justify-conte
 .lm-node.lock .lm-stars{visibility:hidden}
 .lm-badge{position:absolute;right:-8px;top:-8px;min-width:30px;height:30px;padding:0 5px;border-radius:15px;background:#c8323c;color:#fff;font:800 17px/30px var(--disp);text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.3);border:2px solid #fff8e6}
 .lm-badge img{width:22px;height:22px;vertical-align:middle}
-.lm-pic{position:absolute;z-index:1;width:74px;margin-top:-40px;padding:6px 6px 4px;border-radius:16px;background:#fffaf0;box-shadow:0 4px 0 rgba(60,30,5,.25),0 6px 14px rgba(0,0,0,.25);text-align:center;pointer-events:none;transform:rotate(-3deg)}
-.lm-pic.r{margin-left:52px}.lm-pic.l{margin-left:-126px;transform:rotate(3deg)}
+.lm-pic{position:absolute;z-index:1;width:74px;translate:-50% -50%;padding:6px 6px 4px;border-radius:16px;background:#fffaf0;box-shadow:0 4px 0 rgba(60,30,5,.25),0 6px 14px rgba(0,0,0,.25);text-align:center;pointer-events:none;transform:rotate(-3deg)}
+.lm-pic span[hidden]{display:none!important}
+.lm-pic.l{transform:rotate(3deg)}
 .lm-pic img{display:block;width:62px;height:62px}
+@media(max-width:699px){.lm-pic{width:62px;padding:4px 4px 3px;border-radius:12px}.lm-pic img{width:46px;height:46px;margin:0 auto}}
 .lm-pic span{display:block;font:700 14px/1.2 var(--disp);color:#5a3a18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lm-node.sp-key .lm-badge{background:#e0a000}
 .lm-node.sp-end .lm-badge{background:#7a3fd0}
 .lm-node.sp-boss .lm-disc,.lm-node.sp-end .lm-disc{border-radius:24px}
 .lm-label{position:absolute;z-index:2;transform:translateX(-50%);pointer-events:none;padding:2px 8px;border-radius:9px;background:rgba(74,38,16,.85);color:#fff;font:700 14px/1.2 var(--disp);white-space:nowrap}
-.lm-pin{position:absolute;z-index:4;width:0;height:0;pointer-events:none;transition:left .6s ease,top .6s ease}
+.lm-pin{position:absolute;z-index:4;width:0;height:0;pointer-events:none;rotate:var(--neig,0deg);transition:left .6s ease,top .6s ease,rotate .6s ease}.lm-pin b{font:inherit;rotate:calc(0deg - var(--neig,0deg))}
 .lm-pin span{position:absolute;left:-21px;top:-104px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 4px 8px rgba(0,0,0,.35);font:800 20px/1 var(--disp);color:#fff;animation:lmbob 1.1s ease-in-out infinite}
 .lm-pin span::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-8px;border:8px solid transparent;border-top:9px solid #fff;border-bottom:0}
 .lm-pin.hop span{animation:lmhop .7s ease}
@@ -436,6 +438,7 @@ html[data-skin=perlen][data-mat=sand]{--m1:#f0e3bf;--m2:#e2d1a2;--m3:#cbb784;--k
 html[data-skin=perlen][data-mat=sandstone]{--m1:#f3b591;--m2:#eca47e;--m3:#d98a63;--k-ink:#2c0e07;--lm-bar:#6a2e1a}
 html[data-skin=perlen][data-mat=night]{--m1:#7a66b8;--m2:#43307c;--m3:#2c1e5c;--k-ink:#f1e6ff;--lm-bar:#2c1e5c}
 /* Köpfe der übrigen Levelkarten */
+html[data-spiel=happs] .lm-head{--k-ink:#4a2610;--k-ts:none}html[data-spiel=happs] .lm-head .ar{filter:none!important}
 html[data-skin=laternen]{--lm-bar:#1c1440;--lm-ink:#f6dcae}html[data-skin=murmeln]{--lm-bar:#4e3018;--lm-ink:#fff0d2}html[data-skin=igel]{--lm-bar:#e9cb97;--lm-ink:#2a1606}
 html[data-skin] .lm:not(.lm-fp) .lm-head.bar{background:var(--lm-bar)!important}
 html[data-skin] .lm:not(.lm-fp) .lm-head .lm-title{color:var(--lm-ink)}
