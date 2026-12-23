@@ -459,7 +459,8 @@ function update(dt){if(taskTip){if(Coach.active())return;taskTip=false;last=perf
 let last=performance.now();
 // Levelkarte deckt alles zu: dann muss das Spielfeld nicht jedes Bild neu gemalt werden
 const mapOn=()=>!!(window.LevelMap&&LevelMap.isOpen);
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);if(!mapOn())draw(dt,now);requestAnimationFrame(loop)}
+let nr=0; // hinter dem deckenden Startbild reicht ab und zu ein Bild
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);if(!mapOn()&&($('modes').hidden||!(nr++%30)))draw(dt,now);requestAnimationFrame(loop)}
 
 // ---------- Steuerung: Knöpfe (gedrückt halten wiederholt) und Wischen ----------
 // Die ganze Tastenleiste ist eine Fingerzone: keine toten Lücken zwischen den Tasten, senkrechtes Verrutschen

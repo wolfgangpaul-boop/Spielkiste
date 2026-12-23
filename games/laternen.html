@@ -407,7 +407,7 @@ function draw(){
   for(const o of lan){if(!o.alive)continue;const rr=R0*(o.big?1.45:1);if(Math.hypot(o.x-aim.x,o.y-aim.y)<R+rr*.8){const sp=tintDot(o.dark?'rgb(150,165,215)':'rgb(255,240,200)'),sz=rr*(2.6+.3*Math.sin(clock*6+o.x));c.globalAlpha=o.dark?.5:.75;c.drawImage(sp,o.x-sz,o.y-sz,sz*2,sz*2);c.globalAlpha=1}}}
  // Spiegelung im See
  const hy=lakeY;c.save();c.beginPath();c.rect(0,hy,W,H-hy);c.clip();c.globalAlpha=.22;
- for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':'')];const ry=hy+(hy-o.y)*.35;c.drawImage(sp.c,o.x-sp.S/2,ry-sp.S/2+Math.sin(clock*3+o.x)*2,sp.S,sp.S*.6)}
+ for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':'')];const ry=hy+(hy-o.y)*.35;koerper(c,sp,o.x-sp.S/2,ry-sp.S/2+Math.sin(clock*3+o.x)*2,.6)}
  c.restore();
  // Schnüre der Lampionketten
  c.strokeStyle='rgba(255,230,180,.55)';c.lineWidth=1.5;
@@ -422,7 +422,7 @@ function draw(){
   if(any){c.save();c.globalCompositeOperation='lighter';c.drawImage(ambC,0,0,bw/k,bh/k);c.restore()}}
  for(const o of lan){if(!o.alive)continue;const sp=o.star?sprites.star:sprites[o.col+(o.big?'b':o.dark?'d':'')];const bob=Math.sin(o.ph*1.7)*1.5,an=o.big&&o.hp===1,sc=1+o.hit*.25+(an?.05*Math.sin(clock*7):0); // angeschlagene große Laterne bebt und glüht
   if(an)Schein(c,o.x,o.y+bob,R0*3,'#ffb45a',.4+.2*Math.sin(clock*7));
-  const fl=.78+.14*Math.sin(clock*9+o.ph*5)+.08*Math.sin(clock*23+o.x);c.save();c.translate(o.x,o.y+bob);c.rotate(Math.sin(o.ph*1.1)*.06+wind*.002+(o.sw||0));c.scale(sc,sc);if(sp.g){c.globalCompositeOperation='lighter';c.globalAlpha=fl;c.drawImage(sp.g,-sp.S/2,-sp.S/2,sp.S,sp.S);c.globalCompositeOperation='source-over'}c.globalAlpha=1;c.drawImage(sp.c,-sp.S/2,-sp.S/2,sp.S,sp.S);c.restore();}
+  const fl=.78+.14*Math.sin(clock*9+o.ph*5)+.08*Math.sin(clock*23+o.x);c.save();c.translate(o.x,o.y+bob);c.rotate(Math.sin(o.ph*1.1)*.06+wind*.002+(o.sw||0));c.scale(sc,sc);if(sp.g){c.globalCompositeOperation='lighter';c.globalAlpha=fl;c.drawImage(sp.g,-sp.S/2,-sp.S/2,sp.S,sp.S);c.globalCompositeOperation='source-over'}c.globalAlpha=1;koerper(c,sp,-sp.S/2,-sp.S/2);c.restore();}
  for(const p of parts){if(!p.sh)continue;const q=p.t/p.life,a=Math.min(1,2.2*(1-q));c.save();c.translate(p.x,p.y);c.rotate(p.rot);c.scale(1,Math.abs(Math.cos(p.rot*1.3))+.15);
   const sh=()=>{c.beginPath();c.moveTo(-p.s,-p.s*.3);c.lineTo(p.s*.2,-p.s*.6);c.lineTo(p.s,p.s*.1);c.lineTo(-p.s*.3,p.s*.6);c.closePath()};c.globalAlpha=a;c.fillStyle=p.c;sh();c.fill();c.globalAlpha=a*Math.min(.85,q*1.4);c.fillStyle='#2a1208';sh();c.fill();
   c.globalCompositeOperation='lighter';c.globalAlpha=a*.35*(.6+.4*Math.sin(clock*20+p.rot));c.strokeStyle='#ffb347';c.lineWidth=1.2;sh();c.stroke();c.restore()}
@@ -441,6 +441,8 @@ function draw(){
   if(msg){let fs=Math.max(16,Math.min(22,W*.05));c.font=`800 ${fs}px Spielschrift,sans-serif`;{const mw=c.measureText(msg).width;if(mw>W*.92){fs*=W*.92/mw;c.font=`800 ${fs}px Spielschrift,sans-serif`}}c.textAlign='center';c.lineWidth=5;c.strokeStyle='rgba(10,8,30,.8)';c.globalAlpha=a;c.strokeText(msg,W/2,H-66);c.fillStyle='#ffe9b8';c.fillText(msg,W/2,H-66);c.globalAlpha=1}}
  c.restore();
 }
+// Laterne ohne ihren leeren Rand malen: im Bild (5 Halbmesser breit) sitzt sie in der Mitte, von -1,3 bis +2 Halbmesser hoch
+function koerper(c,sp,x,y,ky=1){const S=sp.S,k=sp.c.width/S,l=S*.16,o=S*.22,b=S*.68,h=S*.7;c.drawImage(sp.c,l*k,o*k,b*k,h*k,x+l,y+o*ky,b,h*ky)}
 function drawHudIc(){const x=$('hudic').getContext('2d');if(!sprites[0])return setTimeout(drawHudIc,50);const s=sprites[0];x.clearRect(0,0,68,68);x.drawImage(s.g,0,0,68,68);x.drawImage(s.c,0,0,68,68)}drawHudIc();
 
 // ---------- Anleitung, Levelkarte, Knöpfe ----------
