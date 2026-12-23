@@ -22,6 +22,7 @@ RP.MODES=MODES;RP.SHOTS=SHOTS;
 const G=RP.G={};let timers=[];
 const after=(t,f)=>timers.push({t,f});
 function add(n){if(G.tilt)return;G.score+=Math.round(n*(G.round||1)*(S.time<(G.hot||0)?2:1)/10)*10}
+RP.add=add;
 RP.newGame=()=>{timers=[];S.balls.length=0;Object.assign(G,{score:0,ball:1,extra:0,round:1,state:'plunge',done:[0,0,0,0],mode:null,zelt:true,loopings:0,loops:0,gondN:0,
   jack:15000,tick:0,mb:null,over:false,lastMode:-1,cupRound:0,bells:0,prog:[0,0,0,0]});newBallState();serve();
  say(TX.start,{dur:3.2,anim:TX.startAnim})};
@@ -47,7 +48,7 @@ function shot(id,x,y){ // ein Hauptschuss wurde getroffen
  if(G.mode&&MODES[G.mode.i].id==='schiessbude'&&G.target===id)modeHit('schiessbude',x,y);
  if(G.mb&&(id==='A'||id==='B')){jackpot(x,y)}
  const now=S.time;if(now<G.comboT&&G.lastShot!==id){G.combo++;add((RU.own==='express'?2500:1000)*G.combo);if(G.combo>=2)say(G.combo+'ER KOMBO',{dur:1.2})}else G.combo=0;G.comboT=now+(RU.own==='express'?8:4.5);if(RU.own==='tickets'&&++G.tick>=10){G.tick=0;add(5000);G.saver=Math.max(G.saver,now+15);after(1.3,()=>say('FREIFAHRT! KUGELRETTER',{dur:2,big:true,anim:'lights'}));sfx('win')}G.lastShot=id}
-function jackpot(x,y){add(G.jack);say('JACKPOT '+fmt(G.jack),{dur:2,big:true,anim:'feuer'});G.jack+=2500;sfx('win');fx('firework',x,y);fx('shake',6)}
+function jackpot(x,y){add(G.jack);say('JACKPOT '+fmt(G.jack),{dur:2,big:true,anim:'feuer'});G.jack+=G.mb==='krake'?500:2500;sfx('win');fx('firework',x,y);fx('shake',6)}
 const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');RP.fmt=fmt;
 function startMB(kind,b){G.mb=kind;G.saver=S.time+18;G.jack=kind==='finale'?20000:8000;const n=kind==='finale'?2:1;
  say(kind==='finale'?TX.finale:TX.mb,{dur:3,big:true,anim:'feuer'});RP.music&&RP.music('multi');fx('shake',8);sfx('win');

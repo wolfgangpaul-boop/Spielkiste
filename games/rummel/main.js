@@ -90,7 +90,7 @@ new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);if(documen
 // ----- Schleife: feste 120 Schritte je Sekunde, Bild dazwischen geglättet -----
 let started=false,paused=false,last=0,acc=0;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!cv.width)return;
- if(started&&!paused){acc+=dt;let n=0;while(acc>=RP.TICK&&n<8){RP.tick();RP.update(RP.TICK);acc-=RP.TICK;n++}if(n===8)acc=0;
+ if(started&&!paused){acc+=dt*(RP.slow>0?.4:1);if(RP.slow>0)RP.slow-=dt;let n=0;while(acc>=RP.TICK&&n<8){RP.tick();RP.update(RP.TICK);acc-=RP.TICK;n++}if(n===8)acc=0;
   if(pulling&&G.state==='plunge'){if(keys.up){G.pull=Math.max(0,(G.pull||0)-dt/.9);less=true}else if(!(drag&&drag.on))G.pull=Math.min(1,(G.pull||0)+dt/1.5)}}
  RP.draw(g,started&&!paused?acc/RP.TICK:1,paused?0:dt);dmdDraw(paused?0:dt)}
 function pause(on){if(!started||G.state==='over')return;paused=on;touches.clear();RP.flip(0,false);RP.flip(1,false);pulling=false;if(on)saveProgress()}
