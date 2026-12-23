@@ -259,36 +259,74 @@ html.xmas .tage .tile:not(.ok) span.z{color:#fff4de}
 #meld .plus{color:#7a4e0c;white-space:nowrap;font-weight:800}
 @media (prefers-reduced-motion:reduce){#rang .rb u,#meld{transition:none}#rang.auf .coin{animation:none}}
 
+/* ---------- Feinschliff 23.12.: Abstände, Schriftgrößen, Fenster ---------- */
+#pick,#board,#ablage{padding-bottom:max(16px,calc(env(safe-area-inset-bottom) + 10px))!important}
+.hero h2{margin:4px 0 8px}.hero .prog{line-height:1.35}
+.grp .sect,html.xmas .grp .sect{gap:0 14px}
+.tile span,html.xmas .tile span{color:rgba(236,228,210,.82)}
+.family .avs .av{margin-left:-7px;border:0;box-shadow:0 0 0 2.5px #10203a,inset 0 -3px 0 rgba(0,0,0,.15)}
+html:not(.xmas) .family .avs .av{box-shadow:0 0 0 2.5px #1a1430,inset 0 -3px 0 rgba(0,0,0,.15)}
+@media(min-width:361px) and (max-width:480px){.grp .tile b{font-size:16.5px}}
+@media(max-width:360px){#pick .row{gap:8px;flex-wrap:nowrap}#pick .row .btn{font-size:17px;padding:0 6px;min-width:0;letter-spacing:-.01em}.family .avs .av:nth-child(n+4){display:none}}
+@media(max-width:699px){.hero::after,html.xmas .hero::after{background:linear-gradient(100deg,rgba(7,16,30,.86) 0%,rgba(7,16,30,.68) 58%,rgba(7,16,30,.1) 100%)}}
+/* Tablet hochkant: fünf große Kacheln je Reihe statt sieben kleiner */
+@media(min-width:700px) and (max-width:999px){.grp .shelf{gap:26px 24px}.grp .shelf .tile{width:calc((100% - 4*24px)/5)}}
+/* Aufgaben stehen auf breiten Seiten auf denselben Linien wie die Regale darunter */
+@media(min-width:700px){.tage{display:flex;gap:24px;max-width:none}.tage .tile{width:calc((100% - 4*24px)/5)}.tage .pic{width:100%}.tage .tile b{font-size:18px}}
+@media(min-width:1000px){.tage{gap:20px}.tage .tile{width:calc((100% - 6*20px)/7)}}
+.swatches{display:grid;grid-template-columns:repeat(4,46px);justify-content:center;gap:14px 26px;padding:4px 0 8px}
+#newform>label:nth-of-type(2){margin-top:4px}
+#pick .box,#board .box{max-height:100%}
+#pick .box{display:flex;flex-direction:column}#pick .box>*{flex:none}#pick .plist{flex:0 1 auto;min-height:132px;overflow-y:auto}#pick .plist:empty{display:none}#pick #newform{margin:12px 0 4px}
+#pick .linkbtn{color:#6b5038;align-self:center;margin-top:10px}#pick .box p{color:#6b5038}
+#board .box{padding-bottom:22px}
+@media(max-height:680px){#board{padding-top:12px}#bnote{display:none}#board ol.rank{margin-bottom:14px}#pick .box{padding:22px 20px 16px}#pick .box h2{font-size:32px}#pick .box>p{margin-bottom:8px}#pick .plist{margin:6px 0 10px}}
+@media(max-height:560px){#pick .plist .pbtn{min-height:54px}#newform{gap:8px}.swatches{gap:10px 22px;grid-template-columns:repeat(4,40px)}.swatches button{width:40px;height:40px}}
+
 /* ---------- Spielkiste aufs Handy legen (ablegen.js) ---------- */
 .ab-weg{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;margin-top:14px;padding:6px 4px}
 .ab-weg img{width:52px;height:52px;border-radius:26%;flex:none;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .ab-weg span{flex:1;min-width:0;font-weight:700;font-size:18px;line-height:1.25}
 .ab-weg small{display:block;margin-top:2px;font-weight:600;font-size:15px;color:rgba(236,228,210,.86)}
 .ab-weg .ic{color:#e9c77a;font-size:26px}
-#ablage .box{width:min(420px,100%);padding:22px 18px 18px}
-#ablage h2{font-size:clamp(26px,7.6vw,32px);margin:0 0 10px}
-#ablage h2 span{white-space:nowrap}
-#ablage p{color:#3e2a16;line-height:1.35}
-#ablage .ab-bild{width:84px;height:84px;border-radius:22px;margin:0 auto 10px;display:block;box-shadow:0 6px 16px rgba(80,50,10,.35)}
-#ablage .btn.big{width:100%;margin-bottom:12px}#ablage .ab-hilfe{margin:8px 0 12px;font-size:17px}#ablage #abkopie{width:100%;margin-bottom:12px;white-space:normal}
-.ab-s{list-style:none;counter-reset:s;margin:0 0 14px;padding:0;text-align:left}
-.ab-s li{counter-increment:s;position:relative;padding:11px 0 12px 46px}
-.ab-s li+li{border-top:1px solid rgba(122,78,12,.16)}
-.ab-s li::before{content:counter(s);position:absolute;left:4px;top:7px;font:800 30px/1.1 var(--disp);color:#a8701a}
-#ablage .ab-s p{margin:0;font-weight:700;font-size:18px}
-.ab-s small{display:block;margin-top:7px;font-size:16px;font-weight:500;line-height:1.3;color:#6b5038}
-.ab-l,.ab-z{display:flex;align-items:center;margin-top:9px;color:#6b5038}
-.ab-l{gap:8px;padding:7px;border-radius:16px;background:#e6dcc8}
+/* Drei Teile: Kopf, scrollende Schritte, fester Fuß. „Schließen“ ist so immer ganz zu sehen und hat Luft nach unten. */
+#ablage{padding:12px}
+#ablage .box{display:flex;flex-direction:column;width:min(430px,100%);max-height:100%;padding:0;overflow:hidden}
+#ablage .box>*{flex:none}
+#ablage p{color:#3e2a16}
+.ab-kopf{display:flex;align-items:center;gap:14px;padding:22px 24px 14px;text-align:left}
+.ab-kopf img{width:58px;height:58px;border-radius:16px;flex:none;box-shadow:0 4px 12px rgba(80,50,10,.35)}
+#ablage h2{font-size:26px;line-height:1.12;margin:0}
+#ablage .box>.ab-s{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;list-style:none;margin:0 6px;padding:0 14px 6px;text-align:left}
+.ab-s li{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;padding:13px 0;border-top:1px solid rgba(122,78,12,.16)}
+.ab-s li>b{font:800 28px/32px var(--disp);color:#8f5c10;text-align:center;font-variant-numeric:lining-nums}
+#ablage .ab-s p{margin:0;font-weight:600;font-size:18px;line-height:32px}
+#ablage .ab-s p.lang{text-wrap:balance;line-height:1.3;padding-top:4px}
+.ab-s small{display:block;margin-top:8px;font-size:16px;font-weight:500;line-height:1.35;color:#6b5038}
+.ab-fuss{position:relative;padding:14px 24px 24px;text-align:center;box-shadow:0 -1px 0 rgba(122,78,12,.16)}
+.ab-fuss::before{content:'';position:absolute;left:8px;right:8px;bottom:100%;height:18px;margin-bottom:1px;background:linear-gradient(rgba(247,239,224,0),#f7efe0);pointer-events:none}
+.ab-fuss .btn{min-width:150px}
+/* Nachgezeichnete Zeile aus dem Menü des Handys: genau das, was man dort sucht */
+.ab-z{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:3px 11px 3px 9px;border-radius:11px;background:#fff;color:#2c2118;font-weight:700;font-size:17px;line-height:1.2;vertical-align:middle;margin-left:3px;box-shadow:0 1px 4px rgba(90,60,20,.28),0 0 0 1px rgba(122,78,12,.14)}
+.ab-z svg{width:21px;height:21px;flex:none;color:#8f5c10}
+.ab-s small svg{width:18px;height:18px;vertical-align:-3px;color:#8f5c10}
+/* Nachgezeichnete Browserleiste, die gesuchte Taste in Gold */
+.ab-l{display:flex;align-items:center;gap:6px;margin-top:9px;padding:6px;border-radius:17px;background:#e6dcc8;color:#7d654a}
 .ab-l:not(:has(.adr)){justify-content:space-around}
-.ab-l svg,.ab-z svg{width:24px;height:24px;display:block;flex:none}
-.ab-l>i{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;flex:none}
-.ab-l>i.adr{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;position:relative;background:#fffdf8}
+.ab-l svg{width:23px;height:23px;display:block}
+.ab-l>i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;flex:none}
+.ab-l>i.adr{flex:1;min-width:0;display:flex;justify-content:center;position:relative;background:#fffdf8}
 .ab-l u{text-decoration:none;font-style:normal;font-weight:600;font-size:16px}
-.ab-l .adr b{position:absolute;top:3px;left:3px;width:40px;height:36px;border-radius:11px;display:grid;place-items:center}.ab-l .adr u+b{left:auto;right:3px}
-.ab-l .da{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;box-shadow:0 2px 5px rgba(120,80,20,.4);animation:abda 1.8s ease-in-out infinite}
+.ab-l .adr b{position:absolute;top:2px;left:2px;width:42px;height:36px;border-radius:11px;display:grid;place-items:center}.ab-l .adr u+b{left:auto;right:2px}
+.ab-l .da{background:linear-gradient(#fbe39a,#ecba55 58%,#dc9f37);color:#4a2a08;box-shadow:0 2px 6px rgba(120,80,20,.45);animation:abda 1.8s ease-in-out infinite}
 @keyframes abda{0%,60%,100%{transform:none}75%{transform:translateY(-4px) scale(1.08)}88%{transform:none}}
-.ab-z{gap:12px;min-height:44px;padding:8px 14px;line-height:1.2;border-radius:14px;background:#fffdf8;color:#3e2a16;font-weight:600;font-size:17px;box-shadow:inset 0 0 0 1px rgba(122,78,12,.18)}
-@media(max-width:360px){#ablage h2 span{white-space:normal}.ab-s li{padding-left:38px}.ab-z{font-size:16px;padding:8px 10px;gap:9px}}
+/* Fassungen mit nur einem Knopf: Symbol groß in der Mitte */
+.ab-mitte{padding:28px 24px 26px;overflow-y:auto}#ablage .box>.ab-mitte{flex:0 1 auto;min-height:0}
+.ab-mitte img{width:96px;height:96px;border-radius:25px;margin:0 auto 16px;display:block;box-shadow:0 8px 20px rgba(80,50,10,.38)}
+#ablage .ab-mitte h2{font-size:clamp(26px,7.6vw,31px)}
+#ablage .ab-mitte p{margin:10px 0 20px;font-size:18px;line-height:1.4}
+.ab-mitte .btn{width:100%;white-space:normal}.ab-mitte .btn+.btn,.ab-mitte p+.btn:not(.big){margin-top:12px}#ablage .ab-mitte p.ab-hilfe{margin:18px 0 0;font-size:17px}.ab-mitte:has(.ab-hilfe){padding:20px 24px 24px}.ab-mitte:has(.ab-hilfe) img{width:64px;height:64px;border-radius:17px;margin-bottom:10px}
+@media(max-width:360px){#ablage{padding:10px}.ab-kopf{padding:18px 18px 12px;gap:12px}.ab-kopf img{width:50px;height:50px}#ablage h2{font-size:26px}#ablage .box>.ab-s{padding:0 10px}.ab-s li{column-gap:8px}.ab-fuss{padding:12px 18px 20px}}
 @media(prefers-reduced-motion:reduce){.ab-l .da{animation:none}}
 
 /* ---------- Kopfleiste passend zu den Spielkacheln (Vorschlag 23.12.) ---------- */
