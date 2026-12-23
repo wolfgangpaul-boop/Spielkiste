@@ -4,14 +4,16 @@ try{document.fonts.load('700 20px Spielschrift').then(()=>dispatchEvent(new Even
 // Schnelle Bildschirme (120–165 Hz, viele Laptops) würden jedes Spiel zwei- bis dreimal so oft neu malen lassen wie nötig:
 // Lüfter laufen hoch, der Rechner wird zäh. Darum bekommen alle Spiele höchstens etwa 60 Bilder pro Sekunde.
 // Alle Bildaufträge eines Bildes laufen gemeinsam; bei 165 Hz wird nur jedes dritte Bild genutzt, bei 120/144 Hz jedes zweite.
-(()=>{const R=window.requestAnimationFrame.bind(window);let q=new Map(),cur=null,id=0,on=false,k=0,lt=0,ema=16.7;
+// __fps.ruhe(true) hält alle Bildaufträge an, solange ein Blatt das Spiel ganz verdeckt (Anleitung). Nur Aufträge mit f.immer laufen weiter.
+(()=>{const R=window.requestAnimationFrame.bind(window);let q=new Map(),cur=null,id=0,on=false,k=0,lt=0,ema=16.7,ruht=false;
  function pump(t){if(lt){const d=t-lt;if(d>2&&d<40)ema+=(d-ema)*.08}lt=t;
   const div=ema<9.5?Math.max(1,Math.round(16.667/ema)):1;
   if(++k<div){R(pump);return}k=0;on=false;cur=q;q=new Map();
+  if(ruht){const warten=[...cur].filter(e=>!e[1].immer);for(const[i,f]of warten){cur.delete(i);q.set(i,f)}}
   for(const f of cur.values())try{f(t)}catch(e){setTimeout(()=>{throw e})}cur=null}
- window.requestAnimationFrame=f=>{const i=++id;q.set(i,f);if(!on){on=true;R(pump)}return i};
+ window.requestAnimationFrame=f=>{const i=++id;q.set(i,f);if(!on&&(!ruht||f.immer)){on=true;R(pump)}return i};
  window.cancelAnimationFrame=i=>{q.delete(i);if(cur)cur.delete(i)};
- window.__fps={get div(){return ema<9.5?Math.max(1,Math.round(16.667/ema)):1},get ms(){return ema}};
+ window.__fps={ruhe(an){ruht=an;if(!an){lt=0;if(!on&&q.size){on=true;R(pump)}}},get div(){return ema<9.5?Math.max(1,Math.round(16.667/ema)):1},get ms(){return ema}};
 })();
 (()=>{
 const K='spielkiste.sound';
