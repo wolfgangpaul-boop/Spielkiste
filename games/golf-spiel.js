@@ -131,7 +131,7 @@ function sieg(){state='sieg';siegT=T;const n=S.schlaege,d=n-L.par,s=sterne();{co
 function siegBild(dt){if(feuer>0&&T-siegT>.5+(7-feuer)*.0+feuerN*.24){feuerN++;feuer--;const k=B.golf?1:.34,a=yaw+(Math.random()-.5)*1.5,d=(5+Math.random()*4)*k;B.streu(L.loch.x+Math.cos(a)*d,B.ly+(4+Math.random()*3.5)*k,L.loch.z+Math.sin(a)*d,{n:26,v:8*k,s:.2*k,f:[KONF[feuerN%5],0xffffff,KONF[feuerN%5]],l:.95,kugel:1,g:5*k,br:1.8});ton('pop',.8+Math.random()*.3)}if(T-siegT>1.7&&state==='sieg')fenster();else if(state==='won'&&!verdeckt()){weiterT+=dt;$('next').firstChild.style.transform=`scaleX(${cl(weiterT/weiterD,0,1)})`;if(weiterT>=weiterD)weiter()}}
 let feuerN=0;
 let weiterT=0,weiterD=4;
-function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=lob();if(frei())Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:welten(art),level,stars:n=>save.stars[sk(n)]||0,first:erst});$('win').hidden=false;$('buehne').classList.add('fertig');const e=[...document.querySelectorAll('#win .stars i')];e.forEach(x=>x.className='');e.forEach((x,k)=>setTimeout(()=>{x.className=(k<st?'on ':'')+'show';if(k<st)ton('ding',1+k*.16)},250+k*260));
+function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=lob();if(frei())Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:welten(art,1),level,stars:n=>save.stars[sk(n)]||0,first:erst});$('win').hidden=false;$('buehne').classList.add('fertig');const e=[...document.querySelectorAll('#win .stars i')];e.forEach(x=>x.className='');e.forEach((x,k)=>setTimeout(()=>{x.className=(k<st?'on ':'')+'show';if(k<st)ton('ding',1+k*.16)},250+k*260));
  const n=frei()?0:Math.min(level+1,buch().max),w=WL[Math.floor((n-1)/K.JE)];$('next').querySelector('b').textContent=n?Wn()+' '+n:'Weiter';$('next').querySelector('em').textContent=n?w?w.name:'Weltreise':'Freies Spiel';weiterT=0;
  // Am Ende eines Platzes bleibt mehr Zeit zum Feiern
  weiterD=n&&erst&&level%K.JE===0?7:4.2;
@@ -208,7 +208,9 @@ function groesse(){B.guete(gu);B.groesse(innerWidth,innerHeight,Math.min(deviceP
 
 // ---------- Menüs ----------
 const KB=(a,i)=>`../art/golf/${a==='mini'?'m':'g'}${i+1}.webp`,WF={mini:['#4f9a45','#2c8f96','#7d7566','#c98d3a','#5f8fb8','#d8628c','#5a4aa0'],golf:['#3f8fa8','#4a7f3a','#c07a96','#b8793f','#5a80b0','#2a9aa0']};
-function welten(a){const W=a==='mini'?K.MW:K.GW,J=K.JE,w=W.map((x,k)=>({name:x.name,from:k*J+1,to:k*J+J,color:WF[a][k],bg:KB(a,k)}));w.push({name:'Weltreise',from:W.length*J+1,to:1e9,color:'#3f6f8f',bg:KB(a,3),bgs:W.map((x,k)=>KB(a,(k*5+3)%W.length))});return w}
+// Karte: am Handy eine lange Bahn von unten nach oben, am PC ein breites Bild. klein = kleines Bild für das Siegbild
+const KARTE=(a,i)=>`../art/golf/karte/${a==='mini'?'m':'g'}${i+1}${innerWidth>innerHeight*.8?'-pc':''}.webp`;
+function welten(a,klein){const BG=klein?KB:KARTE;const W=a==='mini'?K.MW:K.GW,J=K.JE,w=W.map((x,k)=>({name:x.name,from:k*J+1,to:k*J+J,color:WF[a][k],bg:BG(a,k)}));w.push({name:'Weltreise',from:W.length*J+1,to:1e9,color:'#3f6f8f',bg:BG(a,3),bgs:W.map((x,k)=>BG(a,(k*5+3)%W.length))});return w}
 const WL=ART==='mini'?K.MW:K.GW;
 function openMap(){const b=buch();LevelMap.open({title:mini()?'Minigolf':'Golf',worlds:welten(ART),stars:n=>save.stars[PR+n]||0,max:b.max,current:Math.min(b.level||1,b.max),totalStars:(mini()?K.MMAIN:K.GMAIN)*3,free:{onClick:openFree},onPick:n=>{ton('tap');spiel(n)},onClose:()=>{}})}
 function openFree(){FreePlay.open({title:'Freies Spiel',value:save.fp||{},groups:[
