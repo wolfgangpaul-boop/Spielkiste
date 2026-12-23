@@ -260,6 +260,7 @@ window.FreePlay={open:fpOpen,close:()=>fpClose(false),get isOpen(){return!!fp}};
 // Drei klar getrennte Wege: Weiterspielen (Level), Levelkarte, Freies Spiel (und ggf. Tagesrätsel).
 // Er ist das Menü des Spiels, einen eigenen Knopf „Menü“ gibt es im Level nicht (DESIGN.md: keine zwei Wege zum selben Ziel).
 // Zurück im Spiel, auf der Levelkarte und im Freien Spiel führt immer hierher, Zurück von hier zur Spielkiste.
+// hilfe:()=>… öffnet die Anleitung zum Nachschlagen (hilfe.js), Knopf „So geht’s“ oben rechts.
 // eigen:()=>true, wenn der Zurück-Knopf gerade etwas anderes schließt.
 function hideStart(){if(!gsEl)return;const e=gsEl;gsEl=null;e.classList.add('gs-out');setTimeout(()=>e.remove(),220)}
 function showStart(){if(!GS)return;if(gsEl)gsEl.remove();
@@ -280,6 +281,7 @@ function showStart(){if(!GS)return;if(gsEl)gsEl.remove();
  if(GS.daily){const dd=GS.daily();if(dd)weg('gs-daily'+(dd.done?' done':''),dd.done?'ic-check':'ic-sonne','Tagesrätsel',dd.text||'',()=>{hideStart();GS.begin&&GS.begin();gsBegun=true;dd.onClick()})}
  if(GS.free)weg('gs-free','ic-regler','Freies Spiel',GS.freeText||'',()=>{hideStart();GS.begin&&GS.begin();GS.free()});
  d.querySelector('.lm-back').onclick=()=>{snd('tap');heim()};
+ if(GS.hilfe){const b=document.createElement('button');b.type='button';b.className='btn gs-hilfe';b.textContent='So geht’s';b.onclick=()=>{snd('tap');GS.hilfe()};d.querySelector('.gs-head').append(b)}
  if(GS.szene){const cv=document.createElement('canvas');cv.className='gs-cv';cv.setAttribute('aria-hidden','true');d.prepend(cv)}
  document.body.appendChild(d);gsEl=d;if(GS.szene)GS.szene(d.querySelector('.gs-cv'),d);
  // langer Titel: kleiner setzen statt mitten im Wort umbrechen
@@ -289,8 +291,8 @@ function showStart(){if(!GS)return;if(gsEl)gsEl.remove();
 function heim(){const b=document.getElementById('back');if(b){gsBypass=true;try{b.click()}finally{gsBypass=false}}else if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'}
 document.addEventListener('click',e=>{if(!GS||gsBypass||gsEl||root||fp||!e.target.closest('#back')||GS.eigen&&GS.eigen())return;
  e.stopImmediatePropagation();e.preventDefault();snd('tap');showStart()},true);
-const anmelden=()=>window.Zurueck&&Zurueck.an({tiefe:()=>gsEl&&!fp&&!root?1:2,
- schritt:()=>{const b=[...document.querySelectorAll('.lm:not(.lm-out) .lm-back,.gs:not(.gs-out) .lm-back')].pop()||document.getElementById('back');b&&b.click()}});
+const anmelden=()=>window.Zurueck&&Zurueck.an({tiefe:()=>gsEl&&!fp&&!root&&!(window.Hilfe&&Hilfe.isOpen)?1:2,
+ schritt:()=>{const b=[...document.querySelectorAll('.lm:not(.lm-out) .lm-back,.gs:not(.gs-out) .lm-back,.hilfe:not(.gs-out) .lm-back')].pop()||document.getElementById('back');b&&b.click()}});
 window.GameStart={open(o){GS=o;gsBegun=false;showStart();anmelden()},show:showStart,hide:hideStart,get isOpen(){return!!gsEl},get active(){return!!gs}};
 
 // Solange Levelkarte oder Auswahlblatt offen sind, gilt das Spiel als verdeckt (Spiele pausieren dann und malen nicht).
