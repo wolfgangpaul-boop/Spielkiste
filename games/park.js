@@ -176,7 +176,7 @@ let V=new Map(),VB=[],VL=[],VR=[],teile=[],fluege=[],strahlen=[],plan=[],zs={},w
 const warte=s=>new Promise(r=>plan.push({t:uhr+s,fn:r})),nach=(s,fn)=>plan.push({t:uhr+s,fn});
 const PX=i=>X0+(i%S.w+.5)*C,PY=i=>Y0+((i/S.w|0)+.5)*C;
 function masseS(){const M=$('spiel');W=M.clientWidth;H=M.clientHeight;if(!W||!S)return;dpr=Perf.dpr(2.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
- const oben=$('ziele').offsetTop+$('ziele').offsetHeight+24,h=H-oben-18;C=Math.floor(Math.min((W-30)/S.w,h/S.h,innerWidth>900&&innerHeight>860?108:84));X0=Math.round((W-C*S.w)/2);Y0=Math.round(oben+(h-C*S.h)*.42);
+ const pc=matchMedia('(min-width:900px) and (min-aspect-ratio:5/4)').matches,oben=$('ziele').offsetTop+$('ziele').offsetHeight+(pc?20:24),h=H-oben-18;C=Math.floor(Math.min((pc?Math.min(W-30,innerWidth-444):W-30)/S.w,h/S.h,pc?124:innerWidth>900&&innerHeight>860?108:84));X0=Math.round((W-C*S.w)/2);Y0=Math.round(oben+(h-C*S.h)*.42);
  // Spielbrett einmal zeichnen: heller Holzrand, dunkle weiche Felder
  brett=document.createElement('canvas');brett.width=cv.width;brett.height=cv.height;const b=brett.getContext('2d');b.scale(dpr,dpr);
  const form=(r,rr)=>{b.beginPath();for(let i=0;i<S.n;i++)if(S.da[i])b.roundRect(X0+i%S.w*C-r,Y0+(i/S.w|0)*C-r,C+2*r,C+2*r,rr);for(let i=0;i<S.n;i++)if(S.da[i]){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C;if(i%S.w<S.w-1&&S.da[i+1])b.rect(x+C/2,y-r,C,C+2*r);if(i+S.w<S.n&&S.da[i+S.w])b.rect(x-r,y+C/2,C+2*r,C)}b.fill()};
@@ -399,5 +399,5 @@ addEventListener('visibilitychange',()=>{last=0});
 gebiet=jetzt();starteWelt();
 if(!welt.flach&&welt.leben){Schau=ParkSchau({$,A,still:()=>Coach.stop(),antippen,GEB,save,store,welt:()=>welt,hinweis,herz:()=>{zeigHerz();huepf($('herz'))},ruhe:()=>!baut&&ansicht==='park'&&!document.querySelector('.overlay:not([hidden]),.co-tip:not([hidden]):not(#hinw)')&&!Alma.spricht,zurueck:()=>{schilder();titel();knoepfe()}});Schau.anbinden();if(welt.alltag)welt.alltag.an=art=>{const T=Alma.TEXT.alltag[art];if(T&&!save.alma['a-'+art]&&save.alma.hallo&&!baut&&ansicht==='park'&&!Schau.modus&&!verdeckt()&&!Alma.spricht&&!document.querySelector('.overlay:not([hidden])'))einmal('a-'+art,T)}}
 zeigPark();wraf=requestAnimationFrame(weltTakt);
-if(location.hash==='#test')window.__park={lade,V:()=>V,zeigPark,zeigTier,zeigTiere,get S(){return S},get L(){return L},get busy(){return busy},get ende(){return ende},save,store,zug,helfe,slots:()=>slots,ladeSlot,K,tempo:v=>tempo=v,baue,get welt(){return welt},get Schau(){return Schau},get baut(){return baut},GEB,inFenster};
+if(location.hash==='#test')window.__park={lade,V:()=>V,zeigPark,zeigTier,zeigTiere,get S(){return S},get L(){return L},get busy(){return busy},get ende(){return ende},save,store,zug,helfe,get C(){return C},slots:()=>slots,ladeSlot,K,tempo:v=>tempo=v,baue,get welt(){return welt},get Schau(){return Schau},get baut(){return baut},GEB,inFenster};
 })();
