@@ -83,7 +83,7 @@ const fokus=()=>zieh?zieh.i:fok&&T-fok.t<2.6&&s.feld[fok.i]&&s.feld[fok.i]!==1?f
 const passt=i=>fokI<0||i===fokI||C.gleich(s.feld[i],s.feld[fokI]);
 function klar(dt){let n=0;for(const f of s.feld)if(f&&f!==1)n++;const z=Math.max(0,Math.min(1,(n-9)/9));eng=eng==null?z:eng+(z-eng)*Math.min(1,dt*1.5);
  const i=fokus();if(i>=0&&(zieh&&zieh.weg||C.zwilling(s,i)>=0)){fokI=i;licht=Math.min(1,licht+dt*6)}else{licht=Math.max(0,licht-dt*4);if(!licht)fokI=-1}
- uBlass.value=.66*licht}
+ uBlass.value=.42*licht}
 // ---------- Blumen: jedes Beet steht ein wenig anders, das gezogene Beet hängt am Finger ----------
 const PLATZ=C.FELD.map((f,i)=>{let q=i*911+77;const R=()=>(q=q*16807%2147483647)/2147483647;R();return[0,1,2,3,4,5,6,7,8].map(k=>{const a=k<5?k*1.57+R()*.5+i:k*1.57+.8+R()*.4+i,r=k?k<5?33+R()*10:46+R()*10:R()*8;return{dx:Math.cos(a)*r,dy:Math.sin(a)*r*.88,k:1.04+R()*.3,a:R()*6.3}})});
 const BLU=C.FELD.map(()=>({t0:-9,hop:-9})),art=l=>ART[l-1];let zieh=null;
