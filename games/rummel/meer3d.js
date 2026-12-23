@@ -182,7 +182,7 @@ function rueckwand(){const w=RP.W+30,h=250,s=B.schild(w,h,(g)=>{},3),g=s.g,mal=(
   g.font='900 46px Spielschrift,serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#062a4c';g.strokeText('Meeresgrund',w/2,h-42);const q=g.createLinearGradient(0,h-64,0,h-20);q.addColorStop(0,'#fff6cf');q.addColorStop(.5,'#ffd057');q.addColorStop(1,'#f08a2a');g.fillStyle=q;g.fillText('Meeresgrund',w/2,h-42);s.t.needsUpdate=true};
  mal();riff.addEventListener('load',mal);if(document.fonts)document.fonts.ready.then(mal);
  const m=new T.MeshBasicMaterial({map:s.t,toneMapped:false}),q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.set(RP.W/2,h/2,-9);scene.add(q);B.wandM=m;
- rein(M.chrom,at(new T.RoundedBoxGeometry(w+6,5,6,3,2),RP.W/2,h+1,-9))}
+ netz(new T.RoundedBoxGeometry(w+6,5,6,3,2),M.chrom,{wirf:false}).position.set(RP.W/2,h+1,-9)}
 B.tisch=()=>{quallenBau();schmuck();truhe();nautilusBau();anzeigen();kraken();blasenBau();rueckwand()};
 const mB=new T.Matrix4();let kitz=0,ruck=0,friss=0,spuck=0,wachS=0,schl=1;
 RP.fxHook=n=>{if(n==='kitzel'){kitz=.9;ruck=1}else if(n==='wach')B.show('hoch',1.8);else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1}};

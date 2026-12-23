@@ -128,7 +128,7 @@ function waende(){const kante=(r,h)=>[[r,0],[r,h-1.6],[r*.82,h-.5],[r*.45,h],[-r
   for(const q of[a,b]){rein(M.lack,at(new T.CylinderGeometry(w.r+1.2,w.r+1.2,H,14),q[0],H/2-.1,q[2]),(c,x,y)=>c.set(y>H-2?TH.kante||TH.wand:TH.wand).multiplyScalar(y>H-2?1:.35+.55*y/H));}}
  for(const q of TB.posts)B3.pfosten(q[0],q[1],q[2]*.8);
  for(const q of TB.topPosts)B3.pfosten(q[0],q[1],4.6);
- for(const[x,z]of[[37,556],[339,556]])B3.pfosten(x,z,4.4);for(const[x,z]of[[57,357],[319,357],[108,353],[236,347],[277,353]]){rein(M.gummi,at(new T.TorusGeometry(5.6,2.6,10,22),x,10,z,PI/2));rein(M.gold,at(dreh([[0,3.4],[2.6,2.8],[4.4,0]],18),x,H,z))}
+ for(const[x,z]of[[37,556],[339,556]])B3.pfosten(x,z,4.4);for(const[x,z]of B3.NASEN||[[57,357],[319,357],[108,353],[236,347],[277,353]]){rein(M.gummi,at(new T.TorusGeometry(5.6,2.6,10,22),x,10,z,PI/2));rein(M.gold,at(dreh([[0,3.4],[2.6,2.8],[4.4,0]],18),x,H,z))}
  // Tore: Drahtbügel
  for(const t of[TB.loopGate,TB.plungeGate])rein(M.chrom,rohr([[t.ax,2,t.ay],[t.ax,20,t.ay],[(t.ax+t.bx)/2,24,(t.ay+t.by)/2],[t.bx,20,t.by],[t.bx,2,t.by]],1,6))}
 // Gehäuse: Seitenwangen mit Chromleiste, Rückwand, Schürze unten
@@ -143,8 +143,8 @@ function kasten(){const c=TH.tisch;
  for(const[x,z]of[[22,HT-50],[352,HT-50]])rein(M.gold,at(dreh([[0,2.2],[2.4,1.7],[3.4,0]],14),x,24,z));
 }
 function birnen(){for(const[x,z,r]of[[70,558,92],[92,604,84],[25,620,80],[70,675,90],[22,520,80]])BIRNEN.push([x,z,r,0],[MX(x),z,r,0]);
- for(const[x,z,r]of[[57,380,84],[319,380,84],[108,374,78],[277,374,80],[236,368,60],[152,352,60],[224,352,50],[22,450,80],[354,450,80],[129,330,40]])BIRNEN.push([x,z,r,1]);
- for(const[x,z,r]of[[72,205,110],[304,205,110],[112,90,96],[264,90,96],[188,150,100],[100,232,70],[290,236,70],[26,320,76],[350,320,76],[188,40,90],[256,280,50]])BIRNEN.push([x,z,r,2]);
+ for(const[x,z,r]of B3.LICHTM||[[57,380,84],[319,380,84],[108,374,78],[277,374,80],[236,368,60],[152,352,60],[224,352,50],[22,450,80],[354,450,80],[129,330,40]])BIRNEN.push([x,z,r,1]);
+ for(const[x,z,r]of B3.LICHTO||[[72,205,110],[304,205,110],[112,90,96],[264,90,96],[188,150,100],[100,232,70],[290,236,70],[26,320,76],[350,320,76],[188,40,90],[256,280,50]])BIRNEN.push([x,z,r,2]);
  for(const[x,z]of BIRNEN){rein(M.birne,at(new T.SphereGeometry(1.7,12,8),x,2.4,z));rein(M.dunkelblech,at(dreh([[1.6,1.8],[2.4,1],[2.8,0]],12),x,0,z))}}
 const MX=x=>376-x;
 function schleudern(){TB.slingPoly.forEach((p,k)=>{const cx=(p[0][0]+p[1][0]+p[3][0])/3,cy=(p[0][1]+p[1][1]+p[3][1])/3,ein=(q,f)=>[cx+(q[0]-cx)*f,cy+(q[1]-cy)*f];
