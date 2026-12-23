@@ -108,6 +108,7 @@ RP.onEvent((n,b,a,c)=>{
  case'rampOut':{const r=T.ramps[a];if(a==='A'){G.loopings++;add(2500+250*Math.min(G.loopings,20));say(G.loopings+' '+TX.rampA[G.loopings===1?0:1],{dur:1.5,anim:TX.rampAAnim});
     if(RU.neu?G.loopings===15||G.loopings===45:G.loopings%10===0){G.extra++;say('EXTRAKUGEL!',{dur:2.5,big:true});sfx('win')}else if(G.loopings%(RU.neu?10:5)===0&&!(G.kick[0]&&G.kick[1])){G.kick=[true,true];say(TX.kicks,{dur:1.8})}}
    else{add(2000);say(TX.rampB,{dur:1.3,anim:TX.rampBAnim});fx('splash',r.exit[0],r.exit[1]-40)}
+   if(RU.brenn&&a==='A'){G.hot=S.time+RU.brenn;say(TX.brenn,{dur:1.8,big:true});fx('brenn')}
    if(S.time<G.inT[a==='A'?1:0])add(2000);modeHit('achterbahn',b.x,b.y);shot(a,b.x,b.y);sfx('ding');break}
  case'scoop':scoop(b,a,c);break;
  case'magnet':if(G.magnet&&!G.cup){G.magnet=false;T.magnet.pull=false;RP.hold(b,T.magnet.x,T.magnet.y);fortune(b)}break;

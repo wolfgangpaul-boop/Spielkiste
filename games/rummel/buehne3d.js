@@ -291,6 +291,7 @@ function kugelY(b,x,z){if(b.st==='ride'&&b.ramp&&!b.alt&&HO[b.ramp.id])return HO
 // ---------- Tempo ----------
 let mt=0,mn=0,ruhe=0;
 function messen(dt){if(FEST||document.hidden||dt<=0||dt>=.05&&mn===0)return;mt+=dt;mn++;if(mn<90)return;const f=mt/mn;mt=mn=0;if(++ruhe<2)return;if(f>.0225&&guete<3){guete++;ruhe=0;gueteSetzen();sz='';groesse()}}
+B3.zahl=()=>lampen.count;
 B3.info=()=>({guete,calls:ren.info.render.calls,tri:ren.info.render.triangles});
 
 // ---------- Ein Bild ----------
