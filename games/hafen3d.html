@@ -11,9 +11,9 @@
 <link rel="stylesheet" href="../common.css">
 <script>window.SPIEL='hafen';window.MUSIKPAUSE=1</script>
 <script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../hilfe.js"></script>
-<script src="../lib/three.min.js"></script>
+<script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script>
 <!-- ?v bei jeder Änderung an diesen drei Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="hafen3d-core.js?v=432"></script><script src="hafen3d-modelle.js?v=289"></script>
+<script src="hafen3d-core.js?v=432"></script><script src="hafen3d-modelle.js?v=290"></script>
 <script>
 /* Spielstand vor der Szene laden: die Küste bestimmt Inseln, Strömungen und Hausfarben. #klippen, #nebel, #winter und #sturm sind eigene Proben direkt an der zweiten bis fünften Küste */
 window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen')?2:h.includes('nebel')?3:h.includes('winter')?4:h.includes('sturm')?5:h.includes('fern')?6:0,ALT='spielkiste.hafen3d',KEY=ALT+(kl?['.klippen','.nebel','.winter','.sturm','.fern'][kl-2]:ich());
@@ -31,7 +31,7 @@ window.START=(()=>{const C=ProbeCore,h=location.hash,kl=h.includes('klippen')?2:
  // nach einer Reise oder einem Neubeginn geht es ohne Startbild weiter
  const gleich=!!ss.getItem('h3d');ss.removeItem('h3d');C.kueste(s.kueste);C.anpassen(s);C.nachtragen(s);Modelle.palette(C.KU);return{s,KEY,probe:!!kl,start:!gleich&&!!s.fahrten}})();
 </script>
-<script src="weg3d.js?v=289"></script><script src="hafen3d-welt.js?v=289"></script><script src="hafen3d-beiwerk.js?v=289"></script>
+<script src="weg3d.js?v=289"></script><script src="hafen3d-welt.js?v=290"></script><script src="hafen3d-beiwerk.js?v=289"></script>
 <style>
 /* Hafen als echte 3D-Szene. Regeln aus hafen3d-core.js, eigener Spielstand, hat mit games/hafen.html nichts zu tun */
 html{background:#7fc4d6;position:fixed;inset:0;overflow:hidden}
@@ -179,7 +179,7 @@ const welt=Welt.bau(sz);
 const TC=new T3.MeshToonMaterial({color:0xffffff,emissive:0x222222,gradientMap:M.stufen}),KONT=new Map([[M.mat,M.konturMat()],[welt.LM,M.konturMat({d:.38,m:.2})],[welt.WM,M.konturMat({f:0x6f82cc,m:.8})],[Welt.GM,M.konturMat({f:0x232a55,m:.8})],[TC,M.konturMat({vc:false,f:0x8d7f9c,m:.55,d:.5})]]);
 const linie=()=>st<3;
 // gibt einem Teil (oder der ganzen Szene) seine Kontur, auf der langsamsten Stufe ohne
-function kleid(o){const L=[];o.traverse(q=>q.isMesh&&!q.userData.kontur&&L.push(q));for(const q of L){const k=q.children.find(c=>c.userData.kontur),m=KONT.get(q.material);if(linie()&&m&&!k){M.kante(q.geometry);let c;if(q.isInstancedMesh){c=new T3.InstancedMesh(q.geometry,m,1);c.instanceMatrix=q.instanceMatrix;c.instanceColor=q.instanceColor;c.count=q.count}else{let g=q.geometry;if(q.userData.kn!=null){if(!q.userData.kn)continue;g=new T3.BufferGeometry();for(const a in q.geometry.attributes)g.setAttribute(a,q.geometry.attributes[a]);g.setDrawRange(0,q.userData.kn);g.boundingSphere=q.geometry.boundingSphere}c=new T3.Mesh(g,m)}c.frustumCulled=q.frustumCulled;c.userData.kontur=1;q.add(c)}else if(k)k.visible=linie()}return o}
+const dicht=T3.dicht||(g=>g);function kleid(o){const L=[];o.traverse(q=>q.isMesh&&!q.userData.kontur&&L.push(q));for(const q of L){const k=q.children.find(c=>c.userData.kontur),m=KONT.get(q.material);if(linie()&&m&&!k){M.kante(q.geometry);dicht(q.geometry);let c;if(q.isInstancedMesh){c=new T3.InstancedMesh(q.geometry,m,1);c.instanceMatrix=q.instanceMatrix;c.instanceColor=q.instanceColor;c.count=q.count}else{let g=q.geometry;if(q.userData.kn!=null){if(!q.userData.kn)continue;g=new T3.BufferGeometry();for(const a in q.geometry.attributes)g.setAttribute(a,q.geometry.attributes[a]);g.setIndex(q.geometry.index);g.setDrawRange(0,q.userData.kn);g.boundingSphere=q.geometry.boundingSphere}c=new T3.Mesh(g,m)}c.frustumCulled=q.frustumCulled;c.userData.kontur=1;q.add(c)}else{if(k)k.visible=linie();else if(!linie())dicht(q.geometry)}}return o}
 // ---------- Tempo: läuft das Gerät nicht flüssig, sinken Auflösung und Schatten stufenweise ----------
 const STUFEN=[[2,2048,2],[1.6,1536,3],[1.25,1024,3],[1,1024,4]];let wahl=null;let st=/Android/.test(navigator.userAgent)?1:0;try{const o=JSON.parse(localStorage.getItem('spielkiste.hafen3d.stufe2'));if(o&&Date.now()-o.t<12096e5)st=Math.max(st,Math.min(3,o.st))}catch(e){}
 let VW=1,VH=1;const guete=()=>{const g=STUFEN[st];M.strich.value.set(2.7/VW,2.7/VH).multiplyScalar(VW>900?1.05:.95);rd.setPixelRatio(Math.min(g[0],devicePixelRatio||1));rd.setSize(VW,VH,false);if(sonne.shadow.mapSize.x!==g[1]){sonne.shadow.mapSize.set(g[1],g[1]);if(sonne.shadow.map){sonne.shadow.map.dispose();sonne.shadow.map=null}}rd.shadowMap.needsUpdate=true};
