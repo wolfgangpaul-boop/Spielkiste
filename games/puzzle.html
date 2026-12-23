@@ -617,7 +617,8 @@ function intro(){
 setInterval(()=>{if(introT>2)introT=-1},200);
 $('next').onclick=()=>{if(mode==='free'){openHome()}else{load(level+1);intro()}};
 $('again').onclick=()=>{if(mode==='free'){save.free=null;loadFree(info.id,info.k)}else{save.cur=null;load(level)}intro()};
-$('back').onclick=()=>{Sound.play('tap');$('hback').click()}; // Zurück im Spiel: mit einem Tipp zur Spielkiste (speichert über hback)
+$('back').onclick=()=>{Sound.play('tap');openHome()}; // Zurück im Spiel: zur Auswahl des Spiels, von dort zur Spielkiste
+Zurueck.an({tiefe:()=>$('home').hidden||LevelMap.isOpen?2:1,schritt:()=>(document.querySelector('.lm:not(.lm-out) .lm-back')||($('home').hidden?$('back'):$('hback'))).click()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
 function worldList(){const bg=k=>'../art/puzzle/welt'+k+'.webp';
  return[...WORLDS.map((w,k)=>({name:w.name,from:k*8+1,to:k*8+8,color:w.color,bg:bg(k+1)})),{name:'Endlos puzzeln',from:MAIN+1,to:1e9,color:'#6a4fb0',bg:bg(1),bgs:WORLDS.map((w,k)=>bg(k+1))}]}

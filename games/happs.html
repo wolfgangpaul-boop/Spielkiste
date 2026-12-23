@@ -261,7 +261,7 @@ addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame
 groesse();load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,Math.min(save.level||1,save.max||1)));$('lade').classList.add('weg');setTimeout(()=>$('lade').remove(),600);
 if(TEST)window.__h={get S(){return S},get L(){return L},get state(){return state},get halt(){return halt},save,load,los,schritt,B,G,sieg,start:()=>{started=true;GameStart.hide&&GameStart.hide()},K,setzRichtung:(x,y)=>{steuer={id:-1,ax:0,ay:0,x:x*46,y:y*46}},openMap,openFree,schrank,aus,ereignis};
 if(!location.hash.includes('halt')){requestAnimationFrame(frame);requestAnimationFrame(messen)}
-GameStart.open({title:'Happs',bg:'../art/happs/start.webp',icon:'../art/happs.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;aufT=0;for(const o of S.D)if(state==='bereit')o.sk=0},resume:()=>{if(state==='won')load(save.max)},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
+GameStart.open({eigen:()=>!!probe,title:'Happs',bg:'../art/happs/start.webp',icon:'../art/happs.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;aufT=0;for(const o of S.D)if(state==='bereit')o.sk=0},resume:()=>{if(state==='won')load(save.max)},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 })();
 </script>
 </body>

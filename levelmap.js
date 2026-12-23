@@ -100,7 +100,7 @@ window.Etappe=Etappe;
 
 function open(o){
  if(root)root.remove();
- opts=o;
+ opts=o;ausSpiel=false;weiterN=0;
  // Zurück führt dahin, woher die Karte geöffnet wurde: zum Auswahlblatt (mapBack) oder zu o.onBack (z. B. Startseite des Spiels); sonst ins Spiel
  const backTo=mapBack||o.onBack||(GS?showStart:null);mapBack=null;
  const cur=o.current||1,max=Math.max(o.max||cur,cur),starsOf=o.stars||(()=>0),spec=o.special||(()=>null);
@@ -164,7 +164,7 @@ function open(o){
  root.addEventListener('click',e=>{
   const b=e.target.closest('.lm-node');
   if(b){const n=+b.dataset.n;if(b.classList.contains('lock')){b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');snd('bump');return}
-   snd('tap');const f=o.onPick;close();began();f&&f(n);return}
+   snd('tap');const f=o.onPick,w=n===weiterN&&n===cur;close();if(w)return;began();f&&f(n);return}
   if(e.target.closest('.lm-back')){snd('tap');close();backTo&&backTo()}
   if(e.target.closest('.lm-me'))scrollTo(cur,true);
  });
@@ -259,7 +259,8 @@ window.FreePlay={open:fpOpen,close:()=>fpClose(false),get isOpen(){return!!fp}};
 // play = erster Start, resume = Weiterspielen danach (z. B. nach einem Sieg gleich das nächste Level)
 // Drei klar getrennte Wege: Weiterspielen (Level), Levelkarte, Freies Spiel (und ggf. Tagesrätsel).
 // Er ist das Menü des Spiels: Knopf „Menü“ im Spiel und Zurück in der Levelkarte führen hierher.
-// Zurück im Spiel und Zurück auf dem Startbildschirm führen mit einem Tipp zur Spielkiste.
+// Zurück im Spiel öffnet die Levelkarte (im Freien Spiel und im Tagesrätsel den Startbildschirm), Zurück von dort führt zur Spielkiste.
+// eigen:()=>true, wenn der Zurück-Knopf gerade etwas anderes schließt.
 function hideStart(){if(!gsEl)return;const e=gsEl;gsEl=null;e.classList.add('gs-out');setTimeout(()=>e.remove(),220)}
 function showStart(){if(!GS)return;if(gsEl)gsEl.remove();
  const d=document.createElement('div'),bild=typeof GS.bg==='function'?GS.bg():GS.bg;d.className='gs'+(bild?' gs-bild':'')+(GS.szene?' gs-szene':'');if(bild)d.style.setProperty('--gs-bg',`url("${new URL(bild,location.href).href}")`);d.setAttribute('role','dialog');d.setAttribute('aria-label',GS.title);
@@ -276,13 +277,22 @@ function showStart(){if(!GS)return;if(gsEl)gsEl.remove();
  if(GS.map)weg('gs-map','ic-karte','Levelkarte','',()=>{hideStart();GS.begin&&GS.begin();GS.map()});
  if(GS.daily){const dd=GS.daily();if(dd)weg('gs-daily'+(dd.done?' done':''),dd.done?'ic-check':'ic-sonne','Tagesrätsel',dd.text||'',()=>{hideStart();GS.begin&&GS.begin();gsBegun=true;dd.onClick()})}
  if(GS.free)weg('gs-free','ic-regler','Freies Spiel',GS.freeText||'',()=>{hideStart();GS.begin&&GS.begin();GS.free()});
- d.querySelector('.lm-back').onclick=()=>{snd('tap');const b=document.getElementById('back');if(b){gsBypass=true;try{b.click()}finally{gsBypass=false}}else if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+ d.querySelector('.lm-back').onclick=()=>{snd('tap');heim()};
  if(GS.szene){const cv=document.createElement('canvas');cv.className='gs-cv';cv.setAttribute('aria-hidden','true');d.prepend(cv)}
  document.body.appendChild(d);gsEl=d;if(GS.szene)GS.szene(d.querySelector('.gs-cv'),d);
  // langer Titel: kleiner setzen statt mitten im Wort umbrechen
  const h=d.querySelector('h2'),fit=()=>{if(!h.isConnected)return;h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize),n=0;while(h.scrollWidth>h.clientWidth+1&&f>22&&n++<40){f-=2;h.style.fontSize=f+'px'}};
  fit();document.fonts&&document.fonts.ready.then(fit)}
-window.GameStart={open(o){GS=o;gsBegun=false;showStart()},show:showStart,hide:hideStart,get isOpen(){return!!gsEl},get active(){return!!gs}};
+// Zur Spielkiste über den Zurück-Knopf des Spiels, damit es dabei speichert
+function heim(){const b=document.getElementById('back');if(b){gsBypass=true;try{b.click()}finally{gsBypass=false}}else if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'}
+let ausSpiel=false,weiterN=0; // ausSpiel: Karte über Zurück im Spiel geöffnet; weiterN: dort noch laufendes Level, Antippen spielt es weiter
+document.addEventListener('click',e=>{if(!GS||gsBypass||gsEl||root||fp||!e.target.closest('#back')||GS.eigen&&GS.eigen())return;
+ e.stopImmediatePropagation();e.preventDefault();snd('tap');const m=/^Level (\d+)$/.exec(GS.label?GS.label().sub:'');
+ if(!GS.map||!m){showStart();return}
+ const n=document.querySelector('.overlay:not([hidden])')?0:+m[1];mapBack=heim;GS.map();mapBack=null;if(root){document.querySelectorAll('.overlay:not([hidden])').forEach(o=>{o.hidden=true});ausSpiel=true;weiterN=n}},true);
+const anmelden=()=>window.Zurueck&&Zurueck.an({tiefe:()=>fp||root&&!ausSpiel?2:root||gsEl?1:2,
+ schritt:()=>{const b=[...document.querySelectorAll('.lm:not(.lm-out) .lm-back,.gs:not(.gs-out) .lm-back')].pop()||document.getElementById('back');b&&b.click()}});
+window.GameStart={open(o){GS=o;gsBegun=false;showStart();anmelden()},show:showStart,hide:hideStart,get isOpen(){return!!gsEl},get active(){return!!gs}};
 
 // Solange Levelkarte oder Auswahlblatt offen sind, gilt das Spiel als verdeckt (Spiele pausieren dann und malen nicht).
 window.LevelMap={open,close,get isOpen(){return!!root||!!fp||!!gsEl}};

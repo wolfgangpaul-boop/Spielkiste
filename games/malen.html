@@ -541,7 +541,8 @@ function openMap(back){
   special:n=>n<=MAIN&&n%8===0?{kind:'end'}:null,free:{onClick:()=>openHome(true)},onBack:back,onPick:n=>{Sound.play('tap');if(n!==level||won||mode!=='level')load(n);intro()}});
 }
 $('lvbtn').onclick=()=>{Sound.play('tap');openHome()}; // Menü = Startseite des Spiels
-$('back').onclick=()=>{Sound.play('tap');$('hback').click()}; // Zurück im Spiel: mit einem Tipp zur Spielkiste (speichert über hback)
+$('back').onclick=()=>{Sound.play('tap');openHome()}; // Zurück im Spiel: zur Auswahl des Spiels, von dort zur Spielkiste
+Zurueck.an({tiefe:()=>$('home').hidden||LevelMap.isOpen?2:1,schritt:()=>(document.querySelector('.lm:not(.lm-out) .lm-back')||($('home').hidden?$('back'):$('hback'))).click()});
 $('hback').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ready){layout();[...$('pal').children].forEach(b=>swatchArt(b.firstChild,+b.dataset.k));pagePal(sel)}})});
