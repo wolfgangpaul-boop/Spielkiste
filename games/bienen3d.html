@@ -13,7 +13,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="bienen3d-core.js?v=19"></script><script>
+<script src="bienen3d-core.js?v=20"></script><script>
 // Der Spielstand kommt vor dem Tal, denn er bestimmt, was schon frei ist
 (()=>{const ALT='spielkiste.bienen3d',C=BienenCore;let K=ALT;
 // Jedes Profil der Spielkiste hat seinen eigenen Hof. Der Stand aus der Zeit vor der Startseite geht an das Profil, das zuerst spielt
@@ -21,7 +21,7 @@ try{const p=JSON.parse(localStorage.getItem('spielkiste.profile'));if(p)K+='.'+p
 if(K!==ALT){const o=localStorage.getItem(ALT);if(o){if(!localStorage.getItem(K))localStorage.setItem(K,o);localStorage.removeItem(ALT)}}
 window.STANDKEY=K;if(location.hash.includes('neu')){localStorage.removeItem(K);history.replaceState(null,'',location.pathname+location.search+location.hash.replace(/-?neu/,'').replace(/^#-?$/,''))}
 let o=null;try{o=JSON.parse(localStorage.getItem(K))}catch(e){}window.STAND=C.laden(o)})()
-</script><script src="bienen3d-modelle.js?v=19"></script><script src="bienen3d-wunder.js?v=19"></script><script src="bienen3d-welt.js?v=19"></script><script src="bienen3d-karte.js?v=19"></script><script src="bienen3d-baum.js?v=19"></script>
+</script><script src="bienen3d-modelle.js?v=20"></script><script src="bienen3d-wunder.js?v=20"></script><script src="bienen3d-welt.js?v=20"></script><script src="bienen3d-karte.js?v=20"></script><script src="bienen3d-baum.js?v=20"></script>
 <style>
 /* Bienenhof als echte 3D-Szene. Regeln aus bienen3d-core.js, eigener Spielstand, hat mit games/bienen.html nichts zu tun.
    Knöpfe und Wolken sind dieselben wie in hafen3d.html, gespielt wird aber ganz anders: Gleiches zusammenschieben, den Rest machen die Bienen */
@@ -63,7 +63,6 @@ body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#bk,#wb,#wunsch,#rand,#korb,#f
 .st{display:flex;justify-content:center;gap:1px;margin:0 0 2px}.st i{width:11px;height:11px;background:url(../art/bienen3d/goldstern.webp) center/contain no-repeat;filter:brightness(0) opacity(.2)}.st i.an{filter:none}.st.gr img{width:26px;height:26px}#wahl p.klp{font-size:14px;margin:2px 0 4px}#flug b img.klein{width:26px;height:26px;margin:0}
 #kb{position:absolute;right:8px;top:calc(62px + env(safe-area-inset-top));z-index:3;display:flex;align-items:center;gap:4px;height:46px;padding:0 12px 0 6px;border:3px solid var(--lin);border-radius:999px;background:var(--creme);color:var(--lin);font:800 16px Spielschrift,serif;box-shadow:0 4px 0 var(--lin)}#kb[hidden]{display:none}#kb img{width:36px;height:36px;object-fit:contain}
 .puls{animation:puls 1s ease-in-out infinite!important}
-.reihe{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 0;margin:8px -14px 12px;font-weight:700;font-size:11.3px;line-height:1.1}.reihe img{width:52px;height:52px;object-fit:contain;display:block;margin:0 auto 1px}@media(max-height:700px){.reihe{gap:4px 0;font-size:11.3px;margin-bottom:6px}.reihe img{width:42px;height:42px}}
 /* Honigbaum-Knopf rechts, pulsiert, wenn ein Ast wachsen kann */
 #bk{position:absolute;right:8px;top:calc(118px + env(safe-area-inset-top));z-index:3;width:58px;height:58px;padding:0;border:3px solid var(--lin);border-radius:20px;background:var(--creme);box-shadow:0 4px 0 var(--lin)}#bk[hidden]{display:none}#bk img{width:50px;height:50px;object-fit:contain;display:block;margin:0 auto}#bk.puls{background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%)}
 /* Ausblick aufs Land und auf den Honigbaum: Schilder an ihrem Platz */
@@ -78,9 +77,23 @@ body:has(#start:not([hidden])) :is(#hab,#ziel,#kb,#bk,#wb,#wunsch,#rand,#korb,#f
 #korb{position:absolute;left:8px;bottom:calc(110px + env(safe-area-inset-bottom));z-index:3;width:70px;height:74px;padding:0;border:3px solid var(--lin);border-radius:22px;background:var(--creme);box-shadow:0 4px 0 var(--lin);color:var(--lin)}#korb[hidden]{display:none}#korb>img{display:block;width:56px;height:50px;object-fit:contain;margin:0 auto 2px}#korb .balk{width:46px;height:12px;margin:0 auto;box-sizing:border-box}#korb .balk i{background:#f08f1c}#korb.voll{background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%)}#korb.voll>img{width:64px;height:62px}#korb em{position:absolute;right:-8px;top:-10px;min-width:26px;height:26px;box-sizing:border-box;border:3px solid var(--lin);border-radius:13px;background:#dd5140;color:#fffaf0;font:800 15px/20px Spielschrift,serif}
 #flug .korbauf{width:120px;height:120px;z-index:3}
 #flug .auftritt{display:flex;flex-direction:column;align-items:center;z-index:2}#flug .auftritt img{width:min(150px,22vh);height:min(150px,22vh);filter:drop-shadow(0 5px 0 rgba(43,42,99,.35))}#flug .auftritt b{position:static;font-size:27px;margin-top:-6px}#flug .auftritt .kl{font-size:17px;color:var(--creme);margin-top:0}
-/* Sammlung: drei Seiten zum Umblättern */
-.reiter{display:flex;justify-content:center;gap:10px;margin:-2px 0 8px}.reiter button{width:62px;height:50px;padding:0;border:3px solid var(--lin);border-radius:16px;background:var(--creme);box-shadow:0 3px 0 var(--lin)}.reiter .an{background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%);transform:translateY(3px);box-shadow:none}.reiter img{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto}
-.faltern{display:grid;grid-template-columns:repeat(6,1fr);gap:3px 0;margin:6px -14px 12px}.faltern button{border:0;background:none;padding:0;height:52px}.faltern img{width:48px;height:48px;object-fit:contain;display:block;margin:0 auto}@media(max-height:700px){.faltern button{height:46px}.faltern img{width:42px;height:42px}.reiter button{height:44px}.reiter img{width:36px;height:36px}}
+.reihe{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 0;margin:8px -14px 12px;font-weight:700;font-size:11.3px;line-height:1.1}.reihe img{width:52px;height:52px;object-fit:contain;display:block;margin:0 auto 1px}@media(max-height:700px){.reihe{gap:4px 0;font-size:11.3px;margin-bottom:6px}.reihe img{width:42px;height:42px}}
+/* Sammlung: ganze Seiten. Falter über ihrer Landschaft, Pflanzen und Stöcke auf der Wiese, Fehlendes nur als Schatten */
+#album{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;background:#8fc653;color:var(--creme)}#album[hidden]{display:none}
+body:has(#album:not([hidden])) header.bar{z-index:8}body:has(#album:not([hidden])) :is(#hab,#ziel,#kb,#bk,#wb,#wunsch,#rand,#korb,#tipp,#wahl,#beet){visibility:hidden!important}
+#album :is(h2,h3,b,p,#albkopf>span){text-shadow:2px 0 var(--lin),-2px 0 var(--lin),0 2px var(--lin),0 -2px var(--lin),1.5px 1.5px var(--lin),-1.5px 1.5px var(--lin),1.5px -1.5px var(--lin),-1.5px -1.5px var(--lin),0 3px var(--lin)}
+#albkopf{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 60px 12px;background:#4f9a37;border-bottom:3px solid var(--lin)}#albkopf h2{margin:0 0 10px;font-size:25px;line-height:1.1;font-weight:800}#albkopf>span{position:absolute;right:14px;bottom:22px;font-weight:800;font-size:18px;white-space:nowrap}
+.reiter{display:flex;justify-content:center;gap:10px}.reiter button{width:62px;height:50px;padding:0;border:3px solid var(--lin);border-radius:16px;background:var(--creme);box-shadow:0 3px 0 var(--lin)}.reiter .an{background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%);transform:translateY(3px);box-shadow:none}.reiter img{width:42px;height:42px;object-fit:contain;display:block;margin:0 auto}
+#albseite{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+#albseite section{position:relative;flex:none;box-sizing:border-box;background:center/cover;text-align:center}#albseite section+section{border-top:3px solid var(--lin)}
+#albseite h3{margin:0;font-size:22px;line-height:1.15;font-weight:800;color:#ffd95e}#albseite p{margin:2px 0 0;font-size:17px;font-weight:700}
+.fliegt section{padding:14px 8px 20px}.faltern{display:grid;grid-template-columns:repeat(3,1fr);max-width:1240px;margin:10px auto 0}
+.faltern button{border:0;background:none;padding:0;min-width:0;height:130px;color:inherit;font:inherit;translate:0 calc((mod(var(--k),2)*2 - 1)*7px)}.faltern i{display:block;height:88px;animation:schweb 3.4s calc(var(--k)*-.77s) ease-in-out infinite alternate}.faltern img{width:88px;height:88px;object-fit:contain;filter:drop-shadow(0 7px 3px rgba(20,40,20,.35));rotate:calc((mod(var(--k)*5,7) - 3)*4deg)}
+.faltern b{display:block;font-size:16px;line-height:1.1;font-weight:800;margin-top:2px;text-wrap:balance}.faltern .fehlt i{animation:none}.fehlt img{filter:brightness(0) opacity(.38)!important}
+@keyframes schweb{from{transform:translate(-4px,5px) rotate(-3deg)}to{transform:translate(5px,-7px) rotate(4deg)}}
+#albseite .st i{width:16px;height:16px;filter:brightness(0) opacity(.42)}#albseite .st i.an{filter:drop-shadow(0 0 1px #5a3300) drop-shadow(0 1px 1px #5a3300)}#albseite.steht section{background-position:32% 40%;flex:1 0 auto;display:flex;align-items:center;justify-content:center;padding:18px 8px 28px}.wiesn{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 4px;width:100%;max-width:1100px}.ding{min-height:134px}.ding>img{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 5px 2px rgba(20,40,20,.35));display:block;margin:0 auto}.ding b{display:block;font-size:16px;line-height:1.1;font-weight:800;margin:0 0 3px}#album .st{gap:2px}#album .st i{width:17px;height:17px}#album .st i:not(.an){filter:brightness(0) opacity(.38)}
+@media(min-width:800px){.fliegt section{padding:20px 20px 30px;min-height:300px}.faltern{grid-template-columns:repeat(6,1fr);margin-top:26px}.faltern button{height:160px;translate:0 calc((mod(var(--k),2)*2 - 1)*18px)}.faltern i{height:118px}.faltern img{width:118px;height:118px}.faltern b{font-size:18px}.wiesn{grid-template-columns:repeat(5,1fr);gap:26px 10px}.ding>img{width:124px;height:124px}.ding b{font-size:18px}.ding{min-height:176px}}
+@media(max-width:374px){#albkopf h2{font-size:20px;margin-bottom:12px}#albkopf .reiter{margin-right:38px;margin-top:3px}#albkopf>span{right:10px;font-size:16px}.faltern b,.ding b{font-size:14px;letter-spacing:-.2px}}@media(prefers-reduced-motion:reduce){.faltern i{animation:none}}
 /* Unten drei Knöpfe: Blume, Stock, Wiese */
 #beet{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:center;padding:0 8px calc(14px + env(safe-area-inset-bottom));pointer-events:none}#beet.zu{visibility:hidden}
 #karten{display:flex;gap:10px}#karten button{pointer-events:auto;touch-action:none;width:112px;height:88px;padding:4px 2px 5px;border:3px solid var(--lin);border-radius:24px;color:var(--lin);background:linear-gradient(#ffdf6e 48%,var(--sonne) 48%);box-shadow:0 5px 0 var(--lin);font:800 17px/1 Spielschrift,serif}#karten button[hidden]{display:none}#karten button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--lin)}
@@ -106,10 +119,11 @@ body:has(#lade:not(.weg)) #buehne>:not(#lade,#cv){visibility:hidden!important}
 <button id="bk" hidden aria-label="Honigbaum"><img src="../art/bienen3d/baum.webp" alt=""></button><button id="wb" hidden aria-label="Das große Bauwerk"></button><button id="wabe" hidden></button><button id="wunsch" hidden aria-label="Rosas Wunsch"></button><button id="rand" hidden aria-label="Im Hof wartet etwas"></button><button id="korb" hidden></button><div id="schilder" hidden></div>
 <div id="tipp" hidden><img src="../art/bienen3d/rosa.webp" alt="Rosa"><span></span></div>
 <div id="beet"><div id="karten"></div></div>
+<section id="album" hidden><div id="albkopf"></div><div id="albseite"></div></section>
 <section id="wahl" hidden><svg id="wolke" aria-hidden="true"></svg><div id="inhalt"></div></section>
 <section id="start" hidden><h1>Bienenhof</h1><div id="sw"><button id="weiter">Weiterspielen</button><button id="vorn">Neues Spiel</button></div><div id="sf" hidden><p>Willst du von vorn anfangen?<br>Dein jetziges Tal ist dann weg.</p><button id="ja">Von vorn anfangen</button><button id="nein">Tal behalten</button></div></section>
 <div id="flug"></div>
 </main>
-<script src="bienen3d.js?v=19"></script>
+<script src="bienen3d.js?v=20"></script>
 </body>
 </html>
