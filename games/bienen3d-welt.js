@@ -76,7 +76,8 @@ function boden(s){const neu=!BC;let g;if(neu){lagen();[BC]=lage();BT=new T.Canva
  for(const{f,i}of E)if(!s.feld[i]){g.fillStyle='rgba(78,146,58,.55)';klecks(g,f.x,f.y,84,78,i*1.7)}
  for(const[r,a]of[[110,.16],[105,.32],[100,.48],[95,.64],[90,.8],[85,1]])for(const{f,i}of E)if(s.feld[i]){g.fillStyle='#'+CO.set(GRUND).lerp(C2.set(TON[C.K.boden[i]][0]),a).getHexString();klecks(g,f.x,f.y,r,r*.93,i*1.7)}
  // Mit jeder neuen Blume wird die offene Wiese bunter: kleine Streublumen in allen Farben, die schon geblüht haben
- for(const{f,i}of E)if(s.feld[i]){let q=i*733+5;const R=()=>(q=q*16807%2147483647)/2147483647;R();for(let k=0,n=4+s.best*5;k<n;k++){const a=R()*6.3,r=Math.sqrt(R())*88,x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r*.9,c=BUNT[Math.floor(R()*s.best)];g.fillStyle=c;for(let m=0;m<4;m++){g.beginPath();g.arc(x+[-3,3,0,0][m],y+[0,0,-3,3][m],2.7,0,7);g.fill()}g.fillStyle='#fff6c9';g.beginPath();g.arc(x,y,1.8,0,7);g.fill()}}
+ const eng=Math.max(0,Math.min(1,(s.feld.filter(f=>f&&f!==1).length-9)/9)); // im vollen Tal weniger, sonst flimmert der Boden zwischen den Beeten
+ for(const{f,i}of E)if(s.feld[i]){let q=i*733+5;const R=()=>(q=q*16807%2147483647)/2147483647;R();for(let k=0,n=Math.round((4+s.best*5)*(1-.88*eng));k<n;k++){const a=R()*6.3,r=Math.sqrt(R())*88,x=f.x+Math.cos(a)*r,y=f.y+Math.sin(a)*r*.9,c=BUNT[Math.floor(R()*s.best)];g.fillStyle=c;for(let m=0;m<4;m++){g.beginPath();g.arc(x+[-3,3,0,0][m],y+[0,0,-3,3][m],2.7,0,7);g.fill()}g.fillStyle='#fff6c9';g.beginPath();g.arc(x,y,1.8,0,7);g.fill()}}
  // Beete, jedes für sich
  for(const[w,a]of[[1,.55],[.84,.8]]){g.globalAlpha=a;for(const{f,i}of E)if(s.feld[i]&&s.feld[i].b){g.fillStyle=TON[C.K.boden[i]][1];klecks(g,f.x,f.y+3,72*w,65*w,i*2.3)}}g.globalAlpha=1;
  g.setTransform(1,0,0,1,0,0);if(neu)g.drawImage(OBEN,0,0);else{const q=[(FX-TX)*TK,(FY-TY)*TK,FW*TK,FH*TK];g.drawImage(OBEN,...q,...q)}g.restore();
