@@ -258,7 +258,7 @@ window.FreePlay={open:fpOpen,close:()=>fpClose(false),get isOpen(){return!!fp}};
 // szene(canvas, el): das Spiel malt sein Startbild selbst mit seinen eigenen Teilen (Titel, Bahn, Mauer) hinter die Knöpfe; bg darf eine Funktion sein.
 // play = erster Start, resume = Weiterspielen danach (z. B. nach einem Sieg gleich das nächste Level)
 // Drei klar getrennte Wege: Weiterspielen (Level), Levelkarte, Freies Spiel (und ggf. Tagesrätsel).
-// Er ist das Menü des Spiels: Knopf „Menü“ im Spiel und Zurück in der Levelkarte führen hierher.
+// Er ist das Menü des Spiels, einen eigenen Knopf „Menü“ gibt es im Level nicht (DESIGN.md: keine zwei Wege zum selben Ziel).
 // Zurück im Spiel, auf der Levelkarte und im Freien Spiel führt immer hierher, Zurück von hier zur Spielkiste.
 // eigen:()=>true, wenn der Zurück-Knopf gerade etwas anderes schließt.
 function hideStart(){if(!gsEl)return;const e=gsEl;gsEl=null;e.classList.add('gs-out');setTimeout(()=>e.remove(),220)}
