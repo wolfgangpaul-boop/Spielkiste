@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../levelmap.js"></script>
+<script src="../hilfe.js"></script>
 <style>
 body{display:flex;flex-direction:column;background:#173f22;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none}
 #stage{flex:1;display:flex;align-items:flex-start;justify-content:center;overflow:hidden;touch-action:none;position:relative}
@@ -34,6 +35,7 @@ header #snd{flex:none;padding:0}
 @media (hover:hover) and (pointer:fine){footer.bar.zone{display:none}}
 header .ttl span{white-space:nowrap}
 @media(max-width:390px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}header #snd{min-width:46px}header .ttl b{font-size:22px}header .ttl span{font-size:14px}}
+html[data-skin=steine] .bar .btn.gs-hilfe:not(#bh):not(#bd){margin-left:auto}
 </style>
 </head>
 <body>
@@ -733,14 +735,16 @@ function szene(cv,el){
  const vorrat=new Map(),stein=(z,im,x,y,w,h,f=BODY)=>{const D=P.d,kl=[im.src||im.nr,w|0,h|0].join();let o=vorrat.get(kl);if(!o){o=document.createElement('canvas');o.width=Math.ceil(w*D);o.height=Math.ceil(h/f*D);const g=o.getContext('2d');g.scale(D,D);teile(g,im,0,0,w,h,f);vorrat.set(kl,o)}z.drawImage(o,x,y,o.width/D,o.height/D)},
   teile=(g,im,x,y,w,h,f)=>{const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=h/(ih*f),e=40,E=Math.min(e*k,w/2);g.drawImage(im,0,0,e,ih,x,y,E,ih*k);g.drawImage(im,e,0,iw-2*e,ih,x+E-.5,y,w-2*E+1,ih*k);g.drawImage(im,iw-e,0,e,ih,x+w-E,y,E,ih*k)};
  function bau(){
-  const z=art('ziegel'),w=el.clientWidth,h=el.clientHeight,d=Math.min(devicePixelRatio||1,3),B=el.querySelector('.gs-play').getBoundingClientRect(),Z=el.querySelector('.lm-back').getBoundingClientRect(),O=el.getBoundingClientRect();
-  if(!z||!w)return false;const k=[w,h,d,world,B.top|0,Z.right|0,document.fonts?document.fonts.status:''].join();if(k===key)return true;key=k;
+  const z=art('ziegel'),w=el.clientWidth,h=el.clientHeight,d=Math.min(devicePixelRatio||1,3),B=el.querySelector('.gs-play').getBoundingClientRect(),Z=el.querySelector('.lm-back').getBoundingClientRect(),A=el.querySelector('.gs-hilfe').getBoundingClientRect(),O=el.getBoundingClientRect();
+  if(!z||!w)return false;const k=[w,h,d,world,B.top|0,Z.right|0,A.left|0,document.fonts?document.fonts.status:''].join();if(k===key)return true;key=k;
   cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';wand=document.createElement('canvas');wand.width=cv.width;wand.height=cv.height;const g=wand.getContext('2d');g.setTransform(d,0,0,d,0,0);P.d=d;vorrat.clear();
   const G=5,bw=Math.min(88,(w-34)/6-G),bh=Math.max(40,Math.min(62,bw*.8)),top=Z.bottom-O.top+G,platz=B.top-O.top-top,n=Math.max(3,Math.min(5,Math.floor(platz*.62/(bh+G)))),F=[CLR.r,CLR.o,CLR.y,CLR.g,CLR.b],r=rng(5),lx=w*.5;
   const kopf=mauer(BGN[WORLDS[world].amb]),farb=f=>{const o=tinted(z,f,.4);o.nr=f;return o};if(!kopf){key='';return false}
   g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=5*d;g.shadowOffsetY=3*d;
-  // oberste Reihe: hier sitzt der Zurück-Knopf als Stein in der Mauer
-  for(let x=Z.right-O.left+G,y=Z.top-O.top,q=bw*1.6;x<w;x+=q+G)stein(g,kopf,x,y,q,Z.height,1);
+  // oberste Reihe: hier sitzen „Zurück“ und „So geht’s“ als Steine in der Mauer, dazwischen füllen gleich lange Steine die Lücke
+  {const x0=Z.right-O.left+G,y=Z.top-O.top,frei=A.left-O.left-x0,m=Math.max(1,Math.round(frei/(bw*1.6+G))),q=frei/m-G;
+   for(let i=0;i<m;i++)stein(g,kopf,x0+i*(q+G),y,q,Z.height,1);
+   for(let x=A.right-O.left+G;x<w;x+=bw*1.6+G)stein(g,kopf,x,y,bw*1.6,Z.height,1)}
   const wort=['Stein','schlag'],erst=n>3?1:0;
   for(let i=0;i<n;i++){const y=top+i*(bh+G),W2=wort[i-erst],col=F[i],len=W2?W2.length:0,br=len*(bw+G)-G,x0=(w-br)/2,lang=bw*1.7;
    if(W2){for(let x=x0-G-lang;x>-lang;x-=lang+G)stein(g,farb(col),x,y,lang,bh);for(let x=x0+br+G;x<w;x+=lang+G)stein(g,farb(col),x,y,lang,bh);
@@ -760,7 +764,38 @@ Sound.song({bpm:120,mel:[76,79,83,79,76,0,74,72,74,0,76,0,72,0,0,0,72,76,79,76,7
 if(save.fp)fcfg={...fcfg,...save.fp};
 fit();level=save.mode==='free'&&isFree(save.fseed||0)?save.fseed:save.level||1;build(level);pad={x:W/2,w:86,tx:W/2,vx:0,sq:0};balls=[{x:W/2,y:PY-BR-1,vx:0,vy:0,sq:0}];hud();requestAnimationFrame(loop);
 if(document.fonts)document.fonts.ready.then(()=>{spr={}});
-GameStart.open({title:'Steinschlag',bg:()=>'../assets/steine/'+BGN[WORLDS[world].amb]+'.webp',szene,label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1)},map:()=>openMap(),free:()=>{build(level);openFree()}});
+// ---------- Anleitung zum Nachschlagen: kurze Aufnahmen aus dem Spiel ----------
+const film=(f,n,t)=>({film:'../art/hilfe/steine-'+f+'.webp',t,n});
+const HILFE=[
+ {ueber:'Bedienung'},
+ film('finger','Mit dem Finger','Wische unten auf dem grünen Feld nach links und rechts, der Schläger fährt mit. Lässt du los, fliegt der Ball weg.'),
+ film('maus','Mit der Maus','Der Schläger folgt der Maus. Mit einem Klick fliegt der Ball weg. Mit den Pfeiltasten und der Leertaste geht es auch.'),
+ film('richtung','Den Ball lenken','Trifft der Ball die Mitte des Schlägers, fliegt er gerade hoch. Je weiter außen er auftrifft, desto schräger fliegt er.'),
+ {ueber:'Darum geht es'},
+ film('leben','Leben','Räum alle Steine weg und lass den Ball nicht unten hinausfallen, das kostet ein Leben. Du hast drei. Ohne Verlust bekommst du drei Sterne, mit einem verlorenen Leben zwei.'),
+ {ueber:'Die Steine'},
+ film('hart','Harte Steine','Steine mit Nieten brauchen zwei Treffer. Nach dem ersten haben sie einen Riss.'),
+ film('granit','Granit','Die braungrauen Steine halten drei Treffer aus.'),
+ film('stahl','Stahl','Stahl geht nicht kaputt. Du musst ihn auch nicht wegräumen, spiel einfach daran vorbei.'),
+ film('bombe','Bombe','Sie reißt alle Steine rundherum mit. Viele Steine hintereinander ohne den Schläger geben mehr Punkte.'),
+ film('geschenk','Geschenk','Daraus fällt immer ein Extra. Fang es mit dem Schläger auf.'),
+ film('kugel','Stein mit Kugeln','Er bringt einen zusätzlichen Ball. Ein Leben verlierst du erst, wenn alle Bälle weg sind.'),
+ film('tor','Tore','Fliegt der Ball in ein Tor, kommt er aus dem anderen wieder heraus.'),
+ film('wandern','Wandernde Reihen','Manche Reihen fahren hin und her. Ziel dorthin, wo sie gleich sein werden.'),
+ film('boss','Der Steinriese','Er wartet in jedem zehnten Level. Triff ihn, bis sein Balken leer ist, und weiche den Steinen aus, die er wirft. Ein Treffer lähmt den Schläger kurz.'),
+ {ueber:'Die Extras'},
+ film('breit','Breiter Schläger','Der Schläger ist eine Weile länger.'),
+ film('mehrfach','Mehrfachball','Aus jedem Ball werden drei.'),
+ film('zeitlupe','Zeitlupe','Der Ball fliegt eine Weile langsamer.'),
+ film('feuer','Feuerball','Der Ball fliegt durch die Steine hindurch, statt abzuprallen.'),
+ film('laser','Laser','Der Schläger schießt von selbst nach oben.'),
+ film('kleben','Ball bleibt kleben','Der Ball bleibt am Schläger hängen. Fahr an die richtige Stelle und lass los.'),
+ film('netz','Netz','Es fängt den Ball einmal auf, wenn du ihn verpasst.'),
+ film('herz','Extraleben','Du bekommst ein Leben dazu.'),
+ {ueber:'Was es noch gibt'},
+ film('frei','Freies Spiel','Hier stellst du Tempo, Leben, Schläger, Steine, Extras und die Welt selbst ein.')
+];
+GameStart.open({title:'Steinschlag',hilfe:()=>Hilfe.open({bg:'../assets/steine/wiese.webp',hoch:1.09,teile:HILFE}),bg:()=>'../assets/steine/'+BGN[WORLDS[world].amb]+'.webp',szene,label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1)},map:()=>openMap(),free:()=>{build(level);openFree()}});
 if(location.hash==='#test')window.TEST={get:()=>({state,level,score,lives,balls,pad,bricks,alive:alive(),T,stuck}),win:()=>levelWon(),start,power,setPad:x=>pad.tx=x,launch};
 }
 </script>
