@@ -77,7 +77,7 @@ B.TH.schlBild=(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0
 let treib;B.tisch=()=>{kakteen();zug();schlucht();bauten();K.ziele(lampion,'#ffc45a');
  K.drehschild(29,300,g=>{netz(farbe(new T.RoundedBoxGeometry(26,18,1.8,3,.7),'#a8713f'),M.lack,{in:g});const s=new T.Shape();for(let i=0;i<10;i++){const a=i/10*TAU+PI/2,r=i%2?3:7;s[i?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}for(const e of[-1,1]){const q=netz(new T.ExtrudeGeometry(s,{depth:.8,bevelEnabled:false}),M.gold,{in:g,wirf:false});q.position.z=e>0?1:-1.8}});
  treib=K.treiben(new T.SphereGeometry(.8,5,4),std({color:0xffd9a0,roughness:.8,emissive:0xffa050,emissiveIntensity:.3}),36,{vy:-7,vx:34,hoch:70});
- K.rueckwand({name:'Wüstenrallye',src:'../assets/flipper/wueste.webp',f:['#ff9a5a','#e8b060'],rand:'#5a1410',schrift:['#fffbe0','#ffd257','#ff7a2a'],bild:(g,im,w,h)=>g.drawImage(im,0,0,720,250,0,0,w,h)})};
+ };
 let ruck=0,friss=0,spuck=0,hub=0,dampf=0;const wolken=[];
 RP.fxHook=n=>{if(n==='kitzel'){ruck=1;hub=1;dampf=1}else if(n==='wach'){B.show('hoch',1.8);dampf=1.6}else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1;RP.fx('firework',162,290)}};
 B.bild=(dt,G)=>{const t=B.uhr;B.dunkel=mix(B.dunkel,friss>0?.6:0,Math.min(1,dt*4));K.zieleBild(dt,G);K.schildBild(G);treib(dt*(G.mb==='finale'?5:1));

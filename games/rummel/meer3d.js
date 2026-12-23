@@ -178,12 +178,7 @@ let blasen,BL;function blasenBau(){const n=30;blasen=new T.InstancedMesh(new T.S
 for(const m of[schalM])B.belicht(m);
 B.TH.schlBild=(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#ff9a3c');q.addColorStop(1,'#f0452f');g.fillStyle=q;g.fillRect(0,0,w,h);g.save();g.translate(2,96);for(let i=0;i<7;i++){g.fillStyle=i%2?'rgba(255,236,180,.55)':'rgba(255,255,255,.12)';g.beginPath();g.moveTo(0,0);g.arc(0,0,120,-PI/2+i*.2,-PI/2+i*.2+.2);g.fill()}g.restore();g.strokeStyle='#fff0c4';g.lineWidth=2;g.beginPath();g.moveTo(5,14);g.lineTo(5,91);g.lineTo(39,105);g.closePath();g.stroke()};
 // Rückwand mit dem Namen des Tisches
-function rueckwand(){const w=RP.W+30,h=250,s=B.schild(w,h,(g)=>{},3),g=s.g,mal=()=>{const v=g.createLinearGradient(0,0,0,h);v.addColorStop(0,'#0a3d78');v.addColorStop(1,'#1fb4d4');g.fillStyle=v;g.fillRect(0,0,w,h);if(riff.naturalWidth)g.drawImage(riff,0,0,720,419,0,0,w,h);
-  g.font='900 46px Spielschrift,serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#062a4c';g.strokeText('Meeresgrund',w/2,h-42);const q=g.createLinearGradient(0,h-64,0,h-20);q.addColorStop(0,'#fff6cf');q.addColorStop(.5,'#ffd057');q.addColorStop(1,'#f08a2a');g.fillStyle=q;g.fillText('Meeresgrund',w/2,h-42);s.t.needsUpdate=true};
- mal();riff.addEventListener('load',mal);if(document.fonts)document.fonts.ready.then(mal);
- const m=new T.MeshBasicMaterial({map:s.t,toneMapped:false}),q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.set(RP.W/2,h/2,-9);scene.add(q);B.wandM=m;
- netz(new T.RoundedBoxGeometry(w+6,5,6,3,2),M.chrom,{wirf:false}).position.set(RP.W/2,h+1,-9)}
-B.tisch=()=>{quallenBau();schmuck();truhe();nautilusBau();anzeigen();kraken();blasenBau();rueckwand()};
+B.tisch=()=>{quallenBau();schmuck();truhe();nautilusBau();anzeigen();kraken();blasenBau()};
 const mB=new T.Matrix4();let kitz=0,ruck=0,friss=0,spuck=0,wachS=0,schl=1;
 RP.fxHook=n=>{if(n==='kitzel'){kitz=.9;ruck=1}else if(n==='wach')B.show('hoch',1.8);else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1}};
 B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;B.dunkel=mix(B.dunkel,friss>0?.75:0,Math.min(1,dt*4));

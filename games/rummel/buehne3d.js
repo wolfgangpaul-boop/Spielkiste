@@ -131,11 +131,11 @@ function waende(){const kante=(r,h)=>[[r,0],[r,h-1.6],[r*.82,h-.5],[r*.45,h],[-r
  for(const[x,z]of[[37,556],[339,556]])B3.pfosten(x,z,4.4);for(const[x,z]of B3.NASEN||[[57,357],[319,357],[108,353],[236,347],[277,353]]){rein(M.gummi,at(new T.TorusGeometry(5.6,2.6,10,22),x,10,z,PI/2));rein(M.gold,at(dreh([[0,3.4],[2.6,2.8],[4.4,0]],18),x,H,z))}
  // Tore: Drahtbügel
  for(const t of[TB.loopGate,TB.plungeGate])rein(M.chrom,rohr([[t.ax,2,t.ay],[t.ax,20,t.ay],[(t.ax+t.bx)/2,24,(t.ay+t.by)/2],[t.bx,20,t.by],[t.bx,2,t.by]],1,6))}
-// Gehäuse: Seitenwangen mit Chromleiste, Rückwand, Schürze unten
+// Gehäuse: Seitenwangen mit Chromleiste, Kopfleiste, Schürze unten
 function kasten(){const c=TH.tisch;
  for(const s of[-1,1]){const x=s<0?-15:W+15;rein(M.lack,at(new T.RoundedBoxGeometry(24,64,HT+90,3,4),x,-2,HT/2-5),c);rein(M.dunkelblech,at(new T.RoundedBoxGeometry(13,6,HT+92,3,3),x,32,HT/2-5));rein(M.chrom,at(new T.CylinderGeometry(1.5,1.5,HT+92,8),x-s*6,34.6,HT/2-5,PI/2));
   for(let z=30;z<HT;z+=130)rein(M.gold,at(dreh([[0,2],[2.2,1.6],[3,0]],14),x,35.4,z))}
- rein(M.lack,at(new T.RoundedBoxGeometry(W+54,80,16,3,4),W/2,8,-18),c);rein(M.chrom,at(new T.RoundedBoxGeometry(W+54,6,12,3,3),W/2,49,-18));
+ rein(M.lack,at(new T.RoundedBoxGeometry(W+54,64,16,3,4),W/2,-2,-18),c);rein(M.chrom,at(new T.RoundedBoxGeometry(W+54,5,9,2,3),W/2,32,-18));
  // Schürze: schräges Schild unter den Flippern, links Hinweistext, rechts Abschuss
  const sc=new T.Shape();sc.moveTo(12,HT+50);sc.lineTo(12,HT-64);sc.lineTo(104,HT-34);sc.lineTo(272,HT-34);sc.lineTo(362,HT-64);sc.lineTo(362,HT+50);sc.lineTo(12,HT+50);
  const g=new T.ExtrudeGeometry(sc,{depth:9,bevelEnabled:true,bevelSize:2.5,bevelThickness:2.5,bevelSegments:4});g.applyMatrix4(new T.Matrix4().makeRotationX(PI/2));g.translate(0,22,0);const I=index(g);rein(M.lack,I,c);
@@ -214,9 +214,9 @@ function abschuss(){const P=[];for(let i=0;i<=150;i++){const a=i/150*TAU*10;P.pu
  mess=schild(12,120,()=>{},4);mess.m=new T.Mesh(new T.PlaneGeometry(12,120),new T.MeshBasicMaterial({map:mess.t,transparent:true,toneMapped:false,depthWrite:false}));mess.m.rotation.x=-PI/2;mess.m.position.set(TB.plunger.x,24,HT-142);mess.m.renderOrder=5;scene.add(mess.m)}
 // Hinweis auf der Schürze
 let hin,hinK='';
-function hinweis(){hin=schild(236,38,()=>{},5);const m=new T.Mesh(new T.PlaneGeometry(236,38),new T.MeshBasicMaterial({map:hin.t,transparent:true,toneMapped:false,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(188,26,HT-14);m.renderOrder=2;scene.add(m);hin.m=m}
+function hinweis(){hin=schild(236,38,()=>{},5);const m=new T.Mesh(new T.PlaneGeometry(236,38),new T.MeshBasicMaterial({map:hin.t,transparent:true,toneMapped:false,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(188,26,HT-20);m.renderOrder=2;scene.add(m);hin.m=m}
 const HTX=()=>{const G=RP.G,k=RP.kbd;if(RP.tour)return[k?'Taste drücken zum Spielen':'Tippen zum Spielen',''];if(G.state==='plunge')return G.pull?[k?'Pfeil hoch nimmt Kraft weg':'Runter ist stärker, hoch sanfter',k?'Esc bricht ab':'Ganz zurück bricht ab']:[k?'Leertaste halten':'Tippen und halten','Kurz ist sanft, lang ist stark'];
- if(G.state==='play'&&G.ball===1&&S.time<9&&!k)return['Links tippen      Rechts tippen',''];return[(RP.TH||{}).title||'Rummelplatz','']};
+ if(G.state==='play'&&G.ball===1&&S.time<9&&!k)return['Links tippen      Rechts tippen',''];return['','']};
 function hinUpd(){const[a,b]=HTX(),k=a+b;if(k===hinK)return;hinK=k;hin.mal((g,w,h)=>{g.textAlign='center';g.textBaseline='middle';const f=(t,y,s,c)=>{g.font='800 '+s+'px Spielschrift,serif';while(g.measureText(t).width>w-8&&s>7){s-=.5;g.font='800 '+s+'px Spielschrift,serif'}g.fillStyle='rgba(0,16,24,.75)';g.fillText(t,w/2,y+1);g.fillStyle=c;g.fillText(t,w/2,y)};if(b){f(a,11,16,'#fff3d2');f(b,28,12.5,'#ffd98a')}else f(a,18,17,'#ffe3a0')})}
 // Punkte, die aufsteigen
 const POP=Array.from({length:6},()=>{const s=schild(110,30,()=>{},4),m=new T.Mesh(new T.PlaneGeometry(110,30),new T.MeshBasicMaterial({map:s.t,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));m.renderOrder=9;m.visible=false;scene.add(m);return{s,m,t:9}});let popI=0;
@@ -233,7 +233,7 @@ B3.stimmung=G=>{const u=B3.uhr||0;
  if(G.lock)return[TH.wach||'#ff6a4a',1.5+.6*Math.sin(u*4.2),.34];
  if(G.mode)return[RP.druck.P.rideCols[G.mode.i],1.6,.55];return[TH.gi,1.25,.8]};
 function stimmen(dt){const[c,g,h]=B3.stimmung(RP.G),s=Math.min(1,dt*6);zielF.copy(fc(c));if(c!==TH.gi)zielF.lerp(warm,.12);AN.g=mix(AN.g??g,g,s);AN.h=mix(AN.h,h,s);const f=giU.uGc.value,k=TH.giI*AN.g;f.r=mix(f.r,zielF.r*k,s);f.g=mix(f.g,zielF.g*k,s);f.b=mix(f.b,zielF.b*k,s);
- const q=AN.h*(1-.5*B3.dunkel);key.intensity=TH.keyI*q;hemi.intensity=TH.hemi*q;scene.environmentIntensity=TH.env*(.35+.65*q);B3.hell=q;if(B3.wandM)B3.wandM.color.setScalar(.45+.55*q)}
+ const q=AN.h*(1-.5*B3.dunkel);key.intensity=TH.keyI*q;hemi.intensity=TH.hemi*q;scene.environmentIntensity=TH.env*(.35+.65*q);B3.hell=q}
 function lichtspiel(dt){stimmen(dt);let a=1,b=1,c=1;if(show){show.t+=dt;const u=show.t/show.d;if(u>=1)show=null;else{const e=1-u;if(show.art==='blitz'){const q=.5+.5*Math.cos(show.t*15);a=b=c=mix(1,.5+.9*q,e)}else if(show.art==='hoch'){const w=o=>mix(1,.3+1.6*Math.exp(-Math.pow((((show.t*1.5-o)%1+1)%1-.5)*4,2)),Math.min(1,e*2.5));a=w(0);b=w(.28);c=w(.56)}}}
  const k=1-B3.dunkel,s=Math.min(1,dt*22);B3.gi.lerp(giZ.set(a*k,b*k,c*k),s);M.birne.emissiveIntensity=.35+1.15*(B3.gi.x+B3.gi.y+B3.gi.z)/3}
 // Welle über alle Einsätze, 0 bis 1
@@ -245,21 +245,19 @@ const LAUF={};function lauflicht(dt){const G=RP.G;for(const id in TB.ramps){cons
   for(let i=0;i<n;i++){const s=(q.p+i*L/n)%L,e=Math.min(1,s/20,(L-s)/20)*q.a;for(let k=0;k<3;k++){const t=s-k*9;if(t<2)continue;const p=RP.at(r.path,t),l=hyp(p[2],p[3])||1;for(const w of[-14.5,14.5])licht(c,p[0]-p[3]/l*w,HO[id](t)+17,p[1]+p[2]/l*w,9-k*1.8,e*(.75-k*.22))}}}}
 
 // ---------- Kamera ----------
-const NEIG=.50,FOV=22,kam=new T.PerspectiveCamera(FOV,1,200,6000);qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));
-const cam=RP.cam;let vh=800,breit=0,hoehe=0,dpr=1;const maxY=0,UNT=HT+12,HI=-14,MX0=191;
-// Der ganze Tisch passt immer ins Bild: unten stößt er an den Rand, oben ist Platz für die Rückwand
-function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const f=FOV*PI/360,tf=Math.tan(f),c=Math.cos(NEIG),s=Math.sin(NEIG);
- // Kamera über Punkt p auf der Platte: Abstand d entlang der Blickrichtung
- const setz=d=>{kam.position.set(MX0,d*c,0+d*s);kam.rotation.set(-PI/2+NEIG,0,0);kam.updateProjectionMatrix();kam.updateMatrixWorld()};
- const v=new T.Vector3(),pr=(x,y,z)=>v.set(x,y,z).project(kam);let lo=600,hi=6000;
- for(let i=0;i<40;i++){const d=(lo+hi)/2;setz(d);const u=pr(MX0,0,UNT-400).y,o=pr(MX0,w>h*.62?B3.RUECK+26:B3.RUECK,HI-400).y,br=Math.abs(pr(MX0+212,20,UNT-400).x);if(br<1&&(o-u)<2)hi=d;else lo=d}
- setz(hi);let a=-900,b=900;for(let i=0;i<40;i++){const z=(a+b)/2;kam.position.z=hi*s+z;kam.updateMatrixWorld();if(pr(MX0,0,UNT).y<-1)a=z;else b=z}
- {const o=pr(MX0,B3.RUECK,HI).y,rest=1-o;if(rest>0&&w>h*.7)kam.position.z-=0}
- kam.userData.z=kam.position.z;vh=HT}
+let NEIG=.50;const FOV=22,kam=new T.PerspectiveCamera(FOV,1,200,6000);qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));
+const cam=RP.cam;let vh=800,breit=0,hoehe=0,dpr=1;const maxY=0,UNT=HT-3,HI=-25,OBEN=36,MX0=191,BR=211;
+// Der ganze Tisch passt immer ins Bild: unten stößt er an den Rand, oben an die Kopfleiste. Auf hohen Bildschirmen schaut die Kamera steiler, dann füllt er sie auch in der Höhe
+function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const v=new T.Vector3(),pr=(x,y,z)=>v.set(x,y,z).project(kam);
+ const setz=(d,z=0)=>{kam.position.set(MX0,d*Math.cos(NEIG),d*Math.sin(NEIG)+z);kam.rotation.set(-PI/2+NEIG,0,0);kam.updateProjectionMatrix();kam.updateMatrixWorld()};
+ // Unterkante der Platte an den unteren Bildrand schieben
+ const unten=d=>{let a=-900,b=900;for(let i=0;i<30;i++){const z=(a+b)/2;setz(d,z);if(pr(MX0,0,UNT).y<-1)a=z;else b=z}};
+ const passt=()=>{let lo=600,hi=6000;for(let i=0;i<26;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR,20,HT/2).x<1&&pr(397,0,HT-30).x<1&&pr(MX0,OBEN,HI).y<1)hi=d;else lo=d}unten(hi);return 1-pr(MX0,OBEN,HI).y};
+ for(NEIG=.5;passt()>.012&&NEIG>.24;)NEIG-=.02;
+ qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));kam.userData.z=kam.position.z;vh=HT}
 function kamera(dt){cam.y=0;RP.tour=null;if(cam.shake>0){cam.sx=(Math.random()-.5)*cam.shake;cam.sy=(Math.random()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-dt*30)}else cam.sx=cam.sy=0;
  kam.position.x=MX0+cam.sx;kam.position.z=kam.userData.z+cam.sy;
  key.target.position.set(W/2,0,HT/2);key.position.set(W/2-260,640,HT/2-300);const s=key.shadow.camera;if(!s._v){s._v=1;s.left=-300;s.right=300;s.top=470;s.bottom=-470;s.near=100;s.far=1500;s.updateProjectionMatrix()}}
-B3.RUECK=60;
 B3.kam=kam;
 
 // ---------- Effekte ----------

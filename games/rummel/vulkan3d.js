@@ -96,7 +96,7 @@ B.TH.schlBild=(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0
 let treib;B.tisch=()=>{brockenBau();vulkan();felsBau();drache();bauten();K.ziele(kristall,'#d9a8ff');
  K.drehschild(347,300,g=>{netz(farbe(new T.RoundedBoxGeometry(26,18,2.4,3,1),'#6a587c'),M.lack,{in:g});for(const s of[-1,1]){const q=netz(new T.ConeGeometry(3.6,9,4),std({color:0xffa02e,emissive:0xff5a10,emissiveIntensity:.8}),{in:g,wirf:false});q.position.set(s*5,0,1.4);q.scale.z=.4}});
  treib=K.treiben(new T.SphereGeometry(1.1,6,5),new T.MeshBasicMaterial({color:0xff9a3a,toneMapped:false}),30,{vy:20,vx:3,hoch:120});
- K.rueckwand({name:'Vulkan',src:'../assets/flipper/vulkan.webp',f:['#ff8a4a','#5a1c3a'],rand:'#3a0a14',schrift:['#fff3b0','#ffb52e','#ff4a1c'],bild:(g,im,w,h)=>g.drawImage(im,0,0,720,250,0,0,w,h*.99)})};
+ };
 let ruck=0,friss=0,spuck=0,feuer=0,stueck=0;
 RP.fxHook=n=>{if(n==='kitzel'){ruck=1;feuer=Math.max(feuer,.25)}else if(n==='wach'){B.show('hoch',1.8);ruck=1.4;stueck=1;RP.fx('firework',150,300)}else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;feuer=1}else if(n==='brenn')B.show('blitz',.7)};
 const flamme=(x,y,z,r,a)=>{licht('#ff5a14',x,y,z,r,a*.7);licht('#ffc24a',x,y+r*.1,z,r*.55,a)};

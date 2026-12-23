@@ -67,7 +67,7 @@ html.t3 body .overlay .box .btn:active{transform:translateY(2px)!important;filte
 .t3 .rpside h3{color:#ffe3a0}.t3 .rpjob.now{color:#ffd98a}.t3 .rpjob{opacity:.85}.t3 .rpjob.on i{background:#ffc94d;border-color:#ffc94d;color:#4a2608}
 .t3 .rpkey{background:none;border-image:${U('taste-blau')} 108 fill/15px;color:#fff;box-shadow:none;padding:6px 14px;text-shadow:0 1px 2px rgba(0,30,40,.9);filter:drop-shadow(0 2px 2px rgba(0,10,16,.5))}`}
 document.head.appendChild(css);if(TH.C&&TH.C.clear&&!RP.b3)document.body.style.background=TH.C.clear;
-document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Spielkiste"><i class="ar" aria-hidden="true"></i></button><div class="rpdm"><canvas id="rpdmd" aria-label="Punktanzeige"></canvas></div><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
+document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Tischauswahl"><i class="ar" aria-hidden="true"></i></button><div class="rpdm"><canvas id="rpdmd" aria-label="Punktanzeige"></canvas></div><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
 <aside class="rpside" id="rpl"><div class="card"><h3 style="margin-top:0" id="rptitle"></h3><div id="rpsub" style="opacity:.8;margin-bottom:6px"></div><div id="rpjobs"></div><div id="rpstat" style="margin-top:8px"></div></div></aside>
 <main id="stage"><canvas id="cv"></canvas><div id="banner"></div></main>
 <aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><div class="keys"><span class="rpkey">⇧ links</span><span>linker Flipper</span><span class="rpkey">⇧ rechts</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">↑</span><span>rütteln</span><span class="rpkey">Esc</span><span>Pause, Regeln</span></div></div></aside>
@@ -157,12 +157,14 @@ stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ----- Menü -----
 function openMenu(){pause(true);$('menurec').textContent='Rekord: '+RP.fmt(save.rec[ID]||0)+' Punkte';$('menu').hidden=false}
-function begin(){$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;MUS.on=true;MUS.want='main';musWake();RP.newGame();RP.tour={t:0,dur:9}}
+function begin(){if(!imSpiel())try{history.pushState({kwTisch:1},'')}catch(e){}$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;MUS.on=true;MUS.want='main';musWake();RP.newGame();RP.tour={t:0,dur:9}}
 const other=()=>{saveProgress();try{sessionStorage.removeItem('kw.free');sessionStorage.setItem('kw.pick','1')}catch(e){}location.reload()};
 $('rpmenu').onclick=openMenu;$('mgo').onclick=()=>{$('menu').hidden=true;paused=false};
 $('mrules').onclick=()=>{$('rules').hidden=false};$('rok').onclick=()=>{$('rules').hidden=true};
 $('mnew').onclick=begin;$('oagain').onclick=begin;$('mtab').onclick=other;$('oother').onclick=other;
-$('rpback').onclick=()=>{saveProgress();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+// Zurück führt immer erst zur Tischauswahl, auch mit der Zurück-Geste oder -Taste des Geräts (eigener Schritt im Verlauf ab Spielbeginn)
+const imSpiel=()=>!!(history.state&&history.state.kwTisch);
+$('rpback').onclick=()=>{if(imSpiel())history.back();else other()};addEventListener('popstate',()=>{if(!imSpiel())other()});
 Sound.button($('msnd'));$('msnd').addEventListener('click',()=>setTimeout(musApply,0));
 Sound.song({bpm:126,wave:'triangle',mel:[72,0,76,79,84,0,79,76,74,0,77,81,86,0,81,77,72,0,76,79,84,0,88,84,83,0,79,74,72,0,0,0],bass:[48,55,48,55,50,57,50,57,48,55,48,55,43,50,48,55]});
 fit();requestAnimationFrame(loop);RP.newGame();RP.say('',{dur:0});
