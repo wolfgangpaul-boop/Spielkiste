@@ -248,6 +248,10 @@ let rollG=null;function roll(v){v=st.mode===2?0:Math.max(0,Math.min(1,v||0));if(
  rollG.gain.setTargetAtTime(v*.5,ctx.currentTime,.08)}
 window.Sound={play,roll,start,stop,button,redraw,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
 })();
+// ---------- Schein: weiches Aufleuchten statt gezeichneter Ringe ----------
+// f = '#rrggbb', a = Deckkraft in der Mitte. Der Schein läuft nach außen weich aus, er hat keine Kante.
+window.Schein=(c,x,y,r,f,a=.6)=>{if(r<=0||a<=0)return;const n=parseInt(f.slice(1,7),16),q=(n>>16)+','+(n>>8&255)+','+(n&255),g=c.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,`rgba(${q},${a})`);g.addColorStop(.45,`rgba(${q},${a*.45})`);g.addColorStop(1,`rgba(${q},0)`);c.save();c.globalCompositeOperation='lighter';c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.restore()};
 // ---------- Wink: Das Element selbst hüpft und schwillt an, statt dass ein Punkt oder Ring darüberliegt ----------
 // Wink(()=>({x,y}) im Fenster, {move:[dx,dy], el:()=>Element oder Liste, r}) → {stop, zu()}. Knöpfe und Kacheln bewegen sich
 // selbst, eine Liste nacheinander (Wischweg). Bei Dingen auf der

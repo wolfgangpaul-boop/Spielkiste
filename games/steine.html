@@ -637,7 +637,7 @@ function draw(){
   if(p.k==='spark'){const rs=p.s*.6*(p.t/p.m+.3);c.globalCompositeOperation='lighter';c.globalAlpha*=.35;c.beginPath();c.arc(p.x,p.y,rs*2.6,0,7);c.fill();c.globalAlpha=Math.max(0,Math.min(1,p.t/p.m*1.6));c.beginPath();c.arc(p.x,p.y,rs,0,7);c.fill();c.globalCompositeOperation='source-over'}
   else{c.save();c.translate(p.x,p.y);c.rotate(p.r);if(p.k==='conf')c.scale(1,Math.cos(clock*8+p.r)*.9+.1);c.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);if(p.k==='shard'){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-p.s/2,-p.s/3,p.s,p.s*.2)}c.restore()}}
  c.globalAlpha=1;
- for(const r of rings){r.m=r.m||r.t;const q=Math.max(0,1-r.t/r.m);c.globalAlpha=r.t*2;c.strokeStyle=r.c;c.lineWidth=r.big?6:3;c.beginPath();c.arc(r.x,r.y,(r.big?16:10)+q*(r.big?70:45),0,7);c.stroke()}c.globalAlpha=1;
+ for(const r of rings){r.m=r.m||r.t;const q=Math.max(0,1-r.t/r.m);Schein(c,r.x,r.y,(r.big?40:26)+q*(r.big?70:40),r.c,(1-q)*(r.big?.8:.6))}
  for(const k of caps)drawCap(c,k);
  drawPaddle(c);
  if(state!=='over')for(const b of balls)drawBall(c,b);

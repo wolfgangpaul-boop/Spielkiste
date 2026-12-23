@@ -95,7 +95,7 @@ const LOOKS=[
  {id:'party',name:'Partyhupe',a:0x35b5a6,b:0xffe27a,hut:'party',m:'streifen',p:3500},{id:'graf',name:'Graf Happs',a:0x4a3f66,b:0xcf4f5a,hut:'zylinder',p:5000},{id:'mars',name:'Marsmampf',a:0x58b04a,b:0xc8f08a,hut:'fuehler',m:'punkte',p:7000},
  {id:'flieger',name:'Propeller',a:0xffc93c,b:0xe2483d,hut:'propeller',m:'streifen',p:9500},{id:'koenig',name:'König Happs',a:0xd99a1f,b:0xffe27a,hut:'krone',p:13000}];
 
-// Ein Loch mit Gesicht: Wand, Lippe, Wachstumsring, Augen, Hut. Gebaut für Radius 1
+// Ein Loch mit Gesicht: Wand, Lippe (zeigt das Wachsen), Augen, Hut. Gebaut für Radius 1
 class Gesicht{constructor(look){this.g=new T.Group();this.v=0;
   const wand=new T.CylinderGeometry(1,.94,3.6,40,1,true);wand.translate(0,-1.8,0);
   this.wm=new T.ShaderMaterial({side:T.BackSide,uniforms:{uO:{value:new T.Color(0xb57847)},uT:tief},vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -103,11 +103,9 @@ class Gesicht{constructor(look){this.g=new T.Group();this.v=0;
 #include <colorspace_fragment>
 }`});this.wand=new T.Mesh(wand,this.wm);this.g.add(this.wand);
   const bod=new T.Mesh(new T.CircleGeometry(1,28).rotateX(-PI/2),new T.MeshBasicMaterial({color:tief.value}));bod.position.y=-3.5;this.g.add(bod);
-  this.rm=toon({vertexColors:true});this.rand=new T.Mesh(new T.BufferGeometry(),this.rm);this.randK=new T.Mesh(new T.BufferGeometry(),KON);this.g.add(this.rand,this.randK);
-  // Wachstumsring: füllt sich im Uhrzeigersinn von hinten
-  this.pm=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uA:{value:0},uP:{value:0},uC:{value:new T.Color(0xffc93c)}},vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:'varying vec2 vP;uniform float uA,uP;uniform vec3 uC;void main(){float a=atan(vP.x,-vP.y)/6.28318;a=a<0.?a+1.:a;float r=length(vP);float k=smoothstep(1.13,1.145,r)*smoothstep(1.3,1.285,r);float f=step(a,uA);vec3 c=mix(vec3(.12,.08,.22),mix(uC,vec3(1.),uP),f);gl_FragColor=vec4(c,k*mix(.28,1.,f));\n#include <colorspace_fragment>\n}'});
-  const pr=new T.CircleGeometry(1.32,48).rotateX(-PI/2);this.pr=new T.Mesh(pr,this.pm);this.pr.position.y=.02;this.pr.renderOrder=2;this.g.add(this.pr);
+  this.rm=toon({vertexColors:true});this.wu={uA:{value:0},uP:{value:0}}; // Die Lippe selbst füllt sich golden bis zum nächsten Wachsen
+  {const vor=this.rm.onBeforeCompile;this.rm.onBeforeCompile=s=>{vor(s);Object.assign(s.uniforms,this.wu);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vLp;').replace('#include <project_vertex>','#include <project_vertex>\nvLp=position.xz;');
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vLp;uniform float uA,uP;').replace('#include <color_fragment>','#include <color_fragment>\nfloat la=atan(vLp.x,-vLp.y)/6.28318;la=la<0.?la+1.:la;diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(1.,.55,.03),vec3(1.),uP),max(step(la,uA)*step(.005,uA),uP));')}}this.rand=new T.Mesh(new T.BufferGeometry(),this.rm);this.randK=new T.Mesh(new T.BufferGeometry(),KON);this.g.add(this.rand,this.randK);
   this.kopf=new T.Group();this.g.add(this.kopf);this.augen=[];
   for(const s of[-1,1]){const a=new T.Group(),bb=new Bau();bb.kugel(.3,F.weiss,0,0,0,{n:16,v:.1});const ge=geoVon(bb);a.add(new T.Mesh(ge,MAT),new T.Mesh(ge,KON));const p=new Bau();p.kugel(.155,0x1f1836,0,0,0,{n:12,v:0});p.kugel(.05,F.weiss,-.05,.08,.11,{n:6,v:0});const pu=new T.Mesh(geoVon(p),MAT);a.add(pu);a.position.set(s*.34,.26,-1.04);this.kopf.add(a);
    const lid=new T.Mesh(new T.SphereGeometry(.325,14,8,0,PI*2,0,PI/2),null);a.add(lid);this.augen.push({a,pu,lid})}
@@ -120,7 +118,7 @@ class Gesicht{constructor(look){this.g=new T.Group();this.v=0;
  // h = Loch aus dem Kern; bx/bz = Blickziel; t = Zeit
  setze(x,z,R,an,bx,bz,dt,t){this.g.position.set(x,0,z);const s=R*(1+Math.sin(this.freu*16)*.05*this.freu);this.g.scale.set(s,Math.max(.8,Math.pow(R,.75)),s);this.freu=Math.max(0,this.freu-dt*1.6);
   // Augen wachsen langsamer als das Loch, bleiben aber am Rand sitzen
-  const k=Math.pow(R,-.22);this.pm.uniforms.uA.value+=(an-this.pm.uniforms.uA.value)*Math.min(1,dt*9);this.pm.uniforms.uP.value*=1-Math.min(1,dt*4);
+  const k=Math.pow(R,-.22);this.wu.uA.value+=(an-this.wu.uA.value)*Math.min(1,dt*9);this.wu.uP.value*=1-Math.min(1,dt*4);
   const f=1-Math.exp(-dt*9);this.bx+=(bx-this.bx)*f;this.bz+=(bz-this.bz)*f;this.bl-=dt;if(this.bl<-.16)this.bl=1.6+Math.random()*3;const zu=this.bl<0?Math.sin(-this.bl/.16*PI):0;
   this.augen.forEach((e,i)=>{e.a.scale.setScalar(k*(1+this.freu*.25));const d=new T.Vector3(this.bx*.8,.5-Math.abs(this.bz)*.1+(this.bz<0?.25:-.1),.75+this.bz*.35).normalize().multiplyScalar(.19);e.pu.position.copy(d);e.pu.lookAt(e.a.getWorldPosition(new T.Vector3()).addScaledVector(d,3));e.lid.rotation.x=-1.12+zu*2.2;e.lid.visible=true});
   this.kopf.position.y=Math.abs(Math.sin(t*7))*.03*Math.hypot(bx,bz)+this.freu*.1}
@@ -192,7 +190,7 @@ let ir=null;const ICON={};
 const HAND=b=>{const h=0xfffaf0;b.box(5.4,5,2.4,h,0,0,0,{r:1.1});b.stab([-1.7,4,0],[-1.7,11.4,0],1.05,h,{n:10});b.kugel(1.05,h,-1.7,11.4,0,{n:10});for(let i=0;i<3;i++)b.kugel(1.1,h,.1+i*1.15,4.9-i*.35,.5,{n:9,sz:1.1});b.stab([2.2,1.4,.3],[4.4,4.6,.6],1,h,{n:9});b.kugel(1,h,4.4,4.6,.6,{n:9});b.box(5,2.2,2.7,0xe2483d,0,-2,0,{r:.7})};
 function icon(id,look){const key=look?'look-'+look.id:id;if(ICON[key])return ICON[key];const N=168;if(!ir){const c=leinwand(N);ir={r:new T.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true}),c,s:new T.Scene(),k:new T.PerspectiveCamera(20,1,.1,100)};ir.r.setSize(N,N,false);ir.r.setClearColor(0,0);ir.s.add(new T.HemisphereLight(0xffffff,0xcdb8e0,1.75));const l=new T.DirectionalLight(0xfff0d8,2.5);l.position.set(-3,8,5);ir.s.add(l)}
  const alt=strich.value.clone();strich.value.set(5/N,5/N);const G=new T.Group();let r=1;
- if(look){const h=new Gesicht(look);h.setze(0,0,1,0,0,.1,.016,0);h.pr.visible=false;h.wand.visible=false;h.g.children[1].position.y=-.02;G.add(h.g);r=1.55;G.position.y=-.25}
+ if(look){const h=new Gesicht(look);h.setze(0,0,1,0,0,.1,.016,0);h.wand.visible=false;h.g.children[1].position.y=-.02;G.add(h.g);r=1.55;G.position.y=-.25}
  else if(id==='hand'){const b=new Bau();HAND(b);const g=geoVon(b);g.translate(0,-5,0);G.add(new T.Mesh(g,MAT),new T.Mesh(g,KON));G.rotation.set(-.45,0,.18);r=8}
  else{const q=HM.bau(id),m=new T.Mesh(q.g,MAT);if(D[id].farben){m.material=toon();m.material.color.set(D[id].farben[0])}G.add(m,new T.Mesh(q.k,KON));G.rotation.y=D[id].form==='box'?.5:.2;r=q.g.boundingSphere.radius}
  ir.s.add(G);const d=r*6.1;ir.k.position.set(0,d*(look?.72:.5),d*(look?.7:.87));ir.k.lookAt(0,0,0);ir.r.render(ir.s,ir.k);ir.s.remove(G);strich.value.copy(alt);return ICON[key]=ir.c.toDataURL()}

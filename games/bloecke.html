@@ -230,7 +230,7 @@ function finishClear(){
 }
 function pop(s,y,c,size,delay=0){texts.push({s,y,c,size,t:-delay})}
 function confetti(n){if(reduce)return;for(let i=0;i<n;i++)parts.push({x:Math.random()*CW,y:-1-Math.random()*3,vx:(Math.random()-.5)*4,vy:Math.random()*3,t:0,life:2+Math.random(),c:COLORS[i%7],s:.22,rot:Math.random()*6,vr:(Math.random()-.5)*10,kind:'conf'})}
-function spinFx(x,y){if(reduce)return;rings.push({x:x+.5,y:y+.5,t:0});for(let i=0;i<16;i++){const a=i/16*Math.PI*2;parts.push({x:x+.5,y:y+.5,vx:Math.cos(a)*7,vy:Math.sin(a)*7,t:0,life:.5,c:'#f1d0ff',s:.3,kind:'star'})}}
+function spinFx(x,y){if(reduce)return;rings.push({x:x+.5,y:y+.5,t:0});for(let i=0;i<16;i++){const a=Math.random()*Math.PI*2,v=2.5+Math.random()*7;parts.push({x:x+.5,y:y+.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:.5,c:'#f1d0ff',s:.3,kind:'star'})}}
 let rings=[];
 // Entspannt: Ist der Stapel oben angekommen, verschwindet die untere Hälfte und es geht weiter.
 function rescue(){for(let y=CH-10;y<CH;y++)grid[y].forEach((t,x)=>{if(t!=null&&!reduce)parts.push({x:x+.5,y:y+.5,vx:(Math.random()-.5)*8,vy:-Math.random()*8-2,t:0,life:.9,c:COLORS[t],s:.25,rot:0,vr:8,kind:'chip'})});
@@ -391,7 +391,7 @@ function draw(dt,now){
  trails=trails.filter(tr=>{tr.t+=dt;const a=1-tr.t/.22;if(a<=0)return false;
   const xs=[...new Set(tr.cells.map(v=>v[0]))];for(const X of xs){const ys=tr.cells.filter(v=>v[0]===X).map(v=>v[1]);const yTop=tr.y0+Math.min(...ys),yBot=tr.y1+Math.min(...ys);
    const g=c.createLinearGradient(0,by+yTop*cs,0,by+yBot*cs);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,tr.c);c.globalAlpha=a*.55;c.fillStyle=g;c.fillRect(bx+X*cs+cs*.18,by+yTop*cs,cs*.64,(yBot-yTop)*cs);c.globalAlpha=1}return true});
- rings=rings.filter(r=>{r.t+=dt;const k=r.t/.45;if(k>=1)return false;c.strokeStyle=`rgba(230,184,255,${1-k})`;c.lineWidth=cs*.25*(1-k)+1;c.beginPath();c.arc(bx+r.x*cs,by+r.y*cs,cs*(.5+k*4),0,7);c.stroke();return true});
+ rings=rings.filter(r=>{r.t+=dt;const k=r.t/.45;if(k>=1)return false;Schein(c,bx+r.x*cs,by+r.y*cs,cs*(2+k*2.6),'#e6b8ff',(1-k)*.75);return true});
  // fallender Stein + Schatten
  if(cur&&(state==='play'||state==='pause')){
   const k=1-Math.exp(-dt/.045);cur.vx+=(cur.x-cur.vx)*k;cur.vy+=(cur.y-cur.vy)*(1-Math.exp(-dt/.035));if(Math.abs(cur.vy-cur.y)>2)cur.vy=cur.y-Math.sign(cur.y-cur.vy)*2;
