@@ -2,7 +2,7 @@
 // Dieser Aufbau gilt für den 3D-Automaten. Ohne WebGL läuft der frühere Tisch, der als Vorgabe in core.js und draw.js steht.
 (()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
 const RAD={x:206,y:203,r:47,n:6,a:0,v:.5};
-RP.CFG={g:.92,HT:790,y0:-129,rampe:42,fall:20,schuss:1250,fp:{assist:.8,fenster:.1},rad:RAD,
+RP.CFG={g:.92,HT:790,y0:-129,rampe:42,glas:{A:1},fall:20,schuss:1250,fp:{assist:.8,fenster:.1},rad:RAD,
  klangFx:{kitzel:[['perle',.45,1.2],['weich1',.4,1.2]],wach:[['perle',.5,1.5],['stoss',.3,1.4]],friss:[['schnapp',.5,.8],['holz',.4,.8]],spuck:[['stoss',.6,1.1],['weg',.4,1.4]]},
  // Von links nach rechts: Umlaufbahn, Achterbahn, Zelt, der offene Platz mit dem Riesenrad, Wildwasser, Umlaufbahn.
  // Die Mitte hat keinen Boden: Die Kugel fliegt hinauf ans Rad und fällt von dort wieder zu den Flippern.
@@ -40,39 +40,32 @@ RP.CFG={g:.92,HT:790,y0:-129,rampe:42,fall:20,schuss:1250,fp:{assist:.8,fenster:
   T.ramps={A:{id:'A',mx:84.5,my:356,hw:18,dx:0,dy:-1,vmin:520,exit:[60,556,0,200],path:P},B:{id:'B',mx:291.5,my:356,hw:18,dx:0,dy:-1,vmin:520,exit:[316,556,0,200],path:Q}};
   for(const k of['A','B']){const q=T.ramps[k];q.crest=sNear(q.path,k==='A'?68:308,172)}
   T.toTop=mkPath([[130,300],[120,230],[70,120],[90,-20],[140,-56],[176,-60]]);T.lift=T.toTop;
-  // Zwischenebene: das Trapez über dem Riesenrad. Die Kugel schwingt hin und her; Tippen lässt sie los. Je näher sie an der Mitte auf den Trommeln landet, desto mehr Gondeln gehen an.
-  // Nach drei Würfen fällt sie herunter. Leuchten alle Gondeln, wird aus der mittleren Trommel der Einstieg ins Riesenrad
-  {const P={x:RAD.x,y:10,l:58},w0=2.2,g=300,YT=134,TR=[[-90,1],[-46,2],[0,3],[46,2],[90,1]].map(([d,n])=>({x:P.x+d,y:YT,n,s:0}));
-   T.oben={h:46,P,TR,wurf:0,th:-1.05,om:0,loch:{x:P.x,y:YT,r:20,on:false,zu:true},
-    start(b){const O=T.oben;O.wurf=0;O.th=-1.05;O.om=0;b.z1='hang';b.t=0},
-    step(b,dt,q){const O=T.oben;for(const t of TR)t.s=Math.max(0,t.s-dt*3);
-     O.om-=w0*w0*Math.sin(O.th)*dt;O.th+=O.om*dt;b.t+=dt;const hx=P.x+P.l*Math.sin(O.th),hy=P.y+P.l*Math.cos(O.th);
-     if(b.z1==='hang'){b.x=hx;b.y=hy;b.vx=P.l*O.om*Math.cos(O.th);b.vy=-P.l*O.om*Math.sin(O.th);b.oh=8;
-      if(q.tipp&&b.t>.25||b.t>12){b.z1='flug';b.t=0;O.wurf++;q.emit('schub',b,1)}}
-     else if(b.z1==='flug'){b.vy+=g*dt;b.x+=b.vx*dt;if(Math.abs(b.x-P.x)>104){b.x=P.x+104*Math.sign(b.x-P.x);b.vx*=-.4}b.y+=b.vy*dt;b.oh=Math.max(0,b.oh-12*dt);if(b.y<YT)return;
-      if(O.loch.on&&Math.abs(b.x-P.x)<22){b.oh=0;RP.hold(b,P.x,YT);return q.emit('obenLoch',b)}
-      const t=TR.find(t=>Math.abs(b.x-t.x)<22);if(!t||(O.wurf>=3&&!G0().ob.luk))return O.ab(b,t,q);
-      t.s=1;q.emit('obenPlus',b,t.n);if(G0().ob.luk&&O.wurf>1)O.wurf=1;b.z1='hoch';b.t=0;b.fx=b.x}
-     else{const u=Math.min(1,b.t/.75);b.x=b.fx+(hx-b.fx)*u;b.y=YT+(hy-YT)*u;b.vx=b.vy=0;b.oh=8*u+30*Math.sin(u*PI);if(u>=1){b.z1='hang';b.t=0}}},
-    ab(b,t,q){if(t){t.s=1;q.emit('obenPlus',b,t.n);if(G0().ob.luk){T.oben.wurf=1;b.z1='hoch';b.t=0;b.fx=b.x;return}}RP.obenAus(b,b.x<P.x?[[(b.x+138)/2,146,56],[138,158,48],[138,172,26],[139,190,5],[147,201,0]]:[[(b.x+267)/2,146,56],[268,160,46],[268,172,24],[269,190,4],[276,207,0]],b.x<P.x?-30:30,50)}};
-   const G0=()=>RP.G,r=T.ramps.A;r.divAt=r.crest;r.alt=RP.mkPath3([[68,172,42],[68,162,54],[72,144,61],[78,122,61],[92,97,59],[115,74,58],[138,51,57],[155.7,38.9,53]]);r.altEnde=(b,emit)=>{RP.release(b,0,0);b.ob=true;T.oben.start(b);emit('oben',b)}}
-  T.lukeFall=RP.mkPath3([[RAD.x,134,45],[RAD.x,142,60],[RAD.x,156,70],[RAD.x,174,68],[RAD.x,190,50],[RAD.x,200,24],[RAD.x,RAD.y,0]]);
+  // Zwischenebene: die Schießbude über dem Riesenrad. Die Achterbahn führt immer hinauf und legt die Kugel auf den oberen linken Flipper.
+  // Damit schießt man die vier Blechenten um, die hin und her fahren; jede zündet Lichter am Riesenrad an. Danach rollt die Kugel über das Wildwasser zurück zum rechten Flipper unten.
+  // Leuchten alle Gondeln, geht ein Loch auf: Von dort hüpft die Kugel über das Trampolin ins Riesenrad
+  {const s=(ax,ay,bx,by)=>({ax,ay,bx,by,r:3,e:.35,tag:null,on:true,pass:null,kick:0,i:0}),RD=[[88,114],[80,102],[80,64],[104,36],[250,36],[274,58],[274,84],[156,127]],f={px:97,py:121,len:46,rest:.55,up:-.32,r0:7,r1:4.5,side:0,mini:true,oben:true,roll:25};
+   f.a=f.rest;f.w=0;f.down=false;f.pa=f.a;T.flips.push(f);
+   T.oben={h:62,g:.5,vmax:560,rand:RD,segs:RD.slice(1).map((p,i)=>s(RD[i][0],RD[i][1],p[0],p[1])),flips:[f],
+    kreise:[0,1,2,3].map(k=>({x:118+k*42,x0:118+k*42,y:54,r:9,e:.3,kick:120,tag:'kirsche',k,on:true})),loch:{x:206,y:84,r:15,on:false},
+    aus:160,ausX:[120,160],gleis:'B',weg:[[152,172,60],[172,170,62],[206,163,65],[245,163,63],[282,167,57],[308,172,42]]};
+   const r=T.ramps.A;r.divAt=r.crest;r.alt=RP.mkPath3([[68,172,42],[66,157,50],[65,138,58],[65,116,64],[71,96,68],[85,84,67],[98,84,61]]);r.altEnde=(b,emit)=>{RP.release(b,20,20);b.ob=true;emit('oben',b)}}
+  T.lukeFall=RP.mkPath3([[206,84,55],[206,90,38],[206,102,31],[206,120,31],[206,130,31],[206,138,50],[206,146,75],[206,156,80],[206,172,79],[206,188,56],[206,198,26],[206,203,0]]);
   T.sensors=[{id:'spin',x:29,y:300,r:16},{id:'orbL',x:29,y:235,r:17},{id:'orbR',x:347,y:235,r:17},{id:'inL',x:60,y:596,r:13},{id:'inR',x:316,y:596,r:13},{id:'outL',x:26,y:620,r:12},{id:'outR',x:351,y:620,r:12},...T.lanes.map(q=>({id:'lane',i:q.i,x:q.x,y:q.y,r:q.r}))];
   T.magnet={x:188,y:452,r:26};
   T.aims=[[28.5,350],[84.5,350],[130.5,346],[206,250],[291.5,350],[347.5,350]];
   T.zeltAus=[30,120];
  },
  // Die Gondeln kreisen; ist eine frei, hält das Rad an und macht Platz zum Einsteigen
- held(q,S,G,dt){const Z=RAD;if(!Z.g){Z.g=[q];for(let i=1;i<Z.n;i++){const c={...q,k:i};Z.g.push(c);S.extra.push(c)}}
+ held(q,S,G,dt){const Z=RAD;for(const c of RP.T.oben.kreise)c.x=c.x0+14*Math.sin(S.time*.9);if(!Z.g){Z.g=[q];for(let i=1;i<Z.n;i++){const c={...q,k:i};Z.g.push(c);S.extra.push(c)}}
   const frei=G.lock||G.sup||S.time<(G.wegT||0),soll=RP.RU.held[0]+RP.RU.held[1]*Math.min(2,G.mbN||0);Z.an=G.mb||frei?Z.n:Math.floor((G.weckN||0)/soll*Z.n+.01);
   Z.v+=((frei?1.5:G.mb?.95:.5)-Z.v)*Math.min(1,dt*3);Z.a+=Z.v*dt;
   Z.g.forEach((c,i)=>{const a=Z.a+i*TAU/Z.n;c.x=Z.x+Z.r*Math.cos(a);c.y=Z.y+Z.r*Math.sin(a);c.on=!frei})}};
 RP.TH={id:'rummel',sprites:{},idx:4,title:'Rummelplatz',sub:'Mach mit Knopf die Lichter an',
- d3:{pc:'assets/flipper/rummel-boden.webp',key:'#ffe6d8',keyI:1.5,sky:'#8fa6ff',ground:'#3a1458',hemi:.4,env:.85,gi:'#ffbe78',giI:1.25,wand:'#3a2a8a',kante:'#ffd884',tisch:'#4a1452',akzent:'#ff3f6a',flip:'#fff3e0',schl:['#ff3f6a','#ffc93a'],grund:'#120a2c',wach:'#6fc8ff',fest:['#ff5fa8','#ffc93a','#5cc8ff'],rampe:{A:'#ff3f5a',B:'#26c8e8'}},
- rule:{saver:9,own:'tickets',neu:true,held:[8,3],oben:2},shots:['orbL','A','bank','zelt','B','orbR'],
+ d3:{blick:[[.66,26],[.6,34]],pc:'assets/flipper/rummel-boden.webp',key:'#ffe6d8',keyI:1.5,sky:'#8fa6ff',ground:'#3a1458',hemi:.4,env:.85,gi:'#ffbe78',giI:1.25,wand:'#3a2a8a',kante:'#ffd884',tisch:'#4a1452',akzent:'#ff3f6a',flip:'#fff3e0',schl:['#ff3f6a','#ffc93a'],grund:'#120a2c',wach:'#6fc8ff',fest:['#ff5fa8','#ffc93a','#5cc8ff'],rampe:{A:'#ff3f5a',B:'#26c8e8'}},
+ rule:{saver:9,own:'tickets',neu:true,held:[8,3],oben:1,obenWert:2,immer:true},shots:['orbL','A','bank','zelt','B','orbR'],
  modes:[{hint:'TRIFF DIE KARUSSELLS',n:9,t:65},{n:3,t:55},{n:5,t:60},{n:3,t:65}],
  tx:{start:'KNOPF SAGT: MACH DIE LICHTER AN!',allDone:'ALLE LICHTER AN! AB INS ZELT!',next:'NÄCHSTER AUFTRAG IM ZELT',mb:'NACHTFAHRT-MULTIBALL',booth:'BECHERSPIEL! AB INS ZELT',lock:'EINSTEIGEN, BITTE!',hub:'RIESENRAD 1.500',boothOpen:'BECHERSPIEL OFFEN',
-  oben:'AM TRAPEZ!',obenWie:'TIPPEN LÄSST DIE KUGEL LOS',obenZu:'ZURÜCK AUF DEN PLATZ',obenOffen:'DAS TRAPEZ IST FREI',luk:'AB INS RIESENRAD!',doppelt:'JACKPOTS ZÄHLEN DOPPELT',held:'GONDELN: ',sup:'AUF INS RIESENRAD!',supJack:'SUPER-JACKPOT ',sSup:'SUPER-JACKPOT IM RAD',bonus:['KARUSSELL','LOOPINGS','GONDELN','LICHTER'],sBooth:'ZELT: BECHERSPIEL',sLock:'EINSTEIGEN INS RAD'},
+  oben:'ENTENSCHIESSEN!',obenWie:'SCHIESS DIE ENTEN UM!',obenZu:'GLEICH RECHTS SCHIESSEN!',obenOffen:'',luk:'SCHIESS INS LOCH!',doppelt:'JACKPOTS ZÄHLEN DOPPELT',held:'GONDELN: ',sup:'AUF INS RIESENRAD!',supJack:'SUPER-JACKPOT ',sSup:'SUPER-JACKPOT IM RAD',bonus:['KARUSSELL','LOOPINGS','GONDELN','LICHTER'],sBooth:'ZELT: BECHERSPIEL',sLock:'EINSTEIGEN INS RAD'},
  lbl:{A:'ACHTERBAHN',B:'WILDWASSER',mag:'STERN',hole:'ZELT',booth:'ZELT',ring:'RIESENRAD',kick:'KANONE'},
- help:['Tippe links oder rechts, dann schlägt der Flipper. Wenn du den Finger hältst, bleibt die Kugel liegen.','Zum <b>Abschießen</b> hältst du den Finger und lässt dann los.','Wischst du schnell nach oben, <b>rüttelst</b> du am Tisch. Aber nicht zu oft.','Triff die Gondeln am <b>Riesenrad</b>, dann gehen ihre Lichter an. Leuchten alle, darfst du einsteigen. Schieß die Kugel in die Mitte, sie fährt eine Runde mit.','Danach geht das Licht aus, und die Scheinwerfer suchen deine Kugeln. Jede <b>Rampe</b> gibt jetzt einen Jackpot. Hast du beide getroffen, wartet im Riesenrad der <b>Super-Jackpot</b>.','Leuchtet die Laterne an der <b>Achterbahn</b>, schwingt die Kugel am <b>Trapez</b> über dem Riesenrad. Tippe, dann lässt sie los. Landet sie auf der mittleren Trommel, gehen drei Gondeln an, daneben zwei, ganz außen eine. Du hast drei Würfe. Leuchten alle Gondeln, triff die Mitte, dann steigt die Kugel ein, und alle Jackpots zählen doppelt.','Im <b>Zelt</b> beginnt ein Auftrag. Sind alle vier geschafft, gibt es dort das <b>Feuerwerk</b> mit drei Kugeln.','Achterbahn und Wildwasser legen dir die Kugel genau richtig für die andere Seite hin.','Triffst du alle vier <b>Ballons</b> an den Seiten, wartet im Zelt das Becherspiel.','Für jeden Schuss auf Rampen und Bahnen bekommst du eine Fahrkarte. Bei zehn Karten rettet dich die Freifahrt eine Weile.']};
+ help:['Tippe links oder rechts, dann schlägt der Flipper. Wenn du den Finger hältst, bleibt die Kugel liegen.','Zum <b>Abschießen</b> hältst du den Finger und lässt dann los.','Wischst du schnell nach oben, <b>rüttelst</b> du am Tisch. Aber nicht zu oft.','Triff die Gondeln am <b>Riesenrad</b>, dann gehen ihre Lichter an. Leuchten alle, darfst du einsteigen. Schieß die Kugel in die Mitte, sie fährt eine Runde mit.','Danach geht das Licht aus, und die Scheinwerfer suchen deine Kugeln. Jede <b>Rampe</b> gibt jetzt einen Jackpot. Hast du beide getroffen, wartet im Riesenrad der <b>Super-Jackpot</b>.','Die <b>Achterbahn</b> bringt die Kugel immer hinauf zum <b>Entenschießen</b>. Dort liegt sie auf einem kleinen Flipper, er gehört zur linken Seite. Schieß damit die Blechenten um, dann gehen am Riesenrad die Lichter an. Danach rollt die Kugel über das Wildwasser zurück zum rechten Flipper. Leuchten alle Gondeln, geht oben ein Loch auf. Triffst du es, hüpft die Kugel über das Trampolin ins Riesenrad, und alle Jackpots zählen doppelt.','Im <b>Zelt</b> beginnt ein Auftrag. Sind alle vier geschafft, gibt es dort das <b>Feuerwerk</b> mit drei Kugeln.','Achterbahn und Wildwasser legen dir die Kugel genau richtig für die andere Seite hin.','Triffst du alle vier <b>Ballons</b> an den Seiten, wartet im Zelt das Becherspiel.','Für jeden Schuss auf Rampen und Bahnen bekommst du eine Fahrkarte. Bei zehn Karten rettet dich die Freifahrt eine Weile.']};
 })();

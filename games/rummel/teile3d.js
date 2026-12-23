@@ -38,6 +38,32 @@ let kla;K.klappe=(h,m)=>{const LO=TB.oben.loch;rein(M.gold,at(new T.TorusGeometr
 K.klappeBild=(dt,G,da)=>{const o=G.ob.luk||kla.kurz>0,{LO,h}=kla;kla.kurz=Math.max(0,(kla.kurz||0)-dt);kla.k=mix(kla.k,o?1:0,Math.min(1,dt*6));kla.f.forEach(q=>q.a.rotation.z=q.k*1.45*kla.k);if(o){licht('#7ee081',LO.x,h+2,LO.y,44,.55+.35*Math.sin(B.uhr*9),true);if(da)B.strahl('#7ee081',LO.x,h+40,LO.y,90,1.4)}};
 K.klappeAuf=t=>{kla.kurz=t;kla.k=.8};
 K.obenDa=()=>S.balls.some(b=>b.ob||b.st==='ride'&&b.alt);
+// Auffahrt: Die Glasrampe läuft ohne Bruch weiter bis auf die Ebene. Unten an der Einfahrt steht ein Tor mit dem Namen, dazu Lampen, solange der Weg frei ist
+// o: name, bis (Anteil der Strecke aus Glas), tor [x,z,halbe Breite,Höhe] an der Ebene, holz (Werkstoff), schild [Grund, Schrift]
+let AF;K.auffahrt=o=>{const r=TB.ramps.A,A=r.alt,n=26,L=Array.from({length:n+1},(_,i)=>{const s=i/n*A.len*o.bis,q=RP.at(A,s);return[q[0],RP.hoehe(A,s),q[1]]}),f=B.TH.rampe.A,w=13,wh=11,la=std({color:0xffe0a0,emissive:0xffa030,emissiveIntensity:1.2,roughness:.2}),lampen=[];
+ const bogen=(x,z,b,h0,h1,qu)=>{for(const s of[-1,1])netz(new T.CylinderGeometry(2.4,3,h1-h0,12),o.holz).position.set(x+(qu?0:s*b),(h0+h1)/2,z+(qu?s*b:0));const q=netz(new T.RoundedBoxGeometry(2*b+12,5,6,2,1.4),o.holz);q.position.set(x,h1+2,z);if(qu)q.rotation.y=PI/2;for(const s of[-1,1]){const X=x+(qu?0:s*b),Z=z+(qu?s*b:0);netz(new T.SphereGeometry(3.4,14,10),la,{wirf:false}).position.set(X,h1+7,Z);lampen.push([X,h1+7,Z])}};
+ const gl=B.glas(f,.62,{side:T.DoubleSide,rand:.5,envMapIntensity:.9,emissive:col(f),emissiveIntensity:.45});
+ // Außen bleibt die Wand am Anfang offen: Dort zweigt im Multiball die Bahn nach unten ab
+ const a=B.zug(L,[[w,0],[w,1]]).attributes.position.getX(6)<L[3][0]?1:-1,L1=L.slice(o.offen||11);rein(gl,B.zug(L,[[a*w*.6,1],[a*w*.3,.3],[-a*w*.3,.3],[-a*w*.72,1.2],[-a*w,4],[-a*w,wh+2]]));rein(gl,B.zug(L1,[[a*w,wh+2],[a*w,4],[a*w*.6,1]]));
+ for(const k of[-1,1]){const z=B.zug(k===a?L1:L,[[k*w,wh+2.6],[k*w,wh+2.61]]).attributes.position,Q=[];for(let i=0;i<z.count;i+=2)Q.push([z.getX(i),z.getY(i),z.getZ(i)]);rein(M.kante,rohr(Q,1.7,8),f)}
+ if(o.tor)bogen(o.tor[0],o.tor[1],o.tor[2],TB.oben.h,TB.oben.h+o.tor[3],!o.tor[4]);bogen(r.mx,r.my-4,21,0,34,false);
+ const W=o.breit||52,sd=B.schild(W,15,(g,w,H)=>{g.fillStyle=o.schild[0];g.fillRect(0,0,w,H);g.strokeStyle=o.schild[1];g.lineWidth=1.6;g.strokeRect(1.4,1.4,w-2.8,H-2.8);g.font='900 10.5px Spielschrift,serif';g.fillStyle=o.schild[1];g.textAlign='center';g.textBaseline='middle';g.fillText(o.name,w/2,H/2+.6)},8),q=netz(new T.PlaneGeometry(W,15),std({map:sd.t,roughness:.5,emissiveMap:sd.t,emissive:0xffffff,emissiveIntensity:.35}),{wirf:false});q.position.set(r.mx,42,r.my+1);q.rotation.x=-.75;AF={la,lampen}};
+// Lichtwege: hinauf über die linke Rampe bis zur Ebene, zurück über T.oben.weg und die Rampe des Rückwegs. weg = [x,z] des Ablaufs der Ebene
+let AUF,AB;K.wege=(weg,m)=>{const O=TB.oben,a=TB.ramps.A,r=TB.ramps[O.gleis],W=RP.mkPath3([[weg[0],weg[1],O.h-2],...O.weg]),L=[];for(let i=0;i<=30;i++){const s=i/30*W.len,q=RP.at(W,s);L.push([q[0],RP.hoehe(W,s),q[1]])}K.draht(L.slice(0,24),8,m);
+ AUF=[];for(let i=0;i<9;i++){const s=6+i/8*(a.divAt-10),q=RP.at(a.path,s);AUF.push([q[0],B.hoehe.A(s)+3,q[1]])}const n=Math.max(5,Math.round(a.alt.len/26));for(let i=1;i<n;i++){const s=i/n*a.alt.len,q=RP.at(a.alt,s);AUF.push([q[0],RP.hoehe(a.alt,s)+3,q[1]])}
+ AB=L.filter((_,i)=>i%4===0);for(let i=0;i<12;i++){const s=mix(r.crest,r.path.len-4,i/11),q=RP.at(r.path,s);AB.push([q[0],B.hoehe[O.gleis](s)+3,q[1]])}};
+const lauf=(L,c,t,k)=>L.forEach((p,i)=>{const w=((t-i/L.length)%1+1)%1,e=Math.pow(1-w,3);licht(c,p[0],p[1],p[2],19,k*(.18+1.1*e),true)});
+// c1 Einladung, c2 Rückweg; am Flipper, zu dem die Kugel zurückkommt, geht ein Scheinwerfer an
+K.wegeBild=(G,c1,c2)=>{const t=B.uhr,da=K.obenDa(),heim=S.balls.some(b=>b.heim||b.fall&&b.path!==TB.lukeFall),frei=G.ob.offen&&!G.mb&&!da;AF.la.emissiveIntensity=frei?1.2+.7*Math.sin(t*5):.15;if(frei)for(const[x,y,z]of AF.lampen)licht('#ffb040',x,y,z,24,.45+.25*Math.sin(t*5));
+ if(frei&&!heim&&!S.balls.some(b=>b.st==='held'||b.path===TB.lukeFall)&&(G.state==='play'||G.state==='plunge'))lauf(AUF,c1,t*.9,.75);
+ if(heim){lauf(AB,c2,t*1.4,.9);B.strahl(c2,TB.oben.gleis==='B'?240:136,46,690,95,2.2+.8*Math.sin(t*10))}};
+// Während oben gespielt wird, tritt der untere Tisch zurück; die ersten Male steht unten, welcher Flipper dran ist
+K.obenRuhe=(c,oben,zurueck)=>{const s0=B.stimmung;B.stimmung=G=>S.balls.length===1&&S.balls[0].ob&&!G.tilt?[c,.45,.3]:s0(G);B.wink=G=>(G.ob.wie||0)>4?'':S.balls.some(b=>b.ob)?oben:S.balls.some(b=>b.heim)?zurueck:''};
+K.dunkelOben=()=>S.balls.length===1&&S.balls[0].ob?.62:0;
+// Boden einer Ebene: bemalte, durchscheinende Platte mit Loch
+K.deck=(um,h,mal,em,ei=.12)=>{const LO=TB.oben.loch,xs=um.map(p=>p[0]),zs=um.map(p=>p[1]),x0=Math.min(...xs),z0=Math.min(...zs),w=Math.max(...xs)-x0,d=Math.max(...zs)-z0,s=new T.Shape();um.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.lineTo(um[0][0],um[0][1]);{const l=new T.Shape();for(let i=0;i<=28;i++){const a=-i/28*TAU,x=LO.x+LO.r*Math.cos(a),y=LO.y+LO.r*Math.sin(a);i?l.lineTo(x,y):l.moveTo(x,y)}s.holes.push(l)}
+ const g=new T.ShapeGeometry(s),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);u.setXY(i,(x-x0)/w,1-(z-z0)/d);p.setXYZ(i,x,h,z)}for(let I=g.index,i=0;i<I.count;i+=3){const a=I.getX(i);I.setX(i,I.getX(i+1));I.setX(i+1,a)}g.computeVertexNormals();
+ const t=B.schild(w,d,(q,W,H)=>{q.save();q.translate(-x0,-z0);mal(q,x0,z0,w,d);q.restore()},4),m=std({map:t.t,transparent:true,roughness:.4,depthWrite:false,side:T.DoubleSide,emissiveMap:t.t,emissive:em,emissiveIntensity:ei});B.belicht(m,.5,160);netz(g,m,{wirf:false}).renderOrder=2;return m};
 // Rückwand mit Bild und Namen
 // Treibendes (Blütenblätter, Funken, Sand): fällt oder steigt über den Tisch
 K.treiben=(geo,mat,n,o)=>{const q=new T.InstancedMesh(geo,mat,n);q.frustumCulled=false;q.renderOrder=7;scene.add(q);const L=Array.from({length:n},()=>({x:10+rnd()*360,z:rnd()*RP.HT,y:rnd()*(o.hoch||140),p:rnd()*TAU,v:.6+rnd()*.8,s:.7+rnd()*.6})),m=new T.Matrix4(),e=new T.Euler(),k=new T.Quaternion(),v=new T.Vector3(),sv=new T.Vector3();

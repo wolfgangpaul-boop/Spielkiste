@@ -20,7 +20,7 @@ B.platte=k=>{const W=RP.W,HT=RP.HT,Y0=TB.y0||0,c=document.createElement('canvas'
  // Kirschen-Zeichen in einem Blätterkranz
  g.save();g.translate(188,452);g.fillStyle='rgba(4,40,26,.8)';g.beginPath();g.arc(0,0,27,0,TAU);g.fill();for(let i=0;i<22;i++){const a=i/22*TAU;blatt(g,28*Math.cos(a),28*Math.sin(a),a+1.9,12,i%2?'#5fb84a':'#3b9440');if(i%4===0){g.fillStyle='#ffd7e6';for(let j=0;j<5;j++){g.beginPath();g.arc(29*Math.cos(a)+2.4*Math.cos(j*1.257),29*Math.sin(a)+2.4*Math.sin(j*1.257),2,0,TAU);g.fill()}}}
  g.strokeStyle='#8ecb5a';g.lineWidth=2;g.beginPath();g.moveTo(-8,6);g.quadraticCurveTo(-4,-10,6,-17);g.moveTo(9,8);g.quadraticCurveTo(9,-6,6,-17);g.stroke();blatt(g,6,-17,.3,13,'#6fd04a');kirscheM(g,-8,8,8);kirscheM(g,9,10,8);g.restore();
- K.druck(g,{rand:'rgba(4,44,24,.95)',gasse:'#173f26',namen:[['WIESE',88,416,8],['RINNE',128.5,418,8],['IGEL',205,406,9],['BACH',280.5,418,8],['HAUS',327,424,7.5]]});return c};
+ K.druck(g,{rand:'rgba(4,44,24,.95)',gasse:'#173f26',namen:[['WIESE',84,414,7.5],['BAUMHAUS',131,425,7.5],['IGEL',205,406,9],['BACH',280.5,418,8],['HAUS',327,424,7.5]]});return c};
 
 // ---------- Blüten als Schlagpilze ----------
 const blueten=[];function bluetenBau(){for(const b of S.bumpers){const g=new T.Group(),r=b.r;K.pilzfuss(g,r);const k=new T.Group();k.position.y=12;g.add(k);const pm=std({color:0xff8fc0,emissive:0xff4f98,emissiveIntensity:.12,roughness:.35,envMapIntensity:.7}),cm=std({color:0xffd23f,emissive:0xffa51f,emissiveIntensity:.5,roughness:.35});B.belicht(pm,.5);
@@ -108,12 +108,13 @@ function ebeneBau(){const h=OB.h,P=OB.rand,LO=OB.loch,borke=(c,x,y,z)=>c.set('#6
  BH.fe=std({color:0xffe0a0,emissive:0xffb040,emissiveIntensity:.5});for(const x of[-13,13])netz(new T.RoundedBoxGeometry(9,9,1.4,2,.6),BH.fe,{wirf:false}).position.set(188+x,h+12,32.6);
  // Kirschen als Ziele
  OB.kreise.forEach(k=>{const q=new T.Group(),i=kirsche(9,q);i.rotation.y=k.k*1.7;q.position.set(k.x,h+9,k.y);scene.add(q);BH.ki.push({q,k,s:1,w:0})});
- const kl=std({color:0xa8642e,roughness:.5});B.belicht(kl,.6);K.klappe(h,kl);K.weiche(42,176,.66);K.rinne(.17,.93)}
+ const kl=std({color:0xa8642e,roughness:.5});B.belicht(kl,.6);K.klappe(h,kl);K.rinne(.17,.93);const ast=std({color:0x9a6436,roughness:.65});B.belicht(ast,.6);K.auffahrt({name:'BAUMHAUS',breit:66,bis:.62,holz:ast,tor:[80,97,23,45],schild:['#fff4d8','#a8182e']});K.wege([188,176],M.gold)}
+K.obenRuhe('#fff0b8','Jetzt die oberen Flipper','Gleich der linke Flipper');
 function ebeneFx(n,a){if(n==='kirsche'){BH.ki[a].w=1;wirf();B.blitz('#ff6f8f',OB.kreise[a].x,OB.kreise[a].y,110,1.4,.35)}else if(n==='oben')B.show('hoch',1.6)}
-function ebeneBild(dt,G){const t=B.uhr,da=K.obenDa();K.weicheBild(G);K.klappeBild(dt,G,da);BH.gl=mix(BH.gl,da?1:0,Math.min(1,dt*5));BH.m.emissiveIntensity=.12+.3*BH.gl;BH.fe.emissiveIntensity=.5+BH.gl;
+function ebeneBild(dt,G){const t=B.uhr,da=K.obenDa();K.wegeBild(G,'#b8ff8a','#9fe8ff');K.klappeBild(dt,G,da);BH.gl=mix(BH.gl,da?1:0,Math.min(1,dt*5));BH.m.emissiveIntensity=.12+.3*BH.gl;BH.fe.emissiveIntensity=.5+BH.gl;
  for(const q of BH.ki){const an=q.k.on&&!G.ob.luk;q.s=mix(q.s,an?1:0,Math.min(1,dt*(an?4:14)));q.w=Math.max(0,q.w-dt*3);q.q.scale.setScalar(Math.max(.01,q.s*(1+.25*q.w)));q.q.visible=q.s>.03;q.q.rotation.z=.12*Math.sin(t*1.7+q.k.k);if(da&&an)licht('#ff5a78',q.k.x,OB.h+1.5,q.k.y+3,24,.4+.15*Math.sin(t*4+q.k.k),true)}
  if(da)B.strahl('#fff0c0',188,OB.h+70,100,170,.9)}
-B.bild=(dt,G)=>{const t=B.uhr;B.dunkel=mix(B.dunkel,friss>0?.6:0,Math.min(1,dt*4));K.zieleBild(dt,G);ebeneBild(dt,G);K.schildBild(G);treib(dt);
+B.bild=(dt,G)=>{const t=B.uhr;B.dunkel=mix(B.dunkel,friss>0?.6:K.dunkelOben(),Math.min(1,dt*4));K.zieleBild(dt,G);ebeneBild(dt,G);K.schildBild(G);treib(dt);
  blueten.forEach((q,i)=>{const b=q.b,f=b.flash;q.g.position.set(b.x,0,b.y);const s=1+f*.2+.02*Math.sin(t*2+i);q.k.scale.set(s,1-f*.3,s);q.k.rotation.y=.12*Math.sin(t*.9+i*2)+f*.5;q.pm.emissiveIntensity=.12+f*1.8;q.cm.emissiveIntensity=.5+f*2.5;licht('#ff8fc8',b.x,1.2,b.y,b.r*2.2,.25,true);if(f>.02){licht('#ffb0d8',b.x,1.4,b.y,105,f*.7,true);B.strahl('#ff8fd0',b.x,30,b.y,150,f*3)}});
  kitz=Math.max(0,kitz-dt*1.1);ruck=Math.max(0,ruck-dt*2.4);friss=Math.max(0,friss-dt);spuck=Math.max(0,spuck-dt*1.5);
  // Baum wiegt sich, ein Treffer schüttelt ihn
