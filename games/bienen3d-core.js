@@ -203,9 +203,9 @@ const kette=(s,i)=>s.feld[i]&&s.feld[i].b?NB[i].find(j=>gleich(s.feld[j],s.feld[
 // Der nächste Zwilling zu Feld i, sonst irgendein Paar
 const zwilling=(s,i)=>s.feld.map((f,j)=>j!==i&&gleich(f,s.feld[i])?j:-1).filter(j=>j>=0).sort((a,b)=>Math.hypot(FELD[a].x-FELD[i].x,FELD[a].y-FELD[i].y)-Math.hypot(FELD[b].x-FELD[i].x,FELD[b].y-FELD[i].y))[0]??-1;
 function paar(s){for(let i=0;i<N;i++)if(s.feld[i]&&s.feld[i]!==1){const j=zwilling(s,i);if(j>=0)return[i,j]}return null}
-// ---------- Laufendes Spiel: voll[i] 0 bis 1, danach wartet der Stock kurz und verkauft selbst ----------
+// ---------- Laufendes Spiel: voll[i] 0 bis 1, danach wartet der Stock kurz und verkauft selbst. Zeigt Rosa gerade das erste volle Glas (w.lern), wartet er länger ----------
 const WARTE=5,welt=()=>({voll:{},ev:[],ord:0,fern:0,gold:40,hum:0,has:35,fal:55,falter:null,gesch:0,turbo:0,glas:0,hand:0,han:20});
-function tick(s,w,dt){const n=takt(s),wart=hat(s,'rosa')?.8:WARTE;if(w.turbo>0)w.turbo-=dt;const tf=w.turbo>0?4:1;for(const i of liste(s,'s')){const v=(w.voll[i]||0)+dt/n*tf;w.voll[i]=v;if(v>=1+wart/n)verkauf(s,w,i,hat(s,'rosa')?2:0)}
+function tick(s,w,dt){const n=takt(s),wart=(hat(s,'rosa')?.8:WARTE)+(w.lern?14:0);if(w.turbo>0)w.turbo-=dt;const tf=w.turbo>0?4:1;for(const i of liste(s,'s')){const v=(w.voll[i]||0)+dt/n*tf;w.voll[i]=v;if(v>=1+wart/n)verkauf(s,w,i,hat(s,'rosa')?2:0)}
  // Die Hummel hebt alle 20 Sekunden das kleinste Beet, das keinen Zwilling hat, um eine Stufe
  if(hilft(s,'hummel')&&(w.hum+=dt)>20/hilft(s,'hummel')){w.hum=0;const i=liste(s,'b').filter(i=>s.feld[i].b<s.best&&zwilling(s,i)<0).sort((a,b)=>s.feld[a].b-s.feld[b].b)[0];if(i!=null){s.feld[i]={b:s.feld[i].b+1};w.ev.push({e:'hummel',i})}}
  // Der Schneehase legt ein Geschenk ab, das nächste erst, wenn es ausgepackt ist
