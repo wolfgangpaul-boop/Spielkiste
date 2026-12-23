@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script><script src="../titel.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#3a2a1e radial-gradient(120% 90% at 50% 35%,#6b4c34 0%,#4a3324 55%,#2a1c12 100%)}
 header.bar,footer.bar{position:relative;z-index:2}
@@ -65,8 +65,8 @@ header .btn:active,#tools .tb:active{transform:translateY(3px);box-shadow:var(--
 #home{position:fixed;inset:0;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#5a3a22 radial-gradient(120% 90% at 50% 35%,#8a5b35 0%,#6a4326 50%,#3e2614 100%);color:#fff}
 #home[hidden]{display:none}
 #home header.bar,html.scene #home header.bar{position:sticky;top:0;z-index:2;background:linear-gradient(#4a2e18,#5a3820)!important;box-shadow:0 6px 14px rgba(0,0,0,.25)!important}
-#home .hsp{min-width:96px}
-@media(max-width:699px){#home .hsp{min-width:56px}#home .ttl b{font-size:clamp(17px,5.3vw,26px)}}
+#sogehts{margin:0 6px 0 auto;width:auto;padding:0 16px;font-size:17px;white-space:nowrap}
+@media(max-width:699px){#home .ttl b{font-size:clamp(17px,5.3vw,26px)}}
 #home .hw{max-width:760px;margin:0 auto;padding:6px 14px calc(30px + env(safe-area-inset-bottom))}
 #home h3{font:800 26px/1.1 var(--disp);margin:22px 0 6px;text-shadow:0 2px 4px rgba(0,0,0,.4)}
 #home h3 small{font-size:.6em;opacity:.8}
@@ -148,7 +148,7 @@ html #viewer .pp[hidden]{display:none}
  </div>
 </footer>
 <div id="toast"></div>
-<div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Malen nach Zahlen</b></div><span class="hsp"></span></header>
+<div id="home" hidden><header class="bar"><button class="btn" id="hback"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Malen nach Zahlen</b></div><button class="btn gs-hilfe" id="sogehts" type="button">So geht’s</button></header>
 <div class="hw"><div id="hcont"></div><div id="halb"></div><h3 id="hfree">Freies Malen</h3><p class="mh">Wie viele Farben?</p><div class="cnt" id="mcnt"></div><p class="mh" style="margin-top:12px">Dann ein Bild antippen:</p><div id="mmot"></div></div></div>
 <div id="viewer" hidden><div class="vrow"><button class="pp" id="vprev" type="button" aria-label="Voriges Bild"></button><img id="vimg" alt="" draggable="false"><button class="pp" id="vnext" type="button" aria-label="Nächstes Bild"></button></div><p id="vcap"></p><p class="vh" id="vhint">Antippen zum Schließen</p></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 id="wint">Fertig!</h2><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button><button class="btn" id="viewb" type="button">Bild ansehen</button></div></div></div>
@@ -541,7 +541,21 @@ function openMap(back){
   special:n=>n<=MAIN&&n%8===0?{kind:'end'}:null,free:{onClick:()=>openHome(true)},onBack:back,onPick:n=>{Sound.play('tap');if(n!==level||won||mode!=='level')load(n);intro()}});
 }
 $('back').onclick=()=>{Sound.play('tap');openHome()}; // Zurück im Spiel: zur Auswahl des Spiels, von dort zur Spielkiste
-Zurueck.an({tiefe:()=>$('home').hidden||LevelMap.isOpen?2:1,schritt:()=>(document.querySelector('.lm:not(.lm-out) .lm-back')||($('home').hidden?$('back'):$('hback'))).click()});
+// ---------- Anleitung zum Nachschlagen: kurze Aufnahmen aus dem Spiel ----------
+const szene=(film,n,t)=>({film:'../art/hilfe/malen-'+film+'.webp',t,n});
+$('sogehts').onclick=()=>{Sound.play('tap');Hilfe.open({bg:'../art/malen/atelier.webp',hoch:1.09,teile:[
+ {ueber:'Bedienung'},
+ szene('finger','Mit dem Finger','Tippe auf eine graue Fläche mit der Zahl deiner Farbe. Dort erscheint dann das Bild.'),
+ szene('maus','Mit der Maus','Klicke auf eine graue Fläche mit der Zahl deiner Farbe.'),
+ szene('farbe','Farbe wechseln','Unten suchst du dir eine Farbe aus. Die passenden Flächen werden dann grau.'),
+ szene('naeher','Näher heran','Zieh zwei Finger auseinander, dann triffst du auch kleine Flächen. Am Computer drehst du am Mausrad.'),
+ szene('schieben','Bild verschieben','Zieh mit einem Finger oder mit gedrückter Maustaste.'),
+ {ueber:'Was es noch gibt'},
+ szene('ganz','Ganzes Bild','Der mittlere Knopf zeigt dir wieder das ganze Bild.'),
+ szene('tipp','Tipp','Er zeigt dir eine Fläche, die noch fehlt. Bei den letzten fünf Flächen hilft er dir, so oft du willst.'),
+ szene('frei','Freies Malen','Wähle zuerst, wie viele Farben es sein sollen, und dann ein Bild.'),
+]})};
+Zurueck.an({tiefe:()=>$('home').hidden||LevelMap.isOpen||Hilfe.isOpen?2:1,schritt:()=>(document.querySelector('.hilfe:not(.gs-out) .lm-back,.lm:not(.lm-out) .lm-back')||($('home').hidden?$('back'):$('hback'))).click()});
 $('hback').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ready){layout();[...$('pal').children].forEach(b=>swatchArt(b.firstChild,+b.dataset.k));pagePal(sel)}})});

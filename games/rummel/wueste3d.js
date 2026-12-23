@@ -74,12 +74,26 @@ const kaktus=(x,z,s)=>{const y=B.hebe,c=(q,X,Y,ZZ)=>q.set('#2f8a44').lerp(col('#
 const palme=(x,z,d)=>{const P=[[0,0,0],[2*d,12,0],[5*d,22,-2],[6*d,28,-4]];rein(M.matt,rohr(P.map(p=>[x+p[0],p[1],z+p[2]]),u=>3-1.2*u,9),(q,X,Y)=>q.set('#8a5a30').lerp(col('#c99a5a'),.5+.5*Math.sin(Y*2.2)));for(let i=0;i<8;i++){const a=i/8*TAU,Q=[];for(let j=0;j<=8;j++){const u=j/8;Q.push([x+6*d+Math.cos(a)*u*20,29+Math.sin(u*2.4)*6-u*u*9,z-4+Math.sin(a)*u*20])}const g=rohr(Q,u=>3.4*Math.sin(Math.min(1,u*1.15+.12)*PI)+.2,6),p=g.attributes.position;for(let j=0;j<p.count;j++){const c=Q[Math.floor(j/7)];p.setY(j,c[1]+(p.getY(j)-c[1])*.3)}g.computeVertexNormals();rein(M.matt,g,i%2?'#2f8f46':'#5cc45a')}};
 const lampion=g=>{const m=std({color:0xffd98a,emissive:0xffa02e,emissiveIntensity:.1,roughness:.2});netz(new T.CylinderGeometry(5,5,10,16),m,{in:g});for(const y of[-6,6])netz(new T.CylinderGeometry(y>0?3:6,6,2.4,16),M.gold,{in:g}).position.y=y;for(let i=0;i<4;i++){const a=i/4*TAU+.4;netz(new T.CylinderGeometry(.6,.6,11,6),M.gold,{in:g,wirf:false}).position.set(Math.cos(a)*5.4,0,Math.sin(a)*5.4)}const r=netz(new T.TorusGeometry(3.4,.7,6,16),M.gold,{in:g,wirf:false});r.position.y=9;return m};
 B.TH.schlBild=(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#ffb52e');q.addColorStop(1,'#e0402a');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle='rgba(120,30,30,.75)';g.beginPath();g.moveTo(0,66);g.quadraticCurveTo(12,52,24,74);g.quadraticCurveTo(34,84,43,78);g.lineTo(43,110);g.lineTo(0,110);g.fill();g.fillStyle='#fff3c0';g.beginPath();g.arc(13,44,5.5,0,TAU);g.fill();g.strokeStyle='#fff0cc';g.lineWidth=2;g.beginPath();g.moveTo(5,14);g.lineTo(5,91);g.lineTo(39,105);g.closePath();g.stroke()};
-let treib;B.tisch=()=>{kakteen();zug();schlucht();bauten();ebeneBau();K.ziele(lampion,'#ffc45a');
+// ---------- Ausreißer: drei Goldwagen kommen aus einem Schacht im Boden, rollen quer über das Feld und verschwinden im nächsten ----------
+const AUS={k:0,w:[]};function ausreisser(){const q=RP.CFG.mitte,g=AUS.g=new T.Group();scene.add(g);const ho=std({color:0x7a4522,roughness:.75}),sm=std({color:0xb8c4d6,metalness:.9,roughness:.25});B.belicht(ho,.6);const l=q.bis-q.von;
+ for(let x=q.von+34;x<=q.bis-34;x+=10)netz(new T.RoundedBoxGeometry(4.6,1.4,24,1,.5),ho,{in:g,wirf:false}).position.set(x,.9,q.y);for(const s of[-1,1])netz(new T.BoxGeometry(l-60,1.5,1.6),sm,{in:g,wirf:false}).position.set((q.von+q.bis)/2,2.2,q.y+s*7.6);
+ // Schacht: dunkle Öffnung mit Bohlenrand
+ for(const s of[-1,1]){const x=s<0?q.von+20:q.bis-20,c=document.createElement('canvas');c.width=c.height=128;const h=c.getContext('2d'),f=h.createLinearGradient(s<0?10:118,0,s<0?118:10,0);f.addColorStop(0,'#5a2a14');f.addColorStop(.35,'#1c0a08');f.addColorStop(1,'#050204');h.fillStyle=f;h.beginPath();h.roundRect(8,14,112,100,14);h.fill();const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(36,34).rotateX(-PI/2),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.position.set(x,.7,q.y);m.renderOrder=2;g.add(m);
+  for(const e of[-1,1])netz(new T.RoundedBoxGeometry(36,3,4,2,1),ho,{in:g,wirf:false}).position.set(x,1.5,q.y+e*15);netz(new T.RoundedBoxGeometry(4,3,33,2,1),ho,{in:g,wirf:false}).position.set(x+s*17,1.5,q.y)}
+ for(let i=0;i<3;i++){const w=wag[1].g.clone(true);w.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.clippingPlanes=null}});scene.add(w);AUS.w.push({g:w,r:w.children.slice(1)})}}
+function ausreisserBild(dt){const m=RP.mitte,q=RP.CFG.mitte,l=q.bis-q.von;AUS.k=mix(AUS.k,m.an?1:0,Math.min(1,dt*(m.an?6:4)));const an=AUS.k>.02;AUS.g.visible=an;AUS.g.position.y=-4*(1-AUS.k);
+ AUS.w.forEach((w,i)=>{const k=q.K[i],f=m.weg?m.weg[i]:0,da=m.an&&k.p>0&&k.p<l&&f<.7;w.g.visible=da;if(!da)return;
+  const u=Math.min(k.p,l-k.p),t=sst(4,38,u),vorn=k.p<l/2?1:-1;let y=2-34*(1-t),x=k.x,z=q.y,s=1.32;
+  // Getroffen: Der Wagen springt im Bogen hinüber zum Zug
+  if(f){const v=f/.7;y=2+90*Math.sin(v*PI);x=mix(k.x,Z.w?cl(Z.w[0].x,Z.von+10,Z.bis-10):162,v*v);z=mix(q.y,Z.y,v*v);s*=1-.35*v}
+  w.g.position.set(x,y,z);w.g.scale.set(s*m.d,s,s);w.g.rotation.set(f?f*6:0,0,f?0:(1-t)*.5*vorn);w.r.forEach(r=>{if(!f)r.rotation.z-=64*dt/4.4});
+  if(!f&&t>.9){licht('#ffd24a',x,1.5,z+4,40,.45,true);licht('#ffe9a0',x,30,z,16,.25+.15*Math.sin(B.uhr*9+i*2))}})}
+let treib;B.tisch=()=>{kakteen();zug();ausreisser();schlucht();bauten();ebeneBau();K.ziele(lampion,'#ffc45a');
  K.drehschild(29,300,g=>{netz(farbe(new T.RoundedBoxGeometry(26,18,1.8,3,.7),'#a8713f'),M.lack,{in:g});const s=new T.Shape();for(let i=0;i<10;i++){const a=i/10*TAU+PI/2,r=i%2?3:7;s[i?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}for(const e of[-1,1]){const q=netz(new T.ExtrudeGeometry(s,{depth:.8,bevelEnabled:false}),M.gold,{in:g,wirf:false});q.position.z=e>0?1:-1.8}});
  treib=K.treiben(new T.SphereGeometry(.8,5,4),std({color:0xffd9a0,roughness:.8,emissive:0xffa050,emissiveIntensity:.3}),36,{vy:-7,vx:34,hoch:70});
  };
 let ruck=0,friss=0,spuck=0,hub=0,dampf=0;const wolken=[];
-RP.fxHook=(n,a)=>{ebeneFx(n,a);if(n==='kitzel'){ruck=1;hub=1;dampf=1}else if(n==='wach'){B.show('hoch',1.8);dampf=1.6}else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1;RP.fx('firework',162,290)}};
+RP.fxHook=(n,a)=>{ebeneFx(n,a);if(n==='wagen'){const k=RP.CFG.mitte.K[a];B.blitz('#ffd24a',k.x,k.y,120,1.6,.35)}if(n==='kitzel'){ruck=1;hub=1;dampf=1}else if(n==='wach'){B.show('hoch',1.8);dampf=1.6}else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1;RP.fx('firework',162,290)}};
 // ---------- Hängebrücke: Zwischenebene über der Schlucht. Links schlägt der obere Flipper, die Kisten fallen auf den Zug ----------
 const OB=TB.oben,HB={gl:0,fl:[],ki:[],wind:0};
 const oberkante=x=>x<104?56+(104-x)*28/24:x>226?56+(x-226)*22/24:56,unterkante=x=>x<136?150+(x-84)*.52:x<157?148:147-(x-156)*41/94;
@@ -133,7 +147,7 @@ function ebeneBild(dt,G){const t=B.uhr,ob=S.balls.find(b=>b.ob),da=!!ob||S.balls
  // Oben: Scheinwerfer auf Flipper und Kisten. Rückweg: Licht läuft voraus, am rechten Flipper geht es hell an
  if(da){B.strahl('#fff0c8',f.px+22,OB.h+45,f.py+12,95,2);B.strahl('#ffd9a0',175,OB.h+75,95,150,1.2)}
  if(heim){lauf(HB.ab,'#7ff0ff',t*1.4,.9);B.strahl('#9ff4ff',240,46,690,95,2.2+.8*Math.sin(t*10))}}
-B.bild=(dt,G)=>{const t=B.uhr;B.dunkel=mix(B.dunkel,friss>0?.6:S.balls.length===1&&S.balls[0].ob?.62:0,Math.min(1,dt*4));K.zieleBild(dt,G);ebeneBild(dt,G);K.schildBild(G);treib(dt*(G.mb==='finale'?5:1));
+B.bild=(dt,G)=>{const t=B.uhr;B.dunkel=mix(B.dunkel,friss>0?.6:S.balls.length===1&&S.balls[0].ob?.62:0,Math.min(1,dt*4));K.zieleBild(dt,G);ebeneBild(dt,G);ausreisserBild(dt);K.schildBild(G);treib(dt*(G.mb==='finale'?5:1));
  ruck=Math.max(0,ruck-dt*2.2);friss=Math.max(0,friss-dt);spuck=Math.max(0,spuck-dt*1.5);hub=Math.max(0,hub-dt*2.6);dampf=Math.max(0,dampf-dt);
  kak.forEach((q,i)=>{const b=q.b,f=b.flash;q.g.position.set(b.x,0,b.y);const s=1+f*.17;q.k.scale.set(s,1-f*.24,s);q.k.rotation.set(.04*Math.sin(t*1.7+i),.1*Math.sin(t*.8+i*2),0);q.m.emissiveIntensity=.06+f*1.1;q.fm.emissiveIntensity=.4+f*2.4;licht('#ff8fb0',b.x,1.2,b.y,b.r*2.2,.24,true);if(f>.02){licht('#ffd08a',b.x,1.4,b.y,105,f*.7,true);B.strahl('#ff9a7a',b.x,32,b.y,150,f*3)}});
  // Zug
