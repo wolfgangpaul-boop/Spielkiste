@@ -696,3 +696,15 @@ body.hilfe-ruhe>:not(.hilfe){visibility:hidden!important}body.hilfe-ruhe>:not(.h
 
 /* Perlenpfad: Die Perle in der Rinne trägt kein Wort, darum ist dieser Knopf ein länglicher Glasstein aus demselben Blau */
 html.p3d[data-skin=perlen] .bar .btn.gs-hilfe:not(#bh):not(#bd){width:auto!important;min-width:0!important;max-width:none!important;height:42px!important;min-height:0!important;padding:0 17px!important;border:0!important;border-radius:21px!important;font-size:17px!important;background:radial-gradient(60% 34% at 40% 20%,rgba(255,255,255,.75),rgba(255,255,255,0)),linear-gradient(#5aa6ff,#1f6df0 48%,#1449b4)!important;box-shadow:inset 0 -5px 9px rgba(5,25,95,.5),inset 0 2px 3px rgba(255,255,255,.45),0 4px 6px rgba(40,15,5,.5)!important}
+
+/* ---------- Tablet (html.tablet aus hochkant.js): Handy-Fassung auf großem Bildschirm ---------- */
+html.tablet header.bar>.gegen{width:52px}
+html.tablet :is(#looks,#wahl){justify-content:safe center}
+html.tablet .hi-reihe{max-width:660px;gap:26px 22px}
+html.tablet .hi-reihe :is(.hi-bild,figcaption){max-width:270px}
+html.tablet .hi-reihe figcaption{font-size:19px}html.tablet .hi-reihe figcaption b{font-size:21px}
+@media(orientation:portrait){html.tablet .lm-lane{width:min(100%,720px)}}
+@media(orientation:landscape){
+ html.tablet .hi-reihe{display:flex;flex-wrap:wrap;justify-content:center;max-width:1060px}
+ html.tablet .hi-reihe figure,html.tablet .hi-reihe figure:last-child:nth-child(odd){flex:0 0 calc(25% - 17px);width:auto;margin:0}
+}

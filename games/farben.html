@@ -203,12 +203,12 @@ function layout(){
  dpr=Perf.dpr(3);W=innerWidth;H=innerHeight;
  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
  const st=$('stage').getBoundingClientRect(),n=T.length;
- const pc=document.documentElement.classList.contains('pcwide')&&st.width<W-300,top=st.top,avH=st.height,avW=pc?Math.min(st.width-40,1100):Math.min(W,620)-(W<400?44:28);
+ const pc=document.documentElement.classList.contains('pcwide')&&st.width<W-300,top=st.top,avH=st.height,tab=window.Tablet,avW=pc?Math.min(st.width-40,1100):tab?Math.min(W-110,1100):Math.min(W,620)-(W<400?44:28);
  let best=null;
  for(let r=1;r<=3;r++){
   const per=Math.ceil(n/r);
   const mc=Math.max(4,...T.map((_,i)=>capOf(i))),wW=avW/(per+(per-1)*.6),wH=avH/(r*(mc*.9+1.35)+.9);
-  const w=Math.min(wW,wH,pc?120:70);if(!best||w>best.w*1.04)best={w,r,per};
+  const w=Math.min(wW,wH,pc?120:tab?100:70);if(!best||w>best.w*1.04)best={w,r,per};
  }
  tw=best.w;segH=tw*.9;L=segH*Math.max(4,...T.map((_,i)=>capOf(i)))+tw*.42;rad=tw*.42;
  const rowH=avH/best.r,gap=tw*.6;
