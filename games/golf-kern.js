@@ -264,6 +264,8 @@ class Spiel{
   this.nimmTaler();if(this.loch(h,this.L.welt.g?3.6:4.3))return;
   const w=Math.hypot(b.vx,b.vz);L.H.grad(b.x,b.z,g);const steil=Math.hypot(g[0],g[1])*L.g>REIB[bod]*1.02,aufT=tr&&(tr.t==='faehre'||tr.t==='klappe')||L.hin.some(o=>o.t==='ameisen'&&Math.abs(Math.hypot(b.x-o.x,b.z-o.z)-o.r)<.4)||L.strom&&!!stroemt(L,b.x,b.z)||L.hin.some(o=>o.t==='teller'&&(b.x-o.x)**2+(b.z-o.z)**2<o.r*o.r);
   if(!b.luft&&w<.09&&!steil&&!aufT){this.still+=h;if(this.still>.12)this.halt()}else this.still=0;
+  // Liegt am Hang an der Bande an: Das zählt auch als Ruhe
+  if(L.hand&&steil&&!aufT&&!b.luft){this.hang=(this.hang||0)+h;if(this.hang>.7){const q=this.hangP;if(q&&Math.hypot(q[0]-b.x,q[1]-b.z)<.025){this.halt();this.hangP=null}else this.hangP=[b.x,b.z];this.hang=0}}else{this.hang=0;this.hangP=null}
   if(this.lauf>(tr?40:14))this.halt()}
  // Floß oder Klappbrücke unter dem Ball?
  traeger(x,z){for(const o of this.L.hin){if(o.t==='faehre'){const s=faehre(o,this.t),c=Math.cos(o.a),q=Math.sin(o.a),dx=x-o.x-c*s,dz=z-o.z-q*s;if(Math.abs(dx*c+dz*q)<o.l&&Math.abs(-dx*q+dz*c)<o.b){o.vx=c*faehre.v;o.vz=q*faehre.v;o.an=faehre.an;return o}}else if(o.t==='klappe'&&klappe(o,this.t)>.55){const c=Math.cos(o.a),q=Math.sin(o.a),dx=x-o.x,dz=z-o.z;if(Math.abs(dx*c+dz*q)<o.l&&Math.abs(-dx*q+dz*c)<o.b)return o}}return null}
