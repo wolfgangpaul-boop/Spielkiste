@@ -535,7 +535,6 @@ function drawSpecial(i,pl){
   g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=6;g.shadowOffsetY=2;
   const bg2=g.createRadialGradient(pl.x-rr2*.3,y-rr2*.3,1,pl.x,y,rr2);bg2.addColorStop(0,'#ffffff');bg2.addColorStop(1,'#7cc4f2');
   g.fillStyle=bg2;g.beginPath();g.arc(pl.x,y,rr2,0,7);g.fill();g.restore();
-  g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.arc(pl.x,y,rr2,0,7);g.stroke();
   g.fillStyle='#174a73';g.font=`800 ${Math.round(rr2*1.15)}px Spielschrift,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(frozenLeft(i),pl.x,y+1);
  }
  if(lockedNow(i)||a.unT<1){

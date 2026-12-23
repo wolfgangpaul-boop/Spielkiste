@@ -12,7 +12,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script>
 <script src="../lib/three.min.js"></script><script src="../lib/rapier.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="happs-modelle.js?v=2"></script><script src="happs-kern.js?v=2"></script><script src="happs-welt.js?v=2"></script>
+<script src="happs-modelle.js?v=2"></script><script src="happs-kern.js?v=2"></script><script src="happs-welt.js?v=3"></script>
 <style>
 html{background:#b57847;position:fixed;inset:0;overflow:hidden}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;color:#fffaf0;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:Spielschrift,serif}
@@ -163,7 +163,7 @@ function ereignis(e){const h=S.H[e.h||0],p=B.schirm(h.x,0,h.z);
   G[0].freu=Math.max(G[0].freu,e.o.k>3?.8:.25);if(LOB[e.kombo]){ruf(LOB[e.kombo],'gut',p.x,p.y-h.R*40-60);Sound.play('ding',{rate:1+e.kombo*.004})}
   if(e.ziel>=0){const el=$('ziele').firstChild.children[e.ziel],q=S.ziel[e.ziel],rest=q.rest;flieg(HW.icon(e.o.id),p.x,p.y,el,()=>{if(!el.isConnected)return;el.querySelector('b').textContent=rest;el.classList.remove('nimm');void el.offsetWidth;el.classList.add('nimm');if(!rest&&!el.classList.contains('fertig')){el.classList.add('fertig');Sound.play('ding',{rate:1.25})}})}
   if(L.art==='putz')$('ziele').querySelector('i').style.width=Math.min(100,S.weg/Math.ceil(L.stueck*L.quote)*100)+'%';if(L.art==='wett')wettBalken()}
- else if(e.t==='wachs'){if(e.h)return;Sound.play('launch',{rate:.9+e.g*.07});summ(30);G[0].freu=1;G[0].pm.uniforms.uP.value=1;G[0].pm.uniforms.uA.value=0;streu(h.x,.15,h.z,22,4+h.R*1.5,.07+h.R*.04,[0xffc93c,0xffe27a,0xffffff]);ruf('Größer!','gut',p.x,p.y-h.R*40-50)}
+ else if(e.t==='wachs'){if(e.h)return;Sound.play('launch',{rate:.9+e.g*.07});summ(30);G[0].freu=1;G[0].wu.uP.value=1;G[0].wu.uA.value=0;streu(h.x,.15,h.z,22,4+h.R*1.5,.07+h.R*.04,[0xffc93c,0xffe27a,0xffffff]);ruf('Größer!','gut',p.x,p.y-h.R*40-50)}
  else if(e.t==='gabe'){const x=p.x,y=p.y-80;if(e.was==='zeit'){ruf(L.zeit?'+10 Sekunden':'Ding dong!','gut',x,y);Sound.play('ding');$('uhr').classList.remove('plus');void $('uhr').offsetWidth;$('uhr').classList.add('plus')}if(e.was==='magnet'){ruf('Magnet!','gut',x,y);Sound.play('whoosh');kraft('magnet',8)}if(e.was==='riese'){ruf('Riesig!','gut',x,y);Sound.play('launch',{rate:.7});kraft('trank',8);G[0].freu=1}
   if(e.was==='gold'){Sound.play('ding',{rate:1.5});streu(h.x,.2,h.z,6,3,.09,[0xffc93c,0xffe27a])}if(e.was==='aua'){ruf(L.zeit?'Autsch! 5 Sekunden weg':'Autsch!','rot',x,y);Sound.play('lose',{rate:1.5});B.wackel=1;summ(80)}}
  else if(e.t==='rempel'){Sound.play('bumper');B.wackel=.5}
