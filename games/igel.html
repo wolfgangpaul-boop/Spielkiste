@@ -25,7 +25,7 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 /* Handy quer: Leisten schweben oben in den Ecken, das Spielfeld bekommt die ganze Höhe */
 @media (max-height:520px) and (orientation:landscape){#stage{position:fixed;inset:0}
  body>header.bar,body>footer.bar{position:fixed;top:0;background:none!important;padding:calc(6px + env(safe-area-inset-top)) 10px 0;gap:8px}
- body>header.bar{left:max(0px,env(safe-area-inset-left));right:auto}body>footer.bar{right:max(0px,env(safe-area-inset-right));left:auto;padding-bottom:0}
+ body>header.bar{left:max(var(--sl,0px),env(safe-area-inset-left));right:auto}body>footer.bar{right:max(var(--sr,0px),env(safe-area-inset-right));left:auto;padding-bottom:0}
  body>header.bar .ttl{flex:none;text-align:left;margin-left:4px}body>header.bar .ttl b{font-size:19px}#info{font-size:15px}
  html.android footer.bar{padding-bottom:0}}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}html.p3d #bgc{display:none}html.p3d body>header.bar,html.p3d body>footer.bar{background:none!important;box-shadow:none!important;backdrop-filter:none!important;border:0!important}
@@ -338,7 +338,7 @@ function schrift3(c){
   if(state==='ready'&&((level<=2&&!isFree(level))||idleT>7))msg='Igel nach hinten ziehen und loslassen';
   else if(state==='fly'&&sh&&!sh.dead){if(sh.sp==='ready')msg={drei:'Jetzt tippen, dann teilt er sich',stachel:'Jetzt tippen, dann sticht er durch',kastanie:'Jetzt tippen, dann plumpst sie',puste:'Jetzt tippen, dann schwebt sie'}[sh.type]||'';else if(sh.sp==='glide')msg='Tippen, dann fällt sie'}}
  if(msg){let fs=Math.max(17,Math.min(21,W*.05));c.font=`800 ${fs}px Spielschrift,serif`;let mw=c.measureText(msg).width;if(mw>W-48){fs*=(W-48)/mw;c.font=`800 ${fs}px Spielschrift,serif`;mw=c.measureText(msg).width}
-  const pulse=1,py=W3?(W<H?H-fs*1.3:26):H-oy>fs*2.2?oy+(H-oy)/2:26;c.globalAlpha=pulse;c.fillStyle='rgba(20,16,8,.62)';c.beginPath();c.roundRect(W/2-mw/2-16,py-fs*.85,mw+32,fs*1.7,fs*.85);c.fill();c.fillStyle='#fff4de';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,W/2,py);c.globalAlpha=1}
+  const pulse=1,py=W3?(W<H?H-fs*1.3:LANDQ.matches?82:26):H-oy>fs*2.2?oy+(H-oy)/2:26;c.globalAlpha=pulse;c.fillStyle='rgba(20,16,8,.62)';c.beginPath();c.roundRect(W/2-mw/2-16,py-fs*.85,mw+32,fs*1.7,fs*.85);c.fill();c.fillStyle='#fff4de';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,W/2,py);c.globalAlpha=1}
 }
 function heldPos(){if(!cur)return null;if(state==='load'&&hop){const q=hop.from,t=Math.min(1,hop.t/.45),x=lerp(q.x,SX,t),y=lerp(q.y,SY,t)+Math.sin(t*Math.PI)*1.2;return{x,y}}
  if(aim)return K.pullPos(aim.p,aim.a);
@@ -400,7 +400,7 @@ function introHedge(){if(!window.Coach||!started)return;const R=()=>cv.getBoundi
  if(NEW[cur]&&!Coach.seen('igel-'+cur))Coach.run('igel-'+cur,[{id:'special',at:()=>({x:R().left+X(SX,SY),y:R().top+Y(SY,SX)}),text:NEW[cur]}])}
 function intro(){if(isFree(level)||level===1||level>MAIN||(level-1)%10)return;const w=WORLDS[L.sc];setTimeout(()=>toast(w.name+(w.neu?'. '+w.neu:''),w.neu?6000:2600),400)}
 // Am Handy spielt es sich quer am besten: Wo es geht (Android-App), dreht sich das Bild selbst, sonst kommt einmal ein Hinweis
-let gedreht=false;function querBitte(){if(gedreht||!matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)>=500)return;gedreht=true;
+let gedreht=false;function querBitte(){if(gedreht||parent!==window||!matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)>=500)return;gedreht=true;
  const hin=()=>{if(document.querySelector('.co-tip'))return void setTimeout(hin,1500);if(innerHeight>innerWidth)toast('Dreh dein Handy quer, dann hast du mehr Platz zum Zielen.',5200)};
  let p=null;try{p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')}catch(e){}
  if(p&&p.then)p.then(()=>{},()=>setTimeout(hin,500));else setTimeout(hin,500)}
