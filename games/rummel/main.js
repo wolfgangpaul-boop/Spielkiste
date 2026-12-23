@@ -64,6 +64,7 @@ html.t3 body .overlay .box .btn:active{transform:translateY(2px)!important;filte
 .t3 body.wide .rpdm{max-width:none}
 .t3 body.wide.welt #stage{position:fixed;inset:0;width:100vw;height:100vh}
 .t3 body.wide.welt #rphead{position:relative;z-index:5;margin:0 auto}
+.t3 body.wide.welt #rphead{transform-origin:50% 0;transition:transform .35s}.t3 body.wide.welt.becher #rphead{transform:scale(1.6)}
 .t3 body.wide.welt #rptasten{right:auto;left:20px;top:12vh}
 .t3 body.wide.welt .rpdm{width:clamp(190px,27vh,330px)}
 .t3 .rpjob.now{color:#ffd98a}.t3 .rpjob{opacity:.85}.t3 .rpjob.on i{background:#ffc94d;border-color:#ffc94d;color:#4a2608}
@@ -101,13 +102,13 @@ const small=document.createElement('canvas');small.width=RP.DW;small.height=RP.D
 const COL=TH.dmd||[[44,18,6],[120,48,4],[214,108,6],[255,190,60]];
 function dmdFit(){const d=Math.min(devicePixelRatio||1,3),w=Math.round(dm.clientWidth*d),h=Math.round(w/4);if(!w||dm.width===w)return;dm.width=w;dm.height=h;mask=document.createElement('canvas');mask.width=w;mask.height=h;
  const m=mask.getContext('2d'),p=w/RP.DW;m.fillStyle='#120703';m.fillRect(0,0,w,h);m.globalCompositeOperation='destination-out';for(let y=0;y<RP.DH;y++)for(let x=0;x<RP.DW;x++){m.beginPath();m.arc((x+.5)*p,(y+.5)*p,p*.43,0,7);m.fill()}}
-function dmdDraw(dt){const b=RP.dmdFrame(dt),d=img.data;for(let i=0;i<b.length;i++){const c=COL[b[i]];d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=255}sg.putImageData(img,0,0);
+function dmdDraw(dt){document.body.classList.toggle('becher',!!G.cup);const b=RP.dmdFrame(dt),d=img.data;for(let i=0;i<b.length;i++){const c=COL[b[i]];d[i*4]=c[0];d[i*4+1]=c[1];d[i*4+2]=c[2];d[i*4+3]=255}sg.putImageData(img,0,0);
  dg.imageSmoothingEnabled=false;dg.globalCompositeOperation='source-over';dg.globalAlpha=1;dg.drawImage(small,0,0,dm.width,dm.height);if(mask)dg.drawImage(mask,0,0);
  dg.imageSmoothingEnabled=true;dg.globalCompositeOperation='lighter';dg.globalAlpha=.32;dg.drawImage(small,0,0,dm.width,dm.height);dg.globalAlpha=1;dg.globalCompositeOperation='source-over'}
 
 // ----- Größe -----
 // PC-Ansicht: breites Fenster. Aufträge, Stand und Tasten stehen neben den Knöpfen der Pause
-function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!==RP.wide){RP.wide=w;document.body.classList.toggle('wide',w);document.body.classList.toggle('welt',!!(w&&RP.b3&&RP.b3.welt));if(w&&!RP.b3)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
+function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!==RP.wide){const neu=RP.wide!==undefined;RP.wide=w;if(neu&&!PROBE)ansicht(Ansicht.gut(save[Ansicht.feld]));document.body.classList.toggle('wide',w);document.body.classList.toggle('welt',!!(w&&RP.b3&&RP.b3.welt));if(w&&!RP.b3)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
 function infoUpd(){const M=RP.MODES||[];
  $('rpjobs').innerHTML=M.slice(0,4).map((m,i)=>'<div class="rpjob'+(G.done[i]?' on':'')+(G.mode&&G.mode.i===i?' now':'')+'"><i>'+(G.done[i]?'<b class="ic ic-check"></b>':'')+'</i>'+(m.intro||m.name)+'</div>').join('');
  $('rpstat').innerHTML='Kugel <b>'+(RP.BALLS>9?G.ball:Math.min(RP.BALLS,G.ball))+'</b>'+(RP.BALLS>9?'':' von '+RP.BALLS)+' &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b>'}
@@ -172,9 +173,9 @@ $('mrules').onclick=()=>{$('rules').hidden=false};$('rok').onclick=()=>{$('rules
 // Ansicht: ganzer Tisch, nah dran oder flach. Bleibt gemerkt; ?ansicht=… in der Adresse gilt nur für dieses eine Mal
 const PROBE=/ansicht=/.test(location.search);
 function ansicht(a){if(!RP.b3)return;RP.b3.ansichtSetzen(a);$('mans').textContent='Ansicht: '+Ansicht.name(a)}
-function ansichtNimm(a){save.ansicht=a;save.ansGefragt=1;store();ansicht(a)}
+function ansichtNimm(a){save[Ansicht.feld]=a;if(!Ansicht.pc)save.ansGefragt=1;store();ansicht(a)}
 function ansichtWeiter(){if(!RP.b3)return;const L=Ansicht.LISTE.map(l=>l[0]);ansichtNimm(L[(L.indexOf(RP.b3.ansicht)+1)%L.length]);Sound.play('tap')}
-if(RP.b3)ansicht(Ansicht.gut(PROBE?RP.b3.ansicht:save.ansicht));else $('mans').hidden=true;$('mans').onclick=()=>{Sound.play('tap');Ansicht.frag(RP.b3.ansicht,false,ansichtNimm)};
+if(RP.b3)ansicht(Ansicht.gut(PROBE?RP.b3.ansicht:save[Ansicht.feld]));else $('mans').hidden=true;$('mans').onclick=()=>{Sound.play('tap');Ansicht.frag(RP.b3.ansicht,false,ansichtNimm)};
 $('mnew').onclick=begin;$('oagain').onclick=begin;$('mtab').onclick=other;$('oother').onclick=other;
 // Zurück führt immer erst zur Tischauswahl, auch mit der Zurück-Geste oder -Taste des Geräts (eigener Schritt im Verlauf ab Spielbeginn)
 const imSpiel=()=>!!(history.state&&history.state.kwTisch);
@@ -183,7 +184,7 @@ Sound.button($('msnd'));$('msnd').addEventListener('click',()=>setTimeout(musApp
 Sound.song({bpm:126,wave:'triangle',mel:[72,0,76,79,84,0,79,76,74,0,77,81,86,0,81,77,72,0,76,79,84,0,88,84,83,0,79,74,72,0,0,0],bass:[48,55,48,55,50,57,50,57,48,55,48,55,43,50,48,55]});
 fit();requestAnimationFrame(loop);RP.newGame();RP.say('',{dur:0});
 Sound.splash(TH.title||'Rummelplatz',()=>{begin()},TH.sub||'Mach mit Knopf die Lichter wieder an');
-if(RP.b3&&!PROBE&&!save.ansGefragt)Ansicht.frag('ganz',true,ansichtNimm);
+if(RP.b3&&!PROBE&&!Ansicht.pc&&!save.ansGefragt)Ansicht.frag('ganz',true,ansichtNimm);
 // Ladebild erst wegnehmen, wenn das Bild des Spielplans da ist und der Tisch damit einmal gezeichnet wurde
 if(typeof Lade!=='undefined'){const q=RP.b3&&(TH.d3&&TH.d3.pc||'art/tiefe/riff.webp'),im=new Image(),warte=q?(im.src='../'+q,im.decode().catch(()=>{})):Promise.resolve(),frist=ms=>new Promise(r=>setTimeout(r,ms));
  Promise.race([warte,frist(9000)]).then(()=>RP.b3&&RP.b3.aufwaermen(f=>Lade.stand(.33+f*.67))).catch(()=>{}).then(()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),frist(1500)])).then(()=>{Lade.stand(1);return frist(120)}).then(()=>Lade.fertig())}

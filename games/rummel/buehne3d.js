@@ -102,6 +102,10 @@ function druck(){const c=B3.platte(guete>1?2:2.7);if(platteT){platteT.image=c;pl
 B3.neuDruck=()=>{if(gebaut)druck()};
 function bauPlatte(){const s=new T.Shape();s.moveTo(-14,Y0-14);s.lineTo(W+14,Y0-14);s.lineTo(W+14,HT+30);s.lineTo(-14,HT+30);s.lineTo(-14,Y0-14);for(const[x,z,r]of LOCH){const h=new T.Shape();for(let i=0;i<=40;i++){const a=-i/40*TAU;i?h.lineTo(x+r*Math.cos(a),z+r*Math.sin(a)):h.moveTo(x+r,z)}s.holes.push(h)}
  const g=new T.ShapeGeometry(s,1),p=g.attributes.position,u=g.attributes.uv,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);p.setXYZ(i,x,0,z);u.setXY(i,x/W,(z-Y0)/(HT-Y0));n.setXYZ(i,0,1,0)}const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i);I.setX(i,I.getX(i+1));I.setX(i+1,a)}
+ // In kleine Dreiecke teilen: Steht die Kamera tief und nah, reicht ein riesiges Dreieck bis hinter sie, und manche Grafiktreiber lassen es dann für ein Bild weg
+ {const P=[...p.array],I2=[],M2=new Map(),d=(a,b)=>Math.hypot(P[a*3]-P[b*3],P[a*3+2]-P[b*3+2]),mitte=(a,b)=>{const k=a<b?a+'_'+b:b+'_'+a;if(!M2.has(k)){M2.set(k,P.length/3);P.push((P[a*3]+P[b*3])/2,0,(P[a*3+2]+P[b*3+2])/2)}return M2.get(k)},St=[];for(let i=0;i<I.count;i+=3)St.push([I.getX(i),I.getX(i+1),I.getX(i+2)]);
+ while(St.length){const[a,b,c]=St.pop(),x=d(a,b),y=d(b,c),z=d(c,a),m=Math.max(x,y,z);if(m<130){I2.push(a,b,c);continue}if(m===x){const q=mitte(a,b);St.push([a,q,c],[q,b,c])}else if(m===y){const q=mitte(b,c);St.push([a,b,q],[a,q,c])}else{const q=mitte(c,a);St.push([a,b,q],[q,b,c])}}
+ const n3=P.length/3,U=new Float32Array(n3*2),N=new Float32Array(n3*3);for(let i=0;i<n3;i++){U[i*2]=P[i*3]/W;U[i*2+1]=(P[i*3+2]-Y0)/(HT-Y0);N[i*3+1]=1}g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setIndex(I2)}
  platte=new T.Mesh(g,platteM);platte.receiveShadow=true;platte.renderOrder=-5;scene.add(platte)}
 
 // ---------- Leuchten: ein Netz für alle Lichtscheine und Funken ----------
@@ -274,8 +278,8 @@ function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const[ng,fv]=BLICK[w/h<.68?1:
  flach(RP.wide?1:1.22,UNT);K.start=halt(seite(402,HT-24));
  // Am PC, wo der Tisch in seiner Welt steht (B.welt): Kamera tief und nah, das Spielfeld reicht vorne von Rand zu Rand. Oben gibt es eine zweite Haltung, die Kamera fährt mit der Kugel hin und her
  const breitwand=RP.wide&&B3.welt;if(breitwand){if(!B3.weltDa){B3.weltDa=true;B3.welt()}
-  const fuell=(n,f,teil,z,r)=>{NEIG=n;kam.fov=f;rand=r;let lo=60,hi=3000;for(let i=0;i<30;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR+6,20,z).x>teil)lo=d;else hi=d}unten(hi);return halt()};
-  K.flach=fuell(1.1,38,.97,700,HT-46);K.oben=K.nah=K.flach;K.hoch=fuell(.98,40,.86,215,400);K.dach=fuell(.78,40,.86,20,205);K.start=fuell(1.1,38,.97,735,UNT)}
+  const fuell=(n,f,teil,z,r)=>{NEIG=n;kam.fov=f;rand=r;let lo=60,hi=3000;for(let i=0;i<30;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR+6,20,z).x>teil*Math.min(1,1.95/kam.aspect))lo=d;else hi=d}unten(hi);return halt()};
+  K.flach=fuell(1.1,38,.97,700,HT-46);K.oben=K.nah=K.flach;K.hoch=fuell(.98,40,.82,215,385);K.dach=fuell(.78,40,.86,20,205);K.start=fuell(1.1,38,.97,735,UNT);K.viel=fuell(1.04,40,.86,700,HT-62)}
  fahrt.neu=true}
 // Das Bild folgt der Kugel nur in der oberen Tischhälfte. Unten steht es still, damit man in Ruhe zielen kann. Bei mehreren Kugeln und im Becherspiel geht es auf den ganzen Tisch zurück
 const fahrt={k:0,vk:0,u:1,vu:0,x:0,vx:0,q:1,vq:0,o:0,vo:0,neu:true};
@@ -284,8 +288,8 @@ function kamera(dt){const G=RP.G,K=kam.userData,P={},a=B3.ansicht;cam.y=0;RP.tou
  const weit=K.hoch&&a==='flach';if(b&&b.st!=='plunger'){zu=b.ob||b.alt?0:weit?sst(170,400,b.y):sst(120,420,b.y);zx=cl((b.x-188)/150,-1,1)}
  if(fahrt.neu){fahrt.neu=false;Object.assign(fahrt,{k:nah,vk:0,u:zu,vu:0,x:zx,vx:0,q:start,vq:0})}
  const feder=(w,v,ziel,s)=>{const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){fahrt[v]+=((ziel-fahrt[w])*s*s-2*s*fahrt[v])*h;fahrt[w]+=fahrt[v]*h}};feder('k','vk',nah,3.4);feder('u','vu',zu,weit?6.5:9);feder('x','vx',zx,3.2);feder('q','vq',start,4.2);feder('o','vo',weit&&b&&b.st!=='plunger'?(b.ob||b.alt||b.y<40?1:0):0,4.5);const hoch=weit?{}:K.oben;if(weit)for(const i in K.hoch)hoch[i]=mix(K.hoch[i],K.dach[i],cl(fahrt.o,0,1));
- const u=cl(fahrt.u,0,1),q=cl(fahrt.q,0,1),unten=a==='flach'?K.flach:K.nah;for(const i in K.ganz)P[i]=mix(mix(K.ganz[i],mix(hoch[i],unten[i],u),fahrt.k),K.start[i],q);
- const d=P.g/2/Math.tan(P.f*PI/360);if(kam.fov!==P.f){kam.fov=P.f;kam.updateProjectionMatrix()}B3.neigung=P.n;kam.rotation.set(-PI/2+P.n,0,0);qB.setFromEuler(kam.rotation);
+ const u=cl(fahrt.u,0,1),q=cl(fahrt.q,0,1),unten=a==='flach'?K.flach:K.nah;for(const i in K.ganz)P[i]=mix(mix((weit?K.viel:K.ganz)[i],mix(hoch[i],unten[i],u),fahrt.k),K.start[i],q);
+ const d=P.g/2/Math.tan(P.f*PI/360);if(kam.fov!==P.f){kam.fov=P.f;kam.updateProjectionMatrix()}B3.flach=cl((P.n-.6)/.5,0,1);kam.rotation.set(-PI/2+P.n,0,0);qB.setFromEuler(kam.rotation);
  kam.position.set(MX0+P.x*mix(cl(fahrt.x,-1,1),1,q)+cam.sx,d*Math.cos(P.n),P.c+d*Math.sin(P.n)+cam.sy);
  key.target.position.set(W/2,0,(HT+Y0)/2);key.position.set(W/2-260,640,(HT+Y0)/2-300);const s=key.shadow.camera;if(!s._v){s._v=1;s.left=-300;s.right=300;s.top=470-Y0/2;s.bottom=-470+Y0/2;s.near=100;s.far=1500;s.updateProjectionMatrix()}}
 B3.ansichtSetzen=a=>{B3.ansicht=a;if(breit)sicht(breit,hoehe)};
@@ -321,7 +325,7 @@ function kugelY(b,x,z){if(b.st==='ride'&&b.path&&b.path.z)return RP.hoehe(b.path
 
 // ---------- Tempo ----------
 let mt=0,mn=0,ruhe=0;
-function messen(dt){if(FEST||document.hidden||dt<=0||dt>=.05&&mn===0)return;mt+=dt;mn++;if(mn<90)return;const f=mt/mn;mt=mn=0;if(++ruhe<2)return;if(f>.0225&&guete<3){guete++;ruhe=0;gueteSetzen();sz='';groesse()}}
+function messen(dt){if(FEST||document.hidden||dt<=0||dt>=.05&&mn===0)return;mt+=dt;mn++;if(mn<90)return;const f=mt/mn;mt=mn=0;if(++ruhe<2)return;if(f>.03&&guete>2&&B3.weltDeko)B3.weltDeko.visible=false;if(f>.0225&&guete<3){guete++;ruhe=0;gueteSetzen();sz='';groesse()}}
 B3.zahl=()=>lampen.count;
 B3.info=()=>({guete,calls:ren.info.render.calls,tri:ren.info.render.triangles});
 
