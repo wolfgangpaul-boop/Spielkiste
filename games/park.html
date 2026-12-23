@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html data-eigenwink lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -82,9 +82,9 @@ html.pcwide body.impark>header.bar .sndbtn,.sndbtn{width:52px!important;min-widt
 #sfuss{gap:10px;min-height:92px}
 #zumpark{flex:none;width:70px;min-height:62px;border-radius:18px;font-size:15px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #zumpark img{width:36px;height:36px;margin-top:-2px}
-#ruf{position:absolute;left:0;right:0;top:46%;z-index:4;text-align:center;pointer-events:none;font:800 46px/1 var(--disp);color:#fff3c4;text-shadow:0 3px 0 #7a4a10,0 0 24px rgba(0,0,0,.6)}
-#ruf.an{animation:ruf 1.05s .22s ease-out both}
-@keyframes ruf{0%{transform:scale(.4);opacity:0}18%{transform:scale(1.15);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
+#ruf{position:absolute;left:0;right:0;top:46%;z-index:4;text-align:center;pointer-events:none;font:800 min(56px,11.6vw)/1 var(--disp);color:#fff3c4;text-shadow:0 3px 0 #7a4a10,0 0 24px rgba(0,0,0,.6)}
+#ruf.an{animation:ruf 1.4s .22s ease-out both}
+@keyframes ruf{0%{transform:scale(.4);opacity:0}18%{transform:scale(1.18);opacity:1}30%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-34px);opacity:0}}
 #sprung{position:absolute;z-index:5;left:50%;top:50%;height:min(46%,300px);pointer-events:none;opacity:0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.5))}
 #sprung.an{animation:sprung .95s ease-in-out both}
 @keyframes sprung{0%{opacity:0;transform:translate(-190%,-20%) rotate(-10deg)}30%{opacity:1;transform:translate(-50%,-62%) scale(1.05)}45%{transform:translate(-50%,-50%) scale(1.1,.94)}65%{opacity:1;transform:translate(-50%,-56%)}100%{opacity:0;transform:translate(110%,-40%) rotate(10deg)}}
@@ -185,13 +185,17 @@ body.bauzeit::after{transform:translateY(70%)}body.impark::after{transition:tran
 @keyframes sitz{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) scale(1.03,.97)}}
 #hilf .hf::before{content:'';position:absolute;left:12px;right:0;bottom:2px;height:17px;border:3px solid var(--k);border-radius:10px;background:linear-gradient(#ffe27a,#ffc42e 60%,#ec9a1c) left/calc(var(--v,0)*1%) 100% no-repeat,#fff4dc}
 #hilf .hf em{left:-4px;right:auto;bottom:-4px;width:30px;height:30px}
-#hilf .hf.voll{animation:none;box-shadow:none}#hilf .hf.voll span img{animation:huepfer .8s ease-in-out infinite;filter:drop-shadow(0 0 5px #fff6b8) drop-shadow(0 0 9px #ffd23c)}
-@keyframes huepfer{0%,100%{transform:translateX(-50%) scale(1.06,.92)}45%{transform:translate(-50%,-14px) scale(.97,1.05)}}
+#hilf .hf.voll{animation:none;box-shadow:none}#hilf .hf.voll span img{animation:huepfer .95s ease-in-out infinite;filter:drop-shadow(0 0 5px #fff6b8) drop-shadow(0 0 9px #ffd23c)}
+@keyframes huepfer{0%,100%{transform:translateX(-50%) scale(1.06,.92)}45%{transform:translate(-50%,-24px) scale(.95,1.1)}}
 #zumpark{position:static!important;width:78px!important;min-height:0;background:none!important;box-shadow:none!important;padding:0;gap:0}
 #zumpark img{width:66px!important;height:66px!important;margin:0 0 -2px;filter:drop-shadow(0 3px 4px rgba(20,40,10,.45))}
 #zumpark b{color:#fff;font-size:17px;line-height:1.1;text-shadow:var(--rand)}
 #ruf{-webkit-text-stroke:0;text-shadow:0 0 1px var(--k),3px 3px 0 var(--k),-3px 3px 0 var(--k),3px -3px 0 var(--k),-3px -3px 0 var(--k),0 4px 0 var(--k),0 0 24px rgba(0,0,0,.4)}
 .co-tip,#hinw{border:5px solid #c07d42!important;border-radius:20px!important;background:linear-gradient(#fff8dc,#ffecc8)!important;color:var(--tinte)!important;box-shadow:0 4px 0 #5e3519,0 8px 16px rgba(20,40,10,.35)!important}
+/* Kein weißer Zeigepunkt: was gemeint ist, bewegt sich selbst */
+.co-dot{display:none!important}.co-tip{text-wrap:balance}body:has(.overlay:not([hidden])) .co-tip{visibility:hidden!important}
+#los.lockt{animation:lockt 1.5s ease-in-out infinite}@keyframes lockt{0%,55%,100%{transform:scale(1)}20%{transform:scale(1.07) rotate(-1deg)}35%{transform:scale(1.05) rotate(1deg)}}
+#hilf .hf.voll::before{animation:hvoll2 .8s ease-in-out infinite}@keyframes hvoll2{50%{box-shadow:0 0 0 4px #fff2b0,0 0 16px 5px #ffc42e}}
 /* Fenster */
 .box .btn{color:var(--tinte)!important;text-shadow:none!important;padding:0 6px}.box .btn.big{min-height:66px}.box .btn:not(.big){min-height:60px}
 .box h2{color:var(--tinte)}.box p,#tier p,#neu p,#tier .st{color:#5a3a20}
@@ -274,6 +278,6 @@ body.ruhig #ruhezeile{bottom:calc(34px + env(safe-area-inset-bottom))}
 <section id="tiere" hidden><header class="bar"><button class="btn" id="tzu"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Deine Tiere</b></div><div class="hz"><img src="../art/pfoten/herz.webp" alt="Herzen"><span id="hz2"></span></div></header><div id="troll"><h3>Diese Tiere helfen dir im Level</h3><div id="tteams"></div><h3></h3><div id="tliste"></div></div></section>
 <div class="overlay" id="tier" hidden><div class="box"><img class="gr" alt=""><h2></h2><div class="st"></div><div class="balk"><i></i><span></span></div><p></p><div class="row"><button class="btn big" id="tfut"></button><button class="btn" id="tteam">Ins Team</button><button class="btn" id="tback">Zurück</button></div></div></div>
 <div class="overlay" id="neu" hidden><div class="box"><img class="gr" alt=""><h2></h2><p></p><div class="row"><button class="btn big" id="nzu">Weiter</button></div></div></div>
-<script src="../lib/three.min.js"></script><script src="park-modelle.js?v=3"></script><script src="park-bauten.js?v=3"></script><script src="park-welt.js?v=4"></script><script src="park-leben.js?v=1"></script><script src="park-deko.js?v=1"></script><script src="park-schau.js?v=2"></script><script src="park-fx.js?v=1"></script><script src="park.js?v=7"></script>
+<script src="../lib/three.min.js"></script><script src="park-modelle.js?v=3"></script><script src="park-bauten.js?v=3"></script><script src="park-welt.js?v=4"></script><script src="park-leben.js?v=1"></script><script src="park-deko.js?v=1"></script><script src="park-schau.js?v=2"></script><script src="park-fx.js?v=2"></script><script src="park.js?v=8"></script>
 </body>
 </html>
