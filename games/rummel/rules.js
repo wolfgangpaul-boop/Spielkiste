@@ -24,11 +24,11 @@ const after=(t,f)=>timers.push({t,f});
 function add(n){if(G.tilt)return;G.score+=Math.round(n*(G.round||1)*(S.time<(G.hot||0)?2:1)/10)*10}
 RP.add=add;
 RP.newGame=()=>{timers=[];S.balls.length=0;Object.assign(G,{score:0,ball:1,extra:0,round:1,state:'plunge',done:[0,0,0,0],mode:null,zelt:true,loopings:0,loops:0,gondN:0,
-  jack:15000,tick:0,mb:null,over:false,lastMode:-1,cupRound:0,bells:0,prog:[0,0,0,0]});newBallState();serve();
+  jack:15000,tick:0,mb:null,over:false,lastMode:-1,mbN:0,weckN:0,cupRound:0,bells:0,prog:[0,0,0,0]});newBallState();serve();
  say(TX.start,{dur:3.2,anim:TX.startAnim})};
 function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[RU.kickStart,RU.kickStart],saver:0,bumpN:0,drops:0,lose:false,shoot:T.shoot.map(()=>0),lock:false,magnet:false,combo:0,comboT:0,hot:0,chain:0,chainT:0,
   spinA:0,spinV:0,lukH:0,lukV:0,tilt:false,warn:0,nudges:[],first:true,cup:null,bonus:null,inT:[0,0],mode:null,target:null,pull:0,aim:.3+Math.random()*.5});
- T.drops.forEach(d=>{d.up=true;d.s.on=true});if(RU.neu)maul(false);S.gondolas.forEach(g=>g.lit=false);T.magnet.pull=false;T.flips.forEach(f=>f.down=false)}
+ T.drops.forEach(d=>{d.up=true;d.s.on=true});if(RU.neu){G.sup=false;G.jk={};maul(false)}S.gondolas.forEach(g=>g.lit=false);T.magnet.pull=false;T.flips.forEach(f=>f.down=false)}
 function serve(auto){const b=RP.newBall();if(auto)after(.7,()=>{if(b.st==='plunger')RP.launch(b,.7)});else G.state='plunge';return b}
 RP.AIMW=.085; // halbe Breite des Skillshot-Felds auf der Abschuss-Anzeige
 RP.plunge=p=>{const b=S.balls.find(b=>b.st==='plunger');if(b&&G.state==='plunge'){RP.launch(b,p);G.state='play';if(G.aim&&Math.abs(p-G.aim)<=RP.AIMW){G.aim=0;add(10000);say('SKILLSHOT 10.000',{dur:2,big:true});sfx('win')}else G.aim=0;{const sv=Math.max(RU.saver||0,FSAVE);if(sv)G.saver=Math.max(G.saver,S.time+sv)}}};
@@ -46,14 +46,14 @@ function modeHit(id,x,y){const m=G.mode;if(!m||MODES[m.i].id!==id)return false;m
  return true}
 function shot(id,x,y){ // ein Hauptschuss wurde getroffen
  if(G.mode&&MODES[G.mode.i].id==='schiessbude'&&G.target===id)modeHit('schiessbude',x,y);
- if(G.mb&&(id==='A'||id==='B')){jackpot(x,y)}
+ if(G.mb&&(id==='A'||id==='B')){jackpot(x,y);if(RU.neu&&!G.sup){(G.jk=G.jk||{})[id]=1;if(G.jk.A&&G.jk.B){G.sup=true;schalen(false);maul(true);after(1.4,()=>G.sup&&say(TX.sup,{dur:2,big:true}));fx('wach')}}}
  const now=S.time;if(now<G.comboT&&G.lastShot!==id){G.combo++;add((RU.own==='express'?2500:1000)*G.combo);if(G.combo>=2)say(G.combo+'ER KOMBO',{dur:1.2})}else G.combo=0;G.comboT=now+(RU.own==='express'?8:4.5);if(RU.own==='tickets'&&++G.tick>=10){G.tick=0;add(5000);G.saver=Math.max(G.saver,now+15);after(1.3,()=>say('FREIFAHRT! KUGELRETTER',{dur:2,big:true,anim:'lights'}));sfx('win')}G.lastShot=id}
 function jackpot(x,y){add(G.jack);say('JACKPOT '+fmt(G.jack),{dur:2,big:true,anim:'feuer'});G.jack+=G.mb==='krake'?500:2500;sfx('win');fx('firework',x,y);fx('shake',6)}
 const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');RP.fmt=fmt;
-function startMB(kind,b){G.mb=kind;G.saver=S.time+18;G.jack=kind==='finale'?20000:8000;const n=kind==='finale'?2:1;
+function startMB(kind,b){G.mb=kind;G.jk={};G.sup=false;G.saver=S.time+(RU.neu?[12,9,6][Math.min(2,G.mbN)]:18);G.mbN++;G.jack=kind==='finale'?20000:8000;const n=kind==='finale'?2:1;
  say(kind==='finale'?TX.finale:TX.mb,{dur:3,big:true,anim:'feuer'});RP.music&&RP.music('multi');fx('shake',8);sfx('win');
  for(let i=0;i<n;i++)after(.8+i*1.1,()=>serve(true));if(kind==='finale')for(let i=0;i<8;i++)after(i*.35,()=>fx('firework',60+Math.random()*280,RP.cam?RP.cam.y+100+Math.random()*300:400))}
-function endMB(){const k=G.mb;G.mb=null;if(RU.neu)schalen(true);RP.music&&RP.music('main');
+function endMB(){const k=G.mb;G.mb=null;if(RU.neu){G.sup=false;G.jk={};maul(false);schalen(true)}RP.music&&RP.music('main');
  if(k==='finale'){G.done=[0,0,0,0];G.prog=[0,0,0,0];G.round++;G.zelt=true;say('RUNDE '+G.round+' – ALLES ZAEHLT '+G.round+'-FACH',{dur:3.5});fx('ridesOff')}else say('MULTIBALL VORBEI',{dur:1.8})}
 
 // ----- Becherspiel -----
@@ -96,13 +96,14 @@ RP.onEvent((n,b,a,c)=>{
    if(G.mode&&MODES[G.mode.i].id==='schiessbude'&&G.target==='wheel')modeHit('schiessbude',g.x,g.y);break}
  case'drop':{const d=T.drops[a];if(!d.up)break;d.up=false;d.s.on=false;G.drops++;add(500);sfx('brick');fx('spark',d.x,d.y);
    if(G.mode&&G.target==='bank')modeHit('schiessbude',d.x,d.y);
-   if(RU.neu){kitzel();if(T.drops.every(q=>!q.up)&&!G.lock&&!G.mb)weck();break}if(G.drops>=5){G.lose=true;say(TX.booth,{dur:2.4});sfx('ding')}else say([...TX.word].map((ch,i)=>T.drops[i].up?'-':ch).join(' '),{dur:1.3});break}
+   if(RU.neu){kitzel();if(T.drops.every(q=>!q.up)&&!G.lock&&!G.mb){ // beim ersten Mal wacht sie sofort auf, später schläft sie fester
+     if(++G.weckN>Math.min(2,G.mbN)){G.weckN=0;weck()}else{say(TX.noch,{dur:2});after(1,()=>!G.lock&&!G.mb&&schalen(true))}}break}if(G.drops>=5){G.lose=true;say(TX.booth,{dur:2.4});sfx('ding')}else say([...TX.word].map((ch,i)=>T.drops[i].up?'-':ch).join(' '),{dur:1.3});break}
  case'shoot':{if(c<200)break;sfx('pop');add(300);if(!G.shoot[a]){G.shoot[a]=1;fx('spark',T.shoot[a].x,T.shoot[a].y);if(G.shoot.every(Boolean)){if(RU.neu){if(!G.lose){G.lose=true;say(TX.booth,{dur:2.4});sfx('win')}}else if(!G.lock&&!G.mb){G.lock=true;say(TX.lock,{dur:2.6})}}}break}
  case'lukas':{const s=Math.min(1,c/1000);G.lukV=Math.max(G.lukV,s*2.7);add(Math.round(s*20)*100);sfx('bump');break}
  case'rampIn':sfx('whoosh');fx('rampIn',a);break;
  case'rampFail':sfx('bump');break;
  case'rampOut':{const r=T.ramps[a];if(a==='A'){G.loopings++;add(2500+250*Math.min(G.loopings,20));say(G.loopings+' '+TX.rampA[G.loopings===1?0:1],{dur:1.5,anim:TX.rampAAnim});
-    if(G.loopings%10===0){G.extra++;say('EXTRAKUGEL!',{dur:2.5,big:true});sfx('win')}else if(G.loopings%5===0&&!(G.kick[0]&&G.kick[1])){G.kick=[true,true];say(TX.kicks,{dur:1.8})}}
+    if(RU.neu?G.loopings===15||G.loopings===45:G.loopings%10===0){G.extra++;say('EXTRAKUGEL!',{dur:2.5,big:true});sfx('win')}else if(G.loopings%(RU.neu?10:5)===0&&!(G.kick[0]&&G.kick[1])){G.kick=[true,true];say(TX.kicks,{dur:1.8})}}
    else{add(2000);say(TX.rampB,{dur:1.3,anim:TX.rampBAnim});fx('splash',r.exit[0],r.exit[1]-40)}
    if(S.time<G.inT[a==='A'?1:0])add(2000);modeHit('achterbahn',b.x,b.y);shot(a,b.x,b.y);sfx('ding');break}
  case'scoop':scoop(b,a,c);break;
@@ -116,7 +117,7 @@ function scoop(b,id,viaRamp){
   const up=G.mode&&MODES[G.mode.i].id==='karussell'&&G.mode.fresh;if(G.mode)G.mode.fresh=false;
   after(G.mb?1:2.2,()=>{sfx('cork');if(up){sfx('whoosh');RP.ride(b,T.toTop,{v:1000,hidden:true,done:q=>{q.vx=0;q.vy=80}})}else{RP.release(b,(T.zeltAus||TENT_OUT)[0],(T.zeltAus||TENT_OUT)[1]);b.cool=.6}})}
  else if(id==='lose'){sfx('cork');add(2000);if(G.lose&&!G.mb)cupStart(b);else after(.6,()=>lift(b))}
- else if(id==='hub'&&RU.neu){maul(false);G.lock=false;sfx('cork');fx('friss');b.hidden=true;startMB('gondel',b);after(2.4,()=>{b.hidden=false;fx('spuck');sfx('whoosh');b.y=334;RP.release(b,(Math.random()<.5?-1:1)*(90+Math.random()*60),260);b.cool=.8})}
+ else if(id==='hub'&&RU.neu){maul(false);sfx('cork');fx('friss');RP.slow=.5;b.hidden=true;if(G.sup){const p=G.jack*3;G.sup=false;G.jk={};add(p);G.saver=Math.max(G.saver,S.time+5);say(TX.supJack+fmt(p),{dur:2.4,big:true,anim:'feuer'});sfx('win');for(let i=0;i<5;i++)after(i*.3,()=>fx('firework',80+Math.random()*220,240+Math.random()*240))}else{G.lock=false;startMB('gondel',b)}after(2.4,()=>{b.hidden=false;fx('spuck');sfx('whoosh');b.y=334;RP.release(b,(Math.random()<.5?-1:1)*(90+Math.random()*60),260);b.cool=.8})}
  else if(id==='hub'){sfx('cork');if(G.lock&&!G.mb){G.lock=false;G.shoot=T.shoot.map(()=>0);startMB('gondel',b);after(2.4,()=>RP.release(b,0,260))}
   else{add(1500);if(RU.own==='heat'){G.hot=S.time+12;say(TX.own,{dur:1.8,big:true});sfx('win')}else say(TX.hub,{dur:1});after(.7,()=>RP.release(b,40,240))}}}
 const FORT=[['10.000 PUNKTE',()=>add(10000)],[TX.kicks,()=>G.kick=[true,true]],['BONUS MAL ZWEI',()=>G.mult=Math.min(6,G.mult+1)],['KUGELRETTER',()=>G.saver=S.time+20],[TX.boothOpen,()=>{if(RU.neu){G.lose=true;G.shoot=T.shoot.map(()=>1);return}T.drops.forEach(d=>{d.up=false;d.s.on=false});G.drops=5;G.lose=true}]];
@@ -147,7 +148,7 @@ function nextBall(){G.score+=G.bonus.sum;G.bonus=null;
  newBallState();serve();say('KUGEL '+G.ball,{dur:1.6})}
 
 // ----- Eingaben -----
-RP.flip=(side,down)=>{const f=T.flips;if(G.tilt||G.state==='over')down=false;
+RP.flip=(side,down)=>{const f=T.flips;if(RP.klangSeite&&f[side].down!==down)RP.klangSeite(side,down);if(G.tilt||G.state==='over')down=false;
  if(G.cup&&G.cup.ph==='pick'){if(down){const p=G.cup.press||(G.cup.press={t:S.time,l:0,r:0});if(side)p.r=1;else p.l=1}return}
  f[side].down=down;for(let i=2;i<f.length;i++)if(f[i].side===side)f[i].down=down;
  if(down){sfx('flip');if(G.state==='plunge'||G.first)G.skill=(G.skill+(side?1:2))%3;else{const l=G.lanes;G.lanes=side?[l[2],l[0],l[1]]:[l[1],l[2],l[0]]}}};

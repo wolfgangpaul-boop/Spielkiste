@@ -263,7 +263,7 @@ let rollG=null;function roll(v){v=st.mode===2?0:Math.max(0,Math.min(1,v||0));if(
   const src=ctx.createBufferSource();src.buffer=b;src.loop=true;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=520;const f2=ctx.createBiquadFilter();f2.type='peaking';f2.frequency.value=180;f2.gain.value=6;
   rollG=ctx.createGain();rollG.gain.value=0;src.connect(f).connect(f2).connect(rollG).connect(master);src.start()}
  rollG.gain.setTargetAtTime(v*.5,ctx.currentTime,.08)}
-window.Sound={play,roll,start,stop,button,redraw,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
+window.Sound={play,knoten:()=>st.mode===2||!ac()?null:{ctx,master},roll,start,stop,button,redraw,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
 })();
 // ---------- Schein: weiches Aufleuchten statt gezeichneter Ringe ----------
 // f = '#rrggbb', a = Deckkraft in der Mitte. Der Schein läuft nach außen weich aus, er hat keine Kante.

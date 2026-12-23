@@ -75,7 +75,7 @@ document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria
 <div class="overlay" id="rules" hidden><div class="box"><h2>So geht's</h2><ul class="rprules">${(TH.help||HELP).map(t=>"<li>"+t+"</li>").join("")}</ul><button class="btn big" id="rok">Alles klar</button></div></div>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" data-board>Bestenliste</button><button class="btn" id="oother">Anderer Tisch</button><button class="btn big" id="oagain">Nochmal</button></div></div></div>`;
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),stage=$('stage'),dm=$('rpdmd'),dg=dm.getContext('2d');
-RP.sfx=n=>{try{Sound.play(n)}catch(e){}};
+RP.sfx=n=>{try{if(RP.klang&&RP.klang(n))return;Sound.play(n)}catch(e){}};
 // Musik je Spielzustand: eigene Stücke (music/rummel-*.m4a) mit weichem Übergang. Fehlen sie, läuft die Kugelwirbel-Musik schneller.
 const MUS={ctx:null,out:null,buf:{},raw:{},cur:null,node:null,want:'main',on:false};
 const musicOn=()=>{try{return((JSON.parse(localStorage.getItem('spielkiste.sound'))||{}).mode||0)===0}catch(e){return true}};
@@ -120,6 +120,7 @@ let started=false,paused=false,last=0,acc=0;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!cv.width)return;
  if(started&&!paused){acc+=dt*(RP.slow>0?.4:1);if(RP.slow>0)RP.slow-=dt;let n=0;while(acc>=RP.TICK&&n<8){RP.tick();RP.update(RP.TICK);acc-=RP.TICK;n++}if(n===8)acc=0;
   if(pulling&&G.state==='plunge'){if(keys.up){G.pull=Math.max(0,(G.pull||0)-dt/.9);less=true}else if(!(drag&&drag.on))G.pull=Math.min(1,(G.pull||0)+dt/1.5)}}
+ if(RP.klangBild)started&&!paused?RP.klangBild():RP.klangAus();
  RP.draw(g,started&&!paused?acc/RP.TICK:1,paused?0:dt);dmdDraw(paused?0:dt)}
 function pause(on){if(!started||G.state==='over')return;paused=on;touches.clear();RP.flip(0,false);RP.flip(1,false);pulling=false;if(on)saveProgress()}
 function saveProgress(){if(window.RP_FREE)return;if(started&&G.score>(save.rec[ID]||0)){save.rec[ID]=G.score;save.best=Math.max(save.best,G.score);store()}}
