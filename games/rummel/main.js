@@ -108,7 +108,7 @@ function dmdDraw(dt){document.body.classList.toggle('becher',!!G.cup);const b=RP
 
 // ----- Größe -----
 // PC-Ansicht: breites Fenster. Aufträge, Stand und Tasten stehen neben den Knöpfen der Pause
-function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!==RP.wide){const neu=RP.wide!==undefined;RP.wide=w;if(neu&&!PROBE)ansicht(Ansicht.gut(save[Ansicht.feld]));document.body.classList.toggle('wide',w);document.body.classList.toggle('welt',!!(w&&RP.b3&&RP.b3.welt));if(w&&!RP.b3)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
+function wideCheck(){const w=Ansicht.pc;if(w!==RP.wide){const neu=RP.wide!==undefined;RP.wide=w;if(neu&&!PROBE)ansicht(Ansicht.gut(save[Ansicht.feld]));document.body.classList.toggle('wide',w);document.body.classList.toggle('welt',!!(w&&RP.b3&&RP.b3.welt));if(w&&!RP.b3)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
 function infoUpd(){const M=RP.MODES||[];
  $('rpjobs').innerHTML=M.slice(0,4).map((m,i)=>'<div class="rpjob'+(G.done[i]?' on':'')+(G.mode&&G.mode.i===i?' now':'')+'"><i>'+(G.done[i]?'<b class="ic ic-check"></b>':'')+'</i>'+(m.intro||m.name)+'</div>').join('');
  $('rpstat').innerHTML='Kugel <b>'+(RP.BALLS>9?G.ball:Math.min(RP.BALLS,G.ball))+'</b>'+(RP.BALLS>9?'':' von '+RP.BALLS)+' &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b>'}
