@@ -1,4 +1,4 @@
-// Die Welt rund um den Tisch, nur am PC: Dort reicht das Spielfeld vorne von Rand zu Rand, und hinten an den Seiten sieht man Garten, Meer, Wüste, Lavafeld oder Rummelplatz
+// Die Welt rund um den Tisch, am PC und auf dem Tablet im Querformat. Neben dem Tisch sieht man Garten, Meer, Wüste, Lavafeld oder Rummelplatz
 (()=>{
 const RP=globalThis.RP,B=RP.b3;if(!B)return;
 const{T,std,col,farbe,index,rohr,dreh,at,mix,cl,scene}=B,PI=Math.PI,TAU=PI*2,hyp=Math.hypot,W=RP.W,Y=-34,GR=2600,k=2048/GR;
@@ -102,5 +102,5 @@ B.welt=()=>{s=11;L=[];G=[];orte=[];const g=new T.Group();scene.add(g);
  q.save();q.shadowColor='rgba(0,0,0,.85)';q.shadowBlur=70;for(let i=0;i<2;i++){q.fillStyle=D.schatten;q.fillRect(px(-26),pz(-170),(W+52)*k,1050*k)}q.restore();
  const bm=std(Object.assign({map:bild(q),roughness:1,envMapIntensity:.35},e?{emissive:0xffffff,emissiveMap:bild(e),emissiveIntensity:.9}:{})),bo=new T.Mesh(new T.PlaneGeometry(GR,GR,16,16),bm);bo.rotation.x=-PI/2;bo.position.set(190,Y,-200);g.add(bo);
  D.bau();const deko=B.weltDeko=new T.Group();g.add(deko);deko.add(new T.Mesh(T.mergeGeometries(L),std({vertexColors:true,roughness:.85,envMapIntensity:.4})));if(G.length)deko.add(new T.Mesh(T.mergeGeometries(G),new T.MeshBasicMaterial({vertexColors:true})));
- L=[];G=[];g.traverse(x=>{x.updateMatrix();x.matrixAutoUpdate=false})};
+ L=[];G=[];g.traverse(x=>{x.updateMatrix();x.matrixAutoUpdate=false});return g};
 })();

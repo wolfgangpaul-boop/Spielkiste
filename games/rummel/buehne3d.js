@@ -277,7 +277,8 @@ function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const[ng,fv]=BLICK[w/h<.68?1:
  // Abschuss: in jeder Ansicht flach am Tisch, die Abschussbahn ganz im Bild. Danach schwenkt die Kamera in die gewählte Ansicht
  flach(RP.wide?1:1.22,UNT);K.start=halt(seite(402,HT-24));
  // Am PC, wo der Tisch in seiner Welt steht (B.welt): Kamera tief und nah, das Spielfeld reicht vorne von Rand zu Rand. Oben gibt es eine zweite Haltung, die Kamera fährt mit der Kugel hin und her
- const breitwand=RP.wide&&B3.welt;if(breitwand){if(!B3.weltDa){B3.weltDa=true;B3.welt()}
+ // Auf dem Tablet quer füllt die Welt nur die Seiten, die Kamera bleibt wie am Handy
+ const breitwand=RP.wide&&B3.welt,quer=B3.welt&&w/h>.95;if(quer&&!B3.weltDa){B3.weltDa=true;B3.weltG=B3.welt()}if(B3.weltG)B3.weltG.visible=!!quer;if(breitwand){
   const fuell=(n,f,teil,z,r)=>{NEIG=n;kam.fov=f;rand=r;let lo=60,hi=3000;for(let i=0;i<30;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR+6,20,z).x>teil*Math.min(1,1.95/kam.aspect))lo=d;else hi=d}unten(hi);return halt()};
   K.flach=fuell(1.1,38,.97,700,HT-46);K.oben=K.nah=K.flach;K.hoch=fuell(.98,40,.82,215,385);K.dach=fuell(.78,40,.86,20,205);K.start=fuell(1.1,38,.97,735,UNT);K.viel=fuell(1.04,40,.86,700,HT-62)}
  fahrt.neu=true}
