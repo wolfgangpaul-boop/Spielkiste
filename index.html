@@ -218,7 +218,7 @@ ol.rank li.me{background:#f8e7bd;box-shadow:none;border-radius:16px;border-color
 html.xmas .grp .sect p{padding-left:24px}
 .grp:first-of-type .sect{margin-top:28px}
 @media(min-width:700px){.grp .sect p{order:0;flex-basis:auto;padding-left:0!important;font-size:17px}.grp .sect p::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;margin:0 12px 0 0;vertical-align:middle;background:rgba(233,199,122,.75)}
- .grp .shelf{justify-content:flex-start;gap:24px}.grp .shelf .tile{width:calc((100% - 5*24px)/6)}}
+ .grp .shelf{justify-content:flex-start;gap:24px 20px}.grp .shelf .tile{width:calc((100% - 6*20px)/7)}}
 /* ---------- Rang: Münze, Balken, Tagesaufgaben ---------- */
 .coin{--m1:#d9a878;--m2:#8a5a30;--mt:#3a200a;display:inline-grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;font:800 23px/1 var(--disp);font-variant-numeric:tabular-nums;color:var(--mt);background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.75),transparent 42%),linear-gradient(150deg,var(--m1),var(--m2));box-shadow:0 0 0 2px rgba(255,245,220,.55),inset 0 0 0 4px rgba(255,255,255,.22),inset 0 0 0 5px rgba(40,20,0,.18),0 4px 10px rgba(0,0,0,.4)}
 .coin.s1{--m1:#f0b888;--m2:#b0703c}.coin.s2{--m1:#fbfbfd;--m2:#a4abb8;--mt:#2a2e38}.coin.s3{--m1:#fde9a8;--m2:#dc9f37;--mt:#4a2a08}
@@ -365,7 +365,7 @@ const GAMES=[
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
 const $=id=>document.getElementById(id),list=$('list');let play=null;
 // Trennstellen für lange Spielnamen: lieber sauber umbrechen als abschneiden (DESIGN.md: Text bleibt im Feld)
-const HY={Pfotenpark:'Pfoten&shy;park',Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten',Wortschatz:'Wort&shy;schatz',Zahlenschatz:'Zahlen&shy;schatz',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
+const HY={Pfotenpark:'Pfoten&shy;park',Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Pfotenpark:'Pfoten&shy;park',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten',Wortschatz:'Wort&shy;schatz',Zahlenschatz:'Zahlen&shy;schatz',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const gone=new Set(LS.get('spielkiste.gone',[]));
@@ -399,14 +399,14 @@ function progress(g){
 // Kleines Siegertreppchen auf der Bestenlisten-Kachel (am PC sichtbar): die drei Besten im zuletzt gespielten Spiel
 function podium(g){if(g.ohneListe)return'';const rows=Object.values(profiles).map(p=>({p,s:scoreOf(p,g.id)})).filter(r=>r.s).sort((a,b)=>b.s-a.s).slice(0,3);if(!rows.length)return'';
  return`<span class="podium"><em>${esc(g.name)}</em>${rows.map((r,i)=>`<span class="pr"><i class="m${i}">${i+1}</i>${av(r.p)}<b>${esc(r.p.name)}</b><span>${esc(g.unit(r.s))}</span></span>`).join('')}</span>`}
-// Reihenfolge der Startseite: Ähnliches nebeneinander (Geschick, Knobeln, Gemütlich), Spiele in Arbeit am Ende. Die Regal-Überschriften sind vorbereitet, Wolfgang wollte sie (noch) nicht. Neue Spiele: im GAMES-Eintrag cat:'denken'|'geschick'|'ruhe' setzen.
+// Startseite in drei Regalen nach Art der Spiele (Wolfgang 23.12.2026), Spiele in Arbeit hinten im Regal. Neue Spiele: im GAMES-Eintrag cat:'denken'|'geschick'|'ruhe' setzen.
 const GROUPS=[{id:'geschick',name:'Geschick',sub:'Zielen, treffen, flink sein'},{id:'denken',name:'Knobeln',sub:'In Ruhe nachdenken'},{id:'ruhe',name:'Gemütlich',sub:'Malen, puzzeln, aufbauen'}];
-const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',happs:'geschick'};
+const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',park:'ruhe',happs:'geschick',wortschatz:'denken',zahlen:'denken',golf:'geschick'};
 // Reihenfolge im Regal: Bekanntes und Leichtes zuerst. Spiele in Arbeit (WIP) stehen hinten im Regal, bleiben aber spielbar. ohneListe = noch keine Bestenliste.
-const ORDER=['bloecke','steine','perlen','flipper','igel','laternen','sudoku','wortgarten','wortschatz','farben','pfeile','murmeln','puzzle','malen','zahlen','happs','park','hafen3d','bienen3d'];
-const WIP=new Set(['happs']);
+const ORDER=['bloecke','steine','perlen','flipper','igel','golf','laternen','happs','sudoku','zahlen','wortgarten','wortschatz','farben','pfeile','murmeln','puzzle','malen','park','bienen3d','hafen3d'];
+const WIP=new Set([]);
 // Ohne Eintrag: am Namen erkennen, sonst Gemütlich, damit kein Spiel verschwindet.
-const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball/i.test(g.name+g.id)?'geschick':'ruhe');
+const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball|golf/i.test(g.name+g.id)?'geschick':'ruhe');
 const rankOf=g=>(WIP.has(g.id)?100:0)+(ORDER.includes(g.id)?ORDER.indexOf(g.id):50);
 const inGroup=id=>GAMES.filter(g=>catOf(g)===id).sort((a,b)=>rankOf(a)-rankOf(b));
 function tile(g){const pr=progress(g),w=WIP.has(g.id);return`<button class="game tile${w?' wip':''}" data-id="${g.id}"><span class="pic"><img src="art/kachel/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()">${w?'<em class="wipt">In Arbeit</em>':''}</span><b>${hy(g.name)}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':(pr.startsWith('Rekord: ')?'<i class="ic ic-star" aria-hidden="true"></i> '+esc(pr.slice(8)):esc(pr))}</span></button>`}
@@ -474,7 +474,7 @@ function render(){
  const last=GAMES.find(g=>g.id===jetzt(LS.get('spielkiste.last','')))||GAMES[0],ps=Object.values(profiles);
  list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/kachel/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/kachel/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
  `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} Spieler dabei</small></span>${podium(last)}<span class="arrow"><i class="ic ic-chev"></i></span></button></div>`+tagHtml(p)+
- `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GROUPS.flatMap(gr=>inGroup(gr.id)).sort((a,b)=>WIP.has(a.id)-WIP.has(b.id)).map(tile).join('')+`</div>`;
+ GROUPS.map(gr=>{const gs=inGroup(gr.id);return gs.length?`<section class="grp"><div class="sect"><h3>${gr.name}</h3><p>${gr.sub}</p></div><div class="shelf">`+gs.map(tile).join('')+`</div></section>`:''}).join('');
  if(flug.length)fliegen(flug);
 }
 // Profilwahl
