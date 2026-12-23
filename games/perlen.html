@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script>
+<script src="../levelmap.js"></script><script src="../hilfe.js"></script>
 <script src="../lib/three.min.js"></script>
 <script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=2"></script><script src="perlen-welt.js?v=3"></script>
 <style>
@@ -695,7 +695,22 @@ function szene3(cv,el){el.prepend(gl);const c=cv.getContext('2d'),ruhig=matchMed
   for(const o of kette){const s=o.s-fern;if(s<-4)continue;const[x,z]=at(T,s),hu=u>=1&&!ruhig?Math.max(0,Math.sin(t/420-o.s/70))**12*5:0;P.neu(x,hu,z,BR,o.c,dreh(T,s),s/BR);if(o.b){c.fillStyle='rgba(255,255,255,.8)';c.fillText(o.b,x,z-hu*.35+D*(/[pfd]/.test(o.b)?.2:.24)+.7);c.fillStyle='#4a1530';c.fillText(o.b,x,z-hu*.35+D*(/[pfd]/.test(o.b)?.2:.24))}}
   const[x0,by,kb]=S.start;P.neu(x0,0,by,BR*kb*1.02,0,0,ruhig?0:Math.sin(t/900)*.5);P.fertig();G3.ruck=null;R.loch[0].uG.value=0;G3.bild(t)}
  requestAnimationFrame(malen)}
-GameStart.open({title:'Perlenpfad',bg:()=>'../art/perlen/w-'+ART[AREAS.indexOf(cfg.area)]+'.webp',szene,label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1,true)},map:()=>openMap(),free:()=>openFree()});
+const szeneBild=(film,t,n)=>({film:'../art/hilfe/perlen-'+film+'.webp',t,n});
+const HILFE=[szeneBild('schuss','Ziel auf Perlen in der gleichen Farbe. Ab drei nebeneinander verschwinden sie.'),
+ szeneBild('kette','Treffen danach wieder gleiche Farben aufeinander, verschwinden sie auch.'),
+ szeneBild('tausch','Tippe auf die Muschel, dann kommt die andere Perle dran.'),
+ szeneBild('loch','Die Kette darf nicht ins Loch rollen.'),
+ szeneBild('stern','Rollt die Kette über einen Stern, ist er verloren.'),
+ {ueber:'Besondere Perlen'},
+ szeneBild('bombe','Triffst du ihre Farbe, fliegen auch die Perlen daneben weg.','Bombenperle'),
+ szeneBild('rueck','Triffst du ihre Farbe, rollt die Kette ein Stück zurück.','Rückwärtsperle'),
+ szeneBild('schnecke','Triffst du ihre Farbe, wird die Kette eine Weile langsamer.','Schneckenperle'),
+ {ueber:'Besondere Bahnen'},
+ szeneBild('tunnel','Hier kannst du die Perlen nicht treffen. Warte, bis sie wieder herauskommen.','Tunnel'),
+ szeneBild('schiene','Der Werfer fährt mit deinem Finger oder der Maus nach links und rechts.','Schiene'),
+ szeneBild('ketten','Hier rollen mehrere Ketten. Keine davon darf ins Loch.','Mehrere Ketten')];
+const anleitung=()=>Hilfe.open({bg:'../art/perlen/w-'+ART[AREAS.indexOf(cfg.area)]+'.webp',hoch:1.04,teile:HILFE});
+GameStart.open({hilfe:anleitung,title:'Perlenpfad',bg:()=>'../art/perlen/w-'+ART[AREAS.indexOf(cfg.area)]+'.webp',szene,label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1,true)},map:()=>openMap(),free:()=>openFree()});
 // zum Testen: window.__perlen
 window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,shPos,
  win(){chains.forEach(c=>{c.balls=[];c.toSpawn=0})},
