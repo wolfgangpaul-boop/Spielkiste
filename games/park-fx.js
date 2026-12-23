@@ -39,7 +39,7 @@ let letzt=0;function wumms(k){const n=performance.now();if(n-letzt<45||stumm())r
  if(!AC||AC.state!=='running')return;const t=AC.currentTime,v=Math.min(1,.3+k*.5),L=.16+k*.26,o=AC.createOscillator(),a=AC.createGain(),r=AC.createBufferSource(),f=AC.createBiquadFilter(),b=AC.createGain();
  o.type='triangle';o.frequency.setValueAtTime(210-k*50,t);o.frequency.exponentialRampToValueAtTime(48,t+L);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(.42*v,t+.006);a.gain.exponentialRampToValueAtTime(.001,t+L);o.connect(a).connect(AC.destination);o.start(t);o.stop(t+L+.02);
  r.buffer=RA;f.type='lowpass';f.frequency.setValueAtTime(700+k*900,t);f.frequency.exponentialRampToValueAtTime(140,t+L*1.2);b.gain.setValueAtTime(.34*v*Math.min(1,k+.2),t);b.gain.exponentialRampToValueAtTime(.001,t+L*1.4);r.connect(f).connect(b).connect(AC.destination);r.start(t);r.stop(t+L*1.45)}
-function blitz(x,y,s){BL.push({x,y,s,t:0,d:.2})}
+function blitz(x,y,s){if(BL.length<26)BL.push({x,y,s,t:0,d:.2})}
 // Frucht zerplatzt: vier Stücke und Saft
 function platz(img,farbe,x,y,C,k=1){if(!img||!img.naturalWidth)return;const w=img.naturalWidth/2,h=img.naturalHeight/2;
  for(let i=0;i<4;i++){if(guete<.6&&i%2)continue;const a=i%2,b=i>>1,vx=(a-.5)*C*Z(3,7)*k,vy=(b-.5)*C*Z(2,4)*k-C*Z(1.5,3.5);dazu({b:img,q:[a*w,b*h,w,h],x:x+(a-.5)*C*.35,y:y+(b-.5)*C*.35,vx,vy,r:0,vr:Z(-9,9),s0:C*.5,s1:C*.24,d:Z(.45,.7),g:C*20,z:1})}
@@ -52,6 +52,10 @@ function splitter(art,x,y,C,k=1){const F=SPL[art]||SPL.kiste;for(let i=0,n=menge
  if(art==='kiste'||art==='stein')for(let i=0;i<menge(3);i++)dazu({b:bilder().rauch,x,y,vx:Z(-2,2)*C,vy:Z(-2,.5)*C,r:Z(0,6),vr:Z(-1,1),s0:C*.4,s1:C*1.1,d:.5,br:4,a:.6})}
 function glitzer(x,y,C,n=6,k=1){for(let i=0;i<menge(n);i++){const w=Z(0,TAU),v=C*Z(1,3.6)*k;dazu({b:bilder().glanz,x,y,vx:Math.cos(w)*v,vy:Math.sin(w)*v,r:Z(0,1),vr:Z(-3,3),s0:C*Z(.25,.5),s1:0,d:Z(.35,.7),br:3,l:1,z:2})}}
 function schein(x,y,C){dazu({b:bilder().glanz,x,y,r:0,vr:2,s0:C*.05,s1:C*.05,mitte:C*.55,d:.5,l:1,z:2})}
+// Licht fließt in ein besonderes Teil hinein
+function sammle(x,y,C,d,k=1){for(let i=0,n=menge(9*k);i<n;i++){const w=Z(0,TAU),r=C*Z(1.1,2.1)*Math.sqrt(k),t=d*Z(.7,1)*.78;dazu({b:bilder().schweif,x:x+Math.cos(w)*r,y:y+Math.sin(w)*r,vx:-Math.cos(w)*r/t,vy:-Math.sin(w)*r/t,s0:C*Z(.16,.3),s1:C*.34,d:t,l:1,flug:1,dünn:.3})}}
+// Goldstaub, der nach dem Knall langsam herunterrieselt
+function nachglanz(x,y,C,n,k){for(let i=0,m=menge(n);i<m;i++){const w=Z(0,TAU),r=Math.sqrt(Math.random())*C*1.3;dazu({b:bilder().glanz,x:x+Math.cos(w)*r*(k==='v'?.3:1),y:y+Math.sin(w)*r*(k==='h'?.3:1),vx:Math.cos(w)*C*Z(.2,1),vy:-C*Z(.1,1),r:Z(0,1),vr:Z(-3,3),s0:0,s1:0,mitte:Math.min(C,46)*Z(.22,.5),d:Z(.5,1.1),g:Math.min(C,46)*Z(1.5,4),l:1,z:2})}}
 const glut=(x,y,C,vx=0,vy=0)=>dazu({b:bilder().glut,x,y,vx:vx+Z(-1,1)*C*.5,vy:vy+Z(-1,1)*C*.5,s0:C*Z(.3,.55),s1:C*.06,d:Z(.18,.38),f:1});
 const qualm=(x,y,C)=>dazu({b:bilder().rauch,x,y,vx:Z(-.4,.4)*C,vy:Z(-.8,.1)*C,r:Z(0,6),vr:Z(-1,1),s0:C*.22,s1:C*.75,d:Z(.35,.6),a:.7});
 function schritt(dt,echt){HE=Math.max(0,HE-echt*1.5);dt*=.78;zeit+=dt;if(echt>0){guete+=(echt>.026?-.35:.12)*echt;guete=Math.max(.35,Math.min(1,guete))}
@@ -68,4 +72,4 @@ function zeichne(g){if(HE>.01){g.save();g.setTransform(1,0,0,1,0,0);g.globalAlph
  g.globalCompositeOperation='lighter';for(const p of P)if(p.l)einer(g,p,m);g.setTransform(m);
  for(const q of BL){const u=q.t/q.d;g.globalAlpha=(1-u)*.85;const s=q.s*(.7+u*.5);g.drawImage(b.licht,q.x-s/2,q.y-s/2,s,s)}
  g.globalCompositeOperation='source-over';for(const p of P)if(!p.l&&!p.f&&p.z===2)einer(g,p,m);g.setTransform(m);g.globalAlpha=1;g.restore()}
-return{hell,wumms,knall,welle,druck,schub,blitz,platz,schleuder,splitter,glitzer,schein,glut,qualm,schritt,zeichne,bilder,leer(){P=[];W=[];BL=[];HE=0;DR.length=0},get n(){return P.length},get guete(){return guete},set guete(v){guete=v}}})();
+return{sammle,nachglanz,hell,wumms,knall,welle,druck,schub,blitz,platz,schleuder,splitter,glitzer,schein,glut,qualm,schritt,zeichne,bilder,leer(){P=[];W=[];BL=[];HE=0;DR.length=0},get n(){return P.length},get guete(){return guete},set guete(v){guete=v}}})();
