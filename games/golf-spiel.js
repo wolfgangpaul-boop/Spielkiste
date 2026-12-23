@@ -239,7 +239,7 @@ function openFree(){FreePlay.open({title:'Freies Spiel',value:save.fp||{},groups
   {id:'q',label:'Wie schwer?',choices:[{v:0,t:'Leicht'},{v:1,t:'Mittel'},{v:2,t:'Schwer'}],def:1},
   {id:'welt',label:'Platz',pics:true,def:-1,choices:[{v:-1,t:'Überraschung',img:'../art/'+SPIEL+'.webp',bg:'#4f9a45'},...WL.map((w,k)=>({v:k,t:w.name,img:KB(ART,k),bg:'#4f9a45'}))]}],
   onStart:v=>{save.fp=v;ton('tap');spiel(neuFrei(),{q:v.q,welt:v.welt})},onClose:()=>{}})}
-const neuFrei=()=>K.FREI+1+(Math.random()*9e6|0);
+const neuFrei=()=>mini()&&frei()?level+1:K.FREI+1+(Math.random()*9e6|0); // Minigolf: nächste Bahn des Orts statt zufällig dieselbe noch einmal
 function spiel(n,cfg){$('home').hidden=true;$('buehne').classList.remove('heim');$('kab').hidden=true;frisch=false;load(ART,n,cfg);intro=mini()?L.hand?2.3:1.7:2.9;state='intro';start=1;last=performance.now();if(L.name)ruf(L.name,'name',2100)}
 // Das Startbild ist die Bahn selbst: Die Figur wartet am Abschlag, dahinter liegt, was als Nächstes kommt
 let frisch=true;
