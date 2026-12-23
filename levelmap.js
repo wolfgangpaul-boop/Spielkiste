@@ -16,9 +16,16 @@ function close(){
  const cb=opts&&opts.onClose;opts=null;cb&&cb();
 }
 
-// Knotenpositionen: Schlangenlinie über die Breite, Level 1 oben.
-const STEP=104,TOP=200; // TOP: Platz unter dem Weltbanner, damit die Spielfigur über Level 1 den Weltnamen nicht verdeckt
-const xOf=i=>50+30*Math.sin(i*Math.PI/3.2);
+// Form des Wegs: ein gleichmäßiger Bachlauf (Mäander). Die Richtung pendelt als Cosinus der Weglänge, dadurch ist jeder Schwung
+// gleich groß und gleich rund, und die Level liegen in genau gleichen Abständen. Jede Welt beginnt in der Mitte mit demselben Schwung.
+// Ein halber Schwung hat K Level: am Handy 4, am PC 8 (breite Schwünge, eine Welt passt ungefähr auf einen Bildschirm).
+const TOP=200,SUB=12; // TOP: Platz unter dem Weltbanner für die Spielfigur über Level 1; SUB: Teilstücke je Level
+function bahn(W,cnt){const K=W>=900?8:W>=700?6:4,step=W>=700?118:104,L=K*step,soll=Math.min(W*.58,L*.8); // soll: Breite eines Schwungs
+ const quer=o=>{let x=0;for(let i=0;i<60;i++)x+=Math.sin(o*Math.cos(Math.PI*((i+.5)/60-.5)));return x*L/60};
+ let lo=.2,hi=1.72;for(let i=0;i<30;i++){const m=(lo+hi)/2;quer(m)<soll?lo=m:hi=m}
+ const P=[[W/2,TOP]],nodes=[[W/2,TOP]],d=step/SUB;let x=W/2,y=TOP;
+ for(let i=0;i<(cnt-1)*SUB;i++){const a=lo*Math.cos(Math.PI*(i+.5)/(K*SUB));x+=Math.sin(a)*d;y+=Math.cos(a)*d;P.push([x,y]);if(i%SUB===SUB-1)nodes.push([x,y])}
+ return{P,nodes,h:Math.round(Math.max(...P.map(p=>p[1]))+110)}}
 
 // Gemalter Weg (art/weg.webp, nahtlos kachelbar, ChatGPT 20.12.2026): folgt der Kurve in schmalen Scheiben.
 // Gemalt wird nur, was in der Nähe des Bildausschnitts liegt; entfernte Welten geben ihre Leinwand wieder frei (Speicher).
@@ -26,17 +33,15 @@ const xOf=i=>50+30*Math.sin(i*Math.PI/3.2);
 const BASE=((document.currentScript&&document.currentScript.src)||'').replace(/levelmap\.js[^/]*$/,'');
 let WEG=null;const weg=()=>{if(!WEG){WEG=new Image();WEG.src=BASE+'art/weg.webp'}return WEG};
 const RW=46; // Wegbreite in px
-function roadPts(pts,W,N=28){const P=[];pts.forEach(([x,y],k)=>{x=x*W/100;if(!k){P.push([x,y]);return}const px=pts[k-1][0]*W/100,py=pts[k-1][1],c1=py+STEP*.5,c2=y-STEP*.5;
- for(let i=1;i<=N;i++){const t=i/N,m=1-t;P.push([m*m*m*px+3*m*m*t*px+3*m*t*t*x+t*t*t*x,m*m*m*py+3*m*m*t*c1+3*m*t*t*c2+t*t*t*y])}});return P}
 // Pflaster als Textur entlang der Kurve: jedes Pixel holt sich die Farbe aus der Stelle des Bildes, die seinem Abstand zur Mittellinie
 // (quer) und der Weglänge bis dorthin (längs) entspricht. So bleibt das Pflaster überall gleich groß, auch an Steigungen und in Kurven.
 let TEX=null;function texFor(im,dpr){const H=Math.round(RW*dpr);if(TEX&&TEX.H===H&&TEX.im===im)return TEX;
  const W=Math.round(im.naturalWidth*H/im.naturalHeight),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,W,H);
  return TEX={im,H,W,d:g.getImageData(0,0,W,H).data}}
-function paintRoad(sec){const r=sec._road,im=weg();if(!r||!im.complete||!im.naturalWidth)return;const W=r.lane.clientWidth;if(!W)return;
+function paintRoad(sec){const r=sec._road,im=weg();if(!r||!r.P||!im.complete||!im.naturalWidth)return;const W=r.lane.clientWidth;if(!W)return;
  const dpr=Math.min(devicePixelRatio||1,1.5);let cv=r.cv;if(!cv){cv=r.cv=document.createElement('canvas');cv.className='lm-road';cv.setAttribute('aria-hidden','true');r.lane.insertBefore(cv,r.lane.firstChild)}
  const CW=Math.round(W*dpr),CH=Math.round(r.h*dpr);cv.width=CW;cv.height=CH;cv.style.width=W+'px';cv.style.height=r.h+'px';
- const g=cv.getContext('2d');const P=roadPts(r.pts,W,12);
+ const g=cv.getContext('2d');const P=r.P;
  const T=texFor(im,dpr),td=T.d,tw=T.W,th=T.H,half=RW*dpr/2,lim=half+1;
  // Teilstücke mit Weglänge vorbereiten
  const seg=[];let S=0;for(let i=1;i<P.length;i++){const ax=P[i-1][0]*dpr,ay=P[i-1][1]*dpr,bx=P[i][0]*dpr,by=P[i][1]*dpr,dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);if(L<.01)continue;
@@ -118,40 +123,42 @@ function open(o){
  // Beim Feiern ist das neue Level zuerst noch zu und springt dann auf.
  // Nur ein wirklich neu freigespieltes Level (noch ohne Sterne, ganz vorn) startet zu; schon geschaffte bleiben, wie sie sind.
  const fresh=o.celebrate&&o.celebrate.unlock!==false&&!(starsOf(o.celebrate.level+1)>0)&&o.celebrate.level+1>=(o.max||0)?o.celebrate.level+1:0;
- let gi=0;const nodeEls={};
+ const nodeEls={};
  for(const w of worlds){
   const sec=document.createElement('section');sec.className='lm-world';sec.style.setProperty('--wc',w.color||'#2fa38f');
   if(w.bg)sec.dataset.bg=w.bg;
-  const n0=w.from,cnt=w.to-w.from+1,h=TOP+cnt*STEP+40;sec.style.height=h+'px';
+  const n0=w.from,cnt=w.to-w.from+1;
   const finite=true;
   sec.innerHTML=`<div class="lm-banner"><b></b><small><i class="ic ic-star" aria-hidden="true"></i>${w.stars}${finite?' / '+w.count*3:''}</small>${finite?`<i><u style="width:${Math.round(100*w.stars/(w.count*3))}%"></u></i>`:''}</div>`;
   sec.querySelector('.lm-banner b').textContent=w.name;
-  // Weg und Knöpfe in einer mittigen Spur: am Handy die ganze Breite, am PC eine ruhige Bahn in der Mitte, das Bild läuft bis an den Rand
+  // Weg und Knöpfe in einer mittigen Spur: am Handy die ganze Breite, am PC breite Schwünge in der Mitte, das Bild läuft bis an den Rand
   const lane=document.createElement('div');lane.className='lm-lane';sec.appendChild(lane);
-  // Weg
-  let d='';const pts=[];for(let k=0;k<cnt;k++)pts.push([xOf(gi+k),TOP+k*STEP]);
-  pts.forEach(([x,y],k)=>{if(!k){d+=`M${x} ${y}`;return}const[px,py]=pts[k-1];d+=` C${px} ${py+STEP*.5} ${x} ${y-STEP*.5} ${x} ${y}`});
-  if(cnt>1){const svg=`<svg class="lm-road" viewBox="0 0 100 ${h}" preserveAspectRatio="none"><path class="lm-r0" d="${d}"/><path class="lm-r1" d="${d}"/><path class="lm-r2" d="${d}"/></svg>`;lane.insertAdjacentHTML('beforeend',svg);sec._road={pts,h,lane}}
+  if(cnt>1)lane.insertAdjacentHTML('beforeend','<svg class="lm-road"><path class="lm-r0"/><path class="lm-r1"/><path class="lm-r2"/></svg>'); // nur bis der gemalte Weg da ist
+  const r=sec._road={lane,cnt,sec,els:[]};
   for(let k=0;k<cnt;k++){
-   const n=n0+k,[x,y]=pts[k],st=Math.max(0,Math.min(3,starsOf(n)||0)),open=unlocked(n)&&n!==fresh,sp=spec(n);
+   const n=n0+k,st=Math.max(0,Math.min(3,starsOf(n)||0)),open=unlocked(n)&&n!==fresh,sp=spec(n);
    const b=document.createElement('button');
    b.className='lm-node'+(!open?' lock':n===cur?' cur':st||n<max?' done':' open')+(sp?' sp-'+(sp.kind||'boss'):'');
-   b.style.left=x+'%';b.style.top=y+'px';b.dataset.n=n;b.setAttribute('aria-label','Level '+n+(open?'':' gesperrt'));
+   b.dataset.n=n;b.setAttribute('aria-label','Level '+n+(open?'':' gesperrt'));
    b.innerHTML=`<span class="lm-disc"><span class="lm-num">${n}</span>${open?'':'<span class="lm-lock"></span>'}${sp&&sp.kind!=='pic'?`<span class="lm-badge">${sp.img?`<img src="${esc(sp.img)}" alt="">`:badgeHtml(sp.badge||({boss:'♛',key:'⚷',end:'★'})[sp.kind||'boss']||'♛')}</span>`:''}</span>`+
     `<span class="lm-stars${st?'':' none'}">${[0,1,2].map(i=>`<i class="${i<st?'on':''}"></i>`).join('')}</span>`; // Beschriftung als eigenes Schild unter dem Knopf, nicht im Knopf (DESIGN.md: Text bleibt im Feld)
-   lane.appendChild(b);nodeEls[n]=b;
-   if(sp&&sp.label){const l=document.createElement('span');l.className='lm-label';l.textContent=sp.label;l.style.left=x+'%';l.style.top=(y+38)+'px';lane.appendChild(l)}
+   lane.appendChild(b);nodeEls[n]=b;const e={b};r.els.push(e);
+   if(sp&&sp.label){const l=document.createElement('span');l.className='lm-label';l.textContent=sp.label;lane.appendChild(l);e.l=l}
    // Entdecktes Bild neben dem Level (z. B. Pfeilwege-Motive)
-   if(sp&&sp.pic){const f=document.createElement('div');f.className='lm-pic'+(x<50?' r':' l');f.style.left=x+'%';f.style.top=y+'px';f.innerHTML=`<img src="${esc(sp.pic)}" alt=""><span></span>`;f.querySelector('span').textContent=sp.picName||'';lane.appendChild(f)}
+   if(sp&&sp.pic){const f=document.createElement('div');f.className='lm-pic';f.innerHTML=`<img src="${esc(sp.pic)}" alt=""><span></span>`;f.querySelector('span').textContent=sp.picName||'';lane.appendChild(f);e.f=f}
   }
-  gi+=cnt;ws.appendChild(sec);
+  ws.appendChild(sec);
  }
  // Beschriftungen unter Sonder-Levels (z. B. "Steinriese kehrt zurück") nie über den Bildschirmrand hinaus
  const lmR=root,fitLabels=()=>{if(root!==lmR||!lmR.isConnected){removeEventListener('resize',fitLabels);return}const W=root.clientWidth||innerWidth;root.querySelectorAll('.lm-label').forEach(l=>{l.style.translate='';const r=l.getBoundingClientRect();if(!r.width)return;const dx=r.left<8?8-r.left:r.right>W-8?W-8-r.right:0;if(dx)l.style.translate=dx+'px 0'})};
  requestAnimationFrame(fitLabels);addEventListener('resize',fitLabels);document.fonts&&document.fonts.ready.then(fitLabels);
  // Spielfigur am aktuellen Level
- const pin=document.createElement('div');pin.className='lm-pin';pin.innerHTML=`<span style="background:${esc(pc)}">${esc(pi)}</span>`;
- const place=n=>{const e=nodeEls[n];if(!e)return false;e.parentNode.appendChild(pin);pin.style.left=e.style.left;pin.style.top=e.style.top;return true};
+ const pin=document.createElement('div');pin.className='lm-pin';pin.innerHTML=`<span style="background:${esc(pc)}"><b>${esc(pi)}</b></span>`;
+ let pinN=cur;const place=n=>{const e=nodeEls[n];if(!e)return false;pinN=n;e.parentNode.appendChild(pin);pin.style.left=e.style.left;pin.style.top=e.style.top;
+  // Die Figur steht über dem Level und neigt sich zur Seite, wenn dort schon das vorige Level liegt
+  const x=parseFloat(e.style.left)||0,y=parseFloat(e.style.top)||0,W=e.parentNode.clientWidth,v=[...e.parentNode.querySelectorAll('.lm-node,.lm-pic')].filter(b=>b!==e).map(b=>[parseFloat(b.style.left)||0,parseFloat(b.style.top)||0]);
+  let best=0,bd=-1;for(const g of[0,-24,24,-42,42,-60,60]){const a=g*Math.PI/180,px=x+83*Math.sin(a),py=y-83*Math.cos(a);if(px<26||px>W-26)continue;const m=Math.min(62,...v.map(q=>Math.hypot(q[0]-px,q[1]-py)));if(m>bd+2){bd=m;best=g}}
+  pin.style.setProperty('--neig',best+'deg');return true};
  const startN=o.celebrate?o.celebrate.level:cur;place(startN)||place(cur);
 
  root.addEventListener('click',e=>{
@@ -162,6 +169,21 @@ function open(o){
   if(e.target.closest('.lm-me'))scrollTo(cur,true);
  });
  document.body.appendChild(root);
+ // Weg und Level auf die tatsächliche Breite legen (beim Öffnen und wenn sich die Fenstergröße ändert)
+ const secs=[...root.querySelectorAll('.lm-world')];let breit=0;
+ const legen=()=>{const W=secs[0]&&secs[0]._road.lane.clientWidth;if(!W||W===breit)return;breit=W;
+  for(const s of secs){const r=s._road,{P,nodes,h}=bahn(W,r.cnt);r.P=P;r.h=h;s.style.height=h+'px';
+   const d='M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');r.lane.querySelectorAll('svg path').forEach(p=>p.setAttribute('d',d));
+   const da=[];r.els.forEach(({b,l,f},k)=>{const[x,y]=nodes[k];b.style.left=x+'px';b.style.top=y+'px';if(l){l.style.left=x+'px';l.style.top=(y+38)+'px'}if(f){const t=f.lastChild;t.hidden=false;t.hidden=t.scrollWidth>t.clientWidth;bildPlatz(f,nodes,k,W,da)}})}
+  place(pinN)};
+ // Entdeckte Bilder dorthin, wo am meisten Platz zwischen Weg und Nachbarn ist
+ const bildPlatz=(f,nodes,k,W,da)=>{const[x,y]=nodes[k],bw=f.offsetWidth/2||37,bh=f.offsetHeight/2||46;let best=null,bd=-1e9;
+  for(let i=0;i<24;i++)for(const R of[0,14,30]){const a=i*Math.PI/12,px=x+Math.cos(a)*(bw+44+R),py=y+Math.sin(a)*(bh+(Math.sin(a)>0?56:42)+R)+6;if(px<bw+5||px>W-bw-5||py<TOP-80)continue;
+   let m=0;nodes.forEach(([c,d],j)=>{if(j!==k)m-=Math.max(0,bw+37-Math.abs(c-px))*Math.max(0,bh+42-Math.abs(d+6-py))}); // Überdeckung mit Leveln, mit anderen Bildern
+   for(const[c,d]of da)m-=Math.max(0,bw*2+3-Math.abs(c-px))*Math.max(0,bh*2+3-Math.abs(d-py));
+   m-=R*4+Math.abs(Math.sin(a))*6;if(m>bd){bd=m;best=[px,py]}}
+  da.push(best);f.style.left=best[0]+'px';f.style.top=best[1]+'px';f.classList.toggle('l',best[0]<x)};
+ legen();
  const sc=root.querySelector('.lm-scroll'),me=root.querySelector('.lm-me');
  function scrollTo(n,smooth){const e=nodeEls[n];if(!e)return;const r=e.getBoundingClientRect(),s=sc.getBoundingClientRect();sc.scrollTo({top:sc.scrollTop+r.top-s.top-s.height/2+30,behavior:smooth?'smooth':'auto'})}
  sc.addEventListener('scroll',()=>{const e=nodeEls[cur];if(!e)return;const r=e.getBoundingClientRect(),s=sc.getBoundingClientRect();me.hidden=r.bottom>s.top&&r.top<s.bottom},{passive:true});
@@ -169,11 +191,11 @@ function open(o){
  if('IntersectionObserver'in window){io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting&&x.target.dataset.bg){x.target.style.backgroundImage=`url("${x.target.dataset.bg}")`;delete x.target.dataset.bg;io.unobserve(x.target)}}),{root:sc,rootMargin:'600px 0px'});root.querySelectorAll('.lm-world[data-bg]').forEach(s=>io.observe(s))}
  else root.querySelectorAll('.lm-world[data-bg]').forEach(s=>{s.style.backgroundImage=`url("${s.dataset.bg}")`});
  // Gemalten Weg nur für Welten in der Nähe malen, weit entfernte wieder freigeben
- const roads=[...root.querySelectorAll('.lm-world')].filter(s=>s._road),near=new Set();
+ const roads=[...root.querySelectorAll('.lm-world')].filter(s=>s._road.cnt>1),near=new Set();
  if(roads.length){const im=weg(),go=()=>near.forEach(paintRoad);if(!im.complete)im.addEventListener('load',go,{once:true});
   if('IntersectionObserver'in window){const ro=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){near.add(x.target);paintRoad(x.target)}else{near.delete(x.target);freeRoad(x.target)}}),{root:sc,rootMargin:'500px 0px'});roads.forEach(s=>ro.observe(s));
    root._ro=ro}else roads.forEach(s=>{near.add(s);paintRoad(s)});
-  let rt=0;const onR=()=>{if(!root){removeEventListener('resize',onR);return}clearTimeout(rt);rt=setTimeout(go,150)};addEventListener('resize',onR)}
+  let rt=0;const onR=()=>{if(!root){removeEventListener('resize',onR);return}clearTimeout(rt);rt=setTimeout(()=>{legen();go()},150)};addEventListener('resize',onR)}
  requestAnimationFrame(()=>{scrollTo(startN,false);if(o.celebrate)celebrate(o.celebrate)});
 
  // Nach einem Sieg: Sterne fliegen in den Knoten, Weg zum nächsten Level, Schloss springt auf, Figur hüpft weiter.
