@@ -174,7 +174,7 @@ function bauen(){
 function layout(){
  if(!P)return;const S=stage.getBoundingClientRect(),W=S.width,H=S.height,L=P.w.length,cols=B.length/2,side=W>H*1.15&&W>=640,D=P.art==='D',g=side?10:Math.max(5,Math.min(8,W*.018));
  let bx,by,bw,sx,sy,sw,s,t,tx,ty;
- if(side){bw=Math.min(H-28,W*.5);const rw=W-bw-56;t=Math.min(92,(rw-(cols-1)*g)/cols);s=Math.min(84,(rw-(L-1)*6)/L);bx=14;by=(H-(D?bw/2:bw))/2;sx=bx+bw+36;sw=rw;const h=s+44+2*t+g;sy=(H-h)/2;ty=sy+s+44;tx=sx+(rw-cols*t-(cols-1)*g)/2}
+ if(side){bw=Math.min(H-28,W*.5);const rw=W-bw-(window.Tablet?84:56);t=Math.min(92,(rw-(cols-1)*g)/cols);s=Math.min(84,(rw-(L-1)*6)/L);bx=14;by=(H-(D?bw/2:bw))/2;sx=bx+bw+36;sw=rw;const h=s+44+2*t+g;sy=(H-h)/2;ty=sy+s+44;tx=sx+(rw-cols*t-(cols-1)*g)/2}
  else{const M=Math.min(W,560);t=Math.min(66,(M-28-(cols-1)*g)/cols,H*.118);s=Math.min(56,(M-28-(L-1)*4)/L,H*.115);
   ty=H-2*t-g-10;const frei=ty-s-(H<470?36:46);bw=Math.min(M-36,(D?2.06:1)*frei);bx=(W-bw)/2;const bh=D?(bw-24)/2:bw;const rest=ty-s-8-bh;by=Math.max(6,rest*.36);sy=by+bh+Math.max(8,(ty-by-bh-s)/2);sx=0;sw=W;tx=(W-cols*t-(cols-1)*g)/2}
  geo={s,t};const bg=D?24:18;let pb=(bw-bg)/2;

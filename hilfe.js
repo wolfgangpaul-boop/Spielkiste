@@ -11,11 +11,14 @@ const zu=()=>{if(!el)return;const e=el;el=null;ruhe(false);e.classList.add('gs-o
 // Aufnahme als Bild; ist wenig Bewegung gewünscht, steht nur ihr erstes Bild auf einer Leinwand
 const film=(url,still)=>{const i=new Image();i.decoding='async';i.className='hi-film';if(!still){i.alt='';i.loading='lazy';i.src=url;return i}
  const c=document.createElement('canvas');c.className='hi-film';i.onload=()=>{c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0)};i.src=url;return c};
+// Auf dem Tablet steht nichts von Maus und Computer
+const ohneMaus=s=>s.replace(' oder der Maus','').replace(' Am Computer drehst du am Mausrad.','').replace(' oder mit gedrückter Maustaste','').replace('Tippe oder klicke','Tippe');
 function open(o){if(el)el.remove();const d=el=document.createElement('div'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,B=[];
  d.className='hilfe';d.setAttribute('role','dialog');d.setAttribute('aria-label','So geht’s');if(o.bg)d.style.setProperty('--hi-bg',`url("${new URL(o.bg,location.href).href}")`);
  d.innerHTML='<header class="bar"><button class="btn lm-back"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>So geht’s</h2><span class="hi-gegen" aria-hidden="true"></span></header><div class="hi-roll" tabindex="-1"></div>';
  const R=d.querySelector('.hi-roll');let G=null;
- for(const t of o.teile){if(t.ueber){const h=document.createElement('h3');h.textContent=t.ueber;R.append(h);G=null;continue}
+ for(let t of o.teile){if(window.Tablet){if(t.n==='Mit der Maus')continue;if(typeof t.t==='string')t={...t,t:ohneMaus(t.t)}}
+  if(t.ueber){const h=document.createElement('h3');h.textContent=t.ueber;R.append(h);G=null;continue}
   if(!G){G=document.createElement('div');G.className='hi-reihe';R.append(G)}
   const f=document.createElement('figure');const cv=t.dom?t.dom():t.film?film(t.film,still):document.createElement('canvas');cv.classList.add('hi-bild');cv.setAttribute('aria-hidden','true');f.append(cv,document.createElement('figcaption'));const k=f.lastChild;if(t.n){const b=document.createElement('b');b.textContent=t.n;k.append(b)}k.append(t.t);G.append(f);
   cv.style.aspectRatio='1 / '+(o.hoch||1);if(!t.film)B.push({cv,c:t.dom?null:cv.getContext('2d'),mal:t.mal,v:B.length*.45})}

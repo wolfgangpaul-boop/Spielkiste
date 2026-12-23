@@ -60,6 +60,7 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 /* Leichtes Menü (DESIGN.md 5a): Bild und Worte ohne Kasten, feine Linie dazwischen */
 .modes{gap:0}.mode{background:none!important;color:#fff4de;box-shadow:none!important;border-radius:0;padding:14px 2px;gap:16px}.mode+.mode{border-top:1px solid rgba(255,230,190,.16)}
 @media (min-width:900px) and (min-aspect-ratio:5/4){.mode:nth-child(2){border-top:0}}
+@media (min-width:700px) and (orientation:landscape){html.tablet #modelist.modes{max-width:960px;grid-template-columns:1fr 1fr;gap:12px 24px}html.tablet .mode:nth-child(2){border-top:0}}
 .mode:active{box-shadow:none}.mode img{width:104px;height:88px;box-shadow:0 6px 16px rgba(0,0,0,.35)}.mode small{color:#d9cdea;margin-bottom:4px}
 .mode em{background:none;color:#ffd56a;padding:0;font-size:15px}.mode.on img{outline:3px solid #ffc83a;outline-offset:3px}
 @media(max-width:360px){.mode img{width:104px;height:92px}.mode b{font-size:21px}.mode small{font-size:15px}}
