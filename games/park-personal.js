@@ -4,7 +4,7 @@
 'use strict';
 const T=THREE,{F}=PM,{wegX,ort,winkel,weich,wegAb,wasserAb,R,L}=ParkWelt,PI=Math.PI,GRUEN=0x4e8a4a;
 const FRUCHT=[0xe8372f,0xf58a24,0xffd23c,0x4fb03a,0x4a6fd8,0x8a4bc4],SORTE={fuchs:1,reh:3,otter:4,flamingo:0,rotpanda:2,panda:3,elefant:5,loewe:2,pinguin:4,eisbaer:5,affe:0,tiger:1};
-const kappe=c=>b=>{b.kugel(7.9,c,0,31.4,-.8,{n:14,sy:.62,v:.1});b.zyl(6.4,6.2,.9,c,0,31.2,4.4,{n:14,sz:.8,v:.1})};
+const kappe=c=>b=>{b.kugel(8.9,c,0,31.6,-1.2,{n:16,sy:.86,v:.1});b.zyl(6.4,6.2,.9,c,0,31.2,4.4,{n:14,sz:.8,v:.1})};
 const karre=b=>{b.box(13,6.4,15,0x4f9a8c,0,6,2,{r:2.4});b.box(10.6,1,12.6,0x3a2a20,0,12,2,{r:.6,v:0});b.ring(3.8,1.3,0x3b3438,0,4.4,12.4,{rx:0,ry:PI/2,n:14,m:6});for(const q of[-1,1]){b.stab([q*5.2,8.4,-4],[q*5.4,13.6,-15],.9,F.holz,{n:6});b.stab([q*5,6,-4],[q*5.4,0,-6],.9,F.holzd,{n:5})}for(const[x,z,c]of[[-3,-1,1],[2.6,-2,0],[0,3,3],[-3.4,5,5],[3.4,4.6,2],[0,0,4]])b.kugel(c===4?2.7:2.9,FRUCHT[c],x,c===4?15:12.8,z,{n:9,v:.1})};
 const besen=b=>{b.stab([0,0,0],[0,27,0],.75,F.holzd,{n:7});b.box(7,2,2.6,F.holz,0,-1,0,{r:.6});b.kegel(4.4,6.5,F.stroh,0,-6.4,0,{n:9,sz:.55,v:.3})};
 const kanne=b=>{b.zyl(3.6,3.2,6.4,0x3f8fd6,0,0,0,{n:12});b.stab([0,2,3],[0,7.4,9],.9,0x3f8fd6,{n:7});b.zyl(1,1.9,1.4,0x9ed7f5,0,7,9.4,{n:9,rx:.8});b.ring(3,.5,0x2f6fb0,0,6.6,-1,{rx:0,ry:PI/2,n:12,m:5})};

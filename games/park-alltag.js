@@ -11,7 +11,7 @@ const blatt=q=>b=>{for(let i=0;i<4;i++)b.box(8,32-ab(i-1.5)*3,3.4,F.holzh,-q*(6+
 const pfuetze=b=>{for(const[x,z,r,s]of[[0,0,15,.62],[14,4,10,.7],[-13,3,9,.7],[5,-7,9,.6],[-5,8,8,.7]])b.kugel(r,0x7fc4e4,x,.1,z,{n:18,sy:.035,sz:s,v:0});for(const[x,z,r]of[[-4,-1,6],[11,4,3.4]])b.kugel(r,0xc4ecf8,x,.5,z,{n:12,sy:.03,sz:.45,v:0,fein:1})};
 const staffelei=b=>{for(const q of[-1,1])b.stab([q*8,0,3],[q*2,38,-2],1,F.holz,{n:6});b.stab([0,0,-11],[0,37,-3],1,F.holzd,{n:6});b.box(21,2,4,F.holz,0,11.4,1.6,{r:.6});b.box(23,25,1.4,F.creme,0,13.2,.4,{r:.5,v:0})};
 const palette=b=>{b.kugel(4.6,F.holzh,0,0,0,{n:12,sy:.16,sz:.8,v:0});[F.rot,F.gelb,F.blau,F.gruen].forEach((c,i)=>b.kugel(1.1,c,-2.4+i*1.7,.8,i%2?1.2:-1,{n:6,sy:.6,v:0}))};
-const muetze=b=>{b.kugel(7.9,F.gelb,0,31.4,-.8,{n:14,sy:.62,v:.1});b.zyl(6.4,6.2,.9,F.gelb,0,31.2,4.4,{n:14,sz:.8,v:.1})};
+const muetze=b=>{b.kugel(8.9,F.gelb,0,31.6,-1.2,{n:16,sy:.86,v:.1});b.zyl(6.4,6.2,.9,F.gelb,0,31.2,4.4,{n:14,sz:.8,v:.1})};
 const barett=b=>{b.kugel(8.4,F.rot,1.4,35.4,-1.4,{n:13,sy:.36,v:.1,rz:-.16});b.kugel(1.1,F.rot,1.8,38.6,-1.4,{n:6})};
 const fahne=b=>{b.stab([0,0,0],[0,30,0],.6,F.holzd,{n:5});b.kegel(5,11,F.orange,5,24,0,{n:4,rz:-PI/2,sz:.12,v:0})};
 class Alltag{constructor(w){this.w=w;w.alltag=this;this.warte=R(22,36);this.tor=1.15;this.nass=0;this.da=1;this.ev=null;this.letzt='';const n=26;
