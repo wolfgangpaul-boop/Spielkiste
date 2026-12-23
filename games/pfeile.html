@@ -24,9 +24,10 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 .bar .btn svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
 #prog{height:8px;margin:0 max(18px,env(safe-area-inset-left)) 0;border-radius:6px;background:rgba(80,10,20,.28);overflow:hidden;position:relative;z-index:2}
 #prog i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ffe07a,#ffc93a);transition:width .35s ease}
-#lvl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lvlz{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{flex:1;display:flex;align-items:center;justify-content:center;padding:10px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));overflow:hidden;position:relative}
 #board{width:100%;height:100%;max-width:660px;touch-action:none;overflow:visible}
+#lehr h2{font-size:30px}#lsvg{display:block;width:100%;border-radius:16px;overflow:hidden;pointer-events:none}#ltxt{min-height:2.7em;margin:12px 0 4px;font-size:19px;line-height:1.3;font-weight:700;color:#4a230c;display:grid;place-items:center;text-wrap:balance}@media(max-width:360px){#ltxt{min-height:3.9em}}#lsvg .in{transform-box:view-box}
 .arrow{cursor:pointer}.arrow.gone{pointer-events:none}
 .hit{fill:transparent}
 .arrow path{fill:none;stroke-linecap:round;stroke-linejoin:round}.arrow .he .hp{fill:var(--f)}
@@ -100,12 +101,13 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 </style>
 </head>
 <body>
-<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Pfeilwege</b><span id="lvl">Level 1</span></div><button class="btn" id="snd"></button></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="lvlz"></span></div><button class="btn" id="snd"></button></header>
 <div id="pbar"><div id="prog"><i></i></div><button class="btn" id="zbtn" hidden aria-label="Ganzes Brett oder vergrößern"><svg viewBox="0 0 24 24" width="28" height="28"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 10h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path class="zp" d="M10 7v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <main id="stage"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></main>
 <footer class="bar"><div id="meter" aria-label="Herzen"><span></span><span></span><span></span></div><button class="btn" id="hint">Tipp</button><button class="btn" id="restart">Neu</button></footer>
 <canvas id="fx"></canvas>
 
+<div class="overlay" id="lehr" hidden><div class="box"><h2>Rutschpfeil</h2><svg id="lsvg" aria-hidden="true"></svg><p id="ltxt"></p><div class="row"><button class="btn big" id="lok">Verstanden</button></div></div></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="wst" id="wst"><span>★</span><span>★</span><span>★</span></div><div id="wworld"></div><h2 id="wtitle">Geschafft!</h2><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 
 
@@ -592,7 +594,7 @@ let gsWon=false;function load(n,intro=true){gsWon=false;
  Object.assign(BASE,{x:-P-10,y:-P-10,w:L.w*U+2*P+20,h:L.h*U+2*P+24});Object.assign(VB,BASE);setVB();requestAnimationFrame(autoZoom);
  svg.innerHTML=`<g id="world">${traySVG()}<g id="arrows">${L.arrows.map(arrowSVG).join('')}</g><g id="sparks"></g></g>`;
  paintTray();
- $('lvl').textContent=isFree(n)?`Frei · ${L.name}`:isDaily(n)?`Tagesrätsel · ${L.name}`:`${n} · ${L.name}`;
+ $('lvl').textContent=isFree(n)?'Freies Spiel':isDaily(n)?'Tagesrätsel':'Level '+n;$('lvlz').textContent=L.name;
  meter();prog();
  if(isFree(n)){save.mode='free';save.fseed=n;store()}
  else if(!isDaily(n)){save.mode='';save.level=n;save.max=Math.max(save.max,n);store()}
@@ -606,7 +608,7 @@ let gsWon=false;function load(n,intro=true){gsWon=false;
  }
  const hasLock=L.arrows.some(a=>a.lock!=null);
  if(started&&hard()&&!Coach.seen('pfeile-herzen'))setTimeout(()=>{if(level===n)lockCoach(true)},intro?1300:300);
- else if(started&&L.arrows.some(a=>a.slide)&&!Coach.seen('pfeile-rutsch'))setTimeout(()=>{if(level===n)slideCoach()},intro?1300:300);
+ else if(started&&L.arrows.some(a=>a.slide)&&!save.tr)setTimeout(()=>{if(level===n)slideCoach()},intro?1300:300);
  else if(started&&hasLock&&!Coach.seen('pfeile-schloss'))setTimeout(()=>{if(level===n)lockCoach()},intro?1300:300);
  else if(started&&!save.zt&&!$('zbtn').hidden)setTimeout(()=>{if(level===n&&!zoomed()){save.zt=1;store();showTip('Großes Brett! Zum Vergrößern die Lupe oben rechts antippen oder mit zwei Fingern ziehen.',5000);$('tip').dataset.z=1}},intro?1200:200);
  if(n===1&&!save.tut&&started)setTimeout(()=>{if(level===1&&alive===L.arrows.length)tutorial()},intro?1100:100);
@@ -736,10 +738,27 @@ let wink=null;const winkOff=()=>{wink&&wink.stop();wink=null};
 function tipOff(){$('tip')?.remove();winkOff()}
 function finger(i){winkOff();wink=Wink(()=>L.arrows[i]&&!L.arrows[i].out?headPoint(i):null,{el:()=>gEl(i)?.firstChild})} // der Pfeil selbst hüpft, kein Zeigekreis
 // Mini-Anleitung beim ersten Brett mit Schlössern
-function slideCoach(){const i=L.arrows.findIndex(a=>a.slide&&!a.out);if(i<0)return;
- const at=()=>{const b=gEl(i)?.querySelector('.bdg.sl');if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
- const el=()=>gEl(i)?.firstChild;tipOff();Coach.run('pfeile-rutsch',[{id:'sl1',at,el,text:'Das ist ein Rutschpfeil, man erkennt ihn am blauen Knopf. Auch wenn sein Weg versperrt ist, rutscht er los, bis er anstößt.'},
-  {id:'sl2',at,el,text:'Das kostet kein Herz. Am neuen Platz kann er aber anderen Pfeilen im Weg stehen.'}])}
+// Der Pfeil mit dem blauen Doppelpfeil: eine kleine Bildgeschichte in Dauerschleife, gebaut aus denselben Pfeilen wie das Brett
+let lehrAn=0;
+function slideCoach(){if(!L.arrows.some(a=>a.slide&&!a.out)||!$('win').hidden)return;
+ save.tr=1;store();tipOff();const s=$('lsvg'),W=5,H=3,N=++lehrAn;
+ const A=[{cells:[[0,1],[1,1]],d:1,c:'#ff9a2e',slide:1},{cells:[[4,2],[4,1],[4,0]],d:0,c:'#3fbf5f'}];
+ let feld='';for(let y=0;y<H;y++)for(let x=0;x<W;x++)feld+=`<rect x="${x*U+7}" y="${y*U+7}" width="86" height="86" rx="20" fill="#b27a40"/><rect x="${x*U+10}" y="${y*U+13}" width="81" height="79" rx="17" fill="#dcae6e"/>`;
+ s.setAttribute('viewBox',`-14 -14 ${W*U+28} ${H*U+28}`);s.innerHTML=`<rect x="-14" y="-14" width="${W*U+28}" height="${H*U+28}" rx="34" fill="#efcf96"/>${feld}<g class="lp"></g>`;
+ const box=s.querySelector('.lp'),TX=['Tippst du ihn an, rutscht er bis zum nächsten Pfeil.','Dort wartet er, bis der Weg frei ist.','Dann fährt er ganz hinaus.'];
+ let g,ph=-1,t0=0;const neu=()=>{box.innerHTML=A.map(arrowSVG).join('');g=[...box.children]};neu();
+ const ease=(x)=>x<=0?0:x>=1?1:1-(1-x)*(1-x),druck=(q,x)=>{q.firstChild.style.transform=x>0&&x<1?`scale(${1-.13*Math.sin(x*Math.PI)})`:''}; // wie ein Tipp mit dem Finger
+ const text=k=>{if(ph!==k){ph=k;$('ltxt').textContent=TX[k]}};
+ // 0–3,6 s rutschen, 3,6–6,4 s warten und der andere fährt weg, 6,4–9,6 s hinaus
+ const step=now=>{if($('lehr').hidden||N!==lehrAn)return;t0=t0||now;let q=(now-t0)/1000;if(q>9.8){t0=now;q=0;neu()}
+  text(q<3.6?0:q<6.4?1:2);
+  druck(g[0],q<3.6?(q-.8)/.35:(q-6.9)/.35);druck(g[1],(q-4.5)/.35);
+  const ruck=q>1.65&&q<1.95?-9*Math.sin((q-1.65)/.3*Math.PI):0;
+ const v=Math.min(900,slow?(q<1.1?0:q<7.2?200:900):q<7.2?200*Math.min(1,Math.pow(Math.max(0,q-1.1)/.55,1.3))+ruck:200+900*Math.pow(q-7.2,2));
+  setS(g[0],A[0],v);g[0].querySelector('.bdg').setAttribute('transform',`translate(${U/2+v} ${U*1.5})`);
+  setS(g[1],A[1],Math.min(900,slow?(q<4.9?0:900):900*Math.pow(Math.max(0,q-4.85),2)));
+  requestAnimationFrame(step)};
+ $('lehr').hidden=false;requestAnimationFrame(step)}
 function lockCoach(hearts){const li=L.arrows.findIndex(a=>a.lock!=null&&!a.out),ki=li<0?-1:L.arrows[li].lock;if(li<0&&!hearts)return;
  const at=(i,c)=>()=>{const b=gEl(i)?.querySelector('.bdg.'+c);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
  const hs=hearts?[{id:'h',el:()=>$('meter'),at:()=>{const r=$('meter').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'Ab jetzt kostet jeder falsche Tipp ein Herz. Nach drei Fehlern fängt das Brett von vorn an.'}]:[],
@@ -795,6 +814,7 @@ $('hint').onclick=()=>{
 };
 const go=n=>{if(slow)return load(n);svg.style.transition='opacity .18s';svg.style.opacity=0;setTimeout(()=>{load(n);svg.style.opacity=1},190)};
 $('restart').onclick=()=>go(level);
+$('lok').onclick=()=>{$('lehr').hidden=true;Sound.play('tap')};
 $('next').onclick=()=>{$('win').hidden=true;if(isFree(level))return openFree();if(isDaily(level))return openMap();openMap({level,stars:save.stars[level]||0})};
 $('again').onclick=()=>{$('win').hidden=true;go(level)};
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};

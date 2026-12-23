@@ -16,7 +16,7 @@ body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:r
 header.bar,footer.bar{position:relative;z-index:6}
 footer.bar{gap:8px;flex-wrap:nowrap}
 .ttl b{text-shadow:0 2px 6px rgba(0,0,0,.45);white-space:nowrap}
-#lvl{display:block;font-size:16px;font-weight:600;opacity:.95;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#lvlz{display:block;font-size:16px;font-weight:600;opacity:.95;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 header .btn{position:relative;color:var(--k-ink);font-weight:800;text-shadow:var(--k-ts);background:var(--k-face);box-shadow:var(--k-sh);border:var(--k-border,0);filter:var(--k-f,none)}
 header .btn:active{transform:translateY(3px);box-shadow:var(--k-sh-down,none)}
 /* Leiste unten ohne Kästen: gemaltes Symbol und Wort stehen frei auf dem Bild */
@@ -29,7 +29,7 @@ html.pcwide body>footer.bar #hint{overflow:visible}
 #hint.ruf{animation:ruf 1.1s ease-in-out 3}
 @keyframes ruf{50%{filter:brightness(1.3);transform:scale(1.08)}}
 @media(max-height:620px){footer .tb{min-height:56px}footer .tb .ic{width:34px;height:34px}}
-@media(max-width:380px){header.bar{gap:6px}.ttl b{font-size:20px}#lvl{font-size:15px}}
+@media(max-width:380px){header.bar{gap:6px}.ttl b{font-size:20px}#lvlz{font-size:15px}}
 #stage{flex:1;position:relative;z-index:1;min-height:0;touch-action:manipulation}
 /* Fotos */
 .ph{position:absolute;padding:0;border:0;background:#2b3a42;overflow:hidden;border-radius:14px;box-shadow:0 0 0 4px #fff8ea,0 5px 0 4px #cdb48c,0 14px 22px 4px rgba(0,0,0,.5);transform:rotate(var(--dreh,0deg));transition:left .28s cubic-bezier(.3,1.1,.4,1),top .28s cubic-bezier(.3,1.1,.4,1),width .28s cubic-bezier(.3,1.1,.4,1),height .28s cubic-bezier(.3,1.1,.4,1),transform .28s;z-index:1}
@@ -92,7 +92,7 @@ html:has(.gs,.lm) .ph.nah i,html.warte .ph.nah i{animation-play-state:paused}
 </head>
 <body>
 <div id="bg"></div>
-<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Wortschatz</b><span id="lvl">Level 1</span></div><span class="gegen" aria-hidden="true"></span></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="lvlz"></span></div><span class="gegen" aria-hidden="true"></span></header>
 <main id="stage"></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
