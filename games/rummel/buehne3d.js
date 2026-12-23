@@ -215,7 +215,7 @@ function abschuss(){const P=[];for(let i=0;i<=150;i++){const a=i/150*TAU*10;P.pu
 // Hinweis auf der Schürze
 let hin,hinK='';
 function hinweis(){hin=schild(236,38,()=>{},5);const m=new T.Mesh(new T.PlaneGeometry(236,38),new T.MeshBasicMaterial({map:hin.t,transparent:true,toneMapped:false,depthWrite:false}));m.rotation.x=-PI/2;m.position.set(188,26,HT-20);m.renderOrder=2;scene.add(m);hin.m=m}
-const HTX=()=>{const G=RP.G,k=RP.kbd;if(RP.tour)return[k?'Taste drücken zum Spielen':'Tippen zum Spielen',''];if(G.state==='plunge')return G.pull?[k?'Pfeil hoch nimmt Kraft weg':'Runter ist stärker, hoch sanfter',k?'Esc bricht ab':'Ganz zurück bricht ab']:[k?'Leertaste halten':'Tippen und halten','Kurz ist sanft, lang ist stark'];
+const HTX=()=>{const G=RP.G,k=RP.kbd;if(RP.tour)return[k?'Taste drücken zum Spielen':'Tippen zum Spielen',''];const w=B3.wink&&B3.wink(G);if(w)return[w,''];if(G.state==='plunge')return G.pull?[k?'Pfeil hoch nimmt Kraft weg':'Runter ist stärker, hoch sanfter',k?'Esc bricht ab':'Ganz zurück bricht ab']:[k?'Leertaste halten':'Tippen und halten','Kurz ist sanft, lang ist stark'];
  if(G.state==='play'&&G.ball===1&&S.time<9&&!k)return['Links tippen      Rechts tippen',''];return['','']};
 function hinUpd(){const[a,b]=HTX(),k=a+b;if(k===hinK)return;hinK=k;hin.mal((g,w,h)=>{g.textAlign='center';g.textBaseline='middle';const f=(t,y,s,c)=>{g.font='800 '+s+'px Spielschrift,serif';while(g.measureText(t).width>w-8&&s>7){s-=.5;g.font='800 '+s+'px Spielschrift,serif'}g.fillStyle='rgba(0,16,24,.75)';g.fillText(t,w/2,y+1);g.fillStyle=c;g.fillText(t,w/2,y)};if(b){f(a,11,16,'#fff3d2');f(b,28,12.5,'#ffd98a')}else f(a,18,17,'#ffe3a0')})}
 // Punkte, die aufsteigen

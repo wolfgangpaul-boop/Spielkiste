@@ -87,7 +87,7 @@ function lift(b){if(RU.neu){G.shoot=T.shoot.map(()=>0)}else T.drops.forEach(d=>{
 
 const TENT_OUT=[380*(T.mir?-1:1),-60];
 // Blinkt das Zelt, biegt die Achterbahn dorthin ab
-RP.divert=r=>RU.oben?r.id==='A'&&G.ob.offen&&!G.mb&&!G.cup:!RU.neu&&r.id==='A'&&G.zelt&&!G.mode&&!G.mb&&!G.cup;
+RP.divert=r=>RU.oben?r.id==='A'&&G.ob.offen&&!G.mb&&!G.cup&&!S.balls.some(b=>b.ob):!RU.neu&&r.id==='A'&&G.zelt&&!G.mode&&!G.mb&&!G.cup;
 // ----- Ereignisse aus der Physik -----
 RP.onEvent((n,b,a,c)=>{
  switch(n){
@@ -115,11 +115,12 @@ RP.onEvent((n,b,a,c)=>{
    if(RU.brenn&&a==='A'){G.hot=S.time+RU.brenn;say(TX.brenn,{dur:1.8,big:true});fx('brenn')}
    if(S.time<G.inT[a==='A'?1:0])add(2000);modeHit('achterbahn',b.x,b.y);shot(a,b.x,b.y);sfx('ding');if(RU.oben&&!G.ob.offen&&!G.mb&&++G.ob.r>=RU.oben){G.ob.offen=true;after(1.4,()=>say(TX.obenOffen,{dur:2}));fx('obenOffen')}break}
  // Zwischenebene: hinauf über die Rampe, Laternen anzünden, Glocke läuten
- case'oben':G.loopings++;G.ob.offen=false;G.ob.r=0;add(5000);say(TX.oben,{dur:TX.obenWie?1.2:2,big:true});if(TX.obenWie&&!G.lock&&(G.ob.wie=(G.ob.wie||0)+1)<=3)after(1.2,()=>{if(S.balls.some(q=>q.ob))say(TX.obenWie,{dur:2.6})});sfx('win');fx('oben');modeHit('achterbahn',b.x,b.y);shot('A',b.x,b.y);if(RU.held&&G.lock)luke(true);break;
+ case'oben':G.loopings++;G.ob.offen=!!RU.immer;G.ob.r=0;add(5000);say(TX.oben,{dur:TX.obenWie?1.2:2,big:true});if(RU.immer)RP.slow=1.5;if(TX.obenWie&&!G.lock&&(G.ob.wie=(G.ob.wie||0)+1)<=(RU.immer?4:3))after(1.2,()=>{if(S.balls.some(q=>q.ob))say(TX.obenWie,{dur:2.6})});sfx('win');fx('oben');modeHit('achterbahn',b.x,b.y);shot('A',b.x,b.y);if(RU.held&&G.lock)luke(true);break;
  case'obenPlus':if(G.lock)break;add(1500*a);sfx('ding');fx('obenPlus',a);if(G.mode)modeHit('riesenrad',b.x,b.y);plus(a);break;
  case'kirsche':{const k=T.oben.kreise[a];k.on=false;after(6,()=>{k.on=true});add(1500);sfx('pop');fx('kirsche',a);if(G.mode)modeHit('riesenrad',b.x,b.y);if(!G.lock)plus(1);break}
  case'schub':sfx(a?'bump':'tap');fx('schub',a);break;
- case'obenAus':G.saver=Math.max(G.saver,S.time+4);say(TX.obenZu,{dur:1.4});sfx('whoosh');fx('obenAus',b.x,b.y);break;
+ case'obenHeim':sfx('ding');fx('obenHeim');break;
+ case'obenAus':G.saver=Math.max(G.saver,S.time+(T.oben.gleis?7:4));say(TX.obenZu,{dur:1.4});sfx('whoosh');fx('obenAus',b.x,b.y);break;
  case'luke':{const L=G.ob.an;add(L[a]?200:1500);sfx('brick');if(L[a])break;L[a]=1;fx('luke',a);const n=L.filter(Boolean).length;if(n===4)say(TX.glocke,{dur:2.4,big:true});else say(TX.luke+n+' VON 4',{dur:1.4});break}
  case'glocke':{if(S.time<(G.ob.t||0))break;G.ob.t=S.time+.25;sfx('ding');fx('glocke');if(!G.ob.luk&&G.ob.an.every(Boolean)){const p=25000*Math.min(4,++G.ob.n);add(p);say(TX.obenJack+fmt(p),{dur:2.6,big:true,anim:'lights'});sfx('win');fx('firework',b.x,b.y);fx('shake',5);luke(true);after(.3,()=>{if(!G.lock&&!G.mb){G.weckN=0;schalen(false);weck()}after(1.6,()=>G.ob.luk&&S.balls.some(q=>q.ob)&&say(TX.luk,{dur:2,big:true}))})}else add(500);break}
  case'fass':add(150);sfx('bumper');fx('fass',a);break;
