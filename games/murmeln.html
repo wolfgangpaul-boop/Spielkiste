@@ -534,18 +534,15 @@ function drawSwitch(s){
    let dd=aO-aT;while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;const p=1-Math.abs(t-s.ang),rot=(1-p)*dd;
    const im=discImg(s,t,D);g.save();g.translate(x,y);if(s.pulse){const z=1+.16*Math.sin(Math.min(1,s.pulse)*Math.PI);g.scale(z,z)}if(s.hover){const hg=g.createRadialGradient(0,0,D*.4,0,0,D*.72);hg.addColorStop(0,'rgba(255,240,190,.55)');hg.addColorStop(1,'rgba(255,240,190,0)');g.fillStyle=hg;g.beginPath();g.arc(0,0,D*.72,0,7);g.fill()}{const sc=discShadow(s,im),k=D/im.width,pd=20*k;g.drawImage(sc,-D/2-pd,-D/2-pd,sc.width*k,sc.height*k)}g.save();g.rotate(rot);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
    
-   if(s.flip){g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=2;g.beginPath();g.arc(0,0,D*.58,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,D*.58,Math.PI*.15,Math.PI*.7);g.stroke()}
    g.restore();return}
  }
  if(P){const im=s.flip?tinted('weiche','~#7cc6ff',0,1):ART.weiche,D=R*2.45;g.save();g.translate(x,y);
   g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=6;g.shadowOffsetX=2;g.shadowOffsetY=4;g.rotate(a-Math.PI/2);g.drawImage(im,-D/2,-D/2,D,D);g.restore();
-  if(s.flip){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;g.beginPath();g.arc(0,0,R*1.18,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,R*1.18,Math.PI*.15,Math.PI*.7);g.stroke()}
   g.restore();return}
  g.save();g.translate(x,y);g.rotate(a);
  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(-R*.45+1,-R*.2+2);g.lineTo(R*.25+1,-R*.2+2);g.lineTo(R*.25+1,-R*.48+2);g.lineTo(R*.92+1,2);g.lineTo(R*.25+1,R*.48+2);g.lineTo(R*.25+1,R*.2+2);g.lineTo(-R*.45+1,R*.2+2);g.closePath();g.fill();
  g.fillStyle=s.flip?'#ffffff':'#4a2a06';g.beginPath();g.moveTo(-R*.45,-R*.2);g.lineTo(R*.25,-R*.2);g.lineTo(R*.25,-R*.48);g.lineTo(R*.92,0);g.lineTo(R*.25,R*.48);g.lineTo(R*.25,R*.2);g.lineTo(-R*.45,R*.2);g.closePath();g.fill();
  g.rotate(-a);
- if(s.flip){g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=2;g.beginPath();g.arc(0,0,R*.8,Math.PI*1.15,Math.PI*1.7);g.stroke();g.beginPath();g.arc(0,0,R*.8,Math.PI*.15,Math.PI*.7);g.stroke()}
  g.restore();
 }
 function heart(c,x,y,on){

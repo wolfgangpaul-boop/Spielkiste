@@ -126,9 +126,10 @@ Zurück, Ton, Menü, Pfeile und Leisten kommen aus der Welt des jeweiligen Spiel
 
 ### Zeigen, wo man tippen soll
 
-- **Kein weißer Punkt, kein Ring, kein Kreis über dem Spiel.** Das gemeinte Element macht sich selbst bemerkbar: Es hüpft, schwillt an oder wechselt kurz die Farbe.
+- **Kein weißer Punkt, kein Ring, kein Kreis über dem Spiel oder am Boden**, auch nicht für Auswahl, Ziel, Fortschritt oder Treffer. Das gemeinte Element macht sich selbst bemerkbar: Es hüpft, schwillt an oder wechselt kurz die Farbe.
 - Ziehen und Wischen macht das Spiel selbst vor: Der Igel spannt die Schleuder, der Werfer zielt, der Schläger fährt hin und her (`Coach.zeigt(id)`).
 - `Coach.run` erledigt das mit `Wink` (sound.js) von allein. Mit `el` nennt man das Element, bei einer Liste hüpfen sie nacheinander. Wer eigene Bewegungen zeichnet, setzt `data-eigenwink` am html-Element.
+- Treffer und Einsammeln leuchten weich auf (`Schein` in sound.js), ohne gezeichnete Linie.
 - Solange ein Fenster, die Karte oder das Startbild offen ist, ist kein Hinweis zu sehen.
 
 ## 9. Wann ist Design gut? (Prüfliste vor jedem Live-Stellen)

@@ -239,7 +239,7 @@ function check(ch,k){
  const removed=B.slice(a,b+1);
  removed.forEach((q,i)=>{const[x,y]=at(T,q.s+(q.vo||0));if(!hidden(T,q.s)){pops.push({x,y,c:q.c,t:10+i*1.5});burst(x,y,COLS[q.c].m,5)}if(q.pw==='bomb'){rings.push({x,y,r:6,t:24,T:24,c:'#ffb347',w:8});burst(x,y,'#ffb347',18,5)}});
  const mid=at(T,B[(a+b)>>1].s),pts=removed.length*10*combo+(combo>1?combo*50:0);score+=pts;hud();
- rings.push({x:mid[0],y:mid[1],r:10,t:22,T:22,c:combo>1?'#fff3a0':'rgba(255,255,255,.9)',w:5});
+ rings.push({x:mid[0],y:mid[1],r:10,t:22,T:22,c:combo>1?'#fff3a0':'#fff6dc',w:5});
  say('+'+pts,mid[0],mid[1]);
  if(combo>1){ch.rev=Math.max(ch.rev,12+combo*8);say(PRAISE[Math.min(combo+1,6)]+'  ×'+combo,W/2,H*.4,true);shake=Math.min(12,4+combo*2);flash=8;sparkle(mid[0],mid[1],14);Sound.play('ding')}else shake=Math.max(shake,3);
  if(removed.length>=5&&combo===1)say(removed.length>=7?'Riesig!':'Prima!',W/2,H*.4,true);
@@ -479,7 +479,7 @@ function draw(){
  const sk=shake?[(Math.random()-.5)*shake,(Math.random()-.5)*shake]:[0,0];c.setTransform(scale*dpr,0,0,scale*dpr,sk[0]*scale*dpr,sk[1]*scale*dpr);
  for(const ch of chains){const T=ch.T,[hx,hy]=T.s[T.s.length-1],h=headF(ch);
   [[.6,2],[.85,1]].forEach(([f,s])=>{if(hidden(T,T.len*f))return;const[x,y]=at(T,T.len*f),on=stars>s;star(c,x,y,on?9+Math.sin(frame*.08)*.8:8,on?'#ffd23f':'rgba(90,50,20,.45)',on?'#b86f00':null)});
-  if(h>.75&&state==='play'){const k=(h-.75)/.25;c.globalAlpha=(.35+.35*Math.sin(frame*.25))*Math.min(1,k*1.5);c.beginPath();c.arc(hx,hy,30,0,TAU);c.strokeStyle='#ff2a2a';c.lineWidth=7;c.stroke();c.globalAlpha=1}
+  if(h>.75&&state==='play'){const k=(h-.75)/.25;Schein(c,hx,hy,62,'#ff3a1e',(.6+.35*Math.sin(frame*.25))*Math.min(1,k*1.5))}
   for(const b of ch.balls){const vs=L(b)+(b.vo||0);if(vs<-D/2||!(b.ft>0)&&drawHidden(T,vs))continue;let[x,y]=at(T,vs);if(b.ft>0){const k=b.ft/7;x+=(b.fx-x)*k;y+=(b.fy-y)*k}
    let sc=1;if(vs>T.len-30)sc=Math.max(.3,1-(vs-(T.len-30))/40);
    pearl(c,x,y,b.c,vs/BR,sc);if(b.pw){const s=SPR.sz*sc;c.drawImage(SPR.pw[b.pw],x-s/2,y-s/2,s,s)}}}
@@ -492,10 +492,10 @@ function draw(){
  {c.save();c.globalCompositeOperation='lighter';for(const p of pops){if(p.t>9||p.t<=0)continue;const k=p.t/9,R=26+(1-k)*22,m=/^#([0-9a-f]{6})$/i.exec(COLS[p.c]&&COLS[p.c].m||'');const rgb=m?[parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4),16)].join(','):'255,240,200';const gr=c.createRadialGradient(p.x,p.y,0,p.x,p.y,R);gr.addColorStop(0,`rgba(255,255,255,${.55*k})`);gr.addColorStop(.3,`rgba(${rgb},${.4*k})`);gr.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=gr;c.beginPath();c.arc(p.x,p.y,R,0,7);c.fill()}c.restore()}
  const[sx,sy]=shPos();
  if(!aiming&&!shot&&state==='play'&&!map.rail&&Coach.zeigt('shot'))aim=-Math.PI/2+Math.sin(frame*.03)*.55; // der Werfer macht das Zielen vor
- if(state==='play'&&!shot&&abort){c.beginPath();c.arc(sx,sy,46,0,TAU);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.setLineDash([6,5]);c.stroke();c.setLineDash([])}
- else if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
+ // Finger auf dem Werfer: keine Ziellinie, der Schuss ist abgebrochen
+ if(state==='play'&&!shot&&!abort){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
   for(let d=46+(frame*.8)%14;d<len-8;d+=14){c.beginPath();c.arc(sx+dx*d,sy+dy*d,2.6,0,TAU);c.fill()}
-  if(t.hit){c.beginPath();c.arc(t.x,t.y,BR+9,0,TAU);c.fillStyle='rgba(255,255,255,.22)';c.fill();c.beginPath();c.arc(t.x,t.y,BR,0,TAU);c.lineWidth=3;c.strokeStyle=COLS[cur].m;c.setLineDash([5,4]);c.lineDashOffset=-frame*.5;c.stroke();c.setLineDash([]);c.globalAlpha=.35;pearl(c,t.x,t.y,cur);c.globalAlpha=1}}
+  if(t.hit){c.globalAlpha=.6+.15*Math.sin(frame*.12);pearl(c,t.x,t.y,cur);c.globalAlpha=1}}
  // Werfer
  c.save();c.translate(sx,sy);
  c.beginPath();c.arc(2,5,34,0,TAU);c.fillStyle='rgba(40,15,0,.35)';c.fill();
@@ -513,7 +513,7 @@ function draw(){
  pearl(c,sx+Math.cos(aim)*(38-recoil/8*6)*(1-sw),sy+Math.sin(aim)*(38-recoil/8*6)*(1-sw),cur);
  if(!partOf('werfer','sockel')){c.beginPath();c.arc(sx,sy,11,0,TAU);c.fillStyle='#0a4f4b';c.fill()}pearl(c,sx,sy,nxt,0,.62);
  if(shot){c.globalAlpha=.3;pearl(c,shot.x-shot.vx*1.1,shot.y-shot.vy*1.1,shot.c,0,.85);c.globalAlpha=1;const qx=shot.px==null?shot.x:shot.px+(shot.x-shot.px)*A,qy=shot.py==null?shot.y:shot.py+(shot.y-shot.py)*A;pearl(c,qx,qy,shot.c,frame*.4)}
- rings=rings.filter(r=>{r.t-=FN;const k=Math.max(0,r.t/r.T);r.r+=(3+(1-k)*2)*FN;c.globalAlpha=k;c.beginPath();c.arc(r.x,r.y,r.r,0,TAU);c.strokeStyle=r.c;c.lineWidth=r.w*k+1;c.stroke();c.globalAlpha=1;return r.t>0});
+ rings=rings.filter(r=>{r.t-=FN;const k=Math.max(0,r.t/r.T);r.r+=(3+(1-k)*2)*FN;Schein(c,r.x,r.y,r.r*.8+22,r.c,k*Math.min(.8,r.w*.11));return r.t>0});
  parts=parts.filter(p=>{for(let i=0;i<FN;i++){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.vx*=.96;p.vy*=.96;p.t--}c.globalAlpha=Math.max(0,p.t/p.T);
   if(p.star)star(c,p.x,p.y,p.r+1.5,p.c);else{c.fillStyle=p.c;c.beginPath();c.arc(p.x,p.y,p.r*(.5+p.t/p.T*.5),0,TAU);c.fill()}c.globalAlpha=1;return p.t>0});
  if(flash){c.fillStyle=`rgba(255,250,220,${flash/40})`;c.fillRect(0,0,W,H)}
