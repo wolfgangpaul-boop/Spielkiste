@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#3b2414 radial-gradient(120% 90% at 50% 30%,#6e4527 0%,#4a2d18 55%,#2a180b 100%)}
 header.bar,footer.bar{position:relative;z-index:2}
@@ -673,7 +673,7 @@ load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level|
 requestAnimationFrame(frame);
 if(location.hash==='#test')window.__mb={load,cfg,sws:()=>sws,srcs:()=>srcs,cups:()=>cups,marbles:()=>marbles,edges:()=>edges,route,state:()=>state,errors:()=>errors,errLog:()=>errLog,done:()=>done,start:()=>{started=true;state='play'},
  speed:k=>{C.speed*=k;C.gap/=k;speedPx=C.speed*bh},setGap:v=>{C.gap=v},geo:()=>({W,H,ox,oy,bw,bh,tw,sr,cw,chh})};
-GameStart.open({title:'Murmelbahn',bg:'../art/murmeln/welt1.webp',icon:'../art/murmeln.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro()},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
+GameStart.open({szene:Titel.murmeln,title:'Murmelbahn',bg:'../art/murmeln/welt1.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;intro()},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 }
 </script>
 </body>

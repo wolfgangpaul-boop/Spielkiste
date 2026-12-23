@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script>
 <script src="zahlen-kern.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#1c1410}
@@ -396,7 +396,7 @@ Sound.song({bpm:70,mel:[69,0,0,72,0,0,76,0,0,0,74,0,0,72,0,0,67,0,0,71,0,0,74,0,
 load(save.mode==='free'&&save.fcur&&save.fcur.S?FREE:save.mode==='tag'&&offenes(DAILY+today())?DAILY+today():save.cur&&save.cur.n?save.cur.n:save.level);
 document.fonts&&document.fonts.ready.then(()=>{G.key='';layout();SPR.clear();mal();fitLvl()});
 const anfang=()=>{started=true;layout();setTimeout(coach,500)};
-GameStart.open({title:'Zahlenschatz',bg:bild(hoehle(level)),icon:'../art/kachel/zahlen.webp',label:()=>({t:save.max>1||S.zuege||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+save.max:isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),
+GameStart.open({szene:Titel.zahlen,title:'Zahlenschatz',bg:bild(hoehle(level)),label:()=>({t:save.max>1||S.zuege||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+save.max:isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),
  play:anfang,resume:()=>{if(!gsWon){if(!S.z.length)go(level);else coach();return}if(isFree(level))openFree();else go(isDaily(level)?save.level:Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),
  daily:()=>{const td=DAILY+today(),ds=save.daily[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td,!offenes(td))}}},free:()=>openFree()});
 if(location.hash==='#test')window.__zs={load:(n,f=true)=>go(n,f),S:()=>S,K,pt:i=>stPt(i),paar,schub,save,kammer,siegen:()=>{for(const k in S.ziel)S.hab[k]=S.ziel[k];anz={...S.hab};if(S.art==='leer')S.z=[];sieg()}};

@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#16223a}
 /* Ruhige Nacht mit warmem Lampenlicht hinter dem Brett; jede Welt hat ihre eigene Stimmung */
@@ -623,7 +623,7 @@ let started=false;
 const startLv=save.cur&&save.cur.n?(isDaily(save.cur.n)&&save.cur.n!==DAILY+today()?save.level||1:save.cur.n):save.level||1;
 load(startLv);
 document.fonts&&document.fonts.ready.then(()=>{layout();fitLvl()});
-GameStart.open({title:'Sudoku',bg:'../art/sudoku/welt1.webp',icon:'../art/sudoku.webp',label:()=>({t:started||level>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+Math.min(level+1,save.max):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),play:()=>{started=true;layout();coach(level)},resume:()=>{if(!gsWon||isDaily(level))return;$('win').hidden=true;if(isFree(level))openFree();else go(Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),daily:()=>{const td=DAILY+today(),ds=(save.daily||{})[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td)}}},free:()=>openFree()});
+GameStart.open({szene:Titel.sudoku,title:'Sudoku',bg:'../art/sudoku/welt1.webp',label:()=>({t:started||level>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+Math.min(level+1,save.max):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),play:()=>{started=true;layout();coach(level)},resume:()=>{if(!gsWon||isDaily(level))return;$('win').hidden=true;if(isFree(level))openFree();else go(Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),daily:()=>{const td=DAILY+today(),ds=(save.daily||{})[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td)}}},free:()=>openFree()});
 window.__sd={load,openFree,setZoom,POOLS,FREE,get save(){return save},get zoom(){return zoom},get sol(){return sol},get val(){return val},get N(){return N},tapCell,tapNum,hint,LEVELS,mix,puzzleOf,get level(){return level},finish,get mistakes(){return mistakes}};
 }
 </script>
