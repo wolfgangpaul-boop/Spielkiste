@@ -325,20 +325,23 @@ function end(won){
 // ---------- Zeichnen ----------
 let scale=1,dpr=1,bg=null,fg=null,SPR=null;
 function rr(b,x,y,w,h,r){b.beginPath();b.roundRect?b.roundRect(x,y,w,h,r):b.rect(x,y,w,h)}
+function perleKoerper(g,C){const gr=g.createRadialGradient(-3,-4,1,0,0,BR);gr.addColorStop(0,C.l);gr.addColorStop(.45,C.m);gr.addColorStop(1,C.d);g.beginPath();g.arc(0,0,BR,0,TAU);g.fillStyle=gr;g.fill();
+  g.save();g.clip();g.globalAlpha=.35;g.strokeStyle=C.l;g.lineWidth=3.2;g.beginPath();g.ellipse(0,0,BR*1.05,BR*.38,0,0,TAU);g.stroke();g.globalAlpha=.25;g.strokeStyle=C.d;g.lineWidth=2;g.beginPath();g.ellipse(0,0,BR*.4,BR*1.1,0,0,TAU);g.stroke();g.restore()}
+function perleGlanz(g){g.beginPath();g.arc(0,0,BR-.5,0,TAU);g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1.2;g.stroke();
+   const gr=g.createRadialGradient(-4,-5,0,-4,-5,6);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(-4,-5,6,4.5,-.6,0,TAU);g.fill();
+   g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(4,6,3.5,1.6,-.6,0,TAU);g.fill()}
+function perleSchatten(g){const gr=g.createRadialGradient(0,0,2,0,0,BR+1);gr.addColorStop(0,'rgba(70,30,0,.45)');gr.addColorStop(1,'rgba(70,30,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,BR+1,0,TAU);g.fill()}
 function makeSprites(){
  const k=scale*dpr,sz=Math.ceil((BR*2+4)*k),mk=f=>{const c=document.createElement('canvas');c.width=c.height=sz;const g=c.getContext('2d');g.setTransform(k,0,0,k,sz/2,sz/2);f(g);return c};
- SPR={body:COLS.map(C=>mk(g=>{const gr=g.createRadialGradient(-3,-4,1,0,0,BR);gr.addColorStop(0,C.l);gr.addColorStop(.45,C.m);gr.addColorStop(1,C.d);g.beginPath();g.arc(0,0,BR,0,TAU);g.fillStyle=gr;g.fill();
-  g.save();g.clip();g.globalAlpha=.35;g.strokeStyle=C.l;g.lineWidth=3.2;g.beginPath();g.ellipse(0,0,BR*1.05,BR*.38,0,0,TAU);g.stroke();g.globalAlpha=.25;g.strokeStyle=C.d;g.lineWidth=2;g.beginPath();g.ellipse(0,0,BR*.4,BR*1.1,0,0,TAU);g.stroke();g.restore()})),
-  gloss:mk(g=>{g.beginPath();g.arc(0,0,BR-.5,0,TAU);g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=1.2;g.stroke();
-   const gr=g.createRadialGradient(-4,-5,0,-4,-5,6);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.ellipse(-4,-5,6,4.5,-.6,0,TAU);g.fill();
-   g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(4,6,3.5,1.6,-.6,0,TAU);g.fill()}),
+ SPR={body:COLS.map(C=>mk(g=>perleKoerper(g,C))),
+  gloss:mk(perleGlanz),
   pw:Object.fromEntries(Object.keys(PW).map(k=>[k,mk(g=>{
    // gezeichnete Zeichen auf hellem Knopf statt Emoji (sehen auf jedem Gerät gleich aus)
    g.fillStyle='rgba(255,252,240,.95)';g.strokeStyle='rgba(60,30,10,.55)';g.lineWidth=1;g.beginPath();g.arc(0,0,7.2,0,TAU);g.fill();g.stroke();g.fillStyle='#3a2414';g.strokeStyle='#3a2414';g.lineCap='round';g.lineJoin='round';
    if(k==='bomb'){g.beginPath();g.arc(-.6,1,3.6,0,TAU);g.fill();g.lineWidth=1.3;g.beginPath();g.moveTo(1.6,-1.6);g.quadraticCurveTo(3.4,-4.4,4.6,-3.4);g.stroke();g.fillStyle='#ff9a1f';g.beginPath();g.arc(4.8,-3.6,1.3,0,TAU);g.fill()}
    else if(k==='back'){for(const dx of[-3.2,1.2]){g.beginPath();g.moveTo(dx,0);g.lineTo(dx+3.6,-3.4);g.lineTo(dx+3.6,3.4);g.closePath();g.fill()}}
    else{g.lineWidth=1.3;g.beginPath();g.moveTo(-3,-4.2);g.lineTo(3,-4.2);g.lineTo(-3,4.2);g.lineTo(3,4.2);g.closePath();g.stroke();g.beginPath();g.moveTo(-1.6,3.4);g.lineTo(1.6,3.4);g.lineTo(0,1.2);g.closePath();g.fill()}})])),
-  shadow:mk(g=>{const gr=g.createRadialGradient(0,0,2,0,0,BR+1);gr.addColorStop(0,'rgba(70,30,0,.45)');gr.addColorStop(1,'rgba(70,30,0,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,BR+1,0,TAU);g.fill()}),sz:sz/k};
+  shadow:mk(perleSchatten),sz:sz/k};
 }
 // kleine Verzierungen auf dem Filz, je Gebiet
 function deco(b,kind){
@@ -388,6 +391,23 @@ function scenery(b,kind,m){let seed=31+m.name.length*7;const R=()=>(seed=(seed*1
    else if(v<.7){const mr=r*.55;b.fillStyle='rgba(255,250,210,.15)';b.beginPath();b.arc(x,y,mr*1.5,0,TAU);b.fill();b.fillStyle='#fff3c0';b.beginPath();b.arc(x,y,mr,0,TAU);b.fill();b.fillStyle=cfg.area.felt[1];b.beginPath();b.arc(x+mr*.45,y-mr*.25,mr*.85,0,TAU);b.fill()}
    else for(let k=0;k<4;k++){const sx2=x+(R()-.5)*r,sy2=y+(R()-.5)*r;b.fillStyle='rgba(255,255,220,.25)';b.beginPath();b.arc(sx2,sy2,7,0,TAU);b.fill();star(b,sx2,sy2,4+R()*3,'#fffbe0')}}
   b.restore()})}
+// Gemalte Rinne: das nahtlose Bildstück folgt der Kurve in schmalen Scheiben (Spielfeld und Startbild)
+function malRinne(b,pts,mat,RW,trs){const RAIL=partOf(mat,'rinne'),KNOT=partOf(mat,'knoten');if(pts.length<2)return;const sc=RAIL.naturalHeight/RW,TW=RAIL.naturalWidth,RH=RAIL.naturalHeight;let d=0;
+  /* Rinne auf eigener Ebene: Bildscheiben, dann exakt auf die Bahnform (runde Ecken) zugeschnitten, darunter Farbbänder aus dem Bild, die Lücken in scharfen Ecken füllen */
+  const o=document.createElement('canvas');o.width=b.canvas.width;o.height=b.canvas.height;const g=o.getContext('2d');g.setTransform(b.getTransform());
+  const path=()=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))};
+  const n=pts.length,sharp=new Uint8Array(n),K=6;for(let i=K;i<n-K;i++){const[ax,ay]=pts[i-K],[bx,by]=pts[i],[cx,cy]=pts[i+K],a1=Math.atan2(by-ay,bx-ax),a2=Math.atan2(cy-by,cx-bx);let da=Math.abs(a2-a1);if(da>Math.PI)da=TAU-da;if(da>.75)for(let j=Math.max(0,i-9);j<=Math.min(n-1,i+9);j++)sharp[j]=1}
+  /* in scharfen Spitzen keine Scheiben: dort schließen die runden Farbbänder die Ecke sauber */
+  for(let i=0;i<n-1;i++){const[x,y]=pts[i],[x2,y2]=pts[i+1],l=Math.hypot(x2-x,y2-y);if(l<.01)continue;if(sharp[i]){d+=l;continue}const sx=(d*sc)%TW,sw=Math.min(l*sc+1,TW-sx);
+   const P=pts[Math.max(0,i-3)],Q=pts[Math.min(n-1,i+4)];
+   g.save();g.translate(x,y);g.rotate(Math.atan2(Q[1]-P[1],Q[0]-P[0]));g.drawImage(RAIL,sx,0,sw,RH,-1.5,-RW/2,l+3,RW);g.restore();d+=l}
+  g.lineCap='round';g.lineJoin='round';g.globalCompositeOperation='destination-in';g.lineWidth=RW;path();g.stroke();
+  if(!RAIL._rows){const t=document.createElement('canvas');t.width=64;t.height=RH;const tg=t.getContext('2d');tg.drawImage(RAIL,0,0,64,RH);const D=tg.getImageData(0,0,64,RH).data;RAIL._rows=[];for(let r=0;r<RH;r++){let R=0,G=0,B=0;for(let c=0;c<64;c++){const k=(r*64+c)*4;R+=D[k];G+=D[k+1];B+=D[k+2]}RAIL._rows.push([R/64,G/64,B/64])}}
+  const rows=RAIL._rows;g.globalCompositeOperation='destination-over';
+  for(let k=RW/2-1;k>=0;k--){const r1=rows[Math.floor(k/RW*RH)],r2=rows[RH-1-Math.floor(k/RW*RH)];g.strokeStyle=`rgb(${(r1[0]+r2[0])/2|0},${(r1[1]+r2[1])/2|0},${(r1[2]+r2[2])/2|0})`;g.lineWidth=RW-2*k;path();g.stroke()}
+  b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(o,0,0);b.restore();
+  /* gemaltes rundes Verbindungsstück auf jeder scharfen Spitze */
+  if(KNOT&&KNOT.naturalWidth)for(let i=0;i<n;i++)if(sharp[i]&&(i==0||!sharp[i-1])){let j=i;while(j<n-1&&sharp[j+1])j++;const m=pts[(i+j)>>1],kw=RW*1.62;if(trs.some(T=>{const E=T.s[T.s.length-1],C=T.s[(T.cave||0)>>1]||T.s[0];return Math.hypot(m[0]-E[0],m[1]-E[1])<62||Math.hypot(m[0]-C[0],m[1]-C[1])<62}))continue;b.drawImage(KNOT,m[0]-kw/2,m[1]-kw/2,kw,kw)}}
 function fit(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!map)return;scale=Math.min(w/W,h/H);dpr=Perf.dpr(3);
  cv.style.width=W*scale+'px';cv.style.height=H*scale+'px';cv.width=W*scale*dpr;cv.height=H*scale*dpr;makeSprites();
@@ -405,23 +425,7 @@ function fit(){
  const pieces=T=>{const gr=T.tun.filter(u=>u.g).sort((p,q)=>p.a-q.a);let st=(T.cave||0)/2;const o=[];gr.forEach(u=>{o.push(seg(T,st,u.a/2));st=u.b/2});o.push(seg(T,st,T.s.length-1));return o};
  const line=(pts,w,col,dx=0,dy=0,blur=0,cap='round')=>{if(pts.length<2)return;b.save();if(blur){b.shadowColor=col;b.shadowBlur=blur}b.lineWidth=w;b.strokeStyle=col;b.lineCap=cap;b.lineJoin='round';b.beginPath();pts.forEach(([x,y],i)=>i?b.lineTo(x+dx,y+dy):b.moveTo(x+dx,y+dy));b.stroke();b.restore()};
  const MT=MATS[A.mat],groove=(pts,cap)=>{line(pts,38,MT.rim[0],0,0,0,cap);line(pts,36,MT.rim[1],0,-1.5,0,cap);line(pts,34,MT.rim[2],0,0,0,cap);line(pts,27,MT.tr[0],0,0,0,cap);line(pts,25,MT.tr[1],0,1.5,0,cap);line(pts,20,MT.tr[2],0,2.5,0,cap);line(pts,3,MT.glow||'rgba(255,255,255,.18)',0,MT.glow?0:7,MT.glow?6:0,cap)};
- // Gemalte Rinne: das nahtlose Bildstück folgt der Kurve in schmalen Scheiben
- const KNOT=partOf(A.mat,'knoten'),RAIL=partOf(A.mat,'rinne'),RW=40,paint=pts=>{if(pts.length<2)return;const sc=RAIL.naturalHeight/RW,TW=RAIL.naturalWidth,RH=RAIL.naturalHeight;let d=0;
-  /* Rinne auf eigener Ebene: Bildscheiben, dann exakt auf die Bahnform (runde Ecken) zugeschnitten, darunter Farbbänder aus dem Bild, die Lücken in scharfen Ecken füllen */
-  const o=document.createElement('canvas');o.width=b.canvas.width;o.height=b.canvas.height;const g=o.getContext('2d');g.setTransform(b.getTransform());
-  const path=()=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))};
-  const n=pts.length,sharp=new Uint8Array(n),K=6;for(let i=K;i<n-K;i++){const[ax,ay]=pts[i-K],[bx,by]=pts[i],[cx,cy]=pts[i+K],a1=Math.atan2(by-ay,bx-ax),a2=Math.atan2(cy-by,cx-bx);let da=Math.abs(a2-a1);if(da>Math.PI)da=TAU-da;if(da>.75)for(let j=Math.max(0,i-9);j<=Math.min(n-1,i+9);j++)sharp[j]=1}
-  /* in scharfen Spitzen keine Scheiben: dort schließen die runden Farbbänder die Ecke sauber */
-  for(let i=0;i<n-1;i++){const[x,y]=pts[i],[x2,y2]=pts[i+1],l=Math.hypot(x2-x,y2-y);if(l<.01)continue;if(sharp[i]){d+=l;continue}const sx=(d*sc)%TW,sw=Math.min(l*sc+1,TW-sx);
-   const P=pts[Math.max(0,i-3)],Q=pts[Math.min(n-1,i+4)];
-   g.save();g.translate(x,y);g.rotate(Math.atan2(Q[1]-P[1],Q[0]-P[0]));g.drawImage(RAIL,sx,0,sw,RH,-1.5,-RW/2,l+3,RW);g.restore();d+=l}
-  g.lineCap='round';g.lineJoin='round';g.globalCompositeOperation='destination-in';g.lineWidth=RW;path();g.stroke();
-  if(!RAIL._rows){const t=document.createElement('canvas');t.width=64;t.height=RH;const tg=t.getContext('2d');tg.drawImage(RAIL,0,0,64,RH);const D=tg.getImageData(0,0,64,RH).data;RAIL._rows=[];for(let r=0;r<RH;r++){let R=0,G=0,B=0;for(let c=0;c<64;c++){const k=(r*64+c)*4;R+=D[k];G+=D[k+1];B+=D[k+2]}RAIL._rows.push([R/64,G/64,B/64])}}
-  const rows=RAIL._rows;g.globalCompositeOperation='destination-over';
-  for(let k=RW/2-1;k>=0;k--){const r1=rows[Math.floor(k/RW*RH)],r2=rows[RH-1-Math.floor(k/RW*RH)];g.strokeStyle=`rgb(${(r1[0]+r2[0])/2|0},${(r1[1]+r2[1])/2|0},${(r1[2]+r2[2])/2|0})`;g.lineWidth=RW-2*k;path();g.stroke()}
-  b.save();b.setTransform(1,0,0,1,0,0);b.drawImage(o,0,0);b.restore();
-  /* gemaltes rundes Verbindungsstück auf jeder scharfen Spitze */
-  if(KNOT&&KNOT.naturalWidth)for(let i=0;i<n;i++)if(sharp[i]&&(i==0||!sharp[i-1])){let j=i;while(j<n-1&&sharp[j+1])j++;const m=pts[(i+j)>>1],kw=RW*1.62;if(map.tr.some(T=>{const E=T.s[T.s.length-1],C=T.s[(T.cave||0)>>1]||T.s[0];return Math.hypot(m[0]-E[0],m[1]-E[1])<62||Math.hypot(m[0]-C[0],m[1]-C[1])<62}))continue;b.drawImage(KNOT,m[0]-kw/2,m[1]-kw/2,kw,kw)}};
+ const RAIL=partOf(A.mat,'rinne'),paint=pts=>malRinne(b,pts,A.mat,40,map.tr);
  if(!IM)scenery(b,A.deco,map);
  map.tr.forEach(T=>pieces(T).forEach(p=>line(p,44,'rgba(25,12,0,.26)',0,7,16)));
  map.tr.forEach(T=>pieces(T).forEach(p=>RAIL?paint(p):groove(p)));
@@ -590,7 +594,41 @@ Sound.button($('snd'));
 Sound.song({bpm:104,mel:[69,72,76,0,74,72,69,0,67,69,72,0,69,0,0,0,69,72,76,79,77,76,74,0,72,74,71,0,69,0,0,0],bass:[45,45,41,41,43,43,40,40]});
 if(save.fp)fcfg={...fcfg,...save.fp};
 level=save.mode==='free'&&isFree(save.fseed||0)?save.fseed:save.level||1;cfg=isFree(level)?freeCfg(level):levelCfg(level);map=cfg.map;chains=[];cur=0;nxt=1;theme();fit();hud();requestAnimationFrame(loop);
-GameStart.open({title:'Perlenpfad',bg:'../art/perlen/sonnenwiese.webp',icon:'../art/perlen.webp',label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1,true)},map:()=>openMap(),free:()=>openFree()});
+// ---------- Startbild: die Rinne der Kopfleiste läuft weiter ins Bild, die Perlen rollen herein und bleiben als Name des Spiels liegen ----------
+function szene(cv,el){
+ const c=cv.getContext('2d'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;let bahn=null,key='',t0=0,S=null;
+ function kugel(g,x,y,i,D,dreh,b){const k=S.spr[i];g.drawImage(S.schatten,x-D*.54,y-D*.46,D*1.12,D*1.12);g.save();g.translate(x,y);g.rotate(dreh);g.drawImage(k,-D/2,-D/2,D,D);g.restore();
+  if(b){g.font=`800 ${D*.66|0}px Spielschrift,serif`;g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#4a1d0c';g.fillText(b,x,y+D*(/[pfd]/.test(b)?.2:.22))}
+  g.drawImage(S.glanz,x-D/2,y-D/2,D,D)}
+ function bau(){
+  const mat=cfg.area.mat,w=el.clientWidth,h=el.clientHeight,d=Math.min(devicePixelRatio||1,3),O=el.getBoundingClientRect(),Z=el.querySelector('.lm-back').getBoundingClientRect(),B=el.querySelector('.gs-play').getBoundingClientRect();
+  if(!w||!partOf(mat,'rinne')||!partOf(mat,'loch'))return false;const k=[w,h,d,mat,Z.top|0,B.top|0,document.fonts?document.fonts.status:''].join();if(k===key)return true;key=k;
+  cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';
+  const y1=(Z.top+Z.bottom)/2-O.top,RW=Math.min(84,Math.max(60,w*.176)),D=RW*.6,half=Math.min(w/2-RW/2-10,330),xl=w/2-half,xr=w/2+half,frei=B.top-O.top-y1-RW*1.1,y2=y1+Math.max(RW*1.25,frei*.45);
+  // Bahn: oben herein, rechts hinunter, zurück, links hinunter, ins Loch. y3 so, dass beide Wörter genau in der Mitte liegen
+  const weg=y3=>{const p=[],q=[[-RW,y1],[xr,y1],[xr,y2],[xl,y2],[xl,y3],[xr-RW*.05,y3]],R=[0,Math.min(RW*.62,(y2-y1)/2),Math.min(RW*.62,(y2-y1)/2),Math.min(RW*.62,(y3-y2)/2),Math.min(RW*.62,(y3-y2)/2)];let L=0;const add=(x,y)=>{const l=p[p.length-1];if(l)L+=Math.hypot(x-l[0],y-l[1]);p.push([x,y,L])},ger=(a,b)=>{const n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let i=0;i<=n;i++)add(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n)};
+   let a=q[0];for(let i=1;i<5;i++){const v=q[i],n=q[i+1],r=R[i],u=(m,o)=>{const l=Math.hypot(o[0]-m[0],o[1]-m[1]);return[(o[0]-m[0])/l,(o[1]-m[1])/l]},e=u(v,a),f=u(v,n),s=[v[0]+e[0]*r,v[1]+e[1]*r],z=[v[0]+f[0]*r,v[1]+f[1]*r];ger(a,s);const m=Math.ceil(r*1.57/2);for(let j=1;j<=m;j++){const t=j/m*Math.PI/2,A=1-Math.sin(t),C=1-Math.cos(t);add(v[0]+e[0]*r*A+f[0]*r*C,v[1]+e[1]*r*A+f[1]*r*C)}a=z}ger(a,q[5]);
+   const mitte=y=>p.reduce((m,o)=>Math.abs(o[1]-y)<.5&&Math.abs(o[0]-w/2)<Math.abs(m[0]-w/2)?o:m,[1e9,0,0])[2];return{p,L,m2:mitte(y2),m3:mitte(y3)}};
+  let y3=y2+Math.max(RW*1.25,frei*.45),W0,best=1e9;for(let y=y3-14;y<=y3+14;y+=.5){const o=weg(y),q=(o.m3-o.m2)/D,f=Math.abs(q-Math.round(q));if(f<best){best=f;W0=o;W0.y=y}}y3=W0.y;
+  bahn=document.createElement('canvas');bahn.width=cv.width;bahn.height=cv.height;const g=bahn.getContext('2d');g.setTransform(d,0,0,d,0,0);
+  g.save();g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(20,10,0,.4)';g.lineWidth=RW*.96;g.filter='blur(7px)';g.beginPath();W0.p.forEach(([x,y],i)=>i?g.lineTo(x,y+8):g.moveTo(x,y+8));g.stroke();g.restore();
+  malRinne(g,W0.p,mat,RW,[]);const l=partOf(mat,'loch'),e=W0.p[W0.p.length-1],lw=RW*1.45;g.drawImage(l,e[0]-lw/2,e[1]-lw/2,lw,lw);
+  // Perlen in der Größe des Startbilds, gleiche Farben und gleiches Licht wie im Spiel
+  const px=Math.ceil(D*d),kk=px/(BR*2),mk=f=>{const o=document.createElement('canvas');o.width=o.height=px;const x=o.getContext('2d');x.setTransform(kk,0,0,kk,px/2,px/2);f(x);return o};
+  S={W0,D,d,spr:COLS.map(C=>mk(x=>perleKoerper(x,C))),glanz:mk(perleGlanz),schatten:mk(perleSchatten)};
+  // Kette: Platz 0 liegt vorn beim Loch; „pfad“ liegt in der unteren Bahn (Laufrichtung nach rechts), „Perlen“ in der oberen (nach links)
+  const s3=W0.m3+1.5*D,n3=4,q=Math.round((W0.m3-W0.m2)/D),vorn=Math.max(0,Math.floor((W0.L-lw*.55-D/2-s3)/D)),kette=[];const n=Math.ceil((s3+vorn*D+RW)/D);let f=7;
+  for(let i=0;i<n;i++){f=(f*31+17)%101;kette.push({s:s3+(vorn-i)*D,c:[0,1,2,3,4,6][f%6]})}
+  [...'pfad'].forEach((b,i)=>{const o=kette[vorn+3-i];o.b=b;o.c=5});
+  // Mitte von „Perlen“ liegt q Plätze hinter der Mitte von „pfad“
+  [...'Perlen'].forEach((b,i)=>{const o=kette[vorn+1.5+q-2.5+i];if(o){o.b=b;o.c=5}});S.kette=kette;return true}
+ function malen(t){
+  if(!cv.isConnected)return;requestAnimationFrame(malen);if(document.hidden||!bau())return;if(!t0)t0=t;const {W0,D,d,kette}=S,p=W0.p,u=ruhig?1:Math.min(1,(t-t0)/2600),e=1-Math.pow(1-u,3),fern=(1-e)*W0.L;
+  if(S.fertig===key)return;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(bahn,0,0);c.setTransform(d,0,0,d,0,0);
+  for(const o of kette){const s=o.s-fern;if(s<0)continue;let a=0,z=p.length-1;while(a<z){const m=(a+z)>>1;p[m][2]<s?a=m+1:z=m}const[x,y]=p[a];kugel(c,x,y,o.c,D,-fern/(D/2),o.b)}
+  if(u>=1)S.fertig=key}
+ requestAnimationFrame(malen)}
+GameStart.open({title:'Perlenpfad',bg:()=>'../art/perlen/'+ART[AREAS.indexOf(cfg.area)]+'.webp',szene,label:()=>({t:level>1||isFree(level)||state!=='idle'?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+(state==='won'?level+1:level)}),play:()=>start(level),resume:()=>{if(state!=='won')return;$('over').hidden=true;if(isFree(level))openFree();else start(level+1,true)},map:()=>openMap(),free:()=>openFree()});
 // zum Testen: window.__perlen
 window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chains.reduce((a,c)=>a+c.toSpawn,0),score,stars,map:map.name}},start,shPos,
  win(){chains.forEach(c=>{c.balls=[];c.toSpawn=0})},
