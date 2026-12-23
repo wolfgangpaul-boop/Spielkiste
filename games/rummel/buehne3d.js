@@ -3,7 +3,7 @@
 // Maße: x wie am Tisch, z = y des Tisches, y = Höhe über der Platte.
 (()=>{
 const RP=globalThis.RP,T=globalThis.THREE;if(!T||/[?&]flach/.test(location.search))return;
-const D=RP.druck,TB=RP.T,S=RP.S,W=RP.W,HT=RP.HT,R=RP.R,PI=Math.PI,TAU=PI*2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const D=RP.druck,TB=RP.T,S=RP.S,W=RP.W,HT=RP.HT,Y0=TB.y0||0,OB=TB.oben,R=RP.R,PI=Math.PI,TAU=PI*2,hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sst=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const cvs=document.createElement('canvas');let ren;try{ren=new T.WebGLRenderer({canvas:cvs,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return}
 cvs.id='cv3';cvs.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none';
 const AND=/Android/i.test(navigator.userAgent);let guete=/[?&]guete=(\d)/.test(location.search)?+RegExp.$1:AND?1:0;const FEST=/[?&]guete=/.test(location.search);
@@ -32,7 +32,7 @@ const key=new T.DirectionalLight(col(TH.key),TH.keyI);key.castShadow=true;key.sh
 // ---------- Lämpchen im Tisch ----------
 // Jedes Birnchen wirft sein Licht einmal vorab auf eine kleine Karte (Wände halten es auf, das gibt echte Schatten).
 // Rot = unteres Feld, Grün = Mitte, Blau = oben; so lassen sich die drei Gruppen im Spiel einzeln schalten.
-const GX=-20,GZ=-20,GW=W+40,GH=HT+60,GK=.5,giC=document.createElement('canvas');giC.width=GW*GK;giC.height=GH*GK;const giT=new T.CanvasTexture(giC);giT.flipY=false;
+const GX=-20,GZ=Y0-20,GW=W+40,GH=HT+60-Y0,GK=.5,giC=document.createElement('canvas');giC.width=GW*GK;giC.height=GH*GK;const giT=new T.CanvasTexture(giC);giT.flipY=false;
 const giU={uGI:{value:giT},uGk:{value:new T.Vector3(1,1,1)},uGc:{value:col(TH.gi).multiplyScalar(TH.giI)}};B3.gi=giU.uGk.value;B3.giFarbe=giU.uGc.value;
 // Werkstoff an die Lichtkarte anschließen; tiefe = wie stark das Licht mit der Höhe nachlässt
 // Bewegliches Licht: Kugeln, Treffer und Scheinwerfer beleuchten, was um sie herum steht
@@ -100,8 +100,8 @@ let platteT=null,platte=null;const platteM=B3.platteM=std({roughness:.24,metalne
 function druck(){const c=B3.platte(guete>1?2:2.7);if(platteT){platteT.image=c;platteT.dispose();platteT.needsUpdate=true;return}
  platteT=new T.CanvasTexture(c);platteT.colorSpace=T.SRGBColorSpace;platteT.anisotropy=8;platteT.flipY=false;platteM.map=platteT;platteM.needsUpdate=true}
 B3.neuDruck=()=>{if(gebaut)druck()};
-function bauPlatte(){const s=new T.Shape();s.moveTo(-14,-14);s.lineTo(W+14,-14);s.lineTo(W+14,HT+30);s.lineTo(-14,HT+30);s.lineTo(-14,-14);for(const[x,z,r]of LOCH){const h=new T.Shape();for(let i=0;i<=40;i++){const a=-i/40*TAU;i?h.lineTo(x+r*Math.cos(a),z+r*Math.sin(a)):h.moveTo(x+r,z)}s.holes.push(h)}
- const g=new T.ShapeGeometry(s,1),p=g.attributes.position,u=g.attributes.uv,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);p.setXYZ(i,x,0,z);u.setXY(i,x/W,z/HT);n.setXYZ(i,0,1,0)}const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i);I.setX(i,I.getX(i+1));I.setX(i+1,a)}
+function bauPlatte(){const s=new T.Shape();s.moveTo(-14,Y0-14);s.lineTo(W+14,Y0-14);s.lineTo(W+14,HT+30);s.lineTo(-14,HT+30);s.lineTo(-14,Y0-14);for(const[x,z,r]of LOCH){const h=new T.Shape();for(let i=0;i<=40;i++){const a=-i/40*TAU;i?h.lineTo(x+r*Math.cos(a),z+r*Math.sin(a)):h.moveTo(x+r,z)}s.holes.push(h)}
+ const g=new T.ShapeGeometry(s,1),p=g.attributes.position,u=g.attributes.uv,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i);p.setXYZ(i,x,0,z);u.setXY(i,x/W,(z-Y0)/(HT-Y0));n.setXYZ(i,0,1,0)}const I=g.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i);I.setX(i,I.getX(i+1));I.setX(i+1,a)}
  platte=new T.Mesh(g,platteM);platte.receiveShadow=true;platte.renderOrder=-5;scene.add(platte)}
 
 // ---------- Leuchten: ein Netz für alle Lichtscheine und Funken ----------
@@ -132,10 +132,10 @@ function waende(){const kante=(r,h)=>[[r,0],[r,h-1.6],[r*.82,h-.5],[r*.45,h],[-r
  // Tore: Drahtbügel
  for(const t of[TB.loopGate,TB.plungeGate])rein(M.chrom,rohr([[t.ax,2,t.ay],[t.ax,20,t.ay],[(t.ax+t.bx)/2,24,(t.ay+t.by)/2],[t.bx,20,t.by],[t.bx,2,t.by]],1,6))}
 // Gehäuse: Seitenwangen mit Chromleiste, Kopfleiste, Schürze unten
-function kasten(){const c=TH.tisch;
- for(const s of[-1,1]){const x=s<0?-15:W+15;rein(M.lack,at(new T.RoundedBoxGeometry(24,64,HT+90,3,4),x,-2,HT/2-5),c);rein(M.dunkelblech,at(new T.RoundedBoxGeometry(13,6,HT+92,3,3),x,32,HT/2-5));rein(M.chrom,at(new T.CylinderGeometry(1.5,1.5,HT+92,8),x-s*6,34.6,HT/2-5,PI/2));
-  for(let z=30;z<HT;z+=130)rein(M.gold,at(dreh([[0,2],[2.2,1.6],[3,0]],14),x,35.4,z))}
- rein(M.lack,at(new T.RoundedBoxGeometry(W+54,64,16,3,4),W/2,-2,-18),c);rein(M.chrom,at(new T.RoundedBoxGeometry(W+54,5,9,2,3),W/2,32,-18));
+function kasten(){const c=TH.tisch,L=HT-Y0,mz=(HT+Y0)/2-5;
+ for(const s of[-1,1]){const x=s<0?-15:W+15;rein(M.lack,at(new T.RoundedBoxGeometry(24,64,L+90,3,4),x,-2,mz),c);rein(M.dunkelblech,at(new T.RoundedBoxGeometry(13,6,L+92,3,3),x,32,mz));rein(M.chrom,at(new T.CylinderGeometry(1.5,1.5,L+92,8),x-s*6,34.6,mz,PI/2));
+  for(let z=30+Y0;z<HT;z+=130)rein(M.gold,at(dreh([[0,2],[2.2,1.6],[3,0]],14),x,35.4,z))}
+ rein(M.lack,at(new T.RoundedBoxGeometry(W+54,64,16,3,4),W/2,-2,Y0-18),c);rein(M.chrom,at(new T.RoundedBoxGeometry(W+54,5,9,2,3),W/2,32,Y0-18));
  // Schürze: schräges Schild unter den Flippern, links Hinweistext, rechts Abschuss
  const sc=new T.Shape();sc.moveTo(12,HT+50);sc.lineTo(12,HT-64);sc.lineTo(104,HT-34);sc.lineTo(272,HT-34);sc.lineTo(362,HT-64);sc.lineTo(362,HT+50);sc.lineTo(12,HT+50);
  const g=new T.ExtrudeGeometry(sc,{depth:9,bevelEnabled:true,bevelSize:2.5,bevelThickness:2.5,bevelSegments:4});g.applyMatrix4(new T.Matrix4().makeRotationX(PI/2));g.translate(0,22,0);const I=index(g);rein(M.lack,I,c);
@@ -161,7 +161,7 @@ function flipperBau(){for(const f of TB.flips){const g=new T.Group(),h=15,Lf=f.l
   const ex=(k,y,hh,b)=>{const g=new T.ExtrudeGeometry(form(k+b),{depth:hh,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:4});g.applyMatrix4(new T.Matrix4().makeRotationX(PI/2));g.translate(0,y+hh,0);return farbe(index(g),'#fff')};
   const koerper=ex(1.8,4,h-2,1.6);farbe(koerper,TH.flip||'#fff4e2');const gummi=ex(-.2,7,6,1.4);
   B3.netz(koerper,M.lack,{in:g});B3.netz(gummi,M.gummi,{in:g});B3.netz(dreh([[0,h+8],[2.6,h+7.4],[3.6,h+6],[3.8,h+3],[r0*.72,h+2.6],[r0*.72,h+1]],20),M.gold,{in:g});
-  g.position.set(f.px,0,f.py);scene.add(g);flips.push(g)}}
+  g.position.set(f.px,f.oben?OB.h:0,f.py);scene.add(g);flips.push(g)}}
 // Beschriftete Fallziele
 function schild(w,h,mal,sc=6){const c=document.createElement('canvas');c.width=w*sc;c.height=h*sc;const g=c.getContext('2d');g.scale(sc,sc);mal(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return{t,c,g,mal:f=>{g.clearRect(0,0,w,h);f(g,w,h);t.needsUpdate=true}}}
 B3.schild=schild;
@@ -202,7 +202,7 @@ const BV=R*1.2; // Kugel etwas größer als in der Physik, damit sie immer gut z
 function kugel(){const u={uP:{value:new T.Vector3()},uPl:{value:null}},m=std({color:0xf4f7fa,metalness:1,roughness:.2,envMapIntensity:1.15});
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWn,vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(position,1.)).xyz;vWn=normalize(mat3(modelMatrix)*normal);');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWn,vWp;uniform vec3 uP;uniform sampler2D uPl;').replace('#include <opaque_fragment>',`vec3 rr=reflect(normalize(vWp-cameraPosition),normalize(vWn));
-   {float dn=smoothstep(.02,-.25,rr.y);vec2 h=vWp.xz+rr.xz*(vWp.y/max(.08,-rr.y));vec2 hu=h/vec2(${W}.,${HT}.);vec3 bo=texture2D(uPl,clamp(hu,0.,1.),2.).rgb*1.25+vec3(.02,.05,.06);float far=smoothstep(260.,40.,length(h-vWp.xz));outgoingLight=mix(outgoingLight,bo*far*.8+outgoingLight*.35,dn*.7);float ob=dot(normalize(vWn),normalize(vec3(-.35,.8,-.1)));outgoingLight+=vec3(.50,.54,.58)*pow(smoothstep(-.35,1.,ob),1.7)+vec3(.05,.07,.08);outgoingLight+=vec3(1.3)*smoothstep(.955,.985,ob);}
+   {float dn=smoothstep(.02,-.25,rr.y);vec2 h=vWp.xz+rr.xz*(vWp.y/max(.08,-rr.y));vec2 hu=(h-vec2(0.,${Y0}.))/vec2(${W}.,${HT-Y0}.);vec3 bo=texture2D(uPl,clamp(hu,0.,1.),2.).rgb*1.25+vec3(.02,.05,.06);float far=smoothstep(260.,40.,length(h-vWp.xz));outgoingLight=mix(outgoingLight,bo*far*.8+outgoingLight*.35,dn*.7);float ob=dot(normalize(vWn),normalize(vec3(-.35,.8,-.1)));outgoingLight+=vec3(.50,.54,.58)*pow(smoothstep(-.35,1.,ob),1.7)+vec3(.05,.07,.08);outgoingLight+=vec3(1.3)*smoothstep(.955,.985,ob);}
    #include <opaque_fragment>`)};
  const q=B3.netz(new T.SphereGeometry(BV,32,24),m,{nimm:false});q.visible=false;q.userData.u=u;return q}
 
@@ -246,18 +246,19 @@ const LAUF={};function lauflicht(dt){const G=RP.G;for(const id in TB.ramps){cons
 
 // ---------- Kamera ----------
 let NEIG=.50;const FOV=22,kam=new T.PerspectiveCamera(FOV,1,200,6000);qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));
-const cam=RP.cam;let vh=800,breit=0,hoehe=0,dpr=1;const maxY=0,UNT=HT-3,HI=-25,OBEN=36,MX0=191,BR=211;
+const cam=RP.cam;let vh=800,breit=0,hoehe=0,dpr=1;const maxY=0,UNT=HT-3,HI=Y0-25,OBEN=36,MX0=191,BR=211;
 // Der ganze Tisch passt immer ins Bild: unten stößt er an den Rand, oben an die Kopfleiste. Auf hohen Bildschirmen schaut die Kamera steiler, dann füllt er sie auch in der Höhe
 function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const v=new T.Vector3(),pr=(x,y,z)=>v.set(x,y,z).project(kam);
  const setz=(d,z=0)=>{kam.position.set(MX0,d*Math.cos(NEIG),d*Math.sin(NEIG)+z);kam.rotation.set(-PI/2+NEIG,0,0);kam.updateProjectionMatrix();kam.updateMatrixWorld()};
  // Unterkante der Platte an den unteren Bildrand schieben
  const unten=d=>{let a=-900,b=900;for(let i=0;i<30;i++){const z=(a+b)/2;setz(d,z);if(pr(MX0,0,UNT).y<-1)a=z;else b=z}};
- const passt=()=>{let lo=600,hi=6000;for(let i=0;i<26;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR,20,HT/2).x<1&&pr(397,0,HT-30).x<1&&pr(MX0,OBEN,HI).y<1)hi=d;else lo=d}unten(hi);return 1-pr(MX0,OBEN,HI).y};
+ const oben=()=>Math.max(pr(MX0,OBEN,HI).y,OB?pr(MX0,OB.h+30,Y0+12).y:-1);
+ const passt=()=>{let lo=600,hi=6000;for(let i=0;i<26;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR,20,(HT+Y0)/2).x<1&&pr(397,0,HT-30).x<1&&oben()<1)hi=d;else lo=d}unten(hi);return 1-oben()};
  for(NEIG=.5;passt()>.012&&NEIG>.24;)NEIG-=.02;
  qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));kam.userData.z=kam.position.z;vh=HT}
 function kamera(dt){cam.y=0;RP.tour=null;if(cam.shake>0){cam.sx=(Math.random()-.5)*cam.shake;cam.sy=(Math.random()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-dt*30)}else cam.sx=cam.sy=0;
  kam.position.x=MX0+cam.sx;kam.position.z=kam.userData.z+cam.sy;
- key.target.position.set(W/2,0,HT/2);key.position.set(W/2-260,640,HT/2-300);const s=key.shadow.camera;if(!s._v){s._v=1;s.left=-300;s.right=300;s.top=470;s.bottom=-470;s.near=100;s.far=1500;s.updateProjectionMatrix()}}
+ key.target.position.set(W/2,0,(HT+Y0)/2);key.position.set(W/2-260,640,(HT+Y0)/2-300);const s=key.shadow.camera;if(!s._v){s._v=1;s.left=-300;s.right=300;s.top=470-Y0/2;s.bottom=-470+Y0/2;s.near=100;s.far=1500;s.updateProjectionMatrix()}}
 B3.kam=kam;
 
 // ---------- Effekte ----------
@@ -284,7 +285,9 @@ RP.prerender=(w,h,d)=>{D.merk(w,h,d);sicht(w,h);dpr=d;if(!cvs.parentNode){const 
  hinK='';groesse();cam.y=Math.min(cam.y,maxY)};
 RP.view=()=>({w:breit,h:hoehe,vh:HT});
 // Höhe der Kugel über der Platte
-function kugelY(b,x,z){if(b.st==='ride'&&b.ramp&&!b.alt&&HO[b.ramp.id])return HO[b.ramp.id](cl(b.s,0,b.path.len))+R+1;if(b.st==='held')return-2;return R}
+// Weiche der Rampe zur Zwischenebene: vom Scheitel hinauf auf deren Boden
+B3.hoeheAlt=(r,s)=>mix(HO[r.id](r.divAt),OB.h+7,cl(s/r.alt.len,0,1));
+function kugelY(b,x,z){if(b.ob)return OB.h+R;if(OB&&b.st==='ride'&&b.alt&&b.ramp)return B3.hoeheAlt(b.ramp,b.s)+R+1;if(b.st==='ride'&&b.ramp&&!b.alt&&HO[b.ramp.id])return HO[b.ramp.id](cl(b.s,0,b.path.len))+R+1;if(b.st==='held')return-2;return R}
 
 // ---------- Tempo ----------
 let mt=0,mn=0,ruhe=0;
@@ -309,7 +312,7 @@ RP.draw=(g0,alpha,dt)=>{if(!gebaut)return;const G=RP.G;uhr+=dt;B3.uhr=uhr;ln=0;m
  hinUpd();
  lauflicht(dt);for(let i=blitze.length-1;i>=0;i--){const q=blitze[i];q.t+=dt;if(q.t>=q.d){blitze.splice(i,1);continue}const e=1-q.t/q.d;B3.strahl(q.c,q.x,34,q.z,q.r,q.a*e*e)}
  // Kugeln
- let bi=0;for(const b of S.balls){if(b.st==='lost'||bi>=baelle.length)continue;const x=b.px+(b.x-b.px)*alpha,z=b.py+(b.y-b.py)*alpha;if(b.hidden){licht('#8dffd0',x,14,z,24,.9);continue}const q=baelle[bi++],y=kugelY(b);q.userData.y=q.userData.b===b?mix(q.userData.y,y,b.st==='ride'?1:.35):y;q.userData.b=b;q.visible=true;q.position.set(x,q.userData.y+BV-R,z);B3.strahl('#dcefff',x,q.userData.y+20,z,85,b.st==='plunger'?.3:1.1);licht('#dff6ff',x,b.st==='ride'?q.userData.y-R:1.2,z+1,30,.42,true);
+ let bi=0;for(const b of S.balls){if(b.st==='lost'||bi>=baelle.length)continue;const x=b.px+(b.x-b.px)*alpha,z=b.py+(b.y-b.py)*alpha;if(b.hidden){licht('#8dffd0',x,14,z,24,.9);continue}const q=baelle[bi++],y=kugelY(b);q.userData.y=q.userData.b===b?mix(q.userData.y,y,b.st==='ride'?1:OB&&b.st==='free'&&!b.ob?Math.min(1,dt*11):.35):y;q.userData.b=b;q.visible=true;q.position.set(x,q.userData.y+BV-R,z);B3.strahl('#dcefff',x,q.userData.y+20,z,85,b.st==='plunger'?.3:1.1);licht('#dff6ff',x,b.st==='ride'?q.userData.y-R:b.ob?OB.h+1.6:1.2,z+1,30,.42,true);
   if(b.st==='free'){const sp=hyp(b.vx,b.vy);if(sp>750)for(let k=1;k<4;k++)licht('#bfeeff',x-b.vx*.006*k,R,z-b.vy*.006*k,11-k*2,.16)}}
  for(;bi<baelle.length;bi++)baelle[bi].visible=false;
  if(B3.bild)B3.bild(dt,G,alpha);

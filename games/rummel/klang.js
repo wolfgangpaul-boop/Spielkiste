@@ -21,6 +21,8 @@ const TEIL={
  'bumper:bumper':e=>spiel(e.a%2?'weich2':'weich1',e.x,.6,.9+Math.min(8,RP.G.chain||0)*.06),
  'drop:brick':e=>{spiel('schnapp',e.x,.5);return ton(T.drops.filter(d=>!d.up).length+1,e.x)},
  'shoot:pop':e=>{spiel('schnapp',e.x,.4,1.2);return ton(RP.G.shoot.filter(Boolean).length+2,e.x,.4)},
+ 'luke:brick':e=>{spiel('holz',e.x,.4,1.3);return ton(RP.G.ob.an.filter(Boolean).length*2+1,e.x,.45)},
+ 'glocke:ding':e=>{ton(4,e.x,.5);ton(8,e.x,.3,.02);return ton(6,e.x,.25,.12)},
  'sling:bump':e=>spiel('holz',e.a?250:120,.5,1.35),
  'rampIn:whoosh':e=>spiel('weg',e.x,.3,1.5,{min:.2}),
  'rampFail:bump':e=>spiel('stoss',e.x,.25,1.2),
