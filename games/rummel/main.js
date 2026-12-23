@@ -70,8 +70,8 @@ document.head.appendChild(css);if(TH.C&&TH.C.clear&&!RP.b3)document.body.style.b
 document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Tischauswahl"><i class="ar" aria-hidden="true"></i></button><div class="rpdm"><canvas id="rpdmd" aria-label="Punktanzeige"></canvas></div><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
 <aside class="rpside" id="rpl"><div class="card"><h3 style="margin-top:0" id="rptitle"></h3><div id="rpsub" style="opacity:.8;margin-bottom:6px"></div><div id="rpjobs"></div><div id="rpstat" style="margin-top:8px"></div></div></aside>
 <main id="stage"><canvas id="cv"></canvas><div id="banner"></div></main>
-<aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><div class="keys"><span class="rpkey">← oder A</span><span>linker Flipper</span><span class="rpkey">→ oder L</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">↑</span><span>rütteln</span><span class="rpkey">Esc</span><span>Pause, Regeln</span></div></div></aside>
-<div class="overlay" id="menu" hidden><div class="box"><h2>Pause</h2><p id="menurec"></p><div class="rpcol"><button class="btn big" id="mgo">Weiter</button><button class="btn" id="mrules">So geht's</button><div class="row"><button class="btn" id="msnd"></button><button class="btn" id="mtab">Anderer Tisch</button><button class="btn" id="mnew">Neu</button></div></div></div></div>
+<aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><div class="keys"><span class="rpkey">← oder A</span><span>linker Flipper</span><span class="rpkey">→ oder L</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">↑</span><span>rütteln</span>${RP.b3?'<span class="rpkey">V</span><span>Ansicht</span>':''}<span class="rpkey">Esc</span><span>Pause, Regeln</span></div></div></aside>
+<div class="overlay" id="menu" hidden><div class="box"><h2>Pause</h2><p id="menurec"></p><div class="rpcol"><button class="btn big" id="mgo">Weiter</button><button class="btn" id="mans"></button><button class="btn" id="mrules">So geht's</button><div class="row"><button class="btn" id="msnd"></button><button class="btn" id="mtab">Anderer Tisch</button><button class="btn" id="mnew">Neu</button></div></div></div></div>
 <div class="overlay" id="rules" hidden><div class="box"><h2>So geht's</h2><ul class="rprules">${(TH.help||HELP).map(t=>"<li>"+t+"</li>").join("")}</ul><button class="btn big" id="rok">Alles klar</button></div></div>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" id="oother">Anderer Tisch</button><button class="btn big" id="oagain">Nochmal</button></div></div></div>`;
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),stage=$('stage'),dm=$('rpdmd'),dg=dm.getContext('2d');
@@ -146,6 +146,7 @@ RP.kbd=typeof matchMedia!=='undefined'&&matchMedia('(hover:hover) and (pointer:f
 addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const sp=document.querySelector('.splash');
  if(sp){if(KP(e)){e.preventDefault();sp.click()}return}
  if(e.code==='Escape'){if(e.repeat)return;if(pulling&&started&&!paused)cancelPull();else openMenu();return}
+ if(e.code==='KeyV'&&!e.repeat&&started&&$('rules').hidden&&$('over').hidden){ansichtWeiter();return}
  if(!started||paused||document.querySelector('.overlay:not([hidden])'))return;
  if(KL(e)||KR(e)||KP(e)||e.code==='ArrowUp'||e.code==='KeyX')e.preventDefault();if(e.repeat){if(tasten.has(e.code))seit.set(e.code,[performance.now(),1]);return}RP.kbd=true;if(RP.tour){RP.tour=null;return}
  if(e.code==='ArrowUp'||e.code==='KeyX'){if(pulling&&G.state==='plunge')keys.up=true;else RP.nudge()}umschalt(e);if(KL(e)||KR(e)||KP(e)){tasten.delete(e.code);tasten.add(e.code);seit.set(e.code,[performance.now(),0])}upd()});
@@ -167,6 +168,11 @@ function begin(){if(!imSpiel())try{history.pushState({kwTisch:1},'')}catch(e){}$
 const other=()=>{saveProgress();try{sessionStorage.removeItem('kw.free');sessionStorage.setItem('kw.pick','1')}catch(e){}location.reload()};
 $('rpmenu').onclick=openMenu;$('mgo').onclick=()=>{$('menu').hidden=true;paused=false};
 $('mrules').onclick=()=>{$('rules').hidden=false};$('rok').onclick=()=>{$('rules').hidden=true};
+// Ansicht: ganzer Tisch oder nah dran, wobei das Bild der Kugel folgt. Bleibt gemerkt. ?ansicht=flach ist eine Probe
+const PROBE=/ansicht=/.test(location.search);
+function ansicht(a){if(!RP.b3)return;RP.b3.ansichtSetzen(a);$('mans').textContent='Ansicht: '+({ganz:'Ganzer Tisch',nah:'Nah dran'}[a]||'Flach')}
+function ansichtWeiter(){if(!RP.b3)return;save.ansicht=RP.b3.ansicht==='ganz'?'nah':'ganz';store();ansicht(save.ansicht);Sound.play('tap')}
+if(RP.b3)ansicht(PROBE?RP.b3.ansicht:save.ansicht==='nah'?'nah':'ganz');else $('mans').hidden=true;$('mans').onclick=ansichtWeiter;
 $('mnew').onclick=begin;$('oagain').onclick=begin;$('mtab').onclick=other;$('oother').onclick=other;
 // Zurück führt immer erst zur Tischauswahl, auch mit der Zurück-Geste oder -Taste des Geräts (eigener Schritt im Verlauf ab Spielbeginn)
 const imSpiel=()=>!!(history.state&&history.state.kwTisch);
@@ -177,6 +183,6 @@ fit();requestAnimationFrame(loop);RP.newGame();RP.say('',{dur:0});
 Sound.splash(TH.title||'Rummelplatz',()=>{begin()},TH.sub||'Mach mit Knopf die Lichter wieder an');
 // Ladebild erst wegnehmen, wenn das Bild des Spielplans da ist und der Tisch damit einmal gezeichnet wurde
 if(typeof Lade!=='undefined'){const q=RP.b3&&(TH.d3&&TH.d3.pc||'art/tiefe/riff.webp'),im=new Image(),warte=q?(im.src='../'+q,im.decode().catch(()=>{})):Promise.resolve(),frist=ms=>new Promise(r=>setTimeout(r,ms));
- Promise.race([warte,frist(9000)]).then(()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),frist(1500)])).then(()=>Lade.fertig())}
+ Promise.race([warte,frist(9000)]).then(()=>RP.b3&&RP.b3.aufwaermen(f=>Lade.stand(.33+f*.67))).catch(()=>{}).then(()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),frist(1500)])).then(()=>{Lade.stand(1);return frist(120)}).then(()=>Lade.fertig())}
 window.__rp=RP;RP.ctl={begin,pause,get paused(){return paused},save:()=>save};
 })();
