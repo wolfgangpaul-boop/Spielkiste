@@ -165,7 +165,7 @@ body.bauzeit::after{transform:translateY(70%)}body.impark::after{transition:tran
 #pfuss .gs-weg b{color:#fff!important;font-size:16px;text-shadow:var(--rand)!important}
 #pfuss .gs-weg img{filter:drop-shadow(0 3px 4px rgba(10,25,8,.5));width:52px;height:52px}
 #los{color:var(--tinte);min-height:70px;padding:0 30px;margin:0 auto 4px;text-shadow:none;width:auto;min-width:220px;align-self:center;flex:none}
-.platz{color:#fff;padding:0;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;font:700 17px/1.1 var(--disp)}.platz span{text-shadow:var(--rand);white-space:nowrap}.platz i{display:flex;align-items:center;gap:3px;height:56px;box-sizing:border-box;border-width:8px 13px 11px;font:800 21px/1 var(--disp);color:var(--tinte)}.platz .hm{width:32px;height:32px;margin:0 1px 0 -3px}.platz .hz{width:26px;height:26px;margin:0}.platz.geht{color:#fff;animation:none}.platz.geht i{animation:guckb 1.6s ease-in-out infinite}@keyframes guckb{50%{transform:scale(1.05)}}
+.platz{color:#fff;padding:0;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;font:700 17px/1.1 var(--disp)}.platz span{text-shadow:var(--rand);white-space:nowrap}.platz i{display:flex;align-items:center;gap:3px;height:56px;box-sizing:border-box;border-width:8px 13px 11px;font:800 21px/1 var(--disp);color:var(--tinte)}.platz .hm{width:32px;height:32px;margin:0 1px 0 -3px}.platz .hz{width:26px;height:26px;margin:0}.platz.geht{color:#fff;animation:none}.platz.geht i{animation:guckb 1.6s ease-in-out infinite}#tname[hidden]{display:none}#tname{z-index:3;cursor:pointer}#tname i{height:52px;padding:0 5px;font-size:18px}@keyframes guckb{50%{transform:scale(1.05)}}
 .zut{color:#3a3020}
 /* Level: Schild steht auf zwei Pfosten am Brett */
 #spiel{overflow:visible}
@@ -195,7 +195,7 @@ body.bauzeit::after{transform:translateY(70%)}body.impark::after{transition:tran
 /* Kein weißer Zeigepunkt: was gemeint ist, bewegt sich selbst */
 .co-dot{display:none!important}.co-tip{text-wrap:balance}body:has(.overlay:not([hidden])) .co-tip{visibility:hidden!important}
 #los.lockt{animation:lockt 1.5s ease-in-out infinite}@keyframes lockt{0%,55%,100%{transform:scale(1)}20%{transform:scale(1.07) rotate(-1deg)}35%{transform:scale(1.05) rotate(1deg)}}
-#hilf .hf.voll::before{animation:hvoll2 .8s ease-in-out infinite}@keyframes hvoll2{50%{box-shadow:0 0 0 4px #fff2b0,0 0 16px 5px #ffc42e}}
+#hilf .hf.voll::before{animation:hvoll2 .8s ease-in-out infinite}@keyframes hvoll2{50%{filter:brightness(1.18)}}
 /* Fenster */
 .box .btn{color:var(--tinte)!important;text-shadow:none!important;padding:0 6px}.box .btn.big{min-height:66px}.box .btn:not(.big){min-height:60px}
 .box h2{color:var(--tinte)}.box p,#tier p,#neu p,#tier .st{color:#5a3a20}
@@ -263,7 +263,7 @@ body.ruhig #ruhezeile{bottom:calc(34px + env(safe-area-inset-bottom))}
 <body class="impark">
 <div id="fern"></div><canvas id="welt"></canvas><div class="weichz o" aria-hidden="true"></div><div class="weichz u" aria-hidden="true"></div>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="t1">Pfotenpark</b><span id="t2"></span></div><button class="btn sndbtn" id="snd" aria-label="Ton"></button></header>
-<main id="park"><div id="schilder"></div><div id="herz"><img src="../art/pfoten/herz.webp" alt="Herzen"><span id="hz">0</span></div><button id="guck" hidden><img src="../art/pfoten/i-glas.webp" alt=""><span></span></button><button class="pschild" id="zuschau" hidden><img src="../art/pfoten/i-glas.webp" alt=""><b>Zuschauen</b></button><button class="pschild" id="schmuck" hidden><img src="../art/pfoten/i-pinsel.webp" alt=""><b>Schmücken</b></button></main>
+<main id="park"><div id="schilder"></div><button class="platz" id="tname" hidden><span></span><i>Füttern</i></button><div id="herz"><img src="../art/pfoten/herz.webp" alt="Herzen"><span id="hz">0</span></div><button id="guck" hidden><img src="../art/pfoten/i-glas.webp" alt=""><span></span></button><button class="pschild" id="zuschau" hidden><img src="../art/pfoten/i-glas.webp" alt=""><b>Zuschauen</b></button><button class="pschild" id="schmuck" hidden><img src="../art/pfoten/i-pinsel.webp" alt=""><b>Schmücken</b></button></main>
 <main id="spiel" hidden><div id="ziele"><div id="zug"><b></b><small>Züge</small><div id="zst"><i class="ic ic-star"></i><i class="ic ic-star"></i><i class="ic ic-star"></i></div></div><div id="zl"></div></div><canvas id="cv"></canvas><div id="ruf"></div><img id="sprung" alt=""></main>
 <footer class="bar" id="pfuss"><button id="los"></button><div class="gs-wege"><button class="gs-weg" id="wkarte"><img src="../art/pfoten/karte.webp" alt=""><b>Karte</b></button><button class="gs-weg" id="wtiere"><img src="../art/pfoten/futter.webp" alt=""><b>Tiere</b></button><button class="gs-weg" id="wtag"><img src="../art/pfoten/tag.webp" alt=""><b>Tagesrätsel</b></button><button class="gs-weg" id="wfrei"><img src="../art/pfoten/wuerfel.webp" alt=""><b>Freies Spiel</b></button></div></footer>
 <footer class="bar" id="sfuss" hidden><button class="tb" id="zumpark"><img src="../art/pfoten/tor.webp" alt=""><b>Park</b></button><div id="hilf"></div></footer>
@@ -278,6 +278,6 @@ body.ruhig #ruhezeile{bottom:calc(34px + env(safe-area-inset-bottom))}
 <section id="tiere" hidden><header class="bar"><button class="btn" id="tzu"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Deine Tiere</b></div><div class="hz"><img src="../art/pfoten/herz.webp" alt="Herzen"><span id="hz2"></span></div></header><div id="troll"><h3>Diese Tiere helfen dir im Level</h3><div id="tteams"></div><h3></h3><div id="tliste"></div></div></section>
 <div class="overlay" id="tier" hidden><div class="box"><img class="gr" alt=""><h2></h2><div class="st"></div><div class="balk"><i></i><span></span></div><p></p><div class="row"><button class="btn big" id="tfut"></button><button class="btn" id="tteam">Ins Team</button><button class="btn" id="tback">Zurück</button></div></div></div>
 <div class="overlay" id="neu" hidden><div class="box"><img class="gr" alt=""><h2></h2><p></p><div class="row"><button class="btn big" id="nzu">Weiter</button></div></div></div>
-<script src="../lib/three.min.js"></script><script src="park-modelle.js?v=3"></script><script src="park-bauten.js?v=3"></script><script src="park-welt.js?v=4"></script><script src="park-leben.js?v=1"></script><script src="park-deko.js?v=1"></script><script src="park-schau.js?v=2"></script><script src="park-fx.js?v=2"></script><script src="park.js?v=8"></script>
+<script src="../lib/three.min.js"></script><script src="park-modelle.js?v=3"></script><script src="park-bauten.js?v=3"></script><script src="park-welt.js?v=5"></script><script src="park-leben.js?v=2"></script><script src="park-deko.js?v=2"></script><script src="park-schau.js?v=3"></script><script src="park-fx.js?v=2"></script><script src="park.js?v=9"></script>
 </body>
 </html>
