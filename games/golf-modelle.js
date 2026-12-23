@@ -185,7 +185,7 @@ function kanone(o,w){const K=KLEID[w],G=new T.Group(),D=new T.Group();G.add(D);c
 const HB=id=>{const q=HappsModelle.bau(id),g=q.g.clone();g.translate(0,q.hy,0);return g};
 const PB2={};
 const EIG={
- gartenzwerg:b=>{b.dreh([[0,0],[.3,0],[.34,.3],[.2,.62],[0,.66]],0x3f8fd6,0,0,0,{n:14});b.kugel(.19,0xf6d2ac,0,.76,0,{n:12,v:.05});b.dreh([[.21,.82],[.16,1.0],[.05,1.32],[0,1.36]],0xe2483d,0,0,0,{n:12});b.kugel(.17,0xffffff,0,.66,.1,{sy:1.2,sz:.6,n:10,v:0});b.kugel(.045,0xf0a088,0,.77,.2,{n:7,v:0});for(const q of[-1,1])b.kugel(.026,0x2a1a1c,q*.07,.83,.17,{n:6,v:0});b.box(.62,.05,.1,0x3a2a30,0,.32,.0,{r:0,sz:6.6,sx:1.06,v:0,fein:1})},
+ gartenzwerg:b=>{b.dreh([[0,0],[.3,0],[.34,.3],[.2,.62],[0,.66]],0x3f8fd6,0,0,0,{n:14});b.kugel(.19,0xf6d2ac,0,.76,0,{n:12,v:.05});b.dreh([[.21,.82],[.16,1.0],[.05,1.32],[0,1.36]],0xe2483d,0,0,0,{n:12});b.kugel(.17,0xffffff,0,.66,.1,{sy:1.2,sz:.6,n:10,v:0});b.kugel(.045,0xf0a088,0,.77,.2,{n:7,v:0});for(const q of[-1,1])b.kugel(.026,0x2a1a1c,q*.07,.83,.17,{n:6,v:0});b.ring(.325,.03,0x3a2a30,0,.32,0,{n:16,v:0})},
  zaunteil:b=>{for(let i=0;i<4;i++){b.box(.14,.52,.05,0xfffaf0,-.45+i*.3,0,0,{r:.02,v:.12});b.kegel(.09,.1,0xfffaf0,-.45+i*.3,.52,0,{n:4,sz:.4,v:0})}for(const y of[.14,.34])b.box(1.2,.07,.04,0xfffaf0,0,y,-.03,{r:0,v:.1})},
  tulpe:b=>{b.stab([0,0,0],[0,.4,0],.02,0x4c9a40,{n:5});b.kugel(.1,0x4c9a40,.08,.14,0,{sx:.3,sy:1.6,rz:-.4,n:6});for(let i=0;i<4;i++)b.kugel(.085,0xffffff,Math.cos(i*1.57)*.045,.48,Math.sin(i*1.57)*.045,{sy:1.35,n:7,v:.15})},
  margerite:b=>{b.stab([0,0,0],[0,.3,0],.016,0x4c9a40,{n:4});for(let i=0;i<6;i++)b.kugel(.06,0xffffff,Math.cos(i*1.047)*.085,.32,Math.sin(i*1.047)*.085,{sy:.4,n:6,v:0});b.kugel(.05,0xffc93c,0,.34,0,{n:6,v:0})},

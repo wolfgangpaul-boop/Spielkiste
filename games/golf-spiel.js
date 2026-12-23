@@ -5,7 +5,7 @@ document.body.insertAdjacentHTML('afterbegin',`<main id="buehne"><canvas id="cv"
 <b id="zm" class="st" hidden></b><div id="tipp" class="st weg"></div>
 <div id="fuss" class="bar" style="background:none;box-shadow:none"><button class="btn" id="lvbtn">Menü</button><div id="schl" hidden><button aria-label="Längerer Schläger"><i></i></button><div id="sn" class="st"><b></b><span></span></div><button aria-label="Kürzerer Schläger"><i></i></button></div><span id="luecke" hidden></span><button class="btn" id="ueber">Überblick</button></div>
 <div id="flug"></div>
-<div id="win" hidden><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 class="st" id="wint"></h2><div class="tal st" id="wtal"></div><button id="next" class="haupt"><u></u><i aria-hidden="true"></i><span><b></b><em></em></span></button><button id="again">Nochmal</button></div>
+<div id="win" hidden><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 class="st" id="wint"></h2><div class="tal st" id="wtal"></div><button id="next"><span><b></b><em></em></span><i aria-hidden="true"></i><svg class="fa" viewBox="0 0 44 78" aria-hidden="true"><path d="M7 4C18-2 27 11 42 5V28C28 34 19 21 7 27Z" fill="#e2483d"/><path d="M4 2h5v74H4z" fill="#fffaf0"/><path d="M4 18h5v14H4zM4 46h5v14H4z" fill="#d84a40"/><circle cx="6.500" cy="3" r="3.500" fill="#ffcb3d"/></svg><img class="ba" alt=""></button><button id="again">Nochmal</button></div>
 <div id="kab" role="dialog" aria-label="Umkleide" hidden><div class="kopf bar" style="background:none;box-shadow:none"><button class="btn" id="kzu"><i class="ar" aria-hidden="true"></i>Zurück</button><span class="tal st" id="kst"></span></div><h2 class="st" id="kn"></h2><div id="tabs"><button data-t="g">Figuren</button><button data-t="b">Bälle</button></div><div id="wahl"></div><button class="rasen" id="nimm"></button></div>
 <div id="home"><h1 id="titel"></h1>
 <div class="unten"><button id="los" class="haupt"><i aria-hidden="true"></i><span><b></b><em></em></span></button><div id="wege"><button id="alle"><img src="../art/golf/fahne.webp" alt=""><span></span></button><button id="frei"><img src="../art/golf/b-weiss.webp" alt="">Freies Spiel</button><button id="figur"><img alt="">Umkleide</button></div></div>
@@ -39,7 +39,7 @@ function load(a,n,cfg){art=a;level=n;$('win').hidden=true;$('buehne').classList.
 function kopf(hops){const s=$('kopf').lastChild;s.textContent=`Par ${L.par} · ${S.schlaege===1?'1 Schlag':S.schlaege+' Schläge'}`;if(hops){s.classList.remove('neu');void s.offsetWidth;s.classList.add('neu')}}
 // Vor jedem Schlag: Blickrichtung, Schläger, Entfernung
 let zi=null,maus=null,dreh=0,rein=null;let ri=[0,-1],yaw=-PI/2,kl=0,zug=null,ueb=0,ub=0,pauseT=0,geld=0,stand=null,intro=0,laufT=0,von=null;
-function bereit(erst){const b=S.b;ri=K.richtung(L,b.x,b.z);zi=null;dreh=0;rein=null;if(!mini()){const q=K.rat(S);ri=q.r;kl=q.k;schl()}state='ziel';lage();tipps(erst);$('buehne').classList.remove('leise')}
+function bereit(erst){const b=S.b;ri=L.blick&&Math.hypot(b.x,b.z)<.5?L.blick:K.richtung(L,b.x,b.z);zi=null;dreh=0;rein=null;if(!mini()){const q=K.rat(S);ri=q.r;kl=q.k;schl()}state='ziel';lage();tipps(erst);$('buehne').classList.remove('leise')}
 function schl(){const s=K.SCHL[kl],w=s.p?s.c:s.c*K.lageF(L,S.b,s);$('sn').firstChild.textContent=s.name;$('sn').lastChild.textContent=Math.round(w*2)+' m';const[a,,c]=$('schl').children;$('wind').hidden=!(L.wind.v>.15)||kl===6;a.disabled=kl<=0;c.disabled=kl>=6;G.schlaeger(kl===0?'driver':kl===1?'holz':kl===6?'putter':'eisen')}
 function lage(){if(mini()){G.schlaeger('putter');$('weit').innerHTML=S.taler||L.taler.length?`${TI}${S.taler}/${L.taler.length}`:'';return}const d=Math.hypot(L.loch.x-S.b.x,L.loch.z-S.b.z)*2;$('weit').textContent=d<20?d.toFixed(1).replace('.',',')+' m':Math.round(d)+' m';const v=L.wind.v;$('wind').hidden=!(v>.15)||kl===6;if(v>.15)$('wind').lastChild.textContent=v.toFixed(1).replace('.',',')+' m/s'}
 // Figur neben den Ball stellen: links vom Ball, bei Platzmangel gespiegelt rechts, sonst neben die Bahn
@@ -52,13 +52,13 @@ function figurBild(dt){G.W.visible=!(state==='kab'&&kabT==='b');const k=mini()?.
  G.bild(dt,{phi,hart,lauf,blick,zieht:!!zug,steht:state==='kab'||state==='lauf'&&T-schlagT>=(mini()||kl===6?.75:1.6)||state==='sieg'||state==='won'})}
 
 // ---------- Tipps: einmal, kurz, verschwinden mit dem ersten Schlag ----------
-const TIP={muehle:'Warte auf die Lücke zwischen den Flügeln.',tor:'Triff, wenn das Gitter oben ist.',schieber:'Warte auf die Lücke.',pendel:'Der Weg ist frei, wenn es zur Seite schwingt.',dreh:'Warte auf die Lücke.',pilz:'Pilze federn den Ball zurück.',rohr:'Triff die Röhre.',kanone:'Roll den Ball in die Kanone.',boost:'Der Streifen macht den Ball schnell.',teller:'Die Scheibe dreht den Ball mit.',schanze:'Mit Schwung über das Wasser.',sand:'Im Sand rollt der Ball schwer.',eis:'Auf Eis rollt er weiter.'};
+const TIP={muehle:'Warte auf die Lücke zwischen den Flügeln.',tor:'Triff, wenn das Gitter oben ist.',schieber:'Warte auf die Lücke.',pendel:'Der Weg ist frei, wenn es zur Seite schwingt.',dreh:'Warte auf die Lücke.',pilz:'Pilze federn den Ball zurück.',rohr:'Triff die Röhre.',kanone:'Roll den Ball in die Kanone.',boost:'Der Streifen macht den Ball schnell.',teller:'Die Scheibe dreht den Ball mit.',schanze:'Mit Schwung über das Wasser.',frosch:'Der Frosch spuckt den Ball über den Teich.',schlauch:'Mit viel Schwung durch den Looping.',glocke:'Die Glocke öffnet das Tor.',bluete:'Warte, bis die Rose aufgeht.',kelchmitte:'',sand:'Im Sand rollt der Ball schwer.',eis:'Auf Eis rollt er weiter.'};
 let demo=0;const MAUS=matchMedia('(hover:hover) and (pointer:fine)').matches;
 function tipps(erst){const t=save.tips;let s='';demo=0;if(!t[art]){s=mini()?MAUS?'Zeig auf dein Ziel, zieh zurück und lass los.':'Zieh mit dem Finger zurück und lass los.':MAUS?'Zeig auf dein Ziel, zieh zurück und lass los.':'Zieh zurück und ziele mit dem Fähnchen.';demo=1}
  else if(!mini()&&kl===6&&!t.putt){s='Achte auf das Gefälle.';t.putt=1}
  else if(!mini()&&L.wind.v>1.2&&kl<6&&!t.wind){s='Ziel ein wenig gegen den Wind.';t.wind=1;Wink(()=>{const r=$('wind').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},{el:()=>$('wind')})}
  else if(!mini()&&!t.schl&&level>1&&kl<6){s='Mit den Pfeilen wechselst du den Schläger.';t.schl=1}
- else if(mini()&&erst){const l=[...L.hin.map(o=>o.t==='pilz'&&L.welt.id==='winter'?'':o.t),L.sand?'sand':'',L.eis?'eis':''];for(const k of l)if(TIP[k]&&!t[k]){s=TIP[k];t[k]=1;break}}
+ else if(mini()&&erst){const l=[...L.hin.map(o=>o.t==='pilz'&&L.welt.id==='winter'?'':o.m||(o.t==='schiene'?o.zu?'':o.stil:o.t)),L.sand?'sand':'',L.eis?'eis':''];for(const k of l)if(TIP[k]&&!t[k]){s=TIP[k];t[k]=1;break}}
  $('tipp').textContent=s;$('tipp').classList.toggle('weg',!s)}
 
 // ---------- Zielen: Finger zurückziehen wie bei einer Schleuder ----------
@@ -111,9 +111,14 @@ function ereignis(e){const b=S.b,h=B.golf?GolfWelt.GK[L.welt.id]:GolfWelt.MK[L.w
  else if(e.t==='boost'){ton('whoosh',1.4);B.streu(b.x,b.y,b.z,{n:14,v:1.4,s:.05,f:[0xffb52e,0xf0568f,0xfff0a0],l:.5})}
  else if(e.t==='taler'){const w=TW[art];geld+=w;ton('ding',1+S.taler*.12);const i=S.T.indexOf(e.o),m=B.tal[i];m.visible=false;m.userData.weg=1;if(e.ball){ton('pop',1.1);B.streu(e.x,e.y,e.z,{n:26,v:7,s:.28,f:KONF,l:.9,kugel:1,g:6})}else B.streu(e.x,e.y,e.z,{n:12,v:1.8,s:.05,f:[0xffd84f,0xffb52e,0xfff3c0],l:.5});plus(e.x,e.y,e.z,w);if(mini())lage();G.jubel=Math.max(G.jubel,.5)}
  else if(e.t==='platsch'||e.t==='aus'){const g=B.golf?1:.32,w=e.t==='platsch';if(w){ton('pour');B.streu(e.x,B.golf?.1:b.y-.15,e.z,{n:34,v:5.5*g,s:.16*g,f:[0xffffff,0xbfeef5,h.w||0x6fd0d8],l:.8,hoch:1.5})}else ton('lose');ruf(w?'Platsch!':'Im Aus','',1100);G.gram=1.4;pauseT=1.05;B.ball.visible=false;platschO={x:e.x,z:e.z};B.sp.length=0}
- else if(e.t==='rein'){ton('pop',.7);if(e.o.bild.lade)e.o.bild.lade();B.ball.visible=false;B.sp.length=0}
+ else if(e.t==='gleit'){ton('whoosh',.9);if(e.o.zu){B.ball.visible=false;B.sp.length=0}}
+ else if(e.t==='zurueck'){B.ball.visible=true;ton('lose',1.3,.5);G.gram=Math.max(G.gram,.8)}
+ else if(e.t==='kegel'){e.o.bild.fall(e);ton('brick',1.1+Math.random()*.3);summ(10);B.streu(e.x,b.y+.1,e.z,{n:7,v:1.4,s:.045,f:[0xd9764a,0x7a4e34,0x5bb04a],l:.5})}
+ else if(e.t==='alleneune'){const w=20;geld+=w;ruf('Alle neune!','gut',1500);ton('win');G.jubel=2;plus(e.x,b.y+.5,e.z,w)}
+ else if(e.t==='glocke'){e.o.bild.knall();ton('ding',.7);ton('ding',1.05);summ(20);ruf('Das Tor ist offen','mittel',1200);B.streu(e.x,b.y+1,e.z,{n:16,v:1.6,s:.05,f:[0xffc93c,0xfff3c0],l:.7,kugel:1,g:2})}
+ else if(e.t==='rein'){ton('pop',.7);if(e.o.bild.lade)e.o.bild.lade();if(e.o.m==='frosch')ton('bump',1.2);B.ball.visible=false;B.sp.length=0}
  else if(e.t==='knall'){ton('bump');summ(40);B.wackel=1;if(e.o.bild.knall)e.o.bild.knall();B.ball.visible=true;B.streu(e.x,b.y+.5,e.z,{n:22,v:2.4,s:.12,f:[0xffffff,0xe6e0da,0xffc93c],l:.7,g:1,br:3,kugel:1})}
- else if(e.t==='raus'){ton('pop',1.15);B.ball.visible=true;yaw=Math.atan2(b.vz,b.vx)}else if(e.t==='lande'){ton('bounce',.8);yaw=Math.atan2(b.vz,b.vx)}
+ else if(e.t==='raus'){ton('pop',1.15);B.ball.visible=true;schW=0;yaw=Math.atan2(b.vz,b.vx)}else if(e.t==='lande'){ton('bounce',.8);yaw=Math.atan2(b.vz,b.vx)}
  else if(e.t==='auf'){if(!B.golf){ton('bounce',1.1);return}const v=Math.min(1,e.v/12);if(e.b==='sand'){ton('pop',.6);B.streu(e.x,e.y,e.z,{n:26,v:2+v*4,s:.12,f:[h.s,0xe8d5a4],l:.6,hoch:1.5})}else{if(v>.08)ton('bounce',1.2-v*.35);if(v>.25)B.streu(e.x,e.y,e.z,{n:8,v:1+v*2.4,s:.09,f:[h.f,h.f2,h.r],l:.5})}if(e.erst)landeT=T}
  else if(e.t==='krone'){ton('pop',.85);B.streu(e.x,e.y,e.z,{n:24,v:3.4,s:.24,f:L.welt.id==='kirsch'?[0xffc2d6,0xff9fc0,0xffffff]:[0x5c9c42,0x7cc252,0x3f7a34],l:1.3,g:4,br:1.5,flach:1,kugel:1})}
  else if(e.t==='stamm'){ton('bump',1.5);B.wackel=Math.max(B.wackel,.3)}else if(e.t==='stange'){ton('ding',.6);ruf('An die Fahne!','gut')}else if(e.t==='kante'){ton('flip',.72,.3+.5*e.s);G.gram=Math.max(G.gram,.5);if(e.s>.35)summ(12)}
@@ -128,23 +133,25 @@ function sieg(){state='sieg';siegT=T;const n=S.schlaege,d=n-L.par,s=sterne();{co
  const a=yaw+PI/2,q=mini()?.85:2.4;let X=L.loch.x+Math.cos(a)*q,Z=L.loch.z+Math.sin(a)*q;if(mini()&&L.D.w(X,Z)<.15){X=L.loch.x-Math.cos(a)*q;Z=L.loch.z-Math.sin(a)*q}stand={x:X,z:Z,y:B.boden(X,Z),w:0,s:1};von=null;
  erst=false;gewinn=geld+(mini()?1:1.6)*[8,16,28][s-1];if(!frei()){const k=sk(level),b=buch();erst=!save.stars[k];save.stars[k]=Math.max(save.stars[k]||0,s);b.max=Math.max(b.max,level+1);gewinn*=1+Math.min(2.5,level/60);b.level=level;if(!erst)gewinn*=.5}else gewinn*=.6;gewinn=Math.round(gewinn);save.taler+=gewinn;save.nach=!frei();store()}
 // Wer nichts tut, landet von selbst auf der nächsten Bahn. Ein Tipp irgendwohin geht sofort weiter.
-function siegBild(dt){if(feuer>0&&T-siegT>.5+(7-feuer)*.0+feuerN*.24){feuerN++;feuer--;const k=B.golf?1:.34,a=yaw+(Math.random()-.5)*1.5,d=(5+Math.random()*4)*k;B.streu(L.loch.x+Math.cos(a)*d,B.ly+(4+Math.random()*3.5)*k,L.loch.z+Math.sin(a)*d,{n:26,v:8*k,s:.2*k,f:[KONF[feuerN%5],0xffffff,KONF[feuerN%5]],l:.95,kugel:1,g:5*k,br:1.8});ton('pop',.8+Math.random()*.3)}if(T-siegT>1.7&&state==='sieg')fenster();else if(state==='won'&&!verdeckt()){weiterT+=dt;$('next').firstChild.style.transform=`scaleX(${cl(weiterT/weiterD,0,1)})`;if(weiterT>=weiterD)weiter()}}
+function siegBild(dt){if(feuer>0&&T-siegT>.5+(7-feuer)*.0+feuerN*.24){feuerN++;feuer--;const k=B.golf?1:.34,a=yaw+(Math.random()-.5)*1.5,d=(5+Math.random()*4)*k;B.streu(L.loch.x+Math.cos(a)*d,B.ly+(4+Math.random()*3.5)*k,L.loch.z+Math.sin(a)*d,{n:26,v:8*k,s:.2*k,f:[KONF[feuerN%5],0xffffff,KONF[feuerN%5]],l:.95,kugel:1,g:5*k,br:1.8});ton('pop',.8+Math.random()*.3)}if(T-siegT>1.7&&state==='sieg')fenster();else if(state==='won'&&!verdeckt()){weiterT+=dt;rolle(cl(weiterT/weiterD,0,1));if(weiterT>=weiterD)weiter()}}
 let feuerN=0;
+// Der Knopf ist selbst eine kleine Bahn: Der Ball rollt zum Loch, und wenn er hineinfällt, geht es weiter
+function rolle(k){const b=$('next').lastChild,w=$('next').clientWidth-96,u=cl(k/.94,0,1),x=u*w,f=cl((k-.94)/.06,0,1);b.style.transform=`translate(${x}px,${f*9}px) rotate(${x/17}rad) scale(${1-f*.75})`;b.style.opacity=1-f*f}
 let weiterT=0,weiterD=4;
 function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=lob();if(frei())Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:welten(art,1),level,stars:n=>save.stars[sk(n)]||0,first:erst});$('win').hidden=false;$('buehne').classList.add('fertig');const e=[...document.querySelectorAll('#win .stars i')];e.forEach(x=>x.className='');e.forEach((x,k)=>setTimeout(()=>{x.className=(k<st?'on ':'')+'show';if(k<st)ton('ding',1+k*.16)},250+k*260));
- const n=frei()?0:Math.min(level+1,buch().max),w=WL[Math.floor((n-1)/K.JE)];$('next').querySelector('b').textContent=n?Wn()+' '+n:'Weiter';$('next').querySelector('em').textContent=n?w?w.name:'Weltreise':'Freies Spiel';weiterT=0;
+ const n=frei()?0:Math.min(level+1,buch().max),w=WL[Math.floor((n-1)/K.JE)];$('next').querySelector('b').textContent=n?Wn()+' '+n:'Weiter';$('next').querySelector('em').textContent=n?mini()&&K.NAME[n-1]||(w?w.name:'Weltreise'):'Freies Spiel';$('next').lastChild.src='../art/golf/b-'+save.ball+'.webp';weiterT=0;rolle(0);
  // Am Ende eines Platzes bleibt mehr Zeit zum Feiern
  weiterD=n&&erst&&level%K.JE===0?7:4.2;
  const t0=performance.now(),el=$('wtal'),f=t=>{const k=cl((t-t0-300)/800,0,1);el.innerHTML=TI+'+'+zahl(gewinn*k);if(k<1&&!$('win').hidden)requestAnimationFrame(f)};f(t0)}
 
 // ---------- Kamera ----------
-let kabW=0,start=1;const WEIT=()=>B.cam.aspect>1.2;
+let kabW=0,start=1,schW=0;const WEIT=()=>B.cam.aspect>1.2;
 function ueKnopf(){$('ueber').textContent=ueb?'Zum Ball':'Überblick';$('tipp').style.visibility=$('schl').style.visibility=ueb?'hidden':''}
 function uebersicht(v){const l=L.loch,s=L.start;if(mini()){const cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2,h=Math.max((L.z1-L.z0)*(WEIT()?1.3:.98),(L.x1-L.x0+1.5)/B.cam.aspect*1.05,6);B.blick(cx,h*.98,cz+h*.6,cx,0,cz+h*.02,v)}
  else{const dx=l.x-s.x,dz=l.z-s.z,d=Math.hypot(dx,dz)||1,u=T*.12,h=Math.max(34,d*(WEIT()?.62:.78)),cx=(l.x+s.x)/2,cz=(l.z+s.z)/2;B.blick(cx-dx/d*d*.62+Math.sin(u)*8,h,cz-dz/d*d*.62,cx+dx/d*d*.05,0,cz+dz/d*d*.05,v)}}
 function kamera(dt){const b=S.b,w=WEIT();$('tipp').classList.toggle('zieht',!!zug&&schuss.p>.04);B.fok=null;B.intro=state==='intro';
  if(state==='kab'){const k=mini()?1:2.05,a=kabW-.12,x=stand.x,z=stand.z,y=stand.y,n=kabT==='b';if(n){const k=mini()?1:1.2;B.blick(b.x+Math.sin(a)*1.5*k,b.y+.75*k,b.z+Math.cos(a)*1.5*k,b.x,b.y-.26*k,b.z,5)}else B.blick(x+Math.sin(a)*3.1*k,y+.95*k,z+Math.cos(a)*3.1*k,x,y+(innerHeight<620?.2:.3)*k,z,5);return}
- if(state==='intro'){const D=mini()?1.7:2.9,u=cl(1-intro/D,0,1),e=u*u*(3-2*u);intro-=dt;if(intro<=0){state='ziel';return}
+ if(state==='intro'){const D=mini()?L.hand?2.3:1.7:2.9,u=cl(1-intro/D,0,1),e=u*u*(3-2*u);intro-=dt;if(intro<=0){state='ziel';return}
   if(mini()){const x=mix(L.loch.x,b.x,e),z=mix(L.loch.z,b.z,e),r=ri,h=mix(5.4,6.2,e);B.blick(x-r[0]*(5.2+e*.8),h,z-r[1]*(5.2+e*.8),x+r[0]*2.4*e,B.boden(x,z),z+r[1]*2.4*e,7,!start&&u<.02||start);start=0;return}
   const P=L.P,q=(1-e)*(P.length-1),i=Math.min(P.length-2,q|0),t=q-i,x=mix(P[i][0],P[i+1][0],t),z=mix(P[i][1],P[i+1][1],t),j=Math.max(0,i-4),dx=P[i+1][0]-P[j][0],dz=P[i+1][1]-P[j][1],l=Math.hypot(dx,dz)||1,H=mix(9,4,e)+Math.sin(e*PI)*13;B.blick(x-dx/l*17,B.boden(x,z)+H,z-dz/l*17,x+dx/l*4,B.boden(x,z)+1,z+dz/l*4,u<.02?99:4.2,start||u<.02);start=0;return}
  if(ueb&&state==='ziel'){uebersicht(4.5);return}
@@ -153,7 +160,9 @@ function kamera(dt){const b=S.b,w=WEIT();$('tipp').classList.toggle('zieht',!!zu
  const zielen=state==='ziel'||state==='schwung';let r=ri;
  // Beim Zielen steht das Bild still, damit Hand und Schläger zusammenpassen
  if(mini()){if(zielen&&!zug)yaw=wd(yaw,winkel(ri)+dreh,dt*(orbit?14:5));if(zug)return;
-  const c=Math.cos(yaw),s=Math.sin(yaw),k=(w?1.02:1.04)*(state==='lauf'?1.05:1),v=Math.hypot(b.vx,b.vz),vor=zielen?2.5:2.3+Math.min(1.1,v*.16);const y=L.H.w(b.x,b.z);B.blick(b.x-c*5.7*k,y+6.1*k,b.z-s*5.7*k,b.x+c*vor,y,b.z+s*vor,zielen?5:3.6);return}
+  // Auf einer Schiene schaut die Kamera schräg von der Seite, sonst sähe man den Looping nur als Strich
+  const auf=S.weg&&S.weg.art==='schiene'&&!S.weg.o.zu?1:0;schW+=(auf-schW)*Math.min(1,dt*3);
+  const c=Math.cos(yaw+schW*.55),s=Math.sin(yaw+schW*.55),k=(w?1.02:1.04)*(state==='lauf'?1.05:1)*(1+schW*.12),v=Math.hypot(b.vx,b.vz),vor=zielen?2.5:2.3+Math.min(1.1,v*.16);const y=S.weg?Math.max(L.H.w(b.x,b.z),b.y-.2):L.H.w(b.x,b.z);B.blick(b.x-c*5.7*k,y+6.1*k,b.z-s*5.7*k,b.x+c*vor,y,b.z+s*vor,zielen?5:3.6);return}
  // Golf
  const putt=kl===6;
  if(zielen){if(putt&&zug)return;const a0=winkel(ri)+dreh,s=zug||state==='schwung'?Math.atan2(schuss.dz,schuss.dx):a0,d=diff(s,a0);yaw=wd(yaw,a0+(putt?0:zug?Math.sign(d)*Math.max(0,Math.abs(d)-.2):d),dt*(orbit?14:4));const c=Math.cos(yaw),sn=Math.sin(yaw);
@@ -181,7 +190,7 @@ function marke(e,fl){const m=$('zm'),an=!mini()&&!!zug;m.hidden=!an;if(!an)retur
 // ---------- Bild ----------
 let last=0,rz=0;const heim=()=>!$('home').hidden,verdeckt=()=>LevelMap.isOpen||FreePlay.isOpen||heim();let heimW=0;
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(!S||paused||LevelMap.isOpen||FreePlay.isOpen){if(rollT){rollT=0;Sound.roll(0)}return}if(heim())heimBild(dt);else schritt(dt)}
-function heimBild(dt){heimW+=dt;if(S.b.ruhe&&pauseT<=0){S.schritt(dt);S.ev.length=0}if(rollT){rollT=0;Sound.roll(0)}B.spielT=S.t;const p=stand,k=mini()?.0235:.044,W=G.W;W.visible=true;von=null;W.position.set(p.x,p.y,p.z);W.scale.setScalar(k);
+function heimBild(dt){heimW+=dt;if(S.b.ruhe&&pauseT<=0){S.schritt(dt);S.ev.length=0}if(rollT){rollT=0;Sound.roll(0)}B.spielT=S.t;B.spiel=S;const p=stand,k=mini()?.0235:.044,W=G.W;W.visible=true;von=null;W.position.set(p.x,p.y,p.z);W.scale.setScalar(k);
  const m=mini()?1:2.05,qu=innerWidth>innerHeight,a=Math.atan2(-ri[0],-ri[1])+(mini()?qu?.5:.62:.4)+Math.sin(heimW*.22)*.07,d=qu?4.6:5.2;W.rotation.y=a-.5;G.bild(dt,{steht:1});
  const c=Math.cos(a),s=Math.sin(a);B.fok=null;B.intro=false;if(mini())B.blick(p.x+s*d,p.y+2.5,p.z+c*d,p.x+ri[0]*1.1,p.y+(qu?.35:.25),p.z+ri[1]*1.1,5,start);else B.blick(p.x+s*d*m,p.y+1.5*m,p.z+c*d*m,p.x+ri[0]*1.9*m,p.y+(qu?.45:.72)*m,p.z+ri[1]*1.9*m,5,start);start=0;B.bild(dt,pauseT>0?{...S.b,ruhe:true}:S.b)}
 function schritt(dt,still){T+=dt;
@@ -191,7 +200,7 @@ function schritt(dt,still){T+=dt;
  else if(state!=='home'){S.schritt(dt);for(const e of S.ev.splice(0))ereignis(e)}
  if(state==='lauf'&&S.b.ruhe&&pauseT<=0&&!S.fertig&&T-ruheT>.12){const w=von;bereit();stelle();if(!mini()&&S.schlaege&&kl===6&&!w)ruf('Auf dem Grün','mittel',1000)}
  if(state==='sieg'||state==='won')siegBild(dt);
- B.spielT=S.t;figurBild(dt);zielBild();kamera(dt);
+ B.spielT=S.t;B.spiel=S;figurBild(dt);zielBild();kamera(dt);
  if(!mini()&&L.wind.v>.15&&!$('wind').hidden){const a=Math.atan2(L.wind.z,L.wind.x),k=Math.atan2(B.b.z-B.p.z,B.b.x-B.p.x);$('wind').firstChild.style.transform=`rotate(${(a-k-PI/2)*180/PI}deg)`}
  const b=S.b;if(!mini()&&state==='lauf'&&!pauseT)lage();
  rollen(b);const s=b.sink>0?Math.min(1,b.sink)*B.br*.7:0;if(rein&&S.fertig)fallen(dt);B.bild(dt,pauseT>0?{...b,ruhe:true}:rein&&S.fertig?rein:s?{...b,y:b.y-s}:b,still)}
@@ -218,7 +227,7 @@ function openFree(){FreePlay.open({title:'Freies Spiel',value:save.fp||{},groups
   {id:'welt',label:'Platz',pics:true,def:-1,choices:[{v:-1,t:'Überraschung',img:'../art/'+SPIEL+'.webp',bg:'#4f9a45'},...WL.map((w,k)=>({v:k,t:w.name,img:KB(ART,k),bg:'#4f9a45'}))]}],
   onStart:v=>{save.fp=v;ton('tap');spiel(neuFrei(),{q:v.q,welt:v.welt})},onClose:()=>{}})}
 const neuFrei=()=>K.FREI+1+(Math.random()*9e6|0);
-function spiel(n,cfg){$('home').hidden=true;$('buehne').classList.remove('heim');$('kab').hidden=true;frisch=false;load(ART,n,cfg);intro=mini()?1.7:2.9;state='intro';start=1;last=performance.now()}
+function spiel(n,cfg){$('home').hidden=true;$('buehne').classList.remove('heim');$('kab').hidden=true;frisch=false;load(ART,n,cfg);intro=mini()?L.hand?2.3:1.7:2.9;state='intro';start=1;last=performance.now();if(L.name)ruf(L.name,'name',2100)}
 // Das Startbild ist die Bahn selbst: Die Figur wartet am Abschlag, dahinter liegt, was als Nächstes kommt
 let frisch=true;
 function home(){if(state==='kab')kabZu(1);const n=naechst();if(state==='sieg'||state==='won'||state==='intro'||!L){const f=save.frei;f&&f.n===n?load(ART,n,f):load(ART,n);frisch=true}
