@@ -12,7 +12,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script>
 <script src="../lib/three.min.js"></script><script src="../lib/rapier.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="happs-modelle.js?v=3"></script><script src="happs-kern.js?v=4"></script><script src="happs-welt.js?v=5"></script>
+<script src="happs-modelle.js?v=3"></script><script src="happs-kern.js?v=5"></script><script src="happs-welt.js?v=5"></script>
 <style>
 html{background:#b57847;position:fixed;inset:0;overflow:hidden}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;color:#fffaf0;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:Spielschrift,serif}
@@ -110,7 +110,7 @@ function streu(x,y,z,n,v,s,farben){for(let i=0;i<n;i++){const p=TP[ti],a=Math.ra
 function teilchen(dt){let an=0;TP.forEach((p,i)=>{if(p.l<=0&&!p.an)return;p.l-=dt;p.an=p.l>0;an=1;p.vy-=17*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;to.position.set(p.x,p.y,p.z);to.rotation.set(p.x*3,p.y*3,0);to.scale.setScalar(p.an?p.s*Math.min(1,p.l/p.m*1.6):0);to.updateMatrix();tm.setMatrixAt(i,to.matrix)});if(an)tm.instanceMatrix.needsUpdate=true}
 
 // ---------- Schrift und Bilder, die fliegen ----------
-let rufe=null;function ruf(t,cls,x,y){y=Math.max(innerHeight*.27,y);if(rufe&&rufe.isConnected){if(cls!=='rot'&&t!=='Festschmaus!'&&performance.now()-rufe.t0<420)return;rufe.remove()}const e=document.createElement('b');e.className='pt '+(cls||'');e.textContent=t;e.t0=performance.now();rufe=e;$('flug').appendChild(e);const w=e.offsetWidth;x=Math.max(w/2+8,Math.min(innerWidth-w/2-8,x));e.animate([{transform:`translate(${x-w/2}px,${y}px) scale(.4)`,opacity:0},{transform:`translate(${x-w/2}px,${y-26}px) scale(1.15)`,opacity:1,offset:.18},{transform:`translate(${x-w/2}px,${y-36}px) scale(1)`,opacity:1,offset:.7},{transform:`translate(${x-w/2}px,${y-70}px) scale(1)`,opacity:0}],{duration:1050,easing:'ease-out'}).onfinish=()=>e.remove()}
+let rufe=null;function ruf(t,cls,x,y){y=Math.max(innerHeight*.27,y);if(rufe&&rufe.isConnected){if(cls!=='rot'&&t!=='Festschmaus!'&&performance.now()-rufe.t0<420)return;rufe.remove()}const e=document.createElement('b');e.className='pt '+(cls||'');e.textContent=t;e.t0=performance.now();rufe=e;$('flug').appendChild(e);const w=e.offsetWidth;x=Math.max(w*.58+6,Math.min(innerWidth-w*.58-6,x));e.animate([{transform:`translate(${x-w/2}px,${y}px) scale(.4)`,opacity:0},{transform:`translate(${x-w/2}px,${y-26}px) scale(1.15)`,opacity:1,offset:.18},{transform:`translate(${x-w/2}px,${y-36}px) scale(1)`,opacity:1,offset:.7},{transform:`translate(${x-w/2}px,${y-70}px) scale(1)`,opacity:0}],{duration:1050,easing:'ease-out'}).onfinish=()=>e.remove()}
 let fluege=0;function flieg(src,x,y,ziel,dann){if(!ziel||fluege>14){dann&&dann();return}fluege++;const e=new Image();e.src=src;$('flug').appendChild(e);const r=ziel.getBoundingClientRect(),X=r.left+r.width/2-23,Y=r.top+r.height/2-23,mx=(x+X)/2+(Math.random()-.5)*130;e.animate([{transform:`translate(${x-23}px,${y-23}px) scale(.5)`},{transform:`translate(${mx-23}px,${(y+Y)/2-30}px) scale(1.1)`,offset:.5},{transform:`translate(${X}px,${Y}px) scale(.8)`}],{duration:470,easing:'ease-in'}).onfinish=()=>{e.remove();fluege--;dann&&dann()}}
 
 // ---------- Klang ----------
@@ -120,7 +120,7 @@ const summ=ms=>{try{navigator.vibrate&&Sound.mode!==2&&navigator.vibrate(ms)}cat
 
 // ---------- Level laden ----------
 function load(n){level=n;$('win').hidden=$('lose').hidden=true;if(!isFree(n)){save.level=n;save.mode=''}else{save.mode='free';save.fseed=n}keep();
- L=K.level(n,isFree(n)?fcfg:null);if(S)S.ab();S=new K.Spiel(L,{up:save.up});B.baue(L);B.dinge(S);G.forEach((g,i)=>{g.g.visible=!!S.H[i];g.wm.uniforms.uO.value.set(B.W.wand)});G[0].zeige(look());
+ L=K.level(n,isFree(n)?fcfg:null);if(S)S.ab();S=new K.Spiel(L,{up:save.up,k:save.k});B.baue(L);B.dinge(S);G.forEach((g,i)=>{g.g.visible=!!S.H[i];g.wm.uniforms.uO.value.set(B.W.wand)});G[0].zeige(look());
  state='bereit';fest=0;zu=1;schub=sauge=0;steuer=null;mehrZahl=0;const h=S.H[0];alt=S.H.map(h=>({x:h.x,z:h.z}));B.blick.x=h.x;B.blick.z=h.z;B.blick.b=1;B.kamera(h.x,h.z,h.R,0,1.25,.13);zoomT=0;
  for(const o of S.D)o.auf=.15+Math.hypot(o.x-h.x,o.z-h.z)*.035+Math.random()*.1;aufT=0;
  zieleBauen();bereitZeigen();uhr();$('kraft').innerHTML='';$('kz').classList.remove('an')}
@@ -180,7 +180,7 @@ function ereignis(e){const h=S.H[e.h||0],p=B.schirm(h.x,0,h.z);
   if(L.art==='putz')$('ziele').querySelector('i').style.width=Math.min(100,S.weg/Math.ceil(L.stueck*L.quote)*100)+'%';if(L.art==='wett')wettBalken()}
  else if(e.t==='wachs'){if(e.h)return;Sound.play('launch',{rate:.9+e.g*.07});summ(30);G[0].freu=1;schub=1;streu(h.x,.15,h.z,22,4+h.R*1.5,.07+h.R*.04,[0xffc93c,0xffe27a,0xffffff]);ruf('Größer!','gut',p.x,p.y-h.R*40-50)}
  else if(e.t==='gabe'){const x=p.x,y=p.y-80;if(e.was==='zeit'){ruf(L.zeit?'+10 Sekunden':'Ding dong!','gut',x,y);Sound.play('ding');$('uhr').classList.remove('plus');void $('uhr').offsetWidth;$('uhr').classList.add('plus')}if(e.was==='magnet'){ruf('Magnet!','gut',x,y);Sound.play('whoosh');kraft('magnet',8)}if(e.was==='riese'){ruf('Riesig!','gut',x,y);Sound.play('launch',{rate:.7});kraft('trank',8);G[0].freu=1}
-  if(e.was==='gold'){Sound.play('ding',{rate:1.5});streu(h.x,.2,h.z,6,3,.09,[0xffc93c,0xffe27a])}if(e.was==='aua'){ruf(L.zeit?'Autsch! 5 Sekunden weg':'Autsch!','rot',x,y);Sound.play('lose',{rate:1.5});B.wackel=1;summ(80)}}
+  if(e.was==='gold'){Sound.play('ding',{rate:1.5});streu(h.x,.2,h.z,6,3,.09,[0xffc93c,0xffe27a])}if(e.was==='aua'){ruf(L.zeit?'5 Sekunden weg':'Autsch!','rot',x,y);Sound.play('lose',{rate:1.5});B.wackel=1;summ(80)}}
  else if(e.t==='rempel'){Sound.play('bumper');B.wackel=.5}
  else if(e.t==='sieg')sieg();else if(e.t==='aus')aus()}
 function wettBalken(){const[a,b]=S.punkte,q=a+b?a/(a+b):.5,d=$('ziele').querySelector('.lauf');d.children[0].style.width=q*100+'%';d.children[1].style.width=(1-q)*100+'%'}
@@ -192,7 +192,7 @@ let festSt=1,erst=false,gewinn=0,mehrZahl=0;
 function sieg(){state='fest';fest=0;steuer=null;Sound.play('win');summ(60);Etappe.sieg();const h=S.H[0],st=S.sterne(),frei=isFree(level);let rest=0;
  for(const o of S.D)if(!o.weg&&o.ess==null){const dx=o.x-h.x,dz=o.z-h.z,d=Math.hypot(dx,dz);o.f={d,a:Math.atan2(dz,dx),y:o.y,t:.25+Math.min(1.5,d*.055)+Math.random()*.12,q:o.q.slice(),r:Math.random()*6-3};if(!o.gabe)rest+=K.MASSE[o.k]}
  h.fr=h.R;gewinn=Math.round(S.taler+(18+rest*.08+st*8)*K.wert.talerJe(level<1e6?level:save.max));erst=false;
- if(!frei){erst=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max;if(!erst)gewinn=Math.round(gewinn*.6)}else gewinn=Math.round(gewinn*.6);
+ if(!frei){erst=!save.stars[level];if(erst&&level>3&&L.zeit&&L.art!=='wett')save.k=K.koennen(save.k,1,S.rest/S.zeit0);save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max;if(!erst)gewinn=Math.round(gewinn*.6)}else gewinn=Math.round(gewinn*.6);
  save.taler+=gewinn;store();ruf('Festschmaus!','gut',innerWidth/2,innerHeight*.34);
  S.H.forEach((x,i)=>{if(i)x.f=1});festSt=st}
 function festBild(dt){fest+=dt;const h=S.H[0];h.R=h.fr+(Math.max(h.fr*1.1,2.2)-h.fr)*Math.min(1,fest*1.6);let m=0;
@@ -204,7 +204,7 @@ function siegFenster(st){if(state!=='fest')return;state='won';pops=0;$('wint').t
  if(isFree(level))Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:erst});
  $('win').hidden=false;const S3=[...document.querySelectorAll('#win .stars i')];S3.forEach(e=>e.className='');S3.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)Sound.play('ding',{rate:1+k*.16})},250+k*260));zaehl($('wtal'),gewinn)}
 function zaehl(el,n){const t0=performance.now();const f=t=>{const k=Math.min(1,Math.max(0,(t-t0-300)/800));el.innerHTML=`<img src="${TB}" alt="Taler">+${zahl(n*k)}`;if(k<1&&el.isConnected)requestAnimationFrame(f)};f(t0)}
-function aus(){state='lost';steuer=null;Sound.play('lose');gewinn=Math.round(S.taler);const f=$('fehlt');f.innerHTML='';
+function aus(){state='lost';if(!isFree(level)&&L.art!=='wett')save.k=K.koennen(save.k,0);steuer=null;Sound.play('lose');gewinn=Math.round(S.taler);const f=$('fehlt');f.innerHTML='';
  if(L.art==='liste'||L.art==='boss')for(const z of S.ziel)if(z.rest>0)f.innerHTML+=`<span><img src="${HW.icon(z.id)}" alt="${HM.D[z.id].name}">${z.rest}</span>`;
  $('loset').textContent=L.art==='wett'?'Krümel hat mehr gefressen':'Die Zeit ist um';const p=mehrPreis(),m=$('mehr');m.hidden=L.art==='wett'||save.taler+gewinn<p;m.innerHTML=`20 Sekunden mehr<em class="preis"><img src="${TB}" alt="für Taler">${zahl(p)}</em>`;setTimeout(()=>{if(state==='lost'){$('lose').hidden=false;$('ltal').style.display=gewinn?'':'none';zaehl($('ltal'),gewinn)}},700)}
 const mehrPreis=()=>Math.round((60+Math.min(save.max,120)*3)*Math.pow(2,mehrZahl)/10)*10;
