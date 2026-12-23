@@ -24,7 +24,7 @@ const after=(t,f)=>timers.push({t,f});
 function add(n){if(G.tilt)return;G.score+=Math.round(n*(G.round||1)*(S.time<(G.hot||0)?2:1)/10)*10}
 RP.add=add;
 RP.newGame=()=>{timers=[];if(T.oben&&T.oben.loch){T.oben.loch.on=false;(T.oben.kreise||[]).forEach(c=>c.on=true)}S.balls.length=0;Object.assign(G,{score:0,ball:1,extra:0,round:1,state:'plunge',done:[0,0,0,0],mode:null,zelt:true,loopings:0,loops:0,gondN:0,
-  jack:15000,tick:0,mb:null,over:false,lastMode:-1,mbN:0,weckN:0,wegT:0,ob:{an:[0,0,0,0],offen:true,r:0,n:0,luk:false},cupRound:0,bells:0,prog:[0,0,0,0]});newBallState();serve();
+  jack:15000,tick:0,mb:null,over:false,lastMode:-1,mbN:0,weckN:0,wegT:0,ob:{an:[0,0,0,0],offen:true,r:0,n:0,luk:false},cupRound:0,bells:0,prog:[0,0,0,0]});mitteAus();M.t=8;newBallState();serve();
  say(TX.start,{dur:3.2,anim:TX.startAnim})};
 function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[RU.kickStart,RU.kickStart],saver:0,bumpN:0,drops:0,lose:false,shoot:T.shoot.map(()=>0),lock:false,magnet:false,combo:0,comboT:0,hot:0,chain:0,chainT:0,
   spinA:0,spinV:0,lukH:0,lukV:0,tilt:false,warn:0,nudges:[],first:true,cup:null,bonus:null,inT:[0,0],mode:null,target:null,pull:0,aim:.3+Math.random()*.5});
@@ -32,6 +32,17 @@ function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[RU.k
 function serve(auto){const b=RP.newBall();if(auto)after(.7,()=>{if(b.st==='plunger')RP.launch(b,.7)});else G.state='plunge';return b}
 RP.AIMW=.085; // halbe Breite des Skillshot-Felds auf der Abschuss-Anzeige
 RP.plunge=p=>{const b=S.balls.find(b=>b.st==='plunger');if(b&&G.state==='plunge'){RP.launch(b,p);G.state='play';if(G.aim&&Math.abs(p-G.aim)<=RP.AIMW){G.aim=0;add(10000);say('SKILLSHOT 10.000',{dur:2,big:true});sfx('win')}else G.aim=0;{const sv=Math.max(RU.saver||0,FSAVE);if(sv)G.saver=Math.max(G.saver,S.time+sv)}}};
+// Besonderheit in der Tischmitte (CFG.mitte): kommt nach einer Pause, bleibt eine Weile und verschwindet wieder, damit man dazwischen in Ruhe zielen kann.
+// MI: pause, dauer (Sekunden), kreise (Trefferkreise), start(M), schritt(M,dt), treffer(k,b,M), ende(M), feld(b,dt,M) wirkt auf jede freie Kugel
+const MI=RP.CFG.mitte,M=RP.mitte={an:false,t:0,n:0};
+if(MI){MI.K=(MI.kreise||[]).map((k,i)=>({e:.5,kick:0,on:false,...k,tag:'mitte',k:i}));Object.assign(MI,{add,say,sfx,fx,after,plus:n=>plus(n),S,G,T});if(MI.feld)T.feld=(b,dt)=>{if(M.an)MI.feld(b,dt,M)}}
+function mitteAus(){if(!MI)return;const war=M.an;M.an=false;M.t=MI.pause;MI.K.forEach(k=>k.on=false);if(war&&MI.ende)MI.ende(M)}
+function mitte(dt){if(!MI)return;const unten=S.balls.some(b=>b.st==='free'&&!b.ob&&b.y<T.flips[0].py+40&&b.x<366);
+ if(M.an){M.t-=dt;MI.schritt(M,dt);if(M.t<=0||G.state!=='play'||G.tilt)mitteAus();return}
+ if(G.state!=='play'||G.mb||G.cup||G.tilt||!unten||S.balls.some(b=>b.ob))return;
+ M.t-=dt;if(M.t<=0){M.an=true;M.t=MI.dauer;M.n=0;MI.start(M)}}
+// Ein Kreis darf nur auftauchen, wo gerade keine Kugel ist
+RP.mitteFrei=(x,y,r)=>!S.balls.some(b=>b.st!=='lost'&&!b.ob&&hyp(b.x-x,b.y-y)<r+22);
 const inPlay=()=>S.balls.filter(b=>b.st!=='lost').length;
 
 function modeStart(){let i=(G.lastMode+1)%4;for(let k=0;k<4&&G.done[i];k++)i=(i+1)%4;const m=MODES[i];G.lastMode=i;
@@ -75,6 +86,7 @@ const maul=on=>{T.scoops[1].off=!on};
 function weck(){G.lock=true;maul(true);G.wachT=S.time;say(TX.lock,{dur:2.6,big:true});sfx('win');fx('wach')}
 function kitzel(){if(G.mode)modeHit('riesenrad',T.krake.x,T.krake.y);G.gondN++}
 if(RU.neu){S.extra=[{...T.krake,e:.6,tag:'krake',on:true,k:0}]}
+if(MI)S.extra=[...(S.extra||[]),...MI.K];
 let kitzT=0;RP.onEvent((n,b)=>{if(n!=='krake'||G.lock||S.time<kitzT)return;kitzT=S.time+.45;fx('kitzel');sfx('ding');add(G.mb?2500:750);kitzel();if(G.mb)fx('pop',b.x,b.y,'2.500');
  if(G.mode&&G.target==='bank'&&!T.drops.length)modeHit('schiessbude',b.x,b.y);
  // Tische ohne Fallziele: Genug Treffer auf die Hauptfigur öffnen das Loch, nach jedem Multiball braucht es mehr
@@ -127,6 +139,7 @@ RP.onEvent((n,b,a,c)=>{
  case'obenLoch':lukeFall(b);break;
  case'scoop':scoop(b,a,c);break;
  case'magnet':if(G.magnet&&!G.cup){G.magnet=false;T.magnet.pull=false;RP.hold(b,T.magnet.x,T.magnet.y);fortune(b)}break;
+ case'mitte':MI.treffer(a,b,M);break;
  case'sensor':sensor(b,a);break;
  case'drain':drain(b);break}
 });
@@ -189,7 +202,7 @@ RP.update=dt=>{
  folgen();
  T.loopGate.pass=G.mode&&MODES[G.mode.i].id==='karussell'?[0,1]:[1,0];
  for(let i=timers.length-1;i>=0;i--){const t=timers[i];t.t-=dt;if(t.t<=0){timers.splice(i,1);t.f()}}
- cupUpd(dt);if(RP.CFG.held)RP.CFG.held(S.extra[0],S,G,dt);
+ cupUpd(dt);mitte(dt);if(RP.CFG.held)RP.CFG.held(S.extra[0],S,G,dt);
  if(G.mode&&!G.cup&&G.state==='play'&&!RU.noTimer){G.mode.t-=dt;if(G.mode.t<=0){const m=MODES[G.mode.i];G.mode=null;G.target=null;G.zelt=true;say(TX.timeUp,{dur:2.6});sfx('lose');RP.music&&RP.music('main')}}
  // Drehschild und Kraftmesser laufen aus
  if(G.spinV){const o=G.spinA;G.spinA+=G.spinV*dt;G.spinV*=Math.pow(.25,dt);if(Math.abs(G.spinV)<1.2)G.spinV=0;const turns=Math.abs(Math.floor(G.spinA/Math.PI)-Math.floor(o/Math.PI));if(turns){add(100*turns);if(Math.random()<.5)sfx('tap')}}
