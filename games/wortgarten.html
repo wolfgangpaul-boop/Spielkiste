@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script><script src="../titel.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#1d2b22}
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -1144,7 +1144,19 @@ let started=false;
 const startLv=save.mode==='free'&&save.fcur&&save.fcur.p?FREE:save.cur&&save.cur.n?(isDaily(save.cur.n)&&save.cur.n!==DAILY+today()?save.level||1:save.cur.n):save.level||1;
 load(startLv);
 document.fonts&&document.fonts.ready.then(()=>{layout();fitLvl()});
-GameStart.open({szene:Titel.wortgarten,title:'Wortgarten',bg:'../art/wortgarten/welt1.webp',label:()=>({t:started||level>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+Math.min(level+1,save.max):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),play:()=>{started=true;layout();coach(level)},resume:()=>{if(!gsWon||isDaily(level))return;$('win').hidden=true;if(isFree(level))openFree();else go(Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),daily:()=>{const td=DAILY+today(),ds=(save.daily||{})[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td,!(save.cur&&save.cur.n===td))}}},free:()=>openFree()});
+// ---------- Anleitung zum Nachschlagen: kurze Aufnahmen aus dem Spiel ----------
+const szene=(film,n,t)=>({film:'../art/hilfe/wortgarten-'+film+'.webp',t,n});
+const HILFE=[
+ {ueber:'Bedienung'},
+ szene('wischen','Mit dem Finger','Zieh von Blüte zu Blüte, bis das Wort fertig ist, und lass los. Es springt an seinen Platz im Beet.'),
+ szene('maus','Mit der Maus','Halte die Maustaste gedrückt und zieh über die Blüten. Du kannst das Wort auch auf der Tastatur schreiben und die Eingabetaste drücken.'),
+ szene('tippen','Einzeln antippen','Tippe die Buchstaben der Reihe nach an. Mit dem Haken schickst du das Wort ab, mit dem Kreuz löschst du es.'),
+ {ueber:'Was es noch gibt'},
+ szene('korb','Das Körbchen','Ein Wort, das nicht ins Beet gehört, kommt ins Körbchen. Tippe darauf, dann siehst du alle gesammelten Wörter.'),
+ szene('mischen','Mischen','Die Buchstaben tauschen ihre Plätze. Oft fällt dir dann ein neues Wort auf.'),
+ szene('tipp','Tipp','Er deckt einen Buchstaben im Beet auf. In jedem Level hast du drei Tipps.'),
+];
+GameStart.open({hilfe:()=>Hilfe.open({bg:'../art/wortgarten/welt1.webp',hoch:1.09,teile:HILFE}),szene:Titel.wortgarten,title:'Wortgarten',bg:'../art/wortgarten/welt1.webp',label:()=>({t:started||level>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+Math.min(level+1,save.max):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),play:()=>{started=true;layout();coach(level)},resume:()=>{if(!gsWon||isDaily(level))return;$('win').hidden=true;if(isFree(level))openFree();else go(Math.min(level+1,save.max))},begin:()=>{started=true;layout()},map:()=>openMap(),daily:()=>{const td=DAILY+today(),ds=(save.daily||{})[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;go(td,!(save.cur&&save.cur.n===td))}}},free:()=>openFree()});
 // Testhaken (nur mit #test)
 if(location.hash==='#test')window.__wg={load:(n,f=true)=>load(n,f),P:()=>P,cur:()=>cur,submit:w=>{path=[];const used=[];for(const ch of w){const i=blos.findIndex((o,j)=>o.ch===ch&&!used.includes(j));used.push(i);path.push(i)}submit()},hint,solve:()=>{P.words.forEach((o,i)=>{if(!wordFound(i))cur.found.push(i)});paintAll();finish()},blos:()=>blos};
 }

@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script><script src="../titel.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
 <script src="wortschatz-daten.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#1b2a33}
@@ -320,7 +320,23 @@ addEventListener('pagehide',local);document.addEventListener('visibilitychange',
 Sound.song({bpm:84,mel:[67,0,71,74,0,71,0,0,69,0,72,76,0,72,0,0,71,0,74,79,0,74,0,0,72,0,71,69,0,67,0,0],bass:[43,50,45,52,47,55,45,43]});
 load(save.mode==='free'&&save.fcur&&save.fcur.put?FREE:save.cur&&save.cur.n&&(!isDaily(save.cur.n)||save.cur.n===tag())?save.cur.n:save.level||1);
 document.fonts&&document.fonts.ready.then(layout);
-GameStart.open({szene:Titel.wortschatz,title:'Wortschatz',bg:WELT[0],label:()=>({t:save.max>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+(level+1):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),
+// ---------- Anleitung zum Nachschlagen: kurze Aufnahmen aus dem Spiel ----------
+const szene=(film,n,t)=>({film:'../art/hilfe/wortschatz-'+film+'.webp',t,n});
+const HILFE=[
+ {ueber:'Bedienung'},
+ szene('legen','Mit dem Finger','Vier Bilder zeigen dasselbe Wort. Tippe die Buchstaben der Reihe nach an.'),
+ szene('maus','Mit der Maus','Klicke die Buchstaben der Reihe nach an. Du kannst das Wort auch auf der Tastatur schreiben.'),
+ szene('weg','Buchstaben zurücklegen','Tippe oben auf einen Buchstaben, dann springt er zurück.'),
+ szene('gross','Bild vergrößern','Tippe ein Bild an, dann siehst du es groß. Noch einmal tippen macht es wieder klein.'),
+ {ueber:'Diese Rätsel gibt es'},
+ szene('paar','Bild plus Bild','Setz aus zwei Bildern ein Wort zusammen. Wal und Hai werden zum Walhai.'),
+ szene('nah','Ganz nah','Die Bilder sind stark vergrößert. Nach und nach siehst du mehr davon.'),
+ {ueber:'Was es noch gibt'},
+ szene('tipp','Tipp','Der erste Tipp legt einen richtigen Buchstaben. Der zweite nimmt falsche Buchstaben weg.'),
+ szene('mischen','Mischen','Die Buchstaben tauschen ihre Plätze.'),
+ szene('schatz','Schatzbild','Jedes gelöste Level deckt ein Stück vom Schatzbild auf. Nach neun Leveln ist es fertig.'),
+];
+GameStart.open({hilfe:()=>Hilfe.open({bg:WELT[0],hoch:1.09,teile:HILFE}),szene:Titel.wortschatz,title:'Wortschatz',bg:WELT[0],label:()=>({t:save.max>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+(level+1):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),
  play:()=>{started=true;layout();los()},resume:()=>{if($('win').hidden)return;$('next').click()},begin:()=>{started=true},map:()=>openMap(),
  daily:()=>{const ds=tagSt();return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;$('win').hidden=true;tagStart()}}},free:()=>{$('win').hidden=true;openFree()}});
 // Testhaken (nur mit #test)
