@@ -14,7 +14,7 @@
 <style>
 :root{--bar1:#d9772e;--bar2:#c2561a}
 body{display:flex;flex-direction:column;background:var(--bar2);color:#fff;overflow:hidden;transition:background .4s}
-header.bar,footer.bar{background:linear-gradient(var(--bar1),var(--bar2))}
+header.bar{background:linear-gradient(var(--bar1),var(--bar2))}
 #stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
 canvas{display:block;touch-action:none}
 .bar .btn,.box .btn{background:linear-gradient(#fff8e6,#f3d394);color:#6a3313;border:0;border-bottom:5px solid #c58646;box-shadow:0 5px 0 rgba(90,20,10,.3),inset 0 2px 0 rgba(255,255,255,.9),inset 0 -2px 0 rgba(200,130,60,.25);text-shadow:0 1px 0 rgba(255,255,255,.7);border-radius:18px;transition:transform .08s}
@@ -27,16 +27,13 @@ canvas{display:block;touch-action:none}
 #ostars span.on{animation:starpop .45s cubic-bezier(.3,1.6,.5,1) forwards}
 @keyframes starpop{to{opacity:1;transform:none}}
 
-/* Fingerzone unten: keine Knöpfe, an die man aus Versehen kommt. Hier liegt der Finger beim Steuern. */
-footer.bar.zone{padding-top:6px}
-.fz{flex:1;max-width:420px;height:58px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;touch-action:none;
- background:rgba(0,0,0,.22);box-shadow:inset 0 3px 8px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.12);color:rgba(255,255,255,.55);font:800 15px Spielschrift,system-ui,sans-serif;letter-spacing:.02em;user-select:none;-webkit-user-select:none}
-.fz i{font-style:normal;font-size:20px;opacity:.8;flex:none}
+/* Unten keine Leiste: gezielt wird direkt auf dem Feld, der Platz gehört dem Spiel. Abstand nur zur Wischkante des Handys */
+body{padding-bottom:max(8px,env(safe-area-inset-bottom))}html.android body{padding-bottom:max(26px,env(safe-area-inset-bottom))}
 header #snd{flex:none;padding:0}
-@media (hover:hover) and (pointer:fine){footer.bar.zone{display:none}}
+@media (hover:hover) and (pointer:fine),(min-width:900px) and (min-aspect-ratio:5/4){body{padding-bottom:0!important}}
 header .ttl span{white-space:nowrap}
 @media(max-width:390px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}header #snd{min-width:46px}header .ttl b{font-size:22px}header .ttl span{font-size:14px}}
-/* 3D-Welt: liegt hinter allem, Kopf und Fuß sind Rinnen darin */
+/* 3D-Welt: liegt hinter allem, die Leiste oben ist eine Rinne darin */
 #welt{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .gs>#welt{position:absolute;z-index:0}
 </style>
@@ -44,7 +41,6 @@ header .ttl span{white-space:nowrap}
 <body>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="rest"></span></div><button class="btn" id="snd"></button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
-<footer class="bar zone"><div class="fz" id="fz"><i class="ic ic-chev l"></i><span id="fzt">Fingerablage</span><i class="ic ic-chev"></i></div></footer>
 <div class="overlay" id="over" hidden><div class="box"><div class="stars" id="ostars" hidden></div><h2 id="overh">Schade!</h2><p id="overtext"></p><div class="row"><button class="btn big" id="again">Nochmal</button></div></div></div>
 
 <script>
@@ -338,7 +334,7 @@ if(window.PerlenWelt&&PerlenWelt.geht()&&!/[?&]flach/.test(location.search))try{
 function ohne3(){G3=null;gl.remove();document.documentElement.classList.remove('p3d')}
 const PC=()=>matchMedia('(min-width:900px) and (min-aspect-ratio:5/4)').matches,gebiet=()=>AREAS.indexOf(cfg.area);
 let key3='',knopf3='';
-// Rinnen für Kopf und Fuß: genau dort, wo die Leisten der Seite liegen
+// Rinne für die Leiste: genau dort, wo sie auf der Seite liegt
 function leisten(s,l,o,els){const aus=[],x0=-l/s,x1=(innerWidth-l)/s,z0=-o/s,z1=(innerHeight-o)/s;for(const e of els){if(!e)continue;const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;const st=getComputedStyle(e),t=r.top+parseFloat(st.paddingTop),b=r.bottom-parseFloat(st.paddingBottom);
   if(r.height>r.width){const x=((r.left+r.right)/2-l)/s;aus.push({p:[[x,z0-60],[x,z1+60]],k:150/39.2/s})}else aus.push({p:[[x0-60,((t+b)/2-o)/s],[x1+60,((t+b)/2-o)/s]],k:Math.min(76,b-t)/39.2/s})}return aus}
 const stueck=T=>{const o=[];let st=(T.cave||0)/2|0;for(const u of T.tun.slice().sort((p,q)=>p.a-q.a)){if(u.b/2<=st)continue;if(u.a/2>st)o.push(T.s.slice(st,(u.a/2|0)+1));st=Math.max(st,u.b/2|0)}if(st<T.s.length-1)o.push(T.s.slice(st));/* vor dem Loch endet die Rinne unter dessen Ring */const e=o[o.length-1];if(e&&e[e.length-1]===T.s[T.s.length-1]&&e.length>24)o[o.length-1]=e.slice(0,-15);return o.filter(p=>p.length>1)};
@@ -350,7 +346,7 @@ function feld3(){const r=cv.getBoundingClientRect(),B=innerWidth,Hh=innerHeight,
   for(const[f,g]of[[.6,2],[.85,1]])if(!hidden(T,T.len*f)){const[x,z]=at(T,T.len*f);sterne.push({x,z,g})}}
  const sperr=[{x0:14,x1:386,z0:10,z1:42}];if(map.rail)sperr.push({x0:0,x1:400,z0:RAILY-52,z1:RAILY+44});else sperr.push({x:map.sh[0],z:map.sh[1],r:54});
  // In den Rinnen der Leisten steht Schrift: dort wächst nichts
- const lei=leisten(scale,r.left,r.top,[document.querySelector('body>header.bar'),PC()?null:document.querySelector('body>footer.bar')]);for(const{p:[[x0,z0],[x1,z1]],k}of lei){const h=k*39.2*.64;sperr.push({x0:Math.min(x0,x1)-(x0===x1?h:0),x1:Math.max(x0,x1)+(x0===x1?h:0),z0:Math.min(z0,z1)-(z0===z1?h:0),z1:Math.max(z0,z1)+(z0===z1?h:0)})}
+ const lei=leisten(scale,r.left,r.top,[document.querySelector('body>header.bar')]);for(const{p:[[x0,z0],[x1,z1]],k}of lei){const h=k*39.2*.64;sperr.push({x0:Math.min(x0,x1)-(x0===x1?h:0),x1:Math.max(x0,x1)+(x0===x1?h:0),z0:Math.min(z0,z1)-(z0===z1?h:0),z1:Math.max(z0,z1)+(z0===z1?h:0)})}
  G3.baue('feld',{gebiet:gebiet(),saat:map.name.length*7+map.name.charCodeAt(0),lage,linien:map.tr.flatMap(stueck),muscheln:mu,loecher:map.tr.map(T=>{const[x,z]=T.s[T.s.length-1];return{x,z}}),sterne,sperr,feld:[0,0,W,H],leisten:lei,schiene:map.rail?[40,360,RAILY]:null,werfer:{}});G3.zeige('feld')}
 const weg3=(T,s)=>{if(s<(T.cave||0)-10)return true;for(const u of T.tun)if(s>u.a+2&&s<u.b-2)return true;return false};
 function draw3(now){if(gl.parentNode!==document.body){document.body.prepend(gl)}G3.zeige('feld');const R=G3.raum.feld;if(!R)return;const P=R.perlen;P.leer();let gefahr=0;
@@ -607,7 +603,6 @@ const down=e=>{if(paused){resume();return}if(pid!==null||!map)return;e.preventDe
  pid=e.pointerId;try{stage.setPointerCapture(pid)}catch(_){}aiming=true;abort=false;
  if(map.rail){aim=-Math.PI/2;if(!downOn)setRail(x)}else aim=Math.atan2(y-sy,x-sx)};
 stage.addEventListener('pointerdown',down);
-$('fz').addEventListener('pointerdown',e=>{if(map&&map.rail&&!paused)down(e);else e.preventDefault()});;
 addEventListener('pointermove',e=>{if(!map)return;const[x,y]=toP(e),[sx,sy]=shPos();
  if(map.rail){if(aiming&&e.pointerId===pid){if(Math.abs(x-sx0)>8)moved=true;if(moved||!downOn)setRail(x)}return}
  if(aiming&&e.pointerId===pid)abort=Math.hypot(x-sx,y-sy)<46||y>H-4;
