@@ -1,21 +1,21 @@
 // Wüstenrallye – der schnelle Tisch: Die Blechlok dampft durch die Schlucht. Jeder Treffer hängt einen Waggon an, ist der Zug voll, öffnet sich die Mine.
 (()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
 const ZUG={von:112,bis:212,y:306};
-RP.CFG={g:.98,HT:790,schuss:1180,fp:{assist:.8,fenster:.1},zug:ZUG,
+RP.CFG={g:.98,HT:790,y0:-129,rampe:42,fall:5,schuss:1250,fp:{assist:.8,fenster:.1},zug:ZUG,
  klangFx:{kitzel:[['schnapp',.5,.7],['weg',.35,1.8]],wach:[['weg',.5,1.3],['perle',.4,1.5]],friss:[['tief',.6,.9],['holz',.5,.7]],spuck:[['stoss',.6],['weg',.4,1.2]]},
  // Von links nach rechts: Piste außen herum, Düne, Schlucht mit dem Zug, Wasserrinne, Bahnhof, Piste rechts.
  // Das obere Feld fällt nach links ab und mündet durch eine Lücke in die Piste.
  bau({T,seg,wall,arc,mkPath,sNear,HT,MX}){
-  const L=[[10,HT+40],[10,492],[15,476],[27,452],[31,436],[31,416],[25,392],[10,360],[10,205]],R=L.map(p=>[p[0]===10?366:MX(p[0]),p[1]]);
+  const L=[[10,HT+40],[10,492],[15,476],[27,452],[31,436],[31,416],[25,392],[10,360],[10,76]],R=L.map(p=>[p[0]===10?366:MX(p[0]),p[1]]);
   const l=wall(L,{style:'wood'}),r=wall(R,{style:'wood'});
   T.shoot=[[l,4],[l,2],[r,4],[r,2]].map(([w,k],i)=>{const q=w[k];q.tag='shoot';q.i=i;q.e=.5;return{x:(q.ax+q.bx)/2,y:(q.ay+q.by)/2,i,s:q}});
-  wall(arc(203,205,193,PI,TAU,40),{style:'wood',e:.2});
-  wall([[396,205],[396,HT+40]],{style:'wood'});wall([[367,205],[367,HT+40]],{style:'wood',r:2.5});
+  wall(arc(203,76,193,PI,TAU,40),{style:'wood',e:.2});
+  wall([[396,76],[396,HT+40]],{style:'wood'});wall([[367,76],[367,HT+40]],{style:'wood',r:2.5});
   seg(369,HT-40,396,HT-40,{e:.1});
-  T.plungeGate=seg(367,205,393,158,{r:2,e:.25,pass:[-.3,-.95],tag:'pgate'});
+  T.plungeGate=seg(367,76,393,29,{r:2,e:.25,pass:[-.3,-.95],tag:'pgate'});
   // Piste links: Innenseite mit Lücke, durch die das obere Feld abläuft
   wall([[66,262],[66,346],[57,358],[48,346],[48,262],[66,254]],{style:'wood'});
-  wall([[48,208],...arc(188,205,140,PI,PI+1.13,10)],{style:'wood'});
+  wall([[48,208],...arc(188,76,140,PI,PI+1.13,10)],{style:'wood'});
   // Boden des oberen Feldes: fällt bis zur Lücke
   wall([[328,196],[212,224],[112,246],[66,254]],{style:'wood',e:.3});
   // Schlucht mit dem Gleis
@@ -23,11 +23,11 @@ RP.CFG={g:.98,HT:790,schuss:1180,fp:{assist:.8,fenster:.1},zug:ZUG,
   wall([[212,224],[212,346],[217,354],[221,346],[221,262]],{style:'wood',e:.3});
   // Bahnhof
   wall([[259,262],[259,346],[265,354],[271,346],[271,214]],{style:'wood',e:.3});
-  wall([[328,205],[328,346],[320,358],[312,346],[312,202]],{style:'wood'});
-  wall(arc(188,205,140,TAU,TAU-1.13,10),{style:'wood'});
-  T.topPosts=[];for(const x of[126,166,210,250]){wall([[x,86],[x,106]],{style:'rail',r:3.5});T.topPosts.push([x,86],[x,106])}
-  T.lanes=[146,188,230].map((x,i)=>({x,y:97,r:12,i}));T.pins=[];T.extra=[];
-  T.loopGate=seg(190,14,190,70,{r:2,e:.12,pass:[1,0],tag:'lgate'});
+  wall([[328,76],[328,346],[320,358],[312,346],[312,202]],{style:'wood'});
+  wall(arc(188,76,140,TAU,TAU-1.13,10),{style:'wood'});
+  T.topPosts=[];for(const x of[126,166,210,250]){wall([[x,-43],[x,-23]],{style:'rail',r:3.5});T.topPosts.push([x,-43],[x,-23])}
+  T.lanes=[146,188,230].map((x,i)=>({x,y:-32,r:12,i}));T.pins=[];T.extra=[];
+  T.loopGate=seg(190,-115,190,-59,{r:2,e:.12,pass:[1,0],tag:'lgate'});
   T.bumpC={mode:'pts',br:16,x:188,y:168,w:0,a:0,pts:[[130,174,0,0,0,0],[188,156,0,0,0,0],[246,162,0,0,0,0]]};
   T.wheel={mode:'pts',pts:[],x:162,y:290,w:0,a:0,gr:10};
   T.krake={x:162,y:ZUG.y,r:18};T.drops=[];
@@ -44,7 +44,22 @@ RP.CFG={g:.98,HT:790,schuss:1180,fp:{assist:.8,fenster:.1},zug:ZUG,
    B=[[240,356],[240,310],[243,262],[256,206],[282,168],[316,158],[342,180],[351,216],[351,290],[351,380],[352,440],[340,506],[322,540],[316,556]],P=mkPath(A),Q=mkPath(B);
   T.ramps={A:{id:'A',mx:84.5,my:356,hw:18,dx:0,dy:-1,vmin:520,exit:[60,556,0,200],path:P},B:{id:'B',mx:240,my:356,hw:18,dx:0,dy:-1,vmin:520,exit:[316,556,0,200],path:Q}};
   T.ramps.A.crest=sNear(P,69,172);T.ramps.B.crest=sNear(Q,316,158);
-  T.toTop=mkPath([[291,262],[300,200],[290,120],[240,66],[196,72]]);T.lift=T.toTop;
+  T.toTop=mkPath([[291,262],[320,180],[318,20],[250,-56],[196,-58]]);T.lift=T.toTop;
+  // Zwischenebene: die Hängebrücke über der Schlucht. Links halten neigt sie nach links, rechts halten nach rechts. Jede Kiste, an die die Kugel rollt, fällt unten auf den Zug.
+  // Wer zu schnell über das Ende rollt, fällt herunter. Ist der Zug voll, geht in der Mitte eine Planke auf, darunter liegt die Mine
+  {const E=[66,310],K={x:0,da:0,t:0},M=188;
+   T.oben={h:60,E,K,y:84,n:0,alt:0,loch:{x:M,y:84,r:15,on:false},
+    kiste(x){const l=[92,124,156,220,252,284].filter(q=>Math.abs(q-x)>58);K.x=l[Math.floor(Math.random()*l.length)];K.da=1},
+    hoehe(x){const u=(x-M)/122;return-9*(1-u*u)-T.oben.n*u*12},
+    start(b){const O=T.oben;O.n=0;O.alt=0;O.wind=0;K.da=0;K.t=.5;b.vx=70},
+    step(b,dt,q){const O=T.oben;O.alt+=dt;const soll=(q.rechts?1:0)-(q.links?1:0);O.n+=(soll-O.n)*Math.min(1,dt*5);
+     const wind=Math.max(0,O.alt-9)*14*Math.sin(O.alt*1.5);O.wind=wind;b.vx+=(O.n*250-(b.x-M)*.7+wind-b.vx*.45)*dt;b.x+=b.vx*dt;b.y=O.y;b.vy=0;b.oh=O.hoehe(b.x);
+     if((b.x<E[0]+5&&b.vx<0||b.x>E[1]-5&&b.vx>0)&&Math.abs(b.vx)<50)b.vx*=-.35;
+     if(b.x<E[0]-4||b.x>E[1]+4)return RP.obenAus(b,b.x<M?66:308,O.y+8,b.x<M?30:-30,40);
+     if(O.loch.on){K.da=0;if(Math.abs(b.x-M)<12&&Math.abs(b.vx)<190){b.oh=0;RP.hold(b,M,O.y);q.emit('obenLoch',b)}return}
+     if(!K.da){K.t-=dt;if(K.t<=0)O.kiste(b.x)}else if(Math.abs(b.x-K.x)<13){K.da=0;K.t=.45;K.weg=K.x;b.vx*=.6;q.emit('obenPlus',b,1)}}};
+   const r=T.ramps.A;r.divAt=r.crest;r.alt=mkPath([[69,172],[54,148],[50,116],[56,92],[72,84]]);r.altEnde=(b,emit)=>{RP.release(b,0,0);b.ob=true;T.oben.start(b);emit('oben',b)}}
+  T.lukeFall=mkPath([[188,84],[186,140],[174,210],[162,276]]);
   T.sensors=[{id:'spin',x:29,y:300,r:16},{id:'orbL',x:29,y:190,r:17},{id:'orbR',x:347,y:235,r:17},{id:'inL',x:60,y:596,r:13},{id:'inR',x:316,y:596,r:13},{id:'outL',x:26,y:620,r:12},{id:'outR',x:351,y:620,r:12},...T.lanes.map(q=>({id:'lane',i:q.i,x:q.x,y:q.y,r:q.r}))];
   T.magnet={x:188,y:452,r:26};
   T.aims=[[28.5,350],[84.5,350],[162,322],[240,350],[291.5,350],[347.5,350]];
@@ -60,15 +75,15 @@ RP.CFG={g:.98,HT:790,schuss:1180,fp:{assist:.8,fenster:.1},zug:ZUG,
   Z.w.forEach((c,i)=>{const p=Z.s-(i?5+35*i:0);c.p=p;c.x=Z.d>0?Z.von+p:Z.bis-p;c.y=Z.y;c.da=i<=Z.n;c.on=!weg&&c.da&&p>4&&p<B-4})}};
 RP.TH={id:'wueste',sprites:{},idx:2,title:'Wüstenrallye',sub:'Mit der Blechlok zur Oase',
  d3:{pc:'assets/flipper/wueste-boden.webp',key:'#ffe2b8',keyI:1.9,sky:'#b9a8ff',ground:'#7a2c10',hemi:.42,env:.8,gi:'#ffcf94',giI:.95,wand:'#14707a',kante:'#ffe9c2',tisch:'#7a2418',akzent:'#e8402a',flip:'#fff3dc',schl:['#ffb52e','#e8402a'],grund:'#3a140c',wach:'#ffd23f',fest:['#ffb52e','#ff6a3a','#4fd8d0'],rampe:{A:'#ffb21f',B:'#1fc8d8'}},
- rule:{saver:9,own:'express',neu:true,held:[4,2]},shots:['orbL','A','bank','B','zelt','orbR'],
+ rule:{saver:9,own:'express',neu:true,held:[4,2],oben:3},shots:['orbL','A','bank','B','zelt','orbR'],
  modes:[{name:'KAKTEEN',intro:'KAKTEENSLALOM',hint:'TRIFF DIE KAKTEEN',n:9,t:60,anim:'kaktus'},{name:'RALLYE',intro:'WÜSTENRALLYE',hint:'FAHR DÜNE UND RINNE',n:3,t:50,anim:'lok'},
   {name:'KOHLEN',intro:'KOHLEN SCHIPPEN',hint:'TRIFF DEN ZUG',n:4,t:60,anim:'lok'},{name:'WASSER',intro:'WASSER HOLEN',hint:'TRIFF DAS BLINKLICHT',n:3,t:60,anim:'wasser'}],
  tx:{start:'AUF ZUR OASE! HÄNG DIE WAGGONS AN!',startAnim:'lok',done:' GESCHAFFT!',allDone:'VIER ETAPPEN! AB ZUM BAHNHOF!',next:'NÄCHSTER AUFTRAG AM BAHNHOF',finale:'SANDSTURM-RENNEN!',mb:'GOLDRAUSCH-MULTIBALL',
   booth:'HÜTCHENSPIEL! AB ZUM BAHNHOF',lock:'ZUG VOLL – AB IN DIE MINE',rampA:['DÜNE','DÜNEN'],rampAAnim:'lok',rampB:'WASSER MARSCH!',rampBAnim:'wasser',kicks:'DAMPF BEREIT',kick:'DAMPFSTOSS!',
   hole:'BAHNHOF 1.000',hub:'MINE 1.500',fort:'DIE LUFT FLIMMERT ...',fortAnim:'kaktus',boothOpen:'HÜTCHENSPIEL OFFEN',lanes:'OASE IN SICHT',bell:'DAMPF BEREIT',bellAnim:'lok',timeUp:'ZEIT UM – AM BAHNHOF GEHT ES WEITER',
-  held:'WAGGON ',sup:'AUF IN DIE MINE!',supJack:'SUPER-JACKPOT ',sSup:'SUPER-JACKPOT IN DER MINE',ringJack:'ZUG-JACKPOT',ringAnim:'lok',bonus:['KAKTEEN','DÜNEN','WAGGONS','ETAPPEN'],word:'WAGEN',sBooth:'BAHNHOF: HÜTCHENSPIEL',sLock:'MINE OFFEN',sFinale:'BAHNHOF: SANDSTURM',sHole:'BAHNHOF: ',cup:'HÜTCHENSPIEL'},
+  oben:'AUF DER HÄNGEBRÜCKE!',obenWie:'HALTEN KIPPT DIE BRÜCKE',obenZu:'ZURÜCK IN DEN SAND',obenOffen:'DIE HÄNGEBRÜCKE IST OFFEN',luk:'ROLL IN DIE MITTE!',doppelt:'JACKPOTS ZÄHLEN DOPPELT',held:'WAGGON ',sup:'AUF IN DIE MINE!',supJack:'SUPER-JACKPOT ',sSup:'SUPER-JACKPOT IN DER MINE',ringJack:'ZUG-JACKPOT',ringAnim:'lok',bonus:['KAKTEEN','DÜNEN','WAGGONS','ETAPPEN'],word:'WAGEN',sBooth:'BAHNHOF: HÜTCHENSPIEL',sLock:'MINE OFFEN',sFinale:'BAHNHOF: SANDSTURM',sHole:'BAHNHOF: ',cup:'HÜTCHENSPIEL'},
  lbl:{A:'DÜNE',B:'RINNE',mag:'OASE',hole:'BAHNHOF',booth:'BAHNHOF',ring:'BLECHLOK',kick:'DAMPF'},
- help:['Tippe links oder rechts, dann schlägt der Flipper. Wenn du den Finger hältst, bleibt die Kugel liegen.','Zum <b>Abschießen</b> hältst du den Finger und lässt dann los.','Wischst du schnell nach oben, <b>rüttelst</b> du am Tisch. Aber nicht zu oft.','Die <b>Blechlok</b> fährt in der Mitte durch die Schlucht. Triffst du sie oder einen Waggon, wird der Zug länger. Ist er voll, geht dahinter die <b>Mine</b> auf. Schieß hinein, dann spielst du mit zwei Kugeln.','Triffst du verschiedene Ziele kurz hintereinander, gibt es mehr Punkte. Dafür hast du acht Sekunden.','Sind mehrere Kugeln unterwegs, gibt jede <b>Rampe</b> einen Jackpot. Hast du beide getroffen, wartet in der Mine der <b>Super-Jackpot</b>.','Am <b>Bahnhof</b> rechts beginnt ein Auftrag. Nach vier Etappen startet dort das <b>Sandsturm-Rennen</b> mit drei Kugeln.','Düne und Wasserrinne legen dir die Kugel genau richtig für die andere Seite hin.','Triffst du alle vier <b>Laternen</b> an den Seiten, wartet am Bahnhof das Hütchenspiel.'],
+ help:['Tippe links oder rechts, dann schlägt der Flipper. Wenn du den Finger hältst, bleibt die Kugel liegen.','Zum <b>Abschießen</b> hältst du den Finger und lässt dann los.','Wischst du schnell nach oben, <b>rüttelst</b> du am Tisch. Aber nicht zu oft.','Die <b>Blechlok</b> fährt in der Mitte durch die Schlucht. Triffst du sie oder einen Waggon, wird der Zug länger. Ist er voll, geht dahinter die <b>Mine</b> auf. Schieß hinein, dann spielst du mit zwei Kugeln.','Triffst du verschiedene Ziele kurz hintereinander, gibt es mehr Punkte. Dafür hast du acht Sekunden.','Sind mehrere Kugeln unterwegs, gibt jede <b>Rampe</b> einen Jackpot. Hast du beide getroffen, wartet in der Mine der <b>Super-Jackpot</b>.','Leuchtet die Laterne an der <b>Düne</b>, rollt die Kugel auf die <b>Hängebrücke</b>. Halte links oder rechts, dann neigt sich die Brücke. Roll zu den Kisten, sie fallen unten auf den Zug. Pass auf, dass die Kugel nicht über das Ende rollt. Ist der Zug voll, fällt in der Mitte eine Planke weg. Roll hin, dann fällt die Kugel in die Mine, und alle Jackpots zählen doppelt.','Am <b>Bahnhof</b> rechts beginnt ein Auftrag. Nach vier Etappen startet dort das <b>Sandsturm-Rennen</b> mit drei Kugeln.','Düne und Wasserrinne legen dir die Kugel genau richtig für die andere Seite hin.','Triffst du alle vier <b>Laternen</b> an den Seiten, wartet am Bahnhof das Hütchenspiel.'],
  C:{night1:'#3a1f5c',night2:'#b5493a',cream:'#fff1d0',gold:'#ffd23f',red:'#d9482b',redD:'#7a1f10',redL:'#ffb199',pink:'#ffb347',insOff:'#5a2a14',clear:'#1e0e08',frame:'#2a1408',lane:'#4a2412',ink:'rgba(60,24,8,.85)',hole:'#1a0a04'},
  pal:{magR:69,ringLbl:[254,182],floorFit:'slice',floorFile:'wueste-platte.webp',tint:{wand_holz:22,sling:22},mood:'dust',noBulbs:true,pat:'dunes',floorShade:'rgba(40,10,6,.1)',stars:false,dark:.26,darkC:'40,14,4',bg:['#3a1f5c','#b5493a','#e08a3c','#c9742e'],pools:[[106,288,110,'rgba(255,200,120,.22)'],[230,270,125,'rgba(255,240,200,.2)'],[188,690,210,'rgba(255,220,120,.16)'],[30,610,70,'rgba(255,214,90,.2)']],
   orn:['rgba(120,60,20,.3)','rgba(255,240,200,.4)'],crown:['rgba(60,170,120,.5)','rgba(90,200,230,.45)'],magLbl:'#d8fff0',mag:['#7fd0c0','#2a8f7a','#0f3a30','#ffffff','#a8fff0','#2ab8a0','cyan'],side:['#c9742e','#e8a85a'],

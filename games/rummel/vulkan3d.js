@@ -4,16 +4,16 @@ const RP=globalThis.RP,B=RP.b3;if(!B)return;
 const{T,std,col,farbe,index,zug,rohr,dreh,at,mix,cl,sst,rein,netz,licht,M,scene,teile:K}=B,S=RP.S,TB=RP.T,PI=Math.PI,TAU=PI*2,hyp=Math.hypot,rnd=K.rnd;
 B.NASEN=[[55,357],[104,353],[196,353],[246,353],[309,359]];
 B.LICHTM=[[55,382,84],[104,376,74],[196,376,74],[246,374,74],[309,382,90],[126,346,56],[174,346,56],[22,455,80],[354,455,80],[28,330,60],[221,330,50]];
-B.LICHTO=[[104,96,90],[272,96,96],[188,40,90],[238,150,110],[296,190,90],[210,205,80],[350,320,76],[290,236,70]];
+B.LICHTO=[[104,-33,90],[272,-33,96],[188,-89,90],[238,150,110],[296,190,90],[210,205,80],[350,320,76],[290,236,70]];
 B.PFEILE=[['zelt',44,398,-.2,'#ffc02e'],['A',82,390,-.12,'#ff6a1f'],['bank',150,384,-.04,'#ff3f3f'],['wheel',221,388,.06,'#ffe07a'],['B',271,390,.1,'#a98bff'],['orbR',332,398,.2,'#ff9ad0']];
 B.PERLEN=[[128,470],[161,492],[215,492],[248,470]];B.XZ=566;B.lit=K.lit;
 const boden=new Image();boden.onload=()=>B.neuDruck&&B.neuDruck();boden.src='../assets/flipper/vulkan-boden.webp';
 let sr=5;const R=()=>(sr=sr*16807%2147483647)/2147483647;
 const riss=(g,x,y,a,l,w,n=0)=>{const P=[[x,y]];for(let i=0;i<7;i++){a+=(R()-.5)*1.1;x+=Math.cos(a)*l/7;y+=Math.sin(a)*l/7;P.push([x,y]);if(n<2&&R()<.28)riss(g,x,y,a+(R()<.5?-1:1)*.9,l*.45,w*.65,n+1)}g.lineCap=g.lineJoin='round';for(const[k,c]of[[5,'rgba(255,70,10,.16)'],[2.2,'rgba(255,110,20,.5)'],[.8,'#ffd27a']]){g.strokeStyle=c;g.lineWidth=w*k;g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}};
-B.platte=k=>{const W=RP.W,HT=RP.HT,c=document.createElement('canvas');c.width=W*k;c.height=HT*k;const g=c.getContext('2d');g.scale(k,k);sr=5;
- g.fillStyle='#3a2f45';g.fillRect(0,0,W,HT);if(boden.naturalWidth){g.drawImage(boden,0,0,800,1200,0,0,W,HT);g.globalCompositeOperation='screen';g.fillStyle='#120a24';g.fillRect(0,0,W,HT);g.globalCompositeOperation='source-over'}
+B.platte=k=>{const W=RP.W,HT=RP.HT,Y0=TB.y0||0,c=document.createElement('canvas');c.width=W*k;c.height=(HT-Y0)*k;const g=c.getContext('2d');g.scale(k,k);g.translate(0,-Y0);sr=5;
+ g.fillStyle='#3a2f45';g.fillRect(0,Y0,W,HT-Y0);if(boden.naturalWidth){g.drawImage(boden,0,0,800,1200,0,Y0,W,HT-Y0);g.globalCompositeOperation='screen';g.fillStyle='#120a24';g.fillRect(0,Y0,W,HT-Y0);g.globalCompositeOperation='source-over'}
  // Glut am Rand, die Mitte bleibt dunkel und ruhig
- for(const[x,y,r,c1]of[[0,560,150,'255,80,14'],[376,560,150,'255,80,14'],[188,790,190,'255,96,18'],[262,170,150,'255,110,40'],[60,250,110,'150,60,220']]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c1},.34)`);q.addColorStop(1,`rgba(${c1},0)`);g.fillStyle=q;g.fillRect(0,0,W,HT)}
+ for(const[x,y,r,c1]of[[0,560,150,'255,80,14'],[376,560,150,'255,80,14'],[188,790,190,'255,96,18'],[262,170,150,'255,110,40'],[60,250,110,'150,60,220']]){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(${c1},.34)`);q.addColorStop(1,`rgba(${c1},0)`);g.fillStyle=q;g.fillRect(0,Y0,W,HT-Y0)}
  for(const q of[[12,520,1,90],[364,540,2.2,90],[14,640,.6,60],[362,650,2.6,60],[60,730,-.4,70],[316,730,3.5,70],[300,215,2.4,60],[205,110,1.2,46]])riss(g,q[0],q[1],q[2],q[3],1.3);
  // Lavasee unter den Flippern
  g.save();g.beginPath();g.moveTo(104,706);g.bezierCurveTo(130,684,160,702,188,690);g.bezierCurveTo(216,702,250,684,272,706);g.lineTo(300,HT);g.lineTo(76,HT);g.closePath();g.shadowColor='rgba(255,90,20,.8)';g.shadowBlur=16*k;let v=g.createLinearGradient(0,690,0,HT);v.addColorStop(0,'#ff8a24');v.addColorStop(.4,'#d23a0c');v.addColorStop(1,'#7a1606');g.fillStyle=v;g.fill();g.shadowBlur=0;g.clip();for(let i=0;i<16;i++){const x=80+R()*216,y=704+R()*80,r=8+R()*13;g.fillStyle='rgba(40,14,20,.82)';g.beginPath();for(let j=0;j<7;j++){const a=j/7*TAU,d=r*(.75+R()*.4);g.lineTo(x+d*1.3*Math.cos(a),y+d*.7*Math.sin(a))}g.closePath();g.fill()}g.restore();
@@ -93,14 +93,33 @@ let glut=[],ei,kessel,zeiger;function bauten(){const hx=28.5,hz=264;rein(M.dunke
 const kriM=std({vertexColors:true,roughness:.14,envMapIntensity:1.3,emissive:0x5a2a80,emissiveIntensity:.35});B.belicht(kriM,.6);
 const kristall=g=>{const m=std({color:0xc79bff,roughness:.12,emissive:0xb060ff,emissiveIntensity:.1,envMapIntensity:1.3});for(const[x,y,s,r]of[[0,0,1,0],[-7,-3,.62,.35],[7,-3,.66,-.35]]){const q=netz(new T.ConeGeometry(4.6*s,17*s,6),m,{in:g});q.position.set(x,y+2,0);q.rotation.z=r}return m};
 B.TH.schlBild=(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#3a1830');q.addColorStop(1,'#8a1c10');g.fillStyle=q;g.fillRect(0,0,w,h);sr=29;for(let i=0;i<4;i++)riss(g,8+R()*12,20+i*22,.6+R(),40,.9);g.strokeStyle='#ffb52e';g.lineWidth=2;g.beginPath();g.moveTo(5,14);g.lineTo(5,91);g.lineTo(39,105);g.closePath();g.stroke()};
-let treib;B.tisch=()=>{brockenBau();vulkan();felsBau();drache();bauten();K.ziele(kristall,'#d9a8ff');
+let treib;B.tisch=()=>{brockenBau();vulkan();felsBau();drache();bauten();ebeneBau();K.ziele(kristall,'#d9a8ff');
  K.drehschild(347,300,g=>{netz(farbe(new T.RoundedBoxGeometry(26,18,2.4,3,1),'#6a587c'),M.lack,{in:g});for(const s of[-1,1]){const q=netz(new T.ConeGeometry(3.6,9,4),std({color:0xffa02e,emissive:0xff5a10,emissiveIntensity:.8}),{in:g,wirf:false});q.position.set(s*5,0,1.4);q.scale.z=.4}});
  treib=K.treiben(new T.SphereGeometry(1.1,6,5),new T.MeshBasicMaterial({color:0xff9a3a,toneMapped:false}),30,{vy:20,vx:3,hoch:120});
  };
 let ruck=0,friss=0,spuck=0,feuer=0,stueck=0;
-RP.fxHook=n=>{if(n==='kitzel'){ruck=1;feuer=Math.max(feuer,.25)}else if(n==='wach'){B.show('hoch',1.8);ruck=1.4;stueck=1;RP.fx('firework',150,300)}else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;feuer=1}else if(n==='brenn')B.show('blitz',.7)};
+RP.fxHook=(n,a)=>{ebeneFx(n,a);if(n==='kitzel'){ruck=1;feuer=Math.max(feuer,.25)}else if(n==='wach'){B.show('hoch',1.8);ruck=1.4;stueck=1;RP.fx('firework',150,300)}else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;feuer=1}else if(n==='brenn')B.show('blitz',.7)};
 const flamme=(x,y,z,r,a)=>{licht('#ff5a14',x,y,z,r,a*.7);licht('#ffc24a',x,y+r*.1,z,r*.55,a)};
-B.bild=(dt,G)=>{const t=B.uhr;lavaU.uZ.value=t;B.dunkel=mix(B.dunkel,friss>0?.6:0,Math.min(1,dt*4));K.zieleBild(dt,G);K.schildBild(G);treib(dt);
+// ---------- Feuerkessel: Zwischenebene über dem Drachen. Die Kugel kreist am Rand und zündet die Feuerschalen an ----------
+const OB=TB.oben,FK={sch:[],gl:0,sw:0};
+function ebeneBau(){const h=OB.h,C=OB.C,rand=C.r1+10,hr=r=>((r-C.r0)/(C.r1-C.r0))**2*24,pr=[];for(let r=C.r0;r<=C.r1+9;r+=3)pr.push([r,hr(r)-1.2]);const top=pr[pr.length-1][1];pr.push([rand+1,top+3],[rand+5,top+2],[rand+4,top-6],[rand-8,8],[rand-26,-6],[C.r0+4,-12]);
+ const in1=pr.length-6,m=std({color:0x4b3a58,roughness:.42,emissive:0xffffff,emissiveMap:steinT,emissiveIntensity:.35,envMapIntensity:.8,side:T.DoubleSide});B.belicht(m,.7);FK.m=m;const g=dreh(pr,64),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*4,uv.getY(i)*1.5);netz(g,m).position.set(C.x,h,C.y);
+ // Kupferrand mit Nieten, drei Beine
+ const ku=std({color:0xd9824a,metalness:.9,roughness:.24,envMapIntensity:1.25});B.belicht(ku,.6);const ri=netz(new T.TorusGeometry(rand+2,2.6,12,70),ku);ri.rotation.x=PI/2;ri.position.set(C.x,h+top+3,C.y);const r2=netz(new T.TorusGeometry(C.r0+1.6,1.8,10,34),ku);r2.rotation.x=PI/2;r2.position.set(C.x,h+.4,C.y);
+ for(const a of[-.5,PI+.5,PI/2+.9])rein(M.dunkelblech,rohr([[C.x+Math.cos(a)*(rand-6),h+8,C.y+Math.sin(a)*(rand-6)],[C.x+Math.cos(a)*(rand+4),h*.5,C.y+Math.sin(a)*(rand+2)],[C.x+Math.cos(a)*(rand+2),0,C.y+Math.sin(a)*rand]],3.4,9));
+ // vier Feuerschalen auf dem Rand
+ OB.schalen.forEach(a=>{const x=C.x+Math.cos(a)*(rand+4),z=C.y+Math.sin(a)*(rand+4),q=netz(dreh([[0,3],[6,4],[8.6,8],[9.8,8],[8.4,1],[4,-3],[0,-4]],24),ku);q.position.set(x,h+top+7,z);const k=std({color:0x3a1a14,emissive:0xff6a1c,emissiveIntensity:.1,roughness:.6}),kh=netz(new T.SphereGeometry(6.6,16,8,0,TAU,0,PI/2),k,{wirf:false});kh.scale.y=.45;kh.position.set(x,h+top+11,z);FK.sch.push({x,y:h+top+12,z,k,e:0,f:0})});
+ // Blasebalg unten am Rand: gibt der Kugel Schwung
+ const b=new T.Group(),le=std({color:0xb8321c,roughness:.5}),ho=std({color:0xe0a050,roughness:.4});B.belicht(le,.6);B.belicht(ho,.6);for(let i=0;i<4;i++){const q=netz(new T.CylinderGeometry(9.5-i*.6,9.5-i*.6,3.2,24),le,{in:b});q.rotation.x=PI/2;q.position.z=i*3.4}const dk=netz(new T.CylinderGeometry(11.5,11.5,2.6,26),ho,{in:b});dk.rotation.x=PI/2;dk.position.z=14;const du=netz(new T.ConeGeometry(5,9,16),ku,{in:b});du.rotation.x=-PI/2;du.position.z=-5;FK.bm=std({color:0xffd08a,emissive:0xff8a2a,emissiveIntensity:.2,roughness:.2});netz(new T.SphereGeometry(4,16,12),FK.bm,{in:b,wirf:false}).position.z=16;b.position.set(C.x,h+top-1,C.y+rand+10);b.rotation.x=-.35;scene.add(b);FK.b=b;
+ // Rinne hinunter in den Krater
+ {const L=TB.lukeFall,n=40,Q=[];for(let i=3;i<=n;i++){const u=i/n,q=RP.at(L,u*L.len);Q.push([q[0],mix(h-6,3,u*u)-7,q[1]])}K.draht(Q,8,M.dunkelblech)}
+ const kl=std({color:0x6a5870,roughness:.5});B.belicht(kl,.6);K.klappe(h,kl);K.weiche(40,214)}
+function ebeneFx(n,a){if(n==='obenPlus'){const b=S.balls.find(b=>b.ob);if(b){const w=Math.atan2(b.y-OB.C.y,b.x-OB.C.x);let k=0,m=9;OB.schalen.forEach((q,i)=>{const d=1-Math.cos(q-w);if(d<m){m=d;k=i}});FK.sch[k].f=1;B.blitz('#ff8a2a',FK.sch[k].x,FK.sch[k].z,130,1.7,.4)}ruck=Math.max(ruck,.6)}else if(n==='schub'){FK.sw=1;if(a)B.blitz('#ffc24a',OB.C.x,OB.C.y+50,110,1.6,.3)}else if(n==='oben')B.show('hoch',1.6)}
+function ebeneBild(dt,G){const t=B.uhr,da=K.obenDa(),C=OB.C;K.weicheBild(G);K.klappeBild(dt,G,da);FK.gl=mix(FK.gl,da?1:0,Math.min(1,dt*5));FK.sw=Math.max(0,FK.sw-dt*4);FK.m.emissiveIntensity=.35+.7*FK.gl+.25*Math.sin(t*3)*FK.gl;FK.b.scale.z=1-.45*Math.sin(FK.sw*PI);
+ const b=S.balls.find(b=>b.ob),nah=b&&b.v?sst(.4,.9,Math.cos(b.a-PI/2+.15)):0;FK.bm.emissiveIntensity=.2+.5*FK.gl+2*nah;if(nah>.05)licht('#ffd070',C.x,OB.h+26,C.y+C.r1+18,40,.7*nah);
+ FK.sch.forEach((q,i)=>{const an=OB.an[i]||G.ob.luk&&da||q.f>0;q.f=Math.max(0,q.f-dt*1.2);q.e=mix(q.e,an?1:0,Math.min(1,dt*8));q.k.emissiveIntensity=.12+.25*FK.gl*(1+Math.sin(t*5+i))+q.e*2;if(q.e>.05)for(let j=0;j<4;j++){const u=(t*1.9+j/4+i*.3)%1;flamme(q.x+Math.sin(j*4+t*8)*2,q.y+u*20,q.z-u*5,15-u*8,q.e*(1-u)*.9)}});
+ if(da){licht('#ff7a2a',C.x,OB.h+3,C.y,60,.28,true);B.strahl('#ffb070',C.x,OB.h+80,C.y+10,160,1)}}
+B.bild=(dt,G)=>{const t=B.uhr;lavaU.uZ.value=t;B.dunkel=mix(B.dunkel,friss>0?.6:0,Math.min(1,dt*4));K.zieleBild(dt,G);ebeneBild(dt,G);K.schildBild(G);treib(dt);
  ruck=Math.max(0,ruck-dt*2);friss=Math.max(0,friss-dt);spuck=Math.max(0,spuck-dt*1.4);feuer=Math.max(0,feuer-dt*.8);
  br.forEach((q,i)=>{const b=q.b,f=b.flash;q.g.position.set(b.x,0,b.y);q.k.rotation.y+=dt*(.25+f*6);const s=1+f*.16;q.k.scale.set(s,s*.98,s);q.m.emissiveIntensity=.95+.25*Math.sin(t*2.4+i*2)+f*3;q.ri.material.emissiveIntensity=.4+f*2.5;licht('#ff6a1c',b.x,1.2,b.y,b.r*2.3,.4,true);if(f>.02){licht('#ffb060',b.x,1.4,b.y,110,f*.8,true);B.strahl('#ff8a3a',b.x,32,b.y,150,f*3.2)}});
  // Lava steigt mit jedem Treffer

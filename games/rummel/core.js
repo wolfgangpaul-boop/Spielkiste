@@ -148,7 +148,11 @@ function hitFlip(b,f){const dx=Math.cos(f.a),dy=Math.sin(f.a);let t=((b.x-f.px)*
 // Zielhilfe: Wer fast richtig zielt, trifft. Dreht die Flugrichtung ein Stück zur nächsten Schussmitte.
 const RY=T.ramps.A.my,AIMS=T.aims||[[68,520],[X(107),514],[X(230),446],[X(269),514],[308,520]];
 // Zwischenebene (T.oben): eigene Wände, Ziele und kleine Flipper über dem Tisch. Wer dort durchfällt, landet wieder auf dem Tisch
-function freeOben(b){const O=T.oben;b.vy+=G*O.g*DT;b.vx+=S.nudge.x*DT;b.vy+=S.nudge.y*DT;const sp=hyp(b.vx,b.vy);if(sp>O.vmax){b.vx*=O.vmax/sp;b.vy*=O.vmax/sp}b.x+=b.vx*DT;b.y+=b.vy*DT;
+// O.step ersetzt die Flipper-Physik, wenn eine Ebene ihr eigenes Spiel hat (Feuerkessel, Hängebrücke, Trapez)
+RP.obenAus=(b,x,y,vx=0,vy=60)=>{b.ob=false;b.oh=0;b.cool=.1;b.x=x;b.y=y;b.vx=vx;b.vy=vy;emit('obenAus',b)};
+// Neu gedrückte Tasten: links -1, rechts 1, sonst 0
+const tast=[false,false];function druck(){let r=0;for(const i of[0,1]){const d=T.flips[i].down;if(d&&!tast[i])r=i?1:-1;tast[i]=d}return r}
+function freeOben(b){const O=T.oben;if(O.step){O.step(b,DT,{emit,tipp:druck(),links:T.flips[0].down,rechts:T.flips[1].down});return}b.vy+=G*O.g*DT;b.vx+=S.nudge.x*DT;b.vy+=S.nudge.y*DT;const sp=hyp(b.vx,b.vy);if(sp>O.vmax){b.vx*=O.vmax/sp;b.vy*=O.vmax/sp}b.x+=b.vx*DT;b.y+=b.vy*DT;
  for(const s of O.segs)hitSeg(b,s);for(const c of O.kreise)if(c.on)hitCircle(b,c,c.e,c.kick||0,c.tag);for(const f of O.flips)hitFlip(b,f);if(b.aim&&!b.onFlip)assistOben(b);
  const l=O.loch;if(l&&l.on&&!b.cool&&(b.x-l.x)**2+(b.y-l.y)**2<l.r*l.r){RP.hold(b,l.x,l.y);emit('obenLoch',b);return}
  if(b.y>O.aus){b.ob=false;b.cool=.1;b.y=O.aus;b.x=clamp(b.x,O.ausX[0],O.ausX[1]);b.vx*=.3;b.vy=Math.min(b.vy,120);emit('obenAus',b)}}
