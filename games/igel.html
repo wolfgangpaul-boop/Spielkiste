@@ -9,9 +9,9 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../levelmap.js"></script><script src="../titel.js"></script>
 <script src="../lib/planck.min.js"></script>
-<script src="igel-kern.js"></script>
+<script src="igel-kern.js?v=2"></script>
 <script src="../lib/three.min.js"></script>
-<script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=2"></script><script src="igel-modelle.js?v=1"></script><script src="igel-welt.js?v=2"></script>
+<script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=2"></script><script src="igel-modelle.js?v=1"></script><script src="igel-welt.js?v=3"></script>
 <meta name="claude:search" content="Igelschleuder: Igel mit der Schleuder auf Bauten aus Holz, Eis und Stein schießen, bis kein Waschbär mehr übrig ist. 60 Level in sechs Welten, fünf Igel mit Sonderkräften.">
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#2c3a2a}
@@ -36,7 +36,7 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 #toast{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:5;max-width:min(92vw,440px);width:max-content;padding:12px 18px;border-radius:18px;background:rgba(255,250,240,.97);color:#3e2a16;font-weight:700;font-size:18px;line-height:1.35;text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* Hinweise oben im Himmel, damit sie nie das Spielfeld verdecken */
-@media (orientation:portrait),(max-height:520px){#toast{bottom:auto;top:calc(72px + env(safe-area-inset-top))}}
+@media (orientation:portrait),(max-height:520px),(min-width:900px){#toast{bottom:auto;top:calc(72px + env(safe-area-inset-top))}}
 .overlay{background:rgba(16,12,6,.45)}
 .box{background:linear-gradient(#fffdf8,#f5ecda);color:#3e2a16;color-scheme:light}
 .box h2{color:#4a2c12}.box p{color:#6b5038}
@@ -55,7 +55,7 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 <canvas id="bgc"></canvas>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b></div><button class="btn" id="snd"></button></header>
 <main id="stage"><canvas id="cv"></canvas></main>
-<footer class="bar"><button class="btn" id="redo">Neu starten</button></footer>
+<footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="hint">Tipp</button></footer>
 <div id="toast"></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i></i><i></i><i></i></div><h2 id="wint">Geschafft!</h2><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 <div class="overlay" id="lose" hidden><div class="box"><h2>Fast!</h2><p id="losetext"></p><div class="row"><button class="btn" id="lmap">Karte</button><button class="btn big" id="retry">Nochmal</button></div></div></div>
@@ -139,8 +139,8 @@ function load(n){
  $('lvl').textContent=isFree(n)?'Freies Spiel':'Level '+n;$('win').hidden=true;$('next').textContent=isFree(n)?'Neues Spiel':'Weiter';$('lose').hidden=true;hudInfo();layout();nextHedge(true);if(camMax){cam=camT=camMax;tourT=2.4;holdT=0;ox=baseOx-cam*s;camPx=null}
  if(W3){tourT=gleich?0:2.4;holdT=0;kx=null}
 }
-function hudInfo(){}
-function nextHedge(first){if(!queue.length){cur=null;return false}cur=queue.shift();state='load';hop={t:first?.3:0,from:qPos(0)};return true}
+function hudInfo(){tipps=0;Tipps.show($('hint'),Tipps.MAX);weiser=null;tippNr++;denkt=false}
+function nextHedge(first){weiser=null;if(!queue.length){cur=null;return false}cur=queue.shift();state='load';hop={t:first?.3:0,from:qPos(0)};return true}
 function qPos(i){const r=HEDGE.igel.r,d=Math.min(.82,(SX-.8)/Math.max(1,queue.length-1));return{x:SX-1.05-i*d,y:r}}
 
 // ---------- Bildschirm ----------
@@ -290,7 +290,7 @@ function kamera3(dt){const hoch=innerWidth<innerHeight*.95,B=innerWidth,Hh=inner
 function draw3(al,dt){const hp=heldPos(),held=cur&&hp&&state!=='fly',bahn=[];
  if(aim&&aim.p>.12){const v=aim.p*VMAX;let x=hp.x,y=hp.y,vx=Math.cos(aim.a)*v,vy=Math.sin(aim.a)*v;for(let i=1;i<=54;i++){vy-=G*DT;x+=vx*DT;y+=vy*DT;if(y<0)break;if(i%4===0&&i>=8)bahn.push([x,y])}}
  const m=sim.shot&&sim.shot.main;kamera3(dt);
- W3.zeige({al,state,held:held?{type:cur,x:hp.x,y:hp.y,sprung:hop?1-Math.min(1,hop.t/.45):0}:null,spr,queue,qPos,bahn,spur:trail,alteSpur:lastTrail,blick:m&&!m.dead?[m.x,m.y]:null},dt)}
+ W3.zeige({al,state,held:held?{type:cur,x:hp.x,y:hp.y,sprung:hop?1-Math.min(1,hop.t/.45):0}:null,spr,queue,qPos,bahn,weiser:weiser&&(state==='ready'||state==='load'||state==='fly')?weiser:null,spur:trail,alteSpur:lastTrail,blick:m&&!m.dead?[m.x,m.y]:null},dt)}
 let dt3=0;
 function draw(al){
  const c=g;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);if(!L)return;
@@ -371,15 +371,38 @@ function step(){
   if(left===0){endT+=DT;if(endT>1.6||sim.done())win()}
   else if(sim.done()){sim.endShot();holdT=.9;if(!nextHedge())lose()}}
 }
-let neu=false;
-function win(){if(state==='won')return;state='won';Etappe.sieg();sim.endShot&&sim.endShot();
+let neu=false,pech=0;
+function win(){if(state==='won')return;state='won';pech=0;Etappe.sieg();sim.endShot&&sim.endShot();
  const st=shots<=L.par?3:shots<=L.par+1?2:1;if(!isFree(level)){neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max}store();Sound.play('win');
  for(let i=0;i<queue.length;i++)setTimeout(()=>{const q=qPos(i);poof(q.x,q.y+.5,.4);chord(523+i*80)},400+i*260);
  setTimeout(()=>{$('wint').textContent=st===3?'Großartig!':st===2?'Sehr gut!':'Geschafft!';if(isFree(level))Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:neu});
   $('win').hidden=false;const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)chord(660+k*120)},250+k*260))},900+queue.length*260)}
-function lose(){state='lost';Sound.play('lose');const n=sim.alive('rac');
+function lose(){state='lost';pech++;Sound.play('lose');const n=sim.alive('rac');
  setTimeout(()=>{$('losetext').textContent=n===1?'Ein Waschbär ist noch übrig.':`${n} Waschbären sind noch übrig.`;$('lose').hidden=false},1400)}
-function shoot(p,a){if(state!=='ready'||!cur)return;lastTrail=trail.length?trail:lastTrail;trail=[];sim.launch(cur,p,a);shots++;cur=null;state='fly';endT=0;if(window.Coach)Coach.did('pull')}
+function shoot(p,a){if(state!=='ready'||!cur)return;lastTrail=trail.length?trail:lastTrail;trail=[];if(denkt){denkt=false;tippNr++}sim.launch(cur,p,a);shots++;cur=null;state='fly';endT=0;if(window.Coach)Coach.did('pull')}
+
+// ---------- Igel wählen und Tipp ----------
+// Ein Tipp auf die wartenden Igel holt den angetippten in die Schleuder; steht dort dieselbe Sorte, kommt die nächste andere.
+function tausche(i){if(state!=='ready'||!queue[i])return false;
+ if(queue[i]===cur){let b=-1;queue.forEach((t,k)=>{if(t!==cur&&(b<0||Math.abs(k-i)<Math.abs(b-i)))b=k});if(b<0)return false;i=b}
+ const von=qPos(i),t=queue[i];queue[i]=cur;cur=t;weiser=null;state='load';hop={t:.1,from:von};Sound.play('tap');if(window.Coach)Coach.did('wahl');return true}
+function warteBei(x,y){if(!queue.length)return -1;const p=(a,b)=>W3?W3.px(a,b):{x:X(a),y:Y(b,a)};let b=-1,bd=1e9;
+ queue.forEach((t,i)=>{const q=qPos(i),o=p(q.x,q.y),d=Math.hypot(o.x-x,(o.y-y)*.7);if(d<bd){bd=d;b=i}});return bd<36?b:-1}
+// Tipp: Ein Rechner im Hintergrund probiert Schüsse aus und zeigt eine Bahn, die trifft (igel-tipp.js)
+let tipps=0,weiser=null,denkt=false,tippNr=0,rechner=null;
+function tipp(){if(denkt||state!=='ready')return;if(tipps>=Tipps.MAX){Sound.play('bump');toast(Tipps.text);return}
+ if(weiser){toast(weiser.text,4200);return}
+ if(!rechner){try{rechner=new Worker('igel-tipp.js?v=2')}catch(e){return}rechner.onmessage=zeigTipp;rechner.onerror=()=>{denkt=false;rechner=null;toast('Gerade fällt mir nichts ein.')}}
+ Sound.play('tap');denkt=true;aim=null;toast('Mal sehen …',6000);
+ rechner.postMessage({id:++tippNr,n:level,frei:isFree(level)?{...fcfg}:null,st:stand(),typen:[...new Set([cur,...queue])],ms:2600})}
+function stand(){return sim.us.slice(0,L.blocks.length+L.tnt.length+L.rac.length).map(u=>{if(u.dead||u.dying)return{tot:1};const p=u.b.getPosition(),v=u.b.getLinearVelocity();return{x:p.x,y:p.y,a:u.b.getAngle(),vx:v.x,vy:v.y,w:u.b.getAngularVelocity(),hp:u.hp}})}
+function zeigTipp(e){if(e.data.id!==tippNr)return;denkt=false;const b=e.data.r;if(state!=='ready')return void $('toast').classList.remove('on');
+ if(!b||!b.bahn.length){toast('Gerade fällt mir nichts ein.');return}
+ let anders=false;if(b.type!==cur){const i=queue.indexOf(b.type);if(i<0)return;anders=tausche(i)}
+ tipps++;Tipps.show($('hint'),Tipps.MAX-tipps);Sound.play('ding');
+ const text=(anders?NAME[b.type]+(b.type==='drei'?' passen':' passt')+' hier besser. ':'')+(b.tipp.length>1?'Zieh, bis deine Punkte auf der goldenen Bahn liegen. Tippe bei den Sternen.':b.tipp.length?'Zieh, bis deine Punkte auf der goldenen Bahn liegen. Tippe beim Stern.':'Zieh, bis deine Punkte auf der goldenen Bahn liegen.');
+ weiser={bahn:b.bahn,tipp:b.tipp,text};toast(text,6500)}
+const NAME={igel:'Der Igel',drei:'Die Drillinge',stachel:'Der Stachel-Igel',kastanie:'Die Kastanie',puste:'Die Pusteblume'};
 
 // ---------- Bedienung: irgendwo hinziehen, loslassen; im Flug tippen ----------
 // Zugweg bis zur vollen Kraft: so lang wie die Schleuder im Bild, aber nie länger als der Platz links vom Finger
@@ -390,14 +413,15 @@ cv.addEventListener('pointerdown',e=>{if(!started)return;A();loadSfx();
  else if(state==='fly'){sim.special()}});
 cv.addEventListener('pointermove',e=>{if(!aim||e.pointerId!==aim.id)return;const dx=e.clientX-aim.x0,dy=e.clientY-aim.y0,d=Math.hypot(dx,dy),P=aim.P;
  const p=Math.min(1,d/P);let a=Math.atan2(dy,-dx);if(W3&&d>2){const o=W3.px(SX,SY),e=W3.px(SX+1,SY),f=W3.px(SX,SY+1),ax=e.x-o.x,ay=e.y-o.y,bx=f.x-o.x,by=f.y-o.y,D=ax*by-ay*bx;a=Math.atan2(-(ax*dy-ay*dx)/D,-(dx*by-dy*bx)/D)}a=Math.max(-.5,Math.min(1.5,a));if(SB.spannen){if(!aim.sp&&p>.3){aim.sp=1;snd('spannen',.55)}}else if(Math.abs(p-aim.p)>.04)stretch(p);aim.p=p;aim.a=a});
-const release=e=>{if(!aim||(e&&e.pointerId!==aim.id))return;const a=aim;aim=null;if(a.p>.18)shoot(a.p,a.a)};
+const release=e=>{if(!aim||(e&&e.pointerId!==aim.id))return;const a=aim;aim=null;if(a.p>.18)shoot(a.p,a.a);else if(e){const i=warteBei(a.x0,a.y0);if(i>=0)tausche(i)}};
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{aim=null});
 
 // ---------- Anleitungen ----------
 const NEW={drei:'Das sind die Drillinge. Tippe, während sie fliegen, dann rollen sie auseinander.',stachel:'Das ist der Stachel-Igel. Tippe, während er fliegt, dann schießt er durch Holz und Eis.',kastanie:'Das ist die Kastanie. Tippe, während sie fliegt, dann fällt sie gerade nach unten und knackt sogar Stein.',puste:'Das ist die Pusteblume. Tippe, während sie fliegt, dann schwebt sie. Noch einmal tippen, dann fällt sie.'};
 function introHedge(){if(!window.Coach||!started)return;const R=()=>cv.getBoundingClientRect();
  if(!Coach.seen('igel'))return Coach.run('igel',[{id:'pull',tip:'top',text:'Zieh den Igel nach hinten und lass los. Die Punkte zeigen, wohin er fliegt.'}]);
- if(NEW[cur]&&!Coach.seen('igel-'+cur))Coach.run('igel-'+cur,[{id:'special',at:()=>({x:R().left+X(SX,SY),y:R().top+Y(SY,SX)}),text:NEW[cur]}])}
+ if(NEW[cur]&&!Coach.seen('igel-'+cur))Coach.run('igel-'+cur,[{id:'special',at:()=>({x:R().left+X(SX,SY),y:R().top+Y(SY,SX)}),text:NEW[cur]}]);
+ else if(new Set([cur,...queue]).size>1&&level>10&&!Coach.seen('igel-wahl'))Coach.run('igel-wahl',[{id:'wahl',tip:'top',text:'Du bestimmst, wer als Nächstes fliegt. Tippe auf einen der wartenden Igel.'}])}
 function intro(){if(isFree(level)||level===1||level>MAIN||(level-1)%10)return;const w=WORLDS[L.sc];setTimeout(()=>toast(w.name+(w.neu?'. '+w.neu:''),w.neu?6000:2600),400)}
 // Am Handy spielt es sich quer am besten: Wo es geht (Android-App), dreht sich das Bild selbst, sonst kommt einmal ein Hinweis
 let gedreht=false;function querBitte(){if(gedreht||parent!==window||!matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)>=500)return;gedreht=true;
@@ -415,9 +439,10 @@ function openMap(){
   onPick:n=>{Sound.play('tap');load(n);intro()},onClose:()=>{}});
 }
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+$('hint').onclick=tipp;
 $('redo').onclick=()=>{Sound.play('tap');load(level)};
 $('again').onclick=()=>{Sound.play('tap');load(level)};
-$('retry').onclick=()=>{Sound.play('tap');load(level)};
+$('retry').onclick=()=>{Sound.play('tap');load(level);if(pech>1)setTimeout(()=>{toast('Der Tipp zeigt dir eine Bahn, die trifft.',4500);Wink($('hint'))},900)};
 $('lmap').onclick=()=>{Sound.play('tap');$('lose').hidden=true;openMap()};
 $('next').onclick=()=>{Sound.play('tap');if(isFree(level)){$('win').hidden=true;openFree();return}load(level+1);intro()};
 function openFree(onClose){
@@ -437,7 +462,7 @@ document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(!pau
 let rz=0;addEventListener('resize',()=>{pcCls();cancelAnimationFrame(rz);rz=requestAnimationFrame(layout)});
 if(save.fp)fcfg={...fcfg,...save.fp};
 load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,Math.min(save.level||1,save.max||1)));requestAnimationFrame(frame);
-if(location.hash==='#test')window.__ig={W3:()=>W3,aim:a=>{aim=a},zug:()=>aim&&aim.p,setCur:t=>{cur=t},load,shoot,special:()=>sim.special(),sim:()=>sim,state:()=>state,L:()=>L,start:()=>{started=true},X,Y,step,cam:()=>({s,ox,oy,W,H,cam,camMax,tourT})};
+if(location.hash==='#test')window.__ig={cur:()=>cur,queue:()=>queue,qPos,weiser:()=>weiser,W3:()=>W3,aim:a=>{aim=a},zug:()=>aim&&aim.p,setCur:t=>{cur=t},load,shoot,special:()=>sim.special(),sim:()=>sim,state:()=>state,L:()=>L,start:()=>{started=true},X,Y,step,cam:()=>({s,ox,oy,W,H,cam,camMax,tourT})};
 // Startbild in 3D: Kisten und Steine mit dem Namen fallen in die Landschaft der aktuellen Welt, der Igel landet obenauf
 function szene3(cv,el){if(!W3)return Titel.igel(cv,el);cv.remove();el.prepend(gl);const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;let la=0,sc=-1;
  const bild=t=>{if(!W3||!el.isConnected||el.classList.contains('gs-out')){if(gl.parentNode===el&&W3)document.body.prepend(gl);return}requestAnimationFrame(bild);if(document.hidden)return;if(document.fonts&&document.fonts.status!=='loaded'&&!la)return;
