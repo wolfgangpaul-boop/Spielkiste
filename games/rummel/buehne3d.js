@@ -171,8 +171,11 @@ function zieleBau(){if(B3.schalen)return B3.schalen(drops);const wd=D.WORD;TB.dr
   const top=B3.netz(new T.PlaneGeometry(12.6,4),m,{in:box,wirf:false});top.visible=false;box.position.set(d.x,11,448);box.rotation.x=-.32;scene.add(box);drops.push(box)})}
 // Rampen: eigene Höhenlinie, die Kugel fährt genau darauf
 const HO=B3.hoehe={};
-function rampen(){for(const id in TB.ramps){const r=TB.ramps[id],P=r.path,top=(RP.CFG||{}).rampe||58,cr=r.crest,Lg=P.len,end=20;
- HO[id]=s=>s<cr?top*sst(-cr*.12,cr*1.02,s)-top*sst(-cr*.12,cr*1.02,0)*(1-s/cr):mix(top,end,Math.pow((s-cr)/(Lg-cr),.8));
+function rampen(){const hoch=(RP.CFG||{}).rampe||58,hb={};for(const id in TB.ramps){const{path:P,crest:cr}=TB.ramps[id],top=hoch,Lg=P.len,end=20;
+ hb[id]=HO[id]=s=>s<cr?top*sst(-cr*.12,cr*1.02,s)-top*sst(-cr*.12,cr*1.02,0)*(1-s/cr):mix(top,end,Math.pow((s-cr)/(Lg-cr),.8))}
+ // CFG.gemein: Ab diesem Punkt laufen beide Rampen auf derselben Bahn zurück, also mit derselben Höhe und nur einmal gezeichnet
+ const ge=(RP.CFG||{}).gemein;let ab=1e9;if(ge){const a=TB.ramps.A.path.len,b=TB.ramps.B.path.len,sb=RP.sNear(TB.ramps.B.path,...ge);ab=a-b+sb;HO.A=s=>{const u=sst(ab-90,ab,s);return u?mix(hb.A(s),hb.B(Math.max(sb-90,s-a+b)),u):hb.A(s)}}
+ for(const id in TB.ramps){const r=TB.ramps[id],P=r.path,cr=r.crest,Lg=P.len;
  const n=Math.round(Lg/4),pt=(i,dy=0)=>{const s=i/n*Lg,p=RP.at(P,s);return[p[0],HO[id](s)+dy,p[1]]},bis=Math.round(cr/Lg*n)+(((RP.CFG||{}).glas||{})[id]??10),all=Array.from({length:n+1},(_,i)=>pt(i));
  const bahn=all.slice(0,bis+1),w=14.5,wh=14;
  const wanne=[];for(let j=0;j<=14;j++){const a=-PI/2*1.0+PI*j/14;wanne.push([w*Math.cos(a+PI/2),wh*(1-Math.sin(a+PI/2))+1])}wanne.reverse();
@@ -183,7 +186,7 @@ function rampen(){for(const id in TB.ramps){const r=TB.ramps[id],P=r.path,top=(R
  const e=RP.at(P,2),an=Math.atan2(e[2],-e[3]);const bg=[];for(let j=0;j<=16;j++){const a=PI*j/16;bg.push([Math.cos(a)*(w+4),4+Math.sin(a)*32,0])}
  const bo=rohr(bg,2.4,10);at(bo,r.mx,0,r.my-8,0,-an,0);rein(M.gold,bo);
  { // Rückweg als Drahtbahn: vier Drähte und Bügel
-  const lauf=all.slice(bis-1);for(const[a,b]of[[8,2.2],[-8,2.2]])rein(M.chrom,rohr(zug(lauf,[[a,b]]).attributes.position.array.reduce((o,v,i)=>{i%3?o[o.length-1].push(v):o.push([v]);return o},[]),1.7,8));
+  const lauf=all.slice(bis-1,id==='A'&&ab<Lg?Math.round(ab/Lg*n)+2:undefined);for(const[a,b]of[[8,2.2],[-8,2.2]])rein(M.chrom,rohr(zug(lauf,[[a,b]]).attributes.position.array.reduce((o,v,i)=>{i%3?o[o.length-1].push(v):o.push([v]);return o},[]),1.7,8));
   for(let i=8;i<lauf.length;i+=17){const c=[];for(let j=0;j<=10;j++){const a=PI+PI*j/10;c.push([8*Math.cos(a),2.2+4*Math.sin(a)])}const q=[lauf[i-1],lauf[i],lauf[i+1]||lauf[i]],l=hyp(q[2][0]-q[0][0],q[2][2]-q[0][2])||1,tx=(q[2][0]-q[0][0])/l,tz=(q[2][2]-q[0][2])/l;rein(M.chrom,rohr(c.map(v=>[q[1][0]+tz*v[0],q[1][1]+v[1],q[1][2]-tx*v[0]]),1,6))}}
  // Stützen
  const st=[.34,.56,.78,.95];for(const u of st){const i=Math.round(u*n),q=all[i];if(q[1]<14)continue;rein(M.chrom,at(new T.CylinderGeometry(1.5,1.5,q[1],10),q[0]+(id==='A'?10:-10),q[1]/2,q[2]))}}}

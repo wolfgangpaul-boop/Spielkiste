@@ -32,7 +32,7 @@ const CFG=RP.CFG=RP.CFG||{},mir=!!CFG.mir,T=RP.T={mir,y0:CFG.y0||0}; // y0: Ober
 
 const MX=x=>376-x,X=x=>mir?376-x:x,PS=a=>a.map(p=>[X(p[0]),p[1]]);RP.X=X;
 const lerp=(a,b,ts)=>ts.map(t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
-const sNear=(P,x,y)=>{let best=0,bd=1e9;P.pts.forEach((q,i)=>{const d=hyp(q[0]-x,q[1]-y);if(d<bd){bd=d;best=P.cum[i]}});return best};
+const sNear=(P,x,y)=>{let best=0,bd=1e9;P.pts.forEach((q,i)=>{const d=hyp(q[0]-x,q[1]-y);if(d<bd){bd=d;best=P.cum[i]}});return best};RP.sNear=sNear;
 // Tische mit eigenem Aufbau (CFG.bau) stellen alles selbst auf, die übrigen teilen den folgenden
 if(CFG.bau)CFG.bau({T,seg,wall,arc,mkPath,smooth,sNear,HT,R,MX});else{
 // Außenwände
@@ -145,7 +145,8 @@ function hitFlip(b,f){const dx=Math.cos(f.a),dy=Math.sin(f.a);let t=((b.x-f.px)*
  const d=Math.sqrt(d2)||1e-6,nx=ex/d,ny=ey/d,sx=-f.w*(cy-f.py),sy=f.w*(cx-f.px);
  const imp=bounce(b,nx,ny,rr-d,f.w?FP.eMove:FP.eRest,sx,sy);
  // Rollwiderstand, damit eine gehaltene Kugel zur Ruhe kommt
- if(!f.w){const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,k=1-(f.roll||FP.roll)*DT;b.vx-=vt*tx*(1-k);b.vy-=vt*ty*(1-k)}
+ // Genau über dem Drehpunkt eines oberen Flippers darf sie nicht liegen bleiben, von dort käme sie nicht mehr weg
+ if(f.oben&&t<.12)b.vx+=Math.sign(dx)*260*DT;else if(!f.w){const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,k=1-(f.roll||FP.roll)*DT;b.vx-=vt*tx*(1-k);b.vy-=vt*ty*(1-k)}
  // Eine liegende Kugel wird in vielen kleinen Stößen angeschoben: Auch dann gilt der Schuss als gezielt
  if(f.w&&!f.mini&&!b.aim&&b.vy<-600)b.aim=1;
  b.onFlip=f;if(imp>260){b.aim=f.upper?3:f.mini?2:1;if(f.upper&&b.aim===3)b.ft=t;emit('flipHit',b,f.side,imp)}}

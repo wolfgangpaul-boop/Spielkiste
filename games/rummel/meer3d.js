@@ -42,7 +42,7 @@ B.platte=k=>{const D=RP.druck,W=RP.W,HT=RP.HT,c=document.createElement('canvas')
  B.PERLEN.forEach(([x,y],i)=>{D.insert(g,'dot',x,y,D.P.rideCols[i],false,{r:14});g.globalAlpha=.75;D.icon(g,i,x,y,'#fff');g.globalAlpha=1});
  for(let i=2;i<=6;i++){D.insert(g,'dot',148+(i-2)*20,B.XZ,D.C.gold,false,{r:7.5});D.label(g,i+'x',148+(i-2)*20,B.XZ+.5,{size:8,col:'#ffe9b8',lw:2,sp:0})}
  D.insert(g,'dot',CX,HT-134,'#7ee081',false,{r:11});for(const x of[26,350])D.insert(g,'dot',x,HT-208,D.C.red,false,{r:8});TB.lanes.forEach(l=>D.insert(g,'dot',l.x,l.y+26,D.C.gold,false,{r:7}));
- for(const[t,x,y,s]of[['WELLE',84.5,420,8],['TRUHE',129,411,8],['KRAKE',CX,406,9],['ROHR',291.5,420,8]])D.label(g,t,x,y,{size:s,col:'#fff3d2',stroke:'rgba(2,24,56,.9)',lw:3});
+ for(const[t,x,y,s]of[['WRACK',84.5,420,8],['TRUHE',129,411,8],['KRAKE',CX,406,9],['ROHR',291.5,420,8]])D.label(g,t,x,y,{size:s,col:'#fff3d2',stroke:'rgba(2,24,56,.9)',lw:3});
  g.fillStyle='#0a2440';g.fillRect(368,80,30,HT);return c};
 const blink=(f,p=0)=>((B.uhr*f+p)%1)<.5;
 B.lit=(k,i)=>{const G=RP.G,m=G.mode&&RP.MODES[G.mode.i].id;if(k!=='shot')return RP.druck.lit(k,i);if(G.target===i)return blink(5)?1:.15;
@@ -174,6 +174,7 @@ const ziel=(x,z)=>{let b=null,d=1e9;for(const q of S.balls)if(q.st!=='lost'){con
 
 // ---------- Das Wrack: Zwischenebene aus Glas und Holz mit Laternen, Glocke und Luke, hängt über der Krake ----------
 const OB=TB.oben,WR={lat:[],gl:0,glv:0};
+B.teile.obenRuhe('#9fd8ff','Jetzt die oberen Flipper','Gleich der rechte Flipper');
 function wrackBau(){const h=OB.h,P=OB.rand,holz=(a,b)=>(q,x,y,z)=>q.set(Math.sin((x*.35+z*1.1)+y*1.7)>.35?a:b),cx=188,LO=OB.loch;
  // Boden: klares Glas, damit man Kugel und Spielfeld darunter sieht; Planken nur am Rand
  const um=[...P,[240,208],[136,208]],s=new T.Shape();um.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.lineTo(um[0][0],um[0][1]);
@@ -187,10 +188,8 @@ function wrackBau(){const h=OB.h,P=OB.rand,holz=(a,b)=>(q,x,y,z)=>q.set(Math.sin
  for(const q of[wand[0],wand[wand.length-1]])rein(M.gold,at(new T.SphereGeometry(3.2,14,10),q[0],h+9,q[2]));
  // Stützen
  for(const[x,z]of[[106,102],[270,102]])rein(M.gold,at(new T.CylinderGeometry(2.4,2.8,h-6,12),x,(h-6)/2,z));
- // Weiche von der Welle herauf: Drahtbahn
- {const r=TB.ramps.A,n=40,L=Array.from({length:n+1},(_,i)=>{const s=i/n*r.alt.len,q=RP.at(r.alt,s);return[q[0],B.hoeheAlt(r,s),q[1]]});for(const k of[-8,8]){const z=B.zug(L,[[k,2.2],[k,2.21]]).attributes.position,Q=[];for(let i=0;i<z.count;i+=2)Q.push([z.getX(i),z.getY(i),z.getZ(i)]);rein(M.gold,rohr(Q,1.6,8))}
-  for(let i=5;i<n;i+=6){const a=L[i-1],b=L[i+1],l=hyp(b[0]-a[0],b[2]-a[2])||1,tx=(b[0]-a[0])/l,tz=(b[2]-a[2])/l,c=[];for(let j=0;j<=8;j++){const w=PI+PI*j/8;c.push([L[i][0]+tz*8*Math.cos(w),L[i][1]+2.2+4*Math.sin(w),L[i][2]-tx*8*Math.cos(w)])}rein(M.gold,rohr(c,1,6))}
-  WR.tor=netz(new T.SphereGeometry(4.6,18,14),std({color:0xffd98a,emissive:0xffa030,emissiveIntensity:0,roughness:.2}),{wirf:false});WR.tor.position.set(44,64,192);rein(M.gold,at(new T.CylinderGeometry(1.2,1.2,36,8),40,44,194))}
+ // Auffahrt von der Welle und Rückweg zum Rohr
+ {const hz=std({color:0xb06a34,roughness:.5,emissive:0xff9040,emissiveIntensity:.05});B.belicht(hz,.6);B.teile.auffahrt({name:'WRACK',bis:.84,holz:hz,tor:[80,134,15,26],schild:['#fff0cc','#0d4a66']});B.teile.wege([188,234],M.gold)}
  // Laternen hinter den Zielen
  OB.segs.filter(q=>q.tag==='luke').sort((a,b)=>a.i-b.i).forEach(q=>{const x=(q.ax+q.bx)/2,z=(q.ay+q.by)/2,dx=q.bx-q.ax,dz=q.by-q.ay,l=hyp(dx,dz);let nx=dz/l,nz=-dx/l;if(nx*(x-cx)+nz*(z-170)<0){nx=-nx;nz=-nz}
   const zi=netz(farbe(new T.RoundedBoxGeometry(l*.86,11,3.4,2,1.2),'#ffce62'),M.lack);zi.position.set(x-nx*4,h+7,z-nz*4);zi.rotation.y=Math.atan2(nx,nz);
@@ -208,7 +207,7 @@ function wrackBild(dt,G){const o=G.ob,t=B.uhr,da=S.balls.some(b=>b.ob||b.alt),vo
  WR.auf=mix(WR.auf,o.luk?1:0,Math.min(1,dt*6));WR.klappen.forEach(q=>q.a.rotation.z=-q.k*1.45*WR.auf);WR.gk.position.set(188,OB.h+5+WR.auf*20,WR.gy-WR.auf*54);
  WR.glv+=(-WR.gl*90-WR.glv*2.2)*dt;WR.gl+=WR.glv*dt;WR.gk.rotation.set(-.35+WR.gl*.4,0,WR.gl);if(voll&&!o.luk){licht('#ffe08a',188,OB.h+18,WR.gy,54,.5+.3*Math.sin(t*9));if(da)B.strahl('#ffd23f',188,OB.h+50,WR.gy,120,1.6)}
  if(o.luk){licht('#7ee081',OB.loch.x,OB.h-6,OB.loch.y,46,.6+.35*Math.sin(t*9));if(da)B.strahl('#7ee081',OB.loch.x,OB.h+40,OB.loch.y,90,1.4)}
- WR.gm.emissiveIntensity=mix(WR.gm.emissiveIntensity,da?.4:.14,Math.min(1,dt*5));const auf=o.offen&&!G.mb;WR.tor.material.emissiveIntensity=auf?1.3+Math.sin(t*6):.05;if(auf)licht('#ffb040',44,66,192,30,.5+.25*Math.sin(t*6));
+ WR.gm.emissiveIntensity=mix(WR.gm.emissiveIntensity,da?.4:.14,Math.min(1,dt*5));B.teile.wegeBild(G,'#ffb08a','#8ff0ff');
  if(da)B.strahl('#ffe2b0',188,OB.h+70,160,170,.9)}
 
 // ---------- Luftblasen ----------
@@ -220,7 +219,7 @@ B.TH.schlBild=(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0
 B.tisch=()=>{quallenBau();schmuck();truhe();nautilusBau();anzeigen();kraken();blasenBau();wrackBau()};
 const mB=new T.Matrix4();let kitz=0,ruck=0,friss=0,spuck=0,wachS=0,schl=1;
 RP.fxHook=(n,a)=>{if(n==='glocke'){WR.glv=(Math.random()<.5?-1:1)*7;B.blitz('#ffe08a',188,150,130,1.6,.4)}else if(n==='fass'){WR.fass[a].s=1}else if(n==='luke'){WR.lat[a].s=1;B.blitz('#ffb040',WR.lat[a].x,WR.lat[a].z,120,1.6,.4)}else if(n==='oben')B.show('hoch',1.6);if(n==='kitzel'){kitz=.9;ruck=1}else if(n==='wach')B.show('hoch',1.8);else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1}};
-B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;wrackBild(dt,G);B.dunkel=mix(B.dunkel,friss>0?.75:0,Math.min(1,dt*4));
+B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;wrackBild(dt,G);B.dunkel=mix(B.dunkel,friss>0?.75:B.teile.dunkelOben(),Math.min(1,dt*4));
  // Quallen pulsieren; ein Treffer lässt sie aufleuchten und zusammenzucken
  quallen.forEach((q,i)=>{const b=q.b,f=b.flash,p=Math.sin(t*2.2+i*2);q.g.position.set(b.x,0,b.y);const s=1+f*.16;q.dom.scale.set(s+.025*p,1-f*.24-.04*p,s+.025*p);q.dom.position.y=13+p*.8;q.kern.material.emissiveIntensity=.6+.2*p+f*2.6;licht('#ff6fc0',b.x,1.2,b.y,b.r*2.3,.3+.08*p,true);if(f>.02){licht('#ff8fd0',b.x,1.4,b.y,105,f*.7,true);B.strahl('#ff6fd0',b.x,30,b.y,150,f*3);licht('#ffd0ec',b.x,24,b.y+4,34,f*.8)}});
  for(const z of ziele){const on=G.shoot[z.t.i];z.m.emissiveIntensity=mix(z.m.emissiveIntensity,on?1:0,Math.min(1,dt*10));if(on)licht('#35ffb0',z.g.position.x,14,z.g.position.z,24,.5)}

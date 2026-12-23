@@ -117,7 +117,7 @@ RP.onEvent((n,b,a,c)=>{
  // Zwischenebene: hinauf über die Rampe, Laternen anzünden, Glocke läuten
  case'oben':G.loopings++;G.ob.offen=!!RU.immer;G.ob.r=0;add(5000);say(TX.oben,{dur:TX.obenWie?1.2:2,big:true});if(RU.immer)RP.slow=1.5;if(TX.obenWie&&!G.lock&&(G.ob.wie=(G.ob.wie||0)+1)<=(RU.immer?4:3))after(1.2,()=>{if(S.balls.some(q=>q.ob))say(TX.obenWie,{dur:2.6})});sfx('win');fx('oben');modeHit('achterbahn',b.x,b.y);shot('A',b.x,b.y);if(RU.held&&G.lock)luke(true);break;
  case'obenPlus':if(G.lock)break;add(1500*a);sfx('ding');fx('obenPlus',a);if(G.mode)modeHit('riesenrad',b.x,b.y);plus(a);break;
- case'kirsche':{const k=T.oben.kreise[a];k.on=false;after(6,()=>{k.on=true});add(1500);sfx('pop');fx('kirsche',a);if(G.mode)modeHit('riesenrad',b.x,b.y);if(!G.lock)plus(1);break}
+ case'kirsche':{const k=T.oben.kreise[a];k.on=false;after(6,()=>{k.on=true});add(1500);sfx('pop');fx('kirsche',a);if(G.mode)modeHit('riesenrad',b.x,b.y);if(!G.lock)plus(RU.obenWert||1);break}
  case'schub':sfx(a?'bump':'tap');fx('schub',a);break;
  case'obenHeim':sfx('ding');fx('obenHeim');break;
  case'obenAus':G.saver=Math.max(G.saver,S.time+(T.oben.gleis?7:4));say(TX.obenZu,{dur:1.4});sfx('whoosh');fx('obenAus',b.x,b.y);break;
