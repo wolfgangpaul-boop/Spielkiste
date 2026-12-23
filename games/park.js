@@ -60,7 +60,7 @@ const huepf=e=>{e.classList.remove('hopp');void e.offsetWidth;e.classList.add('h
 
 // ==================== PARK ====================
 let ansicht='park',gebiet=0,baut=null,welt=null;
-const WELTB=a=>'welt'+(a+1);
+const WELTB=a=>'land'+(a+1);
 // Ohne 3D (kein WebGL) bleibt der Park ein gemaltes Bild mit denselben Knöpfen
 const FLACH={stand:null,flach:true,vz:0,setze(s){this.stand=s;this.bild()},bild(){$('fern').style.backgroundImage=`url(${A}park${gebiet+1}${fertig(gebiet)?'':'v'}.webp)`},zuGebiet(a){gebiet=a;this.bild()},blick(){},platz(a,k){const b=GEB[a].b[k];return{x:b[1]*innerWidth,y:b[2]*innerHeight,da:true}},baue(a,k,fn){setTimeout(fn,ruhig?1:500)},einzug(id,fn){setTimeout(fn,1)},wolkenWeg(fn){setTimeout(fn,1)},zurueck(){},get gebiet(){return gebiet}};
 function weltStand(){return{gebaut:GEB.map((_,a)=>gebaut(a).slice()),tiere:save.t,offen:jetzt()}}
@@ -79,9 +79,9 @@ function weltTakt(t){wraf=requestAnimationFrame(weltTakt);if(welt.flach||verdeck
 // Schilder an den Bauplätzen, sie wandern mit der Kamera mit
 let schild=[];
 function schilder(){const M=$('schilder');M.textContent='';schild=[];if(baut)return;const a=jetzt(),g=GEB[a];
- if(!alles())naechste(a).forEach(k=>{const[n,,,p]=g.b[k],b=document.createElement('button');b.className='platz'+(save.herz>=p?' geht':'');b.dataset.k=k;b.setAttribute('aria-label',n+' bauen, '+p+' Herzen');b.innerHTML=`<img class="hm" src="${A}bauen.webp" alt=""><span>${n}<em>${p}<img class="hz" src="${A}herz.webp" alt=""></em></span>`;b.onclick=()=>baue(a,k,b);M.append(b);schild.push({b,a,k,w:b.offsetWidth})});
+ if(!alles())naechste(a).forEach(k=>{const[n,,,p]=g.b[k],b=document.createElement('button');b.className='platz'+(save.herz>=p?' geht':'');b.dataset.k=k;b.setAttribute('aria-label',n+' bauen, '+p+' Herzen');b.innerHTML=`<span>${n}</span><i><img class="hm" src="${A}bauen.webp" alt="">${p}<img class="hz" src="${A}herz.webp" alt=""></i>`;b.onclick=()=>baue(a,k,b);M.append(b);schild.push({b,a,k,w:b.offsetWidth})});
  if(a<GEB.length-1&&!welt.flach){const z=document.createElement('div');z.className='zut';z.innerHTML='<img src="'+A+'schloss.webp" alt=""><span></span>';z.querySelector('span').textContent='Bau zuerst '+g.den+' fertig.';M.append(z);schild.push({b:z,zu:-a*600-300-185,w:z.offsetWidth,h:z.offsetHeight})}schilderHin()}
-function schilderHin(){const W=innerWidth;let vor=null;for(const s of [...schild].reverse()){const p=s.zu?welt.schirm(0,60,s.zu):welt.platz(s.a,s.k),h=s.w/2+8;if(!s.zu&&!welt.flach){if(vor!=null&&Math.abs(p.y-vor)<62)p.y=vor+(p.y<vor-20?-62:62);vor=p.y}s.b.style.visibility=p.da&&p.y-(welt.o1||0)>(s.zu?s.h/2+48:30)?'':'hidden';s.b.style.left=Math.max(h,Math.min(W-h,p.x))+'px';s.b.style.top=p.y-(welt.o1||0)+'px'}}
+function schilderHin(){const W=innerWidth;let vor=null;for(const s of [...schild].reverse()){const p=s.zu?welt.schirm(0,60,s.zu):welt.platz(s.a,s.k),h=s.w/2+8,tief=$('park').clientHeight-146+(welt.o1||0);if(!s.zu&&!welt.flach){if(p.y>tief+90)p.da=false;p.y=Math.min(p.y,tief);if(vor!=null&&Math.abs(p.y-vor)<84)p.y=vor+(p.y<vor-20||vor+84>tief?-84:84);vor=p.y}s.b.style.visibility=p.da&&p.y-(welt.o1||0)>(s.zu?s.h/2+48:84)?'':'hidden';s.b.style.left=Math.max(h,Math.min(W-h,p.x))+'px';s.b.style.top=p.y-(welt.o1||0)+'px'}}
 function titel(){if(ansicht!=='park')return;const f=gebaut(gebiet).length,n=GEB[gebiet].b.length;$('t1').textContent=GEB[gebiet].name;$('t2').textContent=!offen(gebiet)?'Noch geschlossen':f>=n?'Fertig':f+' von '+n+' gebaut'}
 // Wischen, Loslassen mit Schwung, Mausrad, zwei Finger für die Lupe, Tippen auf Tiere und Besucher
 {const P=$('park'),F=new Map();let sp=0,weg=0,knopf=false,nurS=null,zeit0=0,v=0,vt=0;const frei=()=>!baut&&!welt.flach;
@@ -92,7 +92,7 @@ function titel(){if(ansicht!=='park')return;const f=gebaut(gebiet).length,n=GEB[
  P.addEventListener('wheel',e=>{if(!frei()||Schau&&/^(schau|lauf)$/.test(Schau.modus))return;e.preventDefault();if(e.ctrlKey)welt.lupe(e.deltaY>0?1.06:.94);else{welt.auto=1;welt.zz=Math.max(welt.grenze[1],Math.min(welt.grenze[0],welt.zz+e.deltaY*.7))}},{passive:false});
  addEventListener('keydown',e=>{if(ansicht!=='park'||!frei()||Schau&&Schau.modus||document.querySelector('.overlay:not([hidden])'))return;const d=e.key==='ArrowUp'?-120:e.key==='ArrowDown'?120:0;if(d){welt.auto=1;welt.zz=Math.max(welt.grenze[1],Math.min(welt.grenze[0],welt.zz+d))}})}
 // Hintergrund für Level und Tierliste: eine Lichtung aus dem Gebiet, zu dem der Level gehört
-const quer=()=>innerWidth>innerHeight?'q':'h',lichtung=a=>`url(${A}licht-${quer()}${a+1}.webp)`;
+const quer=()=>innerWidth>innerHeight?'q':'h',lichtung=a=>`url(${A}wiese-${quer()}${a+1}.webp)`;
 const levelGebiet=n=>istLevel(n)?((n-1)/20|0)%6:jetzt();
 function hintergrund(){$('fern').style.backgroundImage=lichtung(levelGebiet(level))}
 
@@ -313,7 +313,7 @@ cv.addEventListener('pointerup',e=>{if(!zieh||e.pointerId!==zieh.id)return;const
 cv.addEventListener('pointercancel',()=>{zieh=null});
 
 // ---------- Wege ----------
-const welten=()=>[...GEB.map((w,k)=>({name:w.name,from:k*20+1,to:k*20+20,color:['#4f7a34','#2f7f86','#5f8a3a','#b5782e','#4a78a8','#2f7a4a'][k],bg:A+'welt'+(k+1)+'.webp'})),{name:'Großer Park',from:FESTE+1,to:1e9,color:'#4f7a34',bgs:[1,2,3,4,5,6].map(k=>A+'welt'+k+'.webp')}];
+const welten=()=>[...GEB.map((w,k)=>({name:w.name,from:k*20+1,to:k*20+20,color:['#4f7a34','#2f7f86','#5f8a3a','#b5782e','#4a78a8','#2f7a4a'][k],bg:A+'land'+(k+1)+'.webp'})),{name:'Großer Park',from:FESTE+1,to:1e9,color:'#4f7a34',bgs:[1,2,3,4,5,6].map(k=>A+'land'+k+'.webp')}];
 function karte(){LevelMap.open({title:'Levelkarte',worlds:welten(),stars:n=>save.stars[n]||0,max:save.max,current:save.max,totalStars:FESTE*3,special:n=>n<=FESTE&&n%10===0?{kind:'boss'}:null,onPick:n=>lade(n),onBack:()=>{if(ansicht==='park')zeigPark()},onClose:()=>{}})}
 const THEMEN=['','laub','kiste','nuss','ranke','honig','knospe','stein','eis'];
 function frei(){const f=save.fp||{};return{thema:THEMEN[f.ziel||0],rein:1,w:[6,7,8][f.gr??1],h:[7,8,9][f.gr??1],farben:[4,5,6][f.fa??1]}}
