@@ -65,8 +65,7 @@ header.bar{gap:8px}
 // Alle fünf Tische laufen mit der Flipper-Technik in games/rummel/*.js; diese Seite zeigt sonst die Tischauswahl.
 const KW_IDS0=['kirsch','meer','wueste','vulkan','rummel'],KW_READY=KW_IDS0;
 const KW_IDS=KW_IDS0;
-const KW_NEW=(()=>{try{if(sessionStorage.getItem('kw.pick')){sessionStorage.removeItem('kw.pick');return''}const q=/[?&]tisch=(\w+)/.exec(location.search);if(q&&KW_IDS.includes(q[1]))return q[1];if(/[?&]rummel/.test(location.search))return'rummel';
- const go=sessionStorage.getItem('kw.go');sessionStorage.removeItem('kw.go');return go&&KW_READY.includes(go)?go:''}catch(e){return''}})(); // sonst beginnt Kugelwirbel mit der Tischauswahl
+const KW_NEW=(()=>{try{if(sessionStorage.getItem('kw.pick')){sessionStorage.removeItem('kw.pick');return''}const go=sessionStorage.getItem('kw.go');sessionStorage.removeItem('kw.go');if(go&&KW_READY.includes(go))return go;const q=/[?&]tisch=(\w+)/.exec(location.search);if(q&&KW_IDS.includes(q[1]))return q[1];if(/[?&]rummel/.test(location.search))return'rummel';return''}catch(e){return''}})(); // sonst beginnt Kugelwirbel mit der Tischauswahl
 const KW_NEU=['meer','kirsch','vulkan','wueste','rummel'];const KW_3D=KW_NEU.includes(KW_NEW)&&!/[?&]flach/.test(location.search)&&(()=>{try{return!!document.createElement('canvas').getContext('webgl2')}catch(e){return false}})(); // Tische, die schon als 3D-Automat gebaut sind
 if(KW_NEW){window.RP_TABLE=KW_NEW;try{window.RP_FREE=JSON.parse(sessionStorage.getItem('kw.free')||'null')}catch(e){}[...(KW_NEW==='rummel'&&!KW_3D?[]:['t-'+KW_NEW+(KW_NEU.includes(KW_NEW)&&!KW_3D?'-alt':'')]),...(KW_3D?['../../lib/three.min']:[]),'core',...(KW_3D?['klang']:[]),'rules','dmd','draw',...(KW_3D?['buehne3d','teile3d',KW_NEW+'3d']:[]),...(KW_NEW==='meer'&&!KW_3D?['gast-krake']:[]),'main'].forEach(n=>{const e=document.createElement('script');e.src='rummel/'+n+'.js?t='+Math.floor(Date.now()/6e4);e.async=false;document.body.appendChild(e)})}else
 {
@@ -78,9 +77,10 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,tables
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}if(parent!==window)parent.postMessage({t:'spielkiste:save',game:'flipper',save,score:save.best},'*')};
 const fmt=n=>Math.round(n).toLocaleString('de-DE');
 const TABLES=[{name:'Kirschgarten',sub:'Gemütlich · Hilf dem Igel bei der Kirschernte'},{name:'Meeresgrund',sub:'Mittel · Bring die Krake zum Lachen'},{name:'Wüstenrallye',sub:'Schwer · Mit der Blechlok zur Oase'},{name:'Vulkan',sub:'Profi · Bring dem Drachen sein Feuer zurück'},{name:'Rummelplatz',sub:'Mittel · Mach mit Knopf die Lichter an'}];
+const KARTE=id=>id+'-karte-3d-4.webp';
 function openPick(){
  $('tlist').innerHTML=TABLES.map((t,i)=>{const id=KW_IDS[i],sp=t.sub.split(' · '),rec=(save.rec||{})[id]||(i===4&&save.tables[4])||save.tables[i]||0;
-  return `<button class="tcard ${i===save.table?'cur':''}" data-i="${i}"><span class="tin"><img src="../assets/flipper/${({meer:'meer-karte-3d-3',kirsch:'kirsch-karte-3d-1',vulkan:'vulkan-karte-3d-1',wueste:'wueste-karte-3d-1',rummel:'rummel-karte-3d-1'})[id]||id+'-karte'}.webp" alt="" draggable="false"><span class="tglass"></span><span class="tinfo"><span class="tlvl">${sp[0]}</span><b>${t.name}</b><span class="tsub">${sp[1]||''}</span><span class="trow"><span class="trec">${rec?'Rekord '+fmt(rec):'Noch kein Rekord'}</span><span class="tgo">Spielen</span></span></span></span></button>`}).join('');
+  return `<button class="tcard ${i===save.table?'cur':''}" data-i="${i}"><span class="tin"><img src="../assets/flipper/${KARTE(id)}" alt="" draggable="false"><span class="tglass"></span><span class="tinfo"><span class="tlvl">${sp[0]}</span><b>${t.name}</b><span class="tsub">${sp[1]||''}</span><span class="trow"><span class="trec">${rec?'Rekord '+fmt(rec):'Noch kein Rekord'}</span><span class="tgo">Spielen</span></span></span></span></button>`}).join('');
  $('pick').hidden=false;
  const cur=$('tlist').querySelector('.tcard.cur');if(cur)cur.scrollIntoView({inline:'center',block:'nearest'});
 }
@@ -92,7 +92,7 @@ function openFree(){
    {id:'balls',label:'Kugeln',choices:[{v:3,t:'3'},{v:5,t:'5'},{v:99,t:'Unbegrenzt'}]},
    {id:'g',label:'Tempo der Kugel',choices:[{v:.8,t:'Gemütlich'},{v:1,t:'Normal'},{v:1.15,t:'Schnell'}],def:1},
    {id:'saver',label:'Kugelretter',choices:[{v:0,t:'Normal'},{v:30,t:'Lange',sub:'30 Sekunden je Kugel'}]},
-   {id:'t',label:'Tisch',pics:true,choices:TABLES.map((t,i)=>({v:i,t:t.name,img:'../assets/flipper/'+KW_IDS[i]+'-karte.webp',bg:'#2a1a3a'}))}],
+   {id:'t',label:'Tisch',pics:true,choices:TABLES.map((t,i)=>({v:i,t:t.name,img:'../assets/flipper/'+KARTE(KW_IDS[i]),bg:'#2a1a3a'}))}],
   onStart:v=>{save.fp=v;play(v.t,{balls:v.balls,g:v.g,saver:v.saver})}});
 }
 $('pfree').onclick=()=>{Sound.play('tap');openFree()};
