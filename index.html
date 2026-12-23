@@ -255,13 +255,19 @@ html.xmas .tage .tile:not(.ok) span.z{color:#fff4de}
 #meld.on{opacity:1;transform:translate(-50%,0)}
 #meld .plus{color:#7a4e0c;white-space:nowrap;font-weight:800}
 @media (prefers-reduced-motion:reduce){#rang .rb u,#meld{transition:none}#rang.auf .coin{animation:none}}
+
+/* ---------- Kopfleiste passend zu den Spielkacheln (Vorschlag 23.12.) ---------- */
+.brand img{width:48px;height:48px;border-radius:26%;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+/* Pokal: nicht ein zweiter Goldknopf (DESIGN.md: ein Goldknopf je Ansicht), sondern dunkle Münze mit Goldrand und goldenem Pokal */
+#best,html.xmas #best{background:radial-gradient(circle at 50% 35%,#2a3550,#141b2e 70%);color:#f0cf84;box-shadow:inset 0 0 0 2px rgba(233,199,122,.75),inset 0 2px 0 rgba(255,255,255,.12),0 6px 14px rgba(0,0,0,.4)}
+#best:active{transform:scale(.94)}
 </style>
 <script>{const d=new Date(),m=d.getMonth(),t=d.getDate();if(/[?&#]xmas/.test(location.href)||m===11||(m===0&&t<=6))document.documentElement.classList.add('xmas')}</script>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas><div id="xdeco" aria-hidden="true"></div>
 <header class="top"><div>
-<div class="toprow"><div class="brand"><img src="art-kiste.webp" alt=""><span>Spielkiste</span></div><button id="who"><span class="av" id="whoav">?</span><span id="whoname">Wer spielt?</span></button><button class="btn" id="best" aria-label="Bestenliste"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A5 5 0 0 1 7 9V7zm11 0v2c0 .3 0 .6-.2.8A2 2 0 0 0 18 8V7z"/></svg></button></div>
+<div class="toprow"><div class="brand"><img src="art/kachel/kiste.webp" alt=""><span>Spielkiste</span></div><button id="who"><span class="av" id="whoav">?</span><span id="whoname">Wer spielt?</span></button><button class="btn" id="best" aria-label="Bestenliste"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm-1 4v1a2 2 0 0 0 1.2 1.8A5 5 0 0 1 7 9V7zm11 0v2c0 .3 0 .6-.2.8A2 2 0 0 0 18 8V7z"/></svg></button></div>
 <div class="hello"><div class="xkick">Frohe Weihnachten</div><h1 id="hello">Hallo!</h1><p id="frage">Was spielen wir heute?</p><button id="rang" hidden></button></div>
 </div></header>
 <main id="list"></main>
@@ -442,6 +448,11 @@ function naechste(){const m=meldungen.shift(),e=$('meld');if(!m){meldAn=false;re
  setTimeout(()=>{e.innerHTML=m[0];e.classList.add('on');kling(m[1]);setTimeout(()=>{e.classList.remove('on');setTimeout(naechste,400)},2800)},900)}
 let actx=null;
 function kling(f){if((LS.get('spielkiste.sound',{})||{}).mode===2)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();f.forEach((h,i)=>{const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime+.03+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.11,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.65)})}catch(e){}}
+// Leises Holzklopfen beim Antippen von Kacheln und Knöpfen der Startseite (wie die Knöpfe in den Spielen)
+function klopf(hoch){if((LS.get('spielkiste.sound',{})||{}).mode===2)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume();const t=actx.currentTime+.005,f=(hoch?560:420)*(0.96+Math.random()*.08);
+ const o=actx.createOscillator(),g=actx.createGain(),bp=actx.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.03);bp.type='bandpass';bp.frequency.value=f*2;bp.Q.value=1.2;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(bp).connect(g).connect(actx.destination);o.start(t);o.stop(t+.14)}catch(e){}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.game,#best,#who,.btn,.pbtn,.gpick button,.bmodes button');if(b&&!document.body.classList.contains('playing'))klopf(b.matches('.hero,.btn'))},{passive:true});
 // Stand der Sterne vor der letzten Meldung aus dem Spiel, damit ein Aufstieg sofort gemeldet werden kann
 let stand=null;
 const merkStand=()=>{stand=profiles[me]?{id:me,n:sterneVon(me,profiles[me])}:null};
