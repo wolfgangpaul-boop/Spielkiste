@@ -256,29 +256,33 @@ const cam=RP.cam;let vh=800,breit=0,hoehe=0,dpr=1;const maxY=0,UNT=HT-3,HI=Y0-25
 function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const[ng,fv]=BLICK[w/h<.68?1:0];kam.fov=fv;const v=new T.Vector3(),pr=(x,y,z)=>v.set(x,y,z).project(kam);
  const setz=(d,z=0)=>{kam.position.set(MX0,d*Math.cos(NEIG),d*Math.sin(NEIG)+z);kam.rotation.set(-PI/2+NEIG,0,0);kam.updateProjectionMatrix();kam.updateMatrixWorld()};
  // Unterkante der Platte an den unteren Bildrand schieben
- const unten=d=>{let a=-900,b=900;for(let i=0;i<30;i++){const z=(a+b)/2;setz(d,z);if(pr(MX0,0,UNT).y<-1)a=z;else b=z}};
+ let rand=UNT;const unten=d=>{let a=-900,b=900;for(let i=0;i<30;i++){const z=(a+b)/2;setz(d,z);const q=pr(MX0,0,rand);if(q.y<-1||q.z>1)a=z;else b=z}};
  const oben=()=>Math.max(pr(MX0,OBEN,HI).y,-1);
  const passt=()=>{let lo=300,hi=6000;for(let i=0;i<26;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR,20,(HT+Y0)/2).x<1&&pr(397,0,HT-30).x<1&&oben()<1)hi=d;else lo=d}unten(hi);return 1-oben()};
  for(NEIG=ng;passt()>.012&&NEIG>.24;)NEIG-=.02;
- qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));vh=HT;
- // Ansicht nah: gleiche Neigung, näher dran. Gemerkt werden Kamerahöhe und die Grenzen, zwischen denen das Bild der Kugel folgt
- const G0={y:kam.position.y,zo:kam.position.z,zu:kam.position.z,xr:0},z=w/h<.68?1.34:1.5,d=kam.position.y/Math.cos(NEIG)/z;unten(d);const zu=kam.position.z;let a=zu-1500,b=zu;for(let i=0;i<30;i++){const m=(a+b)/2;kam.position.z=m;kam.updateMatrixWorld();if(pr(MX0,OBEN,HI).y<1)a=m;else b=m}
- kam.position.z=zu;kam.updateMatrixWorld();let xr=0;while(xr<120&&pr(MX0+BR-xr,20,(HT+Y0)/2+120).x>1)xr+=2;
- kam.userData={ganz:G0,nah:{y:d*Math.cos(NEIG),zo:Math.min(a,zu),zu,xr}};
- // Ansicht flach: unten steht man wie vor dem echten Automaten. Geht die Kugel hinauf, beugt man sich darüber, dann gilt der steilere Blick der Ansicht nah.
- // Eine Haltung ist: Blickpunkt auf der Platte c, sichtbare Höhe dort g, Neigung n, Öffnung f. So lässt sich dazwischen ohne Sprung überblenden
- if(B3.ansicht==='flach'){const halt=(y,z,n,f)=>({c:z-y*Math.tan(n),g:2*y/Math.cos(n)*Math.tan(f*PI/360),n,f}),K=kam.userData,hoch=w/h<.68;K.steil=halt(G0.y,G0.zu,NEIG,fv);K.oben=halt(K.nah.y,K.nah.zo,NEIG,fv);
-  NEIG=hoch?.84:.94;kam.fov=hoch?42:38;passt();K.ganzF=halt(kam.position.y,kam.position.z,NEIG,kam.fov);const e=kam.position.y/Math.cos(NEIG)/(hoch?1.5:1.42);unten(e);K.unten=halt(kam.position.y,kam.position.z,NEIG,kam.fov);
-  let x=0;while(x<120&&pr(MX0+BR-x,20,(HT+Y0)/2+120).x>1)x+=2;K.xrF=x}
+ vh=HT;
+ // Haltungen der Kamera: Blickpunkt auf der Platte c, sichtbare Höhe dort g, Neigung n, Öffnung f, dazu der Spielraum zur Seite x. So lässt sich zwischen allen ohne Sprung überblenden
+ const hoch=w/h<.68,K=kam.userData={},halt=(x=0)=>({c:kam.position.z-kam.position.y*Math.tan(NEIG),g:2*kam.position.y/Math.cos(NEIG)*Math.tan(kam.fov*PI/360),n:NEIG,f:kam.fov,x});
+ const seite=(rand,z)=>{let x=0;while(x<150&&pr(rand-x,20,z).x>1)x+=2;return x},mitteZ=(HT+Y0)/2+120;
+ K.ganz=halt();
+ // Ansicht nah: gleiche Neigung, näher dran. Am PC stehen auf der Schürze keine Hinweise zum Tippen, dort endet das Bild gleich unter den Flippern
+ {const d=kam.position.y/Math.cos(NEIG)/(hoch?1.34:1.5);rand=RP.wide?HT-40:UNT;unten(d);const zu=kam.position.z;K.nah=halt(seite(MX0+BR,mitteZ));let a=zu-1500,b=zu;for(let i=0;i<30;i++){const m=(a+b)/2;kam.position.z=m;kam.updateMatrixWorld();if(pr(MX0,OBEN,HI).y<1)a=m;else b=m}kam.position.z=Math.min(a,zu);K.oben=halt(K.nah.x)}
+ // Ansicht flach: Blick wie am echten Automaten. Am Handy so steil, dass der Tisch oben bis an die Kopfleiste reicht
+ const flach=(zoom,r)=>{NEIG=hoch?.84:.94;kam.fov=hoch?42:38;rand=UNT;passt();const e=kam.position.y/Math.cos(NEIG)/zoom;rand=r;unten(e);while(!RP.wide&&oben()<.98&&NEIG>.6){NEIG-=.01;unten(e)}};
+ flach(hoch?1.5:RP.wide?1.25:1.42,RP.wide?HT-50:UNT);K.flach=halt(seite(MX0+BR,mitteZ));
+ // Abschuss: in jeder Ansicht flach am Tisch, die Abschussbahn ganz im Bild. Danach schwenkt die Kamera in die gewählte Ansicht
+ flach(RP.wide?1:1.22,UNT);K.start=halt(seite(402,HT-24));
  fahrt.neu=true}
-// Das Bild folgt der Kugel nur in der oberen Tischhälfte. Unten steht es still, damit man in Ruhe zielen kann. Beim Abschuss, bei mehreren Kugeln und im Becherspiel geht es auf den ganzen Tisch zurück
-const fahrt={k:0,vk:0,u:1,vu:0,x:0,vx:0,q:0,vq:0,neu:true},HK=['c','g','n','f'];
-function kamera(dt){const G=RP.G,K0=kam.userData.ganz,K1=kam.userData.nah;cam.y=0;RP.tour=null;if(cam.shake>0){cam.sx=(Math.random()-.5)*cam.shake;cam.sy=(Math.random()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-dt*30)}else cam.sx=cam.sy=0;
- const im=S.balls.filter(b=>b.st!=='lost'),b=im[0],nah=B3.ansicht!=='ganz'&&!G.mb&&!G.cup&&im.length<2&&G.state!=='over'&&!(b&&b.st==='plunger')?1:0;let zu=1,zx=0;
- if(b&&b.st!=='plunger'){zu=b.ob||b.alt?0:sst(120,420,b.y);zx=cl((b.x-188)/150,-1,1)}else if(b)zx=1;
- const ruhig=!b||b.st==='plunger'||G.state==='over'?1:0;if(fahrt.neu){fahrt.neu=false;Object.assign(fahrt,{k:nah,vk:0,u:zu,vu:0,x:zx,vx:0,q:ruhig,vq:0})}
- const feder=(w,v,ziel,s)=>{const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){fahrt[v]+=((ziel-fahrt[w])*s*s-2*s*fahrt[v])*h;fahrt[w]+=fahrt[v]*h}};feder('k','vk',nah,3.4);feder('u','vu',zu,9);feder('x','vx',zx,3.2);
- if(B3.ansicht==='flach'){feder('q','vq',ruhig,3.4);const K=kam.userData,P={},u=cl(fahrt.u,0,1);for(const i of HK)P[i]=mix(mix(K.steil[i],K.ganzF[i],fahrt.q),mix(K.oben[i],K.unten[i],u),fahrt.k);const d=P.g/2/Math.tan(P.f*PI/360);kam.fov=P.f;kam.updateProjectionMatrix();kam.rotation.x=-PI/2+P.n;qB.setFromEuler(kam.rotation);kam.position.set(MX0+mix(K1.xr,K.xrF,u)*fahrt.k*cl(fahrt.x,-1,1)+cam.sx,d*Math.cos(P.n),P.c+d*Math.sin(P.n)+cam.sy)}else{const k=fahrt.k;kam.position.y=mix(K0.y,K1.y,k);kam.position.x=MX0+K1.xr*k*cl(fahrt.x,-1,1)+cam.sx;kam.position.z=mix(K0.zu,mix(K1.zo,K1.zu,cl(fahrt.u,0,1)),k)+cam.sy}
+// Das Bild folgt der Kugel nur in der oberen Tischhälfte. Unten steht es still, damit man in Ruhe zielen kann. Bei mehreren Kugeln und im Becherspiel geht es auf den ganzen Tisch zurück
+const fahrt={k:0,vk:0,u:1,vu:0,x:0,vx:0,q:1,vq:0,neu:true};
+function kamera(dt){const G=RP.G,K=kam.userData,P={},a=B3.ansicht;cam.y=0;RP.tour=null;if(cam.shake>0){cam.sx=(Math.random()-.5)*cam.shake;cam.sy=(Math.random()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-dt*30)}else cam.sx=cam.sy=0;
+ const im=S.balls.filter(b=>b.st!=='lost'),b=im[0],start=G.state==='plunge'?1:0,nah=a!=='ganz'&&!G.mb&&!G.cup&&im.length<2&&G.state!=='over'?1:0;let zu=1,zx=0;
+ if(b&&b.st!=='plunger'){zu=b.ob||b.alt?0:sst(120,420,b.y);zx=cl((b.x-188)/150,-1,1)}
+ if(fahrt.neu){fahrt.neu=false;Object.assign(fahrt,{k:nah,vk:0,u:zu,vu:0,x:zx,vx:0,q:start,vq:0})}
+ const feder=(w,v,ziel,s)=>{const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){fahrt[v]+=((ziel-fahrt[w])*s*s-2*s*fahrt[v])*h;fahrt[w]+=fahrt[v]*h}};feder('k','vk',nah,3.4);feder('u','vu',zu,9);feder('x','vx',zx,3.2);feder('q','vq',start,4.2);
+ const u=cl(fahrt.u,0,1),q=cl(fahrt.q,0,1),unten=a==='flach'?K.flach:K.nah;for(const i in K.ganz)P[i]=mix(mix(K.ganz[i],mix(K.oben[i],unten[i],u),fahrt.k),K.start[i],q);
+ const d=P.g/2/Math.tan(P.f*PI/360);if(kam.fov!==P.f){kam.fov=P.f;kam.updateProjectionMatrix()}kam.rotation.set(-PI/2+P.n,0,0);qB.setFromEuler(kam.rotation);
+ kam.position.set(MX0+P.x*mix(cl(fahrt.x,-1,1),1,q)+cam.sx,d*Math.cos(P.n),P.c+d*Math.sin(P.n)+cam.sy);
  key.target.position.set(W/2,0,(HT+Y0)/2);key.position.set(W/2-260,640,(HT+Y0)/2-300);const s=key.shadow.camera;if(!s._v){s._v=1;s.left=-300;s.right=300;s.top=470-Y0/2;s.bottom=-470+Y0/2;s.near=100;s.far=1500;s.updateProjectionMatrix()}}
 B3.ansichtSetzen=a=>{B3.ansicht=a;if(breit)sicht(breit,hoehe)};
 B3.kam=kam;

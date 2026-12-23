@@ -22,19 +22,18 @@ body{display:flex;flex-direction:column;background:#0b0620;color:#fff;overflow:h
 @keyframes rpban{0%{opacity:0;transform:scale(.4) rotate(-4deg)}14%{opacity:1;transform:scale(1.08) rotate(1deg)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.1) translateY(-14px)}}
 .rprules{text-align:left;font-size:16px;line-height:1.35;margin:0 0 14px;padding-left:20px;color:var(--ink)}.rprules li{margin:5px 0}
 .rpcol{display:grid;gap:10px}
-/* Am PC: Tisch groß in der Mitte, links Punktanzeige und Aufträge, rechts Regeln und Tasten */
-.rpside{display:none}
-body.wide{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background-size:cover;background-position:center}
-body.wide:before{content:"";position:fixed;inset:0;background:inherit;filter:blur(18px) brightness(.38) saturate(1.1);transform:scale(1.1);z-index:-1}
-body.wide #rphead{grid-column:1;grid-row:1;background:none;box-shadow:none;padding:22px 22px 8px}
-body.wide #rpdmd{max-width:560px}
-body.wide #stage{grid-column:2;grid-row:1/3;width:min(77vh,52vw);box-shadow:0 0 0 3px #1c0f06,0 0 0 9px #5b3212,0 0 0 12px #1c0f06,0 20px 60px rgba(0,0,0,.7)}
-body.wide .rpside{display:block;overflow:auto;padding:14px 26px 22px;font:600 17px/1.4 var(--font);color:#fff1d0}
-body.wide #rpl{grid-column:1;grid-row:2}body.wide #rpr{grid-column:3;grid-row:1/3;align-self:center}
-.rpside .keys{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;font-size:16px}.rpside .keys .rpkey{justify-self:start}
-.rpside h3{font:800 22px/1.1 var(--disp);color:#ffd23f;margin:14px 0 8px;letter-spacing:.5px}
-.rpside .card{background:rgba(20,10,4,.62);border:2px solid rgba(255,210,120,.28);border-radius:16px;padding:12px 16px;margin:0 auto 14px;max-width:520px}
-.rpside ul{margin:0;padding-left:20px}.rpside li{margin:5px 0}
+/* Am PC: Punktanzeige, Zurück und Menü sitzen als Kopfteil mittig auf dem Tisch, sonst steht nichts im Bild. Aufträge und Tasten zeigt die Pause */
+.rpinfo,#rptasten{display:none}
+body.wide #rphead{align-self:center;width:max-content;padding:8px 14px;border-radius:0 0 18px 18px}
+body.wide .rpdm{flex:none;width:clamp(210px,33vh,400px)}
+body.wide #stage{align-self:center;width:min(100vw,190vh)}
+body.wide:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 70vh 95vh at 50% 55%,rgba(6,5,16,.1),rgba(6,5,16,.86) 100%)}
+body.wide #menu .box{width:min(860px,94vw);max-width:none;max-height:94vh;box-sizing:border-box;overflow:auto}
+body.wide #menu .rpzwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:center}
+body.wide .rpinfo{display:block;text-align:left;font:600 17px/1.4 var(--font)}
+.rpinfo .keys{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;align-items:center;margin-top:14px}.rpinfo .keys .rpkey{justify-self:start}
+/* Beim allerersten Spiel am PC stehen die Tasten kurz unten im Bild */
+body.wide #rptasten{position:fixed;right:calc(50% + 58vh);top:50%;z-index:4;display:grid;grid-template-columns:auto auto;gap:14px 12px;align-items:center;white-space:nowrap;font:600 18px/1.3 var(--font);text-shadow:0 2px 6px rgba(0,0,0,.8);pointer-events:none;transition:opacity .8s}#rptasten .rpkey{justify-self:end}@media(max-aspect-ratio:155/100){body.wide #rptasten{display:none}}body.wide #rptasten[hidden]{display:none}#rptasten.weg{opacity:0}
 .rpjob{display:flex;align-items:center;gap:10px;margin:6px 0;opacity:.6}.rpjob.on{opacity:1}.rpjob.now{opacity:1;color:#ffd23f}
 .rpjob i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,241,208,.6);display:grid;place-items:center;font:800 14px/1 var(--font);font-style:normal}.rpjob.on i{background:#7ee081;border-color:#7ee081;color:#12301a}
 .rpkey{display:inline-block;min-width:26px;padding:2px 7px;margin:0 2px;border-radius:7px;background:#f6d29a;color:#5a2e0c;font:800 14px/1.4 var(--font);text-align:center;box-shadow:0 2px 0 #8e5522}
@@ -60,18 +59,16 @@ html.t3 body .overlay .box .btn:active{transform:translateY(2px)!important;filte
 .t3 #banner{color:#ffe08a;-webkit-text-stroke:0;text-shadow:0 1px 0 #d9962c,0 2px 0 #b06f14,0 3px 0 #7d4a08,0 5px 10px rgba(0,10,18,.9),0 0 34px rgba(255,170,60,.45)}
 .t3 #pausehint{background:rgba(1,14,22,.6);color:#ffe08a}
 .t3 .splash .blink{border:0!important;border-radius:32px!important;padding:16px 30px!important;border-image:${U('taste-rot')} 108 fill/29px!important;background:none!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 3px rgba(80,0,0,.8)!important}
-.t3 body.wide{background:url(../${(TH.d3||{}).pc||'art/tiefe/riff.webp'}) center/cover!important}.t3 body.wide:before{filter:blur(14px) brightness(.42) saturate(1.1)}
-.t3 body.wide #rphead{border-image:none;background:none;box-shadow:none;padding:24px 22px 10px}
-.t3 body.wide #stage{box-shadow:none}
-.t3 .rpside .card{border:0;border-image:${U('tafel')} 96 fill/28px;background:none;padding:26px 28px;border-radius:26px;filter:drop-shadow(0 14px 22px rgba(0,6,10,.6))}
-.t3 .rpside h3{color:#ffe3a0}.t3 .rpjob.now{color:#ffd98a}.t3 .rpjob{opacity:.85}.t3 .rpjob.on i{background:#ffc94d;border-color:#ffc94d;color:#4a2608}
+.t3 body.wide{background:url(../${(TH.d3||{}).pc||'art/tiefe/riff.webp'}) center/cover!important}
+.t3 body.wide #rphead{padding:9px 14px 10px;gap:10px;margin-bottom:-6px}
+.t3 body.wide .rpdm{max-width:none}
+.t3 .rpjob.now{color:#ffd98a}.t3 .rpjob{opacity:.85}.t3 .rpjob.on i{background:#ffc94d;border-color:#ffc94d;color:#4a2608}
 .t3 .rpkey{background:none;border-image:${U('taste-blau')} 108 fill/15px;color:#fff;box-shadow:none;padding:6px 14px;text-shadow:0 1px 2px rgba(0,30,40,.9);filter:drop-shadow(0 2px 2px rgba(0,10,16,.5))}`}
 document.head.appendChild(css);if(TH.C&&TH.C.clear&&!RP.b3)document.body.style.background=TH.C.clear;
 document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Tischauswahl"><i class="ar" aria-hidden="true"></i></button><div class="rpdm"><canvas id="rpdmd" aria-label="Punktanzeige"></canvas></div><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
-<aside class="rpside" id="rpl"><div class="card"><h3 style="margin-top:0" id="rptitle"></h3><div id="rpsub" style="opacity:.8;margin-bottom:6px"></div><div id="rpjobs"></div><div id="rpstat" style="margin-top:8px"></div></div></aside>
 <main id="stage"><canvas id="cv"></canvas><div id="banner"></div></main>
-<aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><div class="keys"><span class="rpkey">← oder A</span><span>linker Flipper</span><span class="rpkey">→ oder L</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">↑</span><span>rütteln</span>${RP.b3?'<span class="rpkey">V</span><span>Ansicht</span>':''}<span class="rpkey">Esc</span><span>Pause, Regeln</span></div></div></aside>
-<div class="overlay" id="menu" hidden><div class="box"><h2>Pause</h2><p id="menurec"></p><div class="rpcol"><button class="btn big" id="mgo">Weiter</button><button class="btn" id="mans"></button><button class="btn" id="mrules">So geht's</button><div class="row"><button class="btn" id="msnd"></button><button class="btn" id="mtab">Anderer Tisch</button><button class="btn" id="mnew">Neu</button></div></div></div></div>
+<div id="rptasten" hidden><span class="rpkey">←</span><span>linker Flipper</span><span class="rpkey">→</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">Esc</span><span>Pause</span></div>
+<div class="overlay" id="menu" hidden><div class="box"><h2>Pause</h2><p id="menurec"></p><div class="rpzwei"><div class="rpcol"><button class="btn big" id="mgo">Weiter</button><button class="btn" id="mans"></button><button class="btn" id="mrules">So geht's</button><div class="row"><button class="btn" id="msnd"></button><button class="btn" id="mtab">Anderer Tisch</button><button class="btn" id="mnew">Neu</button></div></div><div class="rpinfo"><div id="rpjobs"></div><div id="rpstat" style="margin-top:8px"></div><div class="keys"><span class="rpkey">← oder A</span><span>linker Flipper</span><span class="rpkey">→ oder L</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">↑</span><span>rütteln</span>${RP.b3?'<span class="rpkey">V</span><span>Ansicht</span>':''}<span class="rpkey">Esc</span><span>Pause</span></div></div></div></div></div>
 <div class="overlay" id="rules" hidden><div class="box"><h2>So geht's</h2><ul class="rprules">${(TH.help||HELP).map(t=>"<li>"+t+"</li>").join("")}</ul><button class="btn big" id="rok">Alles klar</button></div></div>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" id="oother">Anderer Tisch</button><button class="btn big" id="oagain">Nochmal</button></div></div></div>`;
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d'),stage=$('stage'),dm=$('rpdmd'),dg=dm.getContext('2d');
@@ -105,13 +102,11 @@ function dmdDraw(dt){const b=RP.dmdFrame(dt),d=img.data;for(let i=0;i<b.length;i
  dg.imageSmoothingEnabled=true;dg.globalCompositeOperation='lighter';dg.globalAlpha=.32;dg.drawImage(small,0,0,dm.width,dm.height);dg.globalAlpha=1;dg.globalCompositeOperation='source-over'}
 
 // ----- Größe -----
-// PC-Ansicht: breites Fenster. Seitenleisten zeigen Aufträge, Stand, Tasten und Regeln.
+// PC-Ansicht: breites Fenster. Aufträge, Stand und Tasten stehen neben den Knöpfen der Pause
 function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!==RP.wide){RP.wide=w;document.body.classList.toggle('wide',w);if(w&&!RP.b3)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
-let sideKey='';function sideUpd(){if(!RP.wide)return;const M=RP.MODES||[],k=G.done.join('')+(G.mode?G.mode.i:'-')+G.ball+G.mult+(save.rec[ID]||0);if(k===sideKey)return;sideKey=k;
- $('rptitle').textContent=TH.title||'Rummelplatz';$('rpsub').textContent=TH.sub||'Mach die Lichter an';
+function infoUpd(){const M=RP.MODES||[];
  $('rpjobs').innerHTML=M.slice(0,4).map((m,i)=>'<div class="rpjob'+(G.done[i]?' on':'')+(G.mode&&G.mode.i===i?' now':'')+'"><i>'+(G.done[i]?'<b class="ic ic-check"></b>':'')+'</i>'+(m.intro||m.name)+'</div>').join('');
- $('rpstat').innerHTML='Kugel <b>'+(RP.BALLS>9?G.ball:Math.min(RP.BALLS,G.ball))+'</b>'+(RP.BALLS>9?'':' von '+RP.BALLS)+' &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b><br>Rekord <b>'+(save.rec[ID]||0).toLocaleString('de-DE')+'</b>'}
-setInterval(sideUpd,400);
+ $('rpstat').innerHTML='Kugel <b>'+(RP.BALLS>9?G.ball:Math.min(RP.BALLS,G.ball))+'</b>'+(RP.BALLS>9?'':' von '+RP.BALLS)+' &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b>'}
 function fit(){wideCheck();const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const d=window.Perf?Perf.dpr(3):Math.min(devicePixelRatio||1,3);if(RP.b3)cv.width=cv.height=8;else{cv.width=Math.round(w*d);cv.height=Math.round(h*d)}RP.prerender(w,h,d);dmdFit()}
 new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(()=>{fit()});
 
@@ -163,8 +158,10 @@ addEventListener('blur',()=>{tasten.clear();keys.up=false;if(pulling)cancelPull(
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 
 // ----- Menü -----
-function openMenu(){pause(true);$('menurec').textContent='Rekord: '+RP.fmt(save.rec[ID]||0)+' Punkte';$('menu').hidden=false}
-function begin(){if(!imSpiel())try{history.pushState({kwTisch:1},'')}catch(e){}$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;MUS.on=true;MUS.want='main';musWake();RP.newGame();RP.tour={t:0,dur:9}}
+function openMenu(){pause(true);$('menurec').textContent='Rekord: '+RP.fmt(save.rec[ID]||0)+' Punkte';infoUpd();$('menu').hidden=false}
+// Beim allerersten Spiel am PC zeigt ein Streifen unten die Tasten und verschwindet von selbst
+function tastenZeig(){if(!RP.wide||!RP.kbd||save.tastenGesehen)return;save.tastenGesehen=1;store();const e=$('rptasten');e.hidden=false;setTimeout(()=>e.classList.add('weg'),9000);setTimeout(()=>e.remove(),10000)}
+function begin(){if(!imSpiel())try{history.pushState({kwTisch:1},'')}catch(e){}$('over').hidden=true;$('menu').hidden=true;paused=false;started=true;MUS.on=true;MUS.want='main';musWake();RP.newGame();RP.tour={t:0,dur:9};tastenZeig()}
 const other=()=>{saveProgress();try{sessionStorage.removeItem('kw.free');sessionStorage.setItem('kw.pick','1')}catch(e){}location.reload()};
 $('rpmenu').onclick=openMenu;$('mgo').onclick=()=>{$('menu').hidden=true;paused=false};
 $('mrules').onclick=()=>{$('rules').hidden=false};$('rok').onclick=()=>{$('rules').hidden=true};
