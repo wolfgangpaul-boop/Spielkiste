@@ -52,7 +52,7 @@ window.Scene=(()=>{let img=null,cur='',crop=null;const de=document.documentEleme
   get ready(){return!!(img&&img.naturalWidth)},get url(){return img&&img.naturalWidth?img.src:''},
   cover(el){if(!img||!img.naturalWidth)return null;const g=geo(),r=el?el.getBoundingClientRect():{left:0,top:0};return{x:g.x-r.left,y:g.y-r.top,w:g.w,h:g.h}}}})();
 // „Neu“ in der unteren Leiste braucht einen zweiten Tipp, damit niemand aus Versehen sein Level verliert.
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('footer .btn,footer .tb');if(!b)return;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('footer .btn,footer .tb');if(!b||'gleich'in b.dataset)return; // data-gleich: das Spiel kann „Neu“ selbst zurücknehmen
  if(b.dataset.armed){clearTimeout(+b.dataset.armed);delete b.dataset.armed;b.classList.remove('armed');const t=b.__lbl;if(t)t[0].nodeValue=t[1];return}
  const tn=[...b.childNodes].filter(n=>n.nodeType===3&&n.nodeValue.trim()).pop();if(!tn||!/^Neu( starten)?$/.test(tn.nodeValue.trim()))return;
  e.stopImmediatePropagation();e.preventDefault();b.__lbl=[tn,tn.nodeValue];tn.nodeValue='Sicher?';b.classList.add('armed');
