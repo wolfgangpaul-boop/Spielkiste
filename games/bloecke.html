@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Ein Puzzle mit fallenden Blöcken aus vier Steinen im Holzspielzeug-Look: Blöcke schieben, drehen und festhalten, volle Reihen verschwinden mit Funkeln. Mit großen Knöpfen, Wischsteuerung, drei Vorschausteinen, Halten-Fach, Schattenstein, Kombos, steigendem Tempo und Startlevel-Auswahl.">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
-<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script><script src="../titel.js"></script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script><script src="../titel.js"></script><script src="../hilfe.js"></script>
 <style>
 html{--scene-tint:rgba(0,0,0,.18)}
 body{display:flex;flex-direction:column;background:#2a1543;color:#fff;overflow:hidden}
@@ -64,6 +64,7 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 .mode em{background:none;color:#ffd56a;padding:0;font-size:15px}.mode.on img{outline:3px solid #ffc83a;outline-offset:3px}
 @media(max-width:360px){.mode img{width:104px;height:92px}.mode b{font-size:21px}.mode small{font-size:15px}}
 @media(max-width:380px){#pend{padding-left:10px;padding-right:10px}}
+#sogehts{margin:0 6px 0 8px;width:auto;padding:0 16px;font-size:17px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -77,7 +78,7 @@ footer #bh.used{filter:saturate(.25) brightness(.85)}
 <div class="overlay" id="over" hidden><div class="box"><h2 id="overh">Spiel vorbei</h2><div class="rec" id="overrec" hidden>Neuer Rekord!</div><div class="stats" id="stats"></div><div class="row"><button class="btn" id="omodes">Spielart</button><button class="btn big" id="again">Nochmal</button></div></div></div>
 <div class="overlay" id="levels" hidden><div class="box"><h2>Startlevel</h2><p>Je höher, desto schneller.</p><div class="lvgrid" id="lvgrid"></div><button class="btn" id="lvclose">Schließen</button></div></div>
 <div class="overlay" id="pause" hidden><div class="box"><h2>Pause</h2><p id="pmode"></p><div class="col"><button class="btn big" id="pgo">Weiter</button><button class="btn" id="pnew">Neu starten</button><button class="btn" id="pmodes">Andere Spielart</button><button class="btn" id="plv">Startlevel wählen</button><button class="btn" id="pend">Beenden und auswerten</button></div></div></div>
-<div class="modescreen" id="modes" hidden><header class="bar"><button class="btn" id="mclose"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Blockregen</b></div><span class="pill" id="mpill"></span></header><div class="modes" id="modelist"></div></div>
+<div class="modescreen" id="modes" hidden><header class="bar"><button class="btn" id="mclose"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Blockregen</b></div><span class="pill" id="mpill"></span><button class="btn gs-hilfe" id="sogehts" type="button">So geht’s</button></header><div class="modes" id="modelist"></div></div>
 
 <script>
 {
@@ -546,7 +547,23 @@ $('plv').onclick=()=>{$('pause').hidden=true;openLevels()};
 $('pgo').onclick=resume;$('pnew').onclick=()=>{$('pause').hidden=true;mode==='tasks'?(start(task,'tasks'),dailyRun&&(banner.s='Tagesaufgabe')):start(startLevel)};
 const goHome=()=>{if(mode==='marathon'&&state!=='idle'&&state!=='over'&&score>save.best){save.best=score;store()}if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 $('back').onclick=()=>{Sound.play('tap');if(state==='play'||state==='clear')pause();modesHome=true;showModes()}; // Zurück im Spiel: zu den Spielarten, von dort zur Spielkiste
-Zurueck.an({tiefe:()=>!$('modes').hidden&&modesHome&&!FreePlay.isOpen?1:2,schritt:()=>{const b=document.querySelector('.lm:not(.lm-out) .lm-back');(b||($('modes').hidden?$('back'):$('mclose'))).click()}});
+// ---------- Anleitung zum Nachschlagen: kurze Aufnahmen aus dem Spiel ----------
+const szene=(film,n,t)=>({film:'../art/hilfe/bloecke-'+film+'.webp',t,n});
+$('sogehts').onclick=()=>{Sound.play('tap');Hilfe.open({bg:'../art/bloecke/holzkiste.webp',hoch:1.09,teile:[
+ {ueber:'Bedienung'},
+ szene('schieben','Schieben','Wische unten nach links oder rechts. Der Stein geht mit. Direkt auf dem Spielfeld geht es genauso.'),
+ szene('drehen','Drehen','Tippe kurz auf den Knopf in der Mitte. Mit jedem Tippen dreht sich der Stein weiter.'),
+ szene('fallen','Fallen lassen','Wische unten nach unten oder tippe auf „Fallen“. Die hellen Umrisse zeigen, wo der Stein landet.'),
+ szene('maus','Mit der Maus','Der Stein folgt der Maus. Ein Klick dreht ihn, ein Rechtsklick lässt ihn fallen. Mit den Pfeiltasten und der Leertaste geht es auch.'),
+ {ueber:'Das Ziel'},
+ szene('reihe','Volle Reihen','Ist eine Reihe ganz voll, verschwindet sie. Das Spiel ist vorbei, wenn sich die Steine bis oben stapeln.'),
+ szene('vier','Blockregen','Vier Reihen auf einmal bringen die meisten Punkte.'),
+ szene('halten','Stein aufheben','Mit „Halten“ legst du einen Stein für später zur Seite. Tippst du beim nächsten Stein wieder darauf, bekommst du ihn zurück.'),
+ {ueber:'Spielarten'},
+ szene('arten','Spielart wählen','Tippe auf dem Startbild eine an. Bei „Klassisch“ werden die Steine immer schneller. Bei „Endlos“ ist nie Schluss.'),
+ szene('schutt','Aufgaben','Hier liegt oft grauer Schutt. Räum ihn weg, bevor dir die Steine ausgehen.'),
+]})};
+Zurueck.an({tiefe:()=>!$('modes').hidden&&modesHome&&!FreePlay.isOpen&&!Hilfe.isOpen?1:2,schritt:()=>{const b=document.querySelector('.hilfe:not(.gs-out) .lm-back,.lm:not(.lm-out) .lm-back');(b||($('modes').hidden?$('back'):$('mclose'))).click()}});
 $('lvbtn').onclick=()=>{if(state==='play'||state==='clear')pause();else if(state!=='pause'){modesHome=false;showModes()}};
 function openLevels(){if(mode==='tasks'){const mx=save.task||1,ts=save.tst||{};let s='';for(let n=1;n<=TASKN;n++)s+=`<button data-n="${n}" class="${ts[n]?'done':''} ${n===task?'cur':''}" ${n>mx?'disabled':''}>${n}<small>${ts[n]?'★'.repeat(ts[n]):taskDef(n).kind==='clear'?'Schutt':'Reihen'}</small></button>`;$('lvgrid').innerHTML=s;$('levels').querySelector('h2').textContent='Aufgaben';$('levels').querySelector('p').textContent='Weniger Steine verbraucht, mehr Sterne.';$('levels').hidden=false;return}
  $('levels').querySelector('h2').textContent='Startlevel';$('levels').querySelector('p').textContent='Je höher, desto schneller.';const top=Math.max(10,Math.ceil(save.max/10)*10);let s='';for(let n=1;n<=top;n++)s+=`<button data-n="${n}" class="${n<=save.max?'done':''} ${n===startLevel?'cur':''}" ${n>save.max?'disabled':''}>${n}</button>`;$('lvgrid').innerHTML=s;$('levels').hidden=false}
