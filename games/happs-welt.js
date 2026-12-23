@@ -3,28 +3,33 @@
 'use strict';
 const T=THREE,HM=HappsModelle,{D,F,Bau}=HM,PI=Math.PI;
 const stufen=(()=>{const v=[118,118,118,186,190,236,255,255],d=new Uint8Array(32);v.forEach((x,i)=>d.set([x,x,x,255],i*4));const t=new T.DataTexture(d,8,1,T.RGBAFormat);t.needsUpdate=true;return t})();
+// Freie Sicht: Was zwischen Kamera und Happs steht, wird um ihn herum durchscheinend. uF = Bildpunkt x, y, Radius, Tiefe im Feld (z)
+const frei={value:{x:0,y:0,z:0,w:0}},FREI=`
+ if(uF.z>0.&&vWz>uF.w&&vWy>.6){float fd=length((gl_FragCoord.xy-uF.xy)*vec2(1.,1.15))/uF.z;
+  if(fd<1.35&&fract(52.9829*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))>.16+.84*smoothstep(.85,1.35,fd))discard;}`;
 const strich={value:new T.Vector2(.004,.002)},tief={value:new T.Color(0x1d1238)};
 // Comic-Material: drei Lichtstufen, dazu ein kleiner Glanzpunkt. Unter dem Boden (im Loch) wird alles dunkel
 function toon(o){const m=new T.MeshToonMaterial(Object.assign({vertexColors:true,gradientMap:stufen},o||{}));
- m.onBeforeCompile=s=>{s.uniforms.uTief=tief;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vWy;').replace('#include <project_vertex>',`#include <project_vertex>
+ m.onBeforeCompile=s=>{s.uniforms.uTief=tief;s.uniforms.uF=frei;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vWy;varying float vWz;').replace('#include <project_vertex>',`#include <project_vertex>
  vec4 wq=vec4(transformed,1.);
  #ifdef USE_INSTANCING
  wq=instanceMatrix*wq;
  #endif
- vWy=(modelMatrix*wq).y;`);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWy;uniform vec3 uTief;').replace('#include <opaque_fragment>',`
+ wq=modelMatrix*wq;vWy=wq.y;vWz=wq.z;`);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWy;varying float vWz;uniform vec3 uTief;uniform vec4 uF;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>'+FREI).replace('#include <opaque_fragment>',`
  vec3 hN=normalize(vNormal),hH=normalize(normalize(vViewPosition)+normalize(vec3(-.35,.8,.5)));
  outgoingLight+=vec3(.2)*smoothstep(.955,.975,dot(hN,hH))*step(-.05,vWy);
  outgoingLight=mix(outgoingLight,uTief,smoothstep(.1,-3.,vWy)*.93);
  #include <opaque_fragment>`)};return m}
-function kontur(){const m=new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide});m.onBeforeCompile=s=>{s.uniforms.uS=strich;s.uniforms.uTief=tief;
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 nk;uniform vec2 uS;').replace('#include <project_vertex>',`#include <project_vertex>
- vec3 kn=nk;
+function kontur(){const m=new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide});m.onBeforeCompile=s=>{s.uniforms.uS=strich;s.uniforms.uTief=tief;s.uniforms.uF=frei;
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 nk;uniform vec2 uS;varying float vWy;varying float vWz;').replace('#include <project_vertex>',`#include <project_vertex>
+ vec3 kn=nk;vec4 wq=vec4(transformed,1.);
  #ifdef USE_INSTANCING
- kn=mat3(instanceMatrix)*kn;
+ kn=mat3(instanceMatrix)*kn;wq=instanceMatrix*wq;
  #endif
+ wq=modelMatrix*wq;vWy=wq.y;vWz=wq.z;
  vec2 kd=(projectionMatrix*vec4(normalMatrix*kn,0.)).xy/uS;gl_Position.xy+=kd/max(length(kd),1e-5)*uS*gl_Position.w;gl_Position.z+=.0002*gl_Position.w;`);
- s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb*.28,vec3(.1,.07,.24),.42);')};return m}
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vWy;varying float vWz;uniform vec4 uF;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>'+FREI).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb*.28,vec3(.1,.07,.24),.42);')};return m}
 const MAT=toon(),KON=kontur();
 
 // ---------- gemalte Böden ----------
@@ -172,7 +177,9 @@ cc*=mix(.72,1.,smoothstep(0.,.34+uL0.z*.12,dl));diffuseColor.rgb*=cc;`)};
  guete(s){this.stufe=s;const m=[2048,1024,1024,0][s];this.r.shadowMap.enabled=!!m;this.l.castShadow=!!m;if(m&&this.l.shadow.mapSize.x!==m){this.l.shadow.mapSize.set(m,m);if(this.l.shadow.map){this.l.shadow.map.dispose();this.l.shadow.map=null}}MAT.needsUpdate=true}
  // Kamera folgt Happs und weicht zurück, wenn er wächst
  kamera(x,z,R,dt,frei,hebe){const L=this.L,q=this.blick,asp=this.VW/this.VH,breit=(5.6+R*4.1+Math.max(0,R-1.8)*2.4)*(frei||1),hoch=breit*1.35;const f=dt?1-Math.exp(-dt*5):1;const tan=Math.tan(this.cam.fov*PI/360);
-  const mx=Math.max(0,L.ax-breit*.36*Math.max(1,asp*.9)),X=Math.max(-mx,Math.min(mx,x));q.x+=(X-q.x)*f;q.z+=(z-q.z)*f;const b=Math.max(breit/(2*tan*asp),hoch/(2*tan));q.b+=(b-q.b)*(dt?1-Math.exp(-dt*2.6):1);
+  const mx=Math.max(0,L.ax-breit*.36*Math.max(1,asp*.9)),X=Math.max(-mx,Math.min(mx,x));q.x+=(X-q.x)*f;const b=Math.max(breit/(2*tan*asp),hoch/(2*tan));
+  // Am vorderen Rand bleibt das Feld im Bild, sonst sieht man dort fast nur Fußboden
+  const Z=hebe?z:Math.min(z,Math.max(0,L.az+1.5-b*tan*.62));q.z+=(Z-q.z)*f;q.b+=(b-q.b)*(dt?1-Math.exp(-dt*2.6):1);
   this.heb=(this.heb||0)+((hebe||0)-(this.heb||0))*(dt?1-Math.exp(-dt*3.2):1);const dz=this.heb*q.b; // hebt das Bild an, solange unten das Menü steht
   this.s.fog.near=Math.max(60,q.b*1.7);this.s.fog.far=Math.max(130,q.b*3.4);if(Math.abs(this.cam.far-Math.max(160,q.b*3.6))>12){this.cam.far=Math.max(160,q.b*3.6);this.cam.updateProjectionMatrix()}
   const w=this.wackel;this.wackel=Math.max(0,w-dt*2.4);const wx=Math.sin(this.zeit.value*61)*w*w*.3,wy=Math.cos(this.zeit.value*53)*w*w*.3,a=.98;
@@ -182,6 +189,7 @@ cc*=mix(.72,1.,smoothstep(0.,.34+uL0.z*.12,dl));diffuseColor.rgb*=cc;`)};
   const ra=2*this.se/1024*4,lx=Math.round(q.x/ra)*ra,lz=Math.round(q.z/ra)*ra;this.l.position.set(lx-11,30,lz+9);this.l.target.position.set(lx,0,lz)}
  bild(dt){this.zeit.value+=dt;const f=this.flocken;if(f){const o=new T.Object3D(),q=this.blick,b=q.b*.42;f.p.forEach((p,i)=>{p[1]-=dt*.16;if(p[1]<0)p[1]+=1;o.position.set(q.x+p[0]*b+Math.sin(this.zeit.value+p[3])*.6,p[1]*b*.9,q.z+p[2]*b*1.4);o.updateMatrix();f.m.setMatrixAt(i,o.matrix)});f.m.instanceMatrix.needsUpdate=true}
   this.sichte();this.r.render(this.s,this.cam)}
+ sicht(h,R,an){if(!an){frei.value.z=0;return}const p=this.schirm(h.x,0,h.z-R*.35),q=this.schirm(h.x+R,0,h.z),d=this.r.getPixelRatio();frei.value.x=p.x*d;frei.value.y=(this.VH-p.y)*d;frei.value.z=Math.max(q.x-p.x,14)*1.2*d;frei.value.w=h.z+R*1.25}
  schirm(x,y,z){const v=new T.Vector3(x,y,z).project(this.cam);return{x:(v.x+1)/2*this.VW,y:(1-v.y)/2*this.VH}}
 }
 
@@ -190,11 +198,11 @@ let ir=null;const ICON={};
 // Zeigehand für den ersten Start
 const HAND=b=>{const h=0xfffaf0;b.box(5.4,5,2.4,h,0,0,0,{r:1.1});b.stab([-1.7,4,0],[-1.7,11.4,0],1.05,h,{n:10});b.kugel(1.05,h,-1.7,11.4,0,{n:10});for(let i=0;i<3;i++)b.kugel(1.1,h,.1+i*1.15,4.9-i*.35,.5,{n:9,sz:1.1});b.stab([2.2,1.4,.3],[4.4,4.6,.6],1,h,{n:9});b.kugel(1,h,4.4,4.6,.6,{n:9});b.box(5,2.2,2.7,0xe2483d,0,-2,0,{r:.7})};
 function icon(id,look){const key=look?'look-'+look.id:id;if(ICON[key])return ICON[key];const N=168;if(!ir){const c=leinwand(N);ir={r:new T.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true}),c,s:new T.Scene(),k:new T.PerspectiveCamera(20,1,.1,100)};ir.r.setSize(N,N,false);ir.r.setClearColor(0,0);ir.s.add(new T.HemisphereLight(0xffffff,0xcdb8e0,1.75));const l=new T.DirectionalLight(0xfff0d8,2.5);l.position.set(-3,8,5);ir.s.add(l)}
- const alt=strich.value.clone();strich.value.set(5/N,5/N);const G=new T.Group();let r=1;
+ const alt=strich.value.clone(),fz=frei.value.z;strich.value.set(5/N,5/N);frei.value.z=0;const G=new T.Group();let r=1;
  if(look){const h=new Gesicht(look);h.setze(0,0,1,0,0,.1,.016,0);h.wand.visible=false;h.g.children[1].position.y=-.02;G.add(h.g);r=1.55;G.position.y=-.25}
  else if(id==='hand'){const b=new Bau();HAND(b);const g=geoVon(b);g.translate(0,-5,0);G.add(new T.Mesh(g,MAT),new T.Mesh(g,KON));G.rotation.set(-.45,0,.18);r=8}
  else{const q=HM.bau(id),m=new T.Mesh(q.g,MAT);if(D[id].farben){m.material=toon();m.material.color.set(D[id].farben[0])}G.add(m,new T.Mesh(q.k,KON));G.rotation.y=D[id].form==='box'?.5:.2;r=q.g.boundingSphere.radius}
- ir.s.add(G);const d=r*6.1;ir.k.position.set(0,d*(look?.72:.5),d*(look?.7:.87));ir.k.lookAt(0,0,0);ir.r.render(ir.s,ir.k);ir.s.remove(G);strich.value.copy(alt);return ICON[key]=ir.c.toDataURL()}
+ ir.s.add(G);const d=r*6.1;ir.k.position.set(0,d*(look?.72:.5),d*(look?.7:.87));ir.k.lookAt(0,0,0);ir.r.render(ir.s,ir.k);ir.s.remove(G);strich.value.copy(alt);frei.value.z=fz;return ICON[key]=ir.c.toDataURL()}
 
 window.HappsWelt={Buehne,Gesicht,LOOKS,icon,WELT,MAT,KON,toon,geoVon,textur};
 })();
