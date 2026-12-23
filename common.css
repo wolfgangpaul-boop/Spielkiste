@@ -611,3 +611,4 @@ html.p3d[data-spiel=perlen] .gs-szene .gs-tri::after{left:27px;top:24px;border-l
 html.p3d[data-spiel=perlen] .gs-szene .gs-weg{background:none}
 html.p3d[data-spiel=perlen] .gs-szene .gs-weg .ic{filter:drop-shadow(0 1px 2px #000)}
 @media (min-width:900px) and (min-aspect-ratio:5/4){html.p3d[data-skin=perlen] body>footer.bar.zone{display:none}html.p3d[data-spiel=perlen] .gs-szene .gs-play{width:min(440px,100%);min-width:400px}}
+@media(max-width:340px){html[data-spiel=pfeile] .gs-szene .gs-play .gs-tx b{font-size:20px}}

@@ -111,6 +111,7 @@ Ein neuer Anstrich reicht nicht. Kopf, Fuß, Knöpfe und Startbild sind **Teile 
 - **Kopf und Fuß** haben eine Aufgabe im Spiel. Steinschlag: Die Kopfleiste ist die oberste Reihe der Mauer, an ihr prallt die Kugel ab. Perlenpfad: Durch Kopf und Fuß läuft dieselbe Rinne wie im Feld, die Knöpfe sind Perlen darin. Seit der 3D-Fassung (`games/perlen-welt.js`) stehen Leisten, Startknopf und Mulden als echte Rinnen in derselben Welt; die Seite legt nur Schrift und Knopfperlen darauf. Hohe Dinge am Rand dürfen nie eine Bahn verdecken (`hoch()`).
 - **Knopf oder Anzeige** erkennt man am Relief: Erhaben und hell kann man drücken, eingelassen und dunkel zeigt nur etwas an.
 - **Startbild** malt das Spiel selbst (`GameStart.open({szene(canvas, el)})`), mit der Welt des aktuellen Levels als `bg`. Der Name des Spiels steckt in den Spielteilen (Buchstaben auf Steinen, auf Perlen), der Startknopf ist das wichtigste Teil des Spiels. Kein App-Symbol, kein Schriftzug darüber.
+- **Startbilder** der Spiele stehen gesammelt in `titel.js` (`szene:Titel.sudoku`): Der Name wird aus den Teilen des Spiels gebaut und kommt so herein, wie sich die Teile im Spiel bewegen. Kein App-Symbol. Neues Spiel: eigene Szene dort ergänzen.
 - **Welten** färben alles mit: Steinschlag über `data-welt`, Perlenpfad über `data-mat`.
 - Muster: `games/steine.html`, `games/perlen.html` und der letzte Block in `common.css`.
 

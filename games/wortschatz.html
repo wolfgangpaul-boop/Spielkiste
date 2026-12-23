@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script>
 <script src="wortschatz-daten.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#1b2a33}
@@ -321,8 +321,7 @@ addEventListener('pagehide',local);document.addEventListener('visibilitychange',
 Sound.song({bpm:84,mel:[67,0,71,74,0,71,0,0,69,0,72,76,0,72,0,0,71,0,74,79,0,74,0,0,72,0,71,69,0,67,0,0],bass:[43,50,45,52,47,55,45,43]});
 load(save.mode==='free'&&save.fcur&&save.fcur.put?FREE:save.cur&&save.cur.n&&(!isDaily(save.cur.n)||save.cur.n===tag())?save.cur.n:save.level||1);
 document.fonts&&document.fonts.ready.then(layout);
-GameStart.open({title:'Wortschatz',bg:WELT[0],icon:'../art/wortschatz.webp',
- label:()=>({t:save.max>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+(level+1):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),
+GameStart.open({szene:Titel.wortschatz,title:'Wortschatz',bg:WELT[0],label:()=>({t:save.max>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+(level+1):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),
  play:()=>{started=true;layout();los()},resume:()=>{if($('win').hidden)return;$('next').click()},begin:()=>{started=true},map:()=>openMap(),
  daily:()=>{const ds=tagSt();return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;$('win').hidden=true;tagStart()}}},free:()=>{$('win').hidden=true;openFree()}});
 // Testhaken (nur mit #test)
