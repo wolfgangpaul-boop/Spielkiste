@@ -9,7 +9,8 @@
 // Öffnen vom Home-Bildschirm wird der Stand übernommen. Im Browser selbst gilt ?ich nie: Wer so einen Link geschickt bekommt, spielt nicht als jemand anderes.
 var Ablage=(()=>{
  const ua=navigator.userAgent,q=new URLSearchParams(location.search);
- const iPad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ios=iPad||/iPhone|iPod/.test(ua),android=/Android/.test(ua);
+ const iPad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ios=iPad||/iPhone|iPod/.test(ua),android=/Android/.test(ua)||(/X11; Linux/.test(ua)&&navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches); // große Android-Tablets melden sich wie ein PC
+ const geraet=iPad?'iPad':ios?'iPhone':/Android/.test(ua)&&/Mobile/.test(ua)&&Math.min(screen.width,screen.height)<600?'Handy':'Tablet';
  const abgelegt=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
  const v=+(ua.match(/Version\/(\d+)/)||[])[1]||0;
  function browser(){
@@ -51,36 +52,37 @@ var Ablage=(()=>{
  // Nachgezeichnete Browserleiste: Die gesuchte Taste ist golden, der Rest blass
  const leiste=(...t)=>`<span class="ab-l" aria-hidden="true">${t.map(x=>x==='adr'?'<i class="adr"><u>Spielkiste</u></i>':x[0]==='!'?`<i class="da">${I[x.slice(1)]}</i>`:`<i>${I[x]}</i>`).join('')}</span>`;
  const adr=(vor,nach)=>`<span class="ab-l" aria-hidden="true"><i class="adr">${vor?`<b class="da">${I[vor]}</b>`:''}<u>Spielkiste</u>${nach?`<b class="da">${I[nach]}</b>`:''}</i></span>`;
- const zeile=(t,i)=>`<span class="ab-z" aria-hidden="true">${i?I[i]:''}${t}</span>`;
- const schritt=(bild,text,klein)=>`<li>${`<p>${text}</p>`}${bild}${klein?`<small>${klein}</small>`:''}</li>`;
+ const zeile=(t,i)=>`<span class="ab-z">${i?I[i]:''}<span>${t}</span></span>`;
+ // Ein Schritt: kurzer Satz, das Gesuchte darin nachgezeichnet wie auf dem Handy; bild = Browserleiste, klein = Ausweg, falls es anders aussieht
+ const schritt=(text,bild='',klein='')=>(n=>`<li><b>${n}</b><div><p${bild?' class="lang"':''}>${text}</p>${bild}${klein?`<small>${klein}</small>`:''}</div></li>`);
  function schritte(){
   if(ios){
-   const ende=[schritt(zeile('Zum Home-Bildschirm','plus'),'Wähle diese Zeile.',v>=26||wo!=='safari'?'Fehlt die Zeile, tippe erst auf „Mehr anzeigen“.':'Schieb die Liste dafür etwas nach oben.'),schritt('','Tippe oben rechts auf „Hinzufügen“.')];
-   const menue=schritt(zeile('Teilen','teilen'),'Tippe auf diese Zeile.');
-   if(wo==='chrome')return[schritt(adr('','teilen'),'Tippe rechts in der Adressleiste auf das Teilen-Zeichen.'),...ende];
-   if(wo==='andere')return[schritt(leiste('!teilen'),'Tippe im Browser auf das Teilen-Zeichen.','Du findest es in der Leiste oder im Menü.'),...ende];
-   if(iPad)return[schritt(leiste('adr','!teilen'),'Tippe oben rechts auf das Teilen-Zeichen.'),...ende];
-   if(v>=27)return[schritt(adr('striche'),'Tippe links in der Adressleiste auf das Menü.','Siehst du schon das Teilen-Zeichen, tippe gleich darauf.'),menue,...ende];
-   if(v===26)return[schritt(leiste('zurueck','adr','!punkte'),'Tippe unten rechts auf die drei Punkte.','Siehst du schon das Teilen-Zeichen, tippe gleich darauf.'),menue,...ende];
-   return[schritt(leiste('zurueck','!teilen','tabs'),'Tippe unten in der Mitte auf das Teilen-Zeichen.'),...ende]}
-  if(wo==='samsung')return[schritt(leiste('zurueck','tabs','!striche'),'Tippe unten rechts auf die drei Striche.'),schritt(zeile('Seite hinzufügen zu','plus'),'Wähle diese Zeile.'),schritt(zeile('Startbildschirm'),'Tippe auf „Startbildschirm“ und dann auf „Hinzufügen“.')];
-  return[schritt(leiste('adr','!hoch'),wo==='firefox'?'Tippe neben der Adresse auf die drei Punkte.':'Tippe oben rechts auf die drei Punkte.'),schritt(zeile('Zum Startbildschirm hinzufügen','handy'),'Wähle diese Zeile.','Manchmal heißt es auch „App installieren“.'),schritt('','Tippe auf „Hinzufügen“ oder „Installieren“.')]}
+   const ende=[schritt('Wähle '+zeile('Zum Home-Bildschirm','plus'),'',v>=26||wo!=='safari'?'Nicht da? Erst „Mehr anzeigen“.':'Schieb die Liste etwas nach oben.'),schritt('Oben rechts auf '+zeile('Hinzufügen'))];
+   const menue=schritt('Tippe auf '+zeile('Teilen','teilen')),schon=`Siehst du ${I.teilen}, tippe gleich darauf.`;
+   if(wo==='chrome')return[schritt('Tippe rechts in der Adressleiste auf das Teilen-Zeichen.',adr('','teilen')),...ende];
+   if(wo==='andere')return[schritt('Tippe im Browser auf das Teilen-Zeichen.',leiste('!teilen'),'Du findest es in der Leiste oder im Menü.'),...ende];
+   if(iPad)return[schritt('Tippe oben rechts auf das Teilen-Zeichen.',leiste('adr','!teilen')),...ende];
+   if(v>=27)return[schritt('Tippe links in der Adressleiste auf das Menü.',adr('striche'),schon),menue,...ende];
+   if(v===26)return[schritt('Tippe unten rechts auf die drei Punkte.',leiste('zurueck','adr','!punkte'),schon),menue,...ende];
+   return[schritt('Tippe unten in der Mitte auf das Teilen-Zeichen.',leiste('zurueck','!teilen','tabs')),...ende]}
+  if(wo==='samsung')return[schritt('Tippe unten rechts auf die drei Striche.',leiste('zurueck','tabs','!striche')),schritt('Wähle '+zeile('Seite hinzufügen zu','plus')),schritt('Tippe auf '+zeile('Startbildschirm')),schritt('Zum Schluss auf '+zeile('Hinzufügen'))];
+  return[schritt(wo==='firefox'?'Tippe neben der Adresse auf die drei Punkte.':'Tippe oben rechts auf die drei Punkte.',leiste('adr','!hoch')),schritt('Wähle '+zeile('Zum Startbildschirm hinzufügen','handy'),'','Manchmal heißt es auch „App installieren“.'),schritt('Tippe auf '+zeile('Hinzufügen'),'','Oder auf „Installieren“.')]}
 
  let angebot=null,host={me:()=>null,sichern(){}},el=null,offen=false,fertig=false,adresse='';
- const ZAHL='spielkiste.ablage',mal=()=>+roh(ZAHL)||0,ziel=ios?'Home-Bildschirm':'Startbildschirm';
+ const ZAHL='spielkiste.ablage',mal=()=>+roh(ZAHL)||0;
  const sauber=()=>location.origin+location.pathname;
  function bau(){
   if(el)return;el=document.createElement('div');el.className='overlay';el.id='ablage';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','abtitel');
   document.body.appendChild(el);
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===el||b&&b.id==='abzu')return zu();if(!b)return;if(b.id==='abjetzt')frage();if(b.id==='abraus')raus();if(b.id==='abkopie')kopie(b)})}
  function male(hilfe){
-  bau();const kopf=`<img class="ab-bild" src="icon2-192.png" alt=""><h2 id="abtitel">`;
+  bau();const bild='<img src="icon2-192.png" alt="">',titel=t=>`<h2 id="abtitel">${t}</h2>`,zuK=t=>`<button class="btn" id="abzu">${t}</button>`,mitte=h=>`<div class="ab-mitte">${bild}${h}</div>`;
   let h;
-  if(fertig)h=`${kopf}Geschafft!</h2><p>Die Spielkiste liegt jetzt auf deinem Handy.</p>`;
-  else if(wo==='innen'){const b=ios?'Safari':'Chrome';h=`${kopf}Erst in ${b} öffnen</h2><p>Von hier aus lässt sich die Spielkiste nicht ablegen. In ${b} geht es gleich weiter.</p><button class="btn big" id="abraus">In ${b} öffnen</button>${hilfe?`<p class="ab-hilfe">Es öffnet sich nichts? Kopiere den Link und füge ihn in ${b} oben in die Adresszeile ein.</p><button class="btn" id="abkopie">Link kopieren</button>`:''}`}
-  else if(angebot)h=`${kopf}Auf den <span>${ziel}</span></h2><p>Dann öffnest du die Spielkiste mit einem Tipp.</p><button class="btn big" id="abjetzt">Jetzt ablegen</button>`;
-  else h=`<h2 id="abtitel">Auf den <span>${ziel}</span></h2><ol class="ab-s">${schritte().join('')}</ol>`;
-  el.innerHTML=`<div class="box">${h}<button class="btn" id="abzu">${fertig?'Fertig':'Schließen'}</button></div>`}
+  if(fertig)h=mitte(`${titel('Geschafft!')}<p>Die Spielkiste liegt jetzt auf deinem ${geraet}.</p>${zuK('Fertig')}`);
+  else if(wo==='innen'){const b=ios?'Safari':'Chrome';h=mitte(`${titel(`Erst in ${b} öffnen`)}<p>In ${b} geht es gleich weiter.</p><button class="btn big" id="abraus">In ${b} öffnen</button>${hilfe?`<p class="ab-hilfe">Es öffnet sich nichts? Kopiere den Link und füge ihn in ${b} oben in die Adresszeile ein.</p><button class="btn" id="abkopie">Link kopieren</button>`:''}${zuK('Schließen')}`)}
+  else if(angebot)h=mitte(`${titel(`Als App aufs ${geraet}`)}<p>Dann öffnest du die Spielkiste mit einem Tipp.</p><button class="btn big" id="abjetzt">Jetzt ablegen</button>${zuK('Schließen')}`);
+  else h=`<div class="ab-kopf">${bild}<div>${titel(`Als App aufs ${geraet}`)}</div></div><ol class="ab-s">${schritte().map((x,i)=>x(i+1)).join('')}</ol><div class="ab-fuss">${zuK('Schließen')}</div>`;
+  el.innerHTML=`<div class="box">${h}</div>`}
  async function frage(){
   const a=angebot;if(!a){auf();return}
   angebot=null;try{await a.prompt();const w=await a.userChoice;if(w&&w.outcome==='accepted'){fertig=true;host.neu();if(offen)male();return}}catch(e){}
@@ -89,7 +91,7 @@ var Ablage=(()=>{
  let gepackt='';
  async function auf(){
   try{localStorage.setItem(ZAHL,mal()+1)}catch(e){}
-  offen=true;male();el.hidden=false;el.querySelector('.box').scrollTop=0;
+  offen=true;male();el.hidden=false;(el.querySelector('.ab-s')||el.querySelector('.box')).scrollTop=0;
   const id=host.me();if(!ios&&wo!=='innen'||!id)return;
   host.sichern();if(ios&&wo!=='innen'){adresse=location.href;history.replaceState(null,'',mitProfil(''))}
   gepackt=await packe(id);
@@ -113,5 +115,5 @@ var Ablage=(()=>{
   start(h){host=h;if(umzug&&!abgelegt)auf()},
   tipp(){angebot&&wo!=='innen'?frage():auf()},
   // Zeile auf der Startseite: oben, bis man die Anleitung zweimal gesehen hat, danach ganz unten. Auf dem PC und in der abgelegten Spielkiste gar nicht.
-  zeile(oben){return abgelegt||fertig||!(ios||android)||(mal()<2)!==oben?'':`<button class="game ab-weg" id="ablegen"><img src="icon2-180.png" alt=""><span>Spielkiste aufs Handy legen<small>Öffnen mit einem Tipp</small></span><i class="ic ic-chev" aria-hidden="true"></i></button>`}}
+  zeile(oben){return abgelegt||fertig||!(ios||android)||(mal()<2)!==oben?'':`<button class="game ab-weg" id="ablegen"><img src="icon2-180.png" alt=""><span>Als App aufs ${geraet}<small>Öffnen mit einem Tipp</small></span><i class="ic ic-chev" aria-hidden="true"></i></button>`}}
 })();
