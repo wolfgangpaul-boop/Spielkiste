@@ -56,10 +56,10 @@ function Builder(){
 // ---------- Welten ----------
 const WORLDS=[
  {name:'Waldwiese',neu:'',hedges:['igel']},
- {name:'Herbstwald',neu:'Neu sind die Drillinge: im Flug tippen, dann teilen sie sich in drei. Auf den Hängen liegen Baumstämme, die man ins Rollen bringen kann.',hedges:['igel','drei']},
- {name:'Winterwald',neu:'Eis bricht leicht und die Hänge sind glatt. Der Stachel-Igel schießt durch Holz und Eis, wenn du im Flug tippst.',hedges:['igel','stachel','drei']},
- {name:'Felsenburg',neu:'Stein ist schwer und hart, und manche Waschbären sitzen in Höhlen. Die Kastanie knackt Stein, wenn du im Flug tippst.',hedges:['kastanie','igel','stachel']},
- {name:'Pusteblumenwiese',neu:'Die Pusteblume schwebt, wenn du im Flug tippst. Noch einmal tippen, dann fällt sie. Knallkisten reißen alles in der Nähe mit.',hedges:['puste','igel','kastanie']},
+ {name:'Herbstwald',neu:'Auf den Hängen liegen Baumstämme. Stups sie an, dann rollen sie los.',hedges:['igel','drei']},
+ {name:'Winterwald',neu:'Eis bricht leicht und die Hänge sind glatt.',hedges:['igel','stachel','drei']},
+ {name:'Felsenburg',neu:'Stein ist schwer und hart, und manche Waschbären sitzen in Höhlen.',hedges:['kastanie','igel','stachel']},
+ {name:'Pusteblumenwiese',neu:'Knallkisten reißen alles in der Nähe mit.',hedges:['puste','igel','kastanie']},
  {name:'Das große Finale',neu:'Hier kommt alles zusammen. Ganz am Ende wartet der Waschbärkönig.',hedges:['drei','stachel','kastanie','puste','igel']},
  // zweite Runde: dieselben Gegenden zu anderer Tageszeit (sc = Weltbild), neue Bauten und immer ein Vorposten
  {name:'Abendwiese',hedges:['igel','drei','stachel']},
@@ -289,7 +289,7 @@ const EXM=[['h',H],['hh',H],['ee',E],['ss',S],['sh',H],['se',S]];
 // Sterne-Ziel (3 Sterne) je Level: einer weniger als das Mittel des Rechenspielers unten
 const PAR=[0,1,2,1,2,1,1,3,3,2,6,1,2,4,3,2,4,4,5,3,5,6,3,5,3,3,3,4,3,6,5,5,6,7,4,5,6,6,4,3,5,4,4,6,4,4,5,3,6,5,5,3,7,4,6,4,5,6,7,5,3,5,3,4,4,4,5,4,4,4,5,5,3,5,3,5,4,4,4,3,5,3,5,2,4,4,6,2,6,2,4,3,4,4,5,6,3,7,4,5,4,5,4,5,4,4,5,5,4,6,5,4,5,6,4,5,4,4,4,6,4];
 // Igelreihe je Level, abgestimmt mit einem Rechenspieler, der so ungenau zielt wie ein Mensch (plan/igel-tests/opt.js)
-const REIHE='iiii iiiiii iiiiii iiiii iiiiii iiiiii iiiiii iiiiii iiiiiii iiiiiiiii did iidd didddi dddid dddi idddidd iddddd diddddd ddddi dddddid siisdsisd sddid siidddd sdddd sdidid diddd dsdsiid ssdssd sdiiidds iddisss kiikssk kikiksks ksiiiisisi sssskk kkiksks ikikkikks kikkisks kskkkks kiksik skkisikk pippkki iipkpkk ppkpkppkpi ikpkikk ikpkiki ppikipkk piikpk piiikkkik ipipppkpk kkpkkpkpi ksddsk ssssipssk kkkikk kipkkskk kddiid kkdisdk didkskpdd kskssiddppk dkpspkip ddskik dddiidi sddids diiiis siididd dddddd iisidii issddd isdsds dsdids dissdiis dikkdid ddkdi kkidddi ddiii dkddddk iidddk didkdik dkdkdi ddkdkd dddddid spdsp siddpsd sdds ssssss dsddsp siddsppdd dddd sdidddds dsdd sdddsd kskksk kissss kpskpkp pkkksspp pspkksskp sksks kkkpspkpkk sspkksk kkkpskkk kpkksss ppddkpdk pidddd pkpppdd dkkkkd ddpddd pkdpkkd ppkkddk ipdddki dkpkdkkdd pkpkpkk dkdpsss kdksdss kippdpkki ksdddd dskpsdkp dspdddd ddskpdds dssdpspk ksksddsk ddddkd'.split(' ');
+const REIHE='iiii iiiiii iiiiii iiiii iiiiii iiiiii iiiiii iiiiii iiiiiii iiiiiiiii did iidd didddi dddid dddi idddidd iddddd diddddd ddddi dddddid siisdsisd sddid siidddd sdddd sdidid diddd dsdsiid ssdssd sdiiidds iddisss kiikssk kikiksks ksiiiisisi sssskk kkiksks ikikkikks kikkisks kskkkks kiksik skkisikk pippkki iipkpkk ppkpkppkpi ikpkikk ikpkiki ppikipkk piikpk piiikkkik ipipppkpk kkpkkpkpi ksddsk ssssipssk kkkikk kipkkskk kddiid kkdisdk didkskpdd kskssiddppk dkpspkip ddskik dddiidi sddids diiiis siididd dddddd iisidii issddd isdsds dsdids dissdiis dikkdid ddkdi kkidddi ddiii dkddddk iidddk didkdik dkdkdi ddkdkd dddddid spdsp siddpsd sdds ssssss dsddsp siddsppdd dddd sdidddds dsdd sdddsd kskksk kissss kpskpkp pkkksspp pspkksskp skskks kkkpspkpkk sspkksk kkkpskkk kpkksss ppddkpdk pidddd pkpppdd dkkkkd ddpddd pkdpkkd ppkkddk ipdddki dkpkdkkdd pkpkpkk dkdpsss kdksdss kippdpkki ksdddd dskpsdkp dspdddd ddskpdds dssdpspk ksksddsk ddddkd'.split(' ');
 
 function finish(L){L.wx=Math.max(15.6,...L.blocks.map(o=>o.x+o.w/2+.4),...L.hills.map(h=>h.x1),...L.rac.map(o=>o.x+1));L.top=Math.max(2,...L.blocks.map(o=>o.y+o.h/2),...L.rac.map(o=>o.y+RAC[o.s].r),...L.hills.map(h=>Math.max(h.hl,h.hr)),...L.tnt.map(o=>o.y+.35));return L}
 function level(n){
@@ -304,7 +304,7 @@ function level(n){
   let o=misch(OUT.length,Math.floor(k/OUT.length)*53+3)[k%OUT.length];if(o===6&&f==='n10')o=9; // Thronsaal vor dem Steinlager ist kaum zu schaffen
   runde2(b,[f,o,1+Math.floor(r()*5),schwer?'o':'oeshw'[Math.floor(r()*5)]])}
  L.n=n;L.w=w;L.sc=sc;L.par=PAR[n]||Math.max(3,Math.round(L.rac.length*.7));
- const fest=REIHE[n-1]||'',cnt=fest.length||L.par+4;
+ const fest=REIHE[n-1]||'',cnt=fest.length||L.par+5;
  // Igelreihe: vorgegebener Anfang, danach gemischt aus den Igeln der Welt; der Neue der Welt kommt früh
  const kinds=n>MAIN?['igel','drei','stachel','kastanie','puste']:WORLDS[sc].hedges,r=rng(n*7919+13),M={i:'igel',d:'drei',s:'stachel',k:'kastanie',p:'puste'},pre=(fest||L.order||'').split('').map(c=>M[c]);
  L.hedges=[];for(let i=0;i<cnt;i++)L.hedges.push(pre[i]||(i===0?kinds[sc===1?1:0]:kinds[Math.floor(r()*kinds.length)]));
@@ -397,9 +397,9 @@ Sim.prototype.step=function(quiet){
  this.world.step(DT,8,3);this.t++;this.k++;
  for(const u of this.us){if(u.dead)continue;const p=u.b.getPosition();u.x=p.x;u.y=p.y;u.a=u.b.getAngle()}
  for(const u of this.us)if(u.lager&&!u.frei&&(u.los||Math.abs(u.a)>.1)){u.frei=1;u.lager.setMaxMotorTorque(.4);u.b.setAwake(true)}
- // Gefallen, getroffen, aus der Welt
+ // Gefallen, getroffen, aus der Welt. Wer bis neben die Schleuder kullert, ist ebenfalls weg: Dort trifft ihn kein Igel mehr
  while(this.kill.length){const u=this.kill.shift();if(u.dead)continue;if(u.kind==='tnt'){this.removeU(u,true);this.explode(u.x,u.y);continue}this.removeU(u)}
- for(const u of this.us){if(u.dead)continue;if(u.y<-3||u.x>this.L.wx+9||u.x<-6||(u.kind==='rac'&&u.x>this.L.wx+.8)){if(u.kind==='hedge')this.removeU(u,true);else{u.dying=1;this.removeU(u)}}}
+ for(const u of this.us){if(u.dead)continue;if(u.y<-3||u.x>this.L.wx+9||u.x<-6||(u.kind==='rac'&&(u.x>this.L.wx+.8||u.x<SX+2.8))){if(u.kind==='hedge')this.removeU(u,true);else{u.dying=1;this.removeU(u)}}}
  if(this.us.length>200&&this.t%60===0)this.us=this.us.filter(u=>!u.dead);
  if(s&&!quiet){s.t+=DT;let mv=false;for(const u of this.us){if(u.dead||u.kind==='ground')continue;if(!u.b.isAwake())continue;const v=u.b.getLinearVelocity();if(Math.abs(v.x)+Math.abs(v.y)>.12||Math.abs(u.b.getAngularVelocity())>.25){mv=true;break}}
   s.quiet=mv?0:s.quiet+DT}
