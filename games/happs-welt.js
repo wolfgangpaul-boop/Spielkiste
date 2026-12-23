@@ -163,7 +163,7 @@ cc*=mix(.72,1.,smoothstep(0.,.34+uL0.z*.12,dl));diffuseColor.rgb*=cc;`)};
    this.sets[id]={a,b,n:0,f:f&&f.map(x=>new T.Color(x))};this.s.add(a,b)}
   for(const o of S.D){o.set=this.sets[o.id];o.j=o.set.n++;o.M=new Float32Array(16);o.sk=0;o.neu=1}this.S=S}
  // Nur was im Bild liegt, kommt an die Grafikkarte: spart auf dem Handy rund die Hälfte der Dreiecke
- sichte(){const q=this.blick,h=q.b*Math.tan(this.cam.fov*PI/360),w=h*this.cam.aspect*1.32+1.5,v=h*1.62+2,u=h*1.25+1.5;for(const k in this.sets)this.sets[k].n=0;
+ sichte(){const q={x:this.blick.x,b:this.blick.b,z:this.blick.z+(this.heb||0)*this.blick.b},h=q.b*Math.tan(this.cam.fov*PI/360),w=h*this.cam.aspect*1.32+1.5,v=h*1.62+2,u=h*1.25+1.5;for(const k in this.sets)this.sets[k].n=0;
   for(const o of this.S.D){if(!(o.sk>0)||o.weg)continue;const r=o.m.r+o.m.hy;if(Math.abs(o.x-q.x)>w+r||o.z<q.z-v-r||o.z>q.z+u+r)continue;const s=o.set,n=s.n++;s.a.instanceMatrix.array.set(o.M,n*16);if(s.f){const c=s.f[o.j%s.f.length],A=s.a.instanceColor.array;A[n*3]=c.r;A[n*3+1]=c.g;A[n*3+2]=c.b}}
   for(const k in this.sets){const s=this.sets[k];s.a.count=s.b.count=s.n;s.a.visible=s.b.visible=s.n>0;s.a.instanceMatrix.needsUpdate=true;if(s.f)s.a.instanceColor.needsUpdate=true}}
  lege(o,t){const A=o.M,i=0,s=o.sk;const[x,y,z,w]=o.q,X=x+x,Y=y+y,Z=z+z;

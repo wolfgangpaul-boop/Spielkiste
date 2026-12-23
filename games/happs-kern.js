@@ -192,7 +192,7 @@ class Spiel{
  // Fortschritt bis zur nächsten Größe (0 bis 1)
  anteil(h){const S=this.L.stufen;if(h.g>=S.length)return 1;const a=h.g?S[h.g-1]:0;return klemm((h.xp-a)/(S[h.g]-a),0,1)}
  pruef(){const L=this.L;if(L.art==='putz'?this.weg>=Math.ceil(L.stueck*L.quote):L.art==='wett'?false:this.ziel.every(z=>z.rest<=0))this.fertig('sieg')}
- schluss(){if(this.L.art==='wett')this.fertig(this.punkte[0]>this.punkte[1]?'sieg':'aus');else this.fertig('aus')}
+ schluss(){if(this.L.art==='wett')this.fertig(this.punkte[0]>=this.punkte[1]?'sieg':'aus');else this.fertig('aus')}
  fertig(w){this.ende=w;this.ev.push({t:w})}
  weiter(s){this.ende=null;this.rest=s}
  sterne(){const L=this.L;if(L.art==='wett'){const q=this.punkte[0]/Math.max(1,this.punkte[1]);return q>1.6?3:q>1.25?2:1}if(!L.zeit)return 3;const q=this.rest/this.zeit0;return q>=.3?3:q>=.12?2:1}
