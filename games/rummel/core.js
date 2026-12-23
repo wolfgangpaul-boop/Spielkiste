@@ -141,6 +141,8 @@ function hitFlip(b,f){const dx=Math.cos(f.a),dy=Math.sin(f.a);let t=((b.x-f.px)*
  const imp=bounce(b,nx,ny,rr-d,f.w?FP.eMove:FP.eRest,sx,sy);
  // Rollwiderstand, damit eine gehaltene Kugel zur Ruhe kommt
  if(!f.w){const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,k=1-(f.roll||FP.roll)*DT;b.vx-=vt*tx*(1-k);b.vy-=vt*ty*(1-k)}
+ // Eine liegende Kugel wird in vielen kleinen Stößen angeschoben: Auch dann gilt der Schuss als gezielt
+ if(f.w&&!f.mini&&!b.aim&&b.vy<-600)b.aim=1;
  b.onFlip=f;if(imp>260){b.aim=f.upper?3:f.mini?2:1;if(f.upper&&b.aim===3)b.ft=t;emit('flipHit',b,f.side,imp)}}
 // Zielhilfe: Wer fast richtig zielt, trifft. Dreht die Flugrichtung ein Stück zur nächsten Schussmitte.
 const RY=T.ramps.A.my,AIMS=T.aims||[[68,520],[X(107),514],[X(230),446],[X(269),514],[308,520]];
@@ -156,8 +158,8 @@ function assistUp(b){const f=T.flips[3];if(hyp(b.x-f.px,b.y-f.py)>78||b.y>425)b.
  if(Math.abs(df)<FP.upAim){b.vx=sp*Math.cos(ta);b.vy=sp*Math.sin(ta)}}
 function assist(b){if(b.aim===3)return assistUp(b);if(b.aim===2)return assistMini(b);b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<900||b.vy>0)return;const a=Math.atan2(b.vx,-b.vy);let best=9,ta=0;
  for(const q of AIMS){const t=Math.atan2(q[0]-b.x,b.y-q[1]),d=Math.abs(t-a);if(d<best){best=d;ta=t}}
- if(best<.075){const n=a+(ta-a)*FP.assist;b.vx=sp*Math.sin(n);b.vy=-sp*Math.cos(n)}}
-const FP=RP.FP={acc:620,wmax:26,wdown:14,eMove:.3,eRest:.22,roll:2,assist:.6,miniAim:.95,upAim:1.8};
+ if(best<FP.fenster){const n=a+(ta-a)*FP.assist;b.vx=sp*Math.sin(n);b.vy=-sp*Math.cos(n)}}
+const FP=RP.FP={acc:620,wmax:26,wdown:14,eMove:.3,eRest:.22,roll:2,assist:.6,fenster:.075,miniAim:.95,upAim:1.8,...CFG.fp};
 function moveFlips(){for(const f of T.flips){const dir=Math.sign(f.up-f.rest);
  if(f.down){if(f.a===f.up){f.w=0;continue}f.w=dir*Math.min(FP.wmax,Math.abs(f.w)*(Math.sign(f.w)===dir?1:0)+FP.acc*DT);f.a+=f.w*DT;if((f.a-f.up)*dir>=0){f.a=f.up;f.w=0}}
  else{if(f.a===f.rest){f.w=0;continue}f.w=-dir*FP.wdown;f.a+=f.w*DT;if((f.a-f.rest)*dir<=0){f.a=f.rest;f.w=0}}}}

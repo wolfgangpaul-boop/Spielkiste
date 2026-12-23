@@ -47,8 +47,8 @@ B.platte=k=>{const D=RP.druck,W=RP.W,HT=RP.HT,c=document.createElement('canvas')
 const blink=(f,p=0)=>((B.uhr*f+p)%1)<.5;
 B.lit=(k,i)=>{const G=RP.G,m=G.mode&&RP.MODES[G.mode.i].id;if(k!=='shot')return RP.druck.lit(k,i);if(G.target===i)return blink(5)?1:.15;
  if(i==='zelt')return G.mb?(blink(3,.5)?1:.2):G.lose||G.zelt&&!G.mode?(blink(1.6)?1:.2):0;
- if(i==='bank')return G.lock?(blink(4)?1:.1):m==='riesenrad'?(blink(2)?1:.3):G.mb?0:.55;
- if(i==='A'||i==='B'){if(G.mb)return blink(3,i==='A'?0:.5)?1:.2;if(S.time<G.inT[i==='A'?1:0])return 1;if(m==='achterbahn')return blink(2)?1:.3}
+ if(i==='bank')return G.lock||G.sup?(blink(4)?1:.1):m==='riesenrad'?(blink(2)?1:.3):G.mb?0:.55;
+ if(i==='A'||i==='B'){if(G.mb)return G.jk&&G.jk[i]?.15:blink(3,i==='A'?0:.5)?1:.2;if(S.time<G.inT[i==='A'?1:0])return 1;if(m==='achterbahn')return blink(2)?1:.3}
  if(m==='karussell'&&(i==='wheel'||i==='orbR'||i==='orbL'))return blink(2)?1:.3;return G.state==='plunge'?.25+.75*Math.pow(.5+.5*Math.sin(B.uhr*3-B.PFEILE.findIndex(p=>p[0]===i)*.8),4):.42};
 
 // ---------- Quallen ----------
@@ -186,21 +186,21 @@ function rueckwand(){const w=RP.W+30,h=250,s=B.schild(w,h,(g)=>{},3),g=s.g,mal=(
 B.tisch=()=>{quallenBau();schmuck();truhe();nautilusBau();anzeigen();kraken();blasenBau();rueckwand()};
 const mB=new T.Matrix4();let kitz=0,ruck=0,friss=0,spuck=0,wachS=0,schl=1;
 RP.fxHook=n=>{if(n==='kitzel'){kitz=.9;ruck=1}else if(n==='wach')B.show('hoch',1.8);else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1}};
-B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;B.dunkel=mix(B.dunkel,friss>0?.45:0,Math.min(1,dt*4));
+B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;B.dunkel=mix(B.dunkel,friss>0?.75:0,Math.min(1,dt*4));
  // Quallen pulsieren; ein Treffer lässt sie aufleuchten und zusammenzucken
- quallen.forEach((q,i)=>{const b=q.b,f=b.flash,p=Math.sin(t*2.2+i*2);q.g.position.set(b.x,0,b.y);const s=1+f*.16;q.dom.scale.set(s+.025*p,1-f*.24-.04*p,s+.025*p);q.dom.position.y=13+p*.8;q.kern.material.emissiveIntensity=.6+.2*p+f*2.6;licht('#ff6fc0',b.x,1.2,b.y,b.r*2.3,.3+.08*p,true);if(f>.02){licht('#ff8fd0',b.x,1.4,b.y,105,f*.7,true);licht('#ffd0ec',b.x,24,b.y+4,34,f*.8)}});
+ quallen.forEach((q,i)=>{const b=q.b,f=b.flash,p=Math.sin(t*2.2+i*2);q.g.position.set(b.x,0,b.y);const s=1+f*.16;q.dom.scale.set(s+.025*p,1-f*.24-.04*p,s+.025*p);q.dom.position.y=13+p*.8;q.kern.material.emissiveIntensity=.6+.2*p+f*2.6;licht('#ff6fc0',b.x,1.2,b.y,b.r*2.3,.3+.08*p,true);if(f>.02){licht('#ff8fd0',b.x,1.4,b.y,105,f*.7,true);B.strahl('#ff6fd0',b.x,30,b.y,150,f*3);licht('#ffd0ec',b.x,24,b.y+4,34,f*.8)}});
  for(const z of ziele){const on=G.shoot[z.t.i];z.m.emissiveIntensity=mix(z.m.emissiveIntensity,on?1:0,Math.min(1,dt*10));if(on)licht('#35ffb0',z.g.position.x,14,z.g.position.z,24,.5)}
  schildR.rotation.x=G.spinA||0;if(G.lose||G.zelt&&!G.mode)licht('#ffd76a',129,34,292,46,.4+.25*Math.sin(t*4));
  {const k=S.balls.some(b=>b.st==='ride'&&b.ramp&&b.ramp.id==='B');nautilus.k=mix(nautilus.k||0,k?1:0,Math.min(1,dt*9));const q=.95*(1+.05*nautilus.k*Math.sin(t*24));nautilus.scale.set(q,1.9-q,q)}
  // Krake: schläft, blinzelt bei Treffern, wacht auf, frisst die Kugel, lacht im Multiball
  kitz=Math.max(0,kitz-dt);ruck=Math.max(0,ruck-dt*2.6);friss=Math.max(0,friss-dt);spuck=Math.max(0,spuck-dt*1.5);const mb=!!G.mb,wach=G.lock||mb||kitz>0||friss>0;
  schl=mix(schl,wach?0:TB.drops.some(d=>!d.up)?.45:1,Math.min(1,dt*7));wachS=mix(wachS,G.lock||mb?1:0,Math.min(1,dt*4));
- const f=friss>0?(friss>2||spuck>0?3:1):spuck>0?3:G.lock?3:kitz>0?2:mb?1:0,b=ziel(KR.x,KZ),kk=gross.k,lach=f===2;gross.gesicht(f);gross.blick(b.x,b.y,KR.x,KZ,dt,schl);
+ const f=friss>0?(friss>2||spuck>0?3:1):spuck>0?3:G.lock||G.sup?3:kitz>0?2:mb?1:0,b=ziel(KR.x,KZ),kk=gross.k,lach=f===2;gross.gesicht(f);gross.blick(b.x,b.y,KR.x,KZ,dt,schl);
  const atm=Math.sin(t*(wach?2.4:1.3)),sq=ruck*.1*Math.sin(t*28)+atm*.018+(friss>0?.03*Math.sin(t*12):0);
  kk.scale.set(41*(1+sq),41*(1-sq),41*(1+sq));kk.position.set(lach?Math.sin(t*30)*1.3:0,27+wachS*5+atm*.9,(friss>2?6:0)+spuck*4);kk.rotation.x=-.86+(schl>.5?.10:0)+(lach?.05*Math.sin(t*14):0);kk.rotation.z=(1-schl)*.05*Math.sin(t*1.3)+ruck*.09*Math.sin(t*21);
  // Arme: vorn zwei um die Schalen, seitlich über die Kunststoffinseln, hinten in die Lagune; wach heben sie sich
  const RI=[[2.35,74,1],[.79,74,-1],[2.95,70,1],[.24,98,-1],[3.55,92,1],[-.41,92,-1],[4.3,56,-1],[-1.16,56,1]];
  RI.forEach(([a0,len,s],i)=>{const L=[];let x=Math.cos(a0)*12,z=Math.sin(a0)*8+4,an=a0+.07*Math.sin(t*1.2+i);const hb=wachS*(8+6*Math.sin(t*3.2+i*1.7))+(mb?5*Math.sin(t*7+i):0),l=len*(1+.1*wachS);for(let q=0;q<=10;q++){const u=q/10;L.push([x,24+10*Math.sin(Math.min(1,u*1.8)*PI)*(1-u*.4)+hb*u+sst(.75,1,u)*7,z]);an+=s*(.02+.52*u*u)+.06*Math.sin(t*2-q*.6+i)*(1+wachS);x+=Math.cos(an)*l/10;z+=Math.sin(an)*l/10}gross.arme[i].leg(L,1,s)});
- if(G.lock)licht('#7ee081',KR.x,3,KR.y+44,60,.5+.35*Math.sin(t*9),true);if(mb)licht('#ffd76a',KR.x,3,KZ+20,120,.3+.1*Math.sin(t*10),true);
+ B.strahl(G.lock?'#ffb27a':'#ffe0c0',KR.x,95,KZ+42,150,(friss>0?2.6:G.lock?2.1:mb?1.7:schl>.6?.45:.9)+ruck);if(G.sup)licht('#ffd23f',KR.x,3,KR.y+44,70,.6+.4*Math.sin(t*12),true);if(G.lock)licht('#7ee081',KR.x,3,KR.y+44,60,.5+.35*Math.sin(t*9),true);if(mb)licht('#ffd76a',KR.x,3,KZ+20,120,.3+.1*Math.sin(t*10),true);
  BL.forEach((b,i)=>{b.y+=dt*(12+14*b.v);b.p+=dt*2*b.v;if(b.y>150){b.y=0;b.x=20+(b.x*7+31)%340;b.z=(b.z*3+173)%RP.HT}const s=b.s*Math.min(1,b.y/12)*(1-sst(130,150,b.y));mB.makeScale(s,s,s);mB.setPosition(b.x+Math.sin(b.p)*4,b.y+2,b.z);blasen.setMatrixAt(i,mB)});blasen.instanceMatrix.needsUpdate=true};
 })();

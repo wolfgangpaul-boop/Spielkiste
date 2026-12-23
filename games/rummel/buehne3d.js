@@ -35,10 +35,14 @@ const key=new T.DirectionalLight(col(TH.key),TH.keyI);key.castShadow=true;key.sh
 const GX=-20,GZ=-20,GW=W+40,GH=HT+60,GK=.5,giC=document.createElement('canvas');giC.width=GW*GK;giC.height=GH*GK;const giT=new T.CanvasTexture(giC);giT.flipY=false;
 const giU={uGI:{value:giT},uGk:{value:new T.Vector3(1,1,1)},uGc:{value:col(TH.gi).multiplyScalar(TH.giI)}};B3.gi=giU.uGk.value;B3.giFarbe=giU.uGc.value;
 // Werkstoff an die Lichtkarte anschließen; tiefe = wie stark das Licht mit der Höhe nachlässt
+// Bewegliches Licht: Kugeln, Treffer und Scheinwerfer beleuchten, was um sie herum steht
+const SN=5,spX=Array.from({length:SN},()=>new T.Vector3()),spC=Array.from({length:SN},()=>new T.Vector3()),strahlen=[];Object.assign(giU,{uSp:{value:spX},uSc:{value:spC},uSr:{value:new Float32Array(SN).fill(1)}});
+B3.strahl=(c,x,y,z,r,a)=>{if(a>.02)strahlen.push([a,c,x,y,z,r])};
+function strahlenSetzen(){strahlen.sort((a,b)=>b[0]-a[0]);for(let i=0;i<SN;i++){const q=strahlen[i];if(!q){spC[i].set(0,0,0);continue}const c=fc(q[1]);spC[i].set(c.r,c.g,c.b).multiplyScalar(q[0]*1.5);spX[i].set(q[2],q[3],q[4]);giU.uSr.value[i]=q[5]}strahlen.length=0}
 const belicht=B3.belicht=(m,k=1,tiefe=70)=>{const alt=m.onBeforeCompile,key='gi'+k+'/'+tiefe+(m.hasOwnProperty('onBeforeCompile')?alt.toString():'');m.onBeforeCompile=(s,q)=>{if(alt)alt.call(m,s,q);Object.assign(s.uniforms,giU);
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGw,vGn;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 gq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ngq=instanceMatrix*gq;\n#endif\nvGw=(modelMatrix*gq).xyz;vGn=mat3(modelMatrix)*objectNormal;}');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGw,vGn;uniform sampler2D uGI;uniform vec3 uGk,uGc;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
- {vec3 gn=normalize(vGn);float gh=abs(vGw.y);vec2 gu=(vGw.xz+gn.xz*(5.+gh*.25)-vec2(${GX}.,${GZ}.))/vec2(${GW}.,${GH}.);vec3 g3=texture2D(uGI,gu).rgb;float gl=dot(g3*(.35+g3),uGk)*${(1.9*k).toFixed(3)}*exp(-gh/${tiefe}.)*(.72+.28*(1.-abs(gn.y)));totalEmissiveRadiance+=(diffuseColor.rgb+${m===B3.platteM?'.009':'.0'})*uGc*gl;}`)};m.customProgramCacheKey=()=>key;return m};
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGw,vGn;uniform sampler2D uGI;uniform vec3 uGk,uGc,uSp['+SN+'],uSc['+SN+'];uniform float uSr['+SN+'];').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ {vec3 gn=normalize(vGn);float gh=abs(vGw.y);vec2 gu=(vGw.xz+gn.xz*(5.+gh*.25)-vec2(${GX}.,${GZ}.))/vec2(${GW}.,${GH}.);vec3 g3=texture2D(uGI,gu).rgb;float gl=dot(g3*(.35+g3),uGk)*${(1.9*k).toFixed(3)}*exp(-gh/${tiefe}.)*(.72+.28*(1.-abs(gn.y)));totalEmissiveRadiance+=(diffuseColor.rgb+${m===B3.platteM?'.009':'.0'})*uGc*gl;for(int i=0;i<${SN};i++){vec3 sd=uSp[i]-vGw;float sl=length(sd),sf=max(0.,1.-sl/uSr[i]);totalEmissiveRadiance+=(diffuseColor.rgb+.03)*uSc[i]*sf*sf*(.3+.7*max(0.,dot(gn,sd/max(sl,.01))));}}`)};m.customProgramCacheKey=()=>key;return m};
 const BIRNEN=[]; // [x,z,Reichweite,Gruppe]
 function lichtkarte(){const seg=[];const zu=p=>{for(let i=1;i<p.length;i++)seg.push([p[i-1][0],p[i-1][1],p[i][0],p[i][1]])};for(const w of TB.walls)if(w.style!=='rail'&&w.style!=='sling')zu(w.pts);
  const g=giC.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,giC.width,giC.height);g.globalCompositeOperation='lighter';g.save();g.scale(GK,GK);g.translate(-GX,-GZ);
@@ -124,7 +128,7 @@ function waende(){const kante=(r,h)=>[[r,0],[r,h-1.6],[r*.82,h-.5],[r*.45,h],[-r
   for(const q of[a,b]){rein(M.lack,at(new T.CylinderGeometry(w.r+1.2,w.r+1.2,H,14),q[0],H/2-.1,q[2]),(c,x,y)=>c.set(y>H-2?TH.kante||TH.wand:TH.wand).multiplyScalar(y>H-2?1:.35+.55*y/H));}}
  for(const q of TB.posts)B3.pfosten(q[0],q[1],q[2]*.8);
  for(const q of TB.topPosts)B3.pfosten(q[0],q[1],4.6);
- for(const[x,z]of[[41,556],[335,556]])B3.pfosten(x,z,4.4);for(const[x,z]of[[57,357],[319,357],[108,353],[236,347],[277,353]]){rein(M.gummi,at(new T.TorusGeometry(5.6,2.6,10,22),x,10,z,PI/2));rein(M.gold,at(dreh([[0,3.4],[2.6,2.8],[4.4,0]],18),x,H,z))}
+ for(const[x,z]of[[37,556],[339,556]])B3.pfosten(x,z,4.4);for(const[x,z]of[[57,357],[319,357],[108,353],[236,347],[277,353]]){rein(M.gummi,at(new T.TorusGeometry(5.6,2.6,10,22),x,10,z,PI/2));rein(M.gold,at(dreh([[0,3.4],[2.6,2.8],[4.4,0]],18),x,H,z))}
  // Tore: Drahtbügel
  for(const t of[TB.loopGate,TB.plungeGate])rein(M.chrom,rohr([[t.ax,2,t.ay],[t.ax,20,t.ay],[(t.ax+t.bx)/2,24,(t.ay+t.by)/2],[t.bx,20,t.by],[t.bx,2,t.by]],1,6))}
 // Gehäuse: Seitenwangen mit Chromleiste, Rückwand, Schürze unten
@@ -172,7 +176,7 @@ function rampen(){for(const id in TB.ramps){const r=TB.ramps[id],P=r.path,top=58
  const n=Math.round(Lg/4),pt=(i,dy=0)=>{const s=i/n*Lg,p=RP.at(P,s);return[p[0],HO[id](s)+dy,p[1]]},bis=Math.round(cr/Lg*n)+10,all=Array.from({length:n+1},(_,i)=>pt(i));
  const bahn=all.slice(0,bis+1),w=14.5,wh=14;
  const wanne=[];for(let j=0;j<=14;j++){const a=-PI/2*1.0+PI*j/14;wanne.push([w*Math.cos(a+PI/2),wh*(1-Math.sin(a+PI/2))+1])}wanne.reverse();
- const gl=B3.glas((TH.rampe||{})[id]||'#36d6cf',.5,{side:T.DoubleSide,rand:.5,envMapIntensity:.9,emissive:col((TH.rampe||{})[id]||'#36d6cf'),emissiveIntensity:.42});
+ const gl=B3.glas((TH.rampe||{})[id]||'#36d6cf',.6,{side:T.DoubleSide,rand:.5,envMapIntensity:.9,emissive:col((TH.rampe||{})[id]||'#36d6cf'),emissiveIntensity:.42});
  rein(gl,zug(bahn,[[w,wh+2],[w,4],[w*.72,1.2],[w*.3,.3],[-w*.3,.3],[-w*.72,1.2],[-w,4],[-w,wh+2]]));
  for(const k of[-1,1])rein(M.kante,rohr(zug(bahn,[[k*w,wh+2.6]]).attributes.position.array.reduce((o,v,i)=>{i%3?o[o.length-1].push(v):o.push([v]);return o},[]),1.7,8),(TH.rampe||{})[id]||'#36d6cf');
  // Einfahrt: Chromklappe und Bogen
@@ -220,10 +224,25 @@ const POP=Array.from({length:6},()=>{const s=schild(110,30,()=>{},4),m=new T.Mes
 // ---------- Lichtspiel: Grundlicht und Einsätze reagieren auf das Spiel ----------
 let show=null;const giZ=new T.Vector3(1,1,1);B3.dunkel=0;
 B3.show=(art,d=1.2)=>{show={art,d,t:0}};
-function lichtspiel(dt){let a=1,b=1,c=1;if(show){show.t+=dt;const u=show.t/show.d;if(u>=1)show=null;else{const e=1-u;if(show.art==='blitz'){const q=.5+.5*Math.cos(show.t*15);a=b=c=mix(1,.5+.9*q,e)}else if(show.art==='hoch'){const w=o=>mix(1,.3+1.6*Math.exp(-Math.pow((((show.t*1.5-o)%1+1)%1-.5)*4,2)),Math.min(1,e*2.5));a=w(0);b=w(.28);c=w(.56)}}}
+// Stimmung: Farbe und Helligkeit des ganzen Tisches folgen dem, was gerade passiert. Je Tisch überschreibbar (B.stimmung).
+const zielF=new T.Color(),warm=col(TH.gi),AN={h:1};
+B3.farben=TH.fest||['#ffb14a','#ff5f8f','#4fd8ff'];
+B3.stimmung=G=>{const u=B3.uhr||0;
+ if(G.tilt)return['#5a6a88',.25,.45];if(G.cup)return['#ffd27a',.6,.5];if(G.state==='bonus')return['#ffc078',.7,.7];
+ if(G.mb){const f=B3.farben,k=Math.floor(u*2.2)%f.length;return[f[k],1.9+.4*Math.sin(u*13.8),.42]}
+ if(G.lock)return[TH.wach||'#ff6a4a',1.5+.6*Math.sin(u*4.2),.34];
+ if(G.mode)return[RP.druck.P.rideCols[G.mode.i],1.6,.55];return[TH.gi,1.25,.8]};
+function stimmen(dt){const[c,g,h]=B3.stimmung(RP.G),s=Math.min(1,dt*6);zielF.copy(fc(c));if(c!==TH.gi)zielF.lerp(warm,.12);AN.g=mix(AN.g??g,g,s);AN.h=mix(AN.h,h,s);const f=giU.uGc.value,k=TH.giI*AN.g;f.r=mix(f.r,zielF.r*k,s);f.g=mix(f.g,zielF.g*k,s);f.b=mix(f.b,zielF.b*k,s);
+ const q=AN.h*(1-.5*B3.dunkel);key.intensity=TH.keyI*q;hemi.intensity=TH.hemi*q;scene.environmentIntensity=TH.env*(.35+.65*q);B3.hell=q;if(B3.wandM)B3.wandM.color.setScalar(.45+.55*q)}
+function lichtspiel(dt){stimmen(dt);let a=1,b=1,c=1;if(show){show.t+=dt;const u=show.t/show.d;if(u>=1)show=null;else{const e=1-u;if(show.art==='blitz'){const q=.5+.5*Math.cos(show.t*15);a=b=c=mix(1,.5+.9*q,e)}else if(show.art==='hoch'){const w=o=>mix(1,.3+1.6*Math.exp(-Math.pow((((show.t*1.5-o)%1+1)%1-.5)*4,2)),Math.min(1,e*2.5));a=w(0);b=w(.28);c=w(.56)}}}
  const k=1-B3.dunkel,s=Math.min(1,dt*22);B3.gi.lerp(giZ.set(a*k,b*k,c*k),s);M.birne.emissiveIntensity=.35+1.15*(B3.gi.x+B3.gi.y+B3.gi.z)/3}
 // Welle über alle Einsätze, 0 bis 1
 const welle=(z,x)=>{if(!show)return 0;const u=show.t/show.d,f=Math.min(1,(1-u)*3);if(show.art==='blitz')return f*(.5+.5*Math.cos(show.t*15+((x+z)|0)%2*PI));const p=((show.t*1.5+z/HT)%1+1)%1;return f*Math.exp(-Math.pow((p-.5)*7,2))};
+
+// Lauflicht an den Rampenkanten: einladend, wenn die Rampe zählt, schnell hinter der Kugel her
+const LAUF={};function lauflicht(dt){const G=RP.G;for(const id in TB.ramps){const r=TB.ramps[id],q=LAUF[id]=LAUF[id]||{p:0,v:0,a:0},fahrt=S.balls.some(b=>b.st==='ride'&&b.ramp===r&&!b.alt),lit=B3.rampe?B3.rampe(id):S.time<G.inT[id==='A'?1:0]||!!G.mb;
+  q.v=fahrt?520:lit?170:0;q.a=mix(q.a,fahrt?1:lit?.6:0,Math.min(1,dt*6));q.p+=dt*q.v;if(q.a<.03)continue;const c=(TH.rampe||{})[id]||'#36d6cf',L=r.crest,n=4;
+  for(let i=0;i<n;i++){const s=(q.p+i*L/n)%L,e=Math.min(1,s/20,(L-s)/20)*q.a;for(let k=0;k<3;k++){const t=s-k*9;if(t<2)continue;const p=RP.at(r.path,t),l=hyp(p[2],p[3])||1;for(const w of[-14.5,14.5])licht(c,p[0]-p[3]/l*w,HO[id](t)+17,p[1]+p[2]/l*w,9-k*1.8,e*(.75-k*.22))}}}}
 
 // ---------- Kamera ----------
 const NEIG=.50,FOV=22,kam=new T.PerspectiveCamera(FOV,1,200,6000);qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));
@@ -244,8 +263,9 @@ B3.RUECK=60;
 B3.kam=kam;
 
 // ---------- Effekte ----------
-const funk=[],flut=[];let uhr=0;
-RP.fx=(n,a,b,c)=>{if(n==='firework')B3.show('blitz',.9);else if(n==='modeStart'||n==='rideOn')B3.show('hoch',2.6);else if(n==='rampIn')B3.show('hoch',.8);
+const funk=[],flut=[],blitze=[],blitz=B3.blitz=(c,x,z,r,a,d)=>{if(blitze.length<8)blitze.push({c,x,z,r,a,d,t:0})};let uhr=0;
+RP.fx=(n,a,b,c)=>{if(RP.klangFx)RP.klangFx(n);if(n==='firework')B3.show('blitz',.9);else if(n==='modeStart'||n==='rideOn')B3.show('hoch',2.6);else if(n==='rampIn')B3.show('hoch',.8);
+ if(n==='spark'||n==='splash')blitz('#ffe0a0',a,b,120,1.6,.3);else if(n==='firework')blitz('#ffd76a',a,b,240,2,.6);else if(n==='sling'){const s=TB.slings[a];blitz('#ffb45a',(s.ax+s.bx)/2,(s.ay+s.by)/2,130,1.8,.28)}else if(n==='rampIn'){const r=TB.ramps[a];blitz((TH.rampe||{})[a]||'#36d6cf',r.mx,r.my-20,170,2,.6)}
  const F=(o)=>funk.length<150&&funk.push(Object.assign({t:0,g:420},o));
  if(n==='spark')for(let i=0;i<10;i++){const w=Math.random()*TAU,v=60+Math.random()*190;F({x:a,y:14,z:b,vx:v*Math.cos(w),vz:v*Math.sin(w),vy:80+Math.random()*130,d:.4+Math.random()*.3,c:['#fff6d8','#ffd23f','#ff8f7a'][i%3],r:3.4})}
  else if(n==='firework'){const f=['#ffd23f','#ff7fc0','#6fd8ff','#8dffb0','#ffffff'][Math.random()*5|0];flut.push({x:a,z:b,r:170,c:f,t:0,d:.7,a:.5});for(let i=0;i<26;i++){const w=i*TAU/26,v=120+Math.random()*110;F({x:a,y:46,z:b,vx:v*Math.cos(w),vz:v*Math.sin(w),vy:60+Math.random()*90,d:.9+Math.random()*.5,c:f,r:4.6,g:170,zz:1.6})}}
@@ -288,8 +308,9 @@ RP.draw=(g0,alpha,dt)=>{if(!gebaut)return;const G=RP.G;uhr+=dt;B3.uhr=uhr;ln=0;m
  {const an=G.state==='plunge';mess.m.visible=an;if(an)mess.mal((g,w,h)=>{const y0=h-3,H1=h-8;g.fillStyle='rgba(2,16,24,.82)';g.beginPath();g.roundRect(1,1,w-2,h-2,5);g.fill();if(G.aim){const ay=y0-H1*G.aim,ah=H1*RP.AIMW;g.fillStyle='rgba(255,215,110,'+(.65+.3*Math.sin(uhr*6))+')';g.fillRect(2,ay-ah,w-4,ah*2)}
    if(pull>0){const r=g.createLinearGradient(0,y0,0,y0-H1);r.addColorStop(0,'#57e0b8');r.addColorStop(.6,'#ffd34d');r.addColorStop(1,'#ff6a4a');g.fillStyle=r;g.beginPath();g.roundRect(3.5,y0-H1*pull,w-7,H1*pull,2.5);g.fill()}})}
  hinUpd();
+ lauflicht(dt);for(let i=blitze.length-1;i>=0;i--){const q=blitze[i];q.t+=dt;if(q.t>=q.d){blitze.splice(i,1);continue}const e=1-q.t/q.d;B3.strahl(q.c,q.x,34,q.z,q.r,q.a*e*e)}
  // Kugeln
- let bi=0;for(const b of S.balls){if(b.st==='lost'||bi>=baelle.length)continue;const x=b.px+(b.x-b.px)*alpha,z=b.py+(b.y-b.py)*alpha;if(b.hidden){licht('#8dffd0',x,14,z,24,.9);continue}const q=baelle[bi++],y=kugelY(b);q.userData.y=q.userData.b===b?mix(q.userData.y,y,b.st==='ride'?1:.35):y;q.userData.b=b;q.visible=true;q.position.set(x,q.userData.y+BV-R,z);licht('#dff6ff',x,b.st==='ride'?q.userData.y-R:1.2,z+1,30,.42,true);
+ let bi=0;for(const b of S.balls){if(b.st==='lost'||bi>=baelle.length)continue;const x=b.px+(b.x-b.px)*alpha,z=b.py+(b.y-b.py)*alpha;if(b.hidden){licht('#8dffd0',x,14,z,24,.9);continue}const q=baelle[bi++],y=kugelY(b);q.userData.y=q.userData.b===b?mix(q.userData.y,y,b.st==='ride'?1:.35):y;q.userData.b=b;q.visible=true;q.position.set(x,q.userData.y+BV-R,z);B3.strahl('#dcefff',x,q.userData.y+20,z,85,b.st==='plunger'?.3:1.1);licht('#dff6ff',x,b.st==='ride'?q.userData.y-R:1.2,z+1,30,.42,true);
   if(b.st==='free'){const sp=hyp(b.vx,b.vy);if(sp>750)for(let k=1;k<4;k++)licht('#bfeeff',x-b.vx*.006*k,R,z-b.vy*.006*k,11-k*2,.16)}}
  for(;bi<baelle.length;bi++)baelle[bi].visible=false;
  if(B3.bild)B3.bild(dt,G,alpha);
@@ -297,6 +318,6 @@ RP.draw=(g0,alpha,dt)=>{if(!gebaut)return;const G=RP.G;uhr+=dt;B3.uhr=uhr;ln=0;m
  for(let i=flut.length-1;i>=0;i--){const q=flut[i];q.t+=dt;if(q.t>=q.d){flut.splice(i,1);continue}licht(q.c,q.x,1,q.z,q.r,q.a*(1-q.t/q.d),true)}
  for(let i=funk.length-1;i>=0;i--){const p=funk[i];p.t+=dt;if(p.t>=p.d){funk.splice(i,1);continue}if(p.zz){const k=1-p.zz*dt;p.vx*=k;p.vz*=k}p.vy-=p.g*dt;p.x+=p.vx*dt;p.y=Math.max(2,p.y+p.vy*dt);p.z+=p.vz*dt;const a=1-p.t/p.d;licht(p.c,p.x,p.y,p.z,p.r*(.7+a),a)}
  for(const p of POP){if(!p.m.visible)continue;p.t+=dt;if(p.t>1){p.m.visible=false;continue}const s=p.t<.14?.5+p.t/.14*.6:1;p.m.position.set(cl(p.x,60,320),60+p.t*46,p.z-20);p.m.quaternion.copy(qB);p.m.scale.setScalar(s);p.m.material.opacity=1-sst(.65,1,p.t)}
- lampen.count=ln;lampen.instanceMatrix.needsUpdate=true;if(lampen.instanceColor)lampen.instanceColor.needsUpdate=true;
+ strahlenSetzen();lampen.count=ln;lampen.instanceMatrix.needsUpdate=true;if(lampen.instanceColor)lampen.instanceColor.needsUpdate=true;
  ren.render(scene,kam)};
 })();
