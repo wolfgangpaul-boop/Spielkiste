@@ -414,7 +414,7 @@ V FRÜHLING tulpen schmetterling schneegloeckchen vogelnest
 D ZIRKUSPFERD zirkuszelt pferd
 V SCHATZ schatztruhe schatzkarte goldbarren herzballon
 D KAFFEEMÜHLE kaffee windmuehle
-N TROMMEL trommel waschmaschine lostrommel revolver
+N TROMMEL trommel waschmaschine lostrommel kabeltrommel
 V RÄTSEL puzzle kreuzwort sphinx zauberwuerfel
 V TASTE klaviertasten tastatur fernbedienung taschenrechner
 D PANDABÄR panda baer
