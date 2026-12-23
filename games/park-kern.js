@@ -256,11 +256,11 @@ const mal=(L,k)=>{const z={...L.ziele};for(const q in z)if(q[0]==='f')z[q]=Math.
 const teamFuer=(n,L)=>{const a=n<3?[]:n<18?['reihe']:n<45?['reihe','hummeln']:n<100?['reihe','hummeln','kreis']:['reihen','schwarm','grosskreis'];return a.map((art,k)=>({art,c:L.farben[k%L.farben.length],need:n<18?25:n<45?23:n<100?21:17}))};
 function messe(L,n,q,spiele,max=50,team=[]){const rng=rngVon(n*31+5),l=[];for(let i=0;i<spiele;i++)l.push(probelauf(L,rng,max,.45,team));l.sort((a,b)=>a-b);const Q=p=>l[Math.min(l.length-1,Math.floor(p*l.length))];return{zuege:Q(q),s3:Q(.3),s2:Q(.6),mitte:Q(.5)}}
 const anteil=n=>n<=10?.97:n%10===0?.55:n%5===0?.7:.84;
-const T=()=>(typeof self!=='undefined'&&self.PARK_TABELLE)||null,FEST=400;
+const T=()=>(typeof self!=='undefined'&&self.PARK_TABELLE)||null,FEST=1000;
 const spiegel=L=>({...L,feld:L.feld.map(z=>[...z].reverse().join(''))});
 function level(n){
- // Nach Level 400 kommen die Level 101 bis 400 wieder: gespiegelt und mit anderen Früchten
- const rund=n>FEST?Math.floor((n-FEST-1)/300)+1:0,m=rund?101+(n-FEST-1)%300:n,t=T()[m-1];let L=mal(bau(m,t[4]||0),(t[3]||100)/100);
+ // Nach Level 1000 kommen die Level 101 bis 1000 wieder: gespiegelt und mit anderen Früchten
+ const rund=n>FEST?Math.floor((n-FEST-1)/(FEST-100))+1:0,m=rund?101+(n-FEST-1)%(FEST-100):n,t=T()[m-1];let L=mal(bau(m,t[4]||0),(t[3]||100)/100);
  if(rund){const v=(rund*(1+m%5))%6,f=c=>(+c+v)%6,z={};for(const k in L.ziele)z[k[0]==='f'?'f'+f(k[1]):k]=L.ziele[k];L={...L,farben:L.farben.map(f),ziele:z};if(rund%2)L=spiegel(L)}
  L.n=n;L.zuege=t[0];L.rest3=t[1];L.rest2=t[2];L.schwer=n%10===0?2:n%5===0?1:0;if(n<=6){L.rest3=Math.max(3,L.rest3-6);L.rest2=Math.max(1,L.rest3-3)}return L}
 // Tagesrätsel und Freies Spiel: Zugzahl gleich im Gerät ausrechnen (rund 0,2 Sekunden)
