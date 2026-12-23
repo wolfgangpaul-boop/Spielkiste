@@ -9,11 +9,12 @@
 <link rel="apple-touch-icon" href="../icon2-180.png">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
-<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script><script src="../hilfe.js"></script>
 <script src="../lib/three.min.js"></script><script src="../lib/rapier.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
 <script src="happs-modelle.js?v=3"></script><script src="happs-kern.js?v=6"></script><script src="happs-welt.js?v=6"></script>
 <style>
+.hilfe{--hi-tint:rgba(24,16,48,.84)}
 html{background:#b57847;position:fixed;inset:0;overflow:hidden}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;color:#fffaf0;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:Spielschrift,serif}
 /* Oberfläche ohne Kästen: Alles steht frei auf einem dunklen Verlauf oben und unten, gefüllt sind nur bezahlbare Preise und der Hauptknopf */
@@ -263,7 +264,24 @@ addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame
 groesse();load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,Math.min(save.level||1,save.max||1)));$('lade').classList.add('weg');setTimeout(()=>$('lade').remove(),600);
 if(TEST)window.__h={get S(){return S},get L(){return L},get state(){return state},get halt(){return halt},save,load,los,schritt,B,G,sieg,start:()=>{started=true;GameStart.hide&&GameStart.hide()},K,setzRichtung:(x,y)=>{steuer={id:-1,ax:0,ay:0,x:x*46,y:y*46}},openMap,openFree,schrank,aus,ereignis};
 if(!location.hash.includes('halt')){requestAnimationFrame(frame);requestAnimationFrame(messen)}
-GameStart.open({eigen:()=>!!probe,title:'Happs',bg:'../art/happs/start.webp',icon:'../art/happs.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;aufT=0;for(const o of S.D)if(state==='bereit')o.sk=0},resume:()=>{if(state==='won')load(save.max);if(state==='spiel')halt=true},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
+// ---------- Anleitung zum Nachschlagen: kurze Aufnahmen aus dem Spiel ----------
+const szene=(film,n,t)=>({film:'../art/hilfe/happs-'+film+'.webp',t,n});
+const HILFE=[
+ {ueber:'Bedienung'},
+ szene('finger','Mit dem Finger','Leg den Finger irgendwo auf und zieh. Happs läuft in diese Richtung, bis du loslässt.'),
+ szene('maus','Mit der Maus','Halte die Maustaste gedrückt und zieh. Mit den Pfeiltasten geht es auch.'),
+ {ueber:'Fressen'},
+ szene('wachsen','Größer werden','Alles, was in Happs hineinpasst, fällt hinein. Fang mit kleinen Sachen an, dann wächst er und schafft auch große.'),
+ szene('ziele','Was er fressen soll','Das steht oben. Ab Level 3 läuft eine Uhr mit. Ein Wecker auf dem Tisch schenkt dir zehn Sekunden.'),
+ {ueber:'Besondere Level'},
+ szene('putz','Wegputzen','Hier zählt alles. Friss so viel, bis der Balken oben voll ist.'),
+ szene('wett','Wettfressen','Krümel ist auch hungrig. Friss mehr als er, bis die Zeit um ist.'),
+ szene('boss','Riesending','Friss dich groß, bis auch das Riesending hineinpasst.'),
+ {ueber:'Taler ausgeben'},
+ szene('ausbau','Happs verbessern','Vor dem Level kannst du Happs größer machen, dir mehr Zeit kaufen oder mehr Sog.'),
+ szene('kleid','Kleider','Tippe ein Aussehen an, und Happs probiert es gleich an. Bezahlt wird erst mit „Kaufen“.'),
+];
+GameStart.open({hilfe:()=>Hilfe.open({bg:'../art/happs/start.webp',hoch:1.09,teile:HILFE}),eigen:()=>!!probe,title:'Happs',bg:'../art/happs/start.webp',icon:'../art/happs.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;aufT=0;for(const o of S.D)if(state==='bereit')o.sk=0},resume:()=>{if(state==='won')load(save.max);if(state==='spiel')halt=true},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 })();
 </script>
 </body>
