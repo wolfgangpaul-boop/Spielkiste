@@ -399,7 +399,7 @@ html.quer,html.quer body{overflow:hidden}
    Platz und Bedeutung der Knöpfe sind überall gleich, Material und Farbe kommen aus dem Spiel. Gemalte Flächen liegen als
    border-image über dem ganzen Knopf: Ecken bleiben scharf, nur die Mitte dehnt sich.
    --k-grund liegt darunter, sonst blitzt an den Nahtstellen der neun Teile die Szene durch. --lm-bar/--lm-ink: Kopf der Levelkarte. */
-html:is([data-skin=zahlen],[data-skin=wortschatz],[data-skin=sudoku],[data-skin=steine]){--k-face:var(--k-grund);--k-border:1px solid transparent;--k-sh:none;--k-sh-down:none}
+html:is([data-skin=zahlen],[data-skin=wortschatz],[data-skin=sudoku]){--k-face:var(--k-grund);--k-border:1px solid transparent;--k-sh:none;--k-sh-down:none}
 /* Zahlenschatz: Steinplatte wie die Zahlen in der Höhle */
 html[data-skin=zahlen]{--k-grund:#d3c0a0;--k-ink:#33251a;--k-ts:0 1px 0 rgba(255,250,235,.7);--lm-bar:#33241a;--lm-ink:#f6e3bd}
 html[data-skin=zahlen] footer.bar :is(#nach,#neu):not(.auf){background:var(--k-grund);box-shadow:none;border:1px solid transparent;color:var(--k-ink);text-shadow:var(--k-ts)}
@@ -410,9 +410,6 @@ html[data-skin=wortschatz] .bar .btn:not(#bh):not(#bd){border-image:url(art/wort
 /* Sudoku: helles Täfelchen im Honigholzrahmen wie das Spielbrett; die Zahlentasten bleiben ganz aus Holz */
 html[data-skin=sudoku]{--k-grund:#ffecc5;--k-ink:#4a2608;--k-ts:none;--lm-bar:#465c68;--lm-ink:#fff4de}
 html[data-skin=sudoku] :is(.bar .btn:not(#bh):not(#bd),footer.bar .tb:not(.on)){border-image:url(art/sudoku/rahmen.webp) 60 fill/13px;filter:drop-shadow(0 3px 3px rgba(20,10,4,.45))}
-/* Steinschlag: genietete Stahlplatte wie die Stahlsteine, passt in alle vier Welten */
-html[data-skin=steine]{--k-grund:#b9b5b3;--k-ink:#15181c;--k-ts:0 1px 0 rgba(255,255,255,.55);--lm-bar:#3a4048;--lm-ink:#f1f3f5}
-html[data-skin=steine] .bar .btn:not(#bh):not(#bd){border-image:url(assets/steine/teile/stahl-knopf.webp) 36 38 36 38 fill/15px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
 /* Bilderpuzzle: grünes Tuch mit Holzrand wie das Puzzlebrett */
 html[data-skin=puzzle]{--k-face:radial-gradient(circle at 50% 35%,#3a6a4c,#254a37 85%);--k-ink:#fff4de;--k-ts:0 1px 2px rgba(0,0,0,.5);--k-border:3px solid #d29a5c;
  --k-sh:inset 0 2px 5px rgba(0,0,0,.45),0 0 0 1px #7a4a20,0 3px 0 1px #6a3e1a,0 7px 10px rgba(0,0,0,.35);--k-sh-down:inset 0 2px 5px rgba(0,0,0,.45),0 0 0 1px #7a4a20;--lm-bar:#5d3a20;--lm-ink:#fff4de}
@@ -430,13 +427,6 @@ html[data-skin=flipper]{--k-face:linear-gradient(#34302e,#161311 60%,#221d1a);--
 html[data-skin=pfeile] #zbtn{background:var(--k-face);color:var(--k-ink);border:var(--k-border);box-shadow:var(--k-sh)}
 html[data-skin=pfeile]{--k-face:linear-gradient(#f9d9a4,#efc283);--k-ink:#5a2c10;--k-ts:0 1px 0 rgba(255,245,220,.7);--k-border:3px solid #8a4e28;
  --k-sh:inset 0 1px 3px rgba(120,60,20,.45),0 3px 0 #5a2f15,0 7px 10px rgba(0,0,0,.3);--k-sh-down:inset 0 1px 3px rgba(120,60,20,.45);--lm-bar:#7a4322;--lm-ink:#fff0d2}
-/* Perlenpfad: aus demselben Material wie die Rinnen des Gebiets (data-mat setzt das Spiel) */
-html[data-skin=perlen]{--k-r:26px;--k-border:4px solid var(--m1);--k-face:linear-gradient(var(--m3),var(--m2));--k-ts:none;--m1:#e6c18a;--m2:#e0b67c;--m3:#cd9c5c;--k-ink:#2e1905;
- --k-sh:inset 0 3px 5px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.35),0 3px 0 1px rgba(0,0,0,.35),0 7px 10px rgba(0,0,0,.3);--k-sh-down:inset 0 3px 5px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.35);--lm-bar:#4a3018;--lm-ink:#fff0d2}
-html[data-skin=perlen][data-mat=stone]{--m1:#dde1e1;--m2:#c6cccc;--m3:#adb5b5;--k-ink:#1a2222;--lm-bar:#3c4747}
-html[data-skin=perlen][data-mat=sand]{--m1:#f0e3bf;--m2:#e2d1a2;--m3:#cbb784;--k-ink:#3b2f12;--lm-bar:#1d5d94}
-html[data-skin=perlen][data-mat=sandstone]{--m1:#f3b591;--m2:#eca47e;--m3:#d98a63;--k-ink:#2c0e07;--lm-bar:#6a2e1a}
-html[data-skin=perlen][data-mat=night]{--m1:#7a66b8;--m2:#43307c;--m3:#2c1e5c;--k-ink:#f1e6ff;--lm-bar:#2c1e5c}
 /* Köpfe der übrigen Levelkarten */
 html[data-spiel=happs] .lm-head{--k-ink:#4a2610;--k-ts:none}html[data-spiel=happs] .lm-head .ar{filter:none!important}
 html[data-skin=laternen]{--lm-bar:#1c1440;--lm-ink:#f6dcae}html[data-skin=murmeln]{--lm-bar:#4e3018;--lm-ink:#fff0d2}html[data-skin=igel]{--lm-bar:#e9cb97;--lm-ink:#2a1606}
@@ -516,7 +506,7 @@ html[data-spiel=farben]{--w:#2b7f86;--n-r:9px 9px 20px 20px;--p-ink:#3a1c00;--p-
 html[data-spiel=flipper]{--w:#6d5126;--p-face:radial-gradient(ellipse 70% 90% at 50% 40%,#fff0b0,#ffc23c 55%,#ee9512);--p-ink:#331a00;--p-border:3px solid #1b1714;--p-sh:0 0 0 2px #b8bdc3,0 0 18px rgba(255,180,50,.55),0 6px 12px rgba(0,0,0,.4)}
 html[data-spiel=steine]{--w:#8a929b;--n-r:9px;--p-face:none;--p-ink:#fff;--p-ts:0 1px 3px rgba(60,0,0,.8);--p-border:solid transparent;--p-r:34px;--p-bi:url(assets/steine/teile/schlaeger.webp) 34 86 40 86 fill / 16px 34px 18px;--p-f:drop-shadow(0 3px 5px rgba(0,0,0,.35));--t:url(assets/steine/teile/kugel.webp) 50% 60%/118% no-repeat;--ti:#8d1712}
 html[data-spiel=steine] :is(.gs-card.gs-play,.box .btn.big,.fp-go,.hbig,.lm-me){border-width:16px 34px 18px!important}
-html[data-spiel=perlen]{--w:#b98a4a;--n-r:24px;--p-face:linear-gradient(#b98647,#e0b67c 45%,#cd9c5c);--p-ink:#2e1905;--p-ts:0 1px 0 rgba(255,240,210,.6);--p-border:6px solid #edcd9c;--p-sh:inset 0 4px 7px rgba(70,35,0,.5),0 0 0 1px #6d4517,0 4px 0 1px #6d4517,0 9px 16px rgba(0,0,0,.35);--t:radial-gradient(circle at 33% 28%,#fff 0 5%,#ff9a9a 16%,#d9202f 52%,#8c0c1c);--t-sh:0 3px 5px rgba(0,0,0,.45);--ti:#fff}
+html[data-spiel=perlen]{--w:#b98a4a;--n-r:24px;--ti:#fff}
 html[data-spiel=puzzle]{--w:#b47a40;--n-r:16px;--p-face:linear-gradient(#f2c380,#dc9f55);--p-ink:#38200a;--p-ts:0 1px 0 rgba(255,240,210,.6);--p-border:3px solid #8a5426;--p-r:20px;--p-sh:inset 0 2px 0 rgba(255,240,210,.7),0 4px 0 #6a3e1a,0 9px 16px rgba(0,0,0,.35)}
 html[data-spiel=puzzle] :is(.gs-card.gs-play,.box .btn.big,.fp-go,.hbig,.lm-me){position:relative;overflow:visible!important}
 html[data-spiel=puzzle] :is(.gs-card.gs-play,.box .btn.big,.fp-go,.hbig,.lm-me)::after{content:'';position:absolute;right:-15px;top:50%;box-sizing:border-box;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:3px solid #8a5426;background:#e7b16a;clip-path:inset(-3px -3px -3px 9.5px);box-shadow:none;animation:none}
@@ -541,3 +531,68 @@ html[data-spiel=flipper] .tcard .tgo{white-space:nowrap;flex:none;padding:10px 1
 /* Golfglück: Kunstrasen in heller Bande, Hauptknopf rot-weiß wie der Rand der Minigolfbahn */
 html[data-skin=golf]{--k-face:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px),linear-gradient(#2c7d48,#1d6237);--k-ink:#fffaf0;--k-ts:0 1px 2px rgba(10,44,30,.8);--k-border:3px solid #fffaf0;--k-r:15px;--k-sh:0 4px 0 #c9b89a,0 7px 12px rgba(0,0,0,.3);--k-sh-down:0 1px 0 #c9b89a;--lm-bar:#1d6237;--lm-ink:#fffaf0}
 html[data-spiel=golf]{--w:#1d6237;--n-r:15px;--p-face:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px),linear-gradient(#2c7d48,#1d6237);--p-ink:#fffaf0;--p-ts:0 1px 2px rgba(10,44,30,.8);--p-r:17px;--p-border:6px solid transparent;--p-bi:repeating-linear-gradient(90deg,#c9382f 0 22px,#fffaf0 22px 44px) 6;--p-sh:0 5px 12px rgba(0,0,0,.35);--t:#fffaf0;--ti:#1d6237}
+
+/* ---------- Aus einem Guss (DESIGN.md 5c): Kopf, Fuß, Knöpfe und Startbild sind Teile des Spielfelds ---------- */
+/* Startbild als Szene: das Spiel malt es selbst (GameStart szene), der Titel steckt in den Spielteilen */
+.gs-szene{background:linear-gradient(rgba(0,0,0,0) 60%,rgba(0,0,0,.28)),var(--gs-bg) center/cover no-repeat #14122a}
+.gs-cv{position:absolute;left:0;top:0;pointer-events:none}
+.gs-szene>:not(.gs-cv){position:relative}
+.gs-szene h2{font-size:1px!important;line-height:1;color:transparent;text-shadow:none;margin:0 0 auto}
+.gs-szene .gs-list{margin-top:0}
+/* Steinschlag: Kopfleiste = oberste Reihe der Mauer, daran prallt die Kugel ab. Heller Stein = Knopf, eingelassener dunkler Stein = Anzeige und Wischbahn */
+html[data-skin=steine]{--mauer:url(assets/steine/teile/mauer-wiese.webp);--tief:url(assets/steine/teile/mauer-wiese-tief.webp);--k-grund:#c2de88;--tgrund:#2a511e;--k-ink:#1c3308;--fuge:#14300f;
+ --k-face:none;--k-border:0;--k-sh:none;--k-sh-down:none;--k-ts:0 1px 0 rgba(255,255,255,.6);--lm-bar:var(--fuge);--lm-ink:#fff}
+html[data-skin=steine][data-welt=eis]{--mauer:url(assets/steine/teile/mauer-eis.webp);--tief:url(assets/steine/teile/mauer-eis-tief.webp);--k-grund:#b3d8f0;--tgrund:#194360;--k-ink:#0f2f47;--fuge:#0f2f47}
+html[data-skin=steine][data-welt=lava]{--mauer:url(assets/steine/teile/mauer-lava.webp);--tief:url(assets/steine/teile/mauer-lava-tief.webp);--k-grund:#fbb087;--tgrund:#5f1d12;--k-ink:#4a1206;--fuge:#360d07}
+html[data-skin=steine][data-welt=nacht]{--mauer:url(assets/steine/teile/mauer-nacht.webp);--tief:url(assets/steine/teile/mauer-nacht-tief.webp);--k-grund:#beb2f2;--tgrund:#322b6e;--k-ink:#221a55;--fuge:#17133f}
+html[data-skin=steine] .bar .btn:not(#bh):not(#bd),html[data-skin=steine] body>header .ttl,html[data-skin=steine] #fz.fz,html[data-spiel=steine] .gs-szene .gs-weg{background:var(--k-grund)!important;box-shadow:none!important;border:solid transparent!important;border-width:14px!important;border-radius:14px!important;border-image:var(--mauer) 38 fill/14px!important}
+html[data-skin=steine] .bar .btn:not(#bh):not(#bd){height:52px;min-height:52px;padding:0 4px!important;margin:0}html[data-skin=steine] .bar .sndico{display:block;margin:-3px calc(50% - 15px)}
+html[data-skin=steine] .bar .btn:not(#bh):not(#bd):active{transform:translateY(2px);filter:brightness(.9)}
+html[data-skin=steine] body>header .ttl,html[data-skin=steine] #fz.fz{border-image-source:var(--tief)!important;background:var(--tgrund)!important;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+html[data-skin=steine] body>header .ttl{height:52px;display:flex;flex-direction:column;justify-content:center;padding:0;line-height:1}
+html[data-skin=steine] body>header .ttl span{opacity:1;margin-top:2px}
+html[data-skin=steine] body>header.bar,html[data-skin=steine] .gs-head.bar{gap:5px;padding:calc(5px + env(safe-area-inset-top)) 5px 5px}
+html[data-skin=steine] body>header.bar{background:var(--fuge)!important;box-shadow:0 3px 10px rgba(0,0,0,.35)!important}
+html[data-skin=steine] body>footer.bar.zone{padding:5px 5px calc(5px + env(safe-area-inset-bottom));background:var(--fuge)!important}
+html[data-skin=steine] #fz.fz{max-width:none;height:62px;font-size:16px}
+html[data-spiel=steine] .gs-szene .gs-in{max-width:480px;padding:0 5px calc(16px + env(safe-area-inset-bottom))}
+html[data-spiel=steine] .gs-szene .gs-wege{gap:5px;margin-top:clamp(24px,7vh,64px)}
+html[data-spiel=steine] .gs-szene .gs-weg{flex:1 1 0;max-width:none;min-height:60px;padding:0;flex-direction:row;color:var(--k-ink);text-shadow:var(--k-ts)}
+html[data-spiel=steine] .gs-szene .gs-weg .ic{background:var(--k-ink);width:24px;height:24px}
+/* Perlenpfad: durch Kopf und Fuß läuft dieselbe Rinne wie im Feld, die Knöpfe sind Perlen darin */
+html[data-skin=perlen]{--rinne:url(art/perlen/teile/wood-kopf.webp);--rinne-v:url(art/perlen/teile/wood-rinne-v.webp);--kapsel:url(art/perlen/teile/wood-kapsel.webp);--teller:url(art/perlen/teile/wood-knoten.webp);--rink:#2e1905;--rts:0 1px 0 rgba(255,240,210,.55);
+ --k-face:none;--k-ink:#fff;--k-ts:0 1px 3px rgba(0,0,0,.75);--k-border:0;--k-r:50%;--k-sh:none;--k-sh-down:none;--perle:url(art/perlen/teile/knopf-blau.webp);--lm-bar:#4a3018;--lm-ink:#fff0d2}
+html[data-skin=perlen][data-mat=stone]{--rinne:url(art/perlen/teile/stone-kopf.webp);--rinne-v:url(art/perlen/teile/stone-rinne-v.webp);--kapsel:url(art/perlen/teile/stone-kapsel.webp);--teller:url(art/perlen/teile/stone-knoten.webp);--rink:#10181a;--rts:0 1px 0 rgba(255,255,255,.5);--lm-bar:#3c4747}
+html[data-skin=perlen][data-mat=sand]{--rinne:url(art/perlen/teile/sand-kopf.webp);--rinne-v:url(art/perlen/teile/sand-rinne-v.webp);--kapsel:url(art/perlen/teile/sand-kapsel.webp);--teller:url(art/perlen/teile/sand-knoten.webp);--rink:#332810;--lm-bar:#1d5d94}
+html[data-skin=perlen][data-mat=sandstone]{--rinne:url(art/perlen/teile/sandstone-kopf.webp);--rinne-v:url(art/perlen/teile/sandstone-rinne-v.webp);--kapsel:url(art/perlen/teile/sandstone-kapsel.webp);--teller:url(art/perlen/teile/sandstone-knoten.webp);--rink:#2c0e07;--rts:none;--lm-bar:#6a2e1a}
+html[data-skin=perlen][data-mat=night]{--rinne:url(art/perlen/teile/night-kopf.webp);--rinne-v:url(art/perlen/teile/night-rinne-v.webp);--kapsel:url(art/perlen/teile/night-kapsel.webp);--teller:url(art/perlen/teile/night-knoten.webp);--rink:#fff;--rts:0 1px 3px #000;--lm-bar:#2c1e5c}
+html[data-skin=perlen] .bar .btn:not(#bh):not(#bd){background:var(--perle) center/100% 100% no-repeat!important;width:58px;min-width:58px!important;height:58px;min-height:58px;padding:0!important;flex:none;font-size:16px;letter-spacing:0;filter:drop-shadow(0 4px 4px rgba(20,8,0,.5))}
+html[data-skin=perlen] .bar .btn:not(#bh):not(#bd):has(>.ar){font-size:0!important}html[data-skin=perlen] .bar .btn>.ar{margin:0;width:27px;height:27px}
+html[data-skin=perlen] .bar #snd.btn{--perle:url(art/perlen/teile/knopf-gruen.webp)}html[data-skin=perlen] .bar #lvbtn.btn{--perle:url(art/perlen/teile/knopf-rot.webp)}
+html[data-skin=perlen] .bar .btn:not(#bh):not(#bd):active{transform:translateY(2px) rotate(-8deg)}
+html[data-skin=perlen] body>header.bar{height:calc(76px + env(safe-area-inset-top));gap:4px;padding:env(safe-area-inset-top) 10px 0;background:var(--rinne) 0 100%/auto 76px repeat-x!important;box-shadow:0 7px 12px rgba(20,10,0,.4)!important}
+html[data-skin=perlen] .gs-head.bar{height:calc(76px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0}
+html[data-skin=perlen] body>header .ttl{color:var(--rink);text-shadow:var(--rts);line-height:1}html[data-skin=perlen] body>header .ttl b{text-shadow:var(--rts)}html[data-skin=perlen] body>header .ttl span{opacity:1;font-weight:700}
+html[data-skin=perlen] body>footer.bar.zone{padding:0 0 env(safe-area-inset-bottom);background:var(--rinne) 0 0/auto 76px repeat-x!important;box-shadow:0 -3px 12px rgba(20,10,0,.3)!important}
+html[data-skin=perlen] #fz.fz{max-width:none;height:76px;background:none!important;border:0!important;box-shadow:none!important;color:var(--rink);text-shadow:var(--rts);font-size:16px}
+html[data-spiel=perlen]{--p-face:var(--rinne) 0 0/auto 100%;--p-ink:var(--rink);--p-ts:var(--rts);--p-border:solid transparent;--p-r:999px;--p-sh:none;--p-bi:var(--kapsel) 0 96 fill/0 44px;--p-f:drop-shadow(0 6px 6px rgba(20,8,0,.45));--t:url(art/perlen/teile/knopf-rot.webp) center/100% 100% no-repeat;--t-sh:none}
+html[data-spiel=perlen] :is(.gs-card.gs-play,.box .btn.big,.fp-go,.hbig){border-width:0 30px!important}
+html[data-spiel=perlen] .gs-szene .gs-play{height:94px;padding:0 6px 0 0!important;margin-left:auto}html[data-spiel=perlen] .gs-szene .gs-tri{margin-left:-14px;width:56px;height:56px}html[data-spiel=perlen] .gs-szene .gs-tri::after{left:21px;top:17px}
+html[data-spiel=perlen] .gs-szene .gs-wege{margin-top:clamp(10px,2.6vh,26px);gap:26px}
+html[data-spiel=perlen] .gs-szene .gs-weg{flex:none;width:124px;gap:3px;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.7)}
+html[data-spiel=perlen] .gs-szene .gs-weg .ic{position:relative;width:32px;height:32px;margin:18px;background:var(--rink)}
+html[data-spiel=perlen] .gs-szene .gs-weg{background:var(--teller) center 8px/68px 68px no-repeat}
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+ html[data-skin=steine].pcwide body>header.bar{align-self:stretch;margin:0;border-radius:0;padding:5px;gap:5px;justify-content:flex-start;-webkit-backdrop-filter:none;backdrop-filter:none}
+ html[data-skin=steine].pcwide body>header.bar .btn:not(#bh):not(#bd){max-width:none;height:76px;min-height:76px;margin:0}
+ html[data-skin=steine].pcwide body>header .ttl{width:100%;height:132px;margin:0}
+ html[data-skin=steine].pcwide body>header.bar::after{content:'';flex:1;width:100%;box-sizing:border-box;border:14px solid transparent;border-radius:14px;background:var(--tgrund);border-image:var(--tief) 38 fill/14px}
+ html[data-skin=perlen].pcwide body>header .ttl span{font-size:18px}
+ html[data-skin=perlen].pcwide body>header.bar{align-self:stretch;height:auto;width:172px;margin:0 auto;padding:18px 0;border-radius:0;gap:16px;background:var(--rinne-v) 50% 0/172px auto repeat-y!important;box-shadow:0 0 16px rgba(20,10,0,.45)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+ html[data-skin=perlen].pcwide body>header.bar .btn:not(#bh):not(#bd){width:92px;height:92px;min-height:92px;font-size:22px}html[data-skin=perlen].pcwide body>header.bar .btn>.ar{width:40px;height:40px}
+}
+@media(max-width:360px){html[data-skin=perlen] body>header.bar{padding-left:5px;padding-right:5px}html[data-spiel=perlen] .gs-szene .gs-wege{gap:8px}}
+@media(max-height:620px){html[data-spiel=perlen] .gs-szene .gs-play{height:78px}}
+html[data-skin=steine] .bar #snd.btn.btn:not(#bh):not(#bd){width:52px;min-width:46px}
+@media(max-width:360px){html[data-skin=steine] body>header .ttl b{font-size:19px}html[data-skin=steine] body>header .ttl{border-width:14px 4px!important}html[data-skin=steine] .bar .btn:not(#bh):not(#bd):has(>.ar){width:48px;min-width:48px!important}html[data-skin=steine] .bar #snd.btn.btn:not(#bh):not(#bd){width:46px}html[data-spiel=perlen] .gs-play .gs-tx b{font-size:21px}}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html[data-skin=steine].pcwide body>header.bar #snd.btn.btn:not(#bh):not(#bd){width:100%}html[data-skin=perlen].pcwide body>header.bar .ttl b{font-size:27px}}

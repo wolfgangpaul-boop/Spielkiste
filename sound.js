@@ -127,7 +127,7 @@ function play(n,o){if(st.mode===2||!ac())return;
  if(n==='tap'&&KNOPF[GAME]&&(!own.has('tap')||performance.now()-menueT<900)){material(MAT[KNOPF[GAME][0]]);return}
  const b=buf[n];
  if(b){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;let v=VOL[n]||.7;if(o&&o.rate){s.playbackRate.value=o.rate*(.995+Math.random()*.01);v*=.9+Math.random()*.15}else if(VARY[n]){s.playbackRate.value=.92+Math.random()*.16;v*=.82+Math.random()*.3}
- const now=ctx.currentTime,gap=now-(lastT[n]||-9);lastT[n]=now;if(gap<.35)v*=.55+gap;g.gain.value=v;s.connect(g);g.connect(master);s.start();return}
+ const now=ctx.currentTime,gap=now-(lastT[n]||-9);lastT[n]=now;if(gap<.35)v*=.55+gap;if(o&&o.vol!=null)v*=o.vol;g.gain.value=v;s.connect(g);g.connect(master);s.start();return}
  if(raw[n])dec(n);if(FX[n])FX[n](ctx.currentTime)}
 // ---------- Drückgefühl und Klang der Knöpfe je Spiel (DESIGN.md 5b) ----------
 // Teiltöne [Hz, Ausklang in s, Lautstärke] plus Anschlag [Filterfrequenz, Dauer, Lautstärke]: so klingt ein Knopf nach seinem Material.
