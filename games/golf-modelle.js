@@ -40,7 +40,17 @@ const GOLFER=[
  {id:'loewe',name:'Löwe',p:4000,h:0xfffaf0,hose:0xb5581f,k:0xe0a92a,arm:0xeeb04e,pf:0xf6c873},
  {id:'elefant',name:'Elefant',p:5200,h:0xffc93c,hose:0x9a6fd8,k:0xf0568f,arm:0x93a8c4,pf:0x93a8c4}];
 const KOPFG={};
-function kopfGeo(id){if(KOPFG[id])return KOPFG[id];const D=PM.TIERE[id],[ax,ay,az,ar]=D.au;const k=geo(D.kopf);const au=geo(b=>{for(const q of[-1,1]){b.kugel(ar,0x2a1a1c,q*ax,0,az,{n:10,sy:1.22,sz:.62,v:0});b.kugel(ar*.36,0xffffff,q*ax-ar*.28,ar*.5,az+ar*.5,{n:6,v:0});b.kugel(ar*.17,0xffffff,q*ax+ar*.34,-ar*.36,az+ar*.52,{n:5,v:0})}});return KOPFG[id]={k,au,ay}}
+function kopfGeo(id){if(KOPFG[id])return KOPFG[id];const D=PM.TIERE[id],[ax,ay,az,ar]=D.au;const k=geo(D.kopf);const au=geo(b=>{for(const q of[-1,1]){b.kugel(ar,0x2a1a1c,q*ax,0,az,{n:10,sy:1.22,sz:.62,v:0});b.kugel(ar*.36,0xffffff,q*ax-ar*.28,ar*.5,az+ar*.5,{n:6,v:0});b.kugel(ar*.17,0xffffff,q*ax+ar*.34,-ar*.36,az+ar*.52,{n:5,v:0})}});return KOPFG[id]={k,au,ay,...mundGeo(k)}}
+// Lächeln und lachender Mund: liegen genau auf der Schnauze, deshalb wird deren Form abgetastet
+function mundGeo(k){const m=new T.Mesh(k,new T.MeshBasicMaterial({side:T.DoubleSide})),rc=new T.Raycaster(),o=new T.Vector3(),d=new T.Vector3(0,0,-1);m.updateMatrixWorld();
+ const vorn=(x,y)=>{o.set(x,y,60);rc.set(o,d);const h=rc.intersectObject(m)[0];return h?h.point.z:null};
+ // Die Nase ist der vorderste Punkt über y = 1
+ let ny=4,nz=-9;for(let y=1;y<9;y+=.25){const z=vorn(0,y);if(z>nz){nz=z;ny=y}}
+ const br=4.6,ob=ny-2.7,z=(x,y)=>{const q=vorn(x,y);return(q===null?nz-4:q)+.16},kurve=u=>ob-2.1+2.3*u*u,P=[];for(let i=-6;i<=6;i++){const u=i/6;P.push([u*br,kurve(u),z(u*br,kurve(u))])}
+ const lin=geo(b=>{for(let i=0;i<12;i++)b.stab(P[i],P[i+1],.42,0x3a2226,{n:6,v:0});b.kugel(.5,0x3a2226,...P[0],{n:6,v:0});b.kugel(.5,0x3a2226,...P[12],{n:6,v:0})});
+ const flaeche=(x0,yo,yu,c,v)=>{const N=12,M=5,a=[],f=[],ix=[],C=new T.Color(c);for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){const u=i/N*2-1,x=u*x0,y=yo(u)+(yu(u)-yo(u))*j/M;a.push(x,y,z(x,y)+v);f.push(C.r,C.g,C.b);if(i<N&&j<M){const q=i*(M+1)+j;ix.push(q,q+1,q+M+1,q+1,q+M+2,q+M+1)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));g.setAttribute('color',new T.Float32BufferAttribute(f,3));g.setIndex(ix);g.computeVertexNormals();return g};
+ const oben=u=>ob-.9+1.1*u*u,unten=u=>ob-.9+1.1*u*u-3.5*Math.sqrt(Math.max(0,1-u*u));
+ return{lin,lach:flaeche(br*.95,oben,unten,0x5a1f26,.4),zunge:flaeche(br*.55,()=>oben(0)-2,u=>oben(0)-2-1.2*Math.sqrt(Math.max(0,1-u*u)),0xf0767a,.75)}}
 const SCHLG={ // Schlägerköpfe, Blick +x ist die Schlagrichtung
  lang:geo(b=>{b.stab([0,0,0],[0,-12,0],.62,0xd6dbe4,{n:6,v:0});b.stab([0,3,0],[0,-4,0],1.05,0x3a2a30,{n:7,v:0});b.kugel(3.5,0x8e2f2c,-.8,-12.4,1.4,{sy:.62,sz:1.15,n:10,v:.1});b.box(1,3.4,5.4,0xe8ecf2,2,-14.2,1.4,{r:.3,v:0})}),
  eisen:geo(b=>{b.stab([0,0,0],[0,-12,0],.6,0xd6dbe4,{n:6,v:0});b.stab([0,3,0],[0,-4,0],1,0x2c5a9a,{n:7,v:0});b.box(1.3,4,6,0xeef2f7,.6,-14.6,1.8,{r:.4,rz:.3,v:.1})}),
@@ -49,10 +59,10 @@ class Golfer{
  constructor(l){const W=this.W=new T.Group(),K=this.K=new T.Group(),O=this.O=new T.Group();this.g=W;W.add(K);K.add(O);K.position.y=9;
   this.beine=[-1,1].map(q=>{const m=new T.Mesh(undefined,MAT);m.castShadow=true;m.position.set(q*5,9,0);W.add(m);return m});
   this.rumpf=new T.Mesh(undefined,MAT);this.rumpf.castShadow=true;O.add(this.rumpf);this.kopf=new T.Group();O.add(this.kopf);this.kopf.position.set(0,17.5,1);this.kopf.scale.setScalar(.86);
-  this.km=new T.Mesh(undefined,MAT);this.km.castShadow=true;this.au=new T.Mesh(undefined,MAT);this.kopf.add(this.km,this.au);
+  this.km=new T.Mesh(undefined,MAT);this.km.castShadow=true;this.au=new T.Mesh(undefined,MAT);this.kopf.add(this.km,this.au);const mm=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});this.mund=['lin','lach','zunge'].map(n=>{const m=new T.Mesh(undefined,n==='lin'?MAT:mm);this.kopf.add(m);return m});
   this.arme=[0,1].map(()=>{const m=new T.Mesh(undefined,MAT);m.castShadow=true;K.add(m);return m});this.sch=new T.Mesh(SCHLG.putter,MAT);this.sch.castShadow=true;K.add(this.sch);
   this.phi=0;this.z=0;this.jubel=0;this.gram=0;this.zeige(l)}
- zeige(l){this.l=l;const id=l.id,D=PM.TIERE[id],q=kopfGeo(id);this.km.geometry=q.k;this.au.geometry=q.au;this.au.position.y=q.ay;this.ay=q.ay;const dick=id==='elefant'||id==='eisbaer'||id==='panda'?1.12:1;const s={elefant:.72,loewe:.82,tiger:.86,panda:.8,pinguin:.94}[id]||.86,vor={elefant:3,loewe:1}[id]||1;this.kopf.scale.setScalar(s);this.kopf.position.z=vor;
+ zeige(l){this.l=l;const id=l.id,D=PM.TIERE[id],q=kopfGeo(id);this.km.geometry=q.k;this.au.geometry=q.au;this.au.position.y=q.ay;['lin','lach','zunge'].forEach((n,i)=>this.mund[i].geometry=q[n]);this.ay=q.ay;const dick=id==='elefant'||id==='eisbaer'||id==='panda'?1.12:1;const s={elefant:.72,loewe:.82,tiger:.86,panda:.8,pinguin:.94}[id]||.86,vor={elefant:3,loewe:1}[id]||1;this.kopf.scale.setScalar(s);this.kopf.position.z=vor;
   const alt=[this.rumpf.geometry,this.beine[0].geometry,this.arme[0].geometry];
   this.rumpf.geometry=geo(b=>{b.dreh([[0,-1],[7.4*dick,-1],[9.4*dick,2],[9.6*dick,6],[8.8*dick,12],[6.6*dick,17],[0,18]],l.h,0,0,0,{n:18,v:.16});b.dreh([[0,-2.4],[7.2*dick,-2.4],[9.7*dick,1],[9.8*dick,3.4],[0,3.4]],l.hose,0,0,0,{n:18,v:.12});b.ring(9.7*dick,.7,0x5b3a26,0,3.4,0,{m:5,n:18,v:0});
    for(const q of[-1,1])b.box(4.2,1.4,3.4,0xfffaf0,q*2.9,15.6,6,{rz:-q*.5,rx:.5,r:.4,v:0});for(const y of[9,12.4])b.kugel(.7,0xfffaf0,0,y,9.4*dick-(y-7)*.33,{n:5,v:0});
@@ -60,7 +70,7 @@ class Golfer{
   const bg=geo(b=>{b.zyl(3.3,3.9,5.4,l.hose,0,-5.6,0,{n:10,v:.08});b.zyl(2.6,2.8,5,l.arm,0,-8.4,0,{n:9,v:.1});b.kugel(3.7,id==='pinguin'?l.pf:0xfffaf0,0,-7.4,1.3,{sy:.5,sz:1.35,n:10,v:.1});b.box(7,1.1,9.4,0x5b3a26,0,-9,1.2,{r:.5,v:0})});for(const m of this.beine)m.geometry=bg;
   const ag=geo(b=>{b.zyl(2.7,3.1,.42,l.h,0,-.42,0,{n:9,v:.05});b.zyl(2.1,2.3,.66,l.arm,0,-1,0,{n:8,v:0});b.kugel(2.7,l.arm===0xf2f4f6?0xffffff:l.arm,0,0,0,{n:5,v:0,s:.001})});for(const m of this.arme)m.geometry=ag;
   // Handschuhe
-  if(!this.hand){this.hand=new T.Mesh(geo(b=>{b.kugel(2.9,0xfffaf0,0,1,0,{n:9,v:.05});b.kugel(2.9,0xfffaf0,0,-2,0,{n:9,v:.05})}),MAT);this.hand.castShadow=true;this.K.add(this.hand)}
+  if(!this.hand){this.hand=new T.Mesh(geo(b=>{b.kugel(2.9,0xfffaf0,0,1,0,{n:9,v:.05});b.kugel(2.9,0xfffaf0,0,-2,0,{n:9,v:.05})}),MAT);this.hand.castShadow=true;this.K.add(this.hand);this.hand2=new T.Mesh(geo(b=>{b.kugel(3.2,0xfffaf0,0,0,0,{n:10,sz:.7,v:.05});for(let i=0;i<3;i++)b.kugel(1.35,0xfffaf0,-1.9+i*1.9,3+(i===1?.5:0),0,{n:7,sy:1.35,v:0});b.kugel(1.3,0xfffaf0,-3.2,.4,.3,{n:7,v:0})}),MAT);this.K.add(this.hand2)}
   // Schirmmütze: Band und Schild, die Ohren schauen heraus
   if(this.muetze){this.km.remove(this.muetze);this.muetze.geometry.dispose()}
   const r={elefant:15.6,panda:16.2,loewe:13.2,pinguin:12.6,otter:12.8,reh:12.2,affe:13.4,rotpanda:14.6,tiger:14.2,eisbaer:14}[id]||14.2;this.muetze=new T.Mesh(geo(b=>{b.dreh([[r*1.03,0],[r*1.0,2.6],[r*.9,5.2],[r*.86,5.2],[r*.95,0]],l.k,0,0,0,{n:20,v:.1,sz:.93});b.kugel(r*.86,l.k,0,.4,r*.72,{sy:.12,sz:.86,sx:1,n:14,v:0})}),MAT);this.muetze.position.y=15.4;this.muetze.rotation.x=-.2;this.muetze.castShadow=true;this.km.add(this.muetze);
@@ -70,13 +80,16 @@ class Golfer{
  bild(dt,o){o=o||{};this.z+=dt;const z=this.z,s=o.phi||0,j=this.jubel=Math.max(0,this.jubel-dt),gr=this.gram=Math.max(0,this.gram-dt),laufen=o.lauf||0;
   this.phi+=(s-this.phi)*Math.min(1,dt*(o.hart?90:o.zieht?34:14));const p=this.phi,at=Math.sin(z*2.1);
   const hu=j>0?Math.abs(Math.sin(j*7.5))*9*Math.min(1,j*1.5):laufen?Math.abs(Math.sin(z*13))*3:0;this.K.position.y=9+hu+at*.22;this.beine.forEach((b,i)=>{b.position.y=9+hu;b.rotation.x=laufen?Math.sin(z*13+i*PI)*.8:0;b.rotation.z=j>0?(i?1:-1)*.25:0});
-  this.O.rotation.set((o.blick&&!j?0:.22)*(j||laufen?0:1)+(gr>0?.25:0),p*.34,-p*.05);this.O.scale.set(1+at*.006,1-at*.008,1);
+  this.O.rotation.set((o.blick&&!j?0:.22)*(j||laufen||o.froh?0:1)+(gr>0?.25:0),p*.34,-p*.05);this.O.scale.set(1+at*.006,1-at*.008,1);
   // Kopf: schaut auf den Ball, nach dem Schlag dem Ball hinterher
-  const hin=o.blick||0,kx=j>0?-.15:gr>0?.4:hin?.02:.28,ky=hin*1.35-p*.2+(gr>0?Math.sin(gr*9)*.4:0)+(!hin&&!j&&!s?Math.sin(z*.7)*.09:0);this.kopf.rotation.x+=(kx-this.kopf.rotation.x)*Math.min(1,dt*9);this.kopf.rotation.y+=(ky-this.kopf.rotation.y)*Math.min(1,dt*8);this.kopf.rotation.z=at*.02;
+  const hin=o.blick||0,kx=j>0||o.froh?-.2:gr>0?.4:hin?.02:.28,ky=hin*1.35-p*.2+(gr>0?Math.sin(gr*9)*.4:0)+(!hin&&!j&&!s?Math.sin(z*.7)*.09:0);this.kopf.rotation.x+=(kx-this.kopf.rotation.x)*Math.min(1,dt*9);this.kopf.rotation.y+=(ky-this.kopf.rotation.y)*Math.min(1,dt*8);this.kopf.rotation.z=at*.02;
+  const la=j>0||o.froh;const ru=this.l.id==='elefant';/* vor dem Mund hängt der Rüssel */this.mund[0].visible=!ru&&!la&&!(gr>0);this.mund[1].visible=this.mund[2].visible=!ru&&!!la;this.hand2.visible=!!o.froh&&!(j>0);
   const zw=(z*.31)%1>.965||j>0&&(j*3%1)<.3;this.au.scale.y=zw?.12:1;
   // Hände und Schläger
   const S=[0,13.5,2],ph=p*.82,ar=11.6;let hx=Math.sin(ph)*ar,hy=S[1]-Math.cos(ph)*ar*.86,hz=S[2]+9.2-Math.abs(Math.sin(ph))*4.5;let ax=-.46+Math.abs(Math.sin(p*.6))*.35,az=p*1.18;
   if(j>0){const w=Math.sin(j*15)*.2;this._arm(0,-8,13.5,1,-13,26+w*8,2);this._arm(1,8,13.5,1,13,26-w*8,2);this.sch.position.set(13,26-w*8,2);this.sch.rotation.set(0,0,2.7+w);this.hand.position.set(13,26-w*8,2);return}
+  if(o.froh){// Winkt in die Kamera und wippt dabei
+   const w=Math.sin(z*7)*(Math.sin(z*.9)>-.3?1:.15);hx=-10;hy=5;hz=5;this._arm(1,8.4,13.5,1,20+w*2.4,23.5,5);this.hand2.position.set(20.8+w*2.6,24.6,5);this.hand2.rotation.z=-.45-w*.3;this._arm(0,-8.4,13.5,1,hx,hy,hz);this.sch.position.set(hx,hy,hz);this.sch.rotation.set(-.12,0,-.16);this.hand.position.set(hx,hy,hz);return}
   if(laufen||o.steht){hx=9;hy=5;hz=5;this._arm(0,-8.4,13.5,1,-10+(laufen?Math.sin(z*13)*2:0),4.6,laufen?Math.sin(z*13)*5:1.6);this._arm(1,8.4,13.5,1,hx,hy,hz);this.sch.position.set(hx,hy,hz);this.sch.rotation.set(laufen?1.9:-.12,0,laufen?0:.16);this.hand.position.set(hx,hy,hz);return}
   this._arm(0,-8,13.5,2,hx,hy+.8,hz);this._arm(1,8,13.5,2,hx,hy-1.4,hz);this.hand.position.set(hx,hy,hz);this.hand.rotation.set(ax,0,az);this.sch.position.set(hx,hy,hz);this.sch.rotation.set(ax,0,az,'ZXY')}
  _arm(i,x,y,z,X,Y,Z){const m=this.arme[i];_v.set(X-x,Y-y,Z-z);const l=_v.length();m.position.set(x,y,z);m.quaternion.setFromUnitVectors(_u,_v.divideScalar(l));m.scale.set(1,l,1)}
