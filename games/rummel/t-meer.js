@@ -1,26 +1,66 @@
 // Meeresgrund – der ruhige Tisch: Knopf taucht in der Nussschalen-Glocke. Die Krake hütet die Truhe mit den verlorenen Perlen; wer sie zum Lachen bringt, bekommt sie zurück
 (()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
 const arcP=(cx,cy,r,a0,a1,n)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]});
-RP.CFG={g:.86,
- // Alles rund und gespiegelt: zwei Muschelbögen als Einlauf mit einer Perle in der Mitte, die Krake sitzt mittig, Quallen und Korallen paarweise
- pathA:[[107,514],[110,480],[104,446],[90,420],[84,394],[94,372],[84,362],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]],crestA:[94,372],
- pathB:[[269,514],[276,476],[284,440],[300,410],[326,402],[346,420],[346,446],[326,460],[304,450],[298,428],[312,408],[336,410],[350,436],[348,470],[334,504],[313,536]],crestB:[326,402],
- top:{rails:[arcP(118,121,36,-52,52,8),arcP(258,121,36,232,128,8)],pins:[[188,112,8]],lanes:[[124,124],[188,146,12],[252,124]]},
- lift:[[170,414],[166,380],[150,300],[130,220],[118,150],[116,112]],
- pins:[[84,200,6.5],[292,200,6.5],[112,172,6.5],[264,172,6.5]],
- bump:{mode:'pts',br:15,pts:[[94,276,5,0,1.2,0],[282,276,-5,0,1.2,0],[188,322,0,4,1.5,1]]},
- hub:{x:188,y:216},
- ring:{mode:'pts',x:188,y:216,gr:10,pts:[[130,212,0,9,1.6,0],[246,212,0,9,1.6,0],[152,270,8,0,1.3,.7],[224,270,-8,0,1.3,.7]]}};
-RP.TH={id:'meer',d3:{wand:'#0e8792',tisch:'#0b4a5c',akzent:'#e5382f',flip:'#fff1dc',schl:['#f2452f','#ffb52e'],rampe:{A:'#2fd9cc',B:'#6fc4ff'}},sprites:{bahn_wt:'bahn-auto-tuerkis.webp',krake:'auto-meer-krake.webp',qualle:'auto-meer-qualle.webp',muschel:'auto-meer-muschel.webp',koralle:'auto-meer-koralle.webp',truhe:'auto-meer-truhe.webp',strudel:'auto-meer-strudel.webp',kopf0:'auto-meer-kopf-0.webp',kopf1:'auto-meer-kopf-1.webp',kopf2:'auto-meer-kopf-2.webp',kopf3:'auto-meer-kopf-3.webp'},idx:1,title:'Meeresgrund',sub:'Bring die Krake zum Lachen',
- rule:{saver:8,own:'chain'},dmd:[[4,22,30],[0,70,92],[0,150,182],[130,242,255]],
+RP.CFG={g:.86,HT:790,schuss:1180,
+ // Eigener Aufbau, der ganz auf den Bildschirm passt. Von links nach rechts sieben Schüsse:
+ // Strömung links, Welle, Truhe, Krake hinter drei Schalen, Quallenlagune, Schneckenrohr, Strömung rechts.
+ // Beide Rampen bringen die Kugel über die Umlaufbahn zurück auf den Flipper, mit dem man die andere Rampe trifft.
+ bau({T,seg,wall,arc,mkPath,sNear,HT,MX}){
+  // Außen: gerade Wangen mit einer Schulter je Seite, darunter die Muschelziele
+  const L=[[10,HT+40],[10,484],[16,470],[25,449],[34,428],[34,410],[10,352],[10,205]],R=L.map(p=>[p[0]===10?366:MX(p[0]),p[1]]);
+  const l=wall(L,{style:'wood'}),r=wall(R,{style:'wood'});
+  T.shoot=[[l,3],[l,2],[r,3],[r,2]].map(([w,k],i)=>{const q=w[k];q.tag='shoot';q.i=i;q.e=.5;return{x:(q.ax+q.bx)/2,y:(q.ay+q.by)/2,i,s:q}});
+  wall(arc(203,205,193,PI,TAU,40),{style:'wood',e:.2});
+  wall([[396,205],[396,HT+40]],{style:'wood'});wall([[367,205],[367,HT+40]],{style:'wood',r:2.5});
+  seg(369,HT-40,396,HT-40,{e:.1});
+  T.plungeGate=seg(367,205,393,158,{r:2,e:.25,pass:[-.3,-.95],tag:'pgate'});
+  // Innenseite der Strömung und die Nasen zwischen den Einfahrten
+  wall([[66,262],[66,346],[57,358],[48,346],[48,205],...arc(188,205,140,PI,PI+1.13,10).slice(1)],{style:'wood'});
+  wall([[312,262],[312,346],[320,358],[328,346],[328,205],...arc(188,205,140,TAU,TAU-1.13,10).slice(1)],{style:'wood'});
+  // Lagune oben: Boden mit Gefälle zur offenen Gasse rechts neben der Krake
+  wall([[48,214],[146,244],[231,262]],{style:'wood',e:.3});wall([[328,226],[273,250]],{style:'wood',e:.3});
+  wall([[103,262],[103,346],[108,354],[113,346],[113,296],[145,296],[145,344]],{style:'wood',e:.3}); // Truhe
+  wall([[146,244],[146,300]],{style:'wood',e:.3});
+  wall([[231,262],[231,340],[236,348],[240,338],[240,262]],{style:'wood',e:.3});
+  wall([[273,250],[273,346],[277,354],[280,346],[280,262]],{style:'wood',e:.3});
+  // drei Bahnen oben
+  T.topPosts=[];for(const x of[132,169,207,244]){wall([[x,84],[x,108]],{style:'rail',r:3.5});T.topPosts.push([x,84],[x,108])}
+  T.lanes=[150.5,188,225.5].map((x,i)=>({x,y:97,r:12,i}));T.pins=[];T.extra=[];
+  T.loopGate=seg(190,14,190,70,{r:2,e:.12,pass:[1,0],tag:'lgate'});
+  T.bumpC={mode:'pts',br:17,x:188,y:180,w:0,a:0,pts:[[128,190,3,0,1.2,0],[248,190,-3,0,1.2,0],[188,160,0,3,1.5,1]]};
+  T.wheel={mode:'pts',pts:[],x:188,y:290,w:0,a:0,gr:10};
+  // Krake: drei Schalen davor, dahinter der Kopf, an dem die Kugel abprallt
+  T.krake={x:188,y:272,r:27};
+  T.drops=[0,1,2].map(i=>{const x=150+27.4*i;return{x:x+11.5,y:340,i,up:true,s:seg(x,340,x+23,340,{r:3,e:.45,tag:'drop',i})}});
+  // Unten: Schleudern, Führungen, Flipper
+  const gl=[[41,556],[41,639.4],[106,668.5]],sl=[[80,528],[123,628],[120,638],[79,610],[79,532]];
+  wall(gl,{style:'rail'});wall(gl.map(p=>[MX(p[0]),p[1]]),{style:'rail'});
+  wall(sl.slice(1),{style:'sling',e:.3});wall(sl.slice(1).map(p=>[MX(p[0]),p[1]]),{style:'sling',e:.3});
+  T.slings=[seg(82,532,123,627,{r:3,e:.3,kick:560,tag:'sling',i:0}),seg(MX(123),627,MX(82),532,{r:3,e:.3,kick:560,tag:'sling',i:1})];
+  T.slingPoly=[sl,sl.map(p=>[MX(p[0]),p[1]])];
+  T.posts=[[13,494,7],[363,494,7]];T.posts.forEach(q=>seg(q[0],q[1],q[0],q[1],{r:q[2],e:.65,pass:[0,-1]}));
+  T.flips=[{px:114,py:678,len:62,rest:.42,up:-.62,r0:8.5,r1:5.5,side:0},{px:262,py:678,len:62,rest:PI-.42,up:PI+.62,r0:8.5,r1:5.5,side:1}];
+  for(const f of T.flips){f.a=f.rest;f.w=0;f.down=false;f.pa=f.a}
+  T.scoops=[{id:'zelt',x:129,y:314,r:15,need:b=>b.vy<-60},{id:'hub',x:188,y:306,r:17,off:true}];
+  const A=[[84.5,356],[84.5,310],[83,262],[79,214],[68,172],[48,152],[29,168],[25,214],[25,290],[25,380],[27,450],[38,506],[55,540],[60,556]],P=mkPath(A),Q=mkPath(A.map(p=>[MX(p[0]),p[1]]));
+  T.ramps={A:{id:'A',mx:84.5,my:356,hw:18,dx:0,dy:-1,vmin:520,exit:[60,556,0,200],path:P},B:{id:'B',mx:291.5,my:356,hw:18,dx:0,dy:-1,vmin:520,exit:[316,556,0,200],path:Q}};
+  for(const k of['A','B']){const q=T.ramps[k];q.crest=sNear(q.path,k==='A'?68:308,172)}
+  T.toTop=mkPath([[129,314],[129,250],[129,150],[150,80],[170,76]]);T.lift=T.toTop;
+  T.sensors=[{id:'spin',x:29,y:300,r:16},{id:'orbL',x:29,y:235,r:17},{id:'orbR',x:347,y:235,r:17},{id:'inL',x:60,y:596,r:13},{id:'inR',x:316,y:596,r:13},{id:'outL',x:26,y:620,r:12},{id:'outR',x:351,y:620,r:12},{id:'gap',x:256.5,y:300,r:15},...T.lanes.map(q=>({id:'lane',i:q.i,x:q.x,y:q.y,r:q.r}))];
+  T.magnet={x:188,y:452,r:26};
+  T.aims=[[28,350],[84.5,350],[129,346],[188,340],[256.5,340],[291.5,350],[348,350]];
+  T.zeltAus=[95,190];
+ }};
+RP.TH={id:'meer',d3:{giI:1.35,kante:'#ffcf74',wand:'#0a5f86',tisch:'#0b4a5c',akzent:'#e5382f',flip:'#fff1dc',schl:['#f2452f','#ffb52e'],rampe:{A:'#ff7d3a',B:'#25e0d0'}},sprites:{bahn_wt:'bahn-auto-tuerkis.webp',krake:'auto-meer-krake.webp',qualle:'auto-meer-qualle.webp',muschel:'auto-meer-muschel.webp',koralle:'auto-meer-koralle.webp',truhe:'auto-meer-truhe.webp',strudel:'auto-meer-strudel.webp',kopf0:'auto-meer-kopf-0.webp',kopf1:'auto-meer-kopf-1.webp',kopf2:'auto-meer-kopf-2.webp',kopf3:'auto-meer-kopf-3.webp'},idx:1,title:'Meeresgrund',sub:'Bring die Krake zum Lachen',
+ rule:{saver:12,own:'chain',neu:true},dmd:[[4,22,30],[0,70,92],[0,150,182],[130,242,255]],
  modes:[{name:'QUALLEN',intro:'QUALLENTANZ',hint:'TRIFF DIE QUALLEN',n:9,t:70,anim:'qualle'},{name:'WELLEN',intro:'WELLENREITEN',hint:'FAHR WELLE UND ROHR',n:3,t:60,anim:'wasser'},
-  {name:'PERLEN',intro:'PERLEN SAMMELN',hint:'TRIFF DIE PERLEN OBEN',n:5,t:65,anim:'krake'},{name:'FISCHE',intro:'FISCHSCHWARM',hint:'TRIFF DAS BLINKLICHT',n:3,t:70,anim:'fisch'}],
+  {name:'KITZELN',intro:'KRAKE KITZELN',hint:'TRIFF DIE KRAKE',n:5,t:65,anim:'krake'},{name:'FISCHE',intro:'FISCHSCHWARM',hint:'TRIFF DAS BLINKLICHT',n:3,t:70,anim:'fisch'}],
  tx:{start:'BRING DIE KRAKE ZUM LACHEN!',done:' GESCHAFFT!',allDone:'VIER PERLEN! AB ZUR TRUHE!',next:'NÄCHSTER AUFTRAG IN DER TRUHE',finale:'DIE KRAKE LACHT!',mb:'KRAKEN-MULTIBALL',
-  booth:'MUSCHELN OFFEN – MUSCHELSPIEL!',lock:'KRAKE GÄHNT – AB INS MAUL',rampA:['WELLE','WELLEN'],rampAAnim:'wasser',rampB:'BLUBB BLUBB!',rampBAnim:'fisch',kicks:'LUFTBLASEN BEREIT',kick:'LUFTBLASE!',
+  booth:'MUSCHELSPIEL! AB ZUR TRUHE',lock:'KRAKE WACH – AB INS MAUL',rampA:['WELLE','WELLEN'],rampAAnim:'wasser',rampB:'SCHNECKENROHR!',rampBAnim:'fisch',kicks:'LUFTBLASEN BEREIT',kick:'LUFTBLASE!',
   own:'PERLENKETTE 5.000',hole:'TRUHE 1.000',hub:'KRAKE 1.500',fort:'DER STRUDEL DREHT ...',boothOpen:'MUSCHELN OFFEN',lanes:'STRUDEL WACH',bell:'TAUCHGLOCKE! BLASEN BEREIT',bellAnim:'qualle',timeUp:'ZEIT UM – IN DER TRUHE GEHT ES WEITER',
-  ringJack:'KRAKEN-JACKPOT',ringAnim:'krake',bonus:['QUALLEN','WELLEN','ARME','PERLEN'],word:'PERLE',sBooth:'MUSCHELSPIEL WARTET',sLock:'KRAKE GÄHNT',sFinale:'TRUHE: KRAKE LACHT',sHole:'TRUHE: ',cup:'MUSCHELSPIEL'},
+  ringJack:'KRAKEN-JACKPOT',ringAnim:'krake',bonus:['QUALLEN','WELLEN','KITZLER','PERLEN'],word:'OHA',sBooth:'TRUHE: MUSCHELSPIEL',sLock:'SCHIESS INS MAUL',sFinale:'TRUHE: KRAKE LACHT',sHole:'TRUHE: ',cup:'MUSCHELSPIEL'},
  lbl:{A:'WELLE',B:'STRÖMUNG',mag:'STRUDEL',hole:'TRUHE',booth:'MUSCHELN',ring:'KRAKE',kick:'BLASE'},
- help:['Tippe links oder rechts, dann schlägt der Flipper. Wenn du den Finger hältst, bleibt die Kugel liegen.','Zum <b>Abschießen</b> hältst du den Finger und lässt dann los.','Wischst du schnell nach oben, <b>rüttelst</b> du am Tisch. Aber nicht zu oft.','Unter Wasser rollt die Kugel etwas langsamer.','Gute Schüsse drehen den <b>Strudel</b> schneller. Dann taucht die <b>Krake</b> auf. Triff sie ein paarmal, dann lacht sie und gibt dir zwei Kugeln dazu.','Triffst du acht <b>Quallen</b> schnell hintereinander, gibt es 5.000 Punkte.','Triff die <b>Truhe</b> links, wenn der Pfeil blinkt. Das geht mit dem kleinen Flipper rechts oder über die <b>Welle</b>. Jeder geschaffte Auftrag bringt eine Perle zurück.','Hast du vier Perlen, lacht an der Truhe die <b>Krake</b>, und es gibt drei Kugeln.','Wirf <b>P-E-R-L-E</b> um, dann öffnen sich die Muscheln mit dem Muschelspiel.','Über die <b>Strömung</b> kommt die Kugel zum kleinen Flipper. Triffst du die vier Ziele neben der Truhe, gähnt die Krake. Schieß die Kugel in ihr Maul, dann gibt es mehrere Kugeln auf einmal.'],
+ help:['Tippe links oder rechts, dann schlägt der Flipper. Wenn du den Finger hältst, bleibt die Kugel liegen.','Zum <b>Abschießen</b> hältst du den Finger und lässt dann los.','Wischst du schnell nach oben, <b>rüttelst</b> du am Tisch. Aber nicht zu oft.','Wirf die drei <b>Schalen</b> vor der <b>Krake</b> um, dann wacht sie auf. Schieß ihr die Kugel ins Maul, und sie spuckt mehrere Kugeln aus.','Sind mehrere Kugeln unterwegs, gibt jede <b>Rampe</b> einen Jackpot. Kitzeln bringt auch Punkte.','In der <b>Truhe</b> beginnt ein Auftrag. Jeder geschaffte Auftrag bringt eine Perle zurück.','Hast du vier Perlen, lacht an der Truhe die Krake, und es gibt drei Kugeln.','Die beiden <b>Rampen</b> legen dir die Kugel genau richtig für die andere Rampe hin.','Triffst du alle vier <b>Muscheln</b> an den Seiten, wartet in der Truhe das Muschelspiel.','Triffst du acht <b>Quallen</b> schnell hintereinander, gibt es 5.000 Punkte.'],
  C:{night1:'#06283d',night2:'#0b4a5e',cream:'#e8fbff',gold:'#ffd76a',red:'#ff6b6b',redD:'#a8323a',redL:'#ffc2c2',pink:'#ff8fd0',wood1:'#f3e2b8',wood2:'#c9a86a',woodD:'#5e4a25',insOff:'#0a2c3c',clear:'#031722',frame:'#052030',lane:'#0b3a4e',ink:'rgba(2,24,36,.85)',hole:'#02121a'},
  pal:{floorFit:'slice',floorFile:'meer-platte.webp',platte3d:'meer-platte-3d-2.webp',tint:{wand_holz:185,sling:185,flip:185,pfosten:185},ringLbl:[188,171],mood:'water',noBulbs:true,pat:'waves',stars:false,dark:.2,darkC:'2,16,28',bg:['#052235','#0a4560','#0d5a66','#0a3b4a'],pools:[[106,288,110,'rgba(255,143,208,.2)'],[230,286,125,'rgba(160,110,255,.22)'],[188,690,210,'rgba(80,230,220,.14)'],[30,610,70,'rgba(255,215,106,.18)']],
   orn:['rgba(120,240,230,.22)','rgba(220,250,255,.35)'],crown:['rgba(80,230,220,.35)','rgba(255,255,255,.25)'],magLbl:'#bff6ff',mag:['#7fd6e6','#2a7f9a','#0a2c3c','#ffffff','#9ff3ff','#2aa7c9','cyan'],side:['#0e6a7a','#0a4f62'],

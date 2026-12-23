@@ -1,7 +1,7 @@
 // Kugelwirbel – Physik und Tischgeometrie (ohne Bildschirm, läuft auch im Test ohne Browser)
 (()=>{
 const RP=globalThis.RP=globalThis.RP||{};
-const W=400,HT=1100,R=9.5,G=950*((globalThis.RP&&globalThis.RP.CFG&&globalThis.RP.CFG.g)||1)*((globalThis.RP_FREE&&globalThis.RP_FREE.g)||1),VMAX=2600,SUB=8,DT=1/(120*SUB),PI=Math.PI,TAU=PI*2;
+const W=400,HT=(globalThis.RP&&globalThis.RP.CFG&&globalThis.RP.CFG.HT)||1100,R=9.5,G=950*((globalThis.RP&&globalThis.RP.CFG&&globalThis.RP.CFG.g)||1)*((globalThis.RP_FREE&&globalThis.RP_FREE.g)||1),VMAX=2600,SUB=8,DT=1/(120*SUB),PI=Math.PI,TAU=PI*2;
 const hyp=Math.hypot,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const GS=Math.sqrt(G/950);RP.GS=GS; // bei anderer Schwerkraft laufen feste Stöße im gleichen Bogen
 RP.W=W;RP.HT=HT;RP.R=R;RP.G=G;RP.TICK=1/120;
@@ -27,6 +27,9 @@ RP.at=at;RP.mkPath=mkPath;RP.arc=arc;
 const CFG=RP.CFG=RP.CFG||{},mir=!!CFG.mir,T=RP.T={mir};
 const MX=x=>376-x,X=x=>mir?376-x:x,PS=a=>a.map(p=>[X(p[0]),p[1]]);RP.X=X;
 const lerp=(a,b,ts)=>ts.map(t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
+const sNear=(P,x,y)=>{let best=0,bd=1e9;P.pts.forEach((q,i)=>{const d=hyp(q[0]-x,q[1]-y);if(d<bd){bd=d;best=P.cum[i]}});return best};
+// Tische mit eigenem Aufbau (CFG.bau) stellen alles selbst auf, die übrigen teilen den folgenden
+if(CFG.bau)CFG.bau({T,seg,wall,arc,mkPath,smooth,sNear,HT,R,MX});else{
 // Außenwände
 wall([[10,HT+40],[10,690]],{style:'wood'});
 // Bauchwände des unteren Feldes: auf einer Seite Ziele und das Auftragsloch, auf der anderen die Schlagfläche
@@ -82,10 +85,10 @@ for(const f of T.flips){f.a=f.rest;f.w=0;f.down=false;f.pa=f.a}
 // Fänger: Auftragsloch (in der Bauchwand), Bude hinter den Fallzielen, Nabe im Sonderteil
 const hub=Object.assign({x:230,y:286,r:12,vmax:900},CFG.hub||{});hub.x=X(hub.x);
 T.scoops=[{id:'zelt',x:X(42),y:610,r:16,need:b=>mir?b.vx>160:b.vx<-160},{id:'lose',x:X(170),y:414,r:15},{id:'hub',...hub}];
+}
 // Rampen und Rohre
-const sNear=(P,x,y)=>{let best=0,bd=1e9;P.pts.forEach((q,i)=>{const d=hyp(q[0]-x,q[1]-y);if(d<bd){bd=d;best=P.cum[i]}});return best};
 const sg=mir?-1:1;
-T.ramps={
+if(!CFG.bau){T.ramps={
  A:{id:'A',mx:X(107),my:514,hw:18,dx:-.22*sg,dy:-.975,vmin:560,exit:[X(60),864,0,240],
   path:mkPath(PS(CFG.pathA||[[107,514],[101,480],[100,450],[110,428],[112,408],[100,392],[82,392],[72,408],[80,424],[98,424],[110,406],[106,384],[94,368],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]])),
   alt:mkPath(PS([[76,362],[58,378],[46,430],[32,520],[34,585],[42,610]]),8)},
@@ -97,9 +100,9 @@ T.toTop=mkPath(PS([[42,610],[28,560],[30,440],[30,330],[30,240],[60,150],[120,70
 T.lift=mkPath(PS(CFG.lift||[[170,414],[166,380],[150,300],[146,200],[148,130],[148,100]]),8);
 T.sensors=[{id:'spin',x:29,y:330,r:16},{id:'orbL',x:29,y:250,r:17},{id:'orbR',x:347,y:250,r:17},
  {id:'inL',x:60,y:906,r:13},{id:'inR',x:316,y:906,r:13},{id:'outL',x:26,y:930,r:12},{id:'outR',x:351,y:930,r:12},{id:'gap',x:X(230),y:430,r:16},
- ...T.lanes.map(l=>({id:'lane',i:l.i,x:l.x,y:l.y,r:l.r}))];
-T.magnet={x:188,y:662,r:30};
-T.plunger={x:381.5,y:1040};
+ ...T.lanes.map(l=>({id:'lane',i:l.i,x:l.x,y:l.y,r:l.r}))];}
+T.magnet=T.magnet||{x:188,y:662,r:30};
+T.plunger={x:381.5,y:HT-60};
 T.walls=walls;T.segs=segs;index();
 
 // ---------- Zustand ----------
@@ -116,7 +119,7 @@ function place(){const c=T.bumpC,w=T.wheel,t=S.time;
 place();
 const listen=[];const emit=(...a)=>{for(const f of listen)f(...a)};RP.onEvent=f=>listen.push(f);
 RP.newBall=(o={})=>{const b={x:T.plunger.x,y:T.plunger.y,vx:0,vy:0,px:0,py:0,st:'plunger',z:0,in:{},age:0,still:0,...o};b.px=b.x;b.py=b.y;S.balls.push(b);return b};
-RP.launch=(b,p)=>{if(b.st!=='plunger')return;b.st='free';b.vy=-(1450+720*clamp(p,0,1))*GS;b.vx=0;b.age=0;emit('launch',b,p)};
+RP.launch=(b,p)=>{if(b.st!=='plunger')return;b.st='free';b.vy=-((CFG.schuss||1450)+720*clamp(p,0,1))*GS;b.vx=0;b.age=0;emit('launch',b,p)};
 RP.hold=(b,x,y)=>{b.st='held';b.x=x;b.y=y;b.vx=b.vy=0};
 RP.release=(b,vx,vy)=>{b.st='free';b.vx=vx*GS;b.vy=vy*GS;b.z=0;b.cool=.25};
 RP.ride=(b,path,o={})=>{b.st='ride';b.path=path;b.s=0;b.rv=o.v||600;b.ramp=o.ramp||null;b.hidden=!!o.hidden;b.done=o.done||null;b.alt=false};
@@ -140,7 +143,7 @@ function hitFlip(b,f){const dx=Math.cos(f.a),dy=Math.sin(f.a);let t=((b.x-f.px)*
  if(!f.w){const tx=-ny,ty=nx,vt=b.vx*tx+b.vy*ty,k=1-(f.roll||FP.roll)*DT;b.vx-=vt*tx*(1-k);b.vy-=vt*ty*(1-k)}
  b.onFlip=f;if(imp>260){b.aim=f.upper?3:f.mini?2:1;if(f.upper&&b.aim===3)b.ft=t;emit('flipHit',b,f.side,imp)}}
 // Zielhilfe: Wer fast richtig zielt, trifft. Dreht die Flugrichtung ein Stück zur nächsten Schussmitte.
-const AIMS=[[68,520],[X(107),514],[X(230),446],[X(269),514],[308,520]];
+const RY=T.ramps.A.my,AIMS=T.aims||[[68,520],[X(107),514],[X(230),446],[X(269),514],[308,520]];
 // Der kleine Flipper zielt aufs Zelt: Wer ungefähr richtig liegt, trifft (mit Vorhalt für die Fallkurve)
 function assistMini(b){if((b.x-188)*sg<104||b.y>720)b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<500||b.vx*sg>-200)return;const z=T.scoops[0],d=hyp(z.x-b.x,z.y-b.y),drop=.5*G*(d/sp)*(d/sp);
  const a=Math.atan2(b.vy,b.vx),ta=Math.atan2(z.y-drop-b.y,z.x-b.x);let df=ta-a;while(df>PI)df-=TAU;while(df<-PI)df+=TAU;
@@ -162,17 +165,17 @@ function moveFlips(){for(const f of T.flips){const dir=Math.sign(f.up-f.rest);
 function free(b){
  b.vy+=G*DT;b.vx+=S.nudge.x*DT;b.vy+=S.nudge.y*DT;
  const m=T.magnet;if(m.pull){const ex=m.x-b.x,ey=m.y-b.y,d=hyp(ex,ey);if(d<m.r+26&&!b.cool){const k=2600*DT;b.vx+=ex/(d+4)*k*8-b.vx*5*DT;b.vy+=ey/(d+4)*k*8-b.vy*5*DT;if(d<7&&hyp(b.vx,b.vy)<260){emit('magnet',b)}}}
- if(b.aim&&b.y<930&&(b.aim>=2||!b.onFlip))assist(b);
+ if(b.aim&&b.y<HT-170&&(b.aim>=2||!b.onFlip))assist(b);
  const sp=hyp(b.vx,b.vy);if(sp>VMAX){b.vx*=VMAX/sp;b.vy*=VMAX/sp}
  b.x+=b.vx*DT;b.y+=b.vy*DT;
  const k=clamp(Math.floor(b.y/BAND),0,grid.length-1),g=grid[k];for(let i=0;i<g.length;i++)if(g[i].on)hitSeg(b,g[i]);
  if(b.y<400){for(const c of S.bumpers)hitCircle(b,c,.4,560,'bumper');for(const c of S.gondolas)hitCircle(b,c,.45,0,'gondola')}
  if(S.extra)for(const c of S.extra)if(c.on)hitCircle(b,c,c.e,0,c.tag); // Gast in der Tischmitte (gast-*.js)
  if(T.flips[3]&&b.y>300&&b.y<420&&(b.x-188)*sg>60)hitFlip(b,T.flips[3]);
- if(b.y>=400&&b.y>900){hitFlip(b,T.flips[0]);hitFlip(b,T.flips[1])}
- else if(b.y>570&&b.y<710&&(b.x-188)*sg>92)hitFlip(b,T.flips[2]);
+ if(b.y>HT-200){hitFlip(b,T.flips[0]);hitFlip(b,T.flips[1])}
+ else if(T.flips[2]&&b.y>570&&b.y<710&&(b.x-188)*sg>92)hitFlip(b,T.flips[2]);
  // Rampeneinfahrten
- if(b.y>490&&b.y<524&&b.vy<0&&!b.cool)for(const id in T.ramps){const r=T.ramps[id],ox=b.x-r.mx,oy=b.y-r.my,al=ox*r.dx+oy*r.dy,lat=Math.abs(-ox*r.dy+oy*r.dx),v=b.vx*r.dx+b.vy*r.dy;
+ if(b.y>RY-24&&b.y<RY+10&&b.vy<0&&!b.cool)for(const id in T.ramps){const r=T.ramps[id],ox=b.x-r.mx,oy=b.y-r.my,al=ox*r.dx+oy*r.dy,lat=Math.abs(-ox*r.dy+oy*r.dx),v=b.vx*r.dx+b.vy*r.dy;
   if(al>0&&al<26&&lat<r.hw&&v>r.vmin){b.st='ride';b.path=r.path;b.ramp=r;b.s=al;b.rv=v;b.alt=false;b.hidden=false;b.done=null;emit('rampIn',b,r.id);return}}
  for(const sc of T.scoops){if(sc.off||b.cool||sc.need&&!sc.need(b))continue;const ex=sc.x-b.x,ey=sc.y-b.y;if(ex*ex+ey*ey<sc.r*sc.r&&sp<(sc.vmax||1700)){RP.hold(b,sc.x,sc.y);emit('scoop',b,sc.id);return}}
 }
@@ -196,7 +199,7 @@ function pairs(){const B=S.balls;for(let i=0;i<B.length;i++)for(let j=i+1;j<B.le
 // Ein Schritt = 1/120 s
 RP.tick=()=>{const dt=RP.TICK;S.time+=dt;
  for(const f of T.flips)f.pa=f.a;
- T.bumpC.a+=T.bumpC.w*dt;T.wheel.a+=T.wheel.w*dt;place();if(T.scoops[2].cycle){const h=T.scoops[2];h.off=S.time%h.cycle>h.cycle*h.open}
+ T.bumpC.a+=T.bumpC.w*dt;T.wheel.a+=T.wheel.w*dt;place();if(T.scoops[2]&&T.scoops[2].cycle){const h=T.scoops[2];h.off=S.time%h.cycle>h.cycle*h.open}
  S.nudge.x*=.9;S.nudge.y*=.9;
  for(const b of S.balls){b.px=b.x;b.py=b.y;b.pz=b.z;b.age+=dt;if(b.cool){b.cool-=dt;if(b.cool<=0)b.cool=0}b.onFlip=null}
  for(let s=0;s<SUB;s++){moveFlips();for(const b of S.balls)if(b.st==='free')free(b);if(S.balls.length>1)pairs()}
