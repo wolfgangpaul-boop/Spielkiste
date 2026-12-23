@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-quer>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -24,9 +24,9 @@ footer.bar{background:linear-gradient(rgba(20,16,10,0),rgba(20,16,10,.55));gap:1
 @media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide #stage{position:fixed;inset:0}html.pcwide body>header.bar,html.pcwide body>footer.bar{align-self:start}}
 /* Handy quer: Leisten schweben oben in den Ecken, das Spielfeld bekommt die ganze Höhe */
 @media (max-height:520px) and (orientation:landscape){#stage{position:fixed;inset:0}
- header.bar,footer.bar{position:fixed;top:0;background:none!important;padding:calc(6px + env(safe-area-inset-top)) 10px 0;gap:8px}
- header.bar{left:max(0px,env(safe-area-inset-left));right:auto}footer.bar{right:max(0px,env(safe-area-inset-right));left:auto;padding-bottom:0}
- header.bar .ttl{flex:none;text-align:left;margin-left:4px}header.bar .ttl b{font-size:19px}#info{font-size:15px}
+ body>header.bar,body>footer.bar{position:fixed;top:0;background:none!important;padding:calc(6px + env(safe-area-inset-top)) 10px 0;gap:8px}
+ body>header.bar{left:max(0px,env(safe-area-inset-left));right:auto}body>footer.bar{right:max(0px,env(safe-area-inset-right));left:auto;padding-bottom:0}
+ body>header.bar .ttl{flex:none;text-align:left;margin-left:4px}body>header.bar .ttl b{font-size:19px}#info{font-size:15px}
  html.android footer.bar{padding-bottom:0}}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}html.p3d #bgc{display:none}html.p3d body>header.bar,html.p3d body>footer.bar{background:none!important;box-shadow:none!important;backdrop-filter:none!important;border:0!important}
 .gs>#gl{position:absolute;z-index:0}
@@ -285,8 +285,8 @@ function kamera3(dt){const hoch=innerWidth<innerHeight*.95,B=innerWidth,Hh=inner
  else if(state==='won'||state==='lost'){a=Math.max(5,wx-(hoch?9.5:15));b=wx;yaw+=Math.sin(clock*.3)*.09;tempo=1.1}
  else if(state==='ready'&&aim&&aim.p>.15&&frei>0){b=Math.max(VW,Math.min(wx,landX(aim)+3.4))}
  else if(holdT>0){holdT-=dt;if(kx!=null){const br=VW*(hoch?.74:.95);a=Math.max(0,Math.min(wx-br,kx-br*.36));b=a+br}}
- const li=a<.5?-.7:a,P=[[li,0,.5],[b,0,.5],[b,Math.min(ho,L.top+.7),0],[(a+b)/2,ho,0]];if(a<.5)P.push([SX,3.1,.6],[-.6,.8,.3],[SX-1.95,SY-.6,0]);
- W3.kamera(W3.lage(P,yaw,pit,[oben,10,unten,10],hoch?34:28),dt,tempo);W3.k.weit=(b-a)/(hoch?13:21)*(hoch?1.7:1);W3.wackel=shake>.4?shake*.45:0}
+ const li=a<.5?(hoch?-1.3:LANDQ.matches?-.6:-.7):a,P=[[li,0,.5],[b,0,.5],[b,Math.min(ho,L.top+.7),0],[(a+b)/2,ho,0]];if(a<.5)P.push([SX,3.1,.6],[-.6,.8,.3],[SX-1.95,SY-.6,0]);
+ W3.kamera(W3.lage(P,yaw,pit,[oben,10,unten,10+(LANDQ.matches?kopf.left:0)],hoch?34:28),dt,tempo);W3.k.weit=(b-a)/(hoch?13:21)*(hoch?1.7:1);W3.wackel=shake>.4?shake*.45:0}
 function draw3(al,dt){const hp=heldPos(),held=cur&&hp&&state!=='fly',bahn=[];
  if(aim&&aim.p>.12){const v=aim.p*VMAX;let x=hp.x,y=hp.y,vx=Math.cos(aim.a)*v,vy=Math.sin(aim.a)*v;for(let i=1;i<=54;i++){vy-=G*DT;x+=vx*DT;y+=vy*DT;if(y<0)break;if(i%4===0&&i>=8)bahn.push([x,y])}}
  const m=sim.shot&&sim.shot.main;kamera3(dt);
@@ -382,11 +382,13 @@ function lose(){state='lost';Sound.play('lose');const n=sim.alive('rac');
 function shoot(p,a){if(state!=='ready'||!cur)return;lastTrail=trail.length?trail:lastTrail;trail=[];sim.launch(cur,p,a);shots++;cur=null;state='fly';endT=0;if(window.Coach)Coach.did('pull')}
 
 // ---------- Bedienung: irgendwo hinziehen, loslassen; im Flug tippen ----------
+// Zugweg bis zur vollen Kraft: so lang wie die Schleuder im Bild, aber nie länger als der Platz links vom Finger
+function zugWeg(x){const m=W3?Math.abs(W3.px(SX+1,SY).x-W3.px(SX,SY).x):s,voll=Math.max(84,Math.min(170,m*MAXPULL*1.1)),rand=document.querySelector('header.bar').getBoundingClientRect().left;return Math.max(54,Math.min(voll,x-rand-10))}
 cv.addEventListener('pointerdown',e=>{if(!started)return;A();loadSfx();
  if(tourT>0)tourT=Math.min(tourT,1.3);
- if(state==='ready'){aim={x0:e.clientX,y0:e.clientY,p:0,a:.6,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+ if(state==='ready'){$('toast').classList.remove('on');aim={x0:e.clientX,y0:e.clientY,p:0,a:.6,id:e.pointerId,P:zugWeg(e.clientX)};try{cv.setPointerCapture(e.pointerId)}catch(_){}}
  else if(state==='fly'){sim.special()}});
-cv.addEventListener('pointermove',e=>{if(!aim||e.pointerId!==aim.id)return;const dx=e.clientX-aim.x0,dy=e.clientY-aim.y0,d=Math.hypot(dx,dy),P=Math.max(90,Math.min(170,Math.min(W,H)*.3));
+cv.addEventListener('pointermove',e=>{if(!aim||e.pointerId!==aim.id)return;const dx=e.clientX-aim.x0,dy=e.clientY-aim.y0,d=Math.hypot(dx,dy),P=aim.P;
  const p=Math.min(1,d/P);let a=Math.atan2(dy,-dx);if(W3&&d>2){const o=W3.px(SX,SY),e=W3.px(SX+1,SY),f=W3.px(SX,SY+1),ax=e.x-o.x,ay=e.y-o.y,bx=f.x-o.x,by=f.y-o.y,D=ax*by-ay*bx;a=Math.atan2(-(ax*dy-ay*dx)/D,-(dx*by-dy*bx)/D)}a=Math.max(-.5,Math.min(1.5,a));if(SB.spannen){if(!aim.sp&&p>.3){aim.sp=1;snd('spannen',.55)}}else if(Math.abs(p-aim.p)>.04)stretch(p);aim.p=p;aim.a=a});
 const release=e=>{if(!aim||(e&&e.pointerId!==aim.id))return;const a=aim;aim=null;if(a.p>.18)shoot(a.p,a.a)};
 cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=>{aim=null});
@@ -397,6 +399,11 @@ function introHedge(){if(!window.Coach||!started)return;const R=()=>cv.getBoundi
  if(!Coach.seen('igel'))return Coach.run('igel',[{id:'pull',tip:'top',text:'Zieh den Igel nach hinten und lass los. Die Punkte zeigen, wohin er fliegt.'}]);
  if(NEW[cur]&&!Coach.seen('igel-'+cur))Coach.run('igel-'+cur,[{id:'special',at:()=>({x:R().left+X(SX,SY),y:R().top+Y(SY,SX)}),text:NEW[cur]}])}
 function intro(){if(isFree(level)||level===1||level>MAIN||(level-1)%10)return;const w=WORLDS[L.sc];setTimeout(()=>toast(w.name+(w.neu?'. '+w.neu:''),w.neu?6000:2600),400)}
+// Am Handy spielt es sich quer am besten: Wo es geht (Android-App), dreht sich das Bild selbst, sonst kommt einmal ein Hinweis
+let gedreht=false;function querBitte(){if(gedreht||!matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)>=500)return;gedreht=true;
+ const hin=()=>{if(document.querySelector('.co-tip'))return void setTimeout(hin,1500);if(innerHeight>innerWidth)toast('Dreh dein Handy quer, dann hast du mehr Platz zum Zielen.',5200)};
+ let p=null;try{p=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')}catch(e){}
+ if(p&&p.then)p.then(()=>{},()=>setTimeout(hin,500));else setTimeout(hin,500)}
 let tt=0;function toast(t,ms=3000){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
 
 function worldList(){
@@ -431,13 +438,13 @@ document.addEventListener('visibilitychange',()=>{paused=document.hidden;if(!pau
 let rz=0;addEventListener('resize',()=>{pcCls();cancelAnimationFrame(rz);rz=requestAnimationFrame(layout)});
 if(save.fp)fcfg={...fcfg,...save.fp};
 load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,Math.min(save.level||1,save.max||1)));requestAnimationFrame(frame);
-if(location.hash==='#test')window.__ig={W3:()=>W3,aim:a=>{aim=a},setCur:t=>{cur=t},load,shoot,special:()=>sim.special(),sim:()=>sim,state:()=>state,L:()=>L,start:()=>{started=true},X,Y,step,cam:()=>({s,ox,oy,W,H,cam,camMax,tourT})};
+if(location.hash==='#test')window.__ig={W3:()=>W3,aim:a=>{aim=a},zug:()=>aim&&aim.p,setCur:t=>{cur=t},load,shoot,special:()=>sim.special(),sim:()=>sim,state:()=>state,L:()=>L,start:()=>{started=true},X,Y,step,cam:()=>({s,ox,oy,W,H,cam,camMax,tourT})};
 // Startbild in 3D: Kisten und Steine mit dem Namen fallen in die Landschaft der aktuellen Welt, der Igel landet obenauf
 function szene3(cv,el){if(!W3)return Titel.igel(cv,el);cv.remove();el.prepend(gl);const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;let la=0,sc=-1;
  const bild=t=>{if(!W3||!el.isConnected||el.classList.contains('gs-out')){if(gl.parentNode===el&&W3)document.body.prepend(gl);return}requestAnimationFrame(bild);if(document.hidden)return;if(document.fonts&&document.fonts.status!=='loaded'&&!la)return;
   if(sc!==(L.sc||0)){sc=L.sc||0;W3.titel(sc)}if(W3.B!==innerWidth||W3.H!==innerHeight)W3.groesse(innerWidth,innerHeight);const O=el.getBoundingClientRect().top-el.scrollTop,Z=el.querySelector('.lm-back').getBoundingClientRect().bottom-O;let y=0,e=el.querySelector('.gs-play');while(e&&e!==el){y+=e.offsetTop;e=e.offsetParent}
-  const dt=la?Math.min(.05,(t-la)/1000):.016;la=t;W3.titelBild(dt,[Z*.6,14,Math.max(40,innerHeight-y+16),14],ruhig)};requestAnimationFrame(bild)}
-GameStart.open({szene:szene3,title:'Igelschleuder',bg:()=>ART+'karte3d-'+((L&&L.sc||0)+1)+'.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;if(camMax||W3)tourT=2.4;intro();introHedge()},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
+  const dt=la?Math.min(.05,(t-la)/1000):.016;la=t;W3.titelBild(dt,LANDQ.matches?[16,innerWidth-(el.querySelector('.gs-in')||el).getBoundingClientRect().left+14,26,Math.max(14,el.querySelector('.lm-back').getBoundingClientRect().left+20)]:[Z*.6,14,Math.max(40,innerHeight-y+16),14],ruhig)};requestAnimationFrame(bild)}
+GameStart.open({szene:szene3,title:'Igelschleuder',bg:()=>ART+'karte3d-'+((L&&L.sc||0)+1)+'.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;if(camMax||W3)tourT=2.4;intro();introHedge();querBitte()},begin:()=>{started=true;querBitte()},map:()=>openMap(),free:()=>openFree()});
 }
 </script>
 </body>
