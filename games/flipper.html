@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Ein Flipper fürs Handy mit fünf Tischen: Kirschgarten, Meeresgrund, Wüstenrallye, Vulkan und dem großen Rummelplatz mit oberer Etage, Riesenrad, Achterbahn, Becherspiel und vier Modi am Zirkuszelt. Mit Rampen, Fallzielen, Kugelfängern, Drehschild, Portal, Rückschuss, Multiball, Bonus-Multiplikator und Kugelretter. Man tippt links oder rechts, um die Flipperarme zu bewegen; Punkte und Rekorde pro Tisch.">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
-<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script><script src="../hilfe.js"></script>
 <style>
 body{display:flex;flex-direction:column;background:var(--tbg,#2a0a16);color:#fff;overflow:hidden;transition:background .4s}
 header.bar{gap:8px}
@@ -52,6 +52,7 @@ header.bar{gap:8px}
 .tcard .tgo{background:none!important;border:0!important;border-image:url(../assets/flipper/ui-meer-taste-rot.webp) 108 fill/21px!important;padding:12px 24px;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 3px rgba(80,0,0,.8)!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
 #pick #pback{width:56px;min-width:56px;height:56px;padding:0;border:0;border-radius:50%;font-size:0;box-shadow:none!important;border:0!important;background:url(../assets/flipper/ui-meer-knopf-zurueck.webp) center/100% no-repeat!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}#pick #pback>*{visibility:hidden}
 .pfree{display:flex;align-items:center;gap:10px;background:none;box-shadow:none;color:#fff4de}.pfree .ic{width:25px;height:25px;background:#f3cf7e}
+.pwahl{display:flex;justify-content:center;gap:6px}.pwahl .pfree{margin-left:0;margin-right:0;padding:0 16px}.hilfe{--hi-tint:rgba(8,9,34,.84)}
 </style>
 </head>
 <body>
@@ -59,7 +60,7 @@ header.bar{gap:8px}
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar"><button class="btn" id="snd"></button><button class="btn" id="tables">Tische</button><button class="btn" id="restart">Neu</button></footer>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" id="other">Anderer Tisch</button><button class="btn big" id="again">Nochmal</button></div></div></div>
-<div id="pick" hidden><div class="phead"><button class="btn" id="pback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Kugelwirbel</h2><span class="sp"></span></div><div class="psub">Wähle deinen Tisch</div><div class="plamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="pfree" id="pfree" type="button"><i class="ic ic-regler" aria-hidden="true"></i>Freies Spiel</button><div class="tlist" id="tlist"></div><button class="btn" id="pclose">Schließen</button></div>
+<div id="pick" hidden><div class="phead"><button class="btn" id="pback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Kugelwirbel</h2><span class="sp"></span></div><div class="psub">Wähle deinen Tisch</div><div class="plamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pwahl"><button class="pfree" id="pfree" type="button"><i class="ic ic-regler" aria-hidden="true"></i>Freies Spiel</button><button class="pfree gs-hilfe" id="philfe" type="button">So geht’s</button></div><div class="tlist" id="tlist"></div><button class="btn" id="pclose">Schließen</button></div>
 
 <script>
 // Alle fünf Tische laufen mit der Flipper-Technik in games/rummel/*.js; diese Seite zeigt sonst die Tischauswahl.
@@ -96,6 +97,42 @@ function openFree(){
   onStart:v=>{save.fp=v;play(v.t,{balls:v.balls,g:v.g,saver:v.saver})}});
 }
 $('pfree').onclick=()=>{Sound.play('tap');openFree()};
+// Anleitung zum Nachschlagen: erst die Bedienung, dann jeder Tisch mit seiner Figur, dem Loch dahinter, der oberen Ebene und den Aufträgen
+const MAUS=matchMedia('(hover:hover) and (pointer:fine)').matches,film=(n,t,f)=>({n,t,film:`../art/hilfe/flipper-${f}.webp`});
+const HILFE=[
+ film('Abschießen',MAUS?'Halte die Leertaste gedrückt und lass los. Je länger, desto stärker.':'Halte den Finger auf den Tisch und lass los. Je länger, desto stärker.','rummel-abschuss'),
+ film('Flipper',MAUS?'Die Pfeiltasten links und rechts bewegen die Flipper.':'Tippe links oder rechts, dann schlägt der Flipper.','kirsch-flipper'),
+ film('Kugel halten',MAUS?'Halte die Taste gedrückt, dann bleibt die Kugel liegen. So kannst du in Ruhe zielen.':'Halte den Finger, dann bleibt die Kugel liegen. So kannst du in Ruhe zielen.','wueste-halten'),
+ film('Rütteln',(MAUS?'Der Pfeil nach oben stupst':'Ein schneller Wisch nach oben stupst')+' den Tisch an, damit die Kugel nicht durchfällt. Aber nicht zu oft.','kirsch-ruetteln'),
+ {ueber:'Kirschgarten'},
+ film('Igel','Stups ihn an, dann fallen Kirschen in seinen Korb.','kirsch-figur'),
+ film('Astloch','Bei vier Kirschen geht es auf. Triff hinein, dann spielst du mit zwei Kugeln.','kirsch-loch'),
+ film('Baumhaus','Die grüne Rinne führt hinauf. Dort schießt du Kirschen für den Igel ab.','kirsch-ebene'),
+ film('Vogelhaus','Hier beginnt ein Auftrag. Nach vier Aufträgen kommt das Kirschfest.','kirsch-auftrag'),
+ {ueber:'Meeresgrund'},
+ film('Krake','Triff die Schalen vor ihr, dann wacht sie auf.','meer-figur'),
+ film('Maul','Ist sie wach, schieß ihr die Kugel ins Maul. Sie spuckt zwei wieder aus.','meer-loch'),
+ film('Wrack','Die Welle links führt hinauf. Zünde die Laternen an und läute die Glocke.','meer-ebene'),
+ film('Truhe','Hier beginnt ein Auftrag. Nach vier Aufträgen spielst du mit drei Kugeln.','meer-auftrag'),
+ {ueber:'Wüstenrallye'},
+ film('Blechlok','Triff den Zug, dann wird er länger.','wueste-figur'),
+ film('Mine','Ist der Zug voll, geht sie auf. Triff hinein, dann spielst du mit zwei Kugeln.','wueste-loch'),
+ film('Hängebrücke','Die linke Rampe führt hinauf. Schieß die Kisten hinunter auf den Zug.','wueste-ebene'),
+ film('Bahnhof','Hier beginnt ein Auftrag. Nach vier Aufträgen startet das Sandsturm-Rennen.','wueste-auftrag'),
+ {ueber:'Vulkan'},
+ film('Felsen','Mit jedem Treffer steigt die Lava. Ist sie oben, fliegt der Felsen weg.','vulkan-figur'),
+ film('Krater','Schieß hinein, dann speit der Drache zwei Kugeln aus.','vulkan-loch'),
+ film('Feuerkessel','Der Lavastrom links führt hinauf. Triff die Feuerschalen, dann steigt die Lava.','vulkan-ebene'),
+ film('Höhle','Hier beginnt ein Auftrag. Nach vier Aufträgen bricht der Vulkan aus.','vulkan-auftrag'),
+ {ueber:'Rummelplatz'},
+ film('Riesenrad','Triff die Gondeln, dann gehen ihre Lichter an.','rummel-figur'),
+ film('Einsteigen','Leuchten alle, schieß in die Mitte. Danach spielst du mit zwei Kugeln.','rummel-loch'),
+ film('Entenschießen','Die Achterbahn links führt hinauf. Jede Ente macht am Riesenrad ein Licht an.','rummel-ebene'),
+ film('Zelt','Hier beginnt ein Auftrag. Nach vier Aufträgen gibt es das Feuerwerk.','rummel-auftrag')];
+$('philfe').onclick=()=>{Sound.play('tap');Hilfe.open({bg:'../assets/flipper/rummel-karte-3d-9.webp',hoch:1.036,teile:HILFE})};
+// Wischgeste und Zurück-Taste schließen zuerst die Anleitung oder das Freie Spiel, dann geht es zur Spielkiste
+const blatt=()=>[...document.querySelectorAll('.hilfe:not(.gs-out) .lm-back,.lm:not(.lm-out) .lm-back')].pop();
+if(window.Zurueck)Zurueck.an({tiefe:()=>blatt()?2:1,schritt:()=>(blatt()||$('back')).click()});
 $('tlist').onclick=e=>{const b=e.target.closest('.tcard');if(b)play(+b.dataset.i)};
 $('pclose').onclick=()=>play(Math.min(save.table||0,TABLES.length-1));
 $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
