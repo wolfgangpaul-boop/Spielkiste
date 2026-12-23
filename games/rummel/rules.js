@@ -23,7 +23,7 @@ const G=RP.G={};let timers=[];
 const after=(t,f)=>timers.push({t,f});
 function add(n){if(G.tilt)return;G.score+=Math.round(n*(G.round||1)*(S.time<(G.hot||0)?2:1)/10)*10}
 RP.add=add;
-RP.newGame=()=>{timers=[];if(T.oben&&T.oben.loch){T.oben.loch.on=false;T.oben.kreise.forEach(c=>c.on=true)}S.balls.length=0;Object.assign(G,{score:0,ball:1,extra:0,round:1,state:'plunge',done:[0,0,0,0],mode:null,zelt:true,loopings:0,loops:0,gondN:0,
+RP.newGame=()=>{timers=[];if(T.oben&&T.oben.loch){T.oben.loch.on=false;(T.oben.kreise||[]).forEach(c=>c.on=true)}S.balls.length=0;Object.assign(G,{score:0,ball:1,extra:0,round:1,state:'plunge',done:[0,0,0,0],mode:null,zelt:true,loopings:0,loops:0,gondN:0,
   jack:15000,tick:0,mb:null,over:false,lastMode:-1,mbN:0,weckN:0,wegT:0,ob:{an:[0,0,0,0],offen:true,r:0,n:0,luk:false},cupRound:0,bells:0,prog:[0,0,0,0]});newBallState();serve();
  say(TX.start,{dur:3.2,anim:TX.startAnim})};
 function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[RU.kickStart,RU.kickStart],saver:0,bumpN:0,drops:0,lose:false,shoot:T.shoot.map(()=>0),lock:false,magnet:false,combo:0,comboT:0,hot:0,chain:0,chainT:0,
@@ -78,7 +78,11 @@ if(RU.neu){S.extra=[{...T.krake,e:.6,tag:'krake',on:true,k:0}]}
 let kitzT=0;RP.onEvent((n,b)=>{if(n!=='krake'||G.lock||S.time<kitzT)return;kitzT=S.time+.45;fx('kitzel');sfx('ding');add(G.mb?2500:750);kitzel();if(G.mb)fx('pop',b.x,b.y,'2.500');
  if(G.mode&&G.target==='bank'&&!T.drops.length)modeHit('schiessbude',b.x,b.y);
  // Tische ohne Fallziele: Genug Treffer auf die Hauptfigur öffnen das Loch, nach jedem Multiball braucht es mehr
- if(RU.held&&!G.mb&&!G.lock){const soll=RU.held[0]+RU.held[1]*Math.min(2,G.mbN);if(++G.weckN>=soll){G.weckN=0;weck()}else say(TX.held+G.weckN+' VON '+soll,{dur:1.6})}});
+ if(RU.held)plus(1)});
+// Treffer unten und auf der Zwischenebene zählen auf dasselbe Ziel. Wird es oben erreicht, geht dort die Luke auf
+const soll=RP.heldSoll=()=>RU.held[0]+RU.held[1]*Math.min(2,G.mbN);
+function plus(n){if(G.mb||G.lock)return;G.weckN+=n;if(G.weckN<soll())return say(TX.held+G.weckN+' VON '+soll(),{dur:1.6});
+ G.weckN=0;weck();if(S.balls.some(b=>b.ob)){luke(true);after(1.6,()=>G.ob.luk&&S.balls.some(q=>q.ob)&&say(TX.luk,{dur:2,big:true}))}}
 function lift(b){if(RU.neu){G.shoot=T.shoot.map(()=>0)}else T.drops.forEach(d=>{d.up=true;d.s.on=true});G.drops=0;G.lose=false;sfx('whoosh');RP.ride(b,T.lift,{v:900,hidden:true,done:q=>{q.vx=0;q.vy=60;sfx('cork');fx('pop',q.x,q.y,'')}})}
 
 const TENT_OUT=[380*(T.mir?-1:1),-60];
@@ -111,7 +115,10 @@ RP.onEvent((n,b,a,c)=>{
    if(RU.brenn&&a==='A'){G.hot=S.time+RU.brenn;say(TX.brenn,{dur:1.8,big:true});fx('brenn')}
    if(S.time<G.inT[a==='A'?1:0])add(2000);modeHit('achterbahn',b.x,b.y);shot(a,b.x,b.y);sfx('ding');if(RU.oben&&!G.ob.offen&&!G.mb&&++G.ob.r>=RU.oben){G.ob.offen=true;after(1.4,()=>say(TX.obenOffen,{dur:2}));fx('obenOffen')}break}
  // Zwischenebene: hinauf über die Rampe, Laternen anzünden, Glocke läuten
- case'oben':G.loopings++;G.ob.offen=false;G.ob.r=0;add(5000);say(TX.oben,{dur:2,big:true});sfx('win');fx('oben');modeHit('achterbahn',b.x,b.y);shot('A',b.x,b.y);break;
+ case'oben':G.loopings++;G.ob.offen=false;G.ob.r=0;add(5000);say(TX.oben,{dur:TX.obenWie?1.2:2,big:true});if(TX.obenWie&&!G.lock&&(G.ob.wie=(G.ob.wie||0)+1)<=3)after(1.2,()=>{if(S.balls.some(q=>q.ob))say(TX.obenWie,{dur:2.6})});sfx('win');fx('oben');modeHit('achterbahn',b.x,b.y);shot('A',b.x,b.y);if(RU.held&&G.lock)luke(true);break;
+ case'obenPlus':if(G.lock)break;add(1500*a);sfx('ding');fx('obenPlus',a);if(G.mode)modeHit('riesenrad',b.x,b.y);plus(a);break;
+ case'kirsche':{const k=T.oben.kreise[a];k.on=false;after(6,()=>{k.on=true});add(1500);sfx('pop');fx('kirsche',a);if(G.mode)modeHit('riesenrad',b.x,b.y);if(!G.lock)plus(1);break}
+ case'schub':sfx(a?'bump':'tap');fx('schub',a);break;
  case'obenAus':G.saver=Math.max(G.saver,S.time+4);say(TX.obenZu,{dur:1.4});sfx('whoosh');fx('obenAus',b.x,b.y);break;
  case'luke':{const L=G.ob.an;add(L[a]?200:1500);sfx('brick');if(L[a])break;L[a]=1;fx('luke',a);const n=L.filter(Boolean).length;if(n===4)say(TX.glocke,{dur:2.4,big:true});else say(TX.luke+n+' VON 4',{dur:1.4});break}
  case'glocke':{if(S.time<(G.ob.t||0))break;G.ob.t=S.time+.25;sfx('ding');fx('glocke');if(!G.ob.luk&&G.ob.an.every(Boolean)){const p=25000*Math.min(4,++G.ob.n);add(p);say(TX.obenJack+fmt(p),{dur:2.6,big:true,anim:'lights'});sfx('win');fx('firework',b.x,b.y);fx('shake',5);luke(true);after(.3,()=>{if(!G.lock&&!G.mb){G.weckN=0;schalen(false);weck()}after(1.6,()=>G.ob.luk&&S.balls.some(q=>q.ob)&&say(TX.luk,{dur:2,big:true}))})}else add(500);break}
@@ -122,10 +129,10 @@ RP.onEvent((n,b,a,c)=>{
  case'sensor':sensor(b,a);break;
  case'drain':drain(b);break}
 });
-// Zwischenebene: Das Wrack hängt über der Krake und ist der zweite Weg zu ihr. Laternen, Glocke, Luke: Das Läuten weckt sie, durch die Luke fällt ihr die Kugel ins Maul.
+// Zwischenebene: der zweite Weg zur Hauptfigur. Am Meeresgrund hängt das Wrack über der Krake. Laternen, Glocke, Luke: Das Läuten weckt sie, durch die Luke fällt ihr die Kugel ins Maul.
 // Dafür zählt der Multiball doppelt. Die Glocke schwingt nach oben, solange die Luke offen ist
-function luke(auf){const O=T.oben;if(!O||!O.loch)return;G.ob.luk=auf;O.loch.on=false;if(auf)after(.9,()=>{O.loch.on=G.ob.luk});else G.ob.an=[0,0,0,0];O.kreise.forEach(c=>{if(c.tag==='glocke')c.on=!auf})}
-RP.obenZiele=()=>{const O=T.oben;if(G.ob.luk)return[[O.loch.x,O.loch.y]];const L=O.segs.filter(s=>s.tag==='luke'&&!G.ob.an[s.i]);return L.length?L.map(s=>[(s.ax+s.bx)/2,(s.ay+s.by)/2]):O.kreise.filter(c=>c.tag==='glocke').map(c=>[c.x,c.y])};
+function luke(auf){const O=T.oben;if(!O||!O.loch)return;G.ob.luk=auf;O.loch.on=false;if(auf)after(.9,()=>{O.loch.on=G.ob.luk});else G.ob.an=[0,0,0,0];(O.kreise||[]).forEach(c=>{if(c.tag==='glocke')c.on=!auf})}
+RP.obenZiele=()=>{const O=T.oben;if(G.ob.luk)return[[O.loch.x,O.loch.y]];const L=O.segs.filter(s=>s.tag==='luke'&&!G.ob.an[s.i]);return L.length?L.map(s=>[(s.ax+s.bx)/2,(s.ay+s.by)/2]):O.kreise.filter(c=>c.tag==='glocke'||c.tag==='kirsche'&&c.on).map(c=>[c.x,c.y])};
 function lukeFall(b){sfx('whoosh');fx('obenLoch');RP.slow=.4;b.fall=true;b.ob=false;RP.ride(b,T.lukeFall,{v:170,done:q=>{q.fall=false;RP.hold(q,T.krake.x,T.krake.y);scoop(q,'hub')}})}
 function scoop(b,id,viaRamp){
  if(id==='zelt'){sfx('cork');if(G.mode&&G.target==='zelt')modeHit('schiessbude',b.x,b.y);

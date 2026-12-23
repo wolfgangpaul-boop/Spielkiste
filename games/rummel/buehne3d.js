@@ -287,7 +287,7 @@ RP.view=()=>({w:breit,h:hoehe,vh:HT});
 // Höhe der Kugel über der Platte
 // Weiche der Rampe zur Zwischenebene: vom Scheitel hinauf auf deren Boden
 B3.hoeheAlt=(r,s)=>mix(HO[r.id](r.divAt),OB.h+7,cl(s/r.alt.len,0,1));
-function kugelY(b,x,z){if(b.fall&&b.path)return mix(OB.h-4,40,(b.s/b.path.len)**2);if(b.ob)return b.st==='held'?OB.h-5:OB.h+R;if(OB&&b.st==='ride'&&b.alt&&b.ramp)return B3.hoeheAlt(b.ramp,b.s)+R+1;if(b.st==='ride'&&b.ramp&&!b.alt&&HO[b.ramp.id])return HO[b.ramp.id](cl(b.s,0,b.path.len))+R+1;if(b.st==='held')return-2;return R}
+function kugelY(b,x,z){if(b.fall&&b.path)return mix(OB.h-4,(RP.CFG||{}).fall||40,(b.s/b.path.len)**2);if(b.ob)return b.st==='held'?OB.h-5:OB.h+R+(b.oh||0);if(OB&&b.st==='ride'&&b.alt&&b.ramp)return B3.hoeheAlt(b.ramp,b.s)+R+1;if(b.st==='ride'&&b.ramp&&!b.alt&&HO[b.ramp.id])return HO[b.ramp.id](cl(b.s,0,b.path.len))+R+1;if(b.st==='held')return-2;return R}
 
 // ---------- Tempo ----------
 let mt=0,mn=0,ruhe=0;
