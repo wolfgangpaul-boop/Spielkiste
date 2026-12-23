@@ -9,7 +9,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../levelmap.js"></script><script src="../titel.js"></script>
 <script src="../lib/planck.min.js"></script>
-<script src="igel-kern.js?v=2"></script>
+<script src="igel-kern.js?v=3"></script>
 <script src="../lib/three.min.js"></script>
 <script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=2"></script><script src="igel-modelle.js?v=1"></script><script src="igel-welt.js?v=3"></script>
 <meta name="claude:search" content="Igelschleuder: Igel mit der Schleuder auf Bauten aus Holz, Eis und Stein schießen, bis kein Waschbär mehr übrig ist. 60 Level in sechs Welten, fünf Igel mit Sonderkräften.">
@@ -392,7 +392,7 @@ function warteBei(x,y){if(!queue.length)return -1;const p=(a,b)=>W3?W3.px(a,b):{
 let tipps=0,weiser=null,denkt=false,tippNr=0,rechner=null;
 function tipp(){if(denkt||state!=='ready')return;if(tipps>=Tipps.MAX){Sound.play('bump');toast(Tipps.text);return}
  if(weiser){toast(weiser.text,4200);return}
- if(!rechner){try{rechner=new Worker('igel-tipp.js?v=2')}catch(e){return}rechner.onmessage=zeigTipp;rechner.onerror=()=>{denkt=false;rechner=null;toast('Gerade fällt mir nichts ein.')}}
+ if(!rechner){try{rechner=new Worker('igel-tipp.js?v=3')}catch(e){return}rechner.onmessage=zeigTipp;rechner.onerror=()=>{denkt=false;rechner=null;toast('Gerade fällt mir nichts ein.')}}
  Sound.play('tap');denkt=true;aim=null;toast('Mal sehen …',6000);
  rechner.postMessage({id:++tippNr,n:level,frei:isFree(level)?{...fcfg}:null,st:stand(),typen:[...new Set([cur,...queue])],ms:2600})}
 function stand(){return sim.us.slice(0,L.blocks.length+L.tnt.length+L.rac.length).map(u=>{if(u.dead||u.dying)return{tot:1};const p=u.b.getPosition(),v=u.b.getLinearVelocity();return{x:p.x,y:p.y,a:u.b.getAngle(),vx:v.x,vy:v.y,w:u.b.getAngularVelocity(),hp:u.hp}})}
