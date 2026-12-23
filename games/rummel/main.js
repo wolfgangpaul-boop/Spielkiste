@@ -175,5 +175,8 @@ Sound.button($('msnd'));$('msnd').addEventListener('click',()=>setTimeout(musApp
 Sound.song({bpm:126,wave:'triangle',mel:[72,0,76,79,84,0,79,76,74,0,77,81,86,0,81,77,72,0,76,79,84,0,88,84,83,0,79,74,72,0,0,0],bass:[48,55,48,55,50,57,50,57,48,55,48,55,43,50,48,55]});
 fit();requestAnimationFrame(loop);RP.newGame();RP.say('',{dur:0});
 Sound.splash(TH.title||'Rummelplatz',()=>{begin()},TH.sub||'Mach mit Knopf die Lichter wieder an');
+// Ladebild erst wegnehmen, wenn das Bild des Spielplans da ist und der Tisch damit einmal gezeichnet wurde
+if(typeof Lade!=='undefined'){const q=RP.b3&&(TH.d3&&TH.d3.pc||'art/tiefe/riff.webp'),im=new Image(),warte=q?(im.src='../'+q,im.decode().catch(()=>{})):Promise.resolve(),frist=ms=>new Promise(r=>setTimeout(r,ms));
+ Promise.race([warte,frist(9000)]).then(()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),frist(1500)])).then(()=>Lade.fertig())}
 window.__rp=RP;RP.ctl={begin,pause,get paused(){return paused},save:()=>save};
 })();
