@@ -53,6 +53,7 @@ header.bar{gap:8px}
 #pick #pback{width:56px;min-width:56px;height:56px;padding:0;border:0;border-radius:50%;font-size:0;box-shadow:none!important;border:0!important;background:url(../assets/flipper/ui-meer-knopf-zurueck.webp) center/100% no-repeat!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}#pick #pback>*{visibility:hidden}
 .pfree{display:flex;align-items:center;gap:10px;background:none;box-shadow:none;color:#fff4de}.pfree .ic{width:25px;height:25px;background:#f3cf7e}
 .pwahl{display:flex;justify-content:center;gap:6px}.pwahl .pfree{margin-left:0;margin-right:0;padding:0 16px}.hilfe{--hi-tint:rgba(8,9,34,.84)}
+@media(max-width:480px){.pwahl{gap:0;width:100%}.pwahl .pfree{padding:0 clamp(6px,2.6vw,14px);font-size:clamp(16px,4.6vw,18px);white-space:nowrap}.pwahl .pfree .ic{display:none}}
 /* Ladebild: Name und Bild des Tischs stehen sofort da, unten spielen zwei Flipper mit der Kugel. Bewegt wird nur mit transform, das läuft weiter, während der Tisch gebaut wird */
 #lade{position:fixed;inset:0;z-index:40;display:grid;place-items:center;align-content:center;gap:16px;padding:24px;overflow:hidden;background:#0a0a1c;color:#fff;text-align:center;transition:opacity .45s;touch-action:none}#lade[hidden]{display:none}#lade.weg{opacity:0;pointer-events:none}#lade.weg>:not(.lbild){visibility:hidden}
 #lade .lbild{position:absolute;inset:-14px;background:center/cover no-repeat;filter:blur(6px) brightness(.42)}
@@ -70,6 +71,15 @@ header.bar{gap:8px}
 #lade p{position:relative;margin:0;font:600 18px/1.35 var(--font)}#lade .btn{position:relative;font:800 19px var(--disp)}#lade.aus .lbahn,#lade.aus .lbalken{display:none}
 .tcard .tin:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,226,160,.16) 50%,transparent 70%);animation:lglanz 1.3s linear infinite}@keyframes lglanz{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (max-height:480px){#lade{gap:8px}#lade h2{font-size:34px}#lade .lbahn{height:90px;width:220px;margin-top:0}}
+/* Auswahl der Ansicht: drei Bilder vom selben Tisch, ein Tipp wählt */
+.awahl{position:fixed;inset:0;z-index:35;display:grid;place-items:center;align-content:center;gap:clamp(12px,3vh,26px);padding:max(16px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto;background:radial-gradient(120% 70% at 50% 0,#27306e 0,#111537 46%,#070818 100%);color:#fff;text-align:center;animation:awein .25s ease-out}@keyframes awein{from{opacity:0}}
+.awahl h2{margin:0;font:800 clamp(25px,7vw,40px)/1.2 var(--disp);color:#ffe3a0;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+.awahl .areihe{display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,2.4vw,28px);width:100%}
+.awahl .areihe button{flex:0 1 min(250px,calc((100dvh - 270px)*.58));min-width:0;padding:0;border:0;background:none;color:#fff;font:inherit;cursor:pointer;touch-action:manipulation;transition:transform .15s}.awahl .areihe button:active{transform:scale(.97)}
+.awahl img{display:block;width:100%;aspect-ratio:360/616;object-fit:cover;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.55)}.awahl .cur img{box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 3px #f0cf84}
+.awahl b{display:block;margin-top:12px;font:800 clamp(17px,4.6vw,24px)/1.15 var(--disp)}.awahl span{display:block;margin-top:4px;font-size:clamp(15px,3.9vw,18px);line-height:1.25;color:#d5dcff}
+.awahl p{margin:0;font-size:16px;color:#d5dcff}.awahl .azu{min-height:48px;padding:0 22px;border:0;background:none;color:#fff4de;font:800 18px var(--disp);cursor:pointer}
+@media (hover:hover){.awahl .areihe button:hover{transform:translateY(-4px)}}@media (max-height:480px){.awahl p{display:none}.awahl .areihe button{flex-basis:calc((100dvh - 190px)*.58)}}
 </style>
 </head>
 <body>
@@ -78,7 +88,7 @@ header.bar{gap:8px}
 <main id="stage"><canvas id="cv"></canvas></main>
 <footer class="bar"><button class="btn" id="snd"></button><button class="btn" id="tables">Tische</button><button class="btn" id="restart">Neu</button></footer>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" id="other">Anderer Tisch</button><button class="btn big" id="again">Nochmal</button></div></div></div>
-<div id="pick" hidden><div class="phead"><button class="btn" id="pback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Kugelwirbel</h2><span class="sp"></span></div><div class="psub">Wähle deinen Tisch</div><div class="plamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pwahl"><button class="pfree" id="pfree" type="button"><i class="ic ic-regler" aria-hidden="true"></i>Freies Spiel</button><button class="pfree gs-hilfe" id="philfe" type="button">So geht’s</button></div><div class="tlist" id="tlist"></div><button class="btn" id="pclose">Schließen</button></div>
+<div id="pick" hidden><div class="phead"><button class="btn" id="pback"><i class="ar" aria-hidden="true"></i>Zurück</button><h2>Kugelwirbel</h2><span class="sp"></span></div><div class="psub">Wähle deinen Tisch</div><div class="plamps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pwahl"><button class="pfree" id="pfree" type="button"><i class="ic ic-regler" aria-hidden="true"></i>Freies Spiel</button><button class="pfree" id="pans" type="button" hidden>Ansicht</button><button class="pfree gs-hilfe" id="philfe" type="button">So geht’s</button></div><div class="tlist" id="tlist"></div><button class="btn" id="pclose">Schließen</button></div>
 
 <script>
 // Alle fünf Tische laufen mit der Flipper-Technik in games/rummel/*.js; diese Seite zeigt sonst die Tischauswahl.
@@ -98,6 +108,14 @@ const Lade={el:document.getElementById('lade'),n:0,
 document.documentElement.append(Lade.el); // neben dem Body, denn main.js baut dessen Inhalt neu auf
 if(KW_NEW)Lade.zeig(KW_NEW);
 const KW_NEU=['meer','kirsch','vulkan','wueste','rummel'];const KW_3D=KW_NEU.includes(KW_NEW)&&!/[?&]flach/.test(location.search)&&(()=>{try{return!!document.createElement('canvas').getContext('webgl2')}catch(e){return false}})(); // Tische, die schon als 3D-Automat gebaut sind
+// Ansicht des Tischs: wird beim ersten Öffnen einmal gefragt (save.ansGefragt) und lässt sich bei den Tischen und in der Pause ändern
+const Ansicht={LISTE:[['ganz','Ganzer Tisch','Alles auf einen Blick'],['nah','Nah dran','Folgt der Kugel'],['flach','Flach','Wie am echten Flipper']],
+ name(a){return(this.LISTE.find(l=>l[0]===a)||this.LISTE[0])[1]},
+ gut(a){return this.LISTE.some(l=>l[0]===a)?a:'ganz'},
+ offen(){return document.querySelector('.awahl')},
+ frag(jetzt,erst,wahl){if(this.offen())return;const e=document.createElement('div');e.className='awahl';e.setAttribute('role','dialog');
+  e.innerHTML='<h2>Wie möchtest du den Tisch sehen?</h2><div class="areihe">'+this.LISTE.map(([a,n,t])=>`<button type="button" data-a="${a}" class="${!erst&&a===jetzt?'cur':''}"><img src="../assets/flipper/ansicht-${a}-1.webp" alt="" draggable="false"><b>${n}</b><span>${t}</span></button>`).join('')+'</div>'+(erst?'<p>Du kannst das jederzeit ändern.</p>':'<button type="button" class="azu">Zurück</button>');
+  e.addEventListener('click',x=>{const b=x.target.closest('[data-a]');if(!b&&!x.target.closest('.azu'))return;e.remove();Sound.play('tap');if(b)wahl(b.dataset.a)});document.body.append(e)}};
 if(KW_NEW){window.RP_TABLE=KW_NEW;try{window.RP_FREE=JSON.parse(sessionStorage.getItem('kw.free')||'null')}catch(e){}[...(KW_NEW==='rummel'&&!KW_3D?[]:['t-'+KW_NEW+(KW_NEU.includes(KW_NEW)&&!KW_3D?'-alt':'')]),...(KW_3D?['../../lib/three.min']:[]),'core',...(KW_3D?['klang']:[]),'rules','dmd','draw',...(KW_3D?['buehne3d','teile3d',KW_NEW+'3d']:[]),...(KW_NEW==='meer'&&!KW_3D?['gast-krake']:[]),'main'].forEach((n,i,alle)=>{const e=document.createElement('script');e.onload=()=>Lade.teil(alle.length);e.onerror=()=>Lade.fehler();e.src='rummel/'+n+'.js?t='+Math.floor(Date.now()/6e4);e.async=false;document.body.appendChild(e)})}else
 {
 // Ohne gewählten Tisch: nur die Tischauswahl. Gespielt wird immer mit der Technik in games/rummel/ (Seite lädt dafür neu).
@@ -124,6 +142,9 @@ function openFree(){
    {id:'t',label:'Tisch',pics:true,choices:TABLES.map((t,i)=>({v:i,t:t.name,img:'../assets/flipper/'+KARTE(KW_IDS[i]),bg:'#2a1a3a'}))}],
   onStart:v=>{save.fp=v;play(v.t,{balls:v.balls,g:v.g,saver:v.saver})}});
 }
+const DREID=(()=>{try{return!!document.createElement('canvas').getContext('webgl2')}catch(e){return false}})();
+const ansFrage=erst=>Ansicht.frag(Ansicht.gut(save.ansicht),erst,a=>{save.ansicht=a;save.ansGefragt=1;store()});
+$('pans').hidden=!DREID;$('pans').onclick=()=>{Sound.play('tap');ansFrage(false)};
 $('pfree').onclick=()=>{Sound.play('tap');openFree()};
 // Anleitung zum Nachschlagen: erst die Bedienung, dann jeder Tisch mit seiner Figur, dem Loch dahinter, der oberen Ebene und den Aufträgen
 const MAUS=matchMedia('(hover:hover) and (pointer:fine)').matches,film=(n,t,f)=>({n,t,film:`../art/hilfe/flipper-${f}.webp`});
@@ -132,6 +153,7 @@ const HILFE=[
  film('Flipper',MAUS?'Die Pfeiltasten links und rechts bewegen die Flipper.':'Tippe links oder rechts, dann schlägt der Flipper.','kirsch-flipper'),
  film('Kugel halten',MAUS?'Halte die Taste gedrückt, dann bleibt die Kugel liegen. So kannst du in Ruhe zielen.':'Halte den Finger, dann bleibt die Kugel liegen. So kannst du in Ruhe zielen.','wueste-halten'),
  film('Rütteln',(MAUS?'Der Pfeil nach oben stupst':'Ein schneller Wisch nach oben stupst')+' den Tisch an, damit die Kugel nicht durchfällt. Aber nicht zu oft.','kirsch-ruetteln'),
+ film('Ansicht','Über den Tischen und in der Pause stellst du ein, wie du den Tisch siehst.','ansichten'),
  {ueber:'Kirschgarten'},
  film('Igel','Stups ihn an, dann fallen Kirschen in seinen Korb.','kirsch-figur'),
  film('Astloch','Bei vier Kirschen geht es auf. Triff hinein, dann spielst du mit zwei Kugeln.','kirsch-loch'),
@@ -164,7 +186,7 @@ const HILFE=[
  film('Zelt','Hier beginnt ein Auftrag. Nach vier Aufträgen gibt es das Feuerwerk.','rummel-auftrag')];
 $('philfe').onclick=()=>{Sound.play('tap');Hilfe.open({bg:'../assets/flipper/rummel-karte-3d-9.webp',hoch:1.036,teile:HILFE})};
 // Wischgeste und Zurück-Taste schließen zuerst die Anleitung oder das Freie Spiel, dann geht es zur Spielkiste
-const blatt=()=>[...document.querySelectorAll('.hilfe:not(.gs-out) .lm-back,.lm:not(.lm-out) .lm-back')].pop();
+const blatt=()=>document.querySelector('.awahl .azu')||[...document.querySelectorAll('.hilfe:not(.gs-out) .lm-back,.lm:not(.lm-out) .lm-back')].pop();
 if(window.Zurueck)Zurueck.an({tiefe:()=>blatt()?2:1,schritt:()=>(blatt()||$('back')).click()});
 $('tlist').onclick=e=>{const b=e.target.closest('.tcard');if(b)play(+b.dataset.i)};
 $('pclose').onclick=()=>play(Math.min(save.table||0,TABLES.length-1));
@@ -172,7 +194,7 @@ $('back').onclick=()=>{if(parent!==window)parent.postMessage('spielkiste:home','
 $('pback').onclick=()=>$('back').onclick();
 Sound.button($('snd'));
 Sound.song({bpm:128,wave:'square',mel:[69,0,72,69,74,0,72,69,67,0,69,0,64,0,0,0,69,0,72,74,76,0,74,72,74,0,72,0,69,0,0,0],bass:[45,52,45,52,43,50,40,47]});
-openPick();
+openPick();if(DREID&&!save.ansGefragt)ansFrage(true);
 }
 </script>
 </body>

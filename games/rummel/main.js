@@ -143,7 +143,7 @@ const up=e=>{touches.delete(e.pointerId);swipe.delete(e.pointerId);upd();if(drag
 // Tasten: Pfeile oder A/L = Flipper (Umschalt und Strg gehen auch), Leertaste = Abschuss, Pfeil hoch oder X = rütteln
 const KL=e=>e.code==='ShiftLeft'||e.code==='ControlLeft'||e.code==='ArrowLeft'||e.code==='KeyA',KR=e=>e.code==='ShiftRight'||e.code==='ControlRight'||e.code==='ArrowRight'||e.code==='KeyL',KP=e=>e.code==='Space'||e.code==='ArrowDown'||e.code==='Enter'||e.code==='NumpadEnter';
 RP.kbd=typeof matchMedia!=='undefined'&&matchMedia('(hover:hover) and (pointer:fine)').matches;
-addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const sp=document.querySelector('.splash');
+addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const sp=document.querySelector('.splash'),aw=Ansicht.offen();if(aw){if(e.code==='Escape'&&aw.querySelector('.azu'))aw.querySelector('.azu').click();return}
  if(sp){if(KP(e)){e.preventDefault();sp.click()}return}
  if(e.code==='Escape'){if(e.repeat)return;if(pulling&&started&&!paused)cancelPull();else openMenu();return}
  if(e.code==='KeyV'&&!e.repeat&&started&&$('rules').hidden&&$('over').hidden){ansichtWeiter();return}
@@ -168,11 +168,12 @@ function begin(){if(!imSpiel())try{history.pushState({kwTisch:1},'')}catch(e){}$
 const other=()=>{saveProgress();try{sessionStorage.removeItem('kw.free');sessionStorage.setItem('kw.pick','1')}catch(e){}location.reload()};
 $('rpmenu').onclick=openMenu;$('mgo').onclick=()=>{$('menu').hidden=true;paused=false};
 $('mrules').onclick=()=>{$('rules').hidden=false};$('rok').onclick=()=>{$('rules').hidden=true};
-// Ansicht: ganzer Tisch oder nah dran, wobei das Bild der Kugel folgt. Bleibt gemerkt. ?ansicht=flach ist eine Probe
+// Ansicht: ganzer Tisch, nah dran oder flach. Bleibt gemerkt; ?ansicht=… in der Adresse gilt nur für dieses eine Mal
 const PROBE=/ansicht=/.test(location.search);
-function ansicht(a){if(!RP.b3)return;RP.b3.ansichtSetzen(a);$('mans').textContent='Ansicht: '+({ganz:'Ganzer Tisch',nah:'Nah dran'}[a]||'Flach')}
-function ansichtWeiter(){if(!RP.b3)return;save.ansicht=RP.b3.ansicht==='ganz'?'nah':'ganz';store();ansicht(save.ansicht);Sound.play('tap')}
-if(RP.b3)ansicht(PROBE?RP.b3.ansicht:save.ansicht==='nah'?'nah':'ganz');else $('mans').hidden=true;$('mans').onclick=ansichtWeiter;
+function ansicht(a){if(!RP.b3)return;RP.b3.ansichtSetzen(a);$('mans').textContent='Ansicht: '+Ansicht.name(a)}
+function ansichtNimm(a){save.ansicht=a;save.ansGefragt=1;store();ansicht(a)}
+function ansichtWeiter(){if(!RP.b3)return;const L=Ansicht.LISTE.map(l=>l[0]);ansichtNimm(L[(L.indexOf(RP.b3.ansicht)+1)%L.length]);Sound.play('tap')}
+if(RP.b3)ansicht(Ansicht.gut(PROBE?RP.b3.ansicht:save.ansicht));else $('mans').hidden=true;$('mans').onclick=()=>{Sound.play('tap');Ansicht.frag(RP.b3.ansicht,false,ansichtNimm)};
 $('mnew').onclick=begin;$('oagain').onclick=begin;$('mtab').onclick=other;$('oother').onclick=other;
 // Zurück führt immer erst zur Tischauswahl, auch mit der Zurück-Geste oder -Taste des Geräts (eigener Schritt im Verlauf ab Spielbeginn)
 const imSpiel=()=>!!(history.state&&history.state.kwTisch);
@@ -181,6 +182,7 @@ Sound.button($('msnd'));$('msnd').addEventListener('click',()=>setTimeout(musApp
 Sound.song({bpm:126,wave:'triangle',mel:[72,0,76,79,84,0,79,76,74,0,77,81,86,0,81,77,72,0,76,79,84,0,88,84,83,0,79,74,72,0,0,0],bass:[48,55,48,55,50,57,50,57,48,55,48,55,43,50,48,55]});
 fit();requestAnimationFrame(loop);RP.newGame();RP.say('',{dur:0});
 Sound.splash(TH.title||'Rummelplatz',()=>{begin()},TH.sub||'Mach mit Knopf die Lichter wieder an');
+if(RP.b3&&!PROBE&&!save.ansGefragt)Ansicht.frag('ganz',true,ansichtNimm);
 // Ladebild erst wegnehmen, wenn das Bild des Spielplans da ist und der Tisch damit einmal gezeichnet wurde
 if(typeof Lade!=='undefined'){const q=RP.b3&&(TH.d3&&TH.d3.pc||'art/tiefe/riff.webp'),im=new Image(),warte=q?(im.src='../'+q,im.decode().catch(()=>{})):Promise.resolve(),frist=ms=>new Promise(r=>setTimeout(r,ms));
  Promise.race([warte,frist(9000)]).then(()=>RP.b3&&RP.b3.aufwaermen(f=>Lade.stand(.33+f*.67))).catch(()=>{}).then(()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),frist(1500)])).then(()=>{Lade.stand(1);return frist(120)}).then(()=>Lade.fertig())}
