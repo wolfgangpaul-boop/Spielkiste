@@ -70,7 +70,7 @@ class Teile{constructor(){this.l=[];this.r=wuerfel(97)}
  box(w,h,d,art,o){const r=Math.min(w,h,d)*(o&&o.r!=null?o.r:.16);return this.add(new T.RoundedBoxGeometry(w,h,d,1,r),art,o)}
  // runder Stamm entlang x
  stamm(l,r,art,o){const g=new T.CylinderGeometry(r,r,l,o&&o.n||14,1);g.rotateZ(PI/2);return this.add(g,art,Object.assign({mitte:1},o))}
- fertig(){return T.mergeGeometries(this.l)}}
+ fertig(){const g=T.mergeGeometries(this.l);return T.dicht?T.dicht(g):g}}
 
 // Bauteil: L = lange Seite (liegt entlang x), H = kurze Seite, m = Baustoff. Tiefe je nach Form.
 const TIEF=1.5;

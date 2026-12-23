@@ -80,7 +80,7 @@ const ZAUN={
  hecke:b=>{b.box(2,.72,.6,0x4f9e48,0,0,0,{r:.2});for(let i=0;i<4;i++)b.kugel(.3,i&1?0x6fbd58:0x5cab4e,-.75+i*.5,.66,(i&1)*.12,{n:8,sy:.7})},
  lichter:b=>{b.box(2,.16,.2,0x5a4a9c,0,.34,0,{r:.05});b.zyl(.14,.1,.5,0x7a68c0,0,0,0,{n:8});b.kugel(.2,F.gelbh,0,.62,0,{n:9,v:0});b.kugel(.11,0x9ee8ff,-1,.44,0,{n:7,v:0})}};
 
-const geoVon=b=>{const g=T.mergeGeometries(b.l),n=g.attributes.normal.array.slice();g.setAttribute('nk',new T.BufferAttribute(n,3));return g};
+const geoVon=b=>{const g=T.mergeGeometries(b.l),n=g.attributes.normal.array.slice();g.setAttribute('nk',new T.BufferAttribute(n,3));return T.dicht?T.dicht(g):g};
 
 // ---------- Aussehen von Happs ----------
 const HUT={
@@ -131,7 +131,7 @@ class Gesicht{constructor(look){this.g=new T.Group();this.v=0;
 
 // ---------- Bühne ----------
 class Buehne{
- constructor(cv){const r=this.r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;
+ constructor(cv){const r=this.r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.shadowMap.autoUpdate=false;this.nr=0;
   this.s=new T.Scene();this.cam=new T.PerspectiveCamera(34,1,1,160);this.hl=new T.HemisphereLight(0xffffff,0xcdb8e0,1.75);this.s.add(this.hl);
   const l=this.l=new T.DirectionalLight(0xfff0d8,2.5);l.castShadow=true;l.shadow.bias=-.0012;l.shadow.normalBias=.03;this.s.add(l,l.target);
   this.loch=[{value:new T.Vector3(0,0,-1)},{value:new T.Vector3(0,0,-1)}];this.sets={};this.lev=null;this.fx=[];this.blick={x:0,z:0,b:9};this.wackel=0;this.stufe=0;this.zeit={value:0}}
@@ -151,7 +151,7 @@ if(uW>.5){vec2 w=vB*uM.y+vec2(sin(vB.y*.5+uZ*.7),cos(vB.x*.45+uZ*.6))*.02;ca=tex
 if(uS.z>0.){float ds=abs(kasten(vB,uS.xy,1.))-uS.z;vec3 cs=vec3(.36,.36,.43)+.03*sin(vB.x*31.)*sin(vB.y*29.);float len=abs(vB.x)>uS.x-.6?vB.y:vB.x;cs=mix(cs,vec3(.98,.95,.85),step(abs(ds+uS.z),.07)*step(.5,fract(len*.55)));cs=mix(cs,vec3(.93,.9,.84),step(-.16,ds));ci=mix(cs,ci,step(0.,ds));}
 vec3 cc=dk<0.?ci:ca;cc=mix(cc,uRd,smoothstep(.34,.28,abs(dk-.05))*(1.-uW));cc*=1.-.3*smoothstep(1.1,0.,dk)*step(.35,dk)*(1.-uW);
 cc*=mix(.72,1.,smoothstep(0.,.34+uL0.z*.12,dl));diffuseColor.rgb*=cc;`)};
-  const b=new T.Mesh(g,m);b.receiveShadow=true;b.userData.frei=1;G.add(b);
+  const b=new T.Mesh(g,m);b.receiveShadow=true;b.userData.frei=1;b.renderOrder=1;G.add(b);
   // Zaun rundherum
   const zb=new Bau();ZAUN[W.zaun](zb);const zg=geoVon(zb),P=[],X=L.ax+.75,Z=L.az+.75,nx=Math.round((X*2-1)/2),nz=Math.round((Z*2-1)/2);for(let i=0;i<nx;i++)for(const s of[-1,1])P.push([(-nx/2+i+.5)*(X*2-1)/nx,s*Z,0,(X*2-1)/nx/2]);for(let i=0;i<nz;i++)for(const s of[-1,1])P.push([s*X,(-nz/2+i+.5)*(Z*2-1)/nz,PI/2,(Z*2-1)/nz/2]);
   const o=new T.Object3D(),zi=new T.InstancedMesh(zg,MAT,P.length),zk=new T.InstancedMesh(zg,KON,P.length);P.forEach((p,i)=>{o.position.set(p[0],0,p[1]);o.rotation.set(0,p[2],0);o.scale.set(p[3],1,1);o.updateMatrix();zi.setMatrixAt(i,o.matrix);zk.setMatrixAt(i,o.matrix)});zi.castShadow=true;zi.receiveShadow=true;zi.frustumCulled=zk.frustumCulled=false;G.add(zi,zk);
@@ -174,7 +174,7 @@ cc*=mix(.72,1.,smoothstep(0.,.34+uL0.z*.12,dl));diffuseColor.rgb*=cc;`)};
  lege(o,t){const A=o.M,i=0,s=o.sk;const[x,y,z,w]=o.q,X=x+x,Y=y+y,Z=z+z;
   A[i]=(1-y*Y-z*Z)*s;A[i+1]=(x*Y+w*Z)*s;A[i+2]=(x*Z-w*Y)*s;A[i+4]=(x*Y-w*Z)*s;A[i+5]=(1-x*X-z*Z)*s;A[i+6]=(y*Z+w*X)*s;A[i+8]=(x*Z+w*Y)*s;A[i+9]=(y*Z-w*X)*s;A[i+10]=(1-x*X-y*Y)*s;A[i+12]=o.x;A[i+13]=o.y+(t||0);A[i+14]=o.z;A[i+3]=A[i+7]=A[i+11]=0;A[i+15]=1}
  groesse(W,H,dpr){this.r.setPixelRatio(dpr);this.r.setSize(W,H,false);this.cam.aspect=W/H;this.cam.updateProjectionMatrix();const b=Math.max(1.5,Math.min(2.6,H/360));strich.value.set(b/W*2,b/H*2);this.VW=W;this.VH=H}
- guete(s){this.stufe=s;const m=[2048,1024,1024,0][s];this.r.shadowMap.enabled=!!m;this.l.castShadow=!!m;if(m&&this.l.shadow.mapSize.x!==m){this.l.shadow.mapSize.set(m,m);if(this.l.shadow.map){this.l.shadow.map.dispose();this.l.shadow.map=null}}MAT.needsUpdate=true}
+ guete(s){this.stufe=s;this.nr=0;const m=[2048,1024,1024,0][s];this.r.shadowMap.enabled=!!m;this.l.castShadow=!!m;if(m&&this.l.shadow.mapSize.x!==m){this.l.shadow.mapSize.set(m,m);if(this.l.shadow.map){this.l.shadow.map.dispose();this.l.shadow.map=null}}MAT.needsUpdate=true}
  // Kamera folgt Happs und weicht zurück, wenn er wächst
  kamera(x,z,R,dt,frei,hebe){const L=this.L,q=this.blick,asp=this.VW/this.VH,breit=(5.6+R*4.1+Math.max(0,R-1.8)*2.4)*(frei||1),hoch=breit*1.35;const f=dt?1-Math.exp(-dt*5):1;const tan=Math.tan(this.cam.fov*PI/360);
   const mx=Math.max(0,L.ax-breit*.36*Math.max(1,asp*.9)),X=Math.max(-mx,Math.min(mx,x));q.x+=(X-q.x)*f;const b=Math.max(breit/(2*tan*asp),hoch/(2*tan));
@@ -188,7 +188,7 @@ cc*=mix(.72,1.,smoothstep(0.,.34+uL0.z*.12,dl));diffuseColor.rgb*=cc;`)};
   // Schatten rastet auf Bildpunkten ein, sonst flimmern die Kanten beim Fahren
   const ra=2*this.se/1024*4,lx=Math.round(q.x/ra)*ra,lz=Math.round(q.z/ra)*ra;this.l.position.set(lx-11,30,lz+9);this.l.target.position.set(lx,0,lz)}
  bild(dt){this.zeit.value+=dt;const f=this.flocken;if(f){const o=new T.Object3D(),q=this.blick,b=q.b*.42;f.p.forEach((p,i)=>{p[1]-=dt*.16;if(p[1]<0)p[1]+=1;o.position.set(q.x+p[0]*b+Math.sin(this.zeit.value+p[3])*.6,p[1]*b*.9,q.z+p[2]*b*1.4);o.updateMatrix();f.m.setMatrixAt(i,o.matrix)});f.m.instanceMatrix.needsUpdate=true}
-  this.sichte();this.r.render(this.s,this.cam)}
+  this.sichte();if(++this.nr%2||this.sL!==this.lev){this.sL=this.lev;this.r.shadowMap.needsUpdate=true}this.r.render(this.s,this.cam)}
  sicht(h,R,an){if(!an){frei.value.z=0;return}const p=this.schirm(h.x,0,h.z-R*.35),q=this.schirm(h.x+R,0,h.z),d=this.r.getPixelRatio();frei.value.x=p.x*d;frei.value.y=(this.VH-p.y)*d;frei.value.z=Math.max(q.x-p.x,14)*1.2*d;frei.value.w=h.z+R*1.25}
  schirm(x,y,z){const v=new T.Vector3(x,y,z).project(this.cam);return{x:(v.x+1)/2*this.VW,y:(1-v.y)/2*this.VH}}
 }

@@ -57,12 +57,12 @@ function gitter(F,nimm,y,att){const nx=F.nx,nz=F.nz,id=new Int32Array(nx*nz).fil
 const BU={};function bunteSache(k){const[a,f]=k.split('#');if(f==null)return M.sache(a);if(BU[k])return BU[k];const g=M.sache(a).clone(),c=g.attributes.color,q=hex(+f);for(let i=0;i<c.count;i++){const r=c.getX(i),b=c.getZ(i),y=c.getY(i);if(Math.max(r,y,b)-Math.min(r,y,b)<.06&&y>.5)c.setXYZ(i,q.r*y,q.g*y,q.b*y)}return BU[k]=g}
 
 // Ausdehnung einer Gruppe in der Welt
-function umfang(g){const v=new T.Vector3(),a={min:new T.Vector3(1e9,1e9,1e9),max:new T.Vector3(-1e9,-1e9,-1e9)};g.updateMatrixWorld(true);g.traverse(m=>{if(!m.isMesh||m.isInstancedMesh)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i+=3){v.set(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(m.matrixWorld);for(const k of'xyz'){a.min[k]=Math.min(a.min[k],v[k]);a.max[k]=Math.max(a.max[k],v[k])}}});return a}
+function umfang(g){const v=new T.Vector3(),a={min:new T.Vector3(1e9,1e9,1e9),max:new T.Vector3(-1e9,-1e9,-1e9)};g.updateMatrixWorld(true);g.traverse(m=>{if(!m.isMesh||m.isInstancedMesh)return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i+=m.geometry.index?1:3){v.set(p.getX(i),p.getY(i),p.getZ(i)).applyMatrix4(m.matrixWorld);for(const k of'xyz'){a.min[k]=Math.min(a.min[k],v[k]);a.max[k]=Math.max(a.max[k],v[k])}}});return a}
 
 // ==================== Bühne ====================
 const ZN=260;
 class Buehne{
- constructor(cv){const r=this.r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;
+ constructor(cv){const r=this.r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});r.outputColorSpace=T.SRGBColorSpace;r.toneMapping=T.NoToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.shadowMap.autoUpdate=false;this.nr=0;
   const s=this.s=new T.Scene();this.cam=new T.PerspectiveCamera(46,1,.1,900);s.add(this.hl=new T.HemisphereLight(0xffffff,0xc9d6a4,1.75));const l=this.l=new T.DirectionalLight(0xfff0d2,2.3);l.castShadow=true;l.shadow.bias=-.0006;s.add(l,l.target);
   this.p=new T.Vector3(0,5,8);this.b=new T.Vector3();this.zp=new T.Vector3(0,5,8);this.zb=new T.Vector3();this.wackel=0;this.stufe=0;this.t=0;
   s.fog=new T.Fog(0xffffff,60,200);this._himmel();this._teil();this._band();this._spur();
@@ -76,7 +76,7 @@ class Buehne{
  if(na>.5){vec2 g=d.xz/(d.y+.4)*34.;vec2 i=floor(g);float r=fract(sin(dot(i,vec2(12.9,78.2)))*43758.5);float s=smoothstep(.5*(r-.86)*6.,0.,length(fract(g)-.5));c+=vec3(1.,.95,.85)*s*step(.9,r)*(.6+.4*sin(uT*2.+r*90.));c+=vec3(.35,.12,.42)*smoothstep(.45,.75,texture2D(uK,q*.06).b)*.5;}
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
- }`});const k=new T.Mesh(new T.SphereGeometry(400,24,16),m);k.frustumCulled=false;k.renderOrder=-9;this.s.add(k)}
+ }`});const k=new T.Mesh(new T.SphereGeometry(400,24,16),m);k.frustumCulled=false;k.renderOrder=9;this.s.add(k)}
  // Teilchen
  _teil(){const g=new T.IcosahedronGeometry(1,0),m=this.tm=new T.InstancedMesh(g,new T.MeshBasicMaterial(),ZN);m.frustumCulled=false;this.TP=Array.from({length:ZN},()=>({l:0}));this.ti=0;this.o=new T.Object3D();for(let i=0;i<ZN;i++){this.o.scale.setScalar(0);this.o.updateMatrix();m.setMatrixAt(i,this.o.matrix);m.setColorAt(i,C.set(0xffffff))}this.s.add(m)}
  // a: Art {n,v,s,f:Farben,g:Schwerkraft,l:Dauer,hoch,flach}
@@ -140,7 +140,7 @@ class Buehne{
  if(vN>-9.&&vN>-.7){vec2 u=p;float pl=fract((abs(vN)<.0?u.x:u.y)*3.4);if(vN>-.0){c=mix(vec3(.84,.74,.52),vec3(.2,.45,.5),smoothstep(0.,.16,vN));}else c*=mix(.72,1.,smoothstep(0.,.05,-vN));}
  if(uf>0.){vec2 h=vec2(p.x+p.y,vW.y);float fu=smoothstep(.02,.05,abs(fract(h.x*2.2)-.5))*.25+.75;c=mix(c,uHo*fu*(.86+.24*k.r),uf);}
  c*=mix(.66,1.,smoothstep(0.,.17,vD));float lo=distance(p,uLoch.xy)-uLoch.z;c*=mix(.8,1.,smoothstep(0.,.05,lo));diffuseColor.rgb*=c;`);
-  const f=new T.Mesh(g,fm);f.receiveShadow=true;f.userData.frei=f.userData.flach=1;G.add(f);
+  const f=new T.Mesh(g,fm);f.receiveShadow=true;f.userData.frei=f.userData.flach=1;f.renderOrder=1;G.add(f);
   if(nass){const wg=gitter(D,k=>D.a[k]>-.1&&nass.a[k]>-.05,k=>H.a[k]-.1,[['N',k=>nass.a[k]],['D',k=>D.a[k]]]);const wm=bodenMat([['N','float'],['D','float']],{uN2:{value:h.nacht?1:0}},'',`#include <color_fragment>
  if(vN<0.||vD<-.02)discard;vec2 p=vW.xz;vec2 q=p*.42+vec2(sin(p.y*2.1+uT*1.1),cos(p.x*1.9+uT*.9))*.05;float r=texture2D(uK,q+uT*.01).g;vec3 c=mix(vec3(.38,.82,.85),vec3(.1,.52,.7),smoothstep(0.,.55,vN));c+=smoothstep(.6,.7,r)*.3;float e=min(vN,vD+.02);c=mix(c,vec3(1.),smoothstep(.09+.03*sin(uT*2.+p.x*4.),.02,e)*.8);if(uN2>.5)c=mix(c,vec3(.35,.95,.7),.35);diffuseColor=vec4(c,.93);`,{transparent:true});const m=new T.Mesh(wg,wm);m.userData.frei=1;m.receiveShadow=true;G.add(m)}
   // Steg über dem Wasser: Bohlen und niedrige Kanten
@@ -268,7 +268,7 @@ class Buehne{
  // Ziel setzen; v = wie schnell (1/s), sofort = hart schneiden
  blick(px,py,pz,bx,by,bz,v,sofort){this.zp.set(px,py,pz);this.zb.set(bx,by,bz);this.kv=v||4;if(sofort){this.p.copy(this.zp);this.b.copy(this.zb)}}
  groesse(W,H,dpr){this.r.setPixelRatio(dpr);this.r.setSize(W,H,false);this.VW=W;this.VH=H;const a=this.cam.aspect=W/H;this.cam.fov=a<.8?54:a<1.3?46:40;this.cam.updateProjectionMatrix()}
- guete(s){this.stufe=s;const m=[2048,1024,1024,0][s];this.r.shadowMap.enabled=!!m;this.l.castShadow=!!m;if(m&&this.l.shadow.mapSize.x!==m){this.l.shadow.mapSize.set(m,m);if(this.l.shadow.map){this.l.shadow.map.dispose();this.l.shadow.map=null}}M.MAT.needsUpdate=M.WMAT.needsUpdate=true}
+ guete(s){this.stufe=s;this.nr=0;const m=[2048,1024,1024,0][s];this.r.shadowMap.enabled=!!m;this.l.castShadow=!!m;if(m&&this.l.shadow.mapSize.x!==m){this.l.shadow.mapSize.set(m,m);if(this.l.shadow.map){this.l.shadow.map.dispose();this.l.shadow.map=null}}M.MAT.needsUpdate=M.WMAT.needsUpdate=true}
  _schatten(neu){const e=this.golf?30:9,sc=this.l.shadow.camera;if(neu){sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=1;sc.far=this.golf?150:50;sc.updateProjectionMatrix();this.l.shadow.normalBias=this.golf?.09:.02}
   // Schattenfeld liegt zwischen Kamera und Blickpunkt, rastet ein, damit Kanten nicht flimmern
   const F=this.fok||this.b,ra=e*2/1024*4,k=this.golf?70:24,x=Math.round(F.x/ra)*ra,z=Math.round(F.z/ra)*ra,y=this.golf?this.boden(x,z):0;const so=this.sonne||[-.45,.8,.14];this.l.position.set(x+k*so[0],y+k*so[1],z+k*so[2]);this.l.target.position.set(x,y,z)}
@@ -280,7 +280,7 @@ class Buehne{
   const L=this.L;if(L){const fd=Math.hypot(this.p.x-L.loch.x,this.p.z-L.loch.z),k=this.golf?cl(fd/38,1,2.7):1;this.fa.g.scale.set(k,k,k);const nah=B?Math.hypot(B.x-L.loch.x,B.z-L.loch.z):9,ho=nah<(this.golf?3.2:1.15)&&!(this.golf&&B.luft)?1:0;this.fh+=(ho-this.fh)*Math.min(1,dt*6);this.fa.g.position.y=this.ly+this.fh*(this.golf?2.6:1.1);const wi=L.wind,ri=wi&&wi.v>.1?-Math.atan2(wi.z,wi.x):.4;this.fa.bild(this.t,ri,wi?.5+Math.min(1,wi.v/5):.8);
    this.tal.forEach((m,i)=>{if(m.userData.weg)return;const t=this.t*2+i*1.7;if(L.taler[i].ball){m.position.y=m.userData.y+Math.sin(t*.5)*.5;m.rotation.z=Math.sin(t*.4)*.08;m.scale.setScalar(1.25*cl((m.position.distanceTo(this.p)-(this.intro?22:7))/6,.001,1))}else{m.rotation.y=t;m.position.y=m.userData.y+Math.sin(t)*.04}})}
   for(const q of this.hin)q.bild(this.spielT||0,dt,this,this.spiel);if(this.sach)for(const q of this.sach)if(q.bild)q.bild(this.t,dt,this,this.spiel,this.spielT||0);if(this.boote)for(const m of this.boote){m.position.y=-.35+Math.sin(this.t+m.userData.boot)*.15;m.rotation.z=Math.sin(this.t*.8+m.userData.boot)*.05}
-  this._flugBild(dt);this._teilchen(dt);this._platz(dt,B);this._durch(B);this._klar(B);this._schatten();this._sicht();if(!still)this.r.render(this.s,this.cam)}
+  this._flugBild(dt);this._teilchen(dt);this._platz(dt,B);this._durch(B);this._klar(B);this._schatten();this._sicht();if(!still){if(++this.nr%2||this.sL!==this.L){this.sL=this.L;this.r.shadowMap.needsUpdate=true}this.r.render(this.s,this.cam)}}
  // Steht etwas genau zwischen Kamera und Ball, wird es durchsichtig, solange es davor steht
  _klar(B){if(this.golf||!B||!this.hin||(this.klT=(this.klT||0)+1)%5)return;const rc=this.rc=this.rc||new T.Raycaster(),c=this.cam,q=new T.Vector3(),e=c.matrixWorld.elements,L=[...this.hin.map(h=>({g:h.g,h})),...this.hin.filter(h=>h.ausg).map(h=>({g:h.ausg,h:h.ausg.userData})),...(this.masten||[]).map(h=>({g:h.g,h})),...(this.sach||[]).filter(h=>h.o.klar).map(h=>({g:h.g,h})),{g:this.golfer.W,h:this.golfer,f:1}];c.updateMatrixWorld();
   for(const{g,h,f}of L){if(!g)continue;let n=0;const w=this.spiel;/* eine geladene Kanone bleibt fest */if(h.o&&h.o.t==='kanone'&&w&&!w.b.ruhe)h.glT=-9;else if(!f||!this.schwingt)for(const a of[-.7,0,.7]){q.copy(this.ball.position);q.x+=e[0]*a*this.ball.scale.x;q.y+=e[1]*a*this.ball.scale.x;q.z+=e[2]*a*this.ball.scale.x;const o=c.getWorldPosition(new T.Vector3());q.sub(o);const l=q.length();rc.set(o,q.normalize());rc.near=.05;rc.far=l-.2;if(!n&&a===-.7)g.updateMatrixWorld(true);if(rc.intersectObject(g,true).length)n++}else n=h.glas?3:0;

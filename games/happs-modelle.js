@@ -13,7 +13,7 @@ class Bau{constructor(){this.l=[]}
   E.set(o.rx||0,o.ry||0,o.rz||0,'YXZ');M.compose(P.set(x||0,y||0,z||0),Q.setFromEuler(E),SK.set(o.sx||o.s||1,o.sy||o.s||1,o.sz||o.s||1));geo.applyMatrix4(M);
   const p=geo.attributes.position,n=p.count,c=new Float32Array(n*3);geo.computeBoundingBox();const y0=geo.boundingBox.min.y,h=Math.max(.01,geo.boundingBox.max.y-y0),v=o.v==null?.2:o.v;
   // unten etwas dunkler: gibt jedem Teil Rundung, ohne dass es Rechenzeit kostet
-  for(let i=0;i<n;i++){C.set(col);const f=1-v+v*Math.min(1,(p.getY(i)-y0)/h*1.25);c[i*3]=C.r*f;c[i*3+1]=C.g*f;c[i*3+2]=C.b*f}
+  C.set(col);for(let i=0;i<n;i++){const f=1-v+v*Math.min(1,(p.getY(i)-y0)/h*1.25);c[i*3]=C.r*f;c[i*3+1]=C.g*f;c[i*3+2]=C.b*f}
   geo.setAttribute('color',new T.BufferAttribute(c,3));geo.userData={fein:!!o.fein};this.l.push(geo);return this}
  box(w,h,d,col,x,y,z,o){const r=o&&o.r!=null?o.r:Math.min(w,h,d)*.2;return this.add(r<=0?new T.BoxGeometry(w,h,d):new T.RoundedBoxGeometry(w,h,d,1,r),col,x,(y||0)+h/2,z,o)}
  zyl(r0,r1,h,col,x,y,z,o){return this.add(new T.CylinderGeometry(r1,r0,h,o&&o.n||14,1,!!(o&&o.offen)),col,x,(y||0)+h/2,z,o)}
@@ -164,7 +164,8 @@ function bau(id){if(fertig[id])return fertig[id];const d=D[id],b=new Bau();d.bau
  let hx=w*s/2,hz=t*s/2;const hy=h*s/2;if(d.form!=='box')hx=hz=Math.max(hx,hz)*(d.form==='kugel'?.97:.94);
  // Schirm, Baum, Laterne: Der Körper ist schmaler als die Krone, sonst stünden sie zu weit auseinander
  const r=d.form==='box'?Math.sqrt(hx*hz)*.35+Math.max(hx,hz)*.65:hx;
- return fertig[id]={id,g,k:kg,hx,hy,hz,r,form:d.form,dreiecke:g.attributes.position.count/3}}
+ const dreiecke=g.attributes.position.count/3;if(T.dicht){T.dicht(g);T.dicht(kg)}
+ return fertig[id]={id,g,k:kg,hx,hy,hz,r,form:d.form,dreiecke}}
 root.HappsModelle={D,F,HALB,bau,Bau};
 if(typeof module!=='undefined'&&module.exports)module.exports=root.HappsModelle;
 })(typeof window!=='undefined'?window:globalThis);
