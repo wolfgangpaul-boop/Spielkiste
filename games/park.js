@@ -76,7 +76,7 @@ let wraf=0,wvor=0,traege=0,bilder=0;
 // Beim Fest bleiben die Wolken vor dem nächsten Gebiet noch stehen
 function weltStand0(a){const s=weltStand();s.offen=a;return s}
 let Schau=null;
-function starteWelt(){if(!/flach/.test(location.search))try{welt=new ParkWelt($('welt'));new Alma.Figur(welt);new ParkPersonal(welt);if(/Android/i.test(navigator.userAgent))welt.stufe=1}catch(e){console.warn(e);welt=null}
+function starteWelt(){if(!/flach/.test(location.search))try{welt=new ParkWelt($('welt'));new Alma.Figur(welt);new ParkPersonal(welt);new ParkAlltag(welt);if(/Android/i.test(navigator.userAgent))welt.stufe=1}catch(e){console.warn(e);welt=null}
  if(!welt){welt=FLACH;$('welt').hidden=true}else $('welt').addEventListener('webglcontextlost',e=>{e.preventDefault();cancelAnimationFrame(wraf);if(Schau)Schau.schluss();welt=FLACH;Schau=null;$('welt').hidden=true;baut=null;if(ansicht==='park')zeigPark()})}
 function masse(){if(!welt||welt.flach)return;const k=$('park').getBoundingClientRect();if(!k.height)return;welt.o1=k.top;welt.o2=innerHeight-k.bottom;welt.groesse(innerWidth,innerHeight,welt.o1,welt.o2);schilderHin()}
 const verdeckt=()=>document.hidden||ansicht!=='park'||!$('tiere').hidden||!$('album').hidden||!!document.querySelector('.lm');
@@ -144,16 +144,16 @@ function bauBlick(){const a=jetzt();if(alles())return welt.zz;const z=ParkWelt.o
 function zeigPark(){if(Schau)Schau.schluss();ansicht='park';lauf++;S=null;document.body.className='impark';$('park').hidden=$('pfuss').hidden=false;$('spiel').hidden=$('sfuss').hidden=true;$('herz').hidden=false;$('win').hidden=$('aus').hidden=true;Coach.stop();zeigHerz();knoepfe();baut=null;document.body.classList.remove('bauzeit');masse();if(!welt.flach)welt.abbruch();welt.setze(weltStand());gebiet=jetzt();welt.zuGebiet(gebiet,true);if(!welt.flach)welt.z=welt.zz=bauBlick();bilder=0;almaHin(true);schilder();titel();ersteTipps()}
 function ersteTipps(){if(ansicht!=='park')return;const T=Alma.TEXT,a=jetzt();$('los').classList.toggle('lockt',save.max===1);
  if(!save.alma.hallo){einmal('hallo',save.max===1?T.hallo:T.spaeter);return}if(alles()||billig()>save.herz)return;const k=naechste(a).find(k=>save.herz>=GEB[a].b[k][3]);
- setTimeout(()=>{if(ansicht==='park'&&!baut&&!Alma.spricht&&!(Schau&&Schau.modus))einmal('v'+a+k,!a&&!k?T.hammer:T.vor[a][k])},700)}
+ setTimeout(()=>{if(!verdeckt()&&!document.querySelector(".overlay:not([hidden])")&&!baut&&!Alma.spricht&&!(Schau&&Schau.modus))einmal('v'+a+k,!a&&!k?T.hammer:T.vor[a][k])},700)}
 
 // ---------- Tiere ----------
 function zeigTiere(){const L=$('tliste'),M=$('tteams');L.textContent=M.textContent='';$('tiere').style.backgroundImage=lichtung(jetzt());zeigHerz();
  const auf=id=>()=>{Sound.play('tap');zeigTier(id)};
- for(const id of team()){const b=document.createElement('button');b.innerHTML=`<span class="hf"><span><img src="${A}3-${id}.webp" alt=""></span><em style="background-image:url(${A}f${TIER[id].f}.webp)"></em></span>`;b.append(TIER[id].n);b.onclick=auf(id);M.append(b)}
- for(const id of IDS){const b=document.createElement('button'),T=TIER[id],d=da(id);if(!d)b.className='fern';b.innerHTML=`<img src="${A}3-${id}.webp" alt=""><span></span><small></small>`;b.querySelector('span').textContent=d?T.n:'';b.querySelector('small').textContent=d?'':silben(GEB.find(g=>g.b.some(x=>x[4]===id)).name);if(d)b.onclick=auf(id);else b.disabled=true;L.append(b)}
+ for(const id of team()){const b=document.createElement('button');b.innerHTML=`<span class="hf"><span><img src="${A}3s-${id}.webp" alt=""></span><em style="background-image:url(${A}f${TIER[id].f}.webp)"></em></span>`;b.append(TIER[id].n);b.onclick=auf(id);M.append(b)}
+ for(const id of IDS){const b=document.createElement('button'),T=TIER[id],d=da(id);if(!d)b.className='fern';b.innerHTML=`<img src="${A}3s-${id}.webp" alt=""><span></span><small></small>`;b.querySelector('span').textContent=d?T.n:'';b.querySelector('small').textContent=d?'':silben(GEB.find(g=>g.b.some(x=>x[4]===id)).name);if(d)b.onclick=auf(id);else b.disabled=true;L.append(b)}
  $('troll').querySelectorAll('h3')[1].textContent=IDS.filter(da).length+' von '+IDS.length+' sind eingezogen';$('tiere').hidden=false}
 let tierAn=null;
-function zeigTier(id){tierAn=id;const o=$('tier'),T=TIER[id],s=save.t[id],im=save.team.includes(id);o.querySelector('.gr').src=A+'3-'+id+'.webp';o.querySelector('h2').textContent=T.n;o.querySelector('.st').textContent=im?'Im Team':'';
+function zeigTier(id){tierAn=id;const o=$('tier'),T=TIER[id],s=save.t[id],im=save.team.includes(id);o.querySelector('.gr').src=A+'3s-'+id+'.webp';o.querySelector('h2').textContent=T.n;o.querySelector('.st').textContent=im?'Im Team':'';
  o.querySelector('p').textContent=T.t[kraft(id)][0].toUpperCase()+T.t[kraft(id)].slice(1)+', sobald du '+ladung(s.l)+' '+FRUCHT[T.f]+' gesammelt hast.';
  $('tfut').textContent='Besuchen';$('tfut').hidden=welt.flach;$('tteam').hidden=im||IDS.filter(da).length<=plaetze();o.hidden=false}
 $('tfut').onclick=()=>{const id=tierAn;Sound.play('tap');$('tier').hidden=$('tiere').hidden=true;if(ansicht!=='park'||baut)return;welt.fahr(...ParkWelt.HEIM[id].slice(0,2),.55);besuch=true;schilder();setTimeout(()=>{const t=welt.tiere.find(q=>q.id===id&&!q.baby);if(t&&besuch&&!baut){t.antipp();if(save.herz>0)futterHin(t);else setTimeout(futterWeg,3500)}},ruhig?300:1300)};
@@ -169,7 +169,7 @@ let V=new Map(),VB=[],VL=[],VR=[],teile=[],fluege=[],strahlen=[],plan=[],zs={},w
 const warte=s=>new Promise(r=>plan.push({t:uhr+s,fn:r})),nach=(s,fn)=>plan.push({t:uhr+s,fn});
 const PX=i=>X0+(i%S.w+.5)*C,PY=i=>Y0+((i/S.w|0)+.5)*C;
 function masseS(){const M=$('spiel');W=M.clientWidth;H=M.clientHeight;if(!W||!S)return;dpr=Perf.dpr(2.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
- const oben=$('ziele').offsetTop+$('ziele').offsetHeight+24,h=H-oben-18;C=Math.floor(Math.min((W-30)/S.w,h/S.h,84));X0=Math.round((W-C*S.w)/2);Y0=Math.round(oben+(h-C*S.h)*.42);
+ const oben=$('ziele').offsetTop+$('ziele').offsetHeight+24,h=H-oben-18;C=Math.floor(Math.min((W-30)/S.w,h/S.h,innerWidth>900&&innerHeight>860?108:84));X0=Math.round((W-C*S.w)/2);Y0=Math.round(oben+(h-C*S.h)*.42);
  // Spielbrett einmal zeichnen: heller Holzrand, dunkle weiche Felder
  brett=document.createElement('canvas');brett.width=cv.width;brett.height=cv.height;const b=brett.getContext('2d');b.scale(dpr,dpr);
  const form=(r,rr)=>{b.beginPath();for(let i=0;i<S.n;i++)if(S.da[i])b.roundRect(X0+i%S.w*C-r,Y0+(i/S.w|0)*C-r,C+2*r,C+2*r,rr);for(let i=0;i<S.n;i++)if(S.da[i]){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C;if(i%S.w<S.w-1&&S.da[i+1])b.rect(x+C/2,y-r,C,C+2*r);if(i+S.w<S.n&&S.da[i+S.w])b.rect(x-r,y+C/2,C+2*r,C)}b.fill()};
@@ -197,10 +197,10 @@ function zeigZiele(k){for(const d of $('zl').children)if(!k||d.dataset.k===k){co
 const sterne=()=>dazu?1:S.zuege>=L.rest3?3:S.zuege>=L.rest2?2:1;
 function zeigZuege(v){const n=v===undefined?S.zuege:v;$('zug').firstChild.textContent=n;$('zug').classList.toggle('knapp',n<=5&&!ende);if(v===undefined){const s=sterne();[...$('zst').children].forEach((e,i)=>e.classList.toggle('weg',i>=s))}}
 function helferBauen(){const H0=$('hilf');H0.textContent='';farbTopf={};slots=team().map(id=>{const T=TIER[id];return{id,c:T.f}});const frei=L.farben.filter(c=>!slots.some(s=>s.c===c));
- for(const s of slots){if(!L.farben.includes(s.c))s.c=frei.length?frei.shift():L.farben[0];s.need=ladung(stufe(s.id));s.v=Math.min(.5,stufe(s.id)*.05)*s.need;const b=document.createElement('button');b.className='hf';b.setAttribute('aria-label',TIER[s.id].n);b.innerHTML=`<span><img src="${A}3-${s.id}.webp" alt=""></span><em style="background-image:url(${A}f${s.c}.webp)"></em>`;b.onclick=()=>helfe(s);s.e=b;H0.append(b);ladeSlot(s,0)}}
+ for(const s of slots){if(!L.farben.includes(s.c))s.c=frei.length?frei.shift():L.farben[0];s.need=ladung(stufe(s.id));s.v=Math.min(.5,stufe(s.id)*.05)*s.need;const b=document.createElement('button');b.className='hf';b.setAttribute('aria-label',TIER[s.id].n);b.innerHTML=`<span><img src="${A}3s-${s.id}.webp" alt=""></span><em style="background-image:url(${A}f${s.c}.webp)"></em>`;b.onclick=()=>helfe(s);s.e=b;H0.append(b);ladeSlot(s,0)}}
 function ladeSlot(s,n){const vor=s.v>=s.need;s.v=Math.min(s.need,s.v+n);s.e.style.setProperty('--v',100*s.v/s.need);const voll=s.v>=s.need;s.e.classList.toggle('voll',voll);if(voll&&!vor){glocke(7);nach(.4,()=>{if(!ende&&!busy&&S&&!S.gewonnen)Coach.run('park-helfer',[{id:'helf',at:()=>mitte(s.e),text:TIER[s.id].der+' will helfen. Tippe '+(TIER[s.id].der.startsWith('Das')?'es':TIER[s.id].der.startsWith('Die')?'sie':'ihn')+' an.'}])})}}
 async function helfe(s){Coach.did('helf');if(ende)return;if(s.v<s.need){Sound.play('bump');hinweis('Sammle noch '+Math.ceil(s.need-s.v)+' '+FRUCHT[s.c]+'.',s.e);return}if(busy||!S)return;
- busy=true;still=0;tip=null;wahl=-1;const t=lauf;s.v=0;ladeSlot(s,0);const sp=$('sprung');sp.src=A+'3-'+s.id+'.webp';sp.classList.remove('an');void sp.offsetWidth;sp.classList.add('an');Sound.play('whoosh');await warte(.42);if(t!==lauf)return;
+ busy=true;still=0;tip=null;wahl=-1;const t=lauf;s.v=0;ladeSlot(s,0);const sp=$('sprung');sp.src=A+'3s-'+s.id+'.webp';sp.classList.remove('an');void sp.offsetWidth;sp.classList.add('an');Sound.play('whoosh');await warte(.42);if(t!==lauf)return;
  hilft=true;await spiele(S.helfer(TIER[s.id].art[kraft(s.id)]),t);hilft=false;if(t===lauf)pruefe(t)}
 
 // ---------- Ereignisse zeigen ----------
@@ -358,7 +358,7 @@ Sound.button($('snd'));Sound.song({bpm:84,mel:[72,0,76,79,0,76,74,0,71,0,74,77,0
 let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>{if(ansicht==='park')masse();else masseS()})});
 addEventListener('visibilitychange',()=>{last=0});
 gebiet=jetzt();starteWelt();
-if(!welt.flach&&welt.leben){Schau=ParkSchau({$,A,still:()=>Coach.stop(),antippen,GEB,save,store,welt:()=>welt,hinweis,herz:()=>{zeigHerz();huepf($('herz'))},ruhe:()=>!baut&&ansicht==='park'&&!document.querySelector('.overlay:not([hidden]),.co-tip:not([hidden]):not(#hinw)')&&!Alma.spricht,zurueck:()=>{schilder();titel();knoepfe()}});Schau.anbinden()}
+if(!welt.flach&&welt.leben){Schau=ParkSchau({$,A,still:()=>Coach.stop(),antippen,GEB,save,store,welt:()=>welt,hinweis,herz:()=>{zeigHerz();huepf($('herz'))},ruhe:()=>!baut&&ansicht==='park'&&!document.querySelector('.overlay:not([hidden]),.co-tip:not([hidden]):not(#hinw)')&&!Alma.spricht,zurueck:()=>{schilder();titel();knoepfe()}});Schau.anbinden();if(welt.alltag)welt.alltag.an=art=>{const T=Alma.TEXT.alltag[art];if(T&&!save.alma['a-'+art]&&save.alma.hallo&&!baut&&ansicht==='park'&&!Schau.modus&&!verdeckt()&&!Alma.spricht&&!document.querySelector('.overlay:not([hidden])'))einmal('a-'+art,T)}}
 zeigPark();wraf=requestAnimationFrame(weltTakt);
 if(location.hash==='#test')window.__park={lade,V:()=>V,zeigPark,zeigTier,zeigTiere,get S(){return S},get L(){return L},get busy(){return busy},get ende(){return ende},save,store,zug,helfe,slots:()=>slots,ladeSlot,K,tempo:v=>tempo=v,baue,get welt(){return welt},get Schau(){return Schau},get baut(){return baut},GEB,inFenster};
 })();

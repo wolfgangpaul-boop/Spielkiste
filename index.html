@@ -231,7 +231,8 @@ html.xmas .grp .sect p{padding-left:24px}
 #rang .rz span{font-size:16px;color:#f0cf84;white-space:nowrap;font-variant-numeric:tabular-nums}
 #rang .rb{display:block;height:12px;margin-top:7px;border-radius:7px;background:rgba(255,240,210,.2);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);overflow:hidden}
 #rang .rb u{display:block;height:100%;border-radius:7px;background:linear-gradient(#f9dc86,#e2a53a 60%,#c98a26);transition:width 1s cubic-bezier(.3,.9,.4,1)}
-#rang.auf .coin{animation:rauf .9s cubic-bezier(.3,1.6,.5,1)}
+#rang .rz em{font-style:normal}#rang .next{opacity:.62}@media (max-width:420px){#rang .rz em{display:none}}
+#rang.auf .coin:not(.next){animation:rauf .9s cubic-bezier(.3,1.6,.5,1)}
 @keyframes rauf{0%{transform:scale(1)}35%{transform:scale(1.4) rotate(-8deg);filter:drop-shadow(0 0 16px rgba(255,215,110,.95))}100%{transform:scale(1)}}
 .sect.tag small{font:700 16px var(--disp);color:#f0cf84;white-space:nowrap}
 html.xmas .sect.tag::after{order:1}html.xmas .sect.tag small{order:2}
@@ -243,6 +244,9 @@ html.xmas .sect.tag::after{order:1}html.xmas .sect.tag small{order:2}
 .tage .hak i{width:46%;height:46%;color:#fff}
 .tage .ok .hak{display:grid}.tage .ok img.in{filter:saturate(.6)}
 .tage .ok span.z,html.xmas .tage .ok span.z{color:#a9dd8d}
+.tage .tile .dst{display:flex;justify-content:center;gap:3px;margin:-13px 0 -2px;padding:4px 9px;border-radius:999px;background:#14203a;box-shadow:0 2px 8px rgba(0,0,0,.45);position:relative;z-index:1}
+.tage .dst .ic{width:17px;height:17px;color:#8c95b0;transition:color .2s}.tage .dst.da .ic,.tage .dst .ic.voll{color:#ffcf4a}
+.flieg{position:fixed;z-index:29;margin:0;color:#ffcf4a;pointer-events:none;filter:drop-shadow(0 0 7px rgba(255,200,80,.9))}
 .tage .tb{display:block;width:74%;height:7px;border-radius:4px;background:rgba(255,240,210,.22);overflow:hidden}.tage .tb u{display:block;height:100%;border-radius:4px;background:#ecba55}
 html.xmas .tage .tile:not(.ok) span.z{color:#fff4de}
 .gpick button .coin{width:100%;height:100%;border-radius:15px;box-shadow:0 2px 5px rgba(80,50,10,.25)}.gpick button .coin .ic{width:58%;height:58%}
@@ -393,8 +397,8 @@ function podium(g){if(g.ohneListe)return'';const rows=Object.values(profiles).ma
 const GROUPS=[{id:'geschick',name:'Geschick',sub:'Zielen, treffen, flink sein'},{id:'denken',name:'Knobeln',sub:'In Ruhe nachdenken'},{id:'ruhe',name:'Gemütlich',sub:'Malen, puzzeln, aufbauen'}];
 const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',happs:'geschick'};
 // Reihenfolge im Regal: Bekanntes und Leichtes zuerst. Spiele in Arbeit (WIP) stehen hinten im Regal, bleiben aber spielbar. ohneListe = noch keine Bestenliste.
-const ORDER=['bloecke','steine','perlen','flipper','igel','laternen','sudoku','wortgarten','farben','pfeile','murmeln','puzzle','malen','wortschatz','zahlen','happs','park','hafen3d','bienen3d'];
-const WIP=new Set(['wortschatz','zahlen','happs','park','hafen3d','bienen3d']);
+const ORDER=['bloecke','steine','perlen','flipper','igel','laternen','sudoku','wortgarten','wortschatz','farben','pfeile','murmeln','puzzle','malen','zahlen','happs','park','hafen3d','bienen3d'];
+const WIP=new Set(['happs','bienen3d']);
 // Ohne Eintrag: am Namen erkennen, sonst Gemütlich, damit kein Spiel verschwindet.
 const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball/i.test(g.name+g.id)?'geschick':'ruhe');
 const rankOf=g=>(WIP.has(g.id)?100:0)+(ORDER.includes(g.id)?ORDER.indexOf(g.id):50);
@@ -402,22 +406,35 @@ const inGroup=id=>GAMES.filter(g=>catOf(g)===id).sort((a,b)=>rankOf(a)-rankOf(b)
 function tile(g){const pr=progress(g),w=WIP.has(g.id);return`<button class="game tile${w?' wip':''}" data-id="${g.id}"><span class="pic"><img src="art/kachel/${g.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()">${w?'<em class="wipt">In Arbeit</em>':''}</span><b>${hy(g.name)}</b><span class="${pr==='Neu'?'go':''}">${pr==='Neu'?'Neu':(pr.startsWith('Rekord: ')?'<i class="ic ic-star" aria-hidden="true"></i> '+esc(pr.slice(8)):esc(pr))}</span></button>`}
 // ---- Rang unter der Begrüßung: Balken läuft vom zuletzt gezeigten Stand zum neuen ----
 let gezeigt=null; // {id,n}
-function zeigRang(){
+function zeigRang(warte=0){
  const p=profiles[me],b=$('rang');b.hidden=!p;$('frage').hidden=!!p;if(!p){gezeigt=null;return}
  const n=sterneVon(me,p),neu=Rang.rang(n),alt=gezeigt&&gezeigt.id===me&&gezeigt.n<n?Rang.rang(gezeigt.n):neu,pz=r=>100*(r.n-r.von)/(r.bis-r.von);gezeigt={id:me,n};
- const mal=(r,x=r.n)=>{b.innerHTML=`${muenze(r)}<span class="rt"><span class="rz"><b>Rang ${r.r} · ${r.name}</b><span>${stern} ${zahl(x)} / ${zahl(r.bis)}</span></span><span class="rb"><u style="width:${pz(r)}%"></u></span></span>`;b.setAttribute('aria-label',`Rang ${r.r}, ${x} von ${r.bis} Sternen. Zur Bestenliste`)};
+ const mal=(r,x=r.n)=>{b.innerHTML=`${muenze(r)}<span class="rt"><span class="rz"><b>Rang ${r.r}<em> · ${r.name}</em></b><span>${noch(r.bis-x)}</span></span><span class="rb"><u style="width:${pz(r)}%"></u></span></span>${muenze(Rang.rang(r.bis),'mini next')}`;b.setAttribute('aria-label',`Rang ${r.r}, noch ${r.bis-x} Sterne bis Rang ${r.r+1}. Zur Bestenliste`)},noch=k=>`noch ${zahl(k)} ${stern}`;
  clearTimeout(zeigRang.t);b.classList.remove('auf');mal(alt);if(alt===neu)return;
  const u=()=>b.querySelector('.rb u');
  zeigRang.t=setTimeout(()=>{
-  if(alt.r===neu.r){u().style.width=pz(neu)+'%';b.querySelector('.rz span').innerHTML=`${stern} ${zahl(n)} / ${zahl(neu.bis)}`;return}
-  u().style.width='100%';zeigRang.t=setTimeout(()=>{mal({...neu,n:neu.von},n);b.classList.add('auf');kling([659,784,988,1319]);zeigRang.t=setTimeout(()=>{u().style.width=pz(neu)+'%'},300)},1000)},450);
+  if(alt.r===neu.r){u().style.width=pz(neu)+'%';b.querySelector('.rz span').innerHTML=noch(neu.bis-n);return}
+  u().style.width='100%';zeigRang.t=setTimeout(()=>{mal({...neu,n:neu.von},n);b.classList.add('auf');kling([659,784,988,1319]);zeigRang.t=setTimeout(()=>{u().style.width=pz(neu)+'%'},300)},1000)},450+warte);
 }
 // ---- Tagesaufgaben ----
 const tagStand=p=>{const t=p&&p.progress&&p.progress._tag,d=Rang.heute();return t&&t.d===d&&Array.isArray(t.n)?t:Rang.leer(t,d)};
 function tagHtml(p){
  if(!p)return'';const t=tagStand(p),A=Rang.aufgaben(t.d),fertig=A.every((a,i)=>t.n[i]>=a.z);
- return`<div class="sect tag"><h3>Heute</h3><small>${fertig?'Alles geschafft':`je ${Rang.JE} ${stern}`}</small></div><div class="tage">`+A.map((a,i)=>{const g=GAMES.find(x=>x.id===a.id),ok=t.n[i]>=a.z;
-  return`<button class="game tile${ok?' ok':''}" data-id="${a.id}"><span class="pic"><img src="art/kachel/${a.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()"><span class="hak"><i class="ic ic-check"></i></span></span><b>${hy(g.name)}</b><span class="z">${ok?'Geschafft':a.tag?'Tages&shy;rätsel':a.z+' '+a.was}</span>${a.z>1&&!ok?`<span class="tb"><u style="width:${100*t.n[i]/a.z}%"></u></span>`:''}</button>`}).join('')+'</div>'}
+ return`<div class="sect tag"><h3>Aufgaben für heute</h3>${fertig?'<small>Alles geschafft</small>':''}</div><div class="tage">`+A.map((a,i)=>{const g=GAMES.find(x=>x.id===a.id),ok=t.n[i]>=a.z;
+  return`<button class="game tile${ok?' ok':''}" data-id="${a.id}"><span class="pic"><img src="art/kachel/${a.id}.webp" alt="" onload="this.classList.add('in')" onerror="this.remove()"><span class="hak"><i class="ic ic-check"></i></span></span><span class="dst${ok?' da':''}" role="img" aria-label="${ok?Rang.JE+' Sterne bekommen':'bringt '+Rang.JE+' Sterne'}">${stern.repeat(Rang.JE)}</span><b>${hy(g.name)}</b><span class="z">${ok?'Geschafft':a.tag?'Tages&shy;rätsel':a.z+' '+a.was}</span>${a.z>1&&!ok?`<span class="tb"><u style="width:${100*t.n[i]/a.z}%"></u></span>`:''}</button>`}).join('')+'</div>'}
+// ---- Geschaffte Aufgabe: Ihre Sterne fliegen auf der Startseite zum Rang ----
+// Gemerkt wird je Profil und Tag, welche Aufgaben schon geflogen sind; beim ersten Zeigen am Tag gilt der Stand als bekannt.
+const FLUG='spielkiste.flug',ruhig=matchMedia('(prefers-reduced-motion:reduce)');
+function neueSterne(p){
+ if(!p||play)return[];const t=tagStand(p),A=Rang.aufgaben(t.d),da=A.map((a,i)=>t.n[i]>=a.z),alt=LS.get(FLUG,null),kennt=alt&&alt.id===me&&alt.d===t.d;
+ LS.set(FLUG,{id:me,d:t.d,da});return kennt?da.flatMap((ok,i)=>ok&&!alt.da[i]?[i]:[]):[]}
+function fliegen(welche){
+ if(ruhig.matches||!document.body.animate)return;scrollTo({top:0,behavior:'smooth'});
+ const reihen=welche.map(i=>list.querySelectorAll('.tage .dst')[i]).filter(Boolean);for(const e of reihen)e.classList.remove('da');
+ setTimeout(()=>{const z=$('rang').querySelector('.coin');if(!z||play){for(const e of reihen)e.classList.add('da');return}
+  reihen.forEach((e,k)=>[...e.children].forEach((s,j)=>setTimeout(()=>{
+   s.classList.add('voll');const a=s.getBoundingClientRect(),b=z.getBoundingClientRect(),x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2,f=s.cloneNode();f.className+=' flieg';f.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;document.body.appendChild(f);
+   f.animate([{transform:'none',easing:'ease-out'},{transform:`translate(${x*.12+(j-1)*26}px,${y*.12-34}px) scale(2) rotate(-25deg)`,offset:.32,easing:'ease-in'},{transform:`translate(${x}px,${y}px) scale(1.1) rotate(200deg)`}],{duration:820,fill:'forwards'}).onfinish=()=>{f.remove();z.animate([{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:220});kling([[262,330,392][j]])}},k*260+j*130)))},620)}
 // ---- Meldung über dem laufenden Spiel ----
 const meldungen=[];let meldAn=false;
 function melden(html,ton){meldungen.push([html,ton]);if(!meldAn)naechste()}
@@ -442,11 +459,12 @@ function render(){
  $('whoav').outerHTML=p?av(p).replace('class="av"','class="av" id="whoav"'):'<span class="av" id="whoav" style="background:#1d1b2c">?</span>';
  $('whoname').textContent=p?p.name:'Wer spielt?';
  $('hello').textContent=p?'Hallo '+p.name+'!':'Hallo!';
- zeigRang();
+ const flug=neueSterne(p);zeigRang(flug.length?1500:0);
  const last=GAMES.find(g=>g.id===jetzt(LS.get('spielkiste.last','')))||GAMES[0],ps=Object.values(profiles);
  list.innerHTML=`<div class="homegrid"><button class="game hero" data-id="${last.id}" style="--hc:url(art/kachel/${last.id}.webp)"><span class="bg"></span><img class="art" src="art/kachel/${last.id}.webp" alt="" onerror="this.remove()"><div><small>${LS.get('spielkiste.last','')?'Weiterspielen':'Los geht\'s'}</small><h2>${last.name}</h2><div class="prog">${progress(last)==='Neu'?esc(last.text):progress(last)}</div></div><span class="playbtn"><i></i>Spielen</span></button>`+
  `<button class="game family" id="bigbest"><span class="avs">${ps.slice(0,5).map(av).join('')||'<span class="av" style="background:#4a4370">?</span>'}</span><span class="ft">Bestenliste<small>${ps.length} Spieler dabei</small></span>${podium(last)}<span class="arrow"><i class="ic ic-chev"></i></span></button></div>`+tagHtml(p)+
  `<div class="sect"><h3>Alle Spiele</h3></div><div class="shelf">`+GROUPS.flatMap(gr=>inGroup(gr.id)).sort((a,b)=>WIP.has(a.id)-WIP.has(b.id)).map(tile).join('')+`</div>`;
+ if(flug.length)fliegen(flug);
 }
 // Profilwahl
 let pickColor=COLORS[0];

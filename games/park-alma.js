@@ -28,6 +28,8 @@ const TEXT={
  ende:'Den Schlüssel teilen wir uns ab jetzt. Ich schließe morgen früh auf.',
  futter:'Satte Tiere helfen dir im Level schneller. Eine Portion kostet ein Herz.',
  baby:'Da ist ja ein Junges! Wie klein das noch ist.',
+ // kleine Geschichten im Park, jede nur beim ersten Mal
+ alltag:{regen:'Es regnet. Die Enten haben beste Laune.',buex:'Jonas! Dir läuft da jemand davon!',besuch:'Schau, da geht jemand die Nachbarn besuchen.',klasse:'Eine Schulklasse! Gleich wird es laut.',maler:'Da malt jemand unsere Tiere. Ich schaue später heimlich mal drüber.',morgen:'Guten Morgen! Ich schließe schnell auf.',abend:'Feierabend für heute. Die Tiere brauchen auch mal Ruhe.'},
  // wenn man sie antippt
  plausch:['Ich schaue nur kurz nach dem Rechten.','Opa hat morgens immer zuerst die Tiere begrüßt und dann uns.','Den Schlüssel hatte ich all die Jahre in der Küchenschublade.','Meine Schwester glaubt mir kein Wort. Ich schicke ihr heute ein Foto.','Früher hat der Eintritt zwanzig Pfennig gekostet.','Die Leute winken zurück, wenn du sie antippst.','Setz dich ruhig eine Weile auf die Bank. Mache ich auch.','Hast du den Vogel gehört? Der singt immer dasselbe Lied.','Ich wollte nur kurz vorbeischauen. Das war heute Morgen.','Gestern hat jemand gefragt, ob wir auch Dinosaurier haben.','Jonas füttert alle der Reihe nach. Vordrängeln versuchen sie trotzdem.','Kaum ist der Weg gefegt, liegt wieder Laub da.'],
  nacht:['So spät noch hier? Ich auch.','Abends mag ich den Park am liebsten.','Ich drehe noch eine Runde und mache dann Feierabend.']};
