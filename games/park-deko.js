@@ -16,10 +16,11 @@ const brunnen=b=>{b.dreh([[0,0],[17,0],[18,9],[14.6,9],[14,4],[0,4]],F.stein,0,0
 const steine=b=>{for(let i=0;i<4;i++)b.fels(10-i*2.2,i%2?F.steind:F.stein,(i%2)*1.6,4+i*8.4-i*i*.7,0,{sy:.55});b.kugel(4,F.gruen,9,2,6,{n:7,v:.3})};
 const D={bank:{n:'Bank',f:bank,r:17},laterne:{n:'Laterne',f:laterne,r:7,l:[[0,35,0,7]]},kuebel:{n:'Blumen',f:kuebel,r:12},baum:{n:'Baum',f:PFL.eiche,r:18,s:.8},beet:{n:'Beet',f:beet,r:18},busch:{n:'Busch',f:PFL.busch,r:14},kette:{n:'Lichter',f:kette,r:22,l:[[-15,22,0,5],[0,18,0,5],[15,22,0,5]]},vogelhaus:{n:'Vogelhaus',f:vogelhaus,r:10},
  kirsche:{n:'Kirsche',f:PFL.kirsch,r:18,s:.85,ab:1},pilze:{n:'Pilze',f:pilze,r:14,ab:1},schirm:{n:'Tisch',f:schirm,r:20,ab:2},steine:{n:'Steinturm',f:steine,r:13,ab:2},palme:{n:'Palme',f:PFL.palme,r:14,s:.8,ab:3},brunnen:{n:'Brunnen',f:brunnen,r:20,ab:3},lichterbaum:{n:'Lichterbaum',f:lichterbaum,r:20,s:.8,ab:4,l:[[0,83,0,8],[0,24,20,8],[-9,46,12,5],[9,50,12,5]]},pfote:{n:'Goldpfote',f:pfote,r:16,ab:5}};
-class Deko{constructor(w){this.w=w;this.l=[];this.S={};this.gaeste=[];const g=new T.TorusGeometry(.93,.07,4,40).rotateX(PI/2);this.ring=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false}));this.ring.renderOrder=7;this.ring.visible=false;w.sz.add(this.ring)}
+const TON=new T.Color();
+class Deko{constructor(w){this.w=w;this.l=[];this.S={};this.gaeste=[];this.ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches}
  // l = [[Sorte,x,z,Drehung], …]; dieselbe Liste liegt im Spielstand
  setze(l){this.l=l;for(const k in this.S)this.S[k].weg();this.S={};this.nr=[];const n={};for(const e of l)if(D[e[0]])n[e[0]]=(n[e[0]]||0)+1;for(const k in n)this.S[k]=new ParkLeben.Schar(this.w.sz,D[k].f,n[k],{schw:2});const i={};l.forEach((e,j)=>{if(!D[e[0]])return;this.nr[j]=i[e[0]]=(i[e[0]]==null?-1:i[e[0]])+1;this.stell(j)});this.natur();this.sitzen();if(this.w.leben)this.w.leben.neuLicht=true}
- stell(j,hoch){const e=this.l[j],d=D[e[0]];this.S[e[0]].set(this.nr[j],e[1],hoch||0,e[2],e[3]||0,(d.s||1)*(hoch?1.06:1))}
+ stell(j,hoch){if(j===this.wahl)this.dreh=null;const e=this.l[j],d=D[e[0]];this.S[e[0]].set(this.nr[j],e[1],hoch||0,e[2],e[3]||0,(d.s||1)*(hoch?1.06:1))}
  lichter(){const o=[];for(const e of this.l){const d=D[e[0]];if(!d||!d.l)continue;const s=Math.sin(e[3]||0),c=Math.cos(e[3]||0),g=d.s||1;for(const[x,y,z,r]of d.l)o.push([e[1]+(x*c+z*s)*g,y*g,e[2]+(z*c-x*s)*g,r,Math.max(0,Math.min(5,Math.round(-e[2]/L)))])}return o}
  // Auf manchen Bänken ruht sich jemand aus
  sitzen(){const U=this.w.leute;if(!U)return;this.gaeste.forEach(p=>U.ohne(p));this.gaeste=[];if(this.wahl!=null)return;this.l.filter(e=>e[0]==='bank').slice(0,9).forEach((e,i)=>{if(i%3===2)return;const s=Math.sin(e[3]||0),c=Math.cos(e[3]||0),x=i%2?7:-6;this.gaeste.push(U.statist({x:e[1]+x*c,z:e[2]-x*s,y:5.6,ry:e[3]||0,sitz:1,gr:i%4===1?.78:1}))})}
@@ -30,6 +31,12 @@ class Deko{constructor(w){this.w=w;this.l=[];this.S={};this.gaeste=[];const g=ne
   return!this.l.some((e,j)=>j!==ohne&&D[e[0]]&&Math.hypot(e[1]-x,e[2]-z)<(D[e[0]].r+r)*.72)}
  suche(k,x,z){for(let i=0;i<260;i++){const a=i*2.399,r=Math.sqrt(i)*9,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(this.frei(k,X,Z))return[X,Z]}return null}
  treff(x,z){let b=-1,bd=1e9;this.l.forEach((e,j)=>{const d=D[e[0]];if(!d)return;const q=Math.hypot(e[1]-x,(e[2]-z-6)*.8)/(d.r+9);if(q<1&&q<bd){bd=q;b=j}});return b}
- zeig(j,ok){this.wahl=j;const r=this.ring;r.visible=j!=null&&j>=0;if(!r.visible)return;const e=this.l[j];r.position.set(e[1],1.5,e[2]);r.scale.setScalar(D[e[0]].r+7);r.material.color.set(ok===false?0xff4a3a:0xfff3b0)}}
+ // Kein Zeichen am Boden: Das gewählte Stück schwebt und schaukelt selbst. Passt es nicht hin, zittert es und wird rot.
+ zeig(j,ok,zieht){const alt=this.wahl;if(alt!=null&&alt!==j&&alt>=0&&this.l[alt]&&this.S[this.l[alt][0]]){this.toenen(alt,false);if(!this.faellt)this.setzAb(alt)}this.wahl=j;if(j==null||j<0)return;if(alt!==j){this.h=0;this.t=0;this.dreh=null}this.zieht=!!zieht;this.schlecht=ok===false;this.toenen(j,this.schlecht)}
+ toenen(j,rot){const s=this.S[this.l[j][0]],i=this.nr[j];if(!s||i==null||i>=s.n||!rot&&!s.a.instanceColor)return;if(!s.a.instanceColor)s.farbe([0xffffff]);s.a.setColorAt(i,TON.set(rot?0xff6a58:0xffffff));s.a.instanceColor.needsUpdate=true}
+ // Beim Loslassen setzt es mit einem kleinen Hüpfer auf
+ setzAb(j){const e=this.l[j],h=this.h||0;if(h<.5||this.ruhig){this.stell(j);return}let t=0;this.w.anims.push(dt=>{if(this.l[j]!==e||this.wahl===j||!this.S[e[0]])return true;t+=dt/.32;this.stell(j,t<1?(1-ParkWelt.abprall(t))*h+.01:0);return t>=1})}
+ bild(dt){const j=this.wahl;if(j==null||j<0||this.faellt)return;const e=this.l[j],s=e&&this.S[e[0]];if(!s)return;const d=D[e[0]],k=1-Math.exp(-dt*11),z=e[3]||0;this.t+=dt;this.h+=((this.zieht?15:9)-this.h)*k;if(this.dreh==null)this.dreh=z;let w=z-this.dreh;w=Math.atan2(Math.sin(w),Math.cos(w));this.dreh+=w*k;
+  const t=this.t,r=this.ruhig?0:1,b=this.schlecht?Math.sin(t*42)*.05:Math.sin(t*3.4)*.09;s.set(this.nr[j],e[1],this.h+r*Math.sin(t*4.2)*1.6,e[2],this.dreh,(d.s||1)*1.07,0,r*b)}}
 window.ParkDeko=Deko;Deko.D=D;Deko.gehege=new Set(Object.values(ParkWelt.HEIM).map(h=>h[0]+'-'+h[1]));
 })();
