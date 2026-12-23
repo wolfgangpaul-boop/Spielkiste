@@ -228,7 +228,7 @@ const KARTE=(a,i)=>`../art/golf/karte/${a==='mini'?'m':i?'g':'k'}${i+1}${innerWi
 function welten(a,klein){const BG=klein?KB:KARTE;const W=a==='mini'?K.MW:K.GW,J=K.JE,w=W.map((x,k)=>({name:x.name,from:k*J+1,to:k*J+J,color:WF[a][k],bg:BG(a,k)}));w.push({name:'Weltreise',from:W.length*J+1,to:1e9,color:'#3f6f8f',bg:BG(a,3),bgs:W.map((x,k)=>BG(a,(k*5+3)%W.length))});return w}
 const WL=ART==='mini'?K.MW:K.GW;
 // spiel: aus einer Bahn heraus geöffnet. Dann führt Zurück von der Karte zur Spielkiste, und die laufende Bahn geht weiter, wenn man sie wieder antippt
-let karteAus=null;function openMap(spielt){const b=buch();karteAus=spielt===true?'spiel':'start';LevelMap.open({title:mini()?'Minigolf':'Golf',worlds:welten(ART),stars:n=>save.stars[PR+n]||0,max:b.max,current:Math.min(b.level||1,b.max),totalStars:(mini()?K.MMAIN:K.GMAIN)*3,free:{onClick:openFree},onPick:n=>{ton('tap');if(spielt===true&&n===level&&!K.istFrei(level)&&(state==='ziel'||state==='lauf')){last=performance.now();return}spiel(n)},onClose:()=>{},onBack:spielt===true?raus:null})}
+function openMap(){const b=buch();LevelMap.open({title:mini()?'Minigolf':'Golf',worlds:welten(ART),stars:n=>save.stars[PR+n]||0,max:b.max,current:Math.min(b.level||1,b.max),totalStars:(mini()?K.MMAIN:K.GMAIN)*3,free:{onClick:openFree},onPick:n=>{ton('tap');spiel(n)},onClose:()=>{}})}
 function openFree(){FreePlay.open({title:'Freies Spiel',value:save.fp||{},groups:[
   {id:'q',label:'Wie schwer?',choices:[{v:0,t:'Leicht'},{v:1,t:'Mittel'},{v:2,t:'Schwer'}],def:1},
   {id:'welt',label:'Platz',pics:true,def:-1,choices:[{v:-1,t:'Überraschung',img:'../art/'+SPIEL+'.webp',bg:'#4f9a45'},...WL.map((w,k)=>({v:k,t:w.name,img:KB(ART,k),bg:'#4f9a45'}))]}],
@@ -260,9 +260,9 @@ for(const b of $('tabs').children)b.onclick=()=>{if(b.dataset.t===kabT)return;to
 function zurueck(){G.zeige(figur());B.ballArt(ballArt())}
 function kabZu(nur){zurueck();state='ziel';$('kab').hidden=true;$('buehne').classList.remove('leise');$('kopf').style.visibility=$('lage').style.visibility=$('back').style.visibility=$('snd').style.visibility='';if(!mini())schl();if(!nur)home()}
 $('figur').onclick=()=>{ton('tap');kab()};$('kzu').onclick=()=>{ton('tap');kabZu()};
-const raus=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};$('back').onclick=()=>{ton('tap');zug=null;openMap(true)};$('hback').onclick=raus;
-// Zurück-Taste und Wischgeste gehen dieselben Schritte wie der Knopf: Bahn, Karte, Spielkiste. Den Verlauf führt index.html (Zurueck in sound.js)
-if(window.Zurueck)Zurueck.an({tiefe:()=>LevelMap.isOpen?karteAus==='spiel'?1:2:FreePlay.isOpen?2:$('home').hidden?2:1,schritt:()=>{const k=LevelMap.isOpen||FreePlay.isOpen?document.querySelector('.lm-back'):null;if(k)k.click();else if(state==='kab')kabZu();else if($('home').hidden)$('back').click();else raus()}});
+const raus=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};$('back').onclick=()=>{ton('tap');zug=null;home()};$('hback').onclick=raus;
+// Zurück-Taste und Wischgeste gehen dieselben Schritte wie der Knopf: Bahn, Startbild, Spielkiste; die Karte führt zum Startbild. Den Verlauf führt index.html (Zurueck in sound.js)
+if(window.Zurueck)Zurueck.an({tiefe:()=>LevelMap.isOpen||FreePlay.isOpen?2:$('home').hidden?2:1,schritt:()=>{const k=LevelMap.isOpen||FreePlay.isOpen?document.querySelector('.lm-back'):null;if(k)k.click();else if(state==='kab')kabZu();else if($('home').hidden)$('back').click();else raus()}});
 $('lvbtn').onclick=()=>{ton('tap');home()};$('ueber').onclick=()=>{if(state!=='ziel')return;ton('whoosh',.8);ueb=ueb?0:1;ueKnopf()};
 const[sl,,sr]=$('schl').children;const wechsel=d=>{if(state!=='ziel')return;kl=cl(kl+d,0,6);ton('tap');schl()};sl.onclick=()=>wechsel(-1);sr.onclick=()=>wechsel(1);
 $('again').onclick=e=>{e.stopPropagation();ton('tap');const c=fcfg;load(art,level,c);start=1};
