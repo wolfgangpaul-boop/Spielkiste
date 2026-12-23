@@ -62,6 +62,10 @@ html.t3 body .overlay .box .btn:active{transform:translateY(2px)!important;filte
 .t3 body.wide{background:url(../${(TH.d3||{}).pc||'art/tiefe/riff.webp'}) center/cover!important}
 .t3 body.wide #rphead{padding:9px 14px 10px;gap:10px;margin-bottom:-6px}
 .t3 body.wide .rpdm{max-width:none}
+.t3 body.wide.welt #stage{position:fixed;inset:0;width:100vw;height:100vh}
+.t3 body.wide.welt #rphead{position:relative;z-index:5;margin:0 auto}
+.t3 body.wide.welt #rptasten{right:auto;left:20px;top:12vh}
+.t3 body.wide.welt .rpdm{width:clamp(190px,27vh,330px)}
 .t3 .rpjob.now{color:#ffd98a}.t3 .rpjob{opacity:.85}.t3 .rpjob.on i{background:#ffc94d;border-color:#ffc94d;color:#4a2608}
 .t3 .rpkey{background:none;border-image:${U('taste-blau')} 108 fill/15px;color:#fff;box-shadow:none;padding:6px 14px;text-shadow:0 1px 2px rgba(0,30,40,.9);filter:drop-shadow(0 2px 2px rgba(0,10,16,.5))}`}
 document.head.appendChild(css);if(TH.C&&TH.C.clear&&!RP.b3)document.body.style.background=TH.C.clear;
@@ -103,7 +107,7 @@ function dmdDraw(dt){const b=RP.dmdFrame(dt),d=img.data;for(let i=0;i<b.length;i
 
 // ----- Größe -----
 // PC-Ansicht: breites Fenster. Aufträge, Stand und Tasten stehen neben den Knöpfen der Pause
-function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!==RP.wide){RP.wide=w;document.body.classList.toggle('wide',w);if(w&&!RP.b3)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
+function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!==RP.wide){RP.wide=w;document.body.classList.toggle('wide',w);document.body.classList.toggle('welt',!!(w&&RP.b3&&RP.b3.welt));if(w&&!RP.b3)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
 function infoUpd(){const M=RP.MODES||[];
  $('rpjobs').innerHTML=M.slice(0,4).map((m,i)=>'<div class="rpjob'+(G.done[i]?' on':'')+(G.mode&&G.mode.i===i?' now':'')+'"><i>'+(G.done[i]?'<b class="ic ic-check"></b>':'')+'</i>'+(m.intro||m.name)+'</div>').join('');
  $('rpstat').innerHTML='Kugel <b>'+(RP.BALLS>9?G.ball:Math.min(RP.BALLS,G.ball))+'</b>'+(RP.BALLS>9?'':' von '+RP.BALLS)+' &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b>'}

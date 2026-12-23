@@ -272,16 +272,20 @@ function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const[ng,fv]=BLICK[w/h<.68?1:
  flach(hoch?1.5:RP.wide?1.25:1.42,RP.wide?HT-50:UNT);K.flach=halt(seite(MX0+BR,mitteZ));
  // Abschuss: in jeder Ansicht flach am Tisch, die Abschussbahn ganz im Bild. Danach schwenkt die Kamera in die gewählte Ansicht
  flach(RP.wide?1:1.22,UNT);K.start=halt(seite(402,HT-24));
+ // Am PC, wo der Tisch in seiner Welt steht (B.welt): Kamera tief und nah, das Spielfeld reicht vorne von Rand zu Rand. Oben gibt es eine zweite Haltung, die Kamera fährt mit der Kugel hin und her
+ const breitwand=RP.wide&&B3.welt;if(breitwand){if(!B3.weltDa){B3.weltDa=true;B3.welt()}
+  const fuell=(n,f,teil,z,r)=>{NEIG=n;kam.fov=f;rand=r;let lo=60,hi=3000;for(let i=0;i<30;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR+6,20,z).x>teil)lo=d;else hi=d}unten(hi);return halt()};
+  K.flach=fuell(1.1,38,.97,700,HT-46);K.oben=K.nah=K.flach;K.hoch=fuell(.98,40,.86,215,400);K.dach=fuell(.78,40,.86,20,205);K.start=fuell(1.1,38,.97,735,UNT)}
  fahrt.neu=true}
 // Das Bild folgt der Kugel nur in der oberen Tischhälfte. Unten steht es still, damit man in Ruhe zielen kann. Bei mehreren Kugeln und im Becherspiel geht es auf den ganzen Tisch zurück
-const fahrt={k:0,vk:0,u:1,vu:0,x:0,vx:0,q:1,vq:0,neu:true};
+const fahrt={k:0,vk:0,u:1,vu:0,x:0,vx:0,q:1,vq:0,o:0,vo:0,neu:true};
 function kamera(dt){const G=RP.G,K=kam.userData,P={},a=B3.ansicht;cam.y=0;RP.tour=null;if(cam.shake>0){cam.sx=(Math.random()-.5)*cam.shake;cam.sy=(Math.random()-.5)*cam.shake;cam.shake=Math.max(0,cam.shake-dt*30)}else cam.sx=cam.sy=0;
  const im=S.balls.filter(b=>b.st!=='lost'),b=im[0],start=G.state==='plunge'?1:0,nah=a!=='ganz'&&!G.mb&&!G.cup&&im.length<2&&G.state!=='over'?1:0;let zu=1,zx=0;
- if(b&&b.st!=='plunger'){zu=b.ob||b.alt?0:sst(120,420,b.y);zx=cl((b.x-188)/150,-1,1)}
+ const weit=K.hoch&&a==='flach';if(b&&b.st!=='plunger'){zu=b.ob||b.alt?0:weit?sst(170,400,b.y):sst(120,420,b.y);zx=cl((b.x-188)/150,-1,1)}
  if(fahrt.neu){fahrt.neu=false;Object.assign(fahrt,{k:nah,vk:0,u:zu,vu:0,x:zx,vx:0,q:start,vq:0})}
- const feder=(w,v,ziel,s)=>{const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){fahrt[v]+=((ziel-fahrt[w])*s*s-2*s*fahrt[v])*h;fahrt[w]+=fahrt[v]*h}};feder('k','vk',nah,3.4);feder('u','vu',zu,9);feder('x','vx',zx,3.2);feder('q','vq',start,4.2);
- const u=cl(fahrt.u,0,1),q=cl(fahrt.q,0,1),unten=a==='flach'?K.flach:K.nah;for(const i in K.ganz)P[i]=mix(mix(K.ganz[i],mix(K.oben[i],unten[i],u),fahrt.k),K.start[i],q);
- const d=P.g/2/Math.tan(P.f*PI/360);if(kam.fov!==P.f){kam.fov=P.f;kam.updateProjectionMatrix()}kam.rotation.set(-PI/2+P.n,0,0);qB.setFromEuler(kam.rotation);
+ const feder=(w,v,ziel,s)=>{const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){fahrt[v]+=((ziel-fahrt[w])*s*s-2*s*fahrt[v])*h;fahrt[w]+=fahrt[v]*h}};feder('k','vk',nah,3.4);feder('u','vu',zu,weit?6.5:9);feder('x','vx',zx,3.2);feder('q','vq',start,4.2);feder('o','vo',weit&&b&&b.st!=='plunger'?(b.ob||b.alt||b.y<40?1:0):0,4.5);const hoch=weit?{}:K.oben;if(weit)for(const i in K.hoch)hoch[i]=mix(K.hoch[i],K.dach[i],cl(fahrt.o,0,1));
+ const u=cl(fahrt.u,0,1),q=cl(fahrt.q,0,1),unten=a==='flach'?K.flach:K.nah;for(const i in K.ganz)P[i]=mix(mix(K.ganz[i],mix(hoch[i],unten[i],u),fahrt.k),K.start[i],q);
+ const d=P.g/2/Math.tan(P.f*PI/360);if(kam.fov!==P.f){kam.fov=P.f;kam.updateProjectionMatrix()}B3.neigung=P.n;kam.rotation.set(-PI/2+P.n,0,0);qB.setFromEuler(kam.rotation);
  kam.position.set(MX0+P.x*mix(cl(fahrt.x,-1,1),1,q)+cam.sx,d*Math.cos(P.n),P.c+d*Math.sin(P.n)+cam.sy);
  key.target.position.set(W/2,0,(HT+Y0)/2);key.position.set(W/2-260,640,(HT+Y0)/2-300);const s=key.shadow.camera;if(!s._v){s._v=1;s.left=-300;s.right=300;s.top=470-Y0/2;s.bottom=-470+Y0/2;s.near=100;s.far=1500;s.updateProjectionMatrix()}}
 B3.ansichtSetzen=a=>{B3.ansicht=a;if(breit)sicht(breit,hoehe)};
