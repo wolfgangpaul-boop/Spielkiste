@@ -124,6 +124,7 @@ Ein neuer Anstrich reicht nicht. Kopf, Fuß, Knöpfe und Startbild sind **Teile 
 - Helles Papier, Ecken 26 px, Innenabstand 22–28 px, Breite höchstens 460 px, mittig. Hintergrund dahinter abgedunkelt.
 - Aufbau von oben nach unten: **Überschrift → kurzer Satz → Inhalt → Knöpfe**. Höchstens zwei Knöpfe nebeneinander; der Hauptknopf steht oben und ist aus dem Material des Spiels.
 - Jedes Fenster hat einen klaren Ausgang („Schließen“, „Weiter“), unten, gut erreichbar mit dem Daumen.
+- Nach einem Sieg geht es direkt weiter: „Weiter“ ist der Hauptknopf, „Nochmal“ steht darunter. Kein Knopf zur Bestenliste im Ergebnisfenster, sie liegt auf der Startseite.
 - Fenster blenden sanft ein (≈ 0,3 s), springen nicht.
 
 ## 7. Abstände und Raster

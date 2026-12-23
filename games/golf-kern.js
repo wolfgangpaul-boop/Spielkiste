@@ -201,7 +201,7 @@ function boden(L,x,z){if(L.art==='golf'){if(L.H.w(x,z)<0)return'wasser';if(x<L.x
 // =====================================================================================================
 const REIB={filz:1.15,sand:7.5,eis:.22,wasser:3,gruen:1.7,bahn:4.2,rau:11,aus:9},PRALL={gruen:[.3,.62],bahn:[.36,.72],rau:[.2,.42],sand:[.04,.12],aus:[.2,.4],filz:[.32,.9],eis:[.3,.97]};
 const LAGE={bahn:1,gruen:1,rau:.82,sand:.62,aus:.8};
-const VMAX=10.6; // Minigolf: größte Ballgeschwindigkeit
+const VMAX=12; // Minigolf: größte Ballgeschwindigkeit
 class Spiel{
  constructor(L){this.L=L;this.t=0;this.r=L.art==='golf'?GBR:BR;this.lr=L.art==='golf'?GLR:LR;this.ev=[];this.schlaege=0;this.taler=0;this.T=L.taler.map(t=>({...t,y:t.y!=null?t.y:L.H.w(t.x,t.z)+.32}));this.zeit=0;this.leg(L.start.x,L.start.z)}
  leg(x,z){this.b={x,z,y:this.L.H.w(x,z)+this.r,vx:0,vy:0,vz:0,luft:false,ruhe:true,drall:0};this.alt={x,z};this.still=0;this.lauf=0;this.weg=null}
@@ -291,7 +291,7 @@ function schieb(o,t){const u=o.p+t*o.w;schieb.v=o.A*o.w*Math.cos(u);return o.A*M
 // Flügel unten vor dem Tor?
 const muehleW=(o,t)=>o.p+t*o.w,muehleZu=(o,t)=>{const w=((muehleW(o,t)%(PI/2))+PI/2)%(PI/2);return Math.min(w,PI/2-w)<.3};
 const torHoch=(o,t)=>cl(.5+.95*Math.sin(o.p+t*o.w),0,1);
-const tempo=p=>.55+(VMAX-.55)*Math.pow(cl(p,0,1),1.15);
+const tempo=p=>.55+(VMAX-.55)*Math.pow(cl(p,0,1),1.08);
 const lageF=(L,b,s)=>{const l=boden(L,b.x,b.z);return s.id==='wedge'?(l==='sand'?.85:l==='rau'?.92:1):LAGE[l]||1};
 function golfTempo(L,b,s,p){if(s.p){const d=Math.max(.4,s.c*p),bd=boden(L,b.x,b.z);return Math.sqrt(2*REIB[bd==='gruen'?'gruen':'bahn']*d)*1.03}const c=Math.max(2.5,s.c*lageF(L,b,s)*p);return Math.sqrt(c*L.g/Math.sin(2*s.a))}
 
