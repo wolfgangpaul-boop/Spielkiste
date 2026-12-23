@@ -11,6 +11,7 @@ const css=document.createElement('style');css.textContent=`
 body{display:flex;flex-direction:column;background:#0b0620;color:#fff;overflow:hidden}
 #rphead{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left));background:linear-gradient(#3a2412,#1c0f06);box-shadow:0 3px 0 #0a0503,0 6px 14px rgba(0,0,0,.5)}
 #rpdmd{display:block;flex:1 1 0;min-width:0;max-width:50vh;aspect-ratio:4/1;border-radius:8px;background:#140803;box-shadow:inset 0 0 0 2px #5b3212,inset 0 0 0 3px #000}
+.rpdm{flex:1 1 0;min-width:0;display:flex;justify-content:center}
 #stage{flex:1;position:relative;overflow:hidden;touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .rpbtn{flex:none;height:44px;width:44px;padding:0;border-radius:14px;font:800 24px/1 var(--disp);color:var(--k-ink);text-shadow:var(--k-ts);background:var(--k-face);border:var(--k-border);box-shadow:var(--k-sh)}
@@ -38,8 +39,35 @@ body.wide #rpl{grid-column:1;grid-row:2}body.wide #rpr{grid-column:3;grid-row:1/
 .rpjob i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,241,208,.6);display:grid;place-items:center;font:800 14px/1 var(--font);font-style:normal}.rpjob.on i{background:#7ee081;border-color:#7ee081;color:#12301a}
 .rpkey{display:inline-block;min-width:26px;padding:2px 7px;margin:0 2px;border-radius:7px;background:#f6d29a;color:#5a2e0c;font:800 14px/1.4 var(--font);text-align:center;box-shadow:0 2px 0 #8e5522}
 #pausehint{position:absolute;inset:0;display:grid;place-items:center;z-index:2;background:rgba(8,4,26,.55);font:800 26px var(--disp);color:#ffd23f}`;
-document.head.appendChild(css);if(TH.C&&TH.C.clear)document.body.style.background=TH.C.clear;
-document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Spielkiste"><i class="ar" aria-hidden="true"></i></button><canvas id="rpdmd" aria-label="Punktanzeige"></canvas><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
+if(RP.b3){document.documentElement.classList.add('t3');const U=n=>'url(../assets/flipper/ui-'+ID+'-'+n+'.webp)';css.textContent+=`
+/* 3D-Tische: Kopf, Knöpfe und Fenster sind Teile desselben Automaten, aus dessen Werkstoffen gerendert (plan/rummel-tests/uibau.js) */
+.t3 body{background:#03131d}
+.t3 #rphead{padding:calc(9px + env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) 11px max(9px,env(safe-area-inset-left));gap:8px;background:linear-gradient(#0a5365,#0a5365) center/calc(100% - 20px) calc(100% - 20px) no-repeat;border:0;border-image:${U('tafel')} 96 fill/24px;box-shadow:0 8px 18px rgba(0,8,14,.75)}
+.t3 #rpdmd{margin:0;box-sizing:border-box;border-radius:14px;padding:6px;background:none;box-shadow:none;position:relative}
+.t3 .rpdm{position:relative;flex:1 1 0;min-width:0;max-width:50vh;background:#02141c;border-radius:12px;padding:7px 8px}
+.t3 .rpdm:after{content:'';position:absolute;inset:-1px;border:0 solid transparent;border-image:${U('rahmen')} 48/12px;border-width:12px;pointer-events:none}
+.t3 .rpdm #rpdmd{display:block;width:100%;padding:0;border-radius:3px;background:#02141c}
+.t3 .rpbtn{width:54px;height:54px;margin:-4px 0;background:${U('knopf-zurueck')} center/100% no-repeat;border:0;border-radius:50%;box-shadow:none;filter:drop-shadow(0 3px 3px rgba(0,10,16,.55))}
+.t3 .rpbtn>*{visibility:hidden}.t3 #rpmenu{background-image:${U('knopf-menue')}}
+.t3 .rpbtn:active{transform:scale(.94);filter:brightness(.82)}
+.t3 .overlay{background:radial-gradient(ellipse at center,rgba(2,22,32,.42),rgba(1,10,16,.84))!important}
+.t3 .overlay .box{background:none!important;border:0!important;border-image:${U('tafel')} 96 fill/28px!important;border-radius:26px!important;box-shadow:none!important;color:#e9fbff!important;padding:34px 30px 32px!important;filter:drop-shadow(0 16px 26px rgba(0,6,10,.7))!important}
+.t3 .overlay .box:after,.t3 .overlay .box:before{display:none!important}
+.t3 .overlay .box h2{color:#ffe3a0!important;text-shadow:0 2px 3px rgba(0,16,24,.7)!important}.t3 .overlay .box p,.t3 .rprules{color:#e3f6f8!important}.t3 .rprules{max-height:52vh;overflow:auto;overscroll-behavior:contain}.t3 .rprules b{color:#ffd98a!important}
+html.t3 body .overlay .box .btn{border:0!important;border-radius:32px!important;background:none!important;border-image:${U('taste-blau')} 108 fill/27px!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,30,40,.85)!important;min-height:58px!important;font-weight:800!important;filter:drop-shadow(0 4px 4px rgba(0,10,16,.5))!important}
+html.t3 body .overlay .box .btn.big{border-image-source:${U('taste-rot')}!important;min-height:64px!important;border-image-width:30px!important;text-shadow:0 1px 3px rgba(80,0,0,.8)!important}
+html.t3 body .overlay .box .btn:active{transform:translateY(2px)!important;filter:brightness(.85)!important}
+.t3 #banner{color:#ffe08a;-webkit-text-stroke:0;text-shadow:0 1px 0 #d9962c,0 2px 0 #b06f14,0 3px 0 #7d4a08,0 5px 10px rgba(0,10,18,.9),0 0 34px rgba(255,170,60,.45)}
+.t3 #pausehint{background:rgba(1,14,22,.6);color:#ffe08a}
+.t3 .splash .blink{border:0!important;border-radius:32px!important;padding:16px 30px!important;border-image:${U('taste-rot')} 108 fill/29px!important;background:none!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 3px rgba(80,0,0,.8)!important}
+.t3 body.wide{background:radial-gradient(ellipse 60% 90% at 50% 40%,#0a3345,#03131d 75%)!important}.t3 body.wide:before{display:none}
+.t3 body.wide #rphead{border-image:none;background:none;box-shadow:none;padding:24px 22px 10px}
+.t3 body.wide #stage{box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.t3 .rpside .card{border:0;border-image:${U('tafel')} 96 fill/28px;background:none;padding:26px 28px;border-radius:26px;filter:drop-shadow(0 14px 22px rgba(0,6,10,.6))}
+.t3 .rpside h3{color:#ffe3a0}.t3 .rpjob.now{color:#ffd98a}.t3 .rpjob{opacity:.85}.t3 .rpjob.on i{background:#ffc94d;border-color:#ffc94d;color:#4a2608}
+.t3 .rpkey{background:none;border-image:${U('taste-blau')} 108 fill/15px;color:#fff;box-shadow:none;padding:6px 14px;text-shadow:0 1px 2px rgba(0,30,40,.9);filter:drop-shadow(0 2px 2px rgba(0,10,16,.5))}`}
+document.head.appendChild(css);if(TH.C&&TH.C.clear&&!RP.b3)document.body.style.background=TH.C.clear;
+document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Spielkiste"><i class="ar" aria-hidden="true"></i></button><div class="rpdm"><canvas id="rpdmd" aria-label="Punktanzeige"></canvas></div><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
 <aside class="rpside" id="rpl"><div class="card"><h3 style="margin-top:0" id="rptitle"></h3><div id="rpsub" style="opacity:.8;margin-bottom:6px"></div><div id="rpjobs"></div><div id="rpstat" style="margin-top:8px"></div></div></aside>
 <main id="stage"><canvas id="cv"></canvas><div id="banner"></div></main>
 <aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><div class="keys"><span class="rpkey">⇧ links</span><span>linker Flipper</span><span class="rpkey">⇧ rechts</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">↑</span><span>rütteln</span><span class="rpkey">Esc</span><span>Pause, Regeln</span></div></div></aside>
@@ -78,13 +106,13 @@ function dmdDraw(dt){const b=RP.dmdFrame(dt),d=img.data;for(let i=0;i<b.length;i
 
 // ----- Größe -----
 // PC-Ansicht: breites Fenster. Seitenleisten zeigen Aufträge, Stand, Tasten und Regeln.
-function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!==RP.wide){RP.wide=w;document.body.classList.toggle('wide',w);if(w)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
+function wideCheck(){const w=innerWidth>=900&&innerWidth>innerHeight*1.25;if(w!==RP.wide){RP.wide=w;document.body.classList.toggle('wide',w);if(w&&!RP.b3)document.body.style.backgroundImage="url(../assets/flipper/"+ID+"-boden.webp)";else document.body.style.backgroundImage=''}}
 let sideKey='';function sideUpd(){if(!RP.wide)return;const M=RP.MODES||[],k=G.done.join('')+(G.mode?G.mode.i:'-')+G.ball+G.mult+(save.rec[ID]||0);if(k===sideKey)return;sideKey=k;
  $('rptitle').textContent=TH.title||'Rummelplatz';$('rpsub').textContent=TH.sub||'Mach die Lichter an';
  $('rpjobs').innerHTML=M.slice(0,4).map((m,i)=>'<div class="rpjob'+(G.done[i]?' on':'')+(G.mode&&G.mode.i===i?' now':'')+'"><i>'+(G.done[i]?'<b class="ic ic-check"></b>':'')+'</i>'+(m.intro||m.name)+'</div>').join('');
  $('rpstat').innerHTML='Kugel <b>'+(RP.BALLS>9?G.ball:Math.min(RP.BALLS,G.ball))+'</b>'+(RP.BALLS>9?'':' von '+RP.BALLS)+' &nbsp;·&nbsp; Bonus <b>×'+G.mult+'</b><br>Rekord <b>'+(save.rec[ID]||0).toLocaleString('de-DE')+'</b>'}
 setInterval(sideUpd,400);
-function fit(){wideCheck();const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const d=window.Perf?Perf.dpr(3):Math.min(devicePixelRatio||1,3);cv.width=Math.round(w*d);cv.height=Math.round(h*d);RP.prerender(w,h,d);dmdFit()}
+function fit(){wideCheck();const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const d=window.Perf?Perf.dpr(3):Math.min(devicePixelRatio||1,3);if(RP.b3)cv.width=cv.height=8;else{cv.width=Math.round(w*d);cv.height=Math.round(h*d)}RP.prerender(w,h,d);dmdFit()}
 new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(()=>{fit()});
 
 // ----- Schleife: feste 120 Schritte je Sekunde, Bild dazwischen geglättet -----

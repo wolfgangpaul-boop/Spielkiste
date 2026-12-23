@@ -19,7 +19,7 @@ const ziel=()=>Math.min(10,4+2*K.visits); // erster Besuch sechs Treffer, danach
 const up=()=>K.ph!=='weg';
 
 // Ein Arm als Kette kurzer Glieder: unten kräftig, zur Spitze hin eingerollt; dieselbe Kette dient Bild und Physik
-function pose(a){const len=5.4*a.out*Math.min(1,K.k*1.2),tm=S.time;let x=CX,y=CY+4,w=a.a+.13*Math.sin(tm*1.5+a.i*1.9);
+function pose(a){const len=5.9*a.out*Math.min(1,K.k*1.2),tm=S.time;let x=CX,y=CY+4,w=a.a+.13*Math.sin(tm*1.5+a.i*1.9);
  for(let i=0;i<=N;i++){a.pts[i][0]=x;a.pts[i][1]=y;const u=i/N;w+=a.s*(.03-.5*u*u*u)+.1*Math.sin(tm*2.6-i*.42+a.i*2.3)*(.4+u);x+=Math.cos(w)*len;y+=Math.sin(w)*len}
  const p=a.pts[Math.round(N*.8)];a.tip.x=p[0];a.tip.y=p[1];a.tip.on=(K.ph==='da')&&a.out>.8}
 

@@ -140,7 +140,7 @@ function paintGround(g){
  const B4=P.bg||[C.night1,C.night2,'#31164f','#241047'],bg=g.createLinearGradient(0,0,0,HT);[0,.35,.7,1].forEach((t,i)=>bg.addColorStop(t,B4[i]));g.fillStyle=bg;g.fillRect(0,0,W,HT);
  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  // gemalter Boden, wenn es für den Tisch ein Bild gibt; sonst ein leises Muster
- if(floor&&P.floorFit==='slice'){const k=W/floor.width,ih=floor.height,hh=ih*.5*k,m0=ih*.43,mh=ih*.14,th=mh*k;g.fillStyle=P.floorBase||'#0b1140';g.fillRect(0,0,W,HT);
+ if(floor&&P.platte3d&&globalThis.THREE)g.drawImage(floor,0,0,W,HT);else if(floor&&P.floorFit==='slice'){const k=W/floor.width,ih=floor.height,hh=ih*.5*k,m0=ih*.43,mh=ih*.14,th=mh*k;g.fillStyle=P.floorBase||'#0b1140';g.fillRect(0,0,W,HT);
   let y=hh,n=0;while(y<HT-hh){g.save();if(n%2){g.translate(0,y+th);g.scale(1,-1)}else g.translate(0,y);g.drawImage(floor,0,m0,floor.width,mh,0,0,W,th+.6);g.restore();y+=th;n++}
   g.drawImage(floor,0,0,floor.width,ih*.5,0,0,W,hh);g.drawImage(floor,0,ih*.5,floor.width,ih*.5,0,HT-hh,W,hh);if(P.floorShade){g.fillStyle=P.floorShade;g.fillRect(0,0,W,HT)}}
  else if(floor){const fw=W*1.3,fh=fw*floor.height/floor.width,fx=(W-fw)/2;g.drawImage(floor,fx,0,fw,fh);if(fh<HT){g.save();g.translate(0,2*fh);g.scale(1,-1);g.drawImage(floor,fx,0,fw,fh);g.restore()}if(P.floorShade){g.fillStyle=P.floorShade;g.fillRect(0,0,W,HT)}}
@@ -160,7 +160,7 @@ function paintGround(g){
  // warme Lichtinseln unter den Fahrgeschäften
  const pool=(x,y,r,col)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2)};
  inF(g,()=>P.pools.forEach(q=>pool(...q)));
- if(A.center)A.center(g,api);else if(api.spr(g,'tuch',T.magnet.x,T.magnet.y,150)){}else{
+ if(RP.flach){}else if(A.center)A.center(g,api);else if(api.spr(g,'tuch',T.magnet.x,T.magnet.y,150)){}else{
  // Zierbögen im unteren Feld
  g.save();g.strokeStyle=P.orn[0];g.lineWidth=2;for(const r of[150,118]){g.beginPath();g.arc(188,662,r,PI*1.12,PI*1.88);g.stroke();g.beginPath();g.arc(188,662,r,PI*.12,PI*.88);g.stroke()}
  g.setLineDash([2,9]);g.strokeStyle=P.orn[1];g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(188,662,134,0,TAU);g.stroke();g.restore();
@@ -178,7 +178,7 @@ function paintGround(g){
  const pond=[[251,416],[326,358],[326,430],[310,472],[251,464]];g.save();path(g,pond,true);const pg=g.createLinearGradient(0,360,0,470);pg.addColorStop(0,P.pond[0]);pg.addColorStop(1,P.pond[1]);g.fillStyle=pg;g.fill();g.clip();
  if(A.pond)A.pond(g,api);else if(api.spr(g,'wasserP',288,415,200,{rot:PI/2})){}else{g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.5;for(let y=370;y<475;y+=12){g.beginPath();for(let x=245;x<335;x+=4)g.lineTo(x,y+2*Math.sin(x*.3+y));g.stroke()}}g.restore();
  // Schussfeld vor der Bude
- g.fillStyle='rgba(10,4,34,.45)';g.fillRect(130,450,82,64);
+ if(!RP.flach){g.fillStyle='rgba(10,4,34,.45)';g.fillRect(130,450,82,64)}
 
  {const q=[[131,362],[209,394],[209,444],[131,444]];g.fillStyle='#0c0624';path(g,q,true);g.fill();
   // gemalter Blick in die Bude (assets/flipper/<tisch>-bude.webp), Ränder dunkel, damit Loch und Ziele lesbar bleiben
@@ -189,7 +189,7 @@ function paintGround(g){
  // Abfluss
  const dr=g.createLinearGradient(0,1010,0,1100);dr.addColorStop(0,'rgba(0,0,0,0)');dr.addColorStop(1,'rgba(0,0,0,.75)');g.fillStyle=dr;g.fillRect(0,1010,368,90);
  // Rampenschatten
- g.save();g.translate(5,9);g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(4,2,18,.26)';g.lineWidth=14;for(const id in T.ramps){path(g,T.ramps[id].path.pts);g.stroke()}g.restore();
+ if(!RP.flach){g.save();g.translate(5,9);g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(4,2,18,.26)';g.lineWidth=14;for(const id in T.ramps){path(g,T.ramps[id].path.pts);g.stroke()}g.restore()}
  // Einsätze (aus)
  for(const[id,x,y,rot,dim]of ARROWS)if(!dim)insert(g,'arrow',x,y,SHOTC[id],false,{rot,s:.88});
  RIDES.forEach(([x,y],i)=>{insert(g,'dot',x,y,P.rideCols[i],false,{r:15});(A.icon||rideIcon)(g,i,x,y,'rgba(255,255,255,.4)')});
@@ -198,6 +198,7 @@ function paintGround(g){
  T.lanes.forEach(l=>insert(g,'dot',l.x,l.y+26,C.gold,false,{r:7}));
  T.drops.forEach((d,i)=>{insert(g,'dot',d.x,470,'#7ee081',false,{r:6.5})});
  ink(g,LB.saver,188,990,{size:7.5,orn:0});ink(g,LB.kick,27,838,{size:7,rot:-Math.PI/2,orn:0});ink(g,LB.kick,349,838,{size:7,rot:Math.PI/2,orn:0});
+ if(RP.flach){inF(g,()=>ink(g,LB.hole,58,590,{size:8,orn:0,left:1}));return} // die 3D-Bühne (buehne3d.js) braucht nur den Druck auf der Platte
  // Hau den Lukas: Messlatte hinter der rechten Wand
  const lk=T.lukas;g.fillStyle='#2a1140';g.beginPath();g.roundRect(lk.tx-7,lk.ty1-6,14,lk.ty0-lk.ty1+12,4);g.fill();const sc=g.createLinearGradient(0,lk.ty1,0,lk.ty0);sc.addColorStop(0,'#ff5a5f');sc.addColorStop(.5,'#ffc93a');sc.addColorStop(1,'#7ee081');g.fillStyle=sc;g.fillRect(lk.tx-4,lk.ty1,8,lk.ty0-lk.ty1);
  g.fillStyle='rgba(10,4,34,.55)';for(let k=1;k<8;k++)g.fillRect(lk.tx-4,lk.ty1+k*(lk.ty0-lk.ty1)/8,8,1.5);
@@ -279,7 +280,7 @@ function mkCarousel(){const s=300,c=mk(s,s),g=c.getContext('2d');g.translate(s/2
  for(let k=0;k<16;k++){g.beginPath();g.moveTo(0,0);g.arc(0,0,r,k*TAU/16,(k+1)*TAU/16);g.closePath();g.fillStyle=k&1?'rgba(255,241,208,.2)':'rgba(255,111,181,.24)';g.fill()}
  g.strokeStyle='rgba(255,201,58,.7)';g.lineWidth=4;g.beginPath();g.arc(0,0,r-2,0,TAU);g.stroke();g.setLineDash([3,14]);g.lineCap='round';g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=5;g.beginPath();g.arc(0,0,r-12,0,TAU);g.stroke();
  g.setLineDash([]);g.fillStyle=C.gold;g.beginPath();g.arc(0,0,16,0,TAU);g.fill();g.fillStyle=C.red;g.beginPath();g.arc(0,0,9,0,TAU);g.fill();return c}
-let floor=null,lastFit=null;if(typeof Image!=='undefined'){const im=new Image();im.onload=()=>{floor=im;if(lastFit)RP.prerender(...lastFit)};im.src='../assets/flipper/'+(P.floorFile||(TH.id||'rummel')+'-boden.webp')}
+let floor=null,lastFit=null;if(typeof Image!=='undefined'){const im=new Image();im.onload=()=>{floor=im;if(lastFit)RP.prerender(...lastFit)};im.src='../assets/flipper/'+(P.platte3d&&globalThis.THREE?P.platte3d:P.floorFile||(TH.id||'rummel')+'-boden.webp')}
 // Gemalte Einzelbilder des Tisches (TH.sprites: Name -> Datei in assets/flipper). Der Schatten wird einmal eingebacken.
 // Solange ein Bild fehlt, zeichnet der Tisch die Form selbst.
 const SPR={};let sprT=0;
@@ -483,6 +484,8 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  else if(G.state==='plunge'&&G.pull){g.globalAlpha=.85;label(g,RP.kbd?'PFEIL HOCH = SCHWÄCHER':'RUNTER = STÄRKER · HOCH = SCHWÄCHER',238,1024,{size:10,col:'#fff',lw:4});label(g,RP.kbd?'ESC = ABBRECHEN':'GANZ ZURÜCK = ABBRECHEN',238,1040,{size:9.5,col:C.gold,lw:4});g.globalAlpha=1}
  else if(G.state==='play'&&G.ball===1&&S.time<9&&!RP.kbd){g.globalAlpha=.8;label(g,'LINKS TIPPEN',78,1030,{size:11,col:'#fff',lw:4});label(g,'RECHTS TIPPEN',298,1030,{size:11,col:'#fff',lw:4});g.globalAlpha=1}
 };
+// Bausteine für die 3D-Bühne
+RP.druck={merk:(...a)=>{lastFit=a},lit,insert,label,ARROWS,RIDES,SHOTC,P,C,LB,WORD,get icon(){return A.icon||rideIcon},platte(k){RP.flach=true;K=k;const c=mk(W*k,HT*k),g=c.getContext('2d');g.scale(k,k);paintGround(g);RP.flach=false;return c}};
 RP.view=()=>view;
 // Vorschaubild für die Tischauswahl (unterer Tischteil)
 RP.thumb=(w,h,y0=380)=>{const c=mk(w,h),g=c.getContext('2d'),sh=HT-y0;g.drawImage(ground,0,y0*K,W*K,sh*K,0,0,w,h);g.drawImage(rampL,0,y0*K,W*K,sh*K,0,0,w,h);return c};
