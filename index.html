@@ -394,14 +394,17 @@ const GAMES=[
  {id:'happs',name:'Happs',unit:n=>n+' Level',
   text:'Zieh das hungrige Loch zu den Sachen. Je mehr es frisst, desto größer wird es.',
   art:''},
- {id:'golf',name:'Golfglück',unit:n=>n+' Level',cat:'geschick',
-  text:'Minigolf mit Mühlen und Kanonen oder echtes Golf auf großen Plätzen. Zieh zurück und lass los.',
+ {id:'minigolf',name:'Minigolf',unit:n=>n===1?'1 Bahn':n+' Bahnen',cat:'geschick',
+  text:'Kleine Bahnen mit Mühlen, Kanonen und Schanzen. Zieh den Schläger zurück und lass los.',
+  art:''},
+ {id:'golf',name:'Golf',unit:n=>n===1?'1 Loch':n+' Löcher',cat:'geschick',
+  text:'Große Plätze am Meer, im Wald und in den Bergen. Mit Wind, Bunkern und sieben Schlägern.',
   art:''},
 ];
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
 const $=id=>document.getElementById(id),list=$('list');let play=null;
 // Trennstellen für lange Spielnamen: lieber sauber umbrechen als abschneiden (DESIGN.md: Text bleibt im Feld)
-const HY={Golfglück:'Golf&shy;glück',Pfotenpark:'Pfoten&shy;park',Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Pfotenpark:'Pfoten&shy;park',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten',Wortschatz:'Wort&shy;schatz',Zahlenschatz:'Zahlen&shy;schatz',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
+const HY={Minigolf:'Mini&shy;golf',Pfotenpark:'Pfoten&shy;park',Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Pfotenpark:'Pfoten&shy;park',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten',Wortschatz:'Wort&shy;schatz',Zahlenschatz:'Zahlen&shy;schatz',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const gone=new Set(LS.get('spielkiste.gone',[]));
@@ -437,10 +440,10 @@ function podium(g){if(g.ohneListe)return'';const rows=Object.values(profiles).ma
  return`<span class="podium"><em>${esc(g.name)}</em>${rows.map((r,i)=>`<span class="pr"><i class="m${i}">${i+1}</i>${av(r.p)}<b>${esc(r.p.name)}</b><span>${esc(g.unit(r.s))}</span></span>`).join('')}</span>`}
 // Startseite in drei Regalen nach Art der Spiele (Wolfgang 23.12.2026), Spiele in Arbeit hinten im Regal. Neue Spiele: im GAMES-Eintrag cat:'denken'|'geschick'|'ruhe' setzen.
 const GROUPS=[{id:'geschick',name:'Geschick',sub:'Zielen, treffen, flink sein'},{id:'denken',name:'Knobeln',sub:'In Ruhe nachdenken'},{id:'ruhe',name:'Gemütlich',sub:'Malen, puzzeln, aufbauen'}];
-const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',park:'ruhe',happs:'geschick',wortschatz:'denken',zahlen:'denken',golf:'geschick'};
+const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',park:'ruhe',happs:'geschick',wortschatz:'denken',zahlen:'denken',golf:'geschick',minigolf:'geschick'};
 // Reihenfolge im Regal: Bekanntes und Leichtes zuerst. Spiele in Arbeit (WIP) stehen hinten im Regal, bleiben aber spielbar. ohneListe = noch keine Bestenliste.
-const ORDER=['bloecke','steine','perlen','flipper','igel','golf','laternen','happs','sudoku','zahlen','wortgarten','wortschatz','farben','pfeile','murmeln','puzzle','malen','park','bienen3d','hafen3d'];
-const WIP=new Set(['golf']);
+const ORDER=['bloecke','steine','perlen','flipper','igel','minigolf','golf','laternen','happs','sudoku','zahlen','wortgarten','wortschatz','farben','pfeile','murmeln','puzzle','malen','park','bienen3d','hafen3d'];
+const WIP=new Set(['golf','minigolf']);
 // Ohne Eintrag: am Namen erkennen, sonst Gemütlich, damit kein Spiel verschwindet.
 const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball|golf/i.test(g.name+g.id)?'geschick':'ruhe');
 const rankOf=g=>(WIP.has(g.id)?100:0)+(ORDER.includes(g.id)?ORDER.indexOf(g.id):50);
@@ -620,6 +623,8 @@ addEventListener('message',e=>{
   const p=profiles[me];p.progress=p.progress||{};p.scores=p.scores||{};
   // Neues Spiel oder zweites Gerät im Bienenhof: einmal gesammelte Sterne bleiben
   if(d.game==='bienen3d'&&d.save){const a=(p.progress.bienen3d||{}).stars||{},n=d.save.stars=d.save.stars||{};for(const k in a)n[k]=Math.max(+a[k]||0,n[k]||0)}
+  // Golf enthielt anfangs auch Minigolf: gemeinsame Punktzahl nicht übernehmen
+  if(d.game==='golf'&&p.progress.golf&&p.progress.golf.mini)p.scores.golf=0;
   p.progress[d.game]=d.save;p.scores[d.game]=Math.max(scoreOf(p,d.game),+d.score||0);p.t=Date.now();
   saveLocal();push(me);pruefRang();
  }

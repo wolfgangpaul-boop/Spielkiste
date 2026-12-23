@@ -34,7 +34,7 @@ if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');
 if(GAME)document.documentElement.dataset.spiel=GAME;
 // Knopf-Haut je Spiel (Farben und Material in common.css, html[data-skin=…]).
-if(['laternen','bloecke','murmeln','steine','perlen','igel','farben','puzzle','malen','sudoku','wortgarten','wortschatz','zahlen','flipper','pfeile','golf'].includes(GAME))document.documentElement.dataset.skin=GAME;
+if(['laternen','bloecke','murmeln','steine','perlen','igel','farben','puzzle','malen','sudoku','wortgarten','wortschatz','zahlen','flipper','pfeile','golf','minigolf'].includes(GAME))document.documentElement.dataset.skin=GAME;
 // Bühne: das gemalte Bild des Spiels liegt randlos hinter allem (auch hinter Kopf- und Fußleiste).
 // Scene.set(url) wechselt das Bild, Scene.cover(el) sagt, wo das Bild relativ zu einem Element liegt
 // ({x,y,w,h} in CSS-Pixeln), damit ein Spiel Dinge im Bild (z. B. die Uferlinie) treffen kann.
@@ -62,19 +62,20 @@ const OWN={pfeile:['tap','whoosh','bump','pop','ding','win'],farben:['tap','whoo
  flipper:['flip','bumper','bounce','ding','launch','whoosh','brick','cork','tap','win','lose'],steine:['bounce','brick','bump','launch','ding','tap','cork','pop','lose','win'],
  bloecke:['tap','pop','bump','brick','ding','win','lose','cork','flip'],perlen:['flip','tap','bumper','ding','bump','bounce','whoosh','cork','pop','win','lose'],
  murmeln:['flip','bounce','ding','brick','pour','win','lose'],laternen:['pop','bump','win','lose'],sudoku:['pop','cork','bump','ding','win'],malen:['pop'],bienen:['pop','ding'],wortgarten:['pop','bump','ding','win'],park:['pop','bump','ding','win','bumper','brick','bounce','flip'],wortschatz:['pop','bump','ding','win'],zahlen:['tap','brick','ding','bump','launch','bounce','whoosh','pop','cork','win','lose'],hafen:['pop','bump','ding','cork','launch','win'],happs:['pop','bump','ding','launch','win','lose'],golf:['pop','bump','ding','launch','win','lose','flip','brick','bounce','bumper','cork','pour','whoosh']};
-const own=new Set(OWN[GAME]||[]);
+const QUELLE=GAME==='minigolf'?'golf':GAME; // Minigolf teilt sich Klänge und Musik mit Golf
+const own=new Set(OWN[QUELLE]||[]);
 const getA=u=>fetch(u).then(r=>r.ok?r.arrayBuffer():null);
-NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+GAME+'/'+n+'.mp3').catch(()=>null).then(a=>a||getA(BASE+'sfx/'+n+'.mp3')):getA(BASE+'sfx/'+n+'.mp3')).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
+NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+QUELLE+'/'+n+'.mp3').catch(()=>null).then(a=>a||getA(BASE+'sfx/'+n+'.mp3')):getA(BASE+'sfx/'+n+'.mp3')).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
 let mpause=0,mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
 // Zweites Stück im Wechsel (music/<spiel>-2.m4a), nur wo es eines gibt
 const MVER=GAME==='park'?3:2; // hochzählen, wenn Musikdateien neu sind: umgeht alte Zwischenspeicher
 const TWO=['pfeile','farben','puzzle','sudoku','malen','igel','bienen','wortgarten','hafen','zahlen','happs','golf'];let alt=null,araw=null;
 // erst nach dem Start holen, damit es das Laden des Spiels nicht bremst
-if(TWO.includes(GAME))setTimeout(()=>fetch(BASE+'music/'+GAME+'-2.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{}),20000);
+if(TWO.includes(QUELLE))setTimeout(()=>fetch(BASE+'music/'+QUELLE+'-2.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{}),20000);
 const edges=b=>{const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;return[i/b.sampleRate,(j+1)/b.sampleRate]};
 function adec(){if(!araw)return;const a=araw;araw=null;try{ctx.decodeAudioData(a,b=>{const[l,e]=edges(b);alt={b,l,e}},()=>{})}catch(e){}}
 function swap(){if(!alt)return;const o={b:mbuf,l:mLS,e:mLE};mbuf=alt.b;mLS=alt.l;mLE=alt.e;alt=o}
-if(GAME)fetch(BASE+'music/'+GAME+'.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){mraw=a;if(ctx)mdec()}else mpending=false}).catch(()=>{mpending=false});
+if(GAME)fetch(BASE+'music/'+QUELLE+'.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){mraw=a;if(ctx)mdec()}else mpending=false}).catch(()=>{mpending=false});
 function mdec(){if(!mraw||mbuf)return;const a=mraw;mraw=null;try{ctx.decodeAudioData(a,b=>{mbuf=b;mpending=false;
  const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;mLS=i/b.sampleRate;mLE=(j+1)/b.sampleRate;
  if(want){stopSynth();start()}},()=>{mpending=false})}catch(e){mpending=false}}
@@ -158,7 +159,7 @@ const MAT={
 const KNOPF={zahlen:['stein','ruck'],steine:['stahl','klapper'],farben:['glas','schaukel'],malen:['papier','blatt'],wortschatz:['samt','sink'],sudoku:['rahmen','kipp'],puzzle:['puzzle','klick'],
  wortgarten:['blatt','wieg'],perlen:['perle','roll'],flipper:['taster','blitz'],pfeile:['holz','schub'],igel:['holz','kipp'],murmeln:['holz','kipp'],laternen:['laterne','schweb'],bloecke:['stein8','quetsch'],
  // ohne eigene Bewegung: nur der Klang (statt des gemeinsamen „tap“)
- hafen:['planke'],hafen3d:['planke'],bienen:['wabe'],bienen3d:['wabe'],happs:['happ'],golf:['tee','sink'],park:['pfote']};
+ hafen:['planke'],hafen3d:['planke'],bienen:['wabe'],bienen3d:['wabe'],happs:['happ'],golf:['planke','sink'],minigolf:['tee','sink'],park:['pfote']};
 const WEG={ // eigene Eigenschaften scale/rotate/translate, damit sie sich mit vorhandenem CSS nicht beißen
  ruck:[{translate:'0 0'},{translate:'-1.5px 3px'},{translate:'1.5px 3px'},{translate:'-1px 2px'},{translate:'0 0'}],
  klapper:[{rotate:'0deg',translate:'0 0'},{rotate:'-2.5deg',translate:'0 2px'},{rotate:'2deg',translate:'0 2px'},{rotate:'-1deg'},{rotate:'.6deg'},{rotate:'0deg',translate:'0 0'}],

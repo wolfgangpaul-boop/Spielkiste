@@ -1,4 +1,4 @@
-// Meeresgrund in 3D: Bullauge mit Strudel, Quallen, Muscheln, Korallen, Truhe und die Krake (klein oben, groß zu Besuch)
+// Meeresgrund in 3D: Spielplan, Quallen, Schalen, Korallen, Truhe, Schneckenrohr und in der Mitte die große Krake
 (()=>{
 const RP=globalThis.RP,B=RP.b3;if(!B)return;
 const{T,std,col,farbe,index,rohr,dreh,at,mix,cl,sst,rein,netz,glas,licht,M,scene}=B,S=RP.S,TB=RP.T,PI=Math.PI,TAU=PI*2,hyp=Math.hypot;
@@ -17,28 +17,39 @@ B.platteM.onBeforeCompile=s=>{s.uniforms.uZ=zeit;s.vertexShader=s.vertexShader.r
 const haut=(o)=>{const m=std(Object.assign({roughness:.3,metalness:0,envMapIntensity:.75},o));m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','{float f=1.-abs(dot(normalize(vViewPosition),normalize(normal)));outgoingLight+=diffuseColor.rgb*vec3(1.2,.85,.7)*pow(f,2.2)*.8;}\n#include <opaque_fragment>')};return m};
 const gelee=glas('#ff8fd0',.42,{roughness:.1,rand:.6}),geleeR=std({color:0xff5fb0,emissive:0xff3fa0,emissiveIntensity:.55,roughness:.3});
 
-// ---------- Bullauge ----------
-const CX=188,CY=662,BR=61;let wasser,scheibe;
-function bullauge(){B.loch.push([CX,CY,BR]);
- rein(M.gold,at(dreh([[BR-3,-3],[BR-3,2.4],[BR-1,3.8],[BR+6,3.8],[BR+9,2.2],[BR+10,0]],72),CX,0,CY));
- for(let i=0;i<14;i++){const a=i/14*TAU;rein(M.chrom,at(dreh([[0,2],[1.6,1.6],[2.4,0]],10),CX+(BR+3)*Math.cos(a),3.7,CY+(BR+3)*Math.sin(a)))}
- netz(at(farbe(dreh([[BR-2,-70],[BR-2,0]],48),(q,x,y)=>q.set('#0a6a86').multiplyScalar(cl(1+y/75,.15,1))),CX,0,CY),M.lack,{wirf:false});
- // Wassertrichter
- const P=[];for(let i=0;i<=26;i++){const u=i/26,r=mix(3,BR-2,u);P.push([r,-6-58*Math.pow(1-u,2.3)])}
- const m=new T.ShaderMaterial({uniforms:{uZ:zeit,uD:{value:0},uK:{value:0}},vertexShader:`varying vec3 vP;varying vec3 vN;varying vec3 vV;void main(){vP=position;vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vV=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader:`varying vec3 vP;varying vec3 vN;varying vec3 vV;uniform float uD,uK,uZ;
-  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-  void main(){float r=length(vP.xz)/59.,a=atan(vP.z,vP.x);float w=a+uD+2.6*log(r+.06);vec2 q=vec2(cos(w),sin(w));
-   float s=n(q*3.2+vec2(r*5.,0.))*.6+n(q*7.+vec2(0.,r*11.+uZ*.5))*.4;float arm=.5+.5*sin(w*3.+s*2.6);
-   vec3 tief=vec3(.0,.055,.12),mitt=vec3(.0,.36,.48),hell=vec3(.25,.85,.88);vec3 c=mix(tief,mitt,smoothstep(.08,.75,r));c=mix(c,hell,smoothstep(.35,.95,arm)*.55*smoothstep(.1,.5,r));
-   float sch=smoothstep(.62,.9,arm*.6+s*.62);c=mix(c,vec3(.9,1.,1.),sch*smoothstep(.16,.6,r)*.9);
-   vec3 N=normalize(vN+vec3(q.x,0.,q.y)*(s-.5)*.9);float sp=pow(max(0.,dot(reflect(-normalize(vec3(-.4,1.,-.5)),N),vV)),40.);c+=sp*.8;c*=.55+.6*smoothstep(0.,.9,r);c+=vec3(.0,.35,.38)*uK*(.35+.4*arm);
-   gl_FragColor=vec4(c,1.);
-   #include <tonemapping_fragment>
-   #include <colorspace_fragment>
-  }`});
- wasser=netz(dreh(P,72),m,{wirf:false,nimm:false});wasser.position.set(CX,0,CY);const I=wasser.geometry.index;m.side=T.DoubleSide;
- scheibe=netz(new T.CircleGeometry(BR-2,48),glas('#bff4ff',.05,{roughness:.03,rand:.15}),{wirf:false,nimm:false});scheibe.rotation.x=-PI/2;scheibe.position.set(CX,.6,CY);scheibe.renderOrder=2}
+// ---------- Spielplan ----------
+const CX=188,GOLD='#ffd98a';
+B.PFEILE=[['orbL',44,398,-.2,'#ffd23f'],['A',84.5,392,-.08,'#ff5a5f'],['zelt',129,384,-.04,'#ffa62e'],['bank',188,378,0,'#7ee081'],['wheel',256,380,.06,'#ff8fd0'],['B',291.5,392,.08,'#4de3e3'],['orbR',332,398,.2,'#ffd23f']];
+B.PERLEN=[[128,470],[161,492],[215,492],[248,470]];B.XZ=566;
+const riff=new Image();riff.onload=()=>B.neuDruck&&B.neuDruck();riff.src='../art/tiefe/riff.webp';
+B.platte=k=>{const D=RP.druck,W=RP.W,HT=RP.HT,c=document.createElement('canvas');c.width=W*k;c.height=HT*k;const g=c.getContext('2d');g.scale(k,k);
+ const v=g.createLinearGradient(0,0,0,HT);v.addColorStop(0,'#1fb8d8');v.addColorStop(.5,'#0c6fb0');v.addColorStop(1,'#0a2f66');g.fillStyle=v;g.fillRect(0,0,W,HT);
+ if(riff.naturalWidth){const h=W*riff.naturalHeight/riff.naturalWidth;g.drawImage(riff,-6,HT-h*1.12,W+12,h*1.12);const o=g.createLinearGradient(0,0,0,380);o.addColorStop(0,'rgba(6,64,140,.74)');o.addColorStop(.6,'rgba(6,64,140,.5)');o.addColorStop(1,'rgba(6,64,140,0)');g.fillStyle=o;g.fillRect(0,0,W,380)}
+ // Ruhe in der Mitte, damit die Kugel zu sehen ist; unten sandiger Grund
+ let r=g.createRadialGradient(CX,470,30,CX,470,250);r.addColorStop(0,'rgba(4,44,92,.72)');r.addColorStop(.6,'rgba(4,44,92,.4)');r.addColorStop(1,'rgba(4,44,92,0)');g.fillStyle=r;g.fillRect(0,0,W,HT);
+ // Strahlen, die zu den Schüssen führen
+ g.save();g.globalCompositeOperation='screen';for(const[,x,y,,f]of B.PFEILE){const q=g.createLinearGradient(x,y,CX+(x-CX)*.25,640);q.addColorStop(0,f+'38');q.addColorStop(.75,f+'00');g.fillStyle=q;g.beginPath();g.moveTo(x-13,y+8);g.lineTo(x+13,y+8);g.lineTo(CX+(x-CX)*.25+3,650);g.lineTo(CX+(x-CX)*.25-3,650);g.fill()}g.restore();
+ // Sand unter den Flippern
+ r=g.createRadialGradient(CX,830,20,CX,830,240);r.addColorStop(0,'#ffe2a6');r.addColorStop(.45,'rgba(240,182,104,.9)');r.addColorStop(.72,'rgba(190,120,90,.35)');r.addColorStop(1,'rgba(120,80,90,0)');g.fillStyle=r;g.fillRect(0,560,W,HT-560);
+ g.lineCap='round';for(let i=0;i<9;i++){g.strokeStyle=i%2?'rgba(150,84,40,.22)':'rgba(255,246,214,.3)';g.lineWidth=2;g.beginPath();for(let x=20;x<=356;x+=6){const y=690+i*11+5*Math.sin(x*.045+i*1.3)+Math.pow((x-CX)/60,2)*2.4;x===20?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+ const stern=(x,y,R,w,a,b)=>{g.save();g.translate(x,y);g.rotate(w);g.beginPath();for(let i=0;i<10;i++){const q=i*PI/5,e=i%2?R*.42:R;g.lineTo(Math.sin(q)*e,-Math.cos(q)*e)}g.closePath();g.lineJoin='round';g.lineWidth=R*.42;g.strokeStyle='#4a1a2a';g.stroke();g.lineWidth=R*.28;g.strokeStyle=a;g.stroke();g.fillStyle=a;g.fill();g.fillStyle=b;for(let i=0;i<5;i++){const q=i*TAU/5;for(const e of[.25,.5,.75]){g.beginPath();g.arc(Math.sin(q)*R*e,-Math.cos(q)*R*e,R*.07,0,TAU);g.fill()}}g.restore()};
+ stern(158,724,13,.3,'#ff6f4a','#ffd9a0');stern(226,738,9,-.4,'#ffb03a','#fff0c0');
+ // Strudel-Zeichen in der Mitte mit goldenem Tau
+ g.save();g.translate(CX,452);g.fillStyle='rgba(3,34,74,.75)';g.beginPath();g.arc(0,0,27,0,TAU);g.fill();for(let a=0;a<3;a++){g.strokeStyle='#7fe9ee';g.lineWidth=5;g.beginPath();for(let t=0;t<=30;t++){const w=a*TAU/3+t*.1,q=3+t*.68;g.lineTo(q*Math.cos(w),q*Math.sin(w))}g.stroke()}g.lineWidth=5;g.strokeStyle='#6a3a10';g.beginPath();g.arc(0,0,28.5,0,TAU);g.stroke();g.lineWidth=3.4;g.strokeStyle=GOLD;g.stroke();g.lineWidth=1.2;g.strokeStyle='#a8691c';for(let i=0;i<40;i++){const w=i/40*TAU;g.beginPath();g.moveTo(27*Math.cos(w),27*Math.sin(w));g.lineTo(30*Math.cos(w+.09),30*Math.sin(w+.09));g.stroke()}g.restore();
+ // Perlenbogen
+ g.strokeStyle='rgba(255,217,138,.55)';g.lineWidth=1.6;g.beginPath();g.arc(CX,432,69,.25,PI-.25);g.stroke();
+ for(const[id,x,y,rot,f]of B.PFEILE)D.insert(g,'arrow',x,y,f,false,{rot,s:.8});
+ B.PERLEN.forEach(([x,y],i)=>{D.insert(g,'dot',x,y,D.P.rideCols[i],false,{r:14});g.globalAlpha=.75;D.icon(g,i,x,y,'#fff');g.globalAlpha=1});
+ for(let i=2;i<=6;i++){D.insert(g,'dot',148+(i-2)*20,B.XZ,D.C.gold,false,{r:7.5});D.label(g,i+'x',148+(i-2)*20,B.XZ+.5,{size:8,col:'#ffe9b8',lw:2,sp:0})}
+ D.insert(g,'dot',CX,HT-134,'#7ee081',false,{r:11});for(const x of[26,350])D.insert(g,'dot',x,HT-208,D.C.red,false,{r:8});TB.lanes.forEach(l=>D.insert(g,'dot',l.x,l.y+26,D.C.gold,false,{r:7}));
+ for(const[t,x,y,s]of[['WELLE',84.5,420,8],['TRUHE',129,411,8],['KRAKE',CX,406,9],['ROHR',291.5,420,8]])D.label(g,t,x,y,{size:s,col:'#fff3d2',stroke:'rgba(2,24,56,.9)',lw:3});
+ g.fillStyle='#0a2440';g.fillRect(368,150,30,HT);return c};
+const blink=(f,p=0)=>((B.uhr*f+p)%1)<.5;
+B.lit=(k,i)=>{const G=RP.G,m=G.mode&&RP.MODES[G.mode.i].id;if(k!=='shot')return RP.druck.lit(k,i);if(G.target===i)return blink(5)?1:.15;
+ if(i==='zelt')return G.mb?(blink(3,.5)?1:.2):G.lose||G.zelt&&!G.mode?(blink(1.6)?1:.2):0;
+ if(i==='bank')return G.lock?(blink(4)?1:.1):m==='riesenrad'?(blink(2)?1:.3):G.mb?0:.55;
+ if(i==='A'||i==='B'){if(G.mb)return blink(3,i==='A'?0:.5)?1:.2;if(S.time<G.inT[i==='A'?1:0])return 1;if(m==='achterbahn')return blink(2)?1:.3}
+ if(m==='karussell'&&(i==='wheel'||i==='orbR'||i==='orbL'))return blink(2)?1:.3;return G.state==='plunge'?.25+.75*Math.pow(.5+.5*Math.sin(B.uhr*3-B.PFEILE.findIndex(p=>p[0]===i)*.8),4):.42};
 
 // ---------- Quallen ----------
 const quallen=[];
@@ -56,55 +67,48 @@ function quallenBau(){for(const b of S.bumpers){const g=new T.Group(),r=b.r;
 function schale(R0,wolb){const g=new T.BufferGeometry(),P=[],I=[],C=[],nu=60,nv=14,q=new T.Color();for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=i/nu,v=j/nv,a=mix(-1.12,1.12,u),rip=Math.abs(Math.sin(u*PI*9)),rr=R0*v*(1+.045*(rip-.5)*v)*(1-.1*Math.pow(Math.abs(a)/1.12,3)),h=wolb*Math.sin(Math.pow(v,.75)*PI*.62)*Math.cos(a*.95)+rip*1.05*v;P.push(Math.sin(a)*rr*1.12,h,-R0*.45+Math.cos(a)*rr*1.05);
   q.set('#fff3e6').lerp(col('#ff9db4'),.25+.6*sst(.1,.9,v)*(1-rip*.55)).lerp(col('#d9568f'),(1-sst(0,.2,v))*.6);C.push(q.r,q.g,q.b)}
  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+1,c=a+nv+1,d=c+1;I.push(a,b,c,b,d,c)}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return g}
-const muscheln=[],schalM=std({vertexColors:true,roughness:.25,metalness:.12,envMapIntensity:1.1,side:T.DoubleSide});
+const schalM=std({vertexColors:true,roughness:.25,metalness:.12,envMapIntensity:1.1,side:T.DoubleSide});
 const perlM=()=>std({color:0xfdf4f2,roughness:.12,metalness:.35,envMapIntensity:1.5,emissive:0xff8fd0,emissiveIntensity:0});
-function muschelnBau(){for(const q of S.gondolas){const g=new T.Group(),r=q.r*1.42;netz(dreh([[r*.7,0],[r*.7,2],[r*.55,3]],24),M.gold,{in:g});
- const u=netz(schale(r,-4.5),schalM,{in:g});u.position.set(0,7,0);const o=new T.Group();o.position.set(0,7,-r*.42);g.add(o);const os=netz(schale(r,5),schalM,{in:o});os.position.set(0,0,r*.42);o.rotation.x=-1.15;
- const pe=netz(new T.SphereGeometry(q.r*.52,24,18),perlM(),{in:g});pe.position.set(0,q.r*.52+5,r*.12);scene.add(g);muscheln.push({q,g,o,pe,auf:0})}}
+B.schalen=drops=>{TB.drops.forEach((d,i)=>{const g=new T.Group(),q=netz(schale(19,5),schalM,{in:g});q.scale.y=-1;q.rotation.x=-PI/2-.62;q.position.set(0,12,3);netz(new T.SphereGeometry(3.4,16,12),M.gold,{in:g}).position.set(0,3,3);g.position.set(d.x,0,340);scene.add(g);drops.push(g)})};
 
 // ---------- Korallen, Seegras, Steine ----------
-function koralle(x,z,h,c1,c2,n=7,gross=1){const A=col(c1),Z=col(c2),fc=(q,X,y)=>q.copy(A).lerp(Z,sst(h*.35,h*1.05,y));
- rein(M.matt,at(new T.SphereGeometry(h*.26*gross,14,10),x,h*.08,z),c1);
- for(let i=0;i<n;i++){const a=i/n*TAU+rnd()*.5,l=h*(i%2?.72:1)*(.85+rnd()*.3),sp=h*.42*gross*(i%2?1:.55),P=[];for(let j=0;j<=6;j++){const u=j/6;P.push([x+Math.cos(a)*sp*Math.pow(u,.8)+Math.sin(u*5+i)*.5,1+l*u,z+Math.sin(a)*sp*Math.pow(u,.8)])}
+function koralle(x,z,h,c1,c2,n=7,gross=1){const A=col(c1),Z=col(c2),fc=(q,X,y)=>q.copy(A).lerp(Z,sst(h*.35,h*1.05,y-(B.hebe||0)));
+ const y0=B.hebe||0;rein(M.matt,at(new T.SphereGeometry(h*.26*gross,14,10),x,y0+h*.08,z),c1);
+ for(let i=0;i<n;i++){const a=i/n*TAU+rnd()*.5,l=h*(i%2?.72:1)*(.85+rnd()*.3),sp=h*.42*gross*(i%2?1:.55),P=[];for(let j=0;j<=6;j++){const u=j/6;P.push([x+Math.cos(a)*sp*Math.pow(u,.8)+Math.sin(u*5+i)*.5,y0+1+l*u,z+Math.sin(a)*sp*Math.pow(u,.8)])}
   rein(M.matt,rohr(P,u=>h*.105*(1-.25*u),8),fc);const e=P[6];rein(M.matt,at(new T.SphereGeometry(h*.125,10,8),e[0],e[1],e[2]),c2)}}
-function stein(x,z,r,c='#5b7f86'){const g=new T.IcosahedronGeometry(r,2),p=g.attributes.position,w=rnd()*9;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),k=1+.13*Math.sin(X/r*3+w)+.1*Math.sin(Z/r*4+w*2)+.08*Math.sin(Y/r*5);p.setXYZ(i,X*k,Y*k*.62,Z*k)}g.computeVertexNormals();rein(M.matt,at(g,x,r*.3,z),(q,X,Y,Z,n)=>q.set(c).multiplyScalar(.62+.5*Math.max(0,n)))}
-function gras(x,z,h,c='#2fbf8a'){for(let k=0;k<4;k++){const P=[],w=rnd()*6,a=rnd()*TAU,ox=(rnd()-.5)*7,oz=(rnd()-.5)*6;for(let i=0;i<=8;i++){const u=i/8;P.push([x+ox+Math.sin(u*4+w)*3*u+Math.cos(a)*u*6,h*(.7+.1*k)*u,z+oz+Math.cos(u*3+w)*2*u])}rein(M.lack,rohr(P,u=>1.7*(1-u*.85),6),(q,X,y)=>q.set('#0f6f63').lerp(col(c),sst(0,h,y)))}}
-function schmuck(){for(const p of TB.pins)B.pfosten(p.x,p.y,5);
- // Randstreifen außerhalb der Bauchwände
- for(const[x,z,h,a,b]of[[8,520,22,'#d8426c','#ffb0bf'],[24,552,15,'#e08b2e','#ffe19a']])koralle(x,z,h,a,b,8);}
+function stein(x,z,r,c='#5b7f86'){const g=new T.IcosahedronGeometry(r,2),p=g.attributes.position,w=rnd()*9;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),k=1+.13*Math.sin(X/r*3+w)+.1*Math.sin(Z/r*4+w*2)+.08*Math.sin(Y/r*5);p.setXYZ(i,X*k,Y*k*.62,Z*k)}g.computeVertexNormals();rein(M.matt,at(g,x,(B.hebe||0)+r*.3,z),(q,X,Y,Z,n)=>q.set(c).multiplyScalar(.62+.5*Math.max(0,n)))}
+function gras(x,z,h,c='#2fbf8a'){for(let k=0;k<4;k++){const P=[],w=rnd()*6,a=rnd()*TAU,ox=(rnd()-.5)*7,oz=(rnd()-.5)*6;for(let i=0;i<=8;i++){const u=i/8;P.push([x+ox+Math.sin(u*4+w)*3*u+Math.cos(a)*u*6,(B.hebe||0)+h*(.7+.1*k)*u,z+oz+Math.cos(u*3+w)*2*u])}rein(M.lack,rohr(P,u=>1.7*(1-u*.85),6),(q,X,y)=>q.set('#0f6f63').lerp(col(c),sst(0,h,y-(B.hebe||0))))}}
+// Kunststoffplatten über den Inseln, darauf Korallen und Steine
+function insel(P,h,c){const s=new T.Shape();P.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));s.lineTo(P[0][0],P[0][1]);const g=new T.ExtrudeGeometry(s,{depth:2.4,bevelEnabled:true,bevelSize:1,bevelThickness:1,bevelSegments:3});g.applyMatrix4(new T.Matrix4().makeRotationX(PI/2));g.translate(0,h+2.4,0);rein(M.lack,g,c)}
+function schmuck(){const h=B.H,K=[['#d8426c','#ffb8c4'],['#e08b2e','#ffe19a'],['#7a4fd0','#d9b8ff'],['#18a79a','#b6fff0']];
+ for(const s of[0,1]){const m=x=>s?376-x:x;insel([[1,352],[8,352],[32,410],[32,428],[8,484],[1,484]].map(p=>[m(p[0]),p[1]]),h,'#0c5f7a');
+  const auf=(f)=>{const y0=h+2;const z=B.hebe;B.hebe=y0;f();B.hebe=z};
+  for(const[x,z,l,f]of[[11,388,17,0],[20,416,22,1],[11,444,18,2]])auf(()=>koralle(m(x),z,l,...K[(f+s*2)%4],8));auf(()=>stein(m(8),466,8));auf(()=>gras(m(8),368,22))}
+ // Boden der Lagune
+ for(const[x,z,l,f]of[[118,262,19,2],[62,238,16,1]])koralle(x,z,l,...K[f],8);koralle(256,238,0.01,...K[0],3);koralle(302,254,16,...K[0],8);
+ stein(126,274,9);gras(300,300,24);gras(112,286,18)}
 
 // ---------- Schatztruhe ----------
 let truheL=0;
-function truhe(){const x=17,z=611,holz='#9a5a2c',f=(q,X,Y,Z)=>q.set(Math.sin(Y*2.1)>.55?'#6f3d1a':holz);const g0=[],put=(g,c,m=M.lack)=>{at(g,0,0,0,0,PI/2+.12);at(g,x,0,z);rein(m,g,c)};
+function truhe(){const x=129,z=286,holz='#9a5a2c',f=(q,X,Y,Z)=>q.set(Math.sin(Y*2.1)>.55?'#6f3d1a':holz);const g0=[],put=(g,c,m=M.lack)=>{at(g,0,0,0,0,0,0,.74);at(g,x,21,z);rein(m,g,c)};
  put(at(new T.RoundedBoxGeometry(46,17,27,2,2),0,8.5,0),f);
  const de=new T.CylinderGeometry(13.5,13.5,46,24,1,false,0,PI);at(de,0,0,0,0,0,PI/2);at(de,0,20,-11,-.75);put(de,f);
  for(const k of[-17,0,17]){put(at(new T.RoundedBoxGeometry(4,18,28.6,2,1),k,8.7,0),'#fff',M.gold);const t=new T.TorusGeometry(13.9,1.5,8,20,PI);at(t,0,0,0,0,PI/2);at(t,k,20,-11,-.75);put(t,'#fff',M.gold)}
  for(let i=0;i<46;i++){const a=rnd()*38-19,b=rnd()*18-9,y=17+3.5*(1-Math.abs(a)/22)+rnd()*2.5;if(i%5===0)put(at(new T.SphereGeometry(2.7,12,10),a,y+1,b),'#fff6f2',M.perl);else put(at(new T.CylinderGeometry(3,3,.9,14),a,y,b,rnd()*.9-.45,0,rnd()*.9-.45),'#fff',M.gold)}
- // Eingang in der Wand
- const s=TB.scoops[0];rein(M.dunkel,at(new T.CylinderGeometry(12,12,.6,28),s.x-4,.5,s.y));rein(M.gold,at(new T.TorusGeometry(12.6,1.7,10,30),s.x-4,1.2,s.y,PI/2))}
-// ---------- Muschelhöhle hinter den Buchstaben ----------
-let hoehle;
-function bude(){const s=TB.scoops[1];rein(M.dunkel,at(new T.CylinderGeometry(13,13,.6,30),s.x,.5,s.y));rein(M.gold,at(new T.TorusGeometry(13.6,1.6,10,34),s.x,1.1,s.y,PI/2));
- hoehle=new T.Group();const g=netz(schale(31,11),schalM,{in:hoehle});g.position.set(0,0,14);hoehle.position.set(168,5,388);hoehle.rotation.set(-1.2,0,0);scene.add(hoehle);
- for(const[x,z]of[[140,384],[200,408],[146,372]]){const p=netz(new T.SphereGeometry(4.2,18,14),perlM(),{});p.position.set(x,4.5,z)}}
-
+ rein(M.dunkel,at(new T.CylinderGeometry(13,13,.6,28),129,.5,312));rein(M.gold,at(new T.TorusGeometry(13.4,1.7,10,30),129,1.2,312,PI/2))}
 // ---------- Nautilus: großes Schneckenhaus über der Windung der blauen Bahn, die Kugel taucht hinein und kommt vorn heraus ----------
 let nautilus;function nautilusBau(){const N=150,win=2.35*TAU,P=[],rf=u=>1.6+17*Math.pow(u,1.55);for(let i=0;i<=N;i++){const u=i/N,a=-.35-win*(1-u),q=1+25*Math.pow(u,1.45);P.push([Math.cos(a)*q,9*(1-u),Math.sin(a)*q])}
  const g=rohr(P,rf,26),m=27;const cr=col('#fff0d8'),br=col('#c4431f'),go=col('#f0a94a');farbe(g,(c,x,y,z,n,i)=>{const u=Math.floor(i/m)/N,j=(i%m)/26*TAU,st=Math.sin(Math.pow(u,1.15)*64+Math.sin(j)*1.1);c.copy(cr).lerp(go,.25+.2*Math.sin(j));c.lerp(br,sst(.05,.4,st)*sst(1,.72,u)*(.55+.45*Math.sin(j)))});
  nautilus=new T.Group();const h=netz(g,M.perl,{in:nautilus});h.scale.y=.82;
  const e=P[N],w=-.35+PI/2;const ri=netz(new T.TorusGeometry(rf(1),1.7,10,34),M.gold,{in:nautilus});ri.position.set(e[0],e[1],e[2]);ri.rotation.y=-w+PI/2;ri.scale.y=.82;const du=netz(new T.CircleGeometry(rf(1)-.4,30),M.dunkel,{in:nautilus,wirf:false});du.position.copy(ri.position);du.rotation.y=-w+PI/2;du.scale.y=.82;
- nautilus.position.set(322,80,430);nautilus.rotation.y=-1.35;scene.add(nautilus)}
+ nautilus.position.set(322,66,164);nautilus.rotation.y=-1.35;nautilus.scale.setScalar(.95);scene.add(nautilus)}
 
 // ---------- Tiefenmesser rechts, Perlenziele, Drehschild ----------
-let saeule,glocke,schildR;const ziele=[];
-function anzeigen(){const l=TB.lukas,x=l.tx,z0=l.ty0,z1=l.ty1,L=z0-z1;const gl=glas('#c9fbff',.16,{rand:.7});const g=new T.CapsuleGeometry(5.4,L-6,8,20);at(g,x,9,(z0+z1)/2,PI/2);rein(gl,g);
- const f=new T.CylinderGeometry(3.7,3.7,1,16);at(f,0,.5,0);saeule=netz(f,std({color:0xffb347,emissive:0xff6a3a,emissiveIntensity:.9,roughness:.3}),{wirf:false});saeule.rotation.x=-PI/2;saeule.position.set(x,9,z0-4);
- for(const z of[z0,(z0+z1)/2,z1])rein(M.gold,at(new T.TorusGeometry(6,1.3,8,22),x,9,z,0,0,0));
- glocke=netz(dreh([[0,11],[2.4,10.6],[5,8.4],[6.2,4],[8.6,1],[9,0]],26),M.gold);glocke.position.set(x,7,z1-15);glocke.rotation.x=.35;
- {const P=[[l.ax,10,l.ay],[l.bx,10,l.by]];rein(M.gummi,rohr([0,.25,.5,.75,1].map(u=>[mix(P[0][0],P[1][0],u),10,mix(P[0][2],P[1][2],u)]),4.6,12))}
+let schildR;const ziele=[];
+function anzeigen(){
  for(const t of TB.shoot){const g=new T.Group(),dx=188-t.x,nx=Math.sign(dx);const nn=t.s,tx=nn.bx-nn.ax,tz=nn.by-nn.ay,ll=hyp(tx,tz);let ax=-tz/ll,az=tx/ll;if(ax*nx<0){ax=-ax;az=-az}g.position.set(t.x+ax*3,13,t.y+az*3);g.rotation.y=Math.atan2(ax,az);
   const ri=netz(new T.TorusGeometry(7,2,10,26),M.gold,{in:g});const m=perlM();m.color=col('#eafffb');m.emissive=col('#35ffb0');const p=netz(new T.SphereGeometry(5.6,20,16),m,{in:g});p.scale.z=.6;p.position.z=.6;g.rotation.x=0;scene.add(g);ziele.push({g,m,t})}
- schildR=new T.Group();const pl=netz(farbe(new T.RoundedBoxGeometry(26,18,1.6,3,.7),'#e5382f'),M.lack,{in:schildR});const e=netz(new T.TorusGeometry(5,1.3,8,18),M.gold,{in:schildR});e.position.z=.9;schildR.position.set(29,19,330);scene.add(schildR);rein(M.chrom,rohr([[12,2,330],[12,19,330],[29,19,330],[46,19,330],[46,2,330]],1.1,6))}
+ schildR=new T.Group();const pl=netz(farbe(new T.RoundedBoxGeometry(26,18,1.6,3,.7),'#e5382f'),M.lack,{in:schildR});const e=netz(new T.TorusGeometry(5,1.3,8,18),M.gold,{in:schildR});e.position.z=.9;schildR.position.set(29,19,300);scene.add(schildR);rein(M.chrom,rohr([[12,2,300],[12,19,300],[29,19,300],[46,19,300],[46,2,300]],1.1,6))}
 
 // ---------- Krake ----------
 // Form des Kopfes als Strahl aus der Mitte: großer Mantel, eingezogene Stirn, breites Gesicht
@@ -145,7 +149,7 @@ class Krake{constructor(gr,arme,opt={}){this.gr=gr;const g=this.g=new T.Group(),
  this.arme=arme.map((a,i)=>new Arm(g,a.w0*1,a.w1,a.n||44));scene.add(g);this.f=-1;this.bl=2}
  gesicht(f){if(f===this.f)return;this.f=f;this.mund.forEach((m,i)=>m.visible=i===f);for(const a of this.aug){const z=f===2;a.a.visible=!z;a.lb.visible=z}}
  blick(tx,tz,x,z,dt,lid){const dx=cl((tx-x)/170,-1,1),dy=cl((z-tz)/170,-1,1);this.lx=mix(this.lx||0,dx,Math.min(1,dt*7));this.ly=mix(this.ly||0,dy,Math.min(1,dt*7));this.bl-=dt;let zu=0;if(this.bl<.16)zu=Math.sin(cl(this.bl/.16,0,1)*PI);if(this.bl<=0)this.bl=1.6+Math.random()*3.4;
-  for(const a of this.aug){a.au.rotation.set(-this.ly*.42,this.lx*.5,0);const f=this.f,o=f===0?-.2:f===3?-1.05:-.55;a.lo.rotation.x=mix(o,.3,zu);a.lu.rotation.x=mix(f===1?.42:f===3?1:.72,.3,zu);a.lo.rotation.z=f===0?a.q*.3:0;const by=f===0?-.05:f===3?.12:.05;a.b.position.y=mix(a.b.position.y,a.by+by,.2);a.b.rotation.z=mix(a.b.rotation.z,f===0?a.q*.42:a.q*-.14,.2)}}}
+  for(const a of this.aug){a.au.rotation.set(-this.ly*.42,this.lx*.5,0);const f=this.f,o=f===0?-.2:f===3?-1.05:-.55;zu=Math.max(zu,lid||0);a.lo.rotation.x=mix(o,.5,zu);a.lu.rotation.x=mix(f===1?.42:f===3?1:.72,.36,zu);a.lo.rotation.z=f===0?a.q*.3:0;const by=f===0?-.05:f===3?.12:.05;a.b.position.y=mix(a.b.position.y,a.by+by,.2);a.b.rotation.z=mix(a.b.rotation.z,f===0?a.q*.42:a.q*-.14,.2)}}}
 // Ein Arm: Schlauch, der jedes Bild neu gelegt wird, unten heller, mit zwei Reihen Saugnäpfen
 const napfG=()=>at(dreh([[.15,.1],[.5,.12],[.72,.5],[1,.42],[1.02,.1],[.8,0]],14),0,0,0);let napfM,armM;
 class Arm{constructor(g,w0,w1,n){this.w0=w0;this.w1=w1;this.n=n;const k=this.kr=14,m=k+1,V=(n+1)*m,I=[],C=new Float32Array(V*3),q=new T.Color();this.P=new Float32Array(V*3);this.N=new Float32Array(V*3);
@@ -162,44 +166,41 @@ class Arm{constructor(g,w0,w1,n){this.w0=w0;this.w1=w1;this.n=n;const k=this.kr=
    if(i>=3&&i<n-1&&i%2===1&&si<this.sn-1)for(const e of[-.42,.42]){const w=-PI/2+ro+e,cc=Math.cos(w),ss=Math.sin(w);this.Y.set(nx*cc+bx*ss,by*ss,nz*cc+bz*ss);this.X.set(tx,ty,tz);this.Z.crossVectors(this.X,this.Y);const s=Math.max(.02,r*.3);this.m.makeBasis(this.X.clone().multiplyScalar(s),this.Y.clone().multiplyScalar(s),this.Z.clone().multiplyScalar(s));this.m.setPosition(b[0]+this.Y.x*r*.93,b[1]+this.Y.y*r*.93,b[2]+this.Y.z*r*.93);this.s.setMatrixAt(si++,this.m)}}
   this.s.count=si;this.s.instanceMatrix.needsUpdate=true;this.h.attributes.position.needsUpdate=true;this.h.attributes.normal.needsUpdate=true}}
 
-let klein,gross,greif;const HUB=TB.wheel;
-function kraken(){hautKarte();augeKarte();klein=new Krake(25,Array.from({length:4},()=>({w0:7,w1:2.6,n:30})));klein.g.position.set(HUB.x,0,HUB.y);
- gross=new Krake(47,[...Array.from({length:4},()=>({w0:15,w1:3.4,n:52})),...Array.from({length:4},()=>({w0:14,w1:3,n:36}))]);gross.g.position.set(CX,0,CY);gross.g.visible=false;greif=new Arm(gross.g,13,4,40);
- rein(M.gold,at(dreh([[17,1],[18,3],[21,4.4],[24,3],[24,0]],44),HUB.x,0,HUB.y));rein(M.dunkel,at(new T.CylinderGeometry(17.5,17.5,.6,32),HUB.x,.5,HUB.y))}
+let gross;const KR=TB.krake,KZ=KR.y-2;
+function kraken(){hautKarte();augeKarte();gross=new Krake(41,Array.from({length:8},(_,i)=>({w0:i<4?14:12,w1:3,n:40})));gross.g.position.set(KR.x,0,KZ);
+ rein(M.dunkel,at(new T.CylinderGeometry(15,15,.6,30),KR.x,.5,KR.y+36))}
 // Das kleine Loch, in dem die Kugel bei der Krake verschwindet, sitzt vor ihr
 const ziel=(x,z)=>{let b=null,d=1e9;for(const q of S.balls)if(q.st!=='lost'){const e=hyp(q.x-x,q.y-z);if(e<d){d=e;b=q}}return b||{x:188,y:900}};
 
 // ---------- Luftblasen ----------
-let blasen,BL;function blasenBau(){const n=30;blasen=new T.InstancedMesh(new T.SphereGeometry(1,12,9),glas('#dffcff',.1,{rand:.9}),n);blasen.frustumCulled=false;blasen.renderOrder=7;scene.add(blasen);BL=Array.from({length:n},()=>({x:20+rnd()*340,z:rnd()*1100,y:rnd()*120,s:1.4+rnd()*2.6,p:rnd()*TAU,v:.6+rnd()}))}
+let blasen,BL;function blasenBau(){const n=30;blasen=new T.InstancedMesh(new T.SphereGeometry(1,12,9),glas('#dffcff',.1,{rand:.9}),n);blasen.frustumCulled=false;blasen.renderOrder=7;scene.add(blasen);BL=Array.from({length:n},()=>({x:20+rnd()*340,z:rnd()*RP.HT,y:rnd()*120,s:1.4+rnd()*2.6,p:rnd()*TAU,v:.6+rnd()}))}
 
 for(const m of[schalM])B.belicht(m);
-B.TH.schlBild=(g,w,h)=>{const b=RP.druck.boden;g.fillStyle='#062c3c';g.fillRect(0,0,w,h);if(b){g.save();g.translate(w/2,h*.62);g.rotate(-.35);g.drawImage(b,0,70,430,290,-66,-62,150,101);g.restore()}const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(3,30,46,.75)');q.addColorStop(.4,'rgba(3,30,46,0)');g.fillStyle=q;g.fillRect(0,0,w,h);g.strokeStyle='#ffcf6b';g.lineWidth=1.3;g.beginPath();g.moveTo(3,10);g.lineTo(3,92);g.lineTo(41,107);g.closePath();g.stroke()};
-B.tisch=()=>{bullauge();quallenBau();muschelnBau();schmuck();truhe();bude();nautilusBau();anzeigen();kraken();blasenBau()};
-const mB=new T.Matrix4();
-B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;const K=RP.gast||{ph:'weg',k:0,charge:0,need:1,spin:t*.3,arms:[],face:0,wob:0},da=K.ph!=='weg'&&K.k>.01;B.dunkel=mix(B.dunkel,da&&K.ph!=='lacht'?.5:0,Math.min(1,dt*3));if(K.ph==='lacht'&&K._p!=='lacht')B.show('blitz',1.6);if(K.ph!==K._p&&K._p==='weg')B.show('hoch',1.8);K._p=K.ph;
- // Strudel
- const la=da?1:Math.min(1,K.charge/K.need);wasser.material.uniforms.uD.value=K.spin;wasser.material.uniforms.uK.value=la;wasser.position.y=da?Math.min(4,K.k*9)-1:0;wasser.scale.y=da?1-.93*K.k:1;scheibe.visible=!da;
- if(la>.3)licht('#4de3e3',CX,1.5,CY,120,(la-.3)*.5*(.8+.2*Math.sin(t*6)),true);
+B.TH.schlBild=(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#ff9a3c');q.addColorStop(1,'#f0452f');g.fillStyle=q;g.fillRect(0,0,w,h);g.save();g.translate(2,96);for(let i=0;i<7;i++){g.fillStyle=i%2?'rgba(255,236,180,.55)':'rgba(255,255,255,.12)';g.beginPath();g.moveTo(0,0);g.arc(0,0,120,-PI/2+i*.2,-PI/2+i*.2+.2);g.fill()}g.restore();g.strokeStyle='#fff0c4';g.lineWidth=2;g.beginPath();g.moveTo(5,14);g.lineTo(5,91);g.lineTo(39,105);g.closePath();g.stroke()};
+// Rückwand mit dem Namen des Tisches
+function rueckwand(){const w=RP.W+30,h=250,s=B.schild(w,h,(g)=>{},3),g=s.g,mal=()=>{const v=g.createLinearGradient(0,0,0,h);v.addColorStop(0,'#0a3d78');v.addColorStop(1,'#1fb4d4');g.fillStyle=v;g.fillRect(0,0,w,h);if(riff.naturalWidth)g.drawImage(riff,0,0,720,419,0,0,w,h);
+  g.font='900 46px Spielschrift,serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=11;g.strokeStyle='#062a4c';g.strokeText('Meeresgrund',w/2,h-42);const q=g.createLinearGradient(0,h-64,0,h-20);q.addColorStop(0,'#fff6cf');q.addColorStop(.5,'#ffd057');q.addColorStop(1,'#f08a2a');g.fillStyle=q;g.fillText('Meeresgrund',w/2,h-42);s.t.needsUpdate=true};
+ mal();riff.addEventListener('load',mal);if(document.fonts)document.fonts.ready.then(mal);
+ const m=new T.MeshBasicMaterial({map:s.t,toneMapped:false}),q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.set(RP.W/2,h/2,-9);scene.add(q);B.wandM=m;
+ rein(M.chrom,at(new T.RoundedBoxGeometry(w+6,5,6,3,2),RP.W/2,h+1,-9))}
+B.tisch=()=>{quallenBau();schmuck();truhe();nautilusBau();anzeigen();kraken();blasenBau();rueckwand()};
+const mB=new T.Matrix4();let kitz=0,ruck=0,friss=0,spuck=0,wachS=0,schl=1;
+RP.fxHook=n=>{if(n==='kitzel'){kitz=.9;ruck=1}else if(n==='wach')B.show('hoch',1.8);else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1}};
+B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;B.dunkel=mix(B.dunkel,friss>0?.45:0,Math.min(1,dt*4));
  // Quallen pulsieren; ein Treffer lässt sie aufleuchten und zusammenzucken
- quallen.forEach((q,i)=>{const b=q.b,f=b.flash,p=Math.sin(t*2.2+i*2);q.g.position.set(b.x,0,b.y);const s=1+f*.16;q.dom.scale.set(s+.025*p,1-f*.24-.04*p,s+.025*p);q.dom.position.y=13+p*.8;q.kern.material.emissiveIntensity=.6+.2*p+f*2.6;licht('#ff6fc0',b.x,1.2,b.y,b.r*2.5,.32+.08*p,true);if(f>.02){licht('#ff8fd0',b.x,1.4,b.y,115,f*.7,true);licht('#ffd0ec',b.x,24,b.y+4,34,f*.8)}});
- // Muscheln
- for(const m of muscheln){const q=m.q;m.g.position.set(q.x,0,q.y);const z=q.lit?1:q.flash>.3?.2:.45;m.auf+=(z-m.auf)*Math.min(1,dt*6);m.o.rotation.x=-.55-m.auf*.85;m.pe.material.emissiveIntensity=(q.lit?.55+.2*Math.sin(t*6+q.k):0)+q.flash;if(q.lit||q.flash>.02)licht('#ff8fd0',q.x,14,q.y+3,26,Math.max(q.flash,q.lit?.45:0))}
- // Ziele, Schild, Tiefenmesser
+ quallen.forEach((q,i)=>{const b=q.b,f=b.flash,p=Math.sin(t*2.2+i*2);q.g.position.set(b.x,0,b.y);const s=1+f*.16;q.dom.scale.set(s+.025*p,1-f*.24-.04*p,s+.025*p);q.dom.position.y=13+p*.8;q.kern.material.emissiveIntensity=.6+.2*p+f*2.6;licht('#ff6fc0',b.x,1.2,b.y,b.r*2.3,.3+.08*p,true);if(f>.02){licht('#ff8fd0',b.x,1.4,b.y,105,f*.7,true);licht('#ffd0ec',b.x,24,b.y+4,34,f*.8)}});
  for(const z of ziele){const on=G.shoot[z.t.i];z.m.emissiveIntensity=mix(z.m.emissiveIntensity,on?1:0,Math.min(1,dt*10));if(on)licht('#35ffb0',z.g.position.x,14,z.g.position.z,24,.5)}
- schildR.rotation.x=G.spinA||0;{const l=TB.lukas,h=G.lukH||0;saeule.scale.y=Math.max(2,(l.ty0-l.ty1-6)*h);if(h>=.98){licht('#ffd76a',l.tx,16,l.ty1-14,44,.9);glocke.rotation.z=.25*Math.sin(t*30)}else glocke.rotation.z*=.9}
- {const z=G.zelt&&!G.mode?.5+.4*Math.sin(t*4):.18;licht('#ffd76a',22,24,612,40,z)}hoehle.rotation.x=mix(hoehle.rotation.x,G.lose?-1.0:-1.35,Math.min(1,dt*4));if(G.lose)licht('#ff9fd0',170,8,412,40,.6+.2*Math.sin(t*5));
- {const k=S.balls.some(b=>b.st==='ride'&&b.ramp&&b.ramp.id==='B');nautilus.k=mix(nautilus.k||0,k?1:0,Math.min(1,dt*9));const q=1+.05*nautilus.k*Math.sin(t*24);nautilus.scale.set(q,2-q,q)}
- // kleine Krake oben, solange sie nicht unten zu Besuch ist
- klein.g.visible=!da;if(!da){const b=ziel(HUB.x,HUB.y),l=G.lock;klein.gesicht(l?3:S.gondolas.every(q=>q.lit)?2:G.bumpF>0?1:0);klein.blick(b.x,b.y,HUB.x,HUB.y,dt);klein.k.position.y=15+Math.sin(t*1.8)*.7;klein.k.rotation.z=.06*Math.sin(t*1.3);
-  if(l)licht('#6fd8ff',HUB.x,30,HUB.y+6,52,.5+.35*Math.sin(t*8));
-  S.gondolas.forEach((q,i)=>{const x=q.x-HUB.x,z=q.y-HUB.y,s=x<0?-1:1,L=[];for(let j=0;j<=9;j++){const u=j/9,k=Math.sin(u*PI);L.push([x*1.02*u+z*.0+s*Math.sin(u*PI*1.4)*2,3+13*k*(1-u*.4)+(1-u)*4,z*u+k*11+Math.sin(u*6+t*1.6+i)*1.6])}klein.arme[i].leg(L,1,-s)})}
- // große Krake
- gross.g.visible=da;if(da){const k=K.k,lach=K.ph==='lacht',b=ziel(CX,CY),w=K.wob;gross.gesicht(K.face);gross.blick(b.x,b.y,CX,CY,dt);
-  const kk=gross.k,j=lach?Math.sin(t*30)*1.6:0,sq=w*.09*Math.sin(t*26);kk.position.set(j,mix(-62,27,k)+Math.sin(t*2)*1.2,0);kk.scale.set(47*(1+sq),47*(1-sq),47*(1+sq));kk.rotation.z=w*.1*Math.sin(t*19)+Math.sin(t*1.1)*.035;kk.rotation.x=-.98+(lach?-.12+.06*Math.sin(t*14):0);
-  K.arms.forEach((a,i)=>{const n=a.pts.length-1,L=[];for(let q=0;q<=n;q+=2){const u=q/n;L.push([a.pts[q][0]-CX,mix(-26,1,k)+15*Math.sin(Math.min(1,u*2.1)*PI)*.9+mix(13,4.5,u)+sst(.72,1,u)*9,a.pts[q][1]-CY])}gross.arme[i].leg(L,cl(k*1.3,.01,1),a.s)});
-  for(let i=0;i<4;i++){const a0=[-1.05,-2.09,1.15,1.99][i],s=(i%2?-1:1)*(i<2?1:-1),L=[],len=(i<2?104:98)*cl(k*1.2,.05,1);let x=0,z=0,an=a0+.1*Math.sin(t*1.4+i);for(let q=0;q<=10;q++){const u=q/10;L.push([x,mix(-26,0,k)+13*Math.sin(Math.min(1,u*2)*PI)+mix(11,4,u)+sst(.7,1,u)*8,z]);an+=s*(.02+.55*u*u)+.07*Math.sin(t*2.3-q*.6+i);x+=Math.cos(an)*len/10;z+=Math.sin(an)*len/10}gross.arme[4+i].leg(L,cl(k*1.3,.01,1),s)}
-  const gb=K.grab&&K.grab.st==='ride'?K.grab:null;greif.q.visible=greif.s.visible=!!gb;if(gb){const L=[],X=gb.x-CX,Z=gb.y-CY,mx=X/2+Z*.28,mz=Z/2-X*.28;for(let q=0;q<=10;q++){const u=q/10*1.04,v=1-u;L.push([2*v*u*mx+u*u*X,12+26*Math.sin(u*PI)*.8+5*u,2*v*u*mz+u*u*Z])}greif.leg(L,1,1)}
-  if(lach)licht('#ffd76a',CX,2,CY,190,.45+.12*Math.sin(t*12),true)}
- // Blasen steigen
- BL.forEach((b,i)=>{b.y+=dt*(12+14*b.v);b.p+=dt*2*b.v;if(b.y>150){b.y=0;b.x=20+(b.x*7+31)%340;b.z=(b.z*3+173)%1100}const s=b.s*Math.min(1,b.y/12)*(1-sst(130,150,b.y));mB.makeScale(s,s,s);mB.setPosition(b.x+Math.sin(b.p)*4,b.y+2,b.z);blasen.setMatrixAt(i,mB)});blasen.instanceMatrix.needsUpdate=true};
+ schildR.rotation.x=G.spinA||0;if(G.lose||G.zelt&&!G.mode)licht('#ffd76a',129,34,292,46,.4+.25*Math.sin(t*4));
+ {const k=S.balls.some(b=>b.st==='ride'&&b.ramp&&b.ramp.id==='B');nautilus.k=mix(nautilus.k||0,k?1:0,Math.min(1,dt*9));const q=.95*(1+.05*nautilus.k*Math.sin(t*24));nautilus.scale.set(q,1.9-q,q)}
+ // Krake: schläft, blinzelt bei Treffern, wacht auf, frisst die Kugel, lacht im Multiball
+ kitz=Math.max(0,kitz-dt);ruck=Math.max(0,ruck-dt*2.6);friss=Math.max(0,friss-dt);spuck=Math.max(0,spuck-dt*1.5);const mb=!!G.mb,wach=G.lock||mb||kitz>0||friss>0;
+ schl=mix(schl,wach?0:TB.drops.some(d=>!d.up)?.45:1,Math.min(1,dt*7));wachS=mix(wachS,G.lock||mb?1:0,Math.min(1,dt*4));
+ const f=friss>0?(friss>2||spuck>0?3:1):spuck>0?3:G.lock?3:kitz>0?2:mb?1:0,b=ziel(KR.x,KZ),kk=gross.k,lach=f===2;gross.gesicht(f);gross.blick(b.x,b.y,KR.x,KZ,dt,schl);
+ const atm=Math.sin(t*(wach?2.4:1.3)),sq=ruck*.1*Math.sin(t*28)+atm*.018+(friss>0?.03*Math.sin(t*12):0);
+ kk.scale.set(41*(1+sq),41*(1-sq),41*(1+sq));kk.position.set(lach?Math.sin(t*30)*1.3:0,27+wachS*5+atm*.9,(friss>2?6:0)+spuck*4);kk.rotation.x=-.86+(schl>.5?.10:0)+(lach?.05*Math.sin(t*14):0);kk.rotation.z=(1-schl)*.05*Math.sin(t*1.3)+ruck*.09*Math.sin(t*21);
+ // Arme: vorn zwei um die Schalen, seitlich über die Kunststoffinseln, hinten in die Lagune; wach heben sie sich
+ const RI=[[2.35,74,1],[.79,74,-1],[2.95,70,1],[.24,98,-1],[3.55,92,1],[-.41,92,-1],[4.3,56,-1],[-1.16,56,1]];
+ RI.forEach(([a0,len,s],i)=>{const L=[];let x=Math.cos(a0)*12,z=Math.sin(a0)*8+4,an=a0+.07*Math.sin(t*1.2+i);const hb=wachS*(8+6*Math.sin(t*3.2+i*1.7))+(mb?5*Math.sin(t*7+i):0),l=len*(1+.1*wachS);for(let q=0;q<=10;q++){const u=q/10;L.push([x,24+10*Math.sin(Math.min(1,u*1.8)*PI)*(1-u*.4)+hb*u+sst(.75,1,u)*7,z]);an+=s*(.02+.52*u*u)+.06*Math.sin(t*2-q*.6+i)*(1+wachS);x+=Math.cos(an)*l/10;z+=Math.sin(an)*l/10}gross.arme[i].leg(L,1,s)});
+ if(G.lock)licht('#7ee081',KR.x,3,KR.y+44,60,.5+.35*Math.sin(t*9),true);if(mb)licht('#ffd76a',KR.x,3,KZ+20,120,.3+.1*Math.sin(t*10),true);
+ BL.forEach((b,i)=>{b.y+=dt*(12+14*b.v);b.p+=dt*2*b.v;if(b.y>150){b.y=0;b.x=20+(b.x*7+31)%340;b.z=(b.z*3+173)%RP.HT}const s=b.s*Math.min(1,b.y/12)*(1-sst(130,150,b.y));mB.makeScale(s,s,s);mB.setPosition(b.x+Math.sin(b.p)*4,b.y+2,b.z);blasen.setMatrixAt(i,mB)});blasen.instanceMatrix.needsUpdate=true};
 })();
