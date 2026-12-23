@@ -99,7 +99,9 @@ function level(n,frei){const R=wuerfel(n*7919+13);R();R();
  if(art==='boss')L.ziele.push({id:W.boss,n:1});
  // Wie viel man fressen muss, bis Happs wächst: ein fester Anteil dessen, was gerade hineinpasst
  const mk=[0,0,0,0,0,0,0,0];for(const d of L.dinge)if(!D[d.id].gabe)mk[D[d.id].k]+=MASSE[D[d.id].k];
- L.stufen=[];let sum=0,alt=0;for(let s=0;s<6;s++){sum=0;for(let k=1;k<=PASST[s];k++)sum+=mk[k];const an=[.3,.4,.47,.52,.56,.6][s];alt=Math.max(alt+4,Math.round(sum*an*(n<4?.55:1)));L.stufen.push(alt)}
+ L.stufen=[];let sum=0,alt=0;for(let s=0;s<6;s++){sum=0;for(let k=1;k<=PASST[s];k++)sum+=mk[k];const an=[.3,.4,.47,.52,.56,.6][s];alt=Math.max(alt+4,Math.round(sum*an*(n<4?.55:1)));
+  // Happs wird höchstens so groß, dass das Feld neben ihm noch wirkt; nur für das Riesending wächst er immer ganz aus
+  if(art!=='boss'&&RAD[s+1]>ax*.37)break;L.stufen.push(alt)}
  L.summe=mk.reduce((a,b)=>a+b,0);L.stueck=L.dinge.filter(d=>!D[d.id].gabe).length;
  if(art==='putz')L.quote=n<30?.88:.92;
  L.zeit=n===1?60:n===2?70:art==='wett'?60+Math.round(g*20):art==='putz'?55+Math.round(g*50):art==='boss'?62+Math.round(g*48):50+Math.round(g*46);
@@ -199,7 +201,10 @@ class Spiel{
   h.xp+=p*(h.i?.7:1+Math.min(.5,this.kombo*.01));while(h.g<L.stufen.length&&h.xp>=L.stufen[h.g]){h.g++;this.mass(h);this.ev.push({t:'wachs',h:h.i,g:h.g})}}
  // Fortschritt bis zur nächsten Größe (0 bis 1)
  anteil(h){const S=this.L.stufen;if(h.g>=S.length)return 1;const a=h.g?S[h.g-1]:0;return klemm((h.xp-a)/(S[h.g]-a),0,1)}
- pruef(){const L=this.L;if(L.art==='putz'?this.weg>=Math.ceil(L.stueck*L.quote):L.art==='wett'?false:this.ziel.every(z=>z.rest<=0))this.fertig('sieg')}
+ pruef(){const L=this.L;
+  // Beim Wettfressen ist Schluss, sobald nichts mehr da ist
+  if(L.art==='wett'){if(!this.D.some(o=>!o.weg&&o.ess==null&&!o.gabe))this.schluss();return}
+  if(L.art==='putz'?this.weg>=Math.ceil(L.stueck*L.quote):this.ziel.every(z=>z.rest<=0))this.fertig('sieg')}
  schluss(){if(this.L.art==='wett')this.fertig(this.punkte[0]>=this.punkte[1]?'sieg':'aus');else this.fertig('aus')}
  fertig(w){this.ende=w;this.ev.push({t:w})}
  weiter(s){this.ende=null;this.rest=s}

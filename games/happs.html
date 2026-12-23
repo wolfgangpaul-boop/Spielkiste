@@ -12,7 +12,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script><script src="../levelmap.js"></script>
 <script src="../lib/three.min.js"></script><script src="../lib/rapier.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
-<script src="happs-modelle.js?v=3"></script><script src="happs-kern.js?v=5"></script><script src="happs-welt.js?v=5"></script>
+<script src="happs-modelle.js?v=3"></script><script src="happs-kern.js?v=6"></script><script src="happs-welt.js?v=6"></script>
 <style>
 html{background:#b57847;position:fixed;inset:0;overflow:hidden}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;color:#fffaf0;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:Spielschrift,serif}
@@ -200,13 +200,15 @@ function festBild(dt){fest+=dt;const h=S.H[0];h.R=h.fr+(Math.max(h.fr*1.1,2.2)-h
   if(u>=1.35){o.weg=1;o.sk=0;B.lege(o);pops++;if(pops%3===0)mampf(Math.min(4,o.k),pops/2);h.xp++;G[0].freu=Math.max(G[0].freu,.3);continue}
   const v=Math.min(1,u),e=v*v*(3-2*v),a=f.a+e*1.7,d=f.d*(1-e);o.x=h.x+Math.cos(a)*d;o.z=h.z+Math.sin(a)*d;const passt=Math.min(1,h.R*.8/o.m.r);o.sk=1-(1-passt)*e;o.y=f.y+Math.sin(v*PI)*(.8+o.m.hy*.6)-(u>1?(u-1)*18:0)-(e*(f.y*.4));const w=f.r*e/2,s=Math.sin(w),c=Math.cos(w),q=f.q;o.q=[q[0]*c+q[3]*s,q[1]*c+q[2]*s,q[2]*c-q[1]*s,q[3]*c-q[0]*s];B.lege(o)}
  if(S.H[1])S.H[1].R=Math.max(.01,S.H[1].R-dt*1.4);if(fest>3.25)siegFenster(festSt)}
+// Der Daumen ist oft noch in Bewegung, wenn ein Fenster kommt: erst nach einem Moment sind die Knöpfe scharf
+function fenster(id){const w=$(id);w.inert=true;w.hidden=false;setTimeout(()=>w.inert=false,450)}
 function siegFenster(st){if(state!=='fest')return;state='won';pops=0;$('wint').textContent=st===3?'Köstlich!':st===2?'Sehr lecker!':'Geschafft!';
  if(isFree(level))Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:worldList(),level,stars:n=>save.stars[n]||0,first:erst});
- $('win').hidden=false;const S3=[...document.querySelectorAll('#win .stars i')];S3.forEach(e=>e.className='');S3.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)Sound.play('ding',{rate:1+k*.16})},250+k*260));zaehl($('wtal'),gewinn)}
+ fenster('win');const S3=[...document.querySelectorAll('#win .stars i')];S3.forEach(e=>e.className='');S3.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)Sound.play('ding',{rate:1+k*.16})},250+k*260));zaehl($('wtal'),gewinn)}
 function zaehl(el,n){const t0=performance.now();const f=t=>{const k=Math.min(1,Math.max(0,(t-t0-300)/800));el.innerHTML=`<img src="${TB}" alt="Taler">+${zahl(n*k)}`;if(k<1&&el.isConnected)requestAnimationFrame(f)};f(t0)}
 function aus(){state='lost';if(!isFree(level)&&L.art!=='wett')save.k=K.koennen(save.k,0);steuer=null;Sound.play('lose');gewinn=Math.round(S.taler);const f=$('fehlt');f.innerHTML='';
  if(L.art==='liste'||L.art==='boss')for(const z of S.ziel)if(z.rest>0)f.innerHTML+=`<span><img src="${HW.icon(z.id)}" alt="${HM.D[z.id].name}">${z.rest}</span>`;
- $('loset').textContent=L.art==='wett'?'Krümel hat mehr gefressen':'Die Zeit ist um';const p=mehrPreis(),m=$('mehr');m.hidden=L.art==='wett'||save.taler+gewinn<p;m.innerHTML=`20 Sekunden mehr<em class="preis"><img src="${TB}" alt="für Taler">${zahl(p)}</em>`;setTimeout(()=>{if(state==='lost'){$('lose').hidden=false;$('ltal').style.display=gewinn?'':'none';zaehl($('ltal'),gewinn)}},700)}
+ $('loset').textContent=L.art==='wett'?'Krümel hat mehr gefressen':'Die Zeit ist um';const p=mehrPreis(),m=$('mehr');m.hidden=L.art==='wett'||save.taler+gewinn<p;m.innerHTML=`20 Sekunden mehr<em class="preis"><img src="${TB}" alt="für Taler">${zahl(p)}</em>`;setTimeout(()=>{if(state==='lost'){fenster('lose');$('ltal').style.display=gewinn?'':'none';zaehl($('ltal'),gewinn)}},700)}
 const mehrPreis=()=>Math.round((60+Math.min(save.max,120)*3)*Math.pow(2,mehrZahl)/10)*10;
 const nimm=()=>{if(state==='lost'&&gewinn){save.taler+=gewinn;gewinn=0;store()}};
 $('mehr').onclick=()=>{const p=mehrPreis();nimm();save.taler-=p;S.taler=0;mehrZahl++;store();S.weiter(20);$('lose').hidden=true;state='spiel';Sound.play('ding')};
@@ -222,7 +224,7 @@ function schritt(dt,still){if(aufT<9){aufT+=dt;for(const o of S.D)if(o.sk<1&&!o.
  const T=B.zeit.value;S.H.forEach((h,i)=>{const v=Math.hypot(h.vx,h.vz);let bx=h.vx/6,bz=h.vz/6;if(v<.4&&state!=='fest'){if(!h.gu||h.gu.ess!=null||Math.random()<dt*.5)h.gu=S.suche?S.suche(h,()=>1):null;if(h.gu){const d=Math.hypot(h.gu.x-h.x,h.gu.z-h.z)||1;bx=(h.gu.x-h.x)/d*.8;bz=(h.gu.z-h.z)/d*.8}}G[i].setze(h.x,h.z,Math.max(.01,bildR(h,i)),S.anteil(h),bx,bz,dt,T);B.loch[i].value.set(h.x,h.z,bildR(h,i));G[i].g.visible=zu<.97});if(!S.H[1])B.loch[1].value.set(0,0,-1);
  const h=S.H[0];B.kamera(h.x,h.z,h.R,dt,probe?.62:state==='bereit'?1.18:1,state==='bereit'?.13:0);teilchen(dt);
  const kz=$('kz'),an=state==='spiel'&&S.kombo>4;if(an){const p=B.schirm(h.x+h.R*1.1,0,h.z-h.R);kz.style.transform=`translate(${Math.min(innerWidth-98,p.x+6)}px,${p.y-34}px) scale(${1+Math.min(.5,S.kombo*.006)})`;const q='×'+S.kombo;if(kz.textContent!==q)kz.textContent=q}kz.classList.toggle('an',an);
- if(!still)B.bild(dt)}
+ B.sicht(h,h.R,state==='spiel'||state==='bereit');if(!still)B.bild(dt)}
 // Güte passt sich an: ruckelt es zwei Sekunden lang, wird erst die Auflösung, dann der Schatten kleiner
 const GK='spielkiste.happs.guete';let gu=/Android/i.test(navigator.userAgent)?1:0;try{const g=JSON.parse(localStorage.getItem(GK));if(g&&Date.now()-g.t<14*864e5)gu=g.s}catch(e){}
 const DPR=[2.5,2,1.5,1.2];let gm=0,gn=0,gl=0;
@@ -261,7 +263,7 @@ addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame
 groesse();load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,Math.min(save.level||1,save.max||1)));$('lade').classList.add('weg');setTimeout(()=>$('lade').remove(),600);
 if(TEST)window.__h={get S(){return S},get L(){return L},get state(){return state},get halt(){return halt},save,load,los,schritt,B,G,sieg,start:()=>{started=true;GameStart.hide&&GameStart.hide()},K,setzRichtung:(x,y)=>{steuer={id:-1,ax:0,ay:0,x:x*46,y:y*46}},openMap,openFree,schrank,aus,ereignis};
 if(!location.hash.includes('halt')){requestAnimationFrame(frame);requestAnimationFrame(messen)}
-GameStart.open({eigen:()=>!!probe,title:'Happs',bg:'../art/happs/start.webp',icon:'../art/happs.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;aufT=0;for(const o of S.D)if(state==='bereit')o.sk=0},resume:()=>{if(state==='won')load(save.max)},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
+GameStart.open({eigen:()=>!!probe,title:'Happs',bg:'../art/happs/start.webp',icon:'../art/happs.webp',label:()=>({t:started||level>1||isFree(level)?'Weiterspielen':'Spielen',sub:isFree(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;aufT=0;for(const o of S.D)if(state==='bereit')o.sk=0},resume:()=>{if(state==='won')load(save.max);if(state==='spiel')halt=true},begin:()=>{started=true},map:()=>openMap(),free:()=>openFree()});
 })();
 </script>
 </body>
