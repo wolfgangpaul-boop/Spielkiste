@@ -155,7 +155,7 @@ function load(n,fresh){
  else{cur={...(isFree(n)?c:{}),n,w:P.w,b:buchstaben(P,n).join(''),put:Array(P.w.length).fill(-1),fest:[],weg:0,h:0,bo:P.art==='D'?[0,1]:shuffle([0,1,2,3],rng(n*17))};}
  save[slot]=cur;save.mode=isFree(n)?'free':'lv';if(!isFree(n)&&!isDaily(n))save.level=n;local();
  busy=false;gross=-1;Scene.set(weltBild(n));$('lvl').textContent=isDaily(n)?'Tagesrätsel':isFree(n)?'Freies Spiel':'Level '+n;
- bauen();layout();tippUI();if(started)setTimeout(()=>coach(),650);
+ bauen();layout();tippUI();if(started)los();
  // die Bilder des nächsten Levels schon holen
  if(!isFree(n)&&!isDaily(n))setTimeout(()=>raetsel(n+1).b.forEach(b=>{new Image().src=BILD(b)}),1500)}
 function bauen(){
@@ -174,20 +174,20 @@ function bauen(){
 function layout(){
  if(!P)return;const S=stage.getBoundingClientRect(),W=S.width,H=S.height,L=P.w.length,cols=B.length/2,side=W>H*1.15&&W>=640,D=P.art==='D',g=side?10:Math.max(5,Math.min(8,W*.018));
  let bx,by,bw,sx,sy,sw,s,t,tx,ty;
- if(side){bw=Math.min(H-28,W*.54);const rw=W-bw-56;t=Math.min(74,(rw-(cols-1)*g)/cols);s=Math.min(66,(rw-(L-1)*6)/L);bx=14;by=(H-(D?bw/2:bw))/2;sx=bx+bw+36;sw=rw;const h=s+44+2*t+g;sy=(H-h)/2;ty=sy+s+44;tx=sx+(rw-cols*t-(cols-1)*g)/2}
+ if(side){bw=Math.min(H-28,W*.5);const rw=W-bw-56;t=Math.min(92,(rw-(cols-1)*g)/cols);s=Math.min(84,(rw-(L-1)*6)/L);bx=14;by=(H-(D?bw/2:bw))/2;sx=bx+bw+36;sw=rw;const h=s+44+2*t+g;sy=(H-h)/2;ty=sy+s+44;tx=sx+(rw-cols*t-(cols-1)*g)/2}
  else{const M=Math.min(W,560);t=Math.min(66,(M-28-(cols-1)*g)/cols,H*.118);s=Math.min(56,(M-28-(L-1)*4)/L,H*.115);
   ty=H-2*t-g-10;const frei=ty-s-(H<470?36:46);bw=Math.min(M-36,(D?2.06:1)*frei);bx=(W-bw)/2;const bh=D?(bw-24)/2:bw;const rest=ty-s-8-bh;by=Math.max(6,rest*.36);sy=by+bh+Math.max(8,(ty-by-bh-s)/2);sx=0;sw=W;tx=(W-cols*t-(cols-1)*g)/2}
  geo={s,t};const bg=D?24:18;let pb=(bw-bg)/2;
  // Zwei Bilder: wo Platz ist, liegen sie schräg übereinander und werden dadurch größer
- const ps=Math.min((Math.min(W,560)-36)*.62,(ty-s-46)/1.74),schraeg=D&&!side&&ps>pb+12,fx=schraeg?ps*1.61:0;if(schraeg){pb=ps;by=Math.max(8,(ty-s-pb*1.74-14)*.42);sy=by+pb*1.74+Math.max(12,(ty-by-pb*1.74-s)/2)}
- bilder.forEach((e,i)=>{const gr=gross===i;e.classList.toggle('gross',gr);const x=schraeg?(W-fx)/2+i*(fx-pb):bx+(i%2)*(pb+bg),y=schraeg?by+i*pb*.74:by+(i>>1)*(pb+bg);e.style.setProperty('--dreh',schraeg?(i?1.6:-1.6)+'deg':'0deg');
+ const ps=side?Math.min(bw/1.61,(H-28)/1.74):Math.min((Math.min(W,560)-36)*.62,(ty-s-46)/1.74),schraeg=D&&ps>pb+12,fx=schraeg?ps*1.61:0,ox=side?bx+(bw-fx)/2:(W-fx)/2;if(schraeg&&side){pb=ps;by=(H-pb*1.74)/2}else if(schraeg){pb=ps;by=Math.max(8,(ty-s-pb*1.74-14)*.42);sy=by+pb*1.74+Math.max(12,(ty-by-pb*1.74-s)/2)}
+ bilder.forEach((e,i)=>{const gr=gross===i;e.classList.toggle('gross',gr);const x=schraeg?ox+i*(fx-pb):bx+(i%2)*(pb+bg),y=schraeg?by+i*pb*.74:by+(i>>1)*(pb+bg);e.style.setProperty('--dreh',schraeg?(i?1.6:-1.6)+'deg':'0deg');
   // Vergrößert füllt ein Bild die ganze Bilderfläche; bei zwei Bildern so groß, wie über den Buchstaben Platz ist
   const G=D?Math.min(bw,(side?H-28:ty-8)):bw,gx=bx+(bw-G)/2,gy=schraeg?by+(pb*1.74-G)/2:D?Math.max(6,Math.min(by-(G-pb)/2,(side?H:ty)-G-6)):by;
   Object.assign(e.style,{left:(gr?gx:x)+'px',top:(gr?gy:y)+'px',width:(gr?G:pb)+'px',height:(gr?G:pb)+'px'})});
- const pl=$('plus');if(pl)Object.assign(pl.style,{left:(schraeg?(W+fx)/2-pb-4:bx+bw/2)-32+'px',top:by+(schraeg?pb*.74-4:pb/2)-32+'px'});
+ const pl=$('plus');if(pl)Object.assign(pl.style,{left:(schraeg?ox+fx-pb-4:bx+bw/2)-32+'px',top:by+(schraeg?pb*.74-4:pb/2)-32+'px'});
  const sg=side?6:L>9?3:Math.min(7,(sw-28-L*s)/Math.max(1,L-1)),x0=sx+(sw-L*s-(L-1)*sg)/2;
  F.forEach((e,i)=>{e._x=x0+i*(s+sg);e._y=sy;Object.assign(e.style,{left:e._x+'px',top:sy+'px',width:s+'px',height:s+'px'})});
- B.forEach((o,i)=>{o.x=tx+(i%cols)*(t+g);o.y=ty+Math.floor(i/cols)*(t+g);Object.assign(o.m.style,{left:o.x+t*.05+'px',top:o.y+t*.04+'px',width:t*.9+'px',height:t*.88+'px'});o.e.style.width=o.e.style.height=t+'px';o.e.firstChild.style.fontSize=Math.round(t*.56)+'px'});
+ B.forEach((o,i)=>{const p=cur.lage?cur.lage[i]:i;o.x=tx+(p%cols)*(t+g);o.y=ty+Math.floor(p/cols)*(t+g);Object.assign(o.m.style,{left:o.x+t*.05+'px',top:o.y+t*.04+'px',width:t*.9+'px',height:t*.88+'px'});o.e.style.width=o.e.style.height=t+'px';o.e.firstChild.style.fontSize=Math.round(t*.56)+'px'});
  setze()}
 // Jeder Stein liegt entweder auf seinem Platz unten oder im Feld der Lösung; bewegt wird immer derselbe Stein
 function setze(){B.forEach((o,i)=>{const k=cur.put.indexOf(i),d=k>=0,x=d?F[k]._x:o.x,y=d?F[k]._y:o.y,z=d?geo.s/geo.t:1;
@@ -203,10 +203,12 @@ function tipp(i){if(busy||LevelMap.isOpen)return;const k=cur.put.indexOf(i);if(k
  if(voll===P.w.length)pruefe()}
 function zurueck(k){if(busy||cur.put[k]<0||cur.fest.includes(k))return;cur.put[k]=-1;Sound.play('tap',{rate:.8});setze();local()}
 let daneben=0;
+// Wer während des Aufleuchtens das Level wechselt, darf im neuen Level nichts davon abbekommen
+const spaeter=(f,ms)=>{const hier=cur;setTimeout(()=>{if(cur===hier)f()},ms)};
 function pruefe(){busy=true;
- if(cur.put.map(i=>cur.b[i]).join('')===P.w){setTimeout(geloest,slow?0:230);return}
- setTimeout(()=>{stage.classList.add('falsch');Sound.play('bump')},220);
- setTimeout(()=>{stage.classList.remove('falsch');cur.put=cur.put.map((x,k)=>cur.fest.includes(k)?x:-1);setze();local();busy=false;
+ if(cur.put.map(i=>cur.b[i]).join('')===P.w){spaeter(geloest,slow?0:230);return}
+ spaeter(()=>{stage.classList.add('falsch');Sound.play('bump')},220);
+ spaeter(()=>{stage.classList.remove('falsch');cur.put=cur.put.map((x,k)=>cur.fest.includes(k)?x:-1);setze();local();busy=false;
   if(++daneben%3===0){const h=$('hint');h.classList.remove('ruf');void h.offsetWidth;h.classList.add('ruf')}},760)}
 // ---------- Tipps: 1. ein Buchstabe, 2. nur die richtigen bleiben liegen, 3. zwei Buchstaben; danach löst der Knopf das Rätsel auf ----------
 function tippUI(){const aus=cur.h>=Tipps.MAX;Tipps.show($('hint'),Tipps.MAX-cur.h,true);$('hintt').textContent=aus?'Lösen':'Tipp';const p=$('hint').querySelector('.tipn');if(p)p.hidden=aus;if(aus)$('hint').setAttribute('aria-label','Lösen')}
@@ -223,9 +225,12 @@ function hinweis(){if(busy||LevelMap.isOpen)return;Coach.did('tipp');if(gross>=0
 $('hint').onclick=hinweis;
 $('mix').onclick=()=>{if(busy)return;Sound.play('whoosh');
  // Plätze der noch freien Steine tauschen
- const idx=B.map((_,i)=>i).filter(i=>!cur.put.includes(i)),p=shuffle(idx.map(i=>[B[i].x,B[i].y]));idx.forEach((i,k)=>{[B[i].x,B[i].y]=p[k]});setze()};
+ // (als Platznummern gemerkt, damit die neue Reihenfolge beim Vergrößern eines Bildes und nach dem Neuladen bleibt)
+ const lage=cur.lage||B.map((_,i)=>i),idx=B.map((_,i)=>i).filter(i=>!cur.put.includes(i)),p=shuffle(idx.map(i=>lage[i]));idx.forEach((i,k)=>{lage[i]=p[k]});cur.lage=lage;local();layout()};
 // ---------- Tastatur am PC ----------
-addEventListener('keydown',e=>{if(!P||LevelMap.isOpen)return;if(!$('win').hidden){if(e.key==='Enter'){e.preventDefault();$('next').click()}return}if(busy)return;
+addEventListener('keydown',e=>{if(!P||LevelMap.isOpen||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='Escape'){if(!$('gross').hidden)$('gross').hidden=true;else if(gross>=0){gross=-1;layout()}return}
+ if(!$('win').hidden){if(e.key==='Enter'&&$('gross').hidden){e.preventDefault();$('next').click()}return}if(busy)return;
  const ch=e.key.length===1?e.key.toUpperCase():'';
  if(/^[A-ZÄÖÜ]$/.test(ch)){const i=B.findIndex((o,j)=>o.ch===ch&&!cur.put.includes(j)&&!o.e.classList.contains('weg'));if(i>=0)tipp(i)}
  else if(e.key==='Backspace'){for(let k=cur.put.length-1;k>=0;k--)if(cur.put[k]>=0&&!cur.fest.includes(k)){zurueck(k);break}e.preventDefault()}});
@@ -235,8 +240,8 @@ const LOB=['Prima!','Großartig!','Richtig!','Wunderbar!','Sehr gut!','Volltreff
 function geloest(){busy=true;daneben=0;if(gross>=0){gross=-1;layout()}
  // Bilder ganz zeigen und einmal aufleuchten lassen, dann klingt das Wort Buchstabe für Buchstabe
  stage.classList.add('fertig');
- cur.put.forEach((i,k)=>setTimeout(()=>{B[i].e.classList.add('gold','hops');Sound.play('ding',{rate:.84+k*.07})},k*70));
- const T=slow?200:P.w.length*70+620;setTimeout(()=>{funken();Sound.play('win')},T-420);setTimeout(sieg,T+260)}
+ cur.put.forEach((i,k)=>spaeter(()=>{B[i].e.classList.add('gold','hops');Sound.play('ding',{rate:.84+k*.07})},k*70));
+ const T=slow?200:P.w.length*70+620;spaeter(()=>{funken();Sound.play('win')},T-420);spaeter(sieg,T+260)}
 function sieg(){
  gsWon=true;Etappe.sieg(isDaily(level));const st=cur.h===0?3:cur.h===1?2:1,neu=!isFree(level)&&!isDaily(level)&&!save.stars[level];
  save.serie=cur.h===0?(save.serie||0)+1:0;save.rekord=Math.max(save.rekord||0,save.serie);
@@ -266,6 +271,8 @@ function funken(){if(slow)return;const c=$('fx'),x=c.getContext('2d'),dpr=Math.m
   x.globalCompositeOperation='lighter';for(const p of ps){p.vy+=.24*k;p.x+=p.vx*k;p.y+=p.vy*k;const a=Math.max(0,1-T-p.t);x.fillStyle=`rgba(${p.c},${a*.3})`;x.beginPath();x.arc(p.x,p.y,p.s*2.6,0,7);x.fill();x.fillStyle=`rgba(${p.c},${a})`;x.beginPath();x.arc(p.x,p.y,p.s,0,7);x.fill()}
   requestAnimationFrame(step)};requestAnimationFrame(step)}
 
+// Wurde das Spiel mitten im Aufleuchten verlassen, liegt das Wort schon da und wird jetzt gewertet
+function los(){if(!cur.put.includes(-1))spaeter(()=>{if(!busy)pruefe()},400);else spaeter(coach,650)}
 // ---------- Mini-Anleitungen ----------
 const mitte=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
 function coach(){
@@ -313,7 +320,7 @@ load(save.mode==='free'&&save.fcur&&save.fcur.put?FREE:save.cur&&save.cur.n&&(!i
 document.fonts&&document.fonts.ready.then(layout);
 GameStart.open({title:'Wortschatz',bg:WELT[0],icon:'../art/wortschatz.webp',
  label:()=>({t:save.max>1||isFree(level)||isDaily(level)?'Weiterspielen':'Spielen',sub:gsWon&&!isFree(level)&&!isDaily(level)?'Level '+(level+1):isFree(level)?'Freies Spiel':isDaily(level)?'Tagesrätsel':'Level '+level}),
- play:()=>{started=true;layout();coach()},resume:()=>{if($('win').hidden)return;$('next').click()},begin:()=>{started=true},map:()=>openMap(),
+ play:()=>{started=true;layout();los()},resume:()=>{if($('win').hidden)return;$('next').click()},begin:()=>{started=true},map:()=>openMap(),
  daily:()=>{const ds=tagSt();return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;$('win').hidden=true;tagStart()}}},free:()=>{$('win').hidden=true;openFree()}});
 // Testhaken (nur mit #test)
 if(location.hash==='#test')window.__ws={load:(n,f=true)=>load(n,f),P:()=>P,cur:()=>cur,R,raetsel,buchstaben,tipp,hinweis,loese(){[...P.w].forEach((c,k)=>{if(cur.put[k]<0)tipp([...cur.b].findIndex((x,j)=>x===c&&!cur.put.includes(j)))})},save:()=>save};
