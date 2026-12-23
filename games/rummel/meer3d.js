@@ -213,13 +213,27 @@ function wrackBild(dt,G){const o=G.ob,t=B.uhr,da=S.balls.some(b=>b.ob||b.alt),vo
 // ---------- Luftblasen ----------
 let blasen,BL;function blasenBau(){const n=30;blasen=new T.InstancedMesh(new T.SphereGeometry(1,12,9),glas('#dffcff',.1,{rand:.9}),n);blasen.frustumCulled=false;blasen.renderOrder=7;scene.add(blasen);BL=Array.from({length:n},()=>({x:20+rnd()*340,z:rnd()*RP.HT,y:rnd()*120,s:1.4+rnd()*2.6,p:rnd()*TAU,v:.6+rnd()}))}
 
+// ---------- Strudel in der Tischmitte ----------
+// Drei gemalte Wasserscheiben übereinander, jede dreht anders schnell; innen dunkel wie ein Trichter, außen Schaum
+const STR={k:0,w:0,s:0};function strudelBau(){const q=RP.CFG.mitte,maler=(art)=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.translate(256,256);
+  if(art===0){const f=g.createRadialGradient(0,0,10,0,0,250);f.addColorStop(0,'rgba(0,14,34,1)');f.addColorStop(.3,'rgba(2,48,84,.98)');f.addColorStop(.7,'rgba(10,120,150,.9)');f.addColorStop(.92,'rgba(40,190,200,.55)');f.addColorStop(1,'rgba(40,190,200,0)');g.fillStyle=f;g.beginPath();g.arc(0,0,250,0,TAU);g.fill()}
+  // Schaumarme: breite, spitz zulaufende Bänder nach innen
+  const n=art===2?5:4;for(let i=0;i<n;i++){const w0=i*TAU/n+art*.5,P=[],Q=[];for(let j=0;j<=60;j++){const u=j/60,r=26+214*Math.pow(u,.85),w=w0+(1-u)*(art===2?4.4:3.6),b=(art===2?.05:art?.12:.2)*Math.sin(Math.min(1,u*1.12)*PI)*(1.2-u*.3);P.push([r*Math.cos(w),r*Math.sin(w)]);Q.push([r*Math.cos(w+b*2.4),r*Math.sin(w+b*2.4)])}
+   g.beginPath();P.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));Q.reverse().forEach(p=>g.lineTo(p[0],p[1]));g.closePath();const f=g.createRadialGradient(0,0,20,0,0,245);f.addColorStop(0,art===2?'rgba(210,255,255,.2)':'rgba(60,190,215,.25)');f.addColorStop(.75,art===2?'rgba(245,255,255,.95)':'rgba(110,235,235,.7)');f.addColorStop(1,art===2?'rgba(255,255,255,.5)':'rgba(110,235,235,0)');g.fillStyle=f;g.fill()}
+  if(art===2)for(let i=0;i<150;i++){const r=150+rnd()*92,w=rnd()*TAU;g.fillStyle='rgba(240,255,255,'+(.25+rnd()*.6)+')';g.beginPath();g.arc(r*Math.cos(w),r*Math.sin(w),1.5+rnd()*4.5,0,TAU);g.fill()}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+ STR.l=[0,1,2].map(i=>{const m=new T.MeshBasicMaterial({map:maler(i),transparent:true,depthWrite:false,opacity:0}),d=new T.Mesh(new T.CircleGeometry(q.r+5-i*1.5,48).rotateX(-PI/2),m);d.position.set(q.x,1+i*.7,q.y);d.renderOrder=3+i;d.visible=false;scene.add(d);return d})}
+function strudelBild(dt){const m=RP.mitte,q=RP.CFG.mitte;STR.k=mix(STR.k,m.an?1:0,Math.min(1,dt*(m.an?2.6:4)));STR.s=Math.max(0,STR.s-dt*1.1);const an=STR.k>.02;STR.w+=dt*(2+4.5*STR.k+5*STR.s);
+ STR.l.forEach((d,i)=>{d.visible=an;if(!an)return;d.rotation.y=-STR.w*[.6,.85,1.15][i];d.scale.setScalar(.35+.65*STR.k+.03*STR.s);d.material.opacity=STR.k*[.96,.8,.85][i]});
+ if(an)licht('#5ff5ff',q.x,14,q.y,70,STR.k*(.12+.25*STR.s))}
+
 for(const m of[schalM])B.belicht(m);
 B.TH.schlBild=(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#ff9a3c');q.addColorStop(1,'#f0452f');g.fillStyle=q;g.fillRect(0,0,w,h);g.save();g.translate(2,96);for(let i=0;i<7;i++){g.fillStyle=i%2?'rgba(255,236,180,.55)':'rgba(255,255,255,.12)';g.beginPath();g.moveTo(0,0);g.arc(0,0,120,-PI/2+i*.2,-PI/2+i*.2+.2);g.fill()}g.restore();g.strokeStyle='#fff0c4';g.lineWidth=2;g.beginPath();g.moveTo(5,14);g.lineTo(5,91);g.lineTo(39,105);g.closePath();g.stroke()};
 // Rückwand mit dem Namen des Tisches
-B.tisch=()=>{quallenBau();schmuck();truhe();nautilusBau();anzeigen();kraken();blasenBau();wrackBau()};
+B.tisch=()=>{quallenBau();schmuck();truhe();nautilusBau();anzeigen();kraken();blasenBau();wrackBau();strudelBau()};
 const mB=new T.Matrix4();let kitz=0,ruck=0,friss=0,spuck=0,wachS=0,schl=1;
-RP.fxHook=(n,a)=>{if(n==='glocke'){WR.glv=(Math.random()<.5?-1:1)*7;B.blitz('#ffe08a',188,150,130,1.6,.4)}else if(n==='fass'){WR.fass[a].s=1}else if(n==='luke'){WR.lat[a].s=1;B.blitz('#ffb040',WR.lat[a].x,WR.lat[a].z,120,1.6,.4)}else if(n==='oben')B.show('hoch',1.6);if(n==='kitzel'){kitz=.9;ruck=1}else if(n==='wach')B.show('hoch',1.8);else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1}};
-B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;wrackBild(dt,G);B.dunkel=mix(B.dunkel,friss>0?.75:B.teile.dunkelOben(),Math.min(1,dt*4));
+RP.fxHook=(n,a)=>{if(n==='strudel')STR.s=1;else if(n==='strudelAus')B.blitz('#7ff5ff',188,452,130,1.5,.35);if(n==='glocke'){WR.glv=(Math.random()<.5?-1:1)*7;B.blitz('#ffe08a',188,150,130,1.6,.4)}else if(n==='fass'){WR.fass[a].s=1}else if(n==='luke'){WR.lat[a].s=1;B.blitz('#ffb040',WR.lat[a].x,WR.lat[a].z,120,1.6,.4)}else if(n==='oben')B.show('hoch',1.6);if(n==='kitzel'){kitz=.9;ruck=1}else if(n==='wach')B.show('hoch',1.8);else if(n==='friss'){friss=2.4;B.show('blitz',2)}else if(n==='spuck'){spuck=1;ruck=1}};
+B.bild=(dt,G,al)=>{const t=B.uhr;zeit.value=t;wrackBild(dt,G);strudelBild(dt);B.dunkel=mix(B.dunkel,friss>0?.75:B.teile.dunkelOben(),Math.min(1,dt*4));
  // Quallen pulsieren; ein Treffer lässt sie aufleuchten und zusammenzucken
  quallen.forEach((q,i)=>{const b=q.b,f=b.flash,p=Math.sin(t*2.2+i*2);q.g.position.set(b.x,0,b.y);const s=1+f*.16;q.dom.scale.set(s+.025*p,1-f*.24-.04*p,s+.025*p);q.dom.position.y=13+p*.8;q.kern.material.emissiveIntensity=.6+.2*p+f*2.6;licht('#ff6fc0',b.x,1.2,b.y,b.r*2.3,.3+.08*p,true);if(f>.02){licht('#ff8fd0',b.x,1.4,b.y,105,f*.7,true);B.strahl('#ff6fd0',b.x,30,b.y,150,f*3);licht('#ffd0ec',b.x,24,b.y+4,34,f*.8)}});
  for(const z of ziele){const on=G.shoot[z.t.i];z.m.emissiveIntensity=mix(z.m.emissiveIntensity,on?1:0,Math.min(1,dt*10));if(on)licht('#35ffb0',z.g.position.x,14,z.g.position.z,24,.5)}
