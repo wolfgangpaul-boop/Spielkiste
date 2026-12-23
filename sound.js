@@ -32,6 +32,7 @@ const GAME=window.SPIEL||(location.pathname.match(/games\/(\w+)\.html/)||[])[1];
 // Am PC (breiter Bildschirm) legen die Spiele ihre Leisten links und rechts neben das Spielfeld; der Flipper regelt das selbst.
 if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');
+if(GAME)document.documentElement.dataset.spiel=GAME;
 // Knopf-Haut je Spiel (Farben und Material in common.css, html[data-skin=…]).
 if(['laternen','bloecke','murmeln','steine','perlen','igel','farben','puzzle','malen','sudoku','wortgarten','wortschatz','zahlen','flipper','pfeile'].includes(GAME))document.documentElement.dataset.skin=GAME;
 // Bühne: das gemalte Bild des Spiels liegt randlos hinter allem (auch hinter Kopf- und Fußleiste).
@@ -171,7 +172,7 @@ function material(m){if(st.mode===2||!ac())return false;const t0=ctx.currentTime
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(l*v,t+Math.min(.02,d*.25));g.gain.exponentialRampToValueAtTime(.0008,t+d*1.6);s.connect(b).connect(g).connect(master);s.start(t);s.stop(t+d*1.6+.02)}
  return true}
 addEventListener('pointerdown',e=>{const k=KNOPF[GAME];if(!k||e.button>0)return;const b=e.target.closest&&e.target.closest('button');
- if(!b||b.disabled||!b.matches('.bar .btn:not(#bh):not(#bd),.bar .tb,.pg,.pp,#zbtn,.rpbtn'))return;
+ if(!b||b.disabled||!b.matches('.bar .btn:not(#bh):not(#bd),.bar .tb,.pg,.pp,#zbtn,.rpbtn,.gs-play,.box .btn,.fp-go,.hbig'))return;
  if(material(MAT[k[0]]))druck=performance.now();
  if(!still.matches&&b.animate)b.animate(WEG[k[1]],{duration:LANG[k[1]]||340,easing:'ease-out'})},true);
 const mf=m=>440*2**((m-69)/12);
