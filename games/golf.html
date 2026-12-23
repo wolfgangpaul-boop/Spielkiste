@@ -228,7 +228,7 @@ function openFree(a){FreePlay.open({title:'Freies Spiel',intro:'Such dir einen P
 const neuFrei=()=>K.FREI+1+(Math.random()*9e6|0);
 function spiel(a,n,cfg){$('home').hidden=true;$('kab').hidden=true;load(a,n,cfg);intro=mini()?1.7:2.9;state='intro';start=1;last=performance.now()}
 function home(){if(state==='kab')kabZu(1);$('win').hidden=true;$('home').hidden=false;zug=null;B.band.visible=fahne.visible=false;$('hab').innerHTML=TI+zahl(save.taler);$('figur').firstChild.src='../art/golf/f-'+save.figur+'.webp';
- for(const a of['mini','golf']){const W=a==='mini'?K.MW:K.GW,n=naechst(a),k=Math.floor((n-1)/K.JE);$('home').querySelector(`[data-a=${a}] span`).textContent=`${a==='mini'?'Bahn':'Loch'} ${n} · ${W[k]?W[k].name:'Weltreise'}`}}
+ for(const a of['mini','golf']){const W=a==='mini'?K.MW:K.GW,n=naechst(a),k=Math.floor((n-1)/K.JE);$('home').querySelector(`[data-a=${a}] span`).innerHTML=`${a==='mini'?'Bahn':'Loch'} ${n}<br>${W[k]?W[k].name:'Weltreise'}`}}
 const naechst=a=>{const b=save[a];return a===art&&!frei()&&state!=='sieg'&&state!=='won'&&L&&state!=='lade'?level:Math.min(b.max,save.stars[(a==='mini'?'m':'g')+b.level]?b.max:b.level)};
 let angefangen=false;
 for(const b of document.querySelectorAll('.los'))b.onclick=()=>{ton('tap');const a=b.dataset.a,n=naechst(a);if(angefangen&&a===art&&n===level&&state!=='won'&&state!=='sieg'){$('home').hidden=true;last=performance.now();return}angefangen=true;spiel(a,n)};

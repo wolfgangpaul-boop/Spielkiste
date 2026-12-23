@@ -63,7 +63,7 @@ function flieg(bild,von,nach,gr,verz,dauer,fn){const i=new Image();i.src=A+bild+
  const kf=[];for(let k=0;k<=10;k++){const t=k/10,u=1-t;kf.push(f(u*u*von.x+2*u*t*mx+t*t*nach.x,u*u*von.y+2*u*t*my+t*t*nach.y,k<2?.6+k*.35:k>8?.75:1.05,1))}
  const a=i.animate(kf,{duration:ruhig?1:dauer,delay:ruhig?0:verz,easing:'ease-in',fill:'backwards'});a.onfinish=()=>{i.remove();fn&&fn()}}
 const mitte=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
-const zeigHerz=()=>{$('hz').textContent=$('hz2').textContent=save.herz};
+const zeigHerz=()=>{$('hz').textContent=save.herz};
 const huepf=e=>{e.classList.remove('hopp');void e.offsetWidth;e.classList.add('hopp')};
 
 // ==================== PARK ====================
@@ -144,16 +144,21 @@ function bauBlick(){const a=jetzt();if(alles())return welt.zz;const z=ParkWelt.o
 function zeigPark(){if(Schau)Schau.schluss();ansicht='park';lauf++;S=null;document.body.className='impark';$('park').hidden=$('pfuss').hidden=false;$('spiel').hidden=$('sfuss').hidden=true;$('herz').hidden=false;$('win').hidden=$('aus').hidden=true;Coach.stop();zeigHerz();knoepfe();baut=null;document.body.classList.remove('bauzeit');masse();if(!welt.flach)welt.abbruch();welt.setze(weltStand());gebiet=jetzt();welt.zuGebiet(gebiet,true);if(!welt.flach)welt.z=welt.zz=bauBlick();bilder=0;almaHin(true);schilder();titel();ersteTipps()}
 function ersteTipps(){if(ansicht!=='park')return;const T=Alma.TEXT,a=jetzt();$('los').classList.toggle('lockt',save.max===1);
  if(!save.alma.hallo){einmal('hallo',save.max===1?T.hallo:T.spaeter);return}if(alles()||billig()>save.herz)return;const k=naechste(a).find(k=>save.herz>=GEB[a].b[k][3]);
- setTimeout(()=>{if(ansicht==='park'&&!baut&&!Alma.spricht&&!(Schau&&Schau.modus))einmal('v'+a+k,!a&&!k?T.hammer:T.vor[a][k])},700)}
+ setTimeout(()=>{if(!verdeckt()&&!document.querySelector(".overlay:not([hidden])")&&!baut&&!Alma.spricht&&!(Schau&&Schau.modus))einmal('v'+a+k,!a&&!k?T.hammer:T.vor[a][k])},700)}
 
 // ---------- Tiere ----------
-function zeigTiere(){const L=$('tliste'),M=$('tteams');L.textContent=M.textContent='';$('tiere').style.backgroundImage=lichtung(jetzt());zeigHerz();
- const auf=id=>()=>{Sound.play('tap');zeigTier(id)};
- for(const id of team()){const b=document.createElement('button');b.innerHTML=`<span class="hf"><span><img src="${A}3s-${id}.webp" alt=""></span><em style="background-image:url(${A}f${TIER[id].f}.webp)"></em></span>`;b.append(TIER[id].n);b.onclick=auf(id);M.append(b)}
- for(const id of IDS){const b=document.createElement('button'),T=TIER[id],d=da(id);if(!d)b.className='fern';b.innerHTML=`<img src="${A}3s-${id}.webp" alt=""><span></span><small></small>`;b.querySelector('span').textContent=d?T.n:'';b.querySelector('small').textContent=d?'':silben(GEB.find(g=>g.b.some(x=>x[4]===id)).name);if(d)b.onclick=auf(id);else b.disabled=true;L.append(b)}
- $('troll').querySelectorAll('h3')[1].textContent=IDS.filter(da).length+' von '+IDS.length+' sind eingezogen';$('tiere').hidden=false}
+// Jedes Tier in seinem Gehege. Wer noch fehlt, lugt aus der Wildnis hervor; wer im Level hilft, hat seine Frucht dabei
+const heim=(id,v)=>A+'heim-'+id+'-'+v+'.webp';let zwinkT=0;
+function zeigTiere(){const L=$('tliste'),Tm=team();L.textContent='';
+ for(const id of IDS){const b=document.createElement('button'),T=TIER[id],d=da(id),v=d?'h':'w';b.innerHTML=`<img src="${heim(id,v)}" alt="" decoding="async"><img class="blinz" src="${heim(id,v+'b')}" alt="" decoding="async">`;
+  if(d){const n=document.createElement('b');n.textContent=T.n;b.append(n);if(Tm.includes(id)){const f=document.createElement('img');f.className='frucht';f.src=A+'f'+T.f+'.webp';f.alt='hilft im Level';b.append(f)}b.onclick=()=>{Sound.play('tap');zeigTier(id)}}
+  else{b.className='fern';b.setAttribute('aria-label','Noch versteckt');b.onclick=()=>{Sound.play('tap');zwinker(b);if(!ruhig)b.animate([{transform:'none'},{transform:'translateX(-4px) rotate(-1.2deg)'},{transform:'translateX(4px) rotate(1.2deg)'},{transform:'translateX(-2px) rotate(-.5deg)'},{transform:'none'}],{duration:380,easing:'ease-out'})}}L.append(b)}
+ $('tzahl').textContent=IDS.filter(da).length+' von '+IDS.length;$('tiere').hidden=false;clearTimeout(zwinkT);if(!ruhig)zwinkT=setTimeout(zwinkern,900)}
+// Ab und zu blinzelt eines
+function zwinker(b){b.classList.add('zu');setTimeout(()=>b.classList.remove('zu'),150)}
+function zwinkern(){if($('tiere').hidden)return;const l=$('tliste').children;zwinker(l[Math.random()*l.length|0]);zwinkT=setTimeout(zwinkern,350+Math.random()*900)}
 let tierAn=null;
-function zeigTier(id){tierAn=id;const o=$('tier'),T=TIER[id],s=save.t[id],im=save.team.includes(id);o.querySelector('.gr').src=A+'3s-'+id+'.webp';o.querySelector('h2').textContent=T.n;o.querySelector('.st').textContent=im?'Im Team':'';
+function zeigTier(id){tierAn=id;const o=$('tier'),T=TIER[id],s=save.t[id],im=save.team.includes(id);o.querySelector('.gr').src=heim(id,'h');o.querySelector('h2').textContent=T.n;o.querySelector('.st').textContent=im?'Im Team':'';
  o.querySelector('p').textContent=T.t[kraft(id)][0].toUpperCase()+T.t[kraft(id)].slice(1)+', sobald du '+ladung(s.l)+' '+FRUCHT[T.f]+' gesammelt hast.';
  $('tfut').textContent='Besuchen';$('tfut').hidden=welt.flach;$('tteam').hidden=im||IDS.filter(da).length<=plaetze();o.hidden=false}
 $('tfut').onclick=()=>{const id=tierAn;Sound.play('tap');$('tier').hidden=$('tiere').hidden=true;if(ansicht!=='park'||baut)return;welt.fahr(...ParkWelt.HEIM[id].slice(0,2),.55);besuch=true;schilder();setTimeout(()=>{const t=welt.tiere.find(q=>q.id===id&&!q.baby);if(t&&besuch&&!baut){t.antipp();if(save.herz>0)futterHin(t);else setTimeout(futterWeg,3500)}},ruhig?300:1300)};
@@ -169,7 +174,7 @@ let V=new Map(),VB=[],VL=[],VR=[],teile=[],fluege=[],strahlen=[],plan=[],zs={},w
 const warte=s=>new Promise(r=>plan.push({t:uhr+s,fn:r})),nach=(s,fn)=>plan.push({t:uhr+s,fn});
 const PX=i=>X0+(i%S.w+.5)*C,PY=i=>Y0+((i/S.w|0)+.5)*C;
 function masseS(){const M=$('spiel');W=M.clientWidth;H=M.clientHeight;if(!W||!S)return;dpr=Perf.dpr(2.5);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
- const oben=$('ziele').offsetTop+$('ziele').offsetHeight+24,h=H-oben-18;C=Math.floor(Math.min((W-30)/S.w,h/S.h,84));X0=Math.round((W-C*S.w)/2);Y0=Math.round(oben+(h-C*S.h)*.42);
+ const oben=$('ziele').offsetTop+$('ziele').offsetHeight+24,h=H-oben-18;C=Math.floor(Math.min((W-30)/S.w,h/S.h,innerWidth>900&&innerHeight>860?108:84));X0=Math.round((W-C*S.w)/2);Y0=Math.round(oben+(h-C*S.h)*.42);
  // Spielbrett einmal zeichnen: heller Holzrand, dunkle weiche Felder
  brett=document.createElement('canvas');brett.width=cv.width;brett.height=cv.height;const b=brett.getContext('2d');b.scale(dpr,dpr);
  const form=(r,rr)=>{b.beginPath();for(let i=0;i<S.n;i++)if(S.da[i])b.roundRect(X0+i%S.w*C-r,Y0+(i/S.w|0)*C-r,C+2*r,C+2*r,rr);for(let i=0;i<S.n;i++)if(S.da[i]){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C;if(i%S.w<S.w-1&&S.da[i+1])b.rect(x+C/2,y-r,C,C+2*r);if(i+S.w<S.n&&S.da[i+S.w])b.rect(x-r,y+C/2,C+2*r,C)}b.fill()};
