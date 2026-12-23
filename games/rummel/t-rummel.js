@@ -43,20 +43,20 @@ RP.CFG={g:.92,HT:790,y0:-129,rampe:42,fall:20,schuss:1250,fp:{assist:.8,fenster:
   // Zwischenebene: das Trapez über dem Riesenrad. Die Kugel schwingt hin und her; Tippen lässt sie los. Je näher sie an der Mitte auf den Trommeln landet, desto mehr Gondeln gehen an.
   // Nach drei Würfen fällt sie herunter. Leuchten alle Gondeln, wird aus der mittleren Trommel der Einstieg ins Riesenrad
   {const P={x:RAD.x,y:10,l:58},w0=2.2,g=300,YT=134,TR=[[-90,1],[-46,2],[0,3],[46,2],[90,1]].map(([d,n])=>({x:P.x+d,y:YT,n,s:0}));
-   T.oben={h:46,P,TR,wurf:0,th:-1.05,om:0,loch:{x:P.x,y:YT,r:20,on:false},
+   T.oben={h:46,P,TR,wurf:0,th:-1.05,om:0,loch:{x:P.x,y:YT,r:20,on:false,zu:true},
     start(b){const O=T.oben;O.wurf=0;O.th=-1.05;O.om=0;b.z1='hang';b.t=0},
     step(b,dt,q){const O=T.oben;for(const t of TR)t.s=Math.max(0,t.s-dt*3);
      O.om-=w0*w0*Math.sin(O.th)*dt;O.th+=O.om*dt;b.t+=dt;const hx=P.x+P.l*Math.sin(O.th),hy=P.y+P.l*Math.cos(O.th);
      if(b.z1==='hang'){b.x=hx;b.y=hy;b.vx=P.l*O.om*Math.cos(O.th);b.vy=-P.l*O.om*Math.sin(O.th);b.oh=8;
       if(q.tipp&&b.t>.25||b.t>12){b.z1='flug';b.t=0;O.wurf++;q.emit('schub',b,1)}}
-     else if(b.z1==='flug'){b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.oh=Math.max(0,b.oh-12*dt);if(b.y<YT)return;
+     else if(b.z1==='flug'){b.vy+=g*dt;b.x+=b.vx*dt;if(Math.abs(b.x-P.x)>104){b.x=P.x+104*Math.sign(b.x-P.x);b.vx*=-.4}b.y+=b.vy*dt;b.oh=Math.max(0,b.oh-12*dt);if(b.y<YT)return;
       if(O.loch.on&&Math.abs(b.x-P.x)<22){b.oh=0;RP.hold(b,P.x,YT);return q.emit('obenLoch',b)}
       const t=TR.find(t=>Math.abs(b.x-t.x)<22);if(!t||(O.wurf>=3&&!G0().ob.luk))return O.ab(b,t,q);
       t.s=1;q.emit('obenPlus',b,t.n);if(G0().ob.luk&&O.wurf>1)O.wurf=1;b.z1='hoch';b.t=0;b.fx=b.x}
      else{const u=Math.min(1,b.t/.75);b.x=b.fx+(hx-b.fx)*u;b.y=YT+(hy-YT)*u;b.vx=b.vy=0;b.oh=8*u+30*Math.sin(u*PI);if(u>=1){b.z1='hang';b.t=0}}},
-    ab(b,t,q){if(t){t.s=1;q.emit('obenPlus',b,t.n);if(G0().ob.luk){T.oben.wurf=1;b.z1='hoch';b.t=0;b.fx=b.x;return}}RP.obenAus(b,b.x<P.x?148:264,144,b.x<P.x?-40:40)}};
-   const G0=()=>RP.G,r=T.ramps.A;r.divAt=r.crest;r.alt=mkPath([[68,172],[56,140],[58,90],[84,50],[118,36],[155.7,38.9]]);r.altEnde=(b,emit)=>{RP.release(b,0,0);b.ob=true;T.oben.start(b);emit('oben',b)}}
-  T.lukeFall=mkPath([[RAD.x,134],[RAD.x,152],[RAD.x,180],[RAD.x,RAD.y]]);
+    ab(b,t,q){if(t){t.s=1;q.emit('obenPlus',b,t.n);if(G0().ob.luk){T.oben.wurf=1;b.z1='hoch';b.t=0;b.fx=b.x;return}}RP.obenAus(b,b.x<P.x?[[(b.x+138)/2,146,56],[138,158,48],[138,172,26],[139,190,5],[147,201,0]]:[[(b.x+267)/2,146,56],[268,160,46],[268,172,24],[269,190,4],[276,207,0]],b.x<P.x?-30:30,50)}};
+   const G0=()=>RP.G,r=T.ramps.A;r.divAt=r.crest;r.alt=RP.mkPath3([[68,172,42],[68,162,54],[72,144,61],[78,122,61],[92,97,59],[115,74,58],[138,51,57],[155.7,38.9,53]]);r.altEnde=(b,emit)=>{RP.release(b,0,0);b.ob=true;T.oben.start(b);emit('oben',b)}}
+  T.lukeFall=RP.mkPath3([[RAD.x,134,45],[RAD.x,142,60],[RAD.x,156,70],[RAD.x,174,68],[RAD.x,190,50],[RAD.x,200,24],[RAD.x,RAD.y,0]]);
   T.sensors=[{id:'spin',x:29,y:300,r:16},{id:'orbL',x:29,y:235,r:17},{id:'orbR',x:347,y:235,r:17},{id:'inL',x:60,y:596,r:13},{id:'inR',x:316,y:596,r:13},{id:'outL',x:26,y:620,r:12},{id:'outR',x:351,y:620,r:12},...T.lanes.map(q=>({id:'lane',i:q.i,x:q.x,y:q.y,r:q.r}))];
   T.magnet={x:188,y:452,r:26};
   T.aims=[[28.5,350],[84.5,350],[130.5,346],[206,250],[291.5,350],[347.5,350]];

@@ -190,7 +190,7 @@ function wrackBau(){const h=OB.h,P=OB.rand,holz=(a,b)=>(q,x,y,z)=>q.set(Math.sin
  // Weiche von der Welle herauf: Drahtbahn
  {const r=TB.ramps.A,n=40,L=Array.from({length:n+1},(_,i)=>{const s=i/n*r.alt.len,q=RP.at(r.alt,s);return[q[0],B.hoeheAlt(r,s),q[1]]});for(const k of[-8,8]){const z=B.zug(L,[[k,2.2],[k,2.21]]).attributes.position,Q=[];for(let i=0;i<z.count;i+=2)Q.push([z.getX(i),z.getY(i),z.getZ(i)]);rein(M.gold,rohr(Q,1.6,8))}
   for(let i=5;i<n;i+=6){const a=L[i-1],b=L[i+1],l=hyp(b[0]-a[0],b[2]-a[2])||1,tx=(b[0]-a[0])/l,tz=(b[2]-a[2])/l,c=[];for(let j=0;j<=8;j++){const w=PI+PI*j/8;c.push([L[i][0]+tz*8*Math.cos(w),L[i][1]+2.2+4*Math.sin(w),L[i][2]-tx*8*Math.cos(w)])}rein(M.gold,rohr(c,1,6))}
-  WR.tor=netz(new T.SphereGeometry(4.6,18,14),std({color:0xffd98a,emissive:0xffa030,emissiveIntensity:0,roughness:.2}),{wirf:false});WR.tor.position.set(44,64,192);rein(M.gold,at(new T.CylinderGeometry(1.2,1.2,58,8),40,33,194))}
+  WR.tor=netz(new T.SphereGeometry(4.6,18,14),std({color:0xffd98a,emissive:0xffa030,emissiveIntensity:0,roughness:.2}),{wirf:false});WR.tor.position.set(44,64,192);rein(M.gold,at(new T.CylinderGeometry(1.2,1.2,36,8),40,44,194))}
  // Laternen hinter den Zielen
  OB.segs.filter(q=>q.tag==='luke').sort((a,b)=>a.i-b.i).forEach(q=>{const x=(q.ax+q.bx)/2,z=(q.ay+q.by)/2,dx=q.bx-q.ax,dz=q.by-q.ay,l=hyp(dx,dz);let nx=dz/l,nz=-dx/l;if(nx*(x-cx)+nz*(z-170)<0){nx=-nx;nz=-nz}
   const zi=netz(farbe(new T.RoundedBoxGeometry(l*.86,11,3.4,2,1.2),'#ffce62'),M.lack);zi.position.set(x-nx*4,h+7,z-nz*4);zi.rotation.y=Math.atan2(nx,nz);

@@ -24,16 +24,19 @@ K.zieleBild=(dt,G)=>{for(const z of ziele){const on=G.shoot[z.t.i];z.e=mix(z.e,o
 let sch;K.drehschild=(x,z,mal)=>{sch=new T.Group();mal(sch);sch.position.set(x,19,z);scene.add(sch);rein(M.chrom,rohr([[x-17,2,z],[x-17,19,z],[x,19,z],[x+17,19,z],[x+17,2,z]],1.1,6))};K.schildBild=G=>{if(sch)sch.rotation.x=G.spinA||0};
 // ---------- Bauteile der Zwischenebenen ----------
 // Drahtbahn entlang einer Linie [x,y,z]
-K.draht=(L,w=8,m=M.gold)=>{for(const k of[-w,w]){const z=B.zug(L,[[k,2.2],[k,2.21]]).attributes.position,Q=[];for(let i=0;i<z.count;i+=2)Q.push([z.getX(i),z.getY(i),z.getZ(i)]);rein(m,rohr(Q,1.6,8))}
+K.draht=(L,w=8,m=M.gold)=>{if(window.__ohneDraht)return;for(const k of[-w,w]){const z=B.zug(L,[[k,2.2],[k,2.21]]).attributes.position,Q=[];for(let i=0;i<z.count;i+=2)Q.push([z.getX(i),z.getY(i),z.getZ(i)]);rein(m,rohr(Q,1.6,8))}
  const n=L.length-1;for(let i=5;i<n;i+=6){const a=L[i-1],b=L[i+1],l=hyp(b[0]-a[0],b[2]-a[2])||1,tx=(b[0]-a[0])/l,tz=(b[2]-a[2])/l,c=[];for(let j=0;j<=8;j++){const q=PI+PI*j/8;c.push([L[i][0]+tz*w*Math.cos(q),L[i][1]+2.2+4*Math.sin(q),L[i][2]-tx*w*Math.cos(q)])}rein(m,rohr(c,1,6))}};
 // Weiche von der Rampe hinauf, mit Laterne: leuchtet sie, führt die Rampe nach oben
-let tor,torP;K.weiche=(x,z)=>{const r=TB.ramps.A,n=40;K.draht(Array.from({length:n+1},(_,i)=>{const s=i/n*r.alt.len,q=RP.at(r.alt,s);return[q[0],B.hoeheAlt(r,s),q[1]]}));
- tor=netz(new T.SphereGeometry(4.6,18,14),std({color:0xffd98a,emissive:0xffa030,emissiveIntensity:0,roughness:.2}),{wirf:false});tor.position.set(x,64,z);torP=[x,z];rein(M.gold,at(new T.CylinderGeometry(1.2,1.2,58,8),x-4,33,z+2))};
+let tor,torP;K.weiche=(x,z,bis=1,ab=.1)=>{const r=TB.ramps.A,n=40;K.draht(Array.from({length:n+1},(_,i)=>{const s=(ab+(bis-ab)*i/n)*r.alt.len,q=RP.at(r.alt,s);return[q[0],B.hoeheAlt(r,s),q[1]]}));
+ tor=netz(new T.SphereGeometry(4.6,18,14),std({color:0xffd98a,emissive:0xffa030,emissiveIntensity:0,roughness:.2}),{wirf:false});tor.position.set(x,64,z);torP=[x,z];rein(M.gold,at(new T.CylinderGeometry(1.2,1.2,36,8),x-4,44,z+2))};
 K.weicheBild=G=>{const auf=G.ob.offen&&!G.mb,t=B.uhr;tor.material.emissiveIntensity=auf?1.3+Math.sin(t*6):.05;if(auf)licht('#ffb040',torP[0],66,torP[1],30,.5+.25*Math.sin(t*6))};
+// Bahn von der Klappe hinunter zum Ziel, gezeichnet von u0 bis u1
+K.rinne=(u0,u1,m)=>{const L=TB.lukeFall,n=44;K.draht(Array.from({length:n+1},(_,i)=>{const s=(u0+(u1-u0)*i/n)*L.len,q=RP.at(L,s);return[q[0],RP.hoehe(L,s),q[1]]}),8,m)};
 // Klappe im Boden: goldener Ring mit zwei Flügeln, grünes Licht, wenn sie offen ist
 let kla;K.klappe=(h,m)=>{const LO=TB.oben.loch;rein(M.gold,at(new T.TorusGeometry(LO.r+1.5,1.7,10,40).rotateX(PI/2),LO.x,h+.8,LO.y));m.side=T.DoubleSide;kla={k:0,h,LO,f:[-1,1].map(k=>{const a=new T.Group(),f=new T.Shape();for(let i=0;i<=16;i++){const w=-PI/2+PI*i/16,x=LO.r*Math.cos(w)-LO.r,y=LO.r*Math.sin(w);i?f.lineTo(x,y):f.moveTo(x,y)}
  const d=netz(new T.ShapeGeometry(f),m,{in:a});d.rotation.x=-PI/2;if(k<0)d.rotation.z=PI;a.position.set(LO.x+k*LO.r,h+1.2,LO.y);scene.add(a);return{a,k}})}};
-K.klappeBild=(dt,G,da)=>{const o=G.ob.luk,{LO,h}=kla;kla.k=mix(kla.k,o?1:0,Math.min(1,dt*6));kla.f.forEach(q=>q.a.rotation.z=-q.k*1.45*kla.k);if(o){licht('#7ee081',LO.x,h+2,LO.y,44,.55+.35*Math.sin(B.uhr*9),true);if(da)B.strahl('#7ee081',LO.x,h+40,LO.y,90,1.4)}};
+K.klappeBild=(dt,G,da)=>{const o=G.ob.luk||kla.kurz>0,{LO,h}=kla;kla.kurz=Math.max(0,(kla.kurz||0)-dt);kla.k=mix(kla.k,o?1:0,Math.min(1,dt*6));kla.f.forEach(q=>q.a.rotation.z=q.k*1.45*kla.k);if(o){licht('#7ee081',LO.x,h+2,LO.y,44,.55+.35*Math.sin(B.uhr*9),true);if(da)B.strahl('#7ee081',LO.x,h+40,LO.y,90,1.4)}};
+K.klappeAuf=t=>{kla.kurz=t;kla.k=.8};
 K.obenDa=()=>S.balls.some(b=>b.ob||b.st==='ride'&&b.alt);
 // Rückwand mit Bild und Namen
 // Treibendes (Blütenblätter, Funken, Sand): fällt oder steigt über den Tisch
