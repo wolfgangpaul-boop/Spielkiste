@@ -8,7 +8,7 @@
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
-<script src="../levelmap.js"></script>
+<script src="../levelmap.js"></script><script src="../titel.js"></script>
 <style>
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;background:#3a2a1e radial-gradient(120% 90% at 50% 35%,#6b4c34 0%,#4a3324 55%,#2a1c12 100%)}
 header.bar,footer.bar{position:relative;z-index:2}
@@ -561,6 +561,7 @@ function openHome(toFree){
  $('mcnt').innerHTML=FT.map((x,i)=>`<button type="button" data-k="${i}" class="${i===(save.ft??1)?'on':''}">${x[0]}<small>${x[1]} Farben</small></button>`).join('');
  $('mmot').innerHTML=CATS.map(([name,ids])=>`<h4>${name}</h4><div class="mot">${ids.map(i=>`<button type="button" data-id="${i}" aria-label="${NAMES[i]}"><img src="${thumb(i)}" alt="" loading="lazy"><span>${NAMES[i]}</span></button>`).join('')}</div>`).join('');
  $('win').hidden=true;$('home').hidden=false;$('home').scrollTop=toFree?$('hfree').offsetTop-70:0;
+ Titel.malen($('hcont').parentNode);
 }
 const closeHome=()=>{$('home').hidden=true};
 $('hcont').onclick=e=>{const b=e.target.closest('button');if(!b)return;Sound.play('tap');const n=Math.max(1,save.level||1);
