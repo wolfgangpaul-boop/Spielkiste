@@ -172,16 +172,21 @@ function nextBall(){G.score+=G.bonus.sum;G.bonus=null;
  newBallState();serve();say('KUGEL '+G.ball,{dur:1.6})}
 
 // ----- Eingaben -----
-RP.flip=(side,down)=>{const f=T.flips;if(RP.klangSeite&&f[side].down!==down)RP.klangSeite(side,down);if(G.tilt||G.state==='over')down=false;
- if(G.cup&&G.cup.ph==='pick'){if(down){const p=G.cup.press||(G.cup.press={t:S.time,l:0,r:0});if(side)p.r=1;else p.l=1;return}} // Loslassen gilt immer, sonst bleibt ein gehaltener Flipper oben stehen
- f[side].down=down;for(let i=2;i<f.length;i++)if(f[i].side===side)f[i].down=down;
- if(down){sfx('flip');if(G.state==='plunge'||G.first)G.skill=(G.skill+(side?1:2))%3;else{const l=G.lanes;G.lanes=side?[l[2],l[0],l[1]]:[l[1],l[2],l[0]]}}};
+// Ein Flipper richtet sich immer nach seiner Taste: taste[] hält fest, was wirklich gedrückt ist, folgen() stellt die Flipper in jedem Schritt danach.
+// So kann kein Übergang (Multiball, Kugelverlust, Becherspiel, Tilt) einen Flipper oben oder unten festhalten
+const taste=RP.taste=[false,false];
+function folgen(){const f=T.flips,zu=G.tilt||G.state==='over'||G.cup&&G.cup.ph==='pick';for(let i=0;i<f.length;i++)f[i].down=!zu&&taste[f[i].side??i]}
+RP.flip=(side,down)=>{const alt=T.flips[side].down;taste[side]=down=!!down;folgen();
+ if(G.cup&&G.cup.ph==='pick'){if(down){const p=G.cup.press||(G.cup.press={t:S.time,l:0,r:0});if(side)p.r=1;else p.l=1}return}
+ const an=T.flips[side].down;if(RP.klangSeite&&an!==alt)RP.klangSeite(side,an);
+ if(an&&!alt){sfx('flip');if(G.state==='plunge'||G.first)G.skill=(G.skill+(side?1:2))%3;else{const l=G.lanes;G.lanes=side?[l[2],l[0],l[1]]:[l[1],l[2],l[0]]}}};
 RP.nudge=()=>{if(G.state!=='play'||G.tilt)return;const now=S.time;G.nudges=G.nudges.filter(t=>now-t<5);G.nudges.push(now);
  for(const b of S.balls)if(b.st==='free'){b.vy-=170;b.vx+=(Math.random()-.5)*150}fx('shake',9);sfx('bump');
  if(G.nudges.length>=3){G.warn++;G.nudges=[];if(G.warn>=3){G.tilt=true;T.flips.forEach(f=>f.down=false);say('TILT!',{dur:3,big:true});sfx('lose')}else say('VORSICHT! NICHT SO WILD',{dur:1.6})}};
 
 // ----- Zeit -----
 RP.update=dt=>{
+ folgen();
  T.loopGate.pass=G.mode&&MODES[G.mode.i].id==='karussell'?[0,1]:[1,0];
  for(let i=timers.length-1;i>=0;i--){const t=timers[i];t.t-=dt;if(t.t<=0){timers.splice(i,1);t.f()}}
  cupUpd(dt);if(RP.CFG.held)RP.CFG.held(S.extra[0],S,G,dt);
