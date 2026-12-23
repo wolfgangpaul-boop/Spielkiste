@@ -309,7 +309,7 @@ function glow(g,n,x,y,r,a=1){if(a<=0)return;g.globalAlpha=Math.min(1,a);g.drawIm
 
 const api={C,P,LB,PI,TAU,X,sg,mk,path,stripes,rail,post,label,insert,knopf,glow,blink,S,T,get clock(){return clock},lite:(g,f)=>{g.globalCompositeOperation='lighter';f();g.globalCompositeOperation='source-over'}};
 // zeichnet das Bild k mittig auf (x,y) in Breite w; gibt false zurück, wenn es (noch) nicht da ist
-api.strip=stripG;
+api.strip=stripG;api.tex=k=>SPR[k];
 api.spr=(g,k,x,y,w,o={})=>{const s=SPR[k];if(!s)return false;const f=w/s.w;g.save();g.translate(x,y);if(o.rot)g.rotate(o.rot);if(o.flip||(o.keep&&flipT))g.scale(-1,1);if(o.a!=null)g.globalAlpha=o.a;
  g.drawImage(s.c,-(s.w/2+s.pad)*f,-(s.h/2+s.pad)*f,s.c.width*f,s.c.height*f);g.restore();return true};
 // ---------- Effekte ----------
@@ -406,8 +406,10 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  if(vis(470))T.drops.forEach((d,i)=>{const on=lit('drop',i);if(on)insert(g,'dot',d.x,470,'#7ee081',true,{r:6.5});label(g,WORD[i],d.x,470.5,{size:8,col:on?'#0c3b16':'rgba(255,255,255,.5)',lw:0,sp:0})});
  // Zelt-Licht
  if(vis(610)){const z=lit('zelt');if(z>0){g.globalCompositeOperation='lighter';glow(g,'gold',X(36),610,44,z*.9);g.globalCompositeOperation='source-over'}}
+ // Gast in der Tischmitte: dreht unter den Kugeln schon den Boden
+ if(RP.gastUnder&&vis(T.magnet.y,100))RP.gastUnder(g,api);
  // Wahrsagerin
- if(vis(T.magnet.y)){const m=T.magnet,on=G.magnet;g.save();g.translate(m.x,m.y);const gr=g.createRadialGradient(-5,-6,1,0,0,19);gr.addColorStop(0,P.mag[on?3:0]);gr.addColorStop(.4,P.mag[on?4:1]);gr.addColorStop(1,P.mag[on?5:2]);g.fillStyle=gr;g.beginPath();g.arc(0,0,19,0,TAU);g.fill();g.strokeStyle=C.gold;g.lineWidth=2.2;g.stroke();
+ if(vis(T.magnet.y)&&!(RP.gast&&RP.gast.ph!=='weg')){const m=T.magnet,on=G.magnet;g.save();g.translate(m.x,m.y);const gr=g.createRadialGradient(-5,-6,1,0,0,19);gr.addColorStop(0,P.mag[on?3:0]);gr.addColorStop(.4,P.mag[on?4:1]);gr.addColorStop(1,P.mag[on?5:2]);g.fillStyle=gr;g.beginPath();g.arc(0,0,19,0,TAU);g.fill();g.strokeStyle=C.gold;g.lineWidth=2.2;g.stroke();
   if(on){for(let k=0;k<5;k++){const a=clock*2+k*1.26,r=6+5*Math.sin(clock*3+k);g.fillStyle='#fff';g.beginPath();g.arc(r*Math.cos(a),r*Math.sin(a),1.5,0,TAU);g.fill()}}g.restore();
   if(on){g.globalCompositeOperation='lighter';glow(g,P.mag[6],m.x,m.y,56,.6+.25*Math.sin(clock*5));g.globalCompositeOperation='source-over'}}
  // Karussell
@@ -456,6 +458,7 @@ RP.draw=(g,alpha,dt)=>{const G=RP.G;clock+=dt;camUpdate(dt);
  for(const b of S.balls)if(b.st!=='ride'&&b.st!=='held')drawBall(b);
  // gehaltene Kugeln schauen aus dem Loch
  for(const b of S.balls)if(b.st==='held'&&vis(b.y)){g.globalAlpha=.85;g.drawImage(sprites.ball,b.x-R*.8,b.y-R*.8,R*1.6,R*1.6);g.globalAlpha=1}
+ if(RP.gastOver&&vis(T.magnet.y,200))RP.gastOver(g,api);
  // Rampen darüber
  {const Y0=y0*K,Y1=y1*K;for(const r of rampRuns||[{x0:0,x1:rampL.width,y0:0,y1:rampL.height}]){const a=Math.max(Y0,r.y0),b=Math.min(Y1,r.y1);if(b>a)g.drawImage(rampL,r.x0,a,r.x1-r.x0,b-a,r.x0/K,a/K,(r.x1-r.x0)/K,(b-a)/K)}}
  // Rinnen fließen: kleine Wellen quer zur Bahn
