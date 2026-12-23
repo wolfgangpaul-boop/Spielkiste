@@ -299,7 +299,7 @@ class Spiel{
      b.gelandet=(b.gelandet||0)+1;b.vx=tx+nx*v2;b.vy=ty+ny*v2;b.vz=tz+nz*v2;if(v2<1.3){b.luft=false;b.vyb=0}}
    if(this.lauf>16){b.luft=false}return}
   const bd=boden(L,b.x,b.z);if(bd==='wasser'){this.zurueck('platsch');return}if(bd==='aus'){this.zurueck('aus');return}
-  L.H.grad(b.x,b.z,g);const q=1+g[0]*g[0]+g[1]*g[1];const gl=Math.hypot(g[0],g[1])*L.g*.62,gk=(bd==='gruen'&&gl>1.35?1.35/gl:1)*L.g*.62;/* auf dem Grün bleibt jeder Ball einmal liegen */b.vx-=gk*g[0]/q*h;b.vz-=gk*g[1]/q*h;const v=Math.hypot(b.vx,b.vz),mu=REIB[bd],ab=(mu+v*.05)*h;if(v>ab){b.vx-=b.vx/v*ab;b.vz-=b.vz/v*ab}else b.vx=b.vz=0;
+  L.H.grad(b.x,b.z,g);const q=1+g[0]*g[0]+g[1]*g[1];const gl=Math.hypot(g[0],g[1])*L.g*.62,gk=(bd==='gruen'&&gl>1.35?1.35/gl:1)*L.g*.62;/* auf dem Grün bleibt jeder Ball einmal liegen */b.vx-=gk*g[0]/q*h;b.vz-=gk*g[1]/q*h;const v=Math.hypot(b.vx,b.vz),mu=REIB[bd]*(L.platz&&bd==='bahn'?1.3:1),ab=(mu+v*.05)*h;if(v>ab){b.vx-=b.vx/v*ab;b.vz-=b.vz/v*ab}else b.vx=b.vz=0;
   b.x+=b.vx*h;b.z+=b.vz*h;b.y=L.H.w(b.x,b.z)+r;for(const q of L.baeume){const dx=b.x-q.x,dz=b.z-q.z,dd=dx*dx+dz*dz,rr=.32*q.g+r;if(dd<rr*rr)this.stamm(q,dx,dz,Math.sqrt(dd),rr)}
   if(this.loch(h,7))return;const w=Math.hypot(b.vx,b.vz);if(w<.12&&(bd==='gruen'||Math.hypot(g[0],g[1])*L.g*.62<mu*1.02)||this.lauf>26){this.still+=h;if(this.still>.1)this.halt()}else this.still=0}
  stamm(q,dx,dz,d,rr){const b=this.b,nx=dx/(d||1),nz=dz/(d||1);b.x=q.x+nx*rr;b.z=q.z+nz*rr;const vn=b.vx*nx+b.vz*nz;if(vn<0){b.vx-=1.45*vn*nx;b.vz-=1.45*vn*nz;this.ereignis('stamm',{v:-vn,x:b.x,z:b.z,o:q})}}
@@ -327,7 +327,7 @@ function vorschau(S,dx,dz,p,k){const L=S.L,V=new Spiel(L).wie(S);V.stumm=1;V.ohn
  while(n++<3600){V.fein(1/240);const b=V.b;if(b.ruhe||V.fertig||V.weg)break;if(n%f===0){const q=P[P.length-1];l+=Math.hypot(b.x-q[0],b.z-q[2]);P.push([b.x,b.y,b.z]);if(l>max)break}if(golf&&!putt&&b.gelandet)break}
  if(golf){L.wind=w;L.baeume=B}return P}
 // Schläger, der zum Ziel passt
-function schlaegerWahl(S){const L=S.L,b=S.b,bd=boden(L,b.x,b.z),d=Math.hypot(L.loch.x-b.x,L.loch.z-b.z);if(bd==='gruen'||bd==='bahn'&&d<13&&L.G.w(b.x,b.z)>-3)return 6;const tee=Math.hypot(b.x-L.start.x,b.z-L.start.z)<1;let w=5;for(let i=5;i>=(tee?0:1);i--){w=i;if(SCHL[i].c*lageF(L,b,SCHL[i])>=d*.98)break}return bd==='sand'?Math.max(w,3):w}
+function schlaegerWahl(S){const L=S.L,b=S.b,bd=boden(L,b.x,b.z),d=Math.hypot(L.loch.x-b.x,L.loch.z-b.z)+(L.platz?(L.H.w(L.loch.x,L.loch.z)-L.H.w(b.x,b.z))*.9:0);/* bergauf braucht man mehr Schläger */if(bd==='gruen'||bd==='bahn'&&d<13&&L.G.w(b.x,b.z)>-3)return 6;const tee=Math.hypot(b.x-L.start.x,b.z-L.start.z)<1;let w=5;for(let i=5;i>=(tee?0:1);i--){w=i;if(SCHL[i].c*lageF(L,b,SCHL[i])>=d*.98)break}return bd==='sand'?Math.max(w,3):w}
 // Richtung, in die man vom Ball aus schauen soll
 function richtung(L,x,z,weit){if(L.art==='mini'){const p=voraus(L,x,z,weit||3.6),dx=p[0]-x,dz=p[1]-z,d=Math.hypot(dx,dz);return d>.05?[dx/d,dz/d]:[0,-1]}
  const l=L.loch,d=Math.hypot(l.x-x,l.z-z);let zx=l.x,zz=l.z;if(d>100){// Zielpunkt auf der Mittellinie, etwa einen langen Schlag entfernt
@@ -347,10 +347,13 @@ const golfPar=i=>PAR3.includes(i)?3:PAR5.includes(i)?5:4;
 const HAND=[]; // von Hand entworfene Minigolf-Bahnen, siehe golf-bahnen.js: HAND[n-1]()
 function level(art,n,frei){
  if(art==='mini'&&!frei&&HAND[n-1]){const L=HAND[n-1]();L.n=n;L.i=((n-1)%JE)+1;L.frei=false;return L}
- const JW=art==='mini'?MW:GW,MAIN=JW.length*JE;let w,q,i=((n-1)%JE)+1;
+ const JW=art==='mini'?MW:GW,MAIN=JW.length*JE;let w,q,i=((n-1)%JE)+1;const PL=art==='golf'&&root.GolfKern.HANDG||[];
+ if(!frei&&PL[n-1]){const L=PL[n-1]();L.n=n;L.i=i;L.frei=false;return L}
  if(frei){const R=wuerfel(n);w=frei.welt>=0?frei.welt:R.i(0,JW.length-1);q=[.12,.45,.85][frei.q];i=R.i(1,18)}
  else if(n<=MAIN){w=Math.floor((n-1)/JE);q=cl(w*.105+(i-1)/JE*.36,0,1);if(n<4&&art==='mini')q=(n-1)*.03}
  else{const k=n-MAIN-1;w=(Math.floor(k/3)*5+3)%JW.length;q=.55+.45*Math.abs(Math.sin(k*1.7))}
+ // Freies Spiel und Weltreise auf einem handgebauten Platz: ein Loch daraus, gespiegelt oder nicht, Fahne und Wind neu
+ if(PL.length>w*JE){const R=wuerfel(n+3),L=PL[w*JE+R.i(0,JE-1)]({spiegel:R()<.5,fahne:[R.z(-4,4),R.z(-4,4)],wind:[R.z(0,.6+q*2.6),R()*2*PI]});L.n=n;L.i=i;L.frei=!!frei;return L}
  const d=!frei&&DAT&&DAT[art][n-1],par=art==='golf'?golfPar(i):0;let L;
  if(d){L=art==='mini'?mini({seed:d[0],w,q}):golf({seed:d[0],w,q,par});L.par=d[1]}
  // Ohne geprüften Eintrag: Entwürfe durchgehen, bis einer taugt

@@ -26,7 +26,7 @@ let S=null,L=null,art=ART,level=1,fcfg=null,state='lade',paused=false,T=0,neu=tr
 const mini=()=>art==='mini',buch=()=>save[art],Wn=()=>mini()?'Bahn':'Loch',sk=n=>(mini()?'m':'g')+n,frei=()=>K.istFrei(level);
 
 // ---------- Schrift, die fliegt ----------
-function ruf(t,cls,dauer){const e=document.createElement('b');e.className='st ruf '+(cls||'');e.textContent=t;for(const x of document.querySelectorAll('.ruf'))x.remove();$('flug').appendChild(e);const w=e.offsetWidth,x=(innerWidth-w)/2,y=innerHeight*.27;e.animate([{transform:`translate(${x}px,${y+20}px) scale(.3)`,opacity:0},{transform:`translate(${x}px,${y}px) scale(1.12)`,opacity:1,offset:.14},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1,offset:.24},{transform:`translate(${x}px,${y-8}px) scale(1)`,opacity:1,offset:.82},{transform:`translate(${x}px,${y-40}px) scale(.96)`,opacity:0}],{duration:dauer||1300,easing:'ease-out'}).onfinish=()=>e.remove()}
+function ruf(t,cls,dauer){const e=document.createElement('b');e.className='st ruf '+(cls||'');e.textContent=t;for(const x of document.querySelectorAll('.ruf'))x.remove();$('flug').appendChild(e);let w=e.offsetWidth;const voll=innerWidth*.86;if(w>voll){e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*voll/w+'px';w=e.offsetWidth}const x=(innerWidth-w)/2,y=innerHeight*.27;e.animate([{transform:`translate(${x}px,${y+20}px) scale(.3)`,opacity:0},{transform:`translate(${x}px,${y}px) scale(1.12)`,opacity:1,offset:.14},{transform:`translate(${x}px,${y}px) scale(1)`,opacity:1,offset:.24},{transform:`translate(${x}px,${y-8}px) scale(1)`,opacity:1,offset:.82},{transform:`translate(${x}px,${y-40}px) scale(.96)`,opacity:0}],{duration:dauer||1300,easing:'ease-out'}).onfinish=()=>e.remove()}
 function plus(x,y,z,n){const p=B.schirm(x,y,z),e=document.createElement('b');e.className='st ruf klein gut';e.textContent='+'+n;$('flug').appendChild(e);const w=e.offsetWidth,a=cl(p.x-w/2,8,innerWidth-w-8),b=Math.max(120,p.y-50);e.animate([{transform:`translate(${a}px,${b}px) scale(.4)`,opacity:0},{transform:`translate(${a}px,${b-24}px) scale(1.1)`,opacity:1,offset:.25},{transform:`translate(${a}px,${b-66}px)`,opacity:0}],{duration:950,easing:'ease-out'}).onfinish=()=>e.remove()}
 const summ=ms=>{try{navigator.vibrate&&Sound.mode!==2&&navigator.vibrate(ms)}catch(e){}},ton=(n,r,v)=>Sound.play(n,r?{rate:r,vol:v}:undefined);
 
@@ -34,13 +34,13 @@ const summ=ms=>{try{navigator.vibrate&&Sound.mode!==2&&navigator.vibrate(ms)}cat
 const TW={mini:4,golf:8};
 function load(a,n,cfg){art=a;level=n;$('win').hidden=true;$('buehne').classList.remove('fertig');if(!K.istFrei(n)){buch().level=n;save.frei=null}else{fcfg=cfg||fcfg;save.frei={a,n,...fcfg}}keep();
  L=K.level(a,n,K.istFrei(n)?fcfg:null);S=new K.Spiel(L);B.baue(L);B.ball.visible=true;stand=null;zug=null;ueb=0;ueKnopf();pauseT=0;geld=0;weg();G.jubel=G.gram=0;
- $('kopf').firstChild.textContent=K.istFrei(n)?'Freies Spiel':Wn()+' '+n;$('schl').hidden=mini();$('luecke').hidden=!mini();$('weit').innerHTML='';$('wind').hidden=true;kopf();
+ $('kopf').firstChild.textContent=K.istFrei(n)?'Freies Spiel':Wn()+' '+n;$('schl').hidden=mini();if(!mini()){const e=$('ueber');if(!e.firstElementChild){e.textContent='';const c=document.createElement('canvas'),i=new Image();c.width=112;c.height=144;i.alt='';e.append(c,i)}e.lastChild.src='../art/golf/b-'+save.ball+'.webp';GolfWelt.lochplan(e.firstChild.getContext('2d'),0,0,112,144,L)}$('luecke').hidden=!mini();$('weit').innerHTML='';$('wind').hidden=true;kopf();
  bereit(1);stelle(1)}
 function kopf(hops){const s=$('kopf').lastChild;s.textContent=`Par ${L.par} · ${S.schlaege===1?'1 Schlag':S.schlaege+' Schläge'}`;if(hops){s.classList.remove('neu');void s.offsetWidth;s.classList.add('neu')}}
 // Vor jedem Schlag: Blickrichtung, Schläger, Entfernung
 let zi=null,maus=null,dreh=0,rein=null;let ri=[0,-1],yaw=-PI/2,kl=0,zug=null,ueb=0,ub=0,pauseT=0,geld=0,stand=null,intro=0,laufT=0,von=null;
 function bereit(erst){const b=S.b;ri=L.blick&&(L.fest||Math.hypot(b.x,b.z)<.5)?L.blick:K.richtung(L,b.x,b.z);zi=null;dreh=0;rein=null;if(!mini()){const q=K.rat(S);ri=q.r;kl=q.k;schl()}state='ziel';lage();tipps(erst);$('buehne').classList.remove('leise')}
-function schl(){const s=K.SCHL[kl],w=s.p?s.c:s.c*K.lageF(L,S.b,s);$('sn').firstChild.textContent=s.name;$('sn').lastChild.textContent=Math.round(w*2)+' m';const[a,,c]=$('schl').children;$('wind').hidden=!(L.wind.v>.15)||kl===6;a.disabled=kl<=0;c.disabled=kl>=6;G.schlaeger(kl===0?'driver':kl===1?'holz':kl===6?'putter':'eisen')}
+function schl(){const s=K.SCHL[kl],w=s.p?s.c:s.c*K.lageF(L,S.b,s);$('sn').firstChild.textContent=s.name;$('schl').dataset.k=kl<2?'lang':kl===6?'putter':'eisen';$('sn').lastChild.textContent=Math.round(w*2)+' m';const[a,,c]=$('schl').children;$('wind').hidden=!(L.wind.v>.15)||kl===6;a.disabled=kl<=0;c.disabled=kl>=6;G.schlaeger(kl===0?'driver':kl===1?'holz':kl===6?'putter':'eisen')}
 function lage(){if(mini()){G.schlaeger('putter');$('weit').innerHTML=S.taler||L.taler.length?`${TI}${S.taler}/${L.taler.length}`:'';return}const d=Math.hypot(L.loch.x-S.b.x,L.loch.z-S.b.z)*2;$('weit').textContent=d<20?d.toFixed(1).replace('.',',')+' m':Math.round(d)+' m';const v=L.wind.v;$('wind').hidden=!(v>.15)||kl===6;if(v>.15)$('wind').lastChild.textContent=v.toFixed(1).replace('.',',')+' m/s'}
 // Figur neben den Ball stellen: links vom Ball, bei Platzmangel gespiegelt rechts, sonst neben die Bahn
 function platz(x,z,r){const m=mini(),q=m?.52:1.02;let s=1,y=null;if(m){const ok=k=>L.D.w(x+r[1]*q*k,z-r[0]*q*k)>.1&&K.boden(L,x+r[1]*q*k,z-r[0]*q*k)!=='wasser'&&!L.hin.some(o=>o.x!=null&&o.t!=='boost'&&o.t!=='teller'&&Math.hypot(o.x-x-r[1]*q*k,o.z-z+r[0]*q*k)<.5);if(stand&&stand.s<0&&zi&&ok(-1))s=-1;else if(!ok(1))s=ok(-1)?-1:1;if(!ok(s))y=-.5}const X=x+r[1]*q*s,Z=z-r[0]*q*s;return{x:X,z:Z,y:y!=null?y:B.boden(X,Z),w:-Math.atan2(r[1],r[0])+(s<0?PI:0),s}}
@@ -141,7 +141,7 @@ let feuerN=0;
 function rolle(k){const b=$('next').lastChild,w=$('next').clientWidth-96,u=cl(k/.94,0,1),x=u*w,f=cl((k-.94)/.06,0,1);b.style.transform=`translate(${x}px,${f*9}px) rotate(${x/17}rad) scale(${1-f*.75})`;b.style.opacity=1-f*f}
 let weiterT=0,weiterD=4;
 function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=lob();if(frei())Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:welten(art,1),level,stars:n=>save.stars[sk(n)]||0,first:erst});$('win').hidden=false;$('buehne').classList.add('fertig');const e=[...document.querySelectorAll('#win .stars i')];e.forEach(x=>x.className='');e.forEach((x,k)=>setTimeout(()=>{x.className=(k<st?'on ':'')+'show';if(k<st)ton('ding',1+k*.16)},250+k*260));
- const n=frei()?0:Math.min(level+1,buch().max),w=WL[Math.floor((n-1)/K.JE)];$('next').querySelector('b').textContent=n?Wn()+' '+n:'Weiter';$('next').querySelector('em').textContent=n?mini()&&K.NAME[n-1]||(w?w.name:'Weltreise'):'Freies Spiel';$('next').lastChild.src='../art/golf/b-'+save.ball+'.webp';weiterT=0;rolle(0);
+ const n=frei()?0:Math.min(level+1,buch().max),w=WL[Math.floor((n-1)/K.JE)];$('next').querySelector('b').textContent=n?Wn()+' '+n:'Weiter';$('next').querySelector('em').textContent=n?(mini()?K.NAME[n-1]:K.KUESTE[n-1]&&K.KUESTE[n-1].n)||(w?w.name:'Weltreise'):'Freies Spiel';$('next').lastChild.src='../art/golf/b-'+save.ball+'.webp';weiterT=0;rolle(0);
  // Am Ende eines Platzes bleibt mehr Zeit zum Feiern
  weiterD=n&&erst&&level%K.JE===0?7:4.2;
  const t0=performance.now(),el=$('wtal'),f=t=>{const k=cl((t-t0-300)/800,0,1);el.innerHTML=TI+'+'+zahl(gewinn*k);if(k<1&&!$('win').hidden)requestAnimationFrame(f)};f(t0)}
@@ -151,9 +151,9 @@ function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=
 function verdecktP(px,py,pz,x,y,z){for(let i=1;i<18;i++){const u=i/18*.985,X=mix(px,x,u),Y=mix(py,y,u),Z=mix(pz,z,u),d=L.D.w(X,Z);if(d>-.3&&Y<L.H.w(X,Z)+(d<.03?.24:0))return true}return false}
 let heb=0;function hebe(dt,c,s,k,y,zielen){const b=S.b,P=[[b.x,b.y+.05,b.z]];if(zielen&&stand&&!von)P.push([stand.x,stand.y+.28,stand.z]);let z=.9;for(const h of[0,.3,.6]){const r=5.7*k*(1-.72*h),H=6.1*k*(1+.22*h);if(!P.some(p=>verdecktP(b.x-c*r,y+H,b.z-s*r,...p))){z=h;break}}heb+=(z-heb)*Math.min(1,dt*3)}
 let siegH=null,kabW=0,start=1,schW=0;const WEIT=()=>B.cam.aspect>1.2;
-function ueKnopf(){$('ueber').textContent=ueb?'Zum Ball':'Überblick';$('tipp').style.visibility=$('schl').style.visibility=ueb?'hidden':''}
+function ueKnopf(){if(mini())$('ueber').textContent=ueb?'Zum Ball':'Überblick';else{$('ueber').classList.toggle('ball',!!ueb);$('ueber').setAttribute('aria-label',ueb?'Zum Ball':'Überblick')}$('tipp').style.visibility=$('schl').style.visibility=ueb?'hidden':''}
 function uebersicht(v){const l=L.loch,s=L.start;if(mini()){const cx=(L.x0+L.x1)/2,cz=(L.z0+L.z1)/2,h=Math.max((L.z1-L.z0)*(WEIT()?1.3:.98),(L.x1-L.x0+1.5)/B.cam.aspect*1.05,6);B.blick(cx,h*.98,cz+h*.6,cx,0,cz+h*.02,v)}
- else{const dx=l.x-s.x,dz=l.z-s.z,d=Math.hypot(dx,dz)||1,u=T*.12,h=Math.max(34,d*(WEIT()?.62:.78)),cx=(l.x+s.x)/2,cz=(l.z+s.z)/2;B.blick(cx-dx/d*d*.62+Math.sin(u)*8,h,cz-dz/d*d*.62,cx+dx/d*d*.05,0,cz+dz/d*d*.05,v)}}
+ else{const dx=l.x-s.x,dz=l.z-s.z,d=Math.hypot(dx,dz)||1,u=T*.12,h=Math.max(34,d*(WEIT()?.62:.78))+(L.platz?14:0),cx=(l.x+s.x)/2,cz=(l.z+s.z)/2;const e=d*.62+(L.platz?9:0);B.blick(cx-dx/d*e+Math.sin(u)*8,h,cz-dz/d*e,cx+dx/d*d*.05,0,cz+dz/d*d*.05,v)}}
 function kamera(dt){const b=S.b,w=WEIT();$('tipp').classList.toggle('zieht',!!zug&&schuss.p>.04);B.fok=null;B.intro=state==='intro';
  if(state==='kab'){const k=mini()?1:2.05,a=kabW-.12,x=stand.x,z=stand.z,y=stand.y,n=kabT==='b';if(n){const k=mini()?1:1.2;B.blick(b.x+Math.sin(a)*1.5*k,b.y+.75*k,b.z+Math.cos(a)*1.5*k,b.x,b.y-.26*k,b.z,5)}else B.blick(x+Math.sin(a)*3.1*k,y+.95*k,z+Math.cos(a)*3.1*k,x,y+(innerHeight<620?.2:.3)*k,z,5);return}
  if(state==='intro'){const D=mini()?L.hand?2.3:1.7:2.9,u=cl(1-intro/D,0,1),e=u*u*(3-2*u);intro-=dt;if(intro<=0){state='ziel';return}
@@ -172,7 +172,8 @@ function kamera(dt){const b=S.b,w=WEIT();$('tipp').classList.toggle('zieht',!!zu
  const putt=kl===6;
  if(zielen){if(putt&&zug)return;const a0=winkel(ri)+dreh,s=zug||state==='schwung'?Math.atan2(schuss.dz,schuss.dx):a0,d=diff(s,a0);yaw=wd(yaw,a0+(putt?0:zug?Math.sign(d)*Math.max(0,Math.abs(d)-.2):d),dt*(orbit?14:4));const c=Math.cos(yaw),sn=Math.sin(yaw);
   if(putt){const D=Math.hypot(L.loch.x-b.x,L.loch.z-b.z),z=1,h=cl(3.6+D*.2,4.2,8.4)*z,k=cl(6+D*.18,6.6,9.6)*z;B.blick(b.x-c*k,b.y+h,b.z-sn*k,b.x+c*D*.42,b.y,b.z+sn*D*.42,5);return}
-  if(zug&&(zug.oben||schuss.p>.02)){zug.oben=1;const g=K.SCHL[kl],C=Math.min(g.c*K.lageF(L,b,g),Math.max(30,Math.hypot(L.loch.x-b.x,L.loch.z-b.z)*1.12)),h=5+C*.3,k=10.5+C*.15,m=C*.445;B.blick(b.x-c*k,b.y+h,b.z-sn*k,b.x+c*m,B.boden(b.x+c*m,b.z+sn*m),b.z+sn*m,3.4);return}
+  if(zug&&(zug.oben||schuss.p>.02)){zug.oben=1;const g=K.SCHL[kl],C=Math.min(g.c*K.lageF(L,b,g),Math.max(30,Math.hypot(L.loch.x-b.x,L.loch.z-b.z)*1.12)),h=5+C*.3;// Der Ball steht immer knapp über den Tafeln, auch wenn es bergauf oder bergab geht
+    const kk=11+C*.2,n=Math.atan2(h,kk)-Math.atan(Math.tan(B.cam.fov*PI/360)*.56);B.blick(b.x-c*kk,b.y+h,b.z-sn*kk,b.x+c*(50-kk),b.y+h-Math.tan(n)*50,b.z+sn*(50-kk),3.4);return}
   const tief=w||innerHeight<620;B.blick(b.x-c*(tief?9:7.4),b.y+(tief?3.9:3.5),b.z-sn*(tief?9:7.4),b.x+c*15,b.y-(tief?2.6:.2),b.z+sn*15,state==='schwung'?7:4);return}
  const v=Math.hypot(b.vx,b.vz),t=T-schlagT;if(v>1.2)yaw=wd(yaw,Math.atan2(b.vz,b.vx),dt*2);const c=Math.cos(yaw),s=Math.sin(yaw);
  if(putt){// ruhig bleiben: das Bild rückt nur halb so weit vor wie der Ball
@@ -221,9 +222,9 @@ function messen(t){requestAnimationFrame(messen);if(paused||LevelMap.isOpen||Fre
 function groesse(){B.guete(gu);B.groesse(innerWidth,innerHeight,Math.min(devicePixelRatio||1,DPR[gu]))}
 
 // ---------- Menüs ----------
-const KB=(a,i)=>`../art/golf/${a==='mini'?'m':'g'}${i+1}.webp`,WF={mini:['#4f9a45','#2c8f96','#7d7566','#c98d3a','#5f8fb8','#d8628c','#5a4aa0'],golf:['#3f8fa8','#4a7f3a','#c07a96','#b8793f','#5a80b0','#2a9aa0']};
+const KB=(a,i)=>`../art/golf/${a==='mini'?'m':i?'g':'k'}${i+1}.webp`,WF={mini:['#4f9a45','#2c8f96','#7d7566','#c98d3a','#5f8fb8','#d8628c','#5a4aa0'],golf:['#3f8fa8','#4a7f3a','#c07a96','#b8793f','#5a80b0','#2a9aa0']};
 // Karte: am Handy eine lange Bahn von unten nach oben, am PC ein breites Bild. klein = kleines Bild für das Siegbild
-const KARTE=(a,i)=>`../art/golf/karte/${a==='mini'?'m':'g'}${i+1}${innerWidth>innerHeight*.8?'-pc':''}.webp`;
+const KARTE=(a,i)=>`../art/golf/karte/${a==='mini'?'m':i?'g':'k'}${i+1}${innerWidth>innerHeight*.8?'-pc':''}.webp`;
 function welten(a,klein){const BG=klein?KB:KARTE;const W=a==='mini'?K.MW:K.GW,J=K.JE,w=W.map((x,k)=>({name:x.name,from:k*J+1,to:k*J+J,color:WF[a][k],bg:BG(a,k)}));w.push({name:'Weltreise',from:W.length*J+1,to:1e9,color:'#3f6f8f',bg:BG(a,3),bgs:W.map((x,k)=>BG(a,(k*5+3)%W.length))});return w}
 const WL=ART==='mini'?K.MW:K.GW;
 // spiel: aus einer Bahn heraus geöffnet. Dann führt Zurück von der Karte zur Spielkiste, und die laufende Bahn geht weiter, wenn man sie wieder antippt
