@@ -19,7 +19,7 @@ const mini=()=>[...(MAUS?[
  f('Glocke','Triff die Glocke, dann geht das Tor auf.','glocke'),
  f('Frosch','Er schluckt den Ball und spuckt ihn über den Teich.','frosch'),
  f('Kanone','Roll den Ball hinein, sie schießt ihn hinüber.','kanone'),
- f('Ameisen','Sie tragen den Ball zurück. Ziel durch die Lücke.','ameisen')];
+ f('Ameisen','Sie schubsen den Ball weg. Ziel durch die Lücke oder auf die rote Königin, sie bringt ihn ins Loch.','ameisen')];
 const TEILE={mini},teile=TEILE[document.documentElement.dataset.art],ab=document.getElementById('hab');if(!teile||!ab)return;
 const b=document.createElement('button');b.type='button';b.className='btn gs-hilfe';b.id='hhilfe';b.textContent='So geht’s';
 b.onclick=()=>{Sound.play('tap');Hilfe.open({bg:'../art/golf/karte/m1-pc.webp',hoch:1.04,teile:teile()})};ab.before(b)})();

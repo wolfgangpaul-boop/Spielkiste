@@ -5,7 +5,7 @@ document.body.insertAdjacentHTML('afterbegin',`<main id="buehne"><canvas id="cv"
 <b id="zm" class="st" hidden></b><div id="tipp" class="st weg"></div>
 <div id="fuss" class="bar" style="background:none;box-shadow:none"><div id="schl" hidden><button aria-label="Längerer Schläger"><i></i></button><div id="sn" class="st"><b></b><span></span></div><button aria-label="Kürzerer Schläger"><i></i></button></div><span id="luecke" hidden></span><button class="btn" id="ueber">Überblick</button></div>
 <div id="flug"></div>
-<div id="win" hidden><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 class="st" id="wint"></h2><div class="tal st" id="wtal"></div><button id="next"><span><b></b><em></em></span><i aria-hidden="true"></i><svg class="fa" viewBox="0 0 44 78" aria-hidden="true"><path d="M7 4C18-2 27 11 42 5V28C28 34 19 21 7 27Z" fill="#e2483d"/><path d="M4 2h5v74H4z" fill="#fffaf0"/><path d="M4 18h5v14H4zM4 46h5v14H4z" fill="#d84a40"/><circle cx="6.500" cy="3" r="3.500" fill="#ffcb3d"/></svg><img class="ba" alt=""></button><button id="again">Nochmal</button></div>
+<div id="win" hidden><div class="stars"><i>★</i><i>★</i><i>★</i></div><h2 class="st" id="wint"></h2><div class="st" id="wtal"><span class="tal"></span><button id="wziel" hidden><i><u></u></i><img alt=""></button></div><button id="next"><span><b></b><em></em></span><i aria-hidden="true"></i><svg class="fa" viewBox="0 0 44 78" aria-hidden="true"><path d="M7 4C18-2 27 11 42 5V28C28 34 19 21 7 27Z" fill="#e2483d"/><path d="M4 2h5v74H4z" fill="#fffaf0"/><path d="M4 18h5v14H4zM4 46h5v14H4z" fill="#d84a40"/><circle cx="6.500" cy="3" r="3.500" fill="#ffcb3d"/></svg><img class="ba" alt=""></button><button id="again">Nochmal</button></div>
 <div id="kab" role="dialog" aria-label="Umkleide" hidden><div class="kopf bar" style="background:none;box-shadow:none"><button class="btn" id="kzu"><i class="ar" aria-hidden="true"></i>Zurück</button><span class="tal st" id="kst"></span></div><h2 class="st" id="kn"></h2><div id="tabs"><button data-t="g">Figuren</button><button data-t="b">Bälle</button></div><div id="wahl"></div><button class="rasen" id="nimm"></button></div>
 <div id="home"><h1 id="titel"></h1>
 <div class="unten"><button id="los" class="haupt"><i aria-hidden="true"></i><span><b></b><em></em></span></button><div id="wege"><button id="alle"><img src="../art/golf/fahne.webp" alt=""><span></span></button><button id="frei"><img src="../art/golf/b-weiss.webp" alt="">Freies Spiel</button><button id="figur"><img alt="">Umkleide</button></div></div>
@@ -107,7 +107,7 @@ function schlag(){const p=schlagP=schuss.p;S.schlag(schuss.dx,schuss.dz,p,kl);st
 const KONF=[0xe2483d,0xffc93c,0x3f8fd6,0x58b04a,0xf0568f,0xffffff];
 function ereignis(e){const b=S.b,h=B.golf?GolfWelt.GK[L.welt.id]:GolfWelt.MK[L.welt.id];
  if(e.t==='bande'){ton('brick',.85+Math.min(.45,e.v*.06),cl(.2+e.v*.17,0,1.15));if(e.v>3)B.streu(e.x,b.y,e.z,{n:4,v:1.2,s:.03,f:[h.k,h.k2],l:.35})}
- else if(e.t==='hin'){const o=e.o;if(o.bild&&o.bild.stups)o.bild.stups();if(o.t==='pilz'){ton('bumper',.95+Math.random()*.15);summ(12);B.streu(e.x,b.y+.2,e.z,{n:8,v:1.6,s:.05,f:[0xffffff,0xe2483d],l:.45})}else ton('brick',.68)}
+ else if(e.t==='hin'){const o=e.o;if(o.bild&&o.bild.stups)o.bild.stups();if(o.t==='pilz'){ton('bumper',.95+Math.random()*.15);summ(12);B.streu(e.x,b.y+.2,e.z,{n:8,v:1.6,s:.05,f:[0xffffff,0xe2483d],l:.45})}else ton('brick',.68);if(o.ruf&&T-rufT>1.5){rufT=T;ruf(o.ruf,'',1000)}}
  else if(e.t==='boost'){ton('whoosh',1.4);B.streu(b.x,b.y,b.z,{n:14,v:1.4,s:.05,f:[0xffb52e,0xf0568f,0xfff0a0],l:.5})}
  else if(e.t==='taler'){const w=TW[art];geld+=w;ton('ding',1+S.taler*.12);const i=S.T.indexOf(e.o),m=B.tal[i];m.visible=false;m.userData.weg=1;if(e.ball){ton('pop',1.1);B.streu(e.x,e.y,e.z,{n:26,v:7,s:.28,f:KONF,l:.9,kugel:1,g:6})}else B.streu(e.x,e.y,e.z,{n:12,v:1.8,s:.05,f:[0xffd84f,0xffb52e,0xfff3c0],l:.5});plus(e.x,e.y,e.z,w);if(mini())lage();G.jubel=Math.max(G.jubel,.5)}
  else if(e.t==='platsch'||e.t==='aus'){const g=B.golf?1:.32,w=e.t==='platsch';if(w){ton('pour');B.streu(e.x,B.golf?.1:b.y-.15,e.z,{n:34,v:5.5*g,s:.16*g,f:[0xffffff,0xbfeef5,h.w||0x6fd0d8],l:.8,hoch:1.5})}else ton('lose');ruf(w?'Platsch!':'Im Aus','',1100);G.gram=1.4;pauseT=1.05;B.ball.visible=false;platschO={x:e.x,z:e.z};B.sp.length=0}
@@ -117,8 +117,8 @@ function ereignis(e){const b=S.b,h=B.golf?GolfWelt.GK[L.welt.id]:GolfWelt.MK[L.w
  else if(e.t==='alleneune'){const w=20;geld+=w;ruf(L.alle||'Alle neune!','gut',1500);ton('win');G.jubel=2;plus(e.x,b.y+.5,e.z,w)}
  else if(e.t==='glocke'){e.o.bild.knall();ton('ding',.7);ton('ding',1.05);summ(20);ruf('Das Tor ist offen','mittel',1200);B.streu(e.x,b.y+1,e.z,{n:16,v:1.6,s:.05,f:[0xffc93c,0xfff3c0],l:.7,kugel:1,g:2})}
  else if(e.t==='erwischt'){const w=5;geld+=w;ton('bumper',1.25);plus(e.x,b.y+.5,e.z,w);G.jubel=Math.max(G.jubel,.6);B.streu(e.x,b.y+.2,e.z,{n:14,v:1.8,s:.06,f:[0x7a4e34,0x9a6a48,0xffc93c],l:.6})}
- else if(e.t==='abgesetzt'){if(e.o.kg)ton('bounce',1)}
- else if(e.t==='trag'){if(e.kg&&e.o.ruf){geld+=5;ton('whoosh',1.2);ton('ding',1.2);ruf(e.o.ruf,'mittel gut',1300);plus(e.x,b.y+.5,e.z,5);G.jubel=2}else if(e.kg){geld+=10;ton('ding',1.3);ton('win');ruf('Die Königin hilft','mittel gut',1500);plus(e.x,b.y+.5,e.z,10);G.jubel=2}else{ton('lose',1.35,.6);G.gram=1.4;ruf(e.o.ruf||'Hiergeblieben!','',1100)}summ(16)}
+ else if(e.t==='abgesetzt'){ton('bounce',1)}
+ else if(e.t==='trag'){if(e.o.ruf){geld+=5;ton('whoosh',1.2);ton('ding',1.2);ruf(e.o.ruf,'mittel gut',1300);plus(e.x,b.y+.5,e.z,5);G.jubel=2}else{geld+=10;ton('ding',1.3);ton('win');ruf('Die Königin hilft','mittel gut',1500);plus(e.x,b.y+.5,e.z,10);G.jubel=2}summ(16)}
  else if(e.t==='rein'){ton('pop',.7);if(e.o.bild.lade)e.o.bild.lade();if(e.o.m==='frosch')ton('bump',1.2);B.ball.visible=false;B.sp.length=0}
  else if(e.t==='knall'){ton('bump');summ(40);B.wackel=1;if(e.o.bild.knall)e.o.bild.knall();B.ball.visible=true;B.streu(e.x,b.y+.5,e.z,{n:22,v:2.4,s:.12,f:[0xffffff,0xe6e0da,0xffc93c],l:.7,g:1,br:3,kugel:1})}
  else if(e.t==='raus'){ton('pop',1.15);B.ball.visible=true;schW=0;yaw=Math.atan2(b.vz,b.vx)}else if(e.t==='lande'){ton('bounce',.8);yaw=Math.atan2(b.vz,b.vx)}
@@ -126,7 +126,7 @@ function ereignis(e){const b=S.b,h=B.golf?GolfWelt.GK[L.welt.id]:GolfWelt.MK[L.w
  else if(e.t==='krone'){ton('pop',.85);B.streu(e.x,e.y,e.z,{n:24,v:3.4,s:.24,f:L.welt.id==='kirsch'?[0xffc2d6,0xff9fc0,0xffffff]:[0x5c9c42,0x7cc252,0x3f7a34],l:1.3,g:4,br:1.5,flach:1,kugel:1})}
  else if(e.t==='stamm'){ton('bump',1.5);B.wackel=Math.max(B.wackel,.3)}else if(e.t==='stange'){ton('ding',.6);ruf('An die Fahne!','gut')}else if(e.t==='kante'){ton('flip',.72,.3+.5*e.s);G.gram=Math.max(G.gram,.5);if(e.s>.35)summ(12)}
  else if(e.t==='ruhe'){ruheT=T}else if(e.t==='loch')sieg()}
-let platschO=null,landeT=0,ruheT=0;
+let rufT=-9,platschO=null,landeT=0,ruheT=0;
 
 // ---------- Eingelocht ----------
 const lob=()=>{const n=S.schlaege,d=n-L.par;return n===1?(mini()?'Ass!':'Hole-in-one!'):d<=-3?'Albatros!':d===-2?'Eagle!':d===-1?'Birdie!':d===0?'Par!':d===1?'Bogey':'Geschafft!'},sterne=()=>{const d=S.schlaege-L.par;return S.schlaege===1||d<0?3:d===0?2:1};
@@ -145,7 +145,10 @@ function fenster(){state='won';feuerN=0;const st=sterne();$('wint').textContent=
  const n=frei()?0:Math.min(level+1,buch().max),w=WL[Math.floor((n-1)/K.JE)];$('next').querySelector('b').textContent=n?Wn()+' '+n:'Weiter';$('next').querySelector('em').textContent=n?(mini()?K.NAME[n-1]:K.LOECHER[n-1]&&K.LOECHER[n-1].n)||(w?w.name:'Weltreise'):'Freies Spiel';$('next').lastChild.src='../art/golf/b-'+save.ball+'.webp';weiterT=0;rolle(0);
  // Am Ende eines Platzes bleibt mehr Zeit zum Feiern
  weiterD=n&&erst&&level%K.JE===0?7:4.2;
- const t0=performance.now(),el=$('wtal'),f=t=>{const k=cl((t-t0-300)/800,0,1);el.innerHTML=TI+'+'+zahl(gewinn*k);if(k<1&&!$('win').hidden)requestAnimationFrame(f)};f(t0)}
+ const t0=performance.now(),el=$('wtal').firstChild,f=t=>{const k=cl((t-t0-300)/800,0,1);el.innerHTML=TI+'+'+zahl(gewinn*k);if(k<1&&!$('win').hidden)requestAnimationFrame(f)};f(t0);wunsch()}
+// Wofür die Taler sind: Das nächste Tier oder der nächste Ball wartet neben dem Gewinn, der Balken füllt sich bis zum Preis.
+// Reicht es, hüpft das Bild, und ein Tipp darauf öffnet die Umkleide.
+function wunsch(){const l=[...M.GOLFER.filter(g=>!save.figuren.includes(g.id)).map(l=>({l,t:'g'})),...M.BAELLE.filter(b=>!save.baelle.includes(b.id)).map(l=>({l,t:'b'}))].sort((a,b)=>a.l.p-b.l.p)[0],k=$('wziel');k.hidden=!l;if(!l)return;const{l:{id,name,p},t}=l,da=save.taler>=p,u=k.querySelector('u'),q=v=>100*cl(v/p,0,1)+'%';k.lastChild.src=`../art/golf/${t==='g'?'f':'b'}-${id}.webp`;k.className='';k.setAttribute('aria-label',da?name+' holen':name+', noch '+zahl(p-save.taler)+' Taler');u.style.transition='none';u.style.width=q(save.taler-gewinn);u.offsetWidth;u.style.transition='';setTimeout(()=>{u.style.width=q(save.taler);if(da)k.className='da'},900);k.onclick=e=>{if(!da)return;e.stopPropagation();ton('tap');home();kab();liste(t);const w=[...$('wahl').children].find(b=>b.dataset.l===id);w&&w.click()}}
 
 // ---------- Kamera ----------
 // Steht eine Bande oder eine höhere Bahn vor dem Punkt? Dann schaut die Kamera steiler hinein.
