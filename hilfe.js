@@ -3,8 +3,11 @@
 // Hilfe.open({bg:'…webp', hoch:Höhe zur Breite (1), teile:[{ueber:'Besondere Steine'}, {n:'Eis', t:'Satz', mal(c, sekunden, w, h, d)}]})
 // Spiele, die nicht auf eine Leinwand malen, geben statt der Leinwand ein eigenes Element: {t, dom:()=>Element, mal(element, sekunden)}. Sekunden = -1: Standbild (wenig Bewegung gewünscht)
 // Spiele, deren Szenen sich nicht einzeln malen lassen, zeigen eine kurze Aufnahme aus dem Spiel: {t, film:'…webp'}
-window.Hilfe=(()=>{let el=null;
-const zu=()=>{if(!el)return;const e=el;el=null;e.classList.add('gs-out');setTimeout(()=>e.remove(),220);const b=document.querySelector('.gs-hilfe');b&&b.focus({preventScroll:true})};
+// Solange das Blatt offen ist, ruht das verdeckte Spiel samt Startbild: keine Bildaufträge, nichts zu malen (body.hilfe-ruhe in common.css)
+window.Hilfe=(()=>{let el=null,wart=0;
+const ruhe=an=>{clearTimeout(wart);const F=window.__fps;if(!an){document.body.classList.remove('hilfe-ruhe');F&&F.ruhe&&F.ruhe(false);return}
+ wart=setTimeout(()=>{if(!el)return;document.body.classList.add('hilfe-ruhe');F&&F.ruhe&&F.ruhe(true)},300)};
+const zu=()=>{if(!el)return;const e=el;el=null;ruhe(false);e.classList.add('gs-out');setTimeout(()=>e.remove(),220);const b=document.querySelector('.gs-hilfe');b&&b.focus({preventScroll:true})};
 // Aufnahme als Bild; ist wenig Bewegung gewünscht, steht nur ihr erstes Bild auf einer Leinwand
 const film=(url,still)=>{const i=new Image();i.decoding='async';i.className='hi-film';if(!still){i.alt='';i.loading='lazy';i.src=url;return i}
  const c=document.createElement('canvas');c.className='hi-film';i.onload=()=>{c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0)};i.src=url;return c};
@@ -17,9 +20,9 @@ function open(o){if(el)el.remove();const d=el=document.createElement('div'),stil
   const f=document.createElement('figure');const cv=t.dom?t.dom():t.film?film(t.film,still):document.createElement('canvas');cv.classList.add('hi-bild');cv.setAttribute('aria-hidden','true');f.append(cv,document.createElement('figcaption'));const k=f.lastChild;if(t.n){const b=document.createElement('b');b.textContent=t.n;k.append(b)}k.append(t.t);G.append(f);
   cv.style.aspectRatio='1 / '+(o.hoch||1);if(!t.film)B.push({cv,c:t.dom?null:cv.getContext('2d'),mal:t.mal,v:B.length*.45})}
  d.querySelector('.lm-back').onclick=()=>{window.Sound&&Sound.play('tap');zu()};
- document.body.append(d);R.focus({preventScroll:true});
+ document.body.append(d);R.focus({preventScroll:true});ruhe(true);if(!B.length)return;
  const t0=performance.now(),lauf=t=>{if(!d.isConnected)return;requestAnimationFrame(lauf);if(document.hidden)return;const q=window.Perf?Perf.dpr(2.5):Math.min(devicePixelRatio||1,2.5),H=innerHeight;
   for(const b of B){const r=b.cv.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>H)continue;const z=still?-1:Math.max(0,(t-t0)/1000-b.v);if(!b.c){b.mal(b.cv,z);continue}const w=b.cv.clientWidth,h=b.cv.clientHeight,W=Math.round(w*q),h2=Math.round(h*q);if(b.cv.width!==W||b.cv.height!==h2){b.cv.width=W;b.cv.height=h2}
-   b.c.setTransform(1,0,0,1,0,0);b.c.clearRect(0,0,W,h2);b.c.setTransform(q,0,0,q,0,0);b.mal(b.c,z,w,h,q)}};requestAnimationFrame(lauf)}
+   b.c.setTransform(1,0,0,1,0,0);b.c.clearRect(0,0,W,h2);b.c.setTransform(q,0,0,q,0,0);b.mal(b.c,z,w,h,q)}};lauf.immer=true;requestAnimationFrame(lauf)}
 addEventListener('keydown',e=>{if(el&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();el.querySelector('.lm-back').click()}},true);
 return{open,close:zu,get isOpen(){return!!el}}})();
