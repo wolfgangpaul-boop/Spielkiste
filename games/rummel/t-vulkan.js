@@ -1,6 +1,6 @@
 // Vulkan – der Tisch für Profis: Der kleine Drache schläft auf dem Vulkan. Wer gegen den Felsen davor schießt, treibt die Lava hoch, bis der Weg frei ist.
 (()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
-RP.CFG={g:.96,HT:790,y0:-129,rampe:42,fall:5,schuss:1250,fp:{assist:.8,fenster:.1},
+RP.CFG={g:.96,HT:790,y0:-129,rampe:42,glas:{B:2},fall:5,schuss:1250,fp:{assist:.8,fenster:.1},
  klangFx:{kitzel:[['fels',.7,.8],['tief',.3,1.5]],wach:[['stoss',.6,.7],['tief',.6,.8]],friss:[['tief',.8,.7]],spuck:[['stoss',.7,.8],['weg',.4,.8]]},
  // Von links nach rechts: Höhle, Lavastrom, Felsen vor dem Krater, Gasse zu den Brocken, Dampfrohr, Aschenweg rechts außen herum.
  // Der Lavastrom fließt hinter dem Vulkan quer über den Tisch; beide Rampen enden rechts, also kann man sie nacheinander treffen.
@@ -46,15 +46,15 @@ RP.CFG={g:.96,HT:790,y0:-129,rampe:42,fall:5,schuss:1250,fp:{assist:.8,fenster:.
   // Zwischenebene: der Feuerkessel über dem Drachen. Die Kugel kreist am steilen Rand und zündet vier Feuerschalen an. Wer unten im richtigen Moment tippt, gibt ihr Schwung.
   // Jede Schale treibt die Lava weiter hoch. Ist sie oben, läuft die Kugel durch die Rinne in den Krater
   {const C={x:188,y:84,r0:13,r1:52},an=[0,0,0,0];
-   T.oben={h:40,C,an,schalen:[0,1,2,3].map(i=>PI/4+i*PI/2),loch:{x:C.x,y:C.y,r:14,on:false},schlag:0,
+   T.oben={h:54,C,an,schalen:[0,1,2,3].map(i=>PI/4+i*PI/2),loch:{x:C.x,y:C.y,r:14,on:false},schlag:0,
     start(b){b.a=PI;b.v=4.7;b.tz=0;an.fill(0)},rad:v=>C.r0+(C.r1-C.r0)*Math.min(1,Math.max(0,(v-1.7)/3.5)),
     step(b,dt,q){const O=T.oben;O.schlag=Math.max(0,O.schlag-dt*5);b.tz-=dt;b.v-=b.v*(O.loch.on?.9:.23)*dt;
      if(q.tipp&&b.tz<=0&&!O.loch.on){const gut=Math.cos(b.a-PI/2)>.68;b.tz=.35;O.schlag=1;if(gut)b.v=Math.min(6,b.v+1);q.emit('schub',b,gut?1:0)}
      const a0=b.a;b.a+=b.v*dt;const r=O.rad(b.v);b.oh=((r-C.r0)/(C.r1-C.r0))**2*24;b.x=C.x+r*Math.cos(b.a);b.y=C.y+r*Math.sin(b.a);b.vx=-b.v*r*Math.sin(b.a);b.vy=b.v*r*Math.cos(b.a);
      if(r>31)for(let i=0;i<4;i++){const w=O.schalen[i],k=Math.floor((b.a-w)/TAU);if(k!==Math.floor((a0-w)/TAU)&&!an[i]){an[i]=1;q.emit('obenPlus',b,1);if(an.every(Boolean))an.fill(0)}}
-     if(b.v<1.8){if(O.loch.on){b.oh=0;RP.hold(b,C.x,C.y);q.emit('obenLoch',b)}else RP.obenAus(b,C.x+4,C.y+14)}}};
-   const r=T.ramps.A;r.divAt=sNear(P,62,205);r.alt=mkPath([[62,205],[66,168],[86,128],[112,104],[136,84]]);r.altEnde=(b,emit)=>{RP.release(b,0,0);b.ob=true;T.oben.start(b);emit('oben',b)}}
-  T.lukeFall=mkPath([[188,84],[205,128],[209,190],[196,246],[152,284]]);
+     if(b.v<1.8){if(O.loch.on){b.oh=0;RP.hold(b,C.x,C.y);q.emit('obenLoch',b)}else RP.obenAus(b,[[C.x,C.y,40],[C.x+1,C.y,4],[C.x+12,C.y+6,0],[236,112,0]],60,40)}}};
+   const r=T.ramps.A;r.divAt=sNear(P,62,205);r.alt=RP.mkPath3([[62,205,35],[61,192,49],[66,180,57],[81,157,61],[93,144,70],[105,132,79],[117,120,90],[129,107,96],[139,96,88],[141.6,84,71]]);r.altEnde=(b,emit)=>{RP.release(b,0,0);b.ob=true;T.oben.start(b);emit('oben',b)}}
+  T.lukeFall=RP.mkPath3([[188,84,49],[188,86,24],[189,108,22],[190,152,22],[201,177,22],[205,201,21],[213,225,21],[213,249,20],[193,273,20],[170,292,18],[153,287,0]]);
   T.sensors=[{id:'orbR',x:347,y:235,r:17},{id:'spin',x:347,y:300,r:16},{id:'inL',x:60,y:596,r:13},{id:'inR',x:316,y:596,r:13},{id:'outL',x:26,y:620,r:12},{id:'outR',x:351,y:620,r:12},{id:'gap',x:221,y:300,r:17},...T.lanes.map(q=>({id:'lane',i:q.i,x:q.x,y:q.y,r:q.r}))];
   T.magnet={x:188,y:452,r:26};
   T.aims=[[28.5,350],[80,350],[150,325],[221,346],[271,350],[347.5,350]];
