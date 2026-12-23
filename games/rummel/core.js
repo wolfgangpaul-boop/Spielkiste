@@ -149,8 +149,9 @@ function hitFlip(b,f){const dx=Math.cos(f.a),dy=Math.sin(f.a);let t=((b.x-f.px)*
 const RY=T.ramps.A.my,AIMS=T.aims||[[68,520],[X(107),514],[X(230),446],[X(269),514],[308,520]];
 // Zwischenebene (T.oben): eigene Wände, Ziele und kleine Flipper über dem Tisch. Wer dort durchfällt, landet wieder auf dem Tisch
 function freeOben(b){const O=T.oben;b.vy+=G*O.g*DT;b.vx+=S.nudge.x*DT;b.vy+=S.nudge.y*DT;const sp=hyp(b.vx,b.vy);if(sp>O.vmax){b.vx*=O.vmax/sp;b.vy*=O.vmax/sp}b.x+=b.vx*DT;b.y+=b.vy*DT;
- for(const s of O.segs)hitSeg(b,s);for(const c of O.kreise)hitCircle(b,c,c.e,0,c.tag);for(const f of O.flips)hitFlip(b,f);b.aim=0;
- if(b.y>O.aus){b.ob=false;b.cool=.1;b.x=clamp(b.x,O.ausX[0],O.ausX[1]);b.vx*=.3;b.vy=Math.min(b.vy,120);emit('obenAus',b)}}
+ for(const s of O.segs)hitSeg(b,s);for(const c of O.kreise)if(c.on)hitCircle(b,c,c.e,c.kick||0,c.tag);for(const f of O.flips)hitFlip(b,f);if(b.aim&&!b.onFlip)assistOben(b);
+ const l=O.loch;if(l&&l.on&&!b.cool&&(b.x-l.x)**2+(b.y-l.y)**2<l.r*l.r){RP.hold(b,l.x,l.y);emit('obenLoch',b);return}
+ if(b.y>O.aus){b.ob=false;b.cool=.1;b.y=O.aus;b.x=clamp(b.x,O.ausX[0],O.ausX[1]);b.vx*=.3;b.vy=Math.min(b.vy,120);emit('obenAus',b)}}
 // Der kleine Flipper zielt aufs Zelt: Wer ungefähr richtig liegt, trifft (mit Vorhalt für die Fallkurve)
 function assistMini(b){if((b.x-188)*sg<104||b.y>720)b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<500||b.vx*sg>-200)return;const z=T.scoops[0],d=hyp(z.x-b.x,z.y-b.y),drop=.5*G*(d/sp)*(d/sp);
  const a=Math.atan2(b.vy,b.vx),ta=Math.atan2(z.y-drop-b.y,z.x-b.x);let df=ta-a;while(df>PI)df-=TAU;while(df<-PI)df+=TAU;
@@ -161,6 +162,10 @@ function assistUp(b){const f=T.flips[3];if(hyp(b.x-f.px,b.y-f.py)>78||b.y>425)b.
  // Treffer in der Flippermitte zielt genau, zum Rand hin streut der Schuss
  const ta=Math.atan2(z.y-drop-b.y,z.x-b.x)+((b.ft||.5)-.55)*.8*sg;let df=ta-a;while(df>PI)df-=TAU;while(df<-PI)df+=TAU;
  if(Math.abs(df)<FP.upAim){b.vx=sp*Math.cos(ta);b.vy=sp*Math.sin(ta)}}
+// Oben helfen die kleinen Flipper zum nächsten sinnvollen Ziel: dunkle Laterne, dann Glocke, dann Luke
+function assistOben(b){b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<220||b.vy>0||!RP.obenZiele)return;const a=Math.atan2(b.vx,-b.vy);let best=.3,ta=a;
+ for(const q of RP.obenZiele()){const d=hyp(q[0]-b.x,q[1]-b.y),t=Math.atan2(q[0]-b.x,b.y-q[1]+.5*G*T.oben.g*(d/sp)*(d/sp)),w=Math.abs(t-a);if(w<best){best=w;ta=t}}
+ const n=a+(ta-a)*.75;b.vx=sp*Math.sin(n);b.vy=-sp*Math.cos(n)}
 function assist(b){if(b.aim===3)return assistUp(b);if(b.aim===2)return assistMini(b);b.aim=0;const sp=hyp(b.vx,b.vy);if(sp<900||b.vy>0)return;const a=Math.atan2(b.vx,-b.vy);let best=9,ta=0;
  for(const q of AIMS){const t=Math.atan2(q[0]-b.x,b.y-q[1]),d=Math.abs(t-a);if(d<best){best=d;ta=t}}
  if(best<FP.fenster){const n=a+(ta-a)*FP.assist;b.vx=sp*Math.sin(n);b.vy=-sp*Math.cos(n)}}

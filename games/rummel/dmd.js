@@ -52,7 +52,7 @@ function drawStatus(){const G=RP.G,S=RP.S,M=RP.MODES;
  const sc=RP.fmt(G.score);ctext(sc,10,3,tw(sc,2)<=DW-2?2:1);
  let h;if(G.gast)h=G.gast;else if(G.mode){const m=M[G.mode.i];h=m.name+' '+G.mode.n+'/'+G.mode.need+(RP.RU.noTimer?'':'  '+Math.ceil(G.mode.t)+'S')}
  else if(G.sup)h=RP.TX.sSup;else if(G.mb)h='JACKPOT: RAMPEN';else if(G.state==='plunge')h=clock%2<1?'HALTEN UND LOSLASSEN':'LINKS RECHTS: ZIEL';
- else if(RP.S.balls.some(b=>b.ob)){const n=G.ob.an.filter(Boolean).length;h=n===4?RP.TX.glocke:RP.TX.luke+n+'/4'}else if(G.lose)h=RP.TX.sBooth;else if(G.lock)h=RP.TX.sLock;
+ else if(RP.S.balls.some(b=>b.ob)){const n=G.ob.an.filter(Boolean).length;h=G.ob.luk?RP.TX.luk:n===4?RP.TX.glocke:RP.TX.luke+n+'/4'}else if(G.lose)h=RP.TX.sBooth;else if(G.lock)h=RP.TX.sLock;
  else if(G.zelt)h=G.done.every(Boolean)?RP.TX.sFinale:RP.TX.sHole+M[nextMode()].name;else h='';
  if(G.mode&&!G.gast&&!RP.RU.noTimer&&G.mode.t<10&&clock%.5<.25)return;ctext(h,25,2)}
 function nextMode(){const G=RP.G;let i=(G.lastMode+1)%4;for(let k=0;k<4&&G.done[i];k++)i=(i+1)%4;return i}

@@ -171,7 +171,7 @@ function zieleBau(){if(B3.schalen)return B3.schalen(drops);const wd=D.WORD;TB.dr
   const top=B3.netz(new T.PlaneGeometry(12.6,4),m,{in:box,wirf:false});top.visible=false;box.position.set(d.x,11,448);box.rotation.x=-.32;scene.add(box);drops.push(box)})}
 // Rampen: eigene Höhenlinie, die Kugel fährt genau darauf
 const HO=B3.hoehe={};
-function rampen(){for(const id in TB.ramps){const r=TB.ramps[id],P=r.path,top=58,cr=r.crest,Lg=P.len,end=20;
+function rampen(){for(const id in TB.ramps){const r=TB.ramps[id],P=r.path,top=(RP.CFG||{}).rampe||58,cr=r.crest,Lg=P.len,end=20;
  HO[id]=s=>s<cr?top*sst(-cr*.12,cr*1.02,s)-top*sst(-cr*.12,cr*1.02,0)*(1-s/cr):mix(top,end,Math.pow((s-cr)/(Lg-cr),.8));
  const n=Math.round(Lg/4),pt=(i,dy=0)=>{const s=i/n*Lg,p=RP.at(P,s);return[p[0],HO[id](s)+dy,p[1]]},bis=Math.round(cr/Lg*n)+10,all=Array.from({length:n+1},(_,i)=>pt(i));
  const bahn=all.slice(0,bis+1),w=14.5,wh=14;
@@ -252,7 +252,7 @@ function sicht(w,h){breit=w;hoehe=h;kam.aspect=w/h;const v=new T.Vector3(),pr=(x
  const setz=(d,z=0)=>{kam.position.set(MX0,d*Math.cos(NEIG),d*Math.sin(NEIG)+z);kam.rotation.set(-PI/2+NEIG,0,0);kam.updateProjectionMatrix();kam.updateMatrixWorld()};
  // Unterkante der Platte an den unteren Bildrand schieben
  const unten=d=>{let a=-900,b=900;for(let i=0;i<30;i++){const z=(a+b)/2;setz(d,z);if(pr(MX0,0,UNT).y<-1)a=z;else b=z}};
- const oben=()=>Math.max(pr(MX0,OBEN,HI).y,OB?pr(MX0,OB.h+30,Y0+12).y:-1);
+ const oben=()=>Math.max(pr(MX0,OBEN,HI).y,-1);
  const passt=()=>{let lo=600,hi=6000;for(let i=0;i<26;i++){const d=(lo+hi)/2;unten(d);if(pr(MX0+BR,20,(HT+Y0)/2).x<1&&pr(397,0,HT-30).x<1&&oben()<1)hi=d;else lo=d}unten(hi);return 1-oben()};
  for(NEIG=.5;passt()>.012&&NEIG>.24;)NEIG-=.02;
  qB.setFromEuler(new T.Euler(-PI/2+NEIG,0,0));kam.userData.z=kam.position.z;vh=HT}
@@ -287,7 +287,7 @@ RP.view=()=>({w:breit,h:hoehe,vh:HT});
 // Höhe der Kugel über der Platte
 // Weiche der Rampe zur Zwischenebene: vom Scheitel hinauf auf deren Boden
 B3.hoeheAlt=(r,s)=>mix(HO[r.id](r.divAt),OB.h+7,cl(s/r.alt.len,0,1));
-function kugelY(b,x,z){if(b.ob)return OB.h+R;if(OB&&b.st==='ride'&&b.alt&&b.ramp)return B3.hoeheAlt(b.ramp,b.s)+R+1;if(b.st==='ride'&&b.ramp&&!b.alt&&HO[b.ramp.id])return HO[b.ramp.id](cl(b.s,0,b.path.len))+R+1;if(b.st==='held')return-2;return R}
+function kugelY(b,x,z){if(b.fall&&b.path)return mix(OB.h-4,40,(b.s/b.path.len)**2);if(b.ob)return b.st==='held'?OB.h-5:OB.h+R;if(OB&&b.st==='ride'&&b.alt&&b.ramp)return B3.hoeheAlt(b.ramp,b.s)+R+1;if(b.st==='ride'&&b.ramp&&!b.alt&&HO[b.ramp.id])return HO[b.ramp.id](cl(b.s,0,b.path.len))+R+1;if(b.st==='held')return-2;return R}
 
 // ---------- Tempo ----------
 let mt=0,mn=0,ruhe=0;
