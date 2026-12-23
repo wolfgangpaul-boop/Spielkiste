@@ -24,13 +24,13 @@ function rang(n){let r=1;while(ab(r+1)<=n)r++;const st=Math.min(STUFEN.length-1,
 // Für alle Spieler dieselben drei: einmal Geschick, einmal Knobeln, einmal etwas anderes. z = Anzahl, tag = nur das Tagesrätsel zählt.
 const GESCHICK=[['igel',3],['steine',2],['flipper',1,'Runde'],['laternen',3],['perlen',2],['bloecke',1,'Runde']];
 const KNOBELN=[['sudoku',1,'Tagesrätsel',1],['farben',3],['wortgarten',1,'Tagesrätsel',1],['murmeln',2],['pfeile',1,'Tagesrätsel',1],['wortgarten',3],['wortschatz',3]];
-const DRITTE=[['puzzle',1,'Bild'],['farben',2],['malen',1,'Bild'],['laternen',2],['bienen3d',10,'Gläser']];
+const DRITTE=[['puzzle',1,'Bild'],['farben',2],['malen',1,'Bild'],['laternen',2],['bienen3d',10,'Gläser'],['zahlen',2]];
 const BIENEN_AB=20810; // Tag 23.12.2026: Der Bienenhof kommt erst ab dem nächsten Tag dazu, damit sich laufende Aufgaben nicht ändern
-const WORT_AB=20811; // Tag 24.12.2026: ab da gehört Wortschatz zu den Knobelaufgaben
+const NEU_AB=20811; // Tag 24.12.2026: ab da gehört Wortschatz zu den Knobelaufgaben, Zahlenschatz zu den dritten
 const heute=(d=new Date())=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
 const mod=(a,n)=>((a%n)+n)%n;
 function aufgaben(tag){
- const a=GESCHICK[mod(tag,6)],b=tag<WORT_AB?KNOBELN[mod(tag+Math.floor(tag/6),6)]:KNOBELN[mod(tag,7)];const z=tag<BIENEN_AB?4:DRITTE.length;let k=mod(tag,z);
+ const a=GESCHICK[mod(tag,6)],b=tag<NEU_AB?KNOBELN[mod(tag+Math.floor(tag/6),6)]:KNOBELN[mod(tag,7)];const z=tag<BIENEN_AB?4:tag<NEU_AB?5:DRITTE.length;let k=mod(tag<NEU_AB?tag:tag-Math.floor(tag/6),z);
  while(DRITTE[k][0]===a[0]||DRITTE[k][0]===b[0])k=(k+1)%z;
  return[a,b,DRITTE[k]].map(([id,z,was,t])=>({id,z,was:was||'Level',tag:!!t}))}
 const JE=3,ALLE=6;
