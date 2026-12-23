@@ -672,7 +672,7 @@ load(save.mode==='free'&&isFree(save.fseed||0)?save.fseed:Math.max(1,save.level|
 requestAnimationFrame(frame);
 if(location.hash==='#test')window.__mb={load,cfg,sws:()=>sws,srcs:()=>srcs,cups:()=>cups,marbles:()=>marbles,edges:()=>edges,route,state:()=>state,errors:()=>errors,errLog:()=>errLog,done:()=>done,start:()=>{started=true;state='play'},
  speed:k=>{C.speed*=k;C.gap/=k;speedPx=C.speed*bh},setGap:v=>{C.gap=v},geo:()=>({W,H,ox,oy,bw,bh,tw,sr,cw,chh})};
-const szene=(film,t,n)=>({film:'../art/hilfe/murmeln-'+film+'.webp',t,n});
+const szene=(film,t,n)=>({film:'../art/hilfe/murmeln-'+film+'.webp?v=2',t,n});
 const HILFE=[szene('weiche','Tippe auf die Weiche und schick jede Murmel in den Becher mit ihrer Farbe.'),
  szene('trichter','Oben im Trichter siehst du, welche als Nächste kommt.'),
  szene('herz','Ein falscher Becher kostet ein Herz.'),
