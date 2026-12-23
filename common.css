@@ -685,8 +685,9 @@ html[data-spiel=igel] :is(.gs,.lm,.fp) .bar{padding-left:max(14px,var(--sl,0px),
 .hi-reihe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;max-width:560px;margin:0 auto}
 .hi-reihe figure{margin:0;text-align:center}
 .hi-reihe figure:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 7px);margin:0 auto}
-.hi-reihe canvas{display:block;width:100%;max-width:210px;margin:0 auto}
+.hi-reihe .hi-bild{display:block;width:100%;max-width:210px;margin:0 auto}
 .hi-reihe figcaption{margin:4px auto 0;max-width:210px;font:600 17px/1.3 var(--font);text-wrap:balance;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .hi-reihe figcaption b{display:block;font-weight:800;font-size:18px;color:#f0cf84}
 @media(min-width:900px) and (min-aspect-ratio:5/4){.hi-gegen{width:120px}.hi-roll{display:flex;flex-direction:column}.hi-roll::before,.hi-roll::after{content:"";margin:auto}
- .hi-reihe{display:flex;justify-content:center;gap:26px;max-width:1280px;width:100%}.hi-reihe figure,.hi-reihe figure:last-child:nth-child(odd){flex:0 1 186px;width:auto;margin:0}.hilfe h3{margin:34px 0 14px}}
+ .hi-reihe{display:flex;justify-content:center;gap:26px;max-width:1280px;width:100%}.hi-reihe figure,.hi-reihe figure:last-child:nth-child(odd){flex:0 1 186px;width:auto;margin:0}.hilfe h3{margin:34px 0 14px}
+ .hi-reihe:not(:has(figure:nth-child(5))) figure{flex-basis:230px!important}.hi-reihe:not(:has(figure:nth-child(5))) :is(.hi-bild,figcaption){max-width:230px}}
