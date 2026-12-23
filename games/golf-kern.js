@@ -245,7 +245,7 @@ class Spiel{
    if(bod==='wasser'&&!tr){this.zurueck('platsch');return}
    const q=1+g[0]*g[0]+g[1]*g[1];b.vx-=L.g*g[0]/q*h;b.vz-=L.g*g[1]/q*h;
    // Unterlage, die sich dreht, nimmt den Ball mit
-   let ux=0,uz=0,mu=REIB[bod];if(tr){mu=tr.t==='faehre'?5:REIB.filz;ux=tr.vx||0;uz=tr.vz||0;if(tr.an>0){ux+=Math.cos(tr.a)*2.2;uz+=Math.sin(tr.a)*2.2}}if(L.sog)for(const o of L.sog){const k=sogKraft(o,this.t,b.x,b.z);if(k){const q=cl(1-(this.t-(this.ts||0)-4.5)/2.5,0,1);/* nach ein paar Sekunden lässt der Wind den Ball in Ruhe */b.vx+=k[0]*h*q;b.vz+=k[1]*h*q}}for(const o of L.hin)if(o.t==='ameisen'){const dx=b.x-o.x,dz=b.z-o.z,d=Math.hypot(dx,dz),v=Math.hypot(b.vx,b.vz);if(Math.abs(d-o.r)<.5&&v<.7){b.vx+=dx/d*2.6*h;b.vz+=dz/d*2.6*h}}if(L.strom){const s=stroemt(L,b.x,b.z);if(s){ux=s[0];uz=s[1];mu=3.4}}for(const o of L.hin)if(o.t==='teller'){const dx=b.x-o.x,dz=b.z-o.z;if(dx*dx+dz*dz<o.r*o.r){ux=-dz*o.w;uz=dx*o.w;mu=2.6}}
+   let ux=0,uz=0,mu=REIB[bod];if(tr){mu=tr.t==='faehre'?5:REIB.filz;ux=tr.vx||0;uz=tr.vz||0;if(tr.t==='klappe'&&Math.hypot(b.vx,b.vz)<1.15){ux=Math.cos(tr.a)*1.2;uz=Math.sin(tr.a)*1.2}if(tr.an>0){ux+=Math.cos(tr.a)*2.2;uz+=Math.sin(tr.a)*2.2}}if(L.sog)for(const o of L.sog){const k=sogKraft(o,this.t,b.x,b.z);if(k){const q=cl(1-(this.t-(this.ts||0)-4.5)/2.5,0,1);/* nach ein paar Sekunden lässt der Wind den Ball in Ruhe */b.vx+=k[0]*h*q;b.vz+=k[1]*h*q}}for(const o of L.hin)if(o.t==='ameisen'){const dx=b.x-o.x,dz=b.z-o.z,d=Math.hypot(dx,dz),v=Math.hypot(b.vx,b.vz);if(Math.abs(d-o.r)<.5&&v<.7){b.vx+=dx/d*2.6*h;b.vz+=dz/d*2.6*h}}if(L.strom){const s=stroemt(L,b.x,b.z);if(s){ux=s[0];uz=s[1];mu=3.4}}for(const o of L.hin)if(o.t==='teller'){const dx=b.x-o.x,dz=b.z-o.z;if(dx*dx+dz*dz<o.r*o.r){ux=-dz*o.w;uz=dx*o.w;mu=2.6}}
    let rx=b.vx-ux,rz=b.vz-uz;const v=Math.hypot(rx,rz),ab=(mu+v*.16)*h;if(v>ab){rx-=rx/v*ab;rz-=rz/v*ab}else{rx=rz=0}b.vx=rx+ux;b.vz=rz+uz;
    for(const o of L.hin)if(o.t==='boost'&&FORM.kasten({x:o.x,z:o.z,a:o.a,l:o.l,b:o.b},b.x,b.z)>0){const c=Math.cos(o.a),s=Math.sin(o.a),w=b.vx*c+b.vz*s;if(w<o.v){b.vx+=c*34*h;b.vz+=s*34*h}const e=-b.vx*s+b.vz*c;b.vx+=s*e*5*h;b.vz-=c*e*5*h;if(!(o.an>this.t)){this.ereignis('boost',{o})}o.an=this.t+.3}
   }else b.vy-=L.g*h;
@@ -262,7 +262,7 @@ class Spiel{
   if(b.luft)b.vyb=0;
   if(this.hindernisse(h))return;
   this.nimmTaler();if(this.loch(h,this.L.welt.g?3.6:4.3))return;
-  const w=Math.hypot(b.vx,b.vz);L.H.grad(b.x,b.z,g);const steil=Math.hypot(g[0],g[1])*L.g>REIB[bod]*1.02,aufT=tr&&tr.t==='faehre'||L.hin.some(o=>o.t==='ameisen'&&Math.abs(Math.hypot(b.x-o.x,b.z-o.z)-o.r)<.4)||L.strom&&!!stroemt(L,b.x,b.z)||L.hin.some(o=>o.t==='teller'&&(b.x-o.x)**2+(b.z-o.z)**2<o.r*o.r);
+  const w=Math.hypot(b.vx,b.vz);L.H.grad(b.x,b.z,g);const steil=Math.hypot(g[0],g[1])*L.g>REIB[bod]*1.02,aufT=tr&&(tr.t==='faehre'||tr.t==='klappe')||L.hin.some(o=>o.t==='ameisen'&&Math.abs(Math.hypot(b.x-o.x,b.z-o.z)-o.r)<.4)||L.strom&&!!stroemt(L,b.x,b.z)||L.hin.some(o=>o.t==='teller'&&(b.x-o.x)**2+(b.z-o.z)**2<o.r*o.r);
   if(!b.luft&&w<.09&&!steil&&!aufT){this.still+=h;if(this.still>.12)this.halt()}else this.still=0;
   if(this.lauf>(tr?40:14))this.halt()}
  // Floß oder Klappbrücke unter dem Ball?
