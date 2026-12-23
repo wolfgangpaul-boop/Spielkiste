@@ -26,7 +26,7 @@ header.bar,footer.bar{position:relative;z-index:2}
 header.bar{background:linear-gradient(rgba(5,8,20,.5),rgba(5,8,20,0))}
 footer.bar{background:linear-gradient(rgba(5,8,20,0),rgba(5,8,20,.55));gap:8px;flex-wrap:nowrap}
 .ttl b{text-shadow:0 2px 6px rgba(0,0,0,.45);white-space:nowrap}
-#lvl{display:block;font-size:16px;font-weight:600;opacity:.92;white-space:nowrap}
+#lvlz{display:block;font-size:16px;font-weight:600;opacity:.92;white-space:nowrap}
 /* Holzknöpfe wie in den anderen Spielen */
 footer .tb,header .btn{position:relative;color:var(--k-ink);font-weight:800;text-shadow:var(--k-ts);background:var(--k-face);box-shadow:var(--k-sh);border:var(--k-border,0);filter:var(--k-f,none)}
 footer .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;flex:1;max-width:88px;padding:5px 4px 4px;min-height:62px;border-radius:18px;font-size:14px;line-height:1.05}
@@ -41,7 +41,7 @@ footer .tb[hidden]{display:none}
 #bs{position:relative;flex:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:calc(var(--F,18px)*1.15)}
 footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 @keyframes pulse{50%{filter:brightness(1.3);transform:scale(1.08)}}
-@media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#lvl{font-size:15px}footer.bar{gap:5px}footer .tb{min-width:0;font-size:13px}}
+@media(max-width:380px){header.bar{gap:6px}header .btn{padding:0 12px;font-size:16px}.ttl b{font-size:20px}#lvlz{font-size:15px}footer.bar{gap:5px}footer .tb{min-width:0;font-size:13px}}
 @media(max-width:430px){footer.bar{gap:5px}footer .tb{min-width:0}} /* sechs Knöpfe beim Riesen-Sudoku */
 
 #stage{flex:1;position:relative;z-index:1;min-height:0}
@@ -102,7 +102,7 @@ footer .tb.pulse{animation:pulse 1s ease-in-out 3}
 </head>
 <body>
 <div id="bg"></div>
-<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b>Sudoku</b><span id="lvl">Level 1</span></div><span class="gegen" aria-hidden="true"></span></header>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="lvlz"></span></div><span class="gegen" aria-hidden="true"></span></header>
 <main id="stage"><div id="wrap"><div id="bs"><div id="board" role="grid" aria-label="Sudoku-Brett"></div></div><div id="pad" aria-label="Zahlen"></div></div></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>
@@ -395,7 +395,7 @@ function showCell(i){if(!zoom||i<0)return;const bs=$('bs'),e=cells[i],x=e.offset
  if(x<bs.scrollLeft+10||x+e.offsetWidth>bs.scrollLeft+bs.clientWidth-10)bs.scrollLeft=x-bs.clientWidth/2+e.offsetWidth/2;
  if(y<bs.scrollTop+10||y+e.offsetHeight>bs.scrollTop+bs.clientHeight-10)bs.scrollTop=y-bs.clientHeight/2+e.offsetHeight/2}
 // Kopfzeile: Weltname nur, wenn er ganz hineinpasst (DESIGN.md: Text bleibt im Feld)
-let lvlText=['Level 1'];function fitLvl(){const e=$('lvl');for(const t of lvlText){e.textContent=t;if(e.scrollWidth<=e.clientWidth+1)break}}
+let lvlText=['Level 1'];function fitLvl(){[$('lvl').textContent,$('lvlz').textContent='']=lvlText[0].split(' · ')} // oben Level, darunter Welt; der Spielname steht nur auf dem Startbildschirm
 addEventListener('resize',()=>{layout();fitLvl()});
 function paint(){
  const hv=sel>=0&&val[sel]?val[sel]:0;const pe=sel>=0?new Set(peers[sel]):null;

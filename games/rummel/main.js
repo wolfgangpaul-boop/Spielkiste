@@ -70,7 +70,7 @@ document.head.appendChild(css);if(TH.C&&TH.C.clear&&!RP.b3)document.body.style.b
 document.body.innerHTML=`<div id="rphead"><button class="rpbtn" id="rpback" aria-label="Zurück zur Tischauswahl"><i class="ar" aria-hidden="true"></i></button><div class="rpdm"><canvas id="rpdmd" aria-label="Punktanzeige"></canvas></div><button class="rpbtn" id="rpmenu" aria-label="Menü und Pause"><i></i><i></i><i></i></button></div>
 <aside class="rpside" id="rpl"><div class="card"><h3 style="margin-top:0" id="rptitle"></h3><div id="rpsub" style="opacity:.8;margin-bottom:6px"></div><div id="rpjobs"></div><div id="rpstat" style="margin-top:8px"></div></div></aside>
 <main id="stage"><canvas id="cv"></canvas><div id="banner"></div></main>
-<aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><div class="keys"><span class="rpkey">⇧ links</span><span>linker Flipper</span><span class="rpkey">⇧ rechts</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">↑</span><span>rütteln</span><span class="rpkey">Esc</span><span>Pause, Regeln</span></div></div></aside>
+<aside class="rpside" id="rpr"><div class="card"><h3 style="margin-top:0">Tasten</h3><div class="keys"><span class="rpkey">← oder A</span><span>linker Flipper</span><span class="rpkey">→ oder L</span><span>rechter Flipper</span><span class="rpkey">Leertaste</span><span>Abschuss</span><span class="rpkey">↑</span><span>rütteln</span><span class="rpkey">Esc</span><span>Pause, Regeln</span></div></div></aside>
 <div class="overlay" id="menu" hidden><div class="box"><h2>Pause</h2><p id="menurec"></p><div class="rpcol"><button class="btn big" id="mgo">Weiter</button><button class="btn" id="mrules">So geht's</button><div class="row"><button class="btn" id="msnd"></button><button class="btn" id="mtab">Anderer Tisch</button><button class="btn" id="mnew">Neu</button></div></div></div></div>
 <div class="overlay" id="rules" hidden><div class="box"><h2>So geht's</h2><ul class="rprules">${(TH.help||HELP).map(t=>"<li>"+t+"</li>").join("")}</ul><button class="btn big" id="rok">Alles klar</button></div></div>
 <div class="overlay" id="over" hidden><div class="box"><h2>Spiel vorbei</h2><p id="overtext"></p><div class="row"><button class="btn" id="oother">Anderer Tisch</button><button class="btn big" id="oagain">Nochmal</button></div></div></div>`;
@@ -117,7 +117,7 @@ new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);if(documen
 
 // ----- Schleife: feste 120 Schritte je Sekunde, Bild dazwischen geglättet -----
 let started=false,paused=false,last=0,acc=0;
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!cv.width)return;
+function loop(t){requestAnimationFrame(loop);wacht();const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!cv.width)return;
  if(started&&!paused){acc+=dt*(RP.slow>0?.4:1);if(RP.slow>0)RP.slow-=dt;let n=0;while(acc>=RP.TICK&&n<8){RP.tick();RP.update(RP.TICK);acc-=RP.TICK;n++}if(n===8)acc=0;
   if(pulling&&G.state==='plunge'){if(keys.up){G.pull=Math.max(0,(G.pull||0)-dt/.9);less=true}else if(!(drag&&drag.on))G.pull=Math.min(1,(G.pull||0)+dt/1.5)}}
  if(RP.klangBild)started&&!paused?RP.klangBild():RP.klangAus();
@@ -140,19 +140,24 @@ stage.addEventListener('pointerdown',e=>{if(e.target.closest('.rpbtn'))return;e.
 stage.addEventListener('pointermove',e=>{if(pulling&&drag&&drag.id===e.pointerId){let dy=e.clientY-drag.y;if(!drag.on&&Math.abs(dy)>12){drag.on=true;drag.p0=G.pull||0;drag.y=e.clientY;dy=0}if(drag.on)G.pull=Math.max(0,Math.min(1,drag.p0+dy/Math.max(90,stage.clientHeight*.2)));return}
  const q=swipe.get(e.pointerId);if(q&&!q.done&&q.y-e.clientY>56&&performance.now()-q.t<350){q.done=true;RP.nudge()}});
 const up=e=>{touches.delete(e.pointerId);swipe.delete(e.pointerId);upd();if(drag&&drag.id===e.pointerId)drag=null};['pointerup','pointercancel','lostpointercapture'].forEach(t=>stage.addEventListener(t,up));
-// Tasten wie am alten PC-Flipper: Umschalt (oder Strg, Pfeile, A/L) = Flipper, Leertaste = Abschuss, Pfeil hoch oder X = rütteln
+// Tasten: Pfeile oder A/L = Flipper (Umschalt und Strg gehen auch), Leertaste = Abschuss, Pfeil hoch oder X = rütteln
 const KL=e=>e.code==='ShiftLeft'||e.code==='ControlLeft'||e.code==='ArrowLeft'||e.code==='KeyA',KR=e=>e.code==='ShiftRight'||e.code==='ControlRight'||e.code==='ArrowRight'||e.code==='KeyL',KP=e=>e.code==='Space'||e.code==='ArrowDown'||e.code==='Enter'||e.code==='NumpadEnter';
 RP.kbd=typeof matchMedia!=='undefined'&&matchMedia('(hover:hover) and (pointer:fine)').matches;
 addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const sp=document.querySelector('.splash');
  if(sp){if(KP(e)){e.preventDefault();sp.click()}return}
  if(e.code==='Escape'){if(e.repeat)return;if(pulling&&started&&!paused)cancelPull();else openMenu();return}
  if(!started||paused||document.querySelector('.overlay:not([hidden])'))return;
- if(KL(e)||KR(e)||KP(e)||e.code==='ArrowUp'||e.code==='KeyX')e.preventDefault();if(e.repeat)return;RP.kbd=true;if(RP.tour){RP.tour=null;return}
- if(e.code==='ArrowUp'||e.code==='KeyX'){if(pulling&&G.state==='plunge')keys.up=true;else RP.nudge()}umschalt(e);if(KL(e)||KR(e)||KP(e))tasten.add(e.code);upd()});
+ if(KL(e)||KR(e)||KP(e)||e.code==='ArrowUp'||e.code==='KeyX')e.preventDefault();if(e.repeat){if(tasten.has(e.code))seit.set(e.code,[performance.now(),1]);return}RP.kbd=true;if(RP.tour){RP.tour=null;return}
+ if(e.code==='ArrowUp'||e.code==='KeyX'){if(pulling&&G.state==='plunge')keys.up=true;else RP.nudge()}umschalt(e);if(KL(e)||KR(e)||KP(e)){tasten.delete(e.code);tasten.add(e.code);seit.set(e.code,[performance.now(),0])}upd()});
 addEventListener('keyup',e=>{if(e.code==='ArrowUp'||e.code==='KeyX')keys.up=false;tasten.delete(e.code);umschalt(e);upd()});
 // Windows meldet das Loslassen einer Umschalttaste nicht immer: Sobald ein Ereignis sagt, dass keine mehr gedrückt ist, gilt sie als losgelassen
 function umschalt(e){let weg=false;for(const[k,n,m]of[['ShiftLeft','Shift','shiftKey'],['ShiftRight','Shift','shiftKey'],['ControlLeft','Control','ctrlKey'],['ControlRight','Control','ctrlKey']])if(!e[m]&&e.code!==k&&tasten.delete(k))weg=true;return weg}
-addEventListener('pointermove',e=>{if(tasten.size&&umschalt(e))upd()});
+addEventListener('pointermove',e=>{if(tasten.size&&umschalt(e))upd();if(e.pointerType==='mouse'&&!e.buttons&&touches.delete(e.pointerId))upd()});
+for(const t of['touchend','touchcancel'])addEventListener(t,e=>{if(!e.touches.length&&touches.size){touches.clear();upd()}});
+// Unter Windows verschluckt das System bei zwei gedrückten Umschalttasten das Loslassen der ersten ganz. Nur die zuletzt gedrückte Taste wiederholt sich.
+// Darum gilt eine Umschalttaste als losgelassen, wenn eine zweite dazukam (nach einem kurzen Schlag) oder wenn ihre Wiederholung ausbleibt
+const seit=new Map(),WIN=/Win/.test(navigator.platform||navigator.userAgent),MOD=['ShiftLeft','ShiftRight','ControlLeft','ControlRight'];
+function wacht(){if(!WIN||!tasten.size)return;const m=[...tasten].filter(c=>MOD.includes(c)),n=performance.now();let weg=false;if(m.length>1&&!wacht.g&&G.state==='play'){wacht.g=1;RP.say('NIMM LIEBER DIE PFEILTASTEN',{dur:3})}m.forEach((c,i)=>{const[t,w]=seit.get(c)||[0,0];if(i<m.length-1?n-seit.get(m[m.length-1])[0]>300:n-t>(w?250:1100)){tasten.delete(c);weg=true}});if(weg)upd()}
 addEventListener('blur',()=>{tasten.clear();keys.up=false;if(pulling)cancelPull();touches.clear();upd()});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 

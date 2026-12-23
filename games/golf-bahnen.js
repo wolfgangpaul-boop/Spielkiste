@@ -40,7 +40,7 @@ const haus=(x,z,b,w,l)=>[-1,1].map(y=>({...ka(x+y*(w+(b+.5-w)/2),z,HO,l||.62,(b+
 const G=[
 {name:'Rosenbogen',par:2,form:[st(0,.3,0,-8.5,1.25),kr(0,-9.7,1.8)],H:[(x,z)=>.3*Math.exp(-((z+3)**2)*1.5)+.3*Math.exp(-((z+6)**2)*1.5)],loch:[.3,-10.1],taler:[[0,-3],[0,-6],[0,-8]],
  sachen:[{m:'rosenbogen',x:0,z:-4.5,b:1.8},{m:'zwerg',x:2.9,z:-8,s:1.5,a:.5}]},
-{name:'Gießkanne',farbe:[0x4aa3c4,0x4299ba,0xfffaf0,0x3a80b8],par:2,form:[re(-1.3,-4.7,1.3,1.1,.5),st(0,-8.4,0,-11.5,1.35),kr(-.2,-12.6,2.1)],H:[(x,z)=>z>-6?1.7:.22*sst(.6,2.4,Math.hypot(x+.6,z+12.9))*sst(-9.6,-11,z)],loch:[-.6,-12.9],taler:[[0,-2.6],[0,-10],[-1.2,-11.8]],
+{name:'Gießkanne',farbe:[0x4aa3c4,0x4299ba,0xfffaf0,0x3a80b8],par:2,form:[re(-1.3,-4.7,1.3,1.1,.5),st(0,-8.4,0,-11.5,1.35),kr(-.2,-12.6,2.1)],H:[(x,z)=>z>-6?1.7:0],loch:[-1,-12.9],taler:[[0,-2.6],[0,-10],[-1.2,-11.8]],
  hin:()=>[stift(0,1.7,-4.1).g(1.5,-.12).g(2.4,-1.05).fertig({stil:'rinne',f:0x4f9fd8,ab:2.35})],sachen:[{m:'giesskanne',x:0,z:-6.15,y:1.6}]},
 {name:'Looping',farbe:[0x86bf4a,0x7cb542,0xfffaf0,0x3f8f48],par:2,form:[re(-1.15,-3.7,1.15,1.1,.4),re(-.25,-9.2,2.05,-5.3,.4),st(.9,-8.4,-1.4,-11,1.15),kr(-1.9,-11.6,1.8)],loch:[-2.2,-12],taler:[[0,-2],[.45,-4.6,2.15],[.9,-7.6]],
  hin:()=>[stift(0,0,-3.1).g(1.45).loop(1.15,.9).g(1.35).fertig({stil:'schlauch',f:0xffc93c})],sachen:[{m:'haspel',x:-2.6,z:-4.6,a:.4}]},

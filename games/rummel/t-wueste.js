@@ -1,7 +1,7 @@
 // Wüstenrallye – der schnelle Tisch: Die Blechlok dampft durch die Schlucht. Jeder Treffer hängt einen Waggon an, ist der Zug voll, öffnet sich die Mine.
 (()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
 const ZUG={von:112,bis:212,y:306};
-RP.CFG={g:.98,HT:790,y0:-129,rampe:42,fall:5,schuss:1250,fp:{assist:.8,fenster:.1},zug:ZUG,
+RP.CFG={g:.98,HT:790,y0:-129,rampe:42,fall:5,glas:{A:1},schuss:1250,fp:{assist:.8,fenster:.1},zug:ZUG,
  klangFx:{kitzel:[['schnapp',.5,.7],['weg',.35,1.8]],wach:[['weg',.5,1.3],['perle',.4,1.5]],friss:[['tief',.6,.9],['holz',.5,.7]],spuck:[['stoss',.6],['weg',.4,1.2]]},
  // Von links nach rechts: Piste außen herum, Düne, Schlucht mit dem Zug, Wasserrinne, Bahnhof, Piste rechts.
  // Das obere Feld fällt nach links ab und mündet durch eine Lücke in die Piste.
@@ -68,7 +68,7 @@ RP.CFG={g:.98,HT:790,y0:-129,rampe:42,fall:5,schuss:1250,fp:{assist:.8,fenster:.
   if(Z.s>B+lang&&!weg){Z.s=-34;Z.d=-Z.d}
   Z.w.forEach((c,i)=>{const p=Z.s-(i?5+35*i:0);c.p=p;c.x=Z.d>0?Z.von+p:Z.bis-p;c.y=Z.y;c.da=i<=Z.n;c.on=!weg&&c.da&&p>4&&p<B-4})}};
 RP.TH={id:'wueste',sprites:{},idx:2,title:'Wüstenrallye',sub:'Mit der Blechlok zur Oase',
- d3:{pc:'assets/flipper/wueste-boden.webp',key:'#ffe2b8',keyI:1.9,sky:'#b9a8ff',ground:'#7a2c10',hemi:.42,env:.8,gi:'#ffcf94',giI:.95,wand:'#14707a',kante:'#ffe9c2',tisch:'#7a2418',akzent:'#e8402a',flip:'#fff3dc',schl:['#ffb52e','#e8402a'],grund:'#3a140c',wach:'#ffd23f',fest:['#ffb52e','#ff6a3a','#4fd8d0'],rampe:{A:'#ffb21f',B:'#1fc8d8'}},
+ d3:{blick:[[.66,26],[.6,34]],pc:'assets/flipper/wueste-boden.webp',key:'#ffe2b8',keyI:1.9,sky:'#b9a8ff',ground:'#7a2c10',hemi:.42,env:.8,gi:'#ffcf94',giI:.95,wand:'#14707a',kante:'#ffe9c2',tisch:'#7a2418',akzent:'#e8402a',flip:'#fff3dc',schl:['#ffb52e','#e8402a'],grund:'#3a140c',wach:'#ffd23f',fest:['#ffb52e','#ff6a3a','#4fd8d0'],rampe:{A:'#ffb21f',B:'#1fc8d8'}},
  rule:{saver:9,own:'express',neu:true,held:[5,2],oben:1,immer:true},shots:['orbL','A','bank','B','zelt','orbR'],
  modes:[{name:'KAKTEEN',intro:'KAKTEENSLALOM',hint:'TRIFF DIE KAKTEEN',n:9,t:60,anim:'kaktus'},{name:'RALLYE',intro:'WÜSTENRALLYE',hint:'FAHR BRÜCKE UND RINNE',n:3,t:50,anim:'lok'},
   {name:'KOHLEN',intro:'KOHLEN SCHIPPEN',hint:'TRIFF DEN ZUG',n:4,t:60,anim:'lok'},{name:'WASSER',intro:'WASSER HOLEN',hint:'TRIFF DAS BLINKLICHT',n:3,t:60,anim:'wasser'}],
