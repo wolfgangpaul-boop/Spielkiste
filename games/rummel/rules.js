@@ -17,14 +17,14 @@ const MODES=[
  {id:'riesenrad',name:'RIESENRAD',intro:'RIESENRAD-FAHRT',hint:'TRIFF DIE GONDELN',n:6,t:55},
  {id:'schiessbude',name:'SCHIESSBUDE',intro:'SCHIESSBUDE',hint:'TRIFF DAS BLINKLICHT',n:3,t:60}];
 (TH.modes||[]).forEach((m,i)=>Object.assign(MODES[i],m));
-const SHOTS=['orbL','A','bank','wheel','B','orbR'];
+const SHOTS=TH.shots||['orbL','A','bank','wheel','B','orbR'];
 RP.MODES=MODES;RP.SHOTS=SHOTS;
 const G=RP.G={};let timers=[];
 const after=(t,f)=>timers.push({t,f});
 function add(n){if(G.tilt)return;G.score+=Math.round(n*(G.round||1)*(S.time<(G.hot||0)?2:1)/10)*10}
 RP.add=add;
 RP.newGame=()=>{timers=[];S.balls.length=0;Object.assign(G,{score:0,ball:1,extra:0,round:1,state:'plunge',done:[0,0,0,0],mode:null,zelt:true,loopings:0,loops:0,gondN:0,
-  jack:15000,tick:0,mb:null,over:false,lastMode:-1,mbN:0,weckN:0,cupRound:0,bells:0,prog:[0,0,0,0]});newBallState();serve();
+  jack:15000,tick:0,mb:null,over:false,lastMode:-1,mbN:0,weckN:0,wegT:0,cupRound:0,bells:0,prog:[0,0,0,0]});newBallState();serve();
  say(TX.start,{dur:3.2,anim:TX.startAnim})};
 function newBallState(){Object.assign(G,{mult:1,lanes:[0,0,0],skill:1,kick:[RU.kickStart,RU.kickStart],saver:0,bumpN:0,drops:0,lose:false,shoot:T.shoot.map(()=>0),lock:false,magnet:false,combo:0,comboT:0,hot:0,chain:0,chainT:0,
   spinA:0,spinV:0,lukH:0,lukV:0,tilt:false,warn:0,nudges:[],first:true,cup:null,bonus:null,inT:[0,0],mode:null,target:null,pull:0,aim:.3+Math.random()*.5});
@@ -42,7 +42,7 @@ function modeHit(id,x,y){const m=G.mode;if(!m||MODES[m.i].id!==id)return false;m
  if(m.n>=m.need){G.done[m.i]=1;G.prog[m.i]=0;G.mode=null;G.target=null;add(30000);say(MODES[m.i].name+TX.done,{dur:3,anim:'lights',big:true});sfx('win');fx('rideOn',m.i);RP.music&&RP.music('main');
   after(1.5,()=>{G.zelt=true;if(G.done.every(Boolean))say(TX.allDone,{dur:3.5});else say(TX.next,{dur:2.5})})}
 
- if(id==='schiessbude'&&G.mode){let t;do t=SHOTS[Math.floor(Math.random()*6)];while(t===G.target);G.target=t}
+ if(id==='schiessbude'&&G.mode){let t;do t=SHOTS[Math.floor(Math.random()*SHOTS.length)];while(t===G.target);G.target=t}
  return true}
 function shot(id,x,y){ // ein Hauptschuss wurde getroffen
  if(G.mode&&MODES[G.mode.i].id==='schiessbude'&&G.target===id)modeHit('schiessbude',x,y);
@@ -75,7 +75,10 @@ const maul=on=>{T.scoops[1].off=!on};
 function weck(){G.lock=true;maul(true);G.wachT=S.time;say(TX.lock,{dur:2.6,big:true});sfx('win');fx('wach')}
 function kitzel(){if(G.mode)modeHit('riesenrad',T.krake.x,T.krake.y);G.gondN++}
 if(RU.neu){S.extra=[{...T.krake,e:.6,tag:'krake',on:true,k:0}]}
-let kitzT=0;RP.onEvent((n,b)=>{if(n!=='krake'||G.lock||S.time<kitzT)return;kitzT=S.time+.45;fx('kitzel');sfx('ding');add(G.mb?2500:750);kitzel();if(G.mb)fx('pop',b.x,b.y,'2.500')});
+let kitzT=0;RP.onEvent((n,b)=>{if(n!=='krake'||G.lock||S.time<kitzT)return;kitzT=S.time+.45;fx('kitzel');sfx('ding');add(G.mb?2500:750);kitzel();if(G.mb)fx('pop',b.x,b.y,'2.500');
+ if(G.mode&&G.target==='bank'&&!T.drops.length)modeHit('schiessbude',b.x,b.y);
+ // Tische ohne Fallziele: Genug Treffer auf die Hauptfigur öffnen das Loch, nach jedem Multiball braucht es mehr
+ if(RU.held&&!G.mb&&!G.lock){const soll=RU.held[0]+RU.held[1]*Math.min(2,G.mbN);if(++G.weckN>=soll){G.weckN=0;weck()}else say(TX.held+G.weckN+' VON '+soll,{dur:1.6})}});
 function lift(b){if(RU.neu){G.shoot=T.shoot.map(()=>0)}else T.drops.forEach(d=>{d.up=true;d.s.on=true});G.drops=0;G.lose=false;sfx('whoosh');RP.ride(b,T.lift,{v:900,hidden:true,done:q=>{q.vx=0;q.vy=60;sfx('cork');fx('pop',q.x,q.y,'')}})}
 
 const TENT_OUT=[380*(T.mir?-1:1),-60];
@@ -112,12 +115,12 @@ RP.onEvent((n,b,a,c)=>{
  case'drain':drain(b);break}
 });
 function scoop(b,id,viaRamp){
- if(id==='zelt'){sfx('cork');
+ if(id==='zelt'){sfx('cork');if(G.mode&&G.target==='zelt')modeHit('schiessbude',b.x,b.y);
   if(G.mb){jackpot(b.x,b.y)}else if(RU.neu&&G.lose){cupStart(b);return}else if(G.zelt&&!G.mode){if(G.done.every(Boolean)){startMB('finale',b)}else modeStart()}else{add(1000);say(TX.hole,{dur:1})}
   const up=G.mode&&MODES[G.mode.i].id==='karussell'&&G.mode.fresh;if(G.mode)G.mode.fresh=false;
   after(G.mb?1:2.2,()=>{sfx('cork');if(up){sfx('whoosh');RP.ride(b,T.toTop,{v:1000,hidden:true,done:q=>{q.vx=0;q.vy=80}})}else{RP.release(b,(T.zeltAus||TENT_OUT)[0],(T.zeltAus||TENT_OUT)[1]);b.cool=.6}})}
  else if(id==='lose'){sfx('cork');add(2000);if(G.lose&&!G.mb)cupStart(b);else after(.6,()=>lift(b))}
- else if(id==='hub'&&RU.neu){maul(false);sfx('cork');fx('friss');RP.slow=.5;b.hidden=true;if(G.sup){const p=G.jack*3;G.sup=false;G.jk={};add(p);G.saver=Math.max(G.saver,S.time+5);say(TX.supJack+fmt(p),{dur:2.4,big:true,anim:'feuer'});sfx('win');for(let i=0;i<5;i++)after(i*.3,()=>fx('firework',80+Math.random()*220,240+Math.random()*240))}else{G.lock=false;startMB('gondel',b)}after(2.4,()=>{b.hidden=false;fx('spuck');sfx('whoosh');b.y=334;RP.release(b,(Math.random()<.5?-1:1)*(90+Math.random()*60),260);b.cool=.8})}
+ else if(id==='hub'&&RU.neu){maul(false);sfx('cork');fx('friss');RP.slow=.5;b.hidden=true;if(G.sup){const p=G.jack*3;G.sup=false;G.jk={};add(p);G.saver=Math.max(G.saver,S.time+5);say(TX.supJack+fmt(p),{dur:2.4,big:true,anim:'feuer'});sfx('win');for(let i=0;i<5;i++)after(i*.3,()=>fx('firework',80+Math.random()*220,240+Math.random()*240))}else{G.lock=false;startMB('gondel',b)}after(2.4,()=>{b.hidden=false;fx('spuck');sfx('whoosh');b.y=T.krake.y+28;G.wegT=S.time+1.2;RP.release(b,(Math.random()<.5?-1:1)*(90+Math.random()*60),260);b.cool=.8})}
  else if(id==='hub'){sfx('cork');if(G.lock&&!G.mb){G.lock=false;G.shoot=T.shoot.map(()=>0);startMB('gondel',b);after(2.4,()=>RP.release(b,0,260))}
   else{add(1500);if(RU.own==='heat'){G.hot=S.time+12;say(TX.own,{dur:1.8,big:true});sfx('win')}else say(TX.hub,{dur:1});after(.7,()=>RP.release(b,40,240))}}}
 const FORT=[['10.000 PUNKTE',()=>add(10000)],[TX.kicks,()=>G.kick=[true,true]],['BONUS MAL ZWEI',()=>G.mult=Math.min(6,G.mult+1)],['KUGELRETTER',()=>G.saver=S.time+20],[TX.boothOpen,()=>{if(RU.neu){G.lose=true;G.shoot=T.shoot.map(()=>1);return}T.drops.forEach(d=>{d.up=false;d.s.on=false});G.drops=5;G.lose=true}]];
@@ -160,7 +163,7 @@ RP.nudge=()=>{if(G.state!=='play'||G.tilt)return;const now=S.time;G.nudges=G.nud
 RP.update=dt=>{
  T.loopGate.pass=G.mode&&MODES[G.mode.i].id==='karussell'?[0,1]:[1,0];
  for(let i=timers.length-1;i>=0;i--){const t=timers[i];t.t-=dt;if(t.t<=0){timers.splice(i,1);t.f()}}
- cupUpd(dt);
+ cupUpd(dt);if(RP.CFG.held)RP.CFG.held(S.extra[0],S,G,dt);
  if(G.mode&&!G.cup&&G.state==='play'&&!RU.noTimer){G.mode.t-=dt;if(G.mode.t<=0){const m=MODES[G.mode.i];G.mode=null;G.target=null;G.zelt=true;say(TX.timeUp,{dur:2.6});sfx('lose');RP.music&&RP.music('main')}}
  // Drehschild und Kraftmesser laufen aus
  if(G.spinV){const o=G.spinA;G.spinA+=G.spinV*dt;G.spinV*=Math.pow(.25,dt);if(Math.abs(G.spinV)<1.2)G.spinV=0;const turns=Math.abs(Math.floor(G.spinA/Math.PI)-Math.floor(o/Math.PI));if(turns){add(100*turns);if(Math.random()<.5)sfx('tap')}}

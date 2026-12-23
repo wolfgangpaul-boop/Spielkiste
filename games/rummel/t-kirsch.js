@@ -1,54 +1,69 @@
-// Kirschgarten – der leichte Tisch: Der Sturm hat die Kirschen verstreut, Knopf hilft dem Igel bei der Ernte fürs Kirschfest
-(()=>{const RP=globalThis.RP=globalThis.RP||{},TAU=Math.PI*2;
-RP.CFG={mir:true,g:.9,
- // Blumentöpfe statt Schienen, zwei Gartenzäune als Terrassen: Die Kugel kullert im Zickzack durch den Garten zum Baum
- // Gartenschlauch liegt in zwei Windungen
- pathA:[[107,514],[104,486],[112,462],[104,442],[84,440],[72,456],[84,470],[102,460],[108,436],[98,414],[78,410],[66,424],[76,438],[94,430],[102,408],[98,384],[76,362],[62,372],[56,392],[54,420],[42,490],[30,590],[38,700],[56,800],[60,864]],crestA:[98,384],
- top:{rails:[],pins:[[168,120,8],[208,120,8]],lanes:[[148,124],[188,124],[228,124]]},
- walls:[{pts:[[48,206],[176,238]],style:'fence',r:3.5,e:.3},{pts:[[328,262],[276,278]],style:'fence',r:3.5,e:.3}],
- bump:{mode:'pts',br:15,pts:[[86,160],[140,178],[100,296]]},
- hub:{x:230,y:304},
- ring:{mode:'pts',x:230,y:304,gr:9.5,pts:[[272,170,0,4,1.4,0],[288,216,0,4,1.4,1],[232,184,0,4,1.4,2],[196,268,0,4,1.4,3],[160,300,0,4,1.4,4]]}};
+// Kirschgarten – der gemütliche Tisch: Der Igel wandert vor dem Kirschbaum hin und her. Jeder Stups schüttelt Kirschen in seinen Korb.
+(()=>{const RP=globalThis.RP=globalThis.RP||{},PI=Math.PI,TAU=PI*2;
+RP.CFG={g:.84,HT:790,schuss:1180,fp:{assist:.85,fenster:.11},
+ klang:{hihi:'flipper/krake-hihi'},klangFx:{kitzel:[['weich2',.5,1.25],['hihi',.32,1.45,1.6]],wach:[['stoss',.4,1.3]],friss:[['holz',.6,.7],['tief',.5,1]],spuck:[['weg',.4,1.4],['stoss',.4]]},
+ // Von links nach rechts: Wiesenweg außen herum, Gasse zur Blumenwiese, Regenrinne, Igel vor dem Astloch, Bach, Vogelhaus.
+ // Wer links außen herum schießt, landet oben rechts auf der Blumenwiese; die Wiese fällt nach links zur Gasse hin ab.
+ bau({T,seg,wall,arc,mkPath,sNear,HT,MX}){
+  const L=[[10,HT+40],[10,496],[15,482],[29,456],[31,440],[31,420],[24,396],[10,366],[10,205]],R=L.map(p=>[p[0]===10?366:MX(p[0]),p[1]]);
+  const l=wall(L,{style:'wood'}),r=wall(R,{style:'wood'});
+  T.shoot=[[l,4],[l,2],[r,4],[r,2]].map(([w,k],i)=>{const q=w[k];q.tag='shoot';q.i=i;q.e=.5;return{x:(q.ax+q.bx)/2,y:(q.ay+q.by)/2,i,s:q}});
+  wall(arc(203,205,193,PI,TAU,40),{style:'wood',e:.2});
+  wall([[396,205],[396,HT+40]],{style:'wood'});wall([[367,205],[367,HT+40]],{style:'wood',r:2.5});
+  seg(369,HT-40,396,HT-40,{e:.1});
+  T.plungeGate=seg(367,205,393,158,{r:2,e:.25,pass:[-.3,-.95],tag:'pgate'});
+  // Innenseite des Wiesenwegs links; rechts oben ist die Wand offen, dort kommt die Kugel auf die Wiese
+  wall([[66,262],[66,346],[57,358],[48,346],[48,205],...arc(188,205,140,PI,PI+1.13,10).slice(1)],{style:'wood'});
+  wall(arc(188,205,140,TAU-.44,TAU-1.13,8),{style:'wood'});
+  // Dach über dem Vogelhaus, darunter die Sackgasse; nach links der Boden der Wiese
+  wall([[367,196],[328,222],[262,238],[147,254],[110,264]],{style:'wood',e:.28});
+  wall([[328,222],[328,346],[313,358],[299,346],[299,231]],{style:'wood'});
+  wall([[262,238],[262,346]],{style:'wood',e:.3});wall([[147,254],[147,346]],{style:'wood',e:.3});wall([[110,264],[110,346]],{style:'wood',e:.3});
+  T.topPosts=[];for(const x of[126,166,210,250]){wall([[x,86],[x,106]],{style:'rail',r:3.5});T.topPosts.push([x,86],[x,106])}
+  T.lanes=[146,188,230].map((x,i)=>({x,y:97,r:12,i}));T.pins=[];T.extra=[];
+  T.loopGate=seg(190,14,190,70,{r:2,e:.12,pass:[1,0],tag:'lgate'});
+  T.bumpC={mode:'pts',br:17,x:150,y:180,w:0,a:0,pts:[[96,170,0,3,1.1,0],[150,200,3,0,1.1,2],[164,146,0,-3,1.3,1]]};
+  T.wheel={mode:'pts',pts:[],x:205,y:290,w:0,a:0,gr:10};
+  T.krake={x:205,y:316,r:25};T.drops=[]; // hier wandert der Igel (siehe held)
+  const gl=[[37,556],[37,637.6],[106,668.5]],sl=[[80,528],[123,628],[120,638],[79,610],[79,532]];
+  wall(gl,{style:'rail'});wall(gl.map(p=>[MX(p[0]),p[1]]),{style:'rail'});
+  wall(sl.slice(1),{style:'sling',e:.3});wall(sl.slice(1).map(p=>[MX(p[0]),p[1]]),{style:'sling',e:.3});
+  T.slings=[seg(82,532,123,627,{r:3,e:.3,kick:400,tag:'sling',i:0}),seg(MX(123),627,MX(82),532,{r:3,e:.3,kick:400,tag:'sling',i:1})];
+  T.slingPoly=[sl,sl.map(p=>[MX(p[0]),p[1]])];
+  T.posts=[[14,502,8],[362,502,8]];T.posts.forEach(q=>seg(q[0],q[1],q[0],q[1],{r:q[2],e:.65,pass:[0,-1]}));
+  T.flips=[{px:114,py:678,len:61,rest:.42,up:-.62,r0:8.5,r1:5.5,side:0},{px:262,py:678,len:61,rest:PI-.42,up:PI+.62,r0:8.5,r1:5.5,side:1}];
+  for(const f of T.flips){f.a=f.rest;f.w=0;f.down=false;f.pa=f.a}
+  T.scoops=[{id:'zelt',x:347.5,y:262,r:17,need:b=>b.vy<-60},{id:'hub',x:205,y:284,r:19,off:true}];
+  const A=[[128.5,356],[128.5,310],[125,262],[114,205],[90,162],[60,150],[34,172],[25,214],[25,290],[25,380],[24,440],[36,506],[54,540],[60,556]],
+   B=[[280.5,356],[280.5,310],[283,262],[292,208],[312,170],[336,166],[350,200],[352,290],[352,380],[353,440],[340,506],[322,540],[316,556]],P=mkPath(A),Q=mkPath(B);
+  T.ramps={A:{id:'A',mx:128.5,my:356,hw:18,dx:0,dy:-1,vmin:500,exit:[60,556,0,200],path:P},B:{id:'B',mx:280.5,my:356,hw:18,dx:0,dy:-1,vmin:500,exit:[316,556,0,200],path:Q}};
+  T.ramps.A.crest=sNear(P,60,150);T.ramps.B.crest=sNear(Q,336,166);
+  T.toTop=mkPath([[347,262],[340,200],[300,120],[240,70],[200,72]]);T.lift=T.toTop;
+  T.sensors=[{id:'spin',x:29,y:300,r:16},{id:'orbL',x:29,y:235,r:17},{id:'inL',x:60,y:596,r:13},{id:'inR',x:316,y:596,r:13},{id:'outL',x:26,y:620,r:12},{id:'outR',x:351,y:620,r:12},{id:'gap',x:88,y:300,r:17},...T.lanes.map(q=>({id:'lane',i:q.i,x:q.x,y:q.y,r:q.r}))];
+  T.magnet={x:188,y:452,r:26};
+  T.aims=[[28,350],[88,346],[128.5,350],[205,320],[280.5,350],[347.5,350]];
+  T.zeltAus=[-70,190];
+ },
+ // Der Igel wandert vor dem Astloch; wer es öffnet, dem macht er Platz
+ held(q,S,G){const frei=G.lock||G.sup||S.time<(G.wegT||0);q.on=!frei;if(!frei)q.x=205+25*Math.sin(S.time*.95)}};
 const leaf=(g,x,y,a,s,c)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(s*.5,-s*.45,s,0);g.quadraticCurveTo(s*.5,s*.45,0,0);g.fill();g.restore()};
-RP.TH={id:'kirsch',sprites:{bahn_gruen:'bahn-auto-gruen.webp',bahn_bach:'bahn-auto-bach.webp',baum:'auto-kirsch-baum.webp',bluete:'auto-kirsch-bluete.webp',kirsche:'auto-kirsch-kirsche.webp',topf:'auto-kirsch-topf.webp',haus:'auto-kirsch-haus.webp',beet:'auto-kirsch-beet.webp'},idx:0,title:'Kirschgarten',sub:'Hilf dem Igel bei der Kirschernte',
- rule:{saver:15,regrow:12,noTimer:true},
- modes:[{name:'BLÜTEN',intro:'BLÜTENTANZ',hint:'TRIFF DIE BLÜTEN',n:8,anim:'blume'},{name:'GIESSEN',intro:'ALLES GIESSEN',hint:'FAHR SCHLAUCH UND BACH',n:3,anim:'wasser'},
-  {name:'KIRSCHBAUM',intro:'KIRSCHEN PFLÜCKEN',hint:'TRIFF DIE KIRSCHEN',n:5,anim:'kirsche'},{name:'KÖRBE',intro:'KÖRBE TRAGEN',hint:'TRIFF DAS BLINKLICHT',n:3,anim:'kirsche'}],
+RP.TH={id:'kirsch',sprites:{},idx:0,title:'Kirschgarten',sub:'Hilf dem Igel bei der Kirschernte',
+ d3:{pc:'assets/flipper/kirsch-boden.webp',key:'#fff0d0',keyI:1.9,sky:'#cfe8ff',ground:'#24542c',hemi:.42,env:.75,gi:'#ffb878',giI:1.05,wand:'#8a2432',kante:'#fff0d2',tisch:'#7a1f2c',akzent:'#e0243f',flip:'#fff6e4',schl:['#ff8fb4','#ffd36a'],grund:'#1a4a2a',wach:'#ff7fa8',fest:['#ff6f9c','#ffc257','#ffe6d0'],rampe:{A:'#6fd44a',B:'#3fb8ff'}},
+ rule:{saver:12,regrow:12,noTimer:true,neu:true,held:[4,2]},shots:['wheel','A','bank','zelt','B','orbL'],
+ modes:[{name:'BLÜTEN',intro:'BLÜTENTANZ',hint:'TRIFF DIE BLÜTEN',n:8,anim:'blume'},{name:'GIESSEN',intro:'ALLES GIESSEN',hint:'FAHR RINNE UND BACH',n:3,anim:'wasser'},
+  {name:'KIRSCHBAUM',intro:'KIRSCHEN SCHÜTTELN',hint:'STUPS DEN IGEL',n:5,anim:'kirsche'},{name:'KÖRBE',intro:'KÖRBE TRAGEN',hint:'TRIFF DAS BLINKLICHT',n:3,anim:'kirsche'}],
  tx:{start:'DER STURM WAR DA. HILF DEM IGEL ERNTEN!',done:' GESCHAFFT!',allDone:'ALLE KÖRBE VOLL! AB INS VOGELHAUS!',next:'NÄCHSTER AUFTRAG IM VOGELHAUS',finale:'KIRSCHFEST!',mb:'KIRSCHEN-MULTIBALL',
-  booth:'SCHUPPEN OFFEN – TOPFSPIEL!',lock:'ASTLOCH FREI – AB IN DEN BAUM',rampA:['GIESSKANNE','GIESSKANNEN'],rampAAnim:'wasser',rampB:'PLITSCH PLATSCH!',kicks:'HECKE DICHT',kick:'HECKE!',
-  hole:'VOGELHAUS 1.000',hub:'ASTLOCH 1.500',fort:'DER IGEL SCHNUPPERT ...',fortAnim:'knopf',boothOpen:'SCHUPPEN OFFEN',lanes:'IGEL WACH',bell:'KANNE VOLL!',bellAnim:'wasser',
-  ringJack:'KIRSCHBAUM-JACKPOT',ringAnim:'kirsche',bonus:['BLÜTEN','GIESSKANNEN','KIRSCHEN','KÖRBE'],word:'ERNTE',sBooth:'SCHUPPEN: TOPFSPIEL',sLock:'ASTLOCH FREI',sFinale:'VOGELHAUS: KIRSCHFEST',sHole:'VOGELHAUS: ',cup:'TOPFSPIEL'},
- lbl:{A:'GARTENSCHLAUCH',B:'BACH',mag:'IGEL',hole:'VOGELHAUS',booth:'SCHUPPEN',ring:'KIRSCHBAUM',kick:'HECKE'},
- help:['Tippe links oder rechts, dann schlägt der Flipper. Wenn du den Finger hältst, bleibt die Kugel liegen.','Zum <b>Abschießen</b> hältst du den Finger und lässt dann los.','Das ist der gemütliche Tisch. Rollt die Kugel außen weg, wirft die <b>Hecke</b> sie zurück. Danach wächst die Hecke zwölf Sekunden lang nach. Zeitdruck gibt es hier nicht.','Triff das <b>Vogelhaus</b> rechts, wenn der Pfeil blinkt. Das geht mit dem kleinen Flipper links oder über den <b>Gartenschlauch</b>. Dann beginnt ein Auftrag.','Jeder Auftrag füllt einen Korb. Sind alle vier voll, beginnt im Vogelhaus das <b>Kirschfest</b> mit drei Kugeln.','Wirf <b>E-R-N-T-E</b> um, dann öffnet sich der Schuppen mit dem Topfspiel.','Über den <b>Bach</b> kommt die Kugel zum kleinen Flipper. Triffst du die vier Ziele neben dem Vogelhaus, öffnet sich das Astloch im <b>Kirschbaum</b>. Dann gibt es mehrere Kugeln auf einmal.'],
+  booth:'TOPFSPIEL! AB INS VOGELHAUS',lock:'ASTLOCH FREI – AB IN DEN BAUM',rampA:['REGENRINNE','REGENRINNEN'],rampAAnim:'wasser',rampB:'PLITSCH PLATSCH!',kicks:'HECKE DICHT',kick:'HECKE!',
+  hole:'VOGELHAUS 1.000',hub:'ASTLOCH 1.500',fort:'DER IGEL SCHNUPPERT ...',fortAnim:'knopf',boothOpen:'TOPFSPIEL OFFEN',lanes:'IGEL WACH',bell:'KANNE VOLL!',bellAnim:'wasser',
+  held:'KIRSCHEN IM KORB: ',sup:'AUF INS ASTLOCH!',supJack:'SUPER-JACKPOT ',sSup:'SUPER-JACKPOT IM ASTLOCH',ringJack:'KIRSCHBAUM-JACKPOT',ringAnim:'kirsche',bonus:['BLÜTEN','RINNEN','KIRSCHEN','KÖRBE'],word:'ERNTE',sBooth:'VOGELHAUS: TOPFSPIEL',sLock:'ASTLOCH FREI',sFinale:'VOGELHAUS: KIRSCHFEST',sHole:'VOGELHAUS: ',cup:'TOPFSPIEL'},
+ lbl:{A:'RINNE',B:'BACH',mag:'IGEL',hole:'VOGELHAUS',booth:'SCHUPPEN',ring:'KIRSCHBAUM',kick:'HECKE'},
+ help:['Tippe links oder rechts, dann schlägt der Flipper. Wenn du den Finger hältst, bleibt die Kugel liegen.','Zum <b>Abschießen</b> hältst du den Finger und lässt dann los.','Der <b>Igel</b> wandert vor dem Kirschbaum hin und her. Stupst du ihn mit der Kugel, fallen Kirschen in seinen Korb.','Bei vier Kirschen macht er das <b>Astloch</b> frei. Schieß hinein, dann spielst du mit zwei Kugeln.','Sind mehrere Kugeln unterwegs, gibt jede <b>Rampe</b> einen Jackpot. Hast du beide getroffen, wartet im Astloch der <b>Super-Jackpot</b>.','Im <b>Vogelhaus</b> rechts beginnt ein Auftrag. Jeder geschaffte Auftrag füllt einen Korb. Sind alle vier voll, gibt es dort das <b>Kirschfest</b> mit drei Kugeln.','Regenrinne und Bach legen dir die Kugel genau richtig für die andere Seite hin.','Triffst du alle vier <b>Sonnenblumen</b> an den Seiten, wartet im Vogelhaus das Topfspiel.','Das ist der gemütliche Tisch. Rollt die Kugel außen weg, wirft die <b>Hecke</b> sie zurück und wächst danach zwölf Sekunden lang nach. Zeitdruck gibt es nicht.'],
  C:{night1:'#3f9bd1',night2:'#58b98c',cream:'#fffbe8',gold:'#ffd34d',red:'#e0243f',redD:'#8e1230',pink:'#ff9ec4',insOff:'#1d5a34',clear:'#0f2e1c',lane:'#1f5a36',frame:'#1c4a2c',ink:'rgba(12,50,24,.85)',hole:'#0c2414'},
  pal:{magR:78,ringLbl:[103,327],floorFit:'slice',floorFile:'kirsch-platte.webp',tint:{wand_holz:110,pfosten:0},mood:'petal',walls:{fence:['#6b4a2a','#f4ead6','#ffffff']},noBulbs:true,pat:'meadow',stars:false,dark:.15,floorShade:'rgba(4,30,20,.12)',darkC:'10,40,30',bg:['#3f9bd1','#58b98c','#3f9a55','#2f7d46'],pools:[[106,288,110,'rgba(255,170,205,.3)'],[230,286,125,'rgba(255,255,255,.2)'],[188,690,210,'rgba(255,240,150,.2)'],[30,610,70,'rgba(255,214,90,.2)']],
   orn:['rgba(255,255,255,.25)','rgba(255,255,255,.45)'],crown:['rgba(255,255,255,.35)','rgba(255,214,90,.45)'],magLbl:'#fff6c9',mag:['#c9a06a','#8a5a2e','#4a2c12','#ffffff','#ffd98a','#c9772e','gold'],side:['#3d9a4a','#58b862'],
   yard:['#7a5433','#553720'],pond:['#5ec8f0','#2f8fd0'],booth:['#b5651d','#e8c48a','#6b3a14'],sling:['#fff3b0','#ffc94d','rgba(224,36,63,.9)'],flip:['#ff8a9c','#e0243f','#8e1230'],ballTint:'255,190,210',
   rampA:{tex:'bahn_gruen',k:'pipe'},rampB:{tex:'bahn_bach',k:'flume'},lblA:'#e6ffd8',lblB:'#d8f6ff',lblRing:'#ffffff',bglow:'pink',rideCols:['#ff9ec4','#3fae6a','#e0243f','#ffb347'],rideGlow:['pink','green','red','gold'],bulbs:['white','pink','gold'],bulbOff:'#dfeccd',cannon:false},
  art:{
-  // Blumentöpfe als Pfosten
-  pin(g,q,a){if(a.spr(g,'topf',q.x,q.y,q.r*3))return;g.save();g.translate(q.x,q.y);g.fillStyle='rgba(5,20,10,.35)';g.beginPath();g.arc(2,4,q.r+2,0,TAU);g.fill();g.fillStyle='#c9673a';g.strokeStyle='#7a3414';g.lineWidth=1.5;g.beginPath();g.arc(0,0,q.r+1,0,TAU);g.fill();g.stroke();g.fillStyle='#5b3212';g.beginPath();g.arc(0,0,q.r-2,0,TAU);g.fill();
-   for(let k=0;k<5;k++){g.fillStyle='#fff3a0';g.beginPath();g.arc(3.2*Math.cos(k*1.257),3.2*Math.sin(k*1.257),2.6,0,TAU);g.fill()}g.fillStyle='#ff8fb0';g.beginPath();g.arc(0,0,1.8,0,TAU);g.fill();g.restore()},
-  // Mitte: der Igel im runden Beet, drumherum Trittsteine
-  center(g,a){if(a.spr(g,'beet',188,662,156))return;g.save();g.translate(188,662);for(let k=0;k<14;k++){const a=k*TAU/14+.2;g.save();g.translate(124*Math.cos(a),124*Math.sin(a));g.rotate(a+1.57);g.fillStyle='rgba(20,60,25,.35)';g.beginPath();g.ellipse(1.5,3,15,9,0,0,TAU);g.fill();g.fillStyle=k&1?'#cfd3c4':'#b9bfae';g.beginPath();g.ellipse(0,0,15,9,0,0,TAU);g.fill();g.restore()}
-   g.fillStyle='rgba(60,34,14,.55)';g.beginPath();g.arc(0,0,74,0,TAU);g.fill();g.strokeStyle='rgba(244,234,214,.6)';g.lineWidth=3;g.setLineDash([7,6]);g.stroke();g.setLineDash([]);
-   for(let k=0;k<10;k++){const a=k*TAU/10,x=58*Math.cos(a),y=58*Math.sin(a);leaf(g,x,y,a+2.4,11,'#4caf50');leaf(g,x,y,a-2.4,11,'#6fcf6a');g.fillStyle=['#ff8fb0','#fff3a0','#ffffff'][k%3];for(let j=0;j<5;j++){g.beginPath();g.arc(x+4*Math.cos(j*1.257),y+4*Math.sin(j*1.257),3,0,TAU);g.fill()}g.fillStyle='#f5a800';g.beginPath();g.arc(x,y,2.2,0,TAU);g.fill()}
-   g.fillStyle='#6b4321';g.beginPath();for(let k=0;k<=18;k++){const a=Math.PI*1.02+k*(Math.PI*.96)/18,r=k&1?42:25;g.lineTo(r*Math.cos(a),r*Math.sin(a))}g.closePath();g.fill();g.fillStyle='#e8c48a';g.beginPath();g.ellipse(-27,7,9,6,0,0,TAU);g.ellipse(27,7,9,6,0,0,TAU);g.fill();g.restore()},
-  // Beet: Reihen mit kleinen Pflanzen
-  yard(g){for(let y=366;y<480;y+=19){g.strokeStyle='rgba(40,22,8,.5)';g.lineWidth=5;g.beginPath();g.moveTo(52,y);g.lineTo(126,y+10);g.stroke();for(let x=60;x<124;x+=13){leaf(g,x,y+(x-52)*.135-2,-2.2,7,'#6fcf6a');leaf(g,x,y+(x-52)*.135-2,-.9,7,'#4caf50')}}},
-  // Vogelhaus um den Eingang in der Wand
-  hole(g,a){if(a.spr(g,'haus',22,606,46,{rot:.2}))return;g.save();g.translate(31,610);g.rotate(.24);g.fillStyle='rgba(5,20,10,.4)';g.beginPath();g.roundRect(-15,-17,32,46,6);g.fill();const w=g.createLinearGradient(-17,0,13,0);w.addColorStop(0,'#f1cf96');w.addColorStop(1,'#b9773a');g.fillStyle=w;g.strokeStyle='#6b3a14';g.lineWidth=1.5;g.beginPath();g.roundRect(-17,-20,30,44,5);g.fill();g.stroke();
-   g.fillStyle=a.C.red;g.strokeStyle='#8e1230';g.beginPath();g.moveTo(-23,-17);g.lineTo(-2,-37);g.lineTo(19,-17);g.closePath();g.fill();g.stroke();g.fillStyle='#6b3a14';g.beginPath();g.arc(-2,19,2.4,0,TAU);g.fill();g.restore()},
-  // Baum: Stamm und Krone unter den Kirschen
-  ringBase(g,a){const w=a.T.wheel;if(a.spr(g,'baum',w.x,w.y,150))return;g.save();g.translate(w.x,w.y);g.fillStyle='rgba(5,20,10,.3)';g.beginPath();g.ellipse(5,10,74,62,0,0,TAU);g.fill();
-   const tr=g.createLinearGradient(-9,0,9,0);tr.addColorStop(0,'#a0703f');tr.addColorStop(1,'#6b4321');g.fillStyle=tr;g.beginPath();g.moveTo(-9,20);g.lineTo(9,20);g.lineTo(14,84);g.lineTo(-14,84);g.closePath();g.fill();
-   [[0,-6,58,'#2f8f46'],[-44,6,34,'#39a352'],[44,6,34,'#39a352'],[-24,-36,36,'#43b35c'],[26,-36,36,'#43b35c'],[0,-12,40,'#4fc267']].forEach(q=>{g.fillStyle=q[3];g.beginPath();g.arc(q[0],q[1],q[2],0,TAU);g.fill()});
-   let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<46;i++){const an=r()*TAU,d=r()*62;leaf(g,d*Math.cos(an),-8+d*.8*Math.sin(an),r()*TAU,9,r()<.5?'#2c8a42':'#66d07c')}g.restore()},
-  gond(g,q,a){if(a.spr(g,'kirsche',q.x+1,q.y-4,q.r*2.9)){if(q.lit||q.flash>0)a.lite(g,()=>a.glow(g,'white',q.x,q.y,22,Math.max(q.flash,q.lit?.55:0)));return}g.strokeStyle='#3b7a2a';g.lineWidth=1.6;g.beginPath();g.moveTo(q.x,q.y-q.r+2);g.quadraticCurveTo(q.x+3,q.y-q.r-6,q.x-2,q.y-q.r-9);g.stroke();leaf(g,q.x-2,q.y-q.r-9,-.5,8,'#5fd06f');
-   g.fillStyle='rgba(5,20,10,.35)';g.beginPath();g.arc(q.x+2,q.y+3,q.r,0,TAU);g.fill();const gr=g.createRadialGradient(q.x-3,q.y-4,1,q.x,q.y,q.r);gr.addColorStop(0,q.lit?'#fff':'#ff9aa8');gr.addColorStop(.35,q.lit?'#ff5a6e':'#e0243f');gr.addColorStop(1,'#8e1230');g.fillStyle=gr;g.beginPath();g.arc(q.x,q.y,q.r,0,TAU);g.fill();
-   if(q.lit||q.flash>0)a.lite(g,()=>a.glow(g,'white',q.x,q.y,20,Math.max(q.flash,q.lit?.5:0)))},
-  bump(g,hot,a){if(a.spr(g,'bluete',0,0,88)){if(hot){g.globalCompositeOperation='lighter';g.globalAlpha=.45;a.spr(g,'bluete',0,0,88);g.globalAlpha=1;g.globalCompositeOperation='source-over'}return}for(let k=0;k<5;k++){const an=k*TAU/5-Math.PI/2;g.fillStyle=hot?'#fff':'#ffd0e2';g.strokeStyle='#d96a9a';g.lineWidth=2;g.beginPath();g.ellipse(22*Math.cos(an),22*Math.sin(an),19,15,an,0,TAU);g.fill();g.stroke()}
-   const c=g.createRadialGradient(-4,-5,2,0,0,17);c.addColorStop(0,'#fff8c0');c.addColorStop(1,hot?'#ffe14d':'#f5a800');g.fillStyle=c;g.beginPath();g.arc(0,0,16,0,TAU);g.fill();g.strokeStyle='#a36a00';g.stroke()},
   icon(g,i,x,y,col){g.save();g.translate(x,y);g.fillStyle=col;g.strokeStyle=col;g.lineWidth=1.8;g.lineCap='round';
    if(i===0)for(let k=0;k<5;k++){g.beginPath();g.arc(5*Math.cos(k*TAU/5),5*Math.sin(k*TAU/5),3.4,0,TAU);g.fill()}
    else if(i===1){g.beginPath();g.moveTo(0,-9);g.quadraticCurveTo(8,2,0,8);g.quadraticCurveTo(-8,2,0,-9);g.fill()}

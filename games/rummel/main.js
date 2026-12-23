@@ -60,7 +60,7 @@ html.t3 body .overlay .box .btn:active{transform:translateY(2px)!important;filte
 .t3 #banner{color:#ffe08a;-webkit-text-stroke:0;text-shadow:0 1px 0 #d9962c,0 2px 0 #b06f14,0 3px 0 #7d4a08,0 5px 10px rgba(0,10,18,.9),0 0 34px rgba(255,170,60,.45)}
 .t3 #pausehint{background:rgba(1,14,22,.6);color:#ffe08a}
 .t3 .splash .blink{border:0!important;border-radius:32px!important;padding:16px 30px!important;border-image:${U('taste-rot')} 108 fill/29px!important;background:none!important;box-shadow:none!important;color:#fff!important;text-shadow:0 1px 3px rgba(80,0,0,.8)!important}
-.t3 body.wide{background:url(../art/tiefe/riff.webp) center/cover!important}.t3 body.wide:before{filter:blur(14px) brightness(.42) saturate(1.1)}
+.t3 body.wide{background:url(../${(TH.d3||{}).pc||'art/tiefe/riff.webp'}) center/cover!important}.t3 body.wide:before{filter:blur(14px) brightness(.42) saturate(1.1)}
 .t3 body.wide #rphead{border-image:none;background:none;box-shadow:none;padding:24px 22px 10px}
 .t3 body.wide #stage{box-shadow:none}
 .t3 .rpside .card{border:0;border-image:${U('tafel')} 96 fill/28px;background:none;padding:26px 28px;border-radius:26px;filter:drop-shadow(0 14px 22px rgba(0,6,10,.6))}
