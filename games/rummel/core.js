@@ -114,7 +114,7 @@ function place(){const c=T.bumpC,w=T.wheel,t=S.time;
  if(c.mode==='orbit')S.bumpers.forEach(b=>{const a=c.a+b.k*TAU/3;b.x=c.x+c.r*Math.cos(a);b.y=c.y+c.r*Math.sin(a)});else for(const b of S.bumpers)osc(b,t);
  if(w.mode==='spin')S.gondolas.forEach(g=>{const a=w.a+g.k*TAU/w.n;g.x=w.x+w.r*Math.cos(a);g.y=w.y+w.r*Math.sin(a)});else for(const g of S.gondolas)osc(g,t)}
 place();
-let emit=()=>{};RP.onEvent=f=>emit=f;
+const listen=[];const emit=(...a)=>{for(const f of listen)f(...a)};RP.onEvent=f=>listen.push(f);
 RP.newBall=(o={})=>{const b={x:T.plunger.x,y:T.plunger.y,vx:0,vy:0,px:0,py:0,st:'plunger',z:0,in:{},age:0,still:0,...o};b.px=b.x;b.py=b.y;S.balls.push(b);return b};
 RP.launch=(b,p)=>{if(b.st!=='plunger')return;b.st='free';b.vy=-(1450+720*clamp(p,0,1))*GS;b.vx=0;b.age=0;emit('launch',b,p)};
 RP.hold=(b,x,y)=>{b.st='held';b.x=x;b.y=y;b.vx=b.vy=0};
@@ -167,6 +167,7 @@ function free(b){
  b.x+=b.vx*DT;b.y+=b.vy*DT;
  const k=clamp(Math.floor(b.y/BAND),0,grid.length-1),g=grid[k];for(let i=0;i<g.length;i++)if(g[i].on)hitSeg(b,g[i]);
  if(b.y<400){for(const c of S.bumpers)hitCircle(b,c,.4,560,'bumper');for(const c of S.gondolas)hitCircle(b,c,.45,0,'gondola')}
+ if(S.extra)for(const c of S.extra)if(c.on)hitCircle(b,c,c.e,0,c.tag); // Gast in der Tischmitte (gast-*.js)
  if(T.flips[3]&&b.y>300&&b.y<420&&(b.x-188)*sg>60)hitFlip(b,T.flips[3]);
  if(b.y>=400&&b.y>900){hitFlip(b,T.flips[0]);hitFlip(b,T.flips[1])}
  else if(b.y>570&&b.y<710&&(b.x-188)*sg>92)hitFlip(b,T.flips[2]);
