@@ -248,34 +248,54 @@ let rollG=null;function roll(v){v=st.mode===2?0:Math.max(0,Math.min(1,v||0));if(
  rollG.gain.setTargetAtTime(v*.5,ctx.currentTime,.08)}
 window.Sound={play,roll,start,stop,button,redraw,splash,rate,song(s){song=s;step=0},state:()=>({sounds:Object.keys(buf).length,music:!!msrc,synth:!!timer})};
 })();
+// ---------- Wink: Das Element selbst hüpft und schwillt an, statt dass ein Punkt oder Ring darüberliegt ----------
+// Wink(()=>({x,y}) im Fenster, {move:[dx,dy], el:()=>Element oder Liste, r}) → {stop, zu()}. Knöpfe und Kacheln bewegen sich
+// selbst, eine Liste nacheinander (Wischweg). Bei Dingen auf der
+// Leinwand schwillt der Bildausschnitt dort an (in Ruhe deckungsgleich, also unsichtbar); mit move zeigt er den Weg vor.
+window.Wink=(at,o={})=>{const T=1500,still=matchMedia('(prefers-reduced-motion:reduce)').matches,R=o.r||38;let raf=0,lens=null,an=[],ziel=null,zu=false,t0=performance.now();
+ const frei=()=>{for(const a of an)a.cancel();an=[];ziel=null;if(lens)lens.style.display='none'};
+ const unter=p=>document.elementsFromPoint(p.x,p.y).find(e=>!e.closest('.co-tip,.wink-bild')&&getComputedStyle(e).pointerEvents!=='none');
+ const tick=now=>{raf=requestAnimationFrame(tick);let p=null;try{p=at&&at()}catch(e){}if(!p){zu=false;frei();return}
+  const e=unter(p);zu=!!(e&&e.closest('.overlay,.lm,.splash,.gs'));if(!e||zu){frei();return}
+  const knopf=e.closest('button,.btn,.tb,[role=button]');let d=knopf||e;const E=o.el&&[].concat(o.el()).filter(Boolean),b=d.getBoundingClientRect();if(E&&E.length)d=E[0];
+  if(d.tagName!=='CANVAS'&&(E||knopf||b.width<200&&b.height<200)){if(lens)lens.style.display='none';if(ziel===d&&an.length)return;frei();ziel=d;
+   const lauf=o.move&&!(E&&E.length>1)?'x':knopf||E?'k':'f',m=o.move||[0,0],q=22/Math.max(1,Math.hypot(...m)),v=`${m[0]*q}px ${m[1]*q}px`,z=`${-m[0]*q}px ${-m[1]*q}px`;
+   an=(E&&E.length?E:[d]).map((d,i)=>still?d.animate([{filter:'brightness(1)'},{filter:'brightness(1.25)'},{filter:'brightness(1)'}],{duration:2200,iterations:Infinity})
+    :lauf==='x'?d.animate([{translate:'0 0',easing:'ease-in-out'},{translate:v,offset:.3,easing:'ease-in-out'},{translate:z,offset:.65,easing:'ease-in-out'},{translate:'0 0'}],{duration:1700,iterations:Infinity})
+    :lauf==='f'?d.animate([{scale:1,filter:'none',zIndex:3,easing:'ease-out'},{scale:1.16,filter:'sepia(.55) saturate(2.6)',zIndex:3,offset:.25,easing:'ease-in-out'},{scale:1,filter:'none',zIndex:3,offset:.62},{scale:1,filter:'none',zIndex:3}],{duration:T,iterations:Infinity})
+    :d.animate([{scale:1,translate:'0 0',easing:'ease-out'},{scale:1.13,translate:'0 -7px',offset:.18,easing:'ease-in'},{scale:.97,translate:'0 0',offset:.34,easing:'ease-out'},{scale:1.06,translate:'0 -3px',offset:.46,easing:'ease-in'},{scale:1,translate:'0 0',offset:.6},{scale:1,translate:'0 0'}],{duration:T,delay:i*170,iterations:Infinity}));return}
+  if(an.length)frei();const c=d.tagName==='CANVAS'?d:document.elementsFromPoint(p.x,p.y).find(q=>q.tagName==='CANVAS');const g0=c&&c.getContext('2d');if(!g0||still)return;
+  if(!lens){lens=document.createElement('canvas');lens.className='wink-bild';lens.style.cssText=`position:fixed;z-index:4;width:${R*2}px;height:${R*2}px;margin:${-R}px 0 0 ${-R}px;pointer-events:none;border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 58%,transparent 71%);mask-image:radial-gradient(circle,#000 58%,transparent 71%)`;document.body.appendChild(lens)}
+  const q=c.getBoundingClientRect(),kx=c.width/q.width,ky=c.height/q.height,n=Math.round(R*2*kx);if(lens.width!==n)lens.width=lens.height=n;
+  const g=lens.getContext('2d');g.clearRect(0,0,n,n);g.drawImage(c,(p.x-q.left-R)*kx,(p.y-q.top-R)*ky,R*2*kx,R*2*ky,0,0,n,n);
+  const k=((now-t0)%T)/T;let sc=1,dx=0,dy=0,al=1;
+  if(o.move){const w=Math.min(1,k/.7),z=w*w*(3-2*w);dx=o.move[0]*z;dy=o.move[1]*z;al=k<.12?k/.12:k<.6?1:Math.max(0,1-(k-.6)/.25);sc=1.06;al*=.85}
+  else{const w=k/.62;if(w<1){sc=1+.24*Math.exp(-2.2*w)*Math.abs(Math.sin(w*Math.PI*2));dy=-5*(sc-1)/.2}}
+  lens.style.display='';lens.style.left=p.x+dx+'px';lens.style.top=p.y+dy+'px';lens.style.opacity=al;lens.style.scale=sc};
+ raf=requestAnimationFrame(tick);
+ return{stop(){cancelAnimationFrame(raf);frei();if(lens)lens.remove()},zu:()=>zu}};
 // ---------- Mini-Anleitung beim ersten Spielen (einmalig je Spiel) ----------
 // Coach.run(game, steps): steps = [{id, at:()=>({x,y}) im Fenster, move:[dx,dy] für Wischen (sonst Tippen), text}]
 // Das Spiel meldet ausgeführte Handgriffe mit Coach.did(id). Ein Schritt endet, wenn er gemacht wurde
-// oder man auf „Verstanden“ tippt. Der Finger-Kreis blockiert nichts: man spielt direkt darunter.
+// oder man auf „Verstanden“ tippt. Es gibt keinen Zeigekreis: Das gemeinte Element macht sich
+// selbst bemerkbar (Wink, siehe unten), und man spielt direkt darauf.
 (()=>{const KEY='spielkiste.coach';let seen={};try{seen=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
  let run=null;
- const css=`.co-dot{position:fixed;z-index:40;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,255,255,.95) 0 38%,rgba(255,255,255,.35) 40% 62%,transparent 64%);box-shadow:0 0 22px rgba(255,255,255,.7)}
- .co-dot::after{content:'';position:absolute;inset:-10px;border-radius:50%;border:3px solid rgba(255,255,255,.85);animation:coR 1.2s ease-out infinite}
- @keyframes coR{from{transform:scale(.5);opacity:1}to{transform:scale(1.4);opacity:0}}
- .co-dot.tap{animation:coT 1.2s ease-in-out infinite}@keyframes coT{0%,100%{transform:scale(1)}45%{transform:scale(.78)}}
- .co-dot.sw{animation:coS 1.8s ease-in-out infinite}@keyframes coS{0%{transform:translate(0,0);opacity:0}12%{opacity:1}70%{transform:translate(var(--dx),var(--dy));opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
- .co-tip{position:fixed;z-index:41;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 28px));box-sizing:border-box;background:#fffaf0;color:#4a2a10;
+ const css=`.co-tip{position:fixed;z-index:41;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 28px));box-sizing:border-box;background:#fffaf0;color:#4a2a10;
   border-radius:20px;padding:12px 14px 10px;font:700 18px/1.3 Spielschrift,system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:coIn .25s ease-out}
  .co-tip small{display:block;font-size:14px;color:#7a5a3a;margin-bottom:2px}
  .co-tip.row{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px}.co-tip.row br,.co-tip.row small{display:none}.co-tip.row span{flex:1}.co-tip.row button{margin-top:0;flex:none}
  .co-tip button{margin-top:8px;border:0;border-radius:14px;padding:8px 18px;min-height:44px;font:800 16px Spielschrift,system-ui,sans-serif;color:#5a2e0c;background:linear-gradient(#f6d29a,#d99a52);box-shadow:0 3px 0 #8e5522}
  @keyframes coIn{from{opacity:0;transform:translate(-50%,8px)}}`;
  function el(t,c){const e=document.createElement(t);if(c)e.className=c;return e}
- function clear(){if(!run)return;run.dot.remove();run.tip.remove();cancelAnimationFrame(run.raf)}
+ function clear(){if(!run)return;run.wink&&run.wink.stop();run.tip.remove();cancelAnimationFrame(run.raf)}
  function show(){const st=run.steps[run.i];if(!st){finish();return}
   if(st.key){seen[st.key]=1;try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(e){}}
-  const dot=run.dot,tip=run.tip;dot.className='co-dot '+(st.move?'sw':'tap');
-  if(st.move){dot.style.setProperty('--dx',st.move[0]+'px');dot.style.setProperty('--dy',st.move[1]+'px')}
+  const tip=run.tip;run.wink&&run.wink.stop();run.wink=st.at&&!document.documentElement.hasAttribute('data-eigenwink')?Wink(st.at,{move:st.move,r:st.r,el:st.el}):null;
   tip.innerHTML=`${run.steps.length>1?`<small>${run.i+1} von ${run.steps.length}</small>`:''}<span>${st.text}</span><br><button type="button">Verstanden</button>`;
   tip.classList.toggle('row',(st.tip==='foot'||st.tip==='head')&&st.text.length<70);
   tip.querySelector('button').onclick=e=>{e.stopPropagation();next()};
-  const place=()=>{if(!run)return;const cov=document.querySelector('.lm,.splash,.gs');tip.style.visibility=cov?'hidden':'';if(cov){dot.style.display='none';run.raf=requestAnimationFrame(place);return}let p=null;try{p=st.at&&st.at()}catch(e){finish();return}if(p){dot.style.left=p.x+'px';dot.style.top=p.y+'px';dot.style.display=''}else dot.style.display='none';
+  const place=()=>{if(!run)return;const cov=document.querySelector('.lm,.splash,.gs,.overlay:not([hidden])')||run.wink&&run.wink.zu();tip.style.visibility=cov?'hidden':'';if(cov){run.raf=requestAnimationFrame(place);return}let p=null;try{p=st.at&&st.at()}catch(e){finish();return}
    const y=p?p.ty||p.y:innerHeight/2;if(st.tip==='top'||st.tip==='head'){tip.style.bottom='';tip.style.top='calc(10px + env(safe-area-inset-top))'}else if(st.tip==='foot'){tip.style.top='';tip.style.bottom='calc(10px + env(safe-area-inset-bottom))'}else if(st.tip==='bottom'){tip.style.top='';tip.style.bottom='calc(96px + env(safe-area-inset-bottom))'}else if(st.tip==='bild'||y>innerHeight*.55){tip.style.top='';tip.style.bottom=(innerHeight-y+52)+'px'}else{tip.style.bottom='';tip.style.top=(y+52)+'px'}
    run.raf=requestAnimationFrame(place)};
   cancelAnimationFrame(run.raf);place()}
@@ -284,9 +304,11 @@ window.Sound={play,roll,start,stop,button,redraw,splash,rate,song(s){song=s;step
  window.Coach={
   run(game,steps,force){if((seen[game]&&!force)||!steps.length)return;if(run)clear();
    if(!document.getElementById('co-css')){const s=el('style');s.id='co-css';s.textContent=css;document.head.appendChild(s)}
-   run={game,steps,i:0,dot:el('div'),tip:el('div','co-tip')};document.body.append(run.dot,run.tip);show()},
+   run={game,steps,i:0,tip:el('div','co-tip')};document.body.append(run.tip);show()},
   did(id){if(run&&!run.wait&&run.steps[run.i]&&run.steps[run.i].id===id){run.wait=1;setTimeout(()=>{if(run){run.wait=0;next()}},350)}},
-  active:()=>!!run,stop(){if(run){clear();run=null}},seen:g=>!!seen[g]};
+  active:()=>!!run,
+  // Läuft gerade dieser Schritt und ist er zu sehen? Dann macht das Spiel den Handgriff selbst vor.
+  zeigt:id=>!!(run&&!run.wait&&run.steps[run.i]&&run.steps[run.i].id===id&&run.tip.style.visibility!=='hidden'),stop(){if(run){clear();run=null}},seen:g=>!!seen[g]};
 })();
 // ---------- Siegmoment (gleich in allen Spielen) ----------
 // Sobald ein Sieger-Fenster aufgeht (Fenster mit Sternen), strahlt hinter ihm warmes Licht mit langsam kreisenden

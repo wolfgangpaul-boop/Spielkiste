@@ -252,7 +252,7 @@ function coach(){const at=()=>{const r=cv.getBoundingClientRect(),k=r.width/W;re
  // Während der Finger-Anleitung wischt der Kreis über die Zone: Beschriftung so lange ausblenden, damit nichts übereinanderliegt
  {const t=$('fzt');if(t&&!Coach.seen('steine')){t.style.transition='opacity .3s';t.style.opacity='0';const w=setInterval(()=>{if(!Coach.active()){t.style.opacity='';clearInterval(w)}},300)}}
  Coach.run('steine',[
-  {id:'launch',at:()=>{const r=$('fz').getBoundingClientRect();if(!r.width)return null;return{x:r.left+26,y:r.top+r.height/2}},move:[Math.max(80,($('fz').getBoundingClientRect().width||132)-52),0],text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Der Schläger folgt der Maus. Mit einem Klick oder der Leertaste fliegt die Kugel los.':'Leg den Finger hier unten hin und zieh ihn nach links oder rechts. Der Schläger geht mit. Beim Loslassen fliegt die Kugel los.'}])}
+  {id:'launch',at:()=>{const r=$('fz').getBoundingClientRect();if(!r.width)return null;return{x:r.left+26,y:r.top+r.height/2}},move:[Math.max(80,($('fz').getBoundingClientRect().width||132)-52),0],el:()=>$('fz'),tip:'top',text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Der Schläger folgt der Maus. Mit einem Klick oder der Leertaste fliegt die Kugel los.':'Leg den Finger hier unten hin und zieh ihn nach links oder rechts. Der Schläger geht mit. Beim Loslassen fliegt die Kugel los.'}])}
 // Mini-Anleitung, wenn etwas Neues zum ersten Mal im Level liegt. Die Kugel bleibt am Schläger, bis man „Verstanden“ tippt.
 let newsOn=false;
 function news(){if(Coach.active()||!Coach.seen('steine')||state!=='play')return;
@@ -393,7 +393,7 @@ function step(rdt){
  for(const r of rings)r.t-=rdt;rings=rings.filter(r=>r.t>0);
  for(const b of bricks)if(b.f>0)b.f-=rdt;
  if(intro>0){intro-=rdt;if(intro<=0&&state==='play'){intro=0;$('tip').hidden=!stuck}}
- const k=stun>0?0:mouseMode?1:Math.min(1,rdt*28);/* Maus: Schläger sitzt genau unter dem Zeiger */const ox=pad.x;pad.x+=(pad.tx-pad.x)*k;if(stun>0)stun-=rdt;
+ const k=stun>0?0:mouseMode?1:Math.min(1,rdt*28);/* Maus: Schläger sitzt genau unter dem Zeiger */const ox=pad.x;if(!mouseMode&&stuck&&touchId==null&&Coach.zeigt('launch'))pad.tx=W/2+Math.sin(clock*2.2)*W*.16; /* macht das Ziehen vor */pad.x+=(pad.tx-pad.x)*k;if(stun>0)stun-=rdt;
  stepAmb(rdt);
  pad.w+=((T.W>0?Math.min(W*.45,padW()+[0,48,84,112][wideN||1]):padW())-pad.w)*Math.min(1,rdt*8);pad.x=Math.max(pad.w/2+FR,Math.min(W-pad.w/2-FR,pad.x));pad.vx=pad.vx*.7+((pad.x-ox)/rdt)*.3;pad.sq=Math.max(0,pad.sq-rdt*5);
  if(state!=='play'||paused)return;

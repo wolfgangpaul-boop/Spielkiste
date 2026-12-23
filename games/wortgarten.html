@@ -1077,7 +1077,7 @@ function coach(n){
   const w=P.words.find((o,i)=>!wordFound(i));if(!w)return;const a=[...w.w],i0=blos.findIndex(o=>o.ch===a[0]),i1=blos.findIndex((o,j)=>o.ch===a[1]&&j!==i0);
   const p0=blPt(i0),p1=blPt(i1);
   Coach.run('wortgarten',[
-   {id:'swipe',at:()=>blPt(i0),move:[p1.x-p0.x,p1.y-p0.y],text:'Wische von Blüte zu Blüte.',tip:'head'},
+   {id:'swipe',at:()=>blPt(i0),el:()=>[blos[i0].e,blos[i1].e],text:'Wische von Blüte zu Blüte.',tip:'head'},
    {id:'hint',at:()=>elPt($('hint')),text:'Wenn du nicht weiterweißt, hilft dir der Knopf „Tipp“.'}]);return}
  if((n>=4||isFree(n))&&!Coach.seen('wortgarten-mix')){Coach.run('wortgarten-mix',[{id:'mix',at:()=>elPt($('mix')),text:'Mit „Mischen“ bekommen die Blüten neue Plätze. So sieht man oft ein neues Wort.'}]);return}
 }

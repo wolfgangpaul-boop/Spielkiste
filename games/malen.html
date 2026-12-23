@@ -302,9 +302,9 @@ function frame(now){
    const lab=LAB[q.k],fs=Math.round(Math.min(30,q.lr*vs*(q.k>8?1.05:1.3)));if(fs<11)continue;
    const on=q.k===sel,f=(on?'800 ':'700 ')+fs+'px Spielschrift,serif';if(f!==lf){g.font=lf=f}const c=on?'#2a1606':'#6a5642';if(c!==lc){g.fillStyle=lc=c}g.fillText(lab,vx+q.lx*vs,vy+q.ly*vs+fs*.04)}
  }
- // Tipp-Ring
- if(pulse){pulse.t+=dt;const q=R[pulse.r],a=Math.max(0,1-pulse.t/2.4),rr=Math.max(18,q.lr*vs*1.4)+10*Math.sin(pulse.t*7);
-  g.save();g.globalAlpha=a;g.lineWidth=4;g.strokeStyle='#ffcf4a';g.shadowColor='rgba(255,200,60,.9)';g.shadowBlur=14;g.beginPath();g.arc(vx+q.lx*vs,vy+q.ly*vs,rr,0,7);g.stroke();g.restore();if(a<=0||filled[pulse.r])pulse=null}
+ // Tipp: Die Zahl der gesuchten Fläche hüpft und leuchtet, kein Ring darüber
+ if(pulse){pulse.t+=dt;const q=R[pulse.r],a=Math.max(0,1-pulse.t/2.8),z=Math.abs(Math.sin(pulse.t*4.2)),fs=Math.max(22,Math.min(40,q.lr*vs*1.3))*(1+.45*z);
+  g.save();g.globalAlpha=Math.min(1,a*2);g.font='800 '+fs+'px Spielschrift,serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=fs*.22;g.strokeStyle='#ffcf4a';const X=vx+q.lx*vs,Y=vy+q.ly*vs+fs*.04-8*z;g.strokeText(LAB[q.k],X,Y);g.fillStyle='#2a1606';g.fillText(LAB[q.k],X,Y);g.restore();if(a<=0||filled[pulse.r])pulse=null}
  // Funken
  for(const f of fx){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=(f.kind==='conf'?260:40)*dt;f.rot+=f.vr*dt;const a=Math.max(0,1-f.t/f.life);if(a<=0){f.dead=1;continue}
   g.save();g.globalAlpha=a;g.translate(vx+f.x*vs,vy+f.y*vs);g.rotate(f.rot);g.fillStyle=f.col;

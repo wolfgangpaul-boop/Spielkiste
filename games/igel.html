@@ -304,7 +304,9 @@ function draw(al){
   const pulse=.8+.2*Math.sin(clock*4),py=H-oy>fs*2.2?oy+(H-oy)/2:26;c.globalAlpha=pulse;c.fillStyle='rgba(20,16,8,.62)';c.beginPath();c.roundRect(W/2-mw/2-16,py-fs*.85,mw+32,fs*1.7,fs*.85);c.fill();c.fillStyle='#fff4de';c.textAlign='center';c.textBaseline='middle';c.fillText(msg,W/2,py);c.globalAlpha=1}
 }
 function heldPos(){if(!cur)return null;if(state==='load'&&hop){const q=hop.from,t=Math.min(1,hop.t/.45),x=lerp(q.x,SX,t),y=lerp(q.y,SY,t)+Math.sin(t*Math.PI)*1.2;return{x,y}}
- if(aim)return K.pullPos(aim.p,aim.a);return{x:SX,y:SY}}
+ if(aim)return K.pullPos(aim.p,aim.a);
+ if(state==='ready'&&window.Coach&&Coach.zeigt('pull')){const q=(clock%2.4)/2.4,w=q<.45?q/.45:q<.7?1:Math.max(0,1-(q-.7)/.12);return K.pullPos(.75*w*w*(3-2*w),.6)} // macht das Ziehen vor
+ return{x:SX,y:SY}}
 
 // ---------- Ablauf ----------
 let acc=0,last=performance.now();
@@ -355,7 +357,7 @@ cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',()=
 // ---------- Anleitungen ----------
 const NEW={drei:'Das sind die Drillinge. Tippe, während sie fliegen, dann rollen sie auseinander.',stachel:'Das ist der Stachel-Igel. Tippe, während er fliegt, dann schießt er durch Holz und Eis.',kastanie:'Das ist die Kastanie. Tippe, während sie fliegt, dann fällt sie gerade nach unten und knackt sogar Stein.',puste:'Das ist die Pusteblume. Tippe, während sie fliegt, dann schwebt sie. Noch einmal tippen, dann fällt sie.'};
 function introHedge(){if(!window.Coach||!started)return;const R=()=>cv.getBoundingClientRect();
- if(!Coach.seen('igel'))return Coach.run('igel',[{id:'pull',at:()=>({x:R().left+X(SX),y:R().top+Y(SY)}),move:[-70,40],text:'Zieh den Igel nach hinten und lass los. Die Punkte zeigen, wohin er fliegt.'}]);
+ if(!Coach.seen('igel'))return Coach.run('igel',[{id:'pull',tip:'top',text:'Zieh den Igel nach hinten und lass los. Die Punkte zeigen, wohin er fliegt.'}]);
  if(NEW[cur]&&!Coach.seen('igel-'+cur))Coach.run('igel-'+cur,[{id:'special',at:()=>({x:R().left+X(SX),y:R().top+Y(SY)}),text:NEW[cur]}])}
 function intro(){if(isFree(level)||level===1||level>MAIN||(level-1)%10)return;const w=WORLDS[L.sc];setTimeout(()=>toast(w.name+(w.neu?'. '+w.neu:''),w.neu?6000:2600),400)}
 let tt=0;function toast(t,ms=3000){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}

@@ -204,7 +204,7 @@ const shPos=()=>map.rail?[railX,RAILY]:map.sh;
 // Einmalige Mini-Anleitung am Werfer. Die Kette wartet, solange sie zu sehen ist.
 function coach(){if(map.rail)return;const sc=(x,y)=>{const r=cv.getBoundingClientRect(),k=r.width/W;return{x:r.left+x*k,y:r.top+y*k}},sh=()=>{const[x,y]=shPos();return sc(x,y)};
  Coach.run('perlen',[
-  {id:'shot',at:()=>{const[x,y]=shPos();return sc(x+50,y-55)},move:[-30,-45],tip:'top',text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Ziel mit der Maus. Die Punkte zeigen, wohin die Perle fliegt. Ein Klick schießt.':'Leg den Finger aufs Feld und ziele. Die Punkte zeigen, wohin die Perle fliegt. Beim Loslassen fliegt sie.'},
+  {id:'shot',tip:'top',text:matchMedia('(hover:hover) and (pointer:fine)').matches?'Ziel mit der Maus. Die Punkte zeigen, wohin die Perle fliegt. Ein Klick schießt.':'Leg den Finger aufs Feld und ziele. Die Punkte zeigen, wohin die Perle fliegt. Beim Loslassen fliegt sie.'},
   {id:'swap',at:sh,text:'Tippst du auf den Werfer, kommt die nächste Perle dran.'}])}
 // Mini-Anleitung, sobald etwas Neues zum ersten Mal auftaucht. Die Kette wartet, solange sie zu sehen ist.
 const NEWS={bomb:'Das ist eine Bombenperle. Triffst du ihre Farbe, fliegen die Perlen daneben mit weg.',back:'Das ist eine Rückwärtsperle. Triffst du ihre Farbe, rollt die Kette ein Stück zurück.',slow:'Das ist eine Schneckenperle. Triffst du ihre Farbe, wird die Kette eine Weile langsamer.'};
@@ -491,6 +491,7 @@ function draw(){
  // Lichtschein beim Platzen: jede Perle leuchtet kurz in ihrer Farbe auf die Bahn
  {c.save();c.globalCompositeOperation='lighter';for(const p of pops){if(p.t>9||p.t<=0)continue;const k=p.t/9,R=26+(1-k)*22,m=/^#([0-9a-f]{6})$/i.exec(COLS[p.c]&&COLS[p.c].m||'');const rgb=m?[parseInt(m[1].slice(0,2),16),parseInt(m[1].slice(2,4),16),parseInt(m[1].slice(4),16)].join(','):'255,240,200';const gr=c.createRadialGradient(p.x,p.y,0,p.x,p.y,R);gr.addColorStop(0,`rgba(255,255,255,${.55*k})`);gr.addColorStop(.3,`rgba(${rgb},${.4*k})`);gr.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=gr;c.beginPath();c.arc(p.x,p.y,R,0,7);c.fill()}c.restore()}
  const[sx,sy]=shPos();
+ if(!aiming&&!shot&&state==='play'&&!map.rail&&Coach.zeigt('shot'))aim=-Math.PI/2+Math.sin(frame*.03)*.55; // der Werfer macht das Zielen vor
  if(state==='play'&&!shot&&abort){c.beginPath();c.arc(sx,sy,46,0,TAU);c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.7)';c.setLineDash([6,5]);c.stroke();c.setLineDash([])}
  else if(state==='play'&&!shot){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
   for(let d=46+(frame*.8)%14;d<len-8;d+=14){c.beginPath();c.arc(sx+dx*d,sy+dy*d,2.6,0,TAU);c.fill()}
