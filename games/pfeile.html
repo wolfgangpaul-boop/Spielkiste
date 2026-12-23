@@ -78,11 +78,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
 #zbtn.out .zp{display:none}
 #tip{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;background:rgba(255,250,235,.97);color:#5a2a12;font:700 20px/1.2 var(--disp);padding:10px 18px;border-radius:18px;box-shadow:0 6px 0 rgba(120,40,20,.25);text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;animation:tipin .4s ease}
 @keyframes tipin{from{opacity:0;transform:translate(-50%,-10px)}}
-/* Tipp-Hinweis: weicher, pulsierender Lichtpunkt (wie die Mini-Anleitung) statt Hand-Emoji */
-#finger{position:fixed;z-index:5;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95) 0 38%,rgba(255,255,255,.35) 40% 62%,transparent 64%);box-shadow:0 0 22px rgba(255,255,255,.7),0 3px 8px rgba(0,0,0,.25);animation:fingtap 1.2s ease-in-out infinite}
-#finger::after{content:'';position:absolute;inset:-10px;border-radius:50%;border:3px solid rgba(255,255,255,.85);animation:fingring 1.2s ease-out infinite}
-@keyframes fingtap{0%,100%{transform:scale(1)}45%{transform:scale(.78)}}@keyframes fingring{from{transform:scale(.5);opacity:1}to{transform:scale(1.4);opacity:0}}
-@keyframes finger{50%{transform:translate(-30%,16px)}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
 /* Gewinnfenster */
 #win .box{background:linear-gradient(#fffaf0,#ffefd2);color:#5a2a12;border:6px solid #f3c06e;box-shadow:0 12px 0 rgba(120,40,20,.3)}
@@ -737,18 +732,19 @@ function confetti(){
 }
 function headPoint(i){const a=L.arrows[i],[x,y]=a.cells[a.cells.length-1],m=svg.getScreenCTM(),p=svg.createSVGPoint();p.x=x*U+U/2;p.y=y*U+U/2;return p.matrixTransform(m)}
 function showTip(t,ms){tipOff();const d=document.createElement('div');d.id='tip';d.textContent=t;$('stage').appendChild(d);if(ms)d._t=setTimeout(()=>d.remove(),ms)}
-function tipOff(){$('tip')?.remove();$('finger')?.remove()}
-function finger(i){$('finger')?.remove();const p=headPoint(i),f=document.createElement('div');f.id='finger';f.style.left=p.x+'px';f.style.top=p.y+'px';document.body.appendChild(f)}
+let wink=null;const winkOff=()=>{wink&&wink.stop();wink=null};
+function tipOff(){$('tip')?.remove();winkOff()}
+function finger(i){winkOff();wink=Wink(()=>L.arrows[i]&&!L.arrows[i].out?headPoint(i):null,{el:()=>gEl(i)?.firstChild})} // der Pfeil selbst hüpft, kein Zeigekreis
 // Mini-Anleitung beim ersten Brett mit Schlössern
 function slideCoach(){const i=L.arrows.findIndex(a=>a.slide&&!a.out);if(i<0)return;
  const at=()=>{const b=gEl(i)?.querySelector('.bdg.sl');if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
- tipOff();Coach.run('pfeile-rutsch',[{id:'sl1',at,text:'Das ist ein Rutschpfeil, man erkennt ihn am blauen Knopf. Auch wenn sein Weg versperrt ist, rutscht er los, bis er anstößt.'},
-  {id:'sl2',at,text:'Das kostet kein Herz. Am neuen Platz kann er aber anderen Pfeilen im Weg stehen.'}])}
+ const el=()=>gEl(i)?.firstChild;tipOff();Coach.run('pfeile-rutsch',[{id:'sl1',at,el,text:'Das ist ein Rutschpfeil, man erkennt ihn am blauen Knopf. Auch wenn sein Weg versperrt ist, rutscht er los, bis er anstößt.'},
+  {id:'sl2',at,el,text:'Das kostet kein Herz. Am neuen Platz kann er aber anderen Pfeilen im Weg stehen.'}])}
 function lockCoach(hearts){const li=L.arrows.findIndex(a=>a.lock!=null&&!a.out),ki=li<0?-1:L.arrows[li].lock;if(li<0&&!hearts)return;
  const at=(i,c)=>()=>{const b=gEl(i)?.querySelector('.bdg.'+c);if(!b)return null;const r=b.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
- const hs=hearts?[{id:'h',at:()=>{const r=$('meter').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'Ab jetzt kostet jeder falsche Tipp ein Herz. Nach drei Fehlern fängt das Brett von vorn an.'}]:[],
-  ls=li<0?[]:[{id:'key',at:at(ki,'key'),text:'Dieser Pfeil hat einen Schlüssel.'},
-  {id:'lock',at:at(li,'lock'),text:'Der Pfeil mit dem Schloss kann erst raus, wenn der Schlüssel draußen ist.'}];
+ const hs=hearts?[{id:'h',el:()=>$('meter'),at:()=>{const r=$('meter').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'Ab jetzt kostet jeder falsche Tipp ein Herz. Nach drei Fehlern fängt das Brett von vorn an.'}]:[],
+  ls=li<0?[]:[{id:'key',at:at(ki,'key'),el:()=>gEl(ki)?.firstChild,text:'Dieser Pfeil hat einen Schlüssel.'},
+  {id:'lock',at:at(li,'lock'),el:()=>gEl(li)?.firstChild,text:'Der Pfeil mit dem Schloss kann erst raus, wenn der Schlüssel draußen ist.'}];
  tipOff();Coach.run(hearts?'pfeile-herzen':'pfeile-schloss',hs.concat(ls))}
 function tutorial(){const i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;showTip('Tippe einen Pfeil an. Wenn sein Weg frei ist, fährt er hinaus.');finger(i)}
 // Bedienung: Tippen löst Pfeile, zwei Finger zoomen, ein Finger schiebt (wenn vergrößert).
@@ -795,7 +791,7 @@ $('hint').onclick=()=>{
  if(L.arrows.some(a=>a.slide&&!a.out)){const mv=slSolve(slState({w:L.w,h:L.h,arrows:L.arrows,o:occ}),0,new Set());if(mv&&mv.length)i=typeof mv[0]==='object'?mv[0].s:mv[0]}
  if(i<0)i=L.arrows.findIndex((a,k)=>!a.out&&(a.lock==null||L.arrows[a.lock].out)&&blockedBy(a,occ,L.w,L.h)<0);if(i<0)return;
  tips++;Tipps.show($('hint'),Tipps.MAX-tips);showArrow(i);Sound.play('ding');const e=gEl(i).firstChild;e.classList.remove('hint');void e.getBBox();e.classList.add('hint');
- finger(i);setTimeout(()=>$('finger')?.remove(),2400);
+ finger(i);{const w=wink;setTimeout(()=>{if(wink===w)winkOff()},3100)};
 };
 const go=n=>{if(slow)return load(n);svg.style.transition='opacity .18s';svg.style.opacity=0;setTimeout(()=>{load(n);svg.style.opacity=1},190)};
 $('restart').onclick=()=>go(level);

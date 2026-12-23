@@ -257,9 +257,9 @@ function finish(why){if(state==='over')return;state='over';if(parent!==window)pa
 function coach(){if(matchMedia('(hover:hover) and (pointer:fine)').matches){Coach.run('bloecke-pc2',[{id:'key',text:'Der Stein folgt der Maus. Ein Klick dreht ihn, ein Rechtsklick lässt ihn fallen. Auf der Tastatur gehen die Pfeiltasten und die Leertaste.'}]);return}
  const pc=()=>{const r=$('pad').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
  Coach.run('bloecke',[
-  {id:'move',at:()=>{const p=pc();return{x:p.x-40,y:p.y}},move:[80,0],text:'Wische hier nach links oder rechts. Der Stein geht mit.'},
-  {id:'rot',at:pc,text:'Kurz tippen, dann dreht sich der Stein.'},
-  {id:'drop',at:()=>{const p=pc();return{x:p.x,y:p.y-14}},move:[0,30],text:'Nach unten wischen, dann fällt er sofort hinunter.'},
+  {id:'move',at:()=>{const p=pc();return{x:p.x-40,y:p.y}},move:[80,0],el:()=>$('knob'),text:'Wische hier nach links oder rechts. Der Stein geht mit.'},
+  {id:'rot',at:pc,el:()=>$('knob'),text:'Kurz tippen, dann dreht sich der Stein.'},
+  {id:'drop',at:()=>{const p=pc();return{x:p.x,y:p.y-14}},move:[0,30],el:()=>$('knob'),text:'Nach unten wischen, dann fällt er sofort hinunter.'},
   {id:'hold',at:()=>{const r=$('bh').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}},text:'Mit „Halten“ legst du einen Stein für später zur Seite.'}])}
 // Mini-Anleitung bei der ersten Aufgabe jeder Art. Das Spiel wartet, solange sie zu sehen ist.
 let taskTip=false;

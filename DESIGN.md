@@ -124,6 +124,13 @@ Zurück, Ton, Menü, Pfeile und Leisten kommen aus der Welt des jeweiligen Spiel
 - `prefers-reduced-motion` abschalten respektieren.
 - Oft wiederholte Geräusche variieren leicht und sind angenehm leise.
 
+### Zeigen, wo man tippen soll
+
+- **Kein weißer Punkt, kein Ring, kein Kreis über dem Spiel.** Das gemeinte Element macht sich selbst bemerkbar: Es hüpft, schwillt an oder wechselt kurz die Farbe.
+- Ziehen und Wischen macht das Spiel selbst vor: Der Igel spannt die Schleuder, der Werfer zielt, der Schläger fährt hin und her (`Coach.zeigt(id)`).
+- `Coach.run` erledigt das mit `Wink` (sound.js) von allein. Mit `el` nennt man das Element, bei einer Liste hüpfen sie nacheinander. Wer eigene Bewegungen zeichnet, setzt `data-eigenwink` am html-Element.
+- Solange ein Fenster, die Karte oder das Startbild offen ist, ist kein Hinweis zu sehen.
+
 ## 9. Wann ist Design gut? (Prüfliste vor jedem Live-Stellen)
 
 Eine Ansicht ist gut, wenn alle Punkte mit Ja beantwortet sind:

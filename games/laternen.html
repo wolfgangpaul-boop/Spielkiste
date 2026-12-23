@@ -377,9 +377,6 @@ function draw(){
  c.clearRect(0,0,W,H);if(bg){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);c.restore()}if(!L)return;
  c.save();c.translate(sx,sy);
  for(let i=0;i<14;i++){const y=((i*0.371)%1)*H*.6,a=.5+.5*Math.sin(clock*2+i);c.fillStyle=`rgba(255,255,240,${a*.8})`;c.beginPath();c.arc(((i*0.618)%1)*W,y,1.4,0,7);c.fill()}
- // Zielhilfe: pulsierender Kreis, so groß wie der Funke
- if(state==='aim'&&hint&&hint.alive&&started){const p=.5+.5*Math.sin(clock*4);c.strokeStyle=`rgba(255,240,200,${.35+.45*p})`;c.lineWidth=3;c.setLineDash([8,8]);c.lineDashOffset=-clock*20;c.beginPath();c.arc(hint.x,hint.y,RING*(.92+.08*p),0,7);c.stroke();c.setLineDash([]);
-  c.fillStyle=`rgba(255,240,200,${.06+.06*p})`;c.beginPath();c.arc(hint.x,hint.y,RING,0,7);c.fill()}
  // Ringe
  c.globalCompositeOperation='lighter';
  for(const k of rings){const C=k.col>=0?COLS[k.col]:{g:'255,240,200',l:'#fff'};const f=k.t<GROW+k.hold?1:Math.max(0,1-(k.t-GROW-k.hold)/.35);if(k.r<2)continue;const grow=Math.max(0,1-k.t/GROW);
@@ -445,8 +442,8 @@ function drawHudIc(){const x=$('hudic').getContext('2d');if(!sprites[0])return s
 // ---------- Anleitung, Levelkarte, Knöpfe ----------
 function coach(){
  const R=()=>cv.getBoundingClientRect();
- Coach.run('laternen',[
-  {id:'tap',at:()=>{const h=hint||bestSpot();return h?{x:R().left+h.x,y:R().top+h.y}:null},tip:'bottom',text:'Tippe hierhin. Wenn du den Finger liegen lässt, siehst du, welche Laternen der Funke trifft.'},
+ let ziel=null;Coach.run('laternen',[
+  {id:'tap',at:()=>{const h=ziel&&ziel.alive?ziel:ziel=bestSpot();return h?{x:R().left+h.x,y:R().top+h.y}:null},tip:'bottom',text:'Tippe hierhin. Wenn du den Finger liegen lässt, siehst du, welche Laternen der Funke trifft.'},
   {id:'goal',at:()=>{const e=$('mark').getBoundingClientRect();return{x:e.left+e.width/2,y:e.top+4}},tip:'top',text:'Der Balken muss bis zur Marke kommen. Du hast einen Funken pro Versuch.'}]);
 }
 function intro(){
