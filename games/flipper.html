@@ -90,8 +90,9 @@ const KARTE=id=>id+(id==='wueste'?'-karte-3d-8.webp':'-karte-3d-9.webp');
 // Ladebild zeigen: beim Antippen einer Karte und beim Öffnen eines Tischs. main.js nimmt es weg, sobald der fertige Tisch gezeichnet ist
 const Lade={el:document.getElementById('lade'),n:0,
  zeig(id){const t=TABLES[KW_IDS.indexOf(id)],e=this.el,h=e.querySelector('h2');h.textContent=t.name;h.className=t.name.length>11?'lang':'';e.querySelector('small').textContent=t.sub.split(' · ')[1];e.querySelector('.lbild').style.backgroundImage='url(../assets/flipper/'+KARTE(id)+')';e.hidden=false},
- // Der Balken folgt den geladenen Teilen, für den Aufbau am Ende läuft er langsam weiter
- teil(alle){const f=++this.n/alle,s=this.el.style;s.setProperty('--ld',f<1?'.4s':'5s');s.setProperty('--l',f<1?.04+f*.7:.97)},
+ // Der Balken folgt dem echten Fortschritt: das erste Drittel sind die geladenen Dateien, der Rest die fertig aufgebauten Teile des Tischs (B3.aufwaermen)
+ teil(alle){this.stand(++this.n/alle*.33)},
+ stand(f){const s=this.el.style;s.setProperty('--ld','.18s');s.setProperty('--l',.03+f*.97)},
  fehler(){const e=this.el;if(e.hidden||e.classList.contains('aus'))return;e.classList.add('aus');e.querySelector('p').textContent='Der Tisch konnte nicht geladen werden. Prüfe bitte dein Internet.';const b=document.createElement('button');b.className='btn big';b.textContent='Nochmal versuchen';b.onclick=()=>{try{sessionStorage.setItem('kw.go',KW_NEW)}catch(x){}location.reload()};e.append(b)},
  fertig(){const e=this.el;if(e.classList.contains('aus'))return;e.classList.add('weg');setTimeout(()=>e.remove(),600)}};
 document.documentElement.append(Lade.el); // neben dem Body, denn main.js baut dessen Inhalt neu auf
