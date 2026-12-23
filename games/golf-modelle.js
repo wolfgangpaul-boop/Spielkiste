@@ -68,7 +68,7 @@ class Golfer{
  schlaeger(k){const g=k==='driver'||k==='holz'?SCHLG.lang:k==='putter'?SCHLG.putter:SCHLG.eisen;this.sch.geometry=g;this.putt=k==='putter'}
  // phi = Schwung (− ausholen, + durchschwingen)
  bild(dt,o){o=o||{};this.z+=dt;const z=this.z,s=o.phi||0,j=this.jubel=Math.max(0,this.jubel-dt),gr=this.gram=Math.max(0,this.gram-dt),laufen=o.lauf||0;
-  this.phi+=(s-this.phi)*Math.min(1,dt*(o.hart?60:14));const p=this.phi,at=Math.sin(z*2.1);
+  this.phi+=(s-this.phi)*Math.min(1,dt*(o.hart?90:o.zieht?34:14));const p=this.phi,at=Math.sin(z*2.1);
   const hu=j>0?Math.abs(Math.sin(j*7.5))*9*Math.min(1,j*1.5):laufen?Math.abs(Math.sin(z*13))*3:0;this.K.position.y=9+hu+at*.22;this.beine.forEach((b,i)=>{b.position.y=9+hu;b.rotation.x=laufen?Math.sin(z*13+i*PI)*.8:0;b.rotation.z=j>0?(i?1:-1)*.25:0});
   this.O.rotation.set((o.blick&&!j?0:.22)*(j||laufen?0:1)+(gr>0?.25:0),p*.34,-p*.05);this.O.scale.set(1+at*.006,1-at*.008,1);
   // Kopf: schaut auf den Ball, nach dem Schlag dem Ball hinterher

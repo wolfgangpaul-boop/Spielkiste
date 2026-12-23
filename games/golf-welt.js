@@ -259,6 +259,8 @@ class Buehne{
  // Großes zwischen Kamera und Ball macht Platz
  _platz(dt,B){if(this.golf||!this.gross)return;const p=this.p,b=this.b,o=this.o,K0=B||b;let rx=b.x-p.x,rz=b.z-p.z;const rl=Math.hypot(rx,rz)||1;rx/=rl;rz/=rl;const Z=[[b.x,b.y,b.z],[K0.x,K0.y,K0.z],[K0.x-rx*1.7,K0.y,K0.z-rz*1.7]];
   for(const g of this.gross){let zu=1;for(const z of Z){const dx=z[0]-p.x,dy=z[1]-p.y,dz=z[2]-p.z,t=cl(((g.x-p.x)*dx+(g.z-p.z)*dz)/(dx*dx+dz*dz||1),0,1),d=Math.hypot(p.x+dx*t-g.x,p.z+dz*t-g.z);if(d<g.r+.55&&p.y+dy*t<g.y+g.h+.5&&t<.95){zu=0;break}}if(g.k===zu)continue;g.k=zu>g.k?Math.min(1,g.k+dt*3):Math.max(0,g.k-dt*4);o.position.set(g.x,g.y,g.z);o.rotation.set(0,g.w,0);o.scale.setScalar(g.s*g.k);o.updateMatrix();g.m.setMatrixAt(g.i,o.matrix);g.m.instanceMatrix.needsUpdate=true}}
+ // Bildpunkt auf den Boden (Höhe y) rechnen; über dem Horizont zählt ein weit entfernter Punkt
+ strahl(px,py,y,cam){const c=cam||this.cam,v=new T.Vector3(px/this.VW*2-1,1-py/this.VH*2,.5).unproject(c),o=new T.Vector3().setFromMatrixPosition(c.matrixWorld);v.sub(o).normalize();const t=v.y<-.004?Math.min(400,(y-o.y)/v.y):400;return[o.x+v.x*t,o.z+v.z*t]}
  schirm(x,y,z){const v=new T.Vector3(x,y,z).project(this.cam);return{x:(v.x+1)/2*this.VW,y:(1-v.y)/2*this.VH,z:v.z}}
 }
 const G2=(a,b)=>a.add(b);
