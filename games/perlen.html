@@ -10,7 +10,7 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../levelmap.js"></script>
 <script src="../lib/three.min.js"></script>
-<script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=2"></script><script src="perlen-welt.js?v=1"></script>
+<script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=2"></script><script src="perlen-welt.js?v=2"></script>
 <style>
 :root{--bar1:#d9772e;--bar2:#c2561a}
 body{display:flex;flex-direction:column;background:var(--bar2);color:#fff;overflow:hidden;transition:background .4s}
@@ -352,7 +352,7 @@ const weg3=(T,s)=>{if(s<(T.cave||0)-10)return true;for(const u of T.tun)if(s>u.a
 function draw3(now){if(gl.parentNode!==document.body){document.body.prepend(gl)}G3.zeige('feld');const R=G3.raum.feld;if(!R)return;const P=R.perlen;P.leer();let gefahr=0;
  chains.forEach((ch,i)=>{const T=ch.T,h=headF(ch),k=state==='play'?Math.max(0,Math.min(1,(h-.72)/.28)):state==='lost'?1:0;R.loch[map.tr.indexOf(T)].uG.value=k;gefahr=Math.max(gefahr,k);
   for(const b of ch.balls){const vs=L(b)+(b.vo||0);if(vs<-D/2||!(b.ft>0)&&weg3(T,vs))continue;let[x,z]=at(T,vs),y=0,r=BR;const w=dreh(T,vs);if(b.ft>0){const q=b.ft/7;x+=(b.fx-x)*q;z+=(b.fy-z)*q;y=6*q}
-   if(vs>T.len-26){const q=(vs-T.len+26)/26;r=BR*Math.max(.25,1-q*.75);y-=q*10}P.neu(x,y,z,r,b.c,w,vs/BR)}});
+   if(vs>T.len-26){const q=(vs-T.len+26)/26;r=BR*Math.max(.25,1-q*.75);y-=q*10}P.neu(x,y,z,r,b.c,w,vs/BR,mit.includes(b)?.22+.14*Math.sin(frame*.16):0)}});
  R.sterne.forEach((m,i)=>{m.visible=stars>R.o.sterne[i].g});
  for(const p of pops){const q=Math.max(0,Math.min(1,p.t/8));if(q>0)P.neu(p.x,4+(1-q)*16,p.y,BR*(q<1?.35+.65*q+.5*q*(1-q)*2:1),p.c,0,p.y/BR,p.t>8?0:.15+.6*(1-q))}
  const[sx,sy]=shPos(),rk=recoil/8,sw=swapAnim/10,dx=Math.cos(aim),dz=Math.sin(aim),e=(47-rk*9)*(1-sw);
@@ -510,11 +510,14 @@ function pearl(c,x,y,col,rot=0,sc=1){if(!SPR)return;const s=SPR.sz*sc,h=s/2;
  c.drawImage(SPR.shadow,x-h+1.5,y-h+3,s,s);
  if(rot){c.save();c.translate(x,y);c.rotate(rot);c.drawImage(SPR.body[col],-h,-h,s,s);c.restore()}else c.drawImage(SPR.body[col],x-h,y-h,s,s);
  c.drawImage(SPR.gloss,x-h,y-h,s,s)}
-const PX=new Float32Array(800);
+const PX=new Float32Array(800),PB=[];let mit=[];
 function traceAim(){const[sx,sy]=shPos(),dx=Math.cos(aim),dy=Math.sin(aim),R=(D-2)**2;let x=sx+dx*34,y=sy+dy*34,m=0;
- for(const ch of chains)for(const b of ch.balls){if(m>=798||hidden(ch.T,b.s))continue;const q=at(ch.T,b.s);PX[m++]=q[0];PX[m++]=q[1]}
+ for(const ch of chains)for(const b of ch.balls){if(m>=798||hidden(ch.T,b.s))continue;const q=at(ch.T,b.s);PB[m>>1]=b;PX[m++]=q[0];PX[m++]=q[1]}
  for(let n=0;n<170;n++){x+=dx*4;y+=dy*4;if(x<0||x>W||y<0||y>H)return{x,y,hit:false};
-  for(let i=0;i<m;i+=2){const ex=x-PX[i],ey=y-PX[i+1];if(ex*ex+ey*ey<R)return{x,y,hit:true}}}return{x,y,hit:false}}
+  for(let i=0;i<m;i+=2){const ex=x-PX[i],ey=y-PX[i+1];if(ex*ex+ey*ey<R)return{x,y,hit:true,b:PB[i>>1]}}}return{x,y,hit:false}}
+// Perlen, die der Schuss gleich mitnimmt: gleiche Farbe direkt neben der getroffenen Stelle
+function nimmt(b){for(const ch of chains){const B=ch.balls,i=B.indexOf(b);if(i<0)continue;let k=i;if(B[i].c!==cur){k=[i-1,i+1].find(j=>B[j]&&B[j].c===cur&&Math.abs(B[j].s-b.s)<D+3);if(k==null)return[]}
+  let u=k,o=k;while(B[u-1]&&B[u-1].c===cur&&Math.abs(B[u-1].s-B[u].s)<D+3)u--;while(B[o+1]&&B[o+1].c===cur&&Math.abs(B[o+1].s-B[o].s)<D+3)o++;return o-u>0?B.slice(u,o+1):[]}return[]}
 let A=1;const L=b=>b.ps==null||Math.abs(b.s-b.ps)>30?b.s:b.ps+(b.s-b.ps)*A;
 function draw(){
  if(!bg)return;const c=cx;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);if(G3)draw3(performance.now());else c.drawImage(bg,0,0);
@@ -535,9 +538,11 @@ function draw(){
  const[sx,sy]=shPos();
  const vor=!aiming&&!shot&&state==='play'&&!map.rail&&Coach.zeigt('shot',6.98);if(vor)aim=-Math.PI/2+Math.sin(vor*1.8)*.55; // der Werfer macht das Zielen vor
  // Finger auf dem Werfer: keine Ziellinie, der Schuss ist abgebrochen
- if(state==='play'&&!shot&&!abort){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy);c.fillStyle=t.hit?'rgba(255,255,255,.85)':'rgba(255,255,255,.4)';
-  for(let d=(G3?64:46)+(frame*.8)%14;d<len-8;d+=14){c.beginPath();c.arc(sx+dx*d,sy+dy*d,2.6,0,TAU);c.fill()}
-  if(t.hit){c.globalAlpha=.6+.15*Math.sin(frame*.12);if(G3){const v=(SPR.v3=SPR.v3||[]),im=v[cur]||(v[cur]=G3.perlbild(cur,Math.ceil(D*scale*dpr),PerlenWelt.O[gebiet()]));c.drawImage(im,t.x-BR,t.y-BR,D,D)}else pearl(c,t.x,t.y,cur);c.globalAlpha=1}}
+ mit=[];
+ if(state==='play'&&!shot&&!abort){const t=traceAim(),dx=Math.cos(aim),dy=Math.sin(aim),len=Math.hypot(t.x-sx,t.y-sy),C=COLS[cur]||COLS[0],von=G3?62:46,bis=t.hit?len-BR-2:len;if(t.hit)mit=nimmt(t.b);
+  // Zielstrahl in der Farbe der Perle: dunkler Saum, damit man ihn auf jedem Boden sieht, heller Kern in der Mitte
+  if(bis>von){const l=(w,f)=>{c.lineWidth=w;c.strokeStyle=f;c.beginPath();c.moveTo(sx+dx*von,sy+dy*von);c.lineTo(sx+dx*bis,sy+dy*bis);c.stroke()};c.save();c.lineCap='round';l(9,'rgba(20,10,20,.5)');l(6,C.m);l(2.2,C.l);c.restore()}
+  if(t.hit){c.save();c.shadowColor='rgba(15,5,15,.8)';c.shadowBlur=7*scale*dpr;if(G3){const v=(SPR.v3=SPR.v3||[]),im=v[cur]||(v[cur]=G3.perlbild(cur,Math.ceil(D*scale*dpr),PerlenWelt.O[gebiet()]));c.drawImage(im,t.x-BR,t.y-BR,D,D)}else pearl(c,t.x,t.y,cur);c.restore()}}
  // Werfer
  if(!G3){
  c.save();c.translate(sx,sy);
@@ -700,6 +705,7 @@ window.__perlen={get s(){return{state,level,balls:allBalls().length,toSpawn:chai
  win(){chains.forEach(c=>{c.balls=[];c.toSpawn=0})},
  dbg:()=>({b:chains.flatMap(ch=>ch.balls.filter(b=>!hidden(ch.T,b.s)).map(b=>[...at(ch.T,b.s),b.c])),cur,state,rail:map.rail}),
  shootAt(x,y){if(map.rail){setRail(x);aim=-Math.PI/2}else{const[sx,sy]=shPos();aim=Math.atan2(y-sy,x-sx)}shoot()},
+ ziele(){const ch=chains[0],B=ch.balls.filter(b=>b.s>30&&!hidden(ch.T,b.s));let q=B[B.length>>1];for(let i=0;i<B.length-1;i++)if(B[i].c===B[i+1].c)q=B[i];cur=q.c;const[x,y]=at(ch.T,q.s),[sx,sy]=shPos();if(map.rail)setRail(x);aim=map.rail?-Math.PI/2:Math.atan2(y-sy,x-sx)},
  cfg:levelCfg,maps:MAPS.map(m=>m.name),lv:name=>{for(let n=1;n<=NL;n++)if(levelCfg(n).map.name===name)return n}};
 }
 </script>

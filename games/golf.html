@@ -13,7 +13,7 @@
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen, sonst mischt der Browser bis zu 10 Minuten alte und neue Teile -->
 <script src="park-modelle.js"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script>
-<script src="golf-daten.js?v=1"></script><script src="golf-kern.js?v=2"></script><script src="golf-modelle.js?v=2"></script><script src="golf-welt.js?v=2"></script>
+<script src="golf-daten.js?v=2"></script><script src="golf-kern.js?v=3"></script><script src="golf-modelle.js?v=2"></script><script src="golf-welt.js?v=2"></script>
 <style>
 html{background:#4f9a45;position:fixed;inset:0;overflow:hidden}
 body{margin:0;height:100vh;height:100dvh;overflow:hidden;color:#fffaf0;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:Spielschrift,serif}
@@ -133,7 +133,7 @@ function ballBild(cam){const b=S.b,p=B.schirm(b.x,b.y,b.z);return p}
 function zeige(x,y){const p=ballBild();if(Math.hypot(x-p.x,y-p.y)<26)return null;const q=B.strahl(x,y,S.b.y),dx=q[0]-S.b.x,dz=q[1]-S.b.z,l=Math.hypot(dx,dz);return l>.05?[dx/l,dz/l]:null}
 function greif(id,x,y,m){const p=ballBild();zug={id,ax:x,ay:y,x,y,m,w:winkel(zi||ri),bx:p.x,by:p.y,cam:B.cam.clone(),h:[[performance.now(),x,y]],nah:!m||Math.hypot(x-p.x,y-p.y)<26};
  // so viel Weg, wie bis zum Bildrand Platz ist
- const r=nachHinten(),raum=Math.min(r[0]>.01?(innerWidth-x)/r[0]:r[0]<-.01?-x/r[0]:1e9,r[1]>.01?(innerHeight-y)/r[1]:r[1]<-.01?-y/r[1]:1e9)-10;zug.len=Math.min(m?cl(innerHeight*.36,170,320):cl(innerHeight*.29,140,250),Math.max(120,raum));demo=0;schuss.p=0;schuss.dx=Math.cos(zug.w);schuss.dz=Math.sin(zug.w)}
+ const r=nachHinten(),raum=Math.min(r[0]>.01?(innerWidth-x)/r[0]:r[0]<-.01?-x/r[0]:1e9,r[1]>.01?(innerHeight-y)/r[1]:r[1]<-.01?-y/r[1]:1e9)-10;zug.len=Math.min(m?cl(innerHeight*.36,170,320):cl(innerHeight*.25,130,215),Math.max(120,raum));demo=0;schuss.p=0;schuss.dx=Math.cos(zug.w);schuss.dz=Math.sin(zug.w)}
 // Bildrichtung vom Ziel zum Ball
 function nachHinten(){const k=mini()?1:4,q=B.schirm(S.b.x+Math.cos(zug.w)*k,S.b.y,S.b.z+Math.sin(zug.w)*k),x=zug.bx-q.x,y=zug.by-q.y,l=Math.hypot(x,y)||1;return[x/l,y/l]}
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===2&&state==='ziel'&&!zug){orbit={x:e.clientX,d:dreh,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}

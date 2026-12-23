@@ -114,6 +114,9 @@ Ein neuer Anstrich reicht nicht. Kopf, Fuß, Knöpfe und Startbild sind **Teile 
 - **Startbilder** der Spiele stehen gesammelt in `titel.js` (`szene:Titel.sudoku`): Der Name wird aus den Teilen des Spiels gebaut und kommt so herein, wie sich die Teile im Spiel bewegen. Kein App-Symbol. Neues Spiel: eigene Szene dort ergänzen.
 - **Welten** färben alles mit: Steinschlag über `data-welt`, Perlenpfad über `data-mat`.
 - Muster: `games/steine.html`, `games/perlen.html` und der letzte Block in `common.css`.
+- Startseiten mit Liste (Bilderpuzzle, Malen nach Zahlen, Blockregen): Name als Streifen aus Spielteilen über `Titel.puzzle/malen/bloecke`, der Grund ist Tisch oder Spielfeld.
+- Leisten im laufenden Spiel: Pfeilwege sind Bretter wie das Spielbrett, Blockregen Stücke des Felds in der Farbe der Welt (`--feld`, `--holz`), Wortgarten kleine Blütenkränze, Igelschleuder ein Holzbalken am freien Himmel. Keine dunklen Streifen über dem Bild.
+- Hinweise (`.co-tip`, `#toast`, `#tip`) tragen das Material des Spiels, nicht überall Weiß.
 
 ## 6. Fenster (Ergebnis, Pause, Bestenliste, Anleitung)
 

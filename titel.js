@@ -18,8 +18,39 @@ function szene(namen,male){return(cv,el)=>{const c=cv.getContext('2d');let t0=0,
   if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';fertig=''}
   if(!t0)t0=t;const O=el.getBoundingClientRect().top-el.scrollTop,oben=el.querySelector('.lm-back').getBoundingClientRect().bottom-O+8,B=el.querySelector('.gs-play');let y=0,e=B;while(e&&e!==el){y+=e.offsetTop;e=e.offsetParent}const unten=y-14;
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(d,0,0,d,0,0);male(c,ruhig()?99:(t-t0)/1000,{w,h,d,oben,unten,m:(oben+unten)/2,H:unten-oben},I)};requestAnimationFrame(mal)}}
-const N=n=>n;
+// Kopf einer Startseite mit Liste (Bilderpuzzle, Malen, Blockregen): gleiche Idee als Streifen, der mit der Seite scrollt.
+// hoehe(b) nennt die Höhe zur Breite, male malt; nach dauer Sekunden steht das Bild still und kostet nichts mehr
+function band(platz,name,hoehe,male,dauer,I){let d=platz.querySelector(':scope>.titelband');if(d)d.remove();d=document.createElement('h2');d.className='titelband';d.setAttribute('aria-label',name);const cv=document.createElement('canvas');d.append(cv);platz.prepend(d);
+ const c=cv.getContext('2d');let t0=0,gr='';const mal=t=>{if(!d.isConnected)return;requestAnimationFrame(mal);const w=d.clientWidth;if(document.hidden||!w)return;const B=I?I():[];if(B.some(m=>!m))return;
+  const q=Math.min(devicePixelRatio||1,2.5),h=Math.round(hoehe(w)),neu=w+'|'+q;if(!t0)t0=t;const z=ruhig()?99:(t-t0)/1000;if(gr===neu&&d.fertig)return;if(gr!==neu){gr=neu;cv.width=Math.round(w*q);cv.height=h*q;cv.style.height=h+'px'}
+  d.fertig=z>dauer;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(q,0,0,q,0,0);male(c,z,w,h,B)};requestAnimationFrame(mal)}
+// Kante eines Puzzleteils von (0,0) nach (l,0), n = Nase nach oben (1), unten (-1) oder gerade (0)
+function nase(c,l,n){if(!n){c.lineTo(l,0);return}const v=-n*l;c.lineTo(l*.38,0);c.bezierCurveTo(l*.44,0,l*.45,v*.05,l*.41,v*.1);c.bezierCurveTo(l*.35,v*.18,l*.41,v*.25,l*.5,v*.25);c.bezierCurveTo(l*.59,v*.25,l*.65,v*.18,l*.59,v*.1);c.bezierCurveTo(l*.55,v*.05,l*.56,0,l*.62,0);c.lineTo(l,0)}
+function teil(c,x,y,z,e){c.beginPath();c.save();c.translate(x,y);c.moveTo(0,0);nase(c,z,e[0]);c.translate(z,0);c.rotate(Math.PI/2);nase(c,z,e[1]);c.translate(z,0);c.rotate(Math.PI/2);nase(c,z,e[2]);c.translate(z,0);c.rotate(Math.PI/2);nase(c,z,e[3]);c.closePath();c.restore()}
+// Blockbuchstaben, vier Felder breit, fünf hoch
+const PIX={B:'1110100111101001111 0'.replace(' ',''),L:'10001000100010001111',O:'01101001100110010110',C:'01111000100010000111',K:'10011010110010101001',R:'11101001111010101001',E:'11111000111010001111',G:'01111000101110010111',N:'10011101101110011001'};
 return{bild,
+ // Zwölf Teile eines Bildes, sie kommen von allen Seiten und rasten ineinander
+ puzzle(platz,url){const m=new Image();m.src=url;const br=w=>w>760,mass=w=>br(w)?Math.min((w-20)/12,96):Math.min((w-8)/6,92);
+  band(platz,'Bilderpuzzle',w=>mass(w)*(br(w)?1:2)+34,(c,t,w,h)=>{const n=br(w)?12:6,r=12/n,z=mass(w),x0=(w-n*z)/2,y0=14,W='BILDERPUZZLE',q=zufall(23),wa=(i,j)=>(i*7+j*3)%2?1:-1,F=[];
+   for(let k=0;k<12;k++){const i=k%n,j=k/n|0,a=q()*6.28,v=.1+q()*.9,u=sanft((t-v)/.8);F.push([k,i,j,a,u])}F.sort((a,b)=>b[4]-a[4]);
+   for(const[k,i,j,a,u]of F){if(u<=0)continue;const e=[j?-wa(i,j+4):0,i<n-1?wa(i,j):0,j<r-1?wa(i,j+5):0,i?-wa(i-1,j):0],f=1-u,x=x0+i*z,y=y0+j*z;c.save();c.translate(x+z/2+Math.cos(a)*f*w*.7,y+z/2+Math.sin(a)*f*h);c.rotate(f*(a-3)*.5);c.translate(-x-z/2,-y-z/2);
+    schatten(c,4+f*10,()=>{teil(c,x,y,z,e);c.fillStyle='#b98a55';c.fill()});c.save();teil(c,x,y,z,e);c.clip();const s=n*z,mh=m.naturalHeight*s/m.naturalWidth;c.drawImage(m,x0,y0-(mh-r*z)*.5,s,mh);c.restore();
+    c.lineWidth=2.4;c.strokeStyle='rgba(30,16,6,.75)';teil(c,x,y+.6,z,e);c.stroke();c.lineWidth=1.3;c.strokeStyle='rgba(255,255,255,.7)';teil(c,x+1.2,y+2,z,e);c.stroke();
+    schrift(c,W[k],x+z/2,y+z/2,z*.66,'#fff8e6','rgba(40,20,8,.92)');c.restore()}},2.2,()=>[m.complete&&m.naturalWidth?m:null])},
+ // Ein Blatt mit Zahlenfeldern, das sich Feld für Feld mit Farbe füllt, zuletzt der Name
+ malen(platz){band(platz,'Malen nach Zahlen',w=>w>760?190:Math.min(w*.52,210),(c,t,w,h)=>{const B=Math.min(w-10,620),H=h-26,x=(w-B)/2,y=8;c.save();c.translate(w/2,h/2);c.rotate(-.012);c.translate(-w/2,-h/2);
+   schatten(c,14,()=>{c.fillStyle='#fbf6ea';c.fillRect(x-8,y-2,B+16,H+14)});c.beginPath();c.rect(x,y+5,B,H);c.clip();
+   const P=(a,...l)=>{const p=new Path2D();p.moveTo(x,y+H*a);for(let i=0;i<l.length;i+=4)p.quadraticCurveTo(x+B*l[i],y+H*l[i+1],x+B*l[i+2],y+H*l[i+3]);p.lineTo(x+B,y+H+9);p.lineTo(x,y+H+9);p.closePath();return p};
+   const hi=new Path2D();hi.rect(x,y,B,H+9);const so=new Path2D();so.arc(x+B*.86,y+H*.24,H*.17,0,7);
+   const L=[[hi,'#a9dcf2',1,.07,.16],[so,'#ffc53d',2,.86,.24],[P(.52,.12,.12,.3,.44,.42,.18,.56,.4,.72,.6,1,.3),'#8fb4d8',3,.06,.5],[P(.72,.25,.42,.5,.66,.75,.86,1,.56),'#7cc06a',4,.95,.68],[P(.84,.3,1.02,.55,.84,.8,.7,1,.92),'#3f9a56',5,.05,.92]];
+   L.forEach(([p,f,n,a,b],i)=>{c.save();c.clip(p);c.fillStyle='#fbf6ea';c.fillRect(x,y,B,H+9);const u=sanft((t-.25-i*.42)/.75);if(u>0){c.fillStyle=f;c.beginPath();c.moveTo(x-2,y);for(let k=0;k<=14;k++)c.lineTo(x+(B*1.1)*u+Math.sin(k*2.1+i)*B*.022*(k%2?1:-1),y+(H+9)*k/14);c.lineTo(x-2,y+H+9);c.fill();c.globalAlpha=.16;c.strokeStyle='#fff';c.lineWidth=3;for(let k=0;k<9;k++){c.beginPath();c.moveTo(x,y+H*(k+.4)/9);c.quadraticCurveTo(x+B*u*.5,y+H*(k+.4)/9+(k%2?5:-5),x+B*u*(.75+.2*Math.sin(k*3)),y+H*(k+.5)/9);c.stroke()}c.globalAlpha=1}c.restore();
+    c.lineWidth=1.3;c.strokeStyle='#6d6154';c.stroke(p);if(u<.9){c.fillStyle='#4a4038';c.font=`800 ${H*.12}px Spielschrift,serif`;c.textAlign='center';c.fillText(n,x+B*a,y+H*b+H*.05)}});
+   const W=[['Malen',-.09,B*.17],['nach Zahlen',.31,B*.135]];let n=0;for(const[s,yy,g0]of W){const g=Math.min(g0,H*.37);c.font=`800 ${g}px Spielschrift,serif`;let X=w/2-c.measureText(s).width/2;c.textAlign='left';c.lineJoin='round';for(const b of s){const br=c.measureText(b).width,Y=y+H*(.55+yy),u=sanft((t-1.7-n*.09)/.5);c.lineWidth=g*.2;c.strokeStyle='#fffaf0';c.strokeText(b,X,Y);X+=br}X=w/2-c.measureText(s).width/2;for(const b of s){const br=c.measureText(b).width,Y=y+H*(.55+yy),u=sanft((t-1.7-n++*.09)/.5);c.lineWidth=1.6;c.strokeStyle='#5b3a22';c.fillStyle='#fffaf0';c.fillText(b,X,Y);if(u>0){c.save();c.beginPath();c.rect(X-2,Y-g+(1-u)*g*1.3,br+4,g*1.4);c.clip();c.fillStyle='#8a2f22';c.fillText(b,X,Y);c.restore()}c.strokeText(b,X,Y);X+=br}}
+   c.restore()},3.6)},
+ // Der Name fällt Buchstabe für Buchstabe als Stein ins Feld; stein(farbe, größe) kommt aus dem Spiel
+ bloecke(platz,stein,F){const br=w=>w>760,mass=w=>Math.floor(Math.min((w-4)/(br(w)?50:25),20));band(platz,'Blockregen',w=>mass(w)*(br(w)?7:13),(c,t,w,h)=>{const z=mass(w),Z=br(w)?['BLOCKREGEN']:['BLOCK','REGEN'];let n=0;
+   for(let j=Z.length-1;j>=0;j--)[...Z[j]].forEach((b,i)=>{const x0=Math.round((w-(Z[j].length*5-1)*z)/2)+i*5*z,y0=(1+j*6)*z,v=.1+(j?0:.75)+((i*3)%5)*.13+(i>4?.3:0),u=huepf((t-v)/.55);if(t<v)return;const d=Math.round((1-u)*(h+6*z)/z)*z,m=stein(F[(i*2+j*3)%7],z);[...PIX[b]].forEach((p,k)=>{if(p==='1')c.drawImage(m,x0+k%4*z,y0+(k/4|0)*z-d,z,z)})})},2.4)},
  // Das Rätsel ist schon halb gefüllt, die Steine mit dem Namen fallen in die mittlere Reihe
  sudoku:szene(['sudoku/rahmen','sudoku/stein'],(c,t,P,[ra,st])=>{const z=Math.floor(Math.min((Math.min(P.w,560)-52)/6,(P.H-34)/5)),B=z*6,H=z*5,x=P.w/2-B/2,y=P.m-H/2,R=z*.2;
   schatten(c,16,()=>neun(c,ra,x-R,y-R,B+2*R,H+2*R,34,R));c.strokeStyle='#c9a878';for(let i=1;i<6;i++){c.lineWidth=i===3?3:1.2;c.beginPath();c.moveTo(x+i*z,y);c.lineTo(x+i*z,y+H);c.stroke()}for(let i=1;i<5;i++){c.lineWidth=i===2||i===3?3:1.2;c.beginPath();c.moveTo(x,y+i*z);c.lineTo(x+B,y+i*z);c.stroke()}
