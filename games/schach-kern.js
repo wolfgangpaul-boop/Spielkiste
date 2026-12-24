@@ -71,7 +71,7 @@ function ziele(b,N,i,k){const x=i%N,y=(i-x)/N,L=[],lang=k==='B'||k==='R'||k==='Q
 const leer=N=>Array(N*N).fill('');
 
 // Springerreise: jedes freie Feld genau einmal besuchen. Der Weg wird zuerst gelaufen, der Rest zugemauert.
-const REISE=[[4,8],[5,14],[5,20],[6,28],[6,36],[8,50],[8,64]];
+const REISE=[[4,8],[5,14],[5,20],[6,28],[7,38],[8,50],[8,57]];
 function reiseWeg(N,frei,start,laenge,R,grenze=4e4){const da=new Uint8Array(N*N),W=[start];da[start]=1;const nb=Array.from({length:N*N},(_,i)=>ziele(leer(N),N,i,'N').filter(t=>!frei||frei[t]));let n=grenze;
  const geh=i=>{if(W.length===laenge)return true;if(--n<0)return false;const L=nb[i].filter(t=>!da[t]).map(t=>[nb[t].reduce((s,q)=>s+(da[q]?0:1),0)+(R?R()*.9:0),t]).sort((a,b)=>a[0]-b[0]);
   for(const[,t]of L){da[t]=1;W.push(t);if(geh(t))return true;W.pop();da[t]=0;if(n<0)return false}return false};
