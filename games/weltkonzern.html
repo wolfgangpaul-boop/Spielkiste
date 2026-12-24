@@ -15,7 +15,7 @@
 <script>delete document.documentElement.dataset.skin;document.documentElement.classList.remove('pcwide')</script>
 <script src="../lib/three.min.js"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen -->
-<script src="weltkonzern-kern.js?v=2"></script>
+<script src="weltkonzern-kern.js?v=3"></script>
 <style>
 :root{--nacht:#1b2a4e;--creme:#fffaf0;--gelb:#ffd021;--gr1:#6fcb3e;--gr2:#3a931f}
 html{background:#8fbf55;position:fixed;inset:0;overflow:hidden}
@@ -34,9 +34,11 @@ button{font-family:inherit;color:inherit}
 #welt{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;transition:opacity .35s}#welt.aus{opacity:0}#welt>*{position:absolute;left:0;top:0;will-change:transform}
 .pin .in{position:relative;transform:translate(-50%,-100%);width:max-content;border-radius:22px;background:var(--creme);box-shadow:0 3px 8px rgba(20,30,50,.42);font-weight:800}
 .pin button{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:3px 12px 3px 5px;border:0;background:none;border-radius:22px;font-size:18px;font-weight:800;line-height:1.05;white-space:nowrap}.pin button:active{transform:scale(.95)}
-.pin h3{margin:0;padding:5px 12px 0;font-size:15px;font-weight:800;line-height:1.1;text-align:center;white-space:nowrap}
+.pin.zu .stiel{background:#e4e6ec}.pin h3{margin:0;padding:5px 12px 0;font-size:15px;font-weight:800;line-height:1.1;text-align:center;white-space:nowrap}
 .ring{position:relative;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:800;background:conic-gradient(#f7b80f calc(var(--u)*1turn),#d9dbe2 0)}.ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff}.ring span{position:relative}.ring.voll{background:#f7b80f}.ring.voll::before{background:#ffe88a}
-.pin .w{display:grid;grid-template-columns:18px auto;align-items:center;gap:0 5px;font-size:17px;min-width:44px;text-align:left}.pin .w svg{width:18px;height:20px}
+.pin button>svg{width:20px;height:24px;flex:none}.pin .z{min-width:24px;text-align:left;font-size:20px}.pin .ring svg{position:relative;width:28px;height:28px}.pin button.leer .z{color:#d2331a}.pin button.leer svg{animation:zitt .5s linear infinite}@keyframes zitt{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.stiel{position:absolute;left:0;top:0;width:5px;height:100px;border-radius:3px;background:var(--creme);transform-origin:50% 0;box-shadow:0 0 4px rgba(20,30,50,.35)}.pin.q .stiel{display:none}
+.pin.eins button{padding:3px 12px 3px 5px}.pin.ganz button{padding:3px 6px;background:none!important}.pin.ganz .in{border-radius:28px}.pin.ganz i{display:none}.pin.ganz h3{padding-top:7px}
 .pin .hoch{position:relative;overflow:hidden;min-height:52px;padding:0 12px;margin:0;border-radius:18px;background:#dfe2ea;color:#3d4866;gap:6px;font-size:18px}.pin .hoch i{position:absolute;inset:0;background:#c3e6a8;transform-origin:left;transform:scaleX(var(--p,0))}.pin .hoch>*{position:relative}.pin .hoch>i{position:absolute}.pin .hoch svg{width:18px;height:18px;flex:none}
 .pin .ja{background:linear-gradient(var(--gr1),var(--gr2))!important;color:#fff!important;text-shadow:0 1px 2px #1f5a0c,0 0 3px #1f5a0c}.pin .ja i{display:none}
 .pin.zu button{flex-direction:column;gap:1px;padding:7px 16px 8px;background:#e4e6ec;color:#3d4866;font-size:18px}.pin.zu b{font-size:19px}.pin.zu small{font-size:15px;font-weight:700}.pin.zu .ja{animation:hops .75s ease-in-out infinite alternate}@keyframes hops{to{translate:0 -6px}}
@@ -67,6 +69,6 @@ button{font-family:inherit;color:inherit}
 <button id="ziel"><i></i><span></span></button><div id="fuss" class="aus"></div><div id="doppelt" hidden></div><button id="ballon" aria-label="Zitronenballon" hidden></button><div id="sagt" class="aus"></div><div id="frage" hidden></div><div id="flug"></div>
 <div id="start" hidden></div><div id="ende"></div>
 <div id="lade"><svg viewBox="0 0 46 78"><path d="M17 3h12v7l-1.500 2v12c7 4 11 9 11 17v26q0 8-8 8h-15q-8 0-8-8V41c0-8 4-13 11-17V12L17 10z" fill="#fffaf0" stroke="#1b2a4e" stroke-width="2.500" stroke-linejoin="round"/><ellipse cx="23" cy="52" rx="9" ry="7" fill="#ffd021" stroke="#1b2a4e" stroke-width="2"/></svg></div>
-<script src="weltkonzern-kugel.js?v=2"></script><script src="weltkonzern-welt.js?v=2"></script><script src="weltkonzern.js?v=2"></script>
+<script src="weltkonzern-kugel.js?v=3"></script><script src="weltkonzern-welt.js?v=3"></script><script src="weltkonzern.js?v=3"></script>
 </body>
 </html>
