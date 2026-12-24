@@ -23,7 +23,7 @@ var Ablage=(()=>{
  if(ios)document.querySelectorAll('link[rel=manifest]').forEach(l=>l.remove());
 
  // ---------- Profil mitnehmen ----------
- const SPIELE=['hafen3d','bienen3d']; // Nur diese Stände liegen allein auf dem Gerät, alles andere steht schon beim Profil im Netz
+ const SPIELE=['hafen3d','bienen3d','handelsburg']; // Nur diese Stände liegen allein auf dem Gerät, alles andere steht schon beim Profil im Netz
  const roh=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
  const b64=u=>{let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
  const strom=async(u,S)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer());
