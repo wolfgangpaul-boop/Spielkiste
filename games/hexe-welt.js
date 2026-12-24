@@ -92,11 +92,12 @@ const wo=(x,z)=>{const D=k=>hyp(x-KREIS[k][0],z-KREIS[k][1])-KREIS[k][2];return[
  for(let z=-960;z<520;z+=33)for(let x=-1010;x<1010;x+=35){const a=x+RD(-13,13)+(Math.round(z/33)&1)*17,b=z+RD(-12,12),d=rand(a,b,1);if(d<13||d>215)continue;if(wegD(a,b)<27)continue;const w=wo(a,b);if(d<62){const A=AR[w];setz(A[Z()*A.length|0],a,b,RD(.85,1.25),RD(0,6))}else setz(w==='berg'||Z()<.4?'fernt':'fern',a,b,RD(1,1.5),RD(0,6))}
  // innen: einzelne Bäume und Kleinkram
  const G=HUETTE.map(h=>[h[0],h[1],30]),frei=(x,z,r)=>G.every(g=>hyp(g[0]-x,g[1]-z)>g[2]+r),wurf=(w,n,arten,r,s0,s1)=>{const c=KREIS[w];for(let i=0,v=0;i<n&&v<900;v++){const a=RD(0,TAU),q=Math.sqrt(Z())*(c[2]-16),x=c[0]+Math.cos(a)*q,z=c[1]+Math.sin(a)*q;if(hyp(x,z)<130||wegD(x,z)<r+12||teichD(x,z)<r+4||!frei(x,z,r))continue;G.push([x,z,r]);setz(arten[i%arten.length],x,z,RD(s0,s1),RD(0,6));i++}};
- wurf('wald',9,['birke','rund','eiche'],26,.8,1.05);wurf('wald',18,['busch','farn','stumpf','fels','farn'],12,.7,1.1);
+ wurf('wald',20,['birke','rund','eiche'],24,.8,1.05);wurf('wald',18,['busch','farn','stumpf','fels','farn'],12,.7,1.1);
  wurf('tief',8,['krumm','riesenpilz'],26,.85,1.1);wurf('tief',22,['farn','farn','stumpf','busch'],11,.8,1.2);
  wurf('moor',6,['tot','weide'],24,.8,1);wurf('moor',12,['farn','stumpf','fels'],11,.7,1);
  wurf('berg',8,['schneetanne','kristall'],24,.8,1.05);wurf('berg',12,['fels','fels','kristall'],12,.45,.75);
  for(const t of TEICH)for(let i=0;i<9;i++){const a=RD(0,TAU);setz('schilf',t[0]+Math.cos(a)*(t[2]+3),t[1]+Math.sin(a)*(t[2]+3)/1.15,RD(.7,1.1),RD(0,6))}
+ var baeume=['birke','rund','eiche'].flatMap(n=>(L[n]||[]).filter(b=>hyp(b[0],b[1])<300));
  for(const n in L){const fern=n.startsWith('fern');pflanzen('b'+n,H.BAUM[n],L[n],{schatten:!fern,kontur:fern?0:1})}
  var hindernis=G;
  const gr=[],bl=[],FB=[0xffffff,0xffe066,0xffa8d0,0xc8b0ff];for(let i=0;i<5200&&gr.length<1050;i++){const k=['wald','wald','tief','moor'][i%4],c=KREIS[k],a=RD(0,TAU),q=Math.sqrt(Z())*c[2],x=c[0]+Math.cos(a)*q,z=c[1]+Math.sin(a)*q;if(wegD(x,z)<16||teichD(x,z)<4)continue;gr.push([x,z,RD(.8,1.4),RD(0,6),k==='tief'?0x5fb0a0:k==='moor'?0xd0c070:0xffffff])}
@@ -172,10 +173,38 @@ const plaetze=[];{const G=[],platz=(k,x,z)=>{if(G.every(g=>hyp(g[0]-x,g[1]-z)>17
  // Bögen aus vier bis sechs Pflanzen, damit man sie in einem Schwung mitnimmt
  const bogen=(w,k,n,len)=>{const c=KREIS[w];for(let i=0,v=0;i<n&&v<600;v++){const a=RD(0,TAU),q=Math.sqrt(Z())*(c[2]-36),x=c[0]+Math.cos(a)*q,z=c[1]+Math.sin(a)*q,d=RD(0,TAU),kr=RD(-.4,.4);const L=[];let px=x,pz=z,r=d;for(let j=0;j<len;j++){L.push([px,pz]);r+=kr;px+=Math.cos(r)*23;pz+=Math.sin(r)*20}
    if(L.some(([x,z])=>rand(x,z,1)>-20||hyp(x,z-20)<118||(k==='blub'?teichD(x,z)>-7:teichD(x,z)<8)||wegD(x,z)<13||hindernis.some(h=>hyp(h[0]-x,h[1]-z)<h[2]*.55+7)||G.some(g=>hyp(g[0]-x,g[1]-z)<20)))continue;L.forEach(p=>platz(k,p[0],p[1]));i++}};
- bogen('wald','klee',5,3);bogen('wald','mohn',7,3);bogen('wald','pilz',9,1);
+ bogen('wald','klee',7,6);bogen('wald','mohn',6,5);bogen('wald','pilz',9,1);bogen('wald','klee',7,4);
 }
 const KN={};for(const k in K.KRAUT){const q=H.hol('kr'+k,H.KRAUT[k],2.6),n=k==='stern'?1:plaetze.filter(p=>p.k===k).length,m=new T.InstancedMesh(q.g,PM.MAT,n),o=new T.InstancedMesh(q.k,PM.KON,n);o.instanceMatrix=m.instanceMatrix;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.frustumCulled=o.frustumCulled=false;m.castShadow=true;sz.add(m,o);KN[k]=[m,o]}
 const stern={k:'stern',x:0,z:0,da:0,t:0,fall:0,w:0,s:1.3,zug:0,an:0};const sternS=schein(0,0,0,90,0xffe25a,1,1),sternB=new T.Mesh(new T.CylinderGeometry(5,9,260,12,1,true),new T.MeshBasicMaterial({color:0xffe98a,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));sternB.renderOrder=19;sz.add(sternB);
+// Der Schweif: alles Gepflückte zieht auf der Flugbahn hinterher und schwingt nach
+const spur=[],kette=[];let schwing=0;
+function ketteBild(s,dt){const l=spur[0];if(!l||hyp(l[0]-hx.x,l[2]-hx.z)>3){spur.unshift([hx.x,hx.h,hx.z]);if(spur.length>170)spur.pop()}
+ const L=s.last.slice(0,38),ab=L.length>14?8.5:10.5,sp=hyp(hx.vx,hx.vz);schwing+=dt*(4+sp*.03);let px=hx.x,py=hx.h,pz=hx.z,j=0,weg=0;
+ for(let i=0;i<Math.max(L.length,kette.length);i++){const e=L[i];let o=kette[i];if(!o)o=kette[i]={g:new T.Group(),n:'',x:hx.x,y:12,z:hx.z,p:0},sz.add(o.g);const n=e||'';if(o.n!==n){o.n=n;while(o.g.children.length)o.g.remove(o.g.children[0]);if(e){o.g.add(H.netz('kr'+e,H.KRAUT[e],{schw:2.6}));o.p=0;o.x=hx.x;o.y=hx.h;o.z=hx.z}}if(!e)continue;
+  const soll=24+i*ab;while(weg<soll&&j<spur.length){const q=spur[j],d=hyp(q[0]-px,q[2]-pz);if(weg+d>soll){const f=(soll-weg)/d;px+=(q[0]-px)*f;pz+=(q[2]-pz)*f;py+=(q[1]-py)*f;weg=soll}else{weg+=d;px=q[0];py=q[1];pz=q[2];j++}}
+  let x=px,z=pz;if(weg<soll){x-=Math.sin(hx.d)*(soll-weg)*.4;z-=Math.cos(hx.d)*(soll-weg)*.4}const nx=x-o.x,nz=z-o.z,k=1-Math.exp(-dt*(15-Math.min(7,i*.22)));o.x+=nx*k;o.z+=nz*k;o.y+=(py-o.y)*k;o.p=Math.min(1,o.p+dt*4);
+  const w=Math.sin(schwing-i*.55)*(1.5+Math.min(5,i*.22)),c=Math.cos(hx.d),q=Math.sin(hx.d);o.g.position.set(o.x+c*w,o.y-5+Math.cos(schwing-i*.55)*2,o.z-q*w);o.g.rotation.set(0,w*.09,Math.sin(schwing-i*.55)*.3);o.g.scale.setScalar(.86*(o.p+Math.sin(o.p*PI)*.7))}}
+const ende=s=>{const o=kette[Math.min(s.last.length,38)-1];return o&&o.n?o:hx};
+// Leuchtende Ringe: der nächste taucht immer voraus in Flugrichtung auf
+const ringe=[];function ringSetz(r,x,z){r.x=x;r.z=z;r.t=0;r.weg=0}
+function ringeAn(){for(let i=0;i<3;i++){const g=stell('ring',b=>{b.ring(17,1.9,0xffd23a,0,0,0,{rx:0,n:30,m:7,v:0});b.ring(17,.8,0xfff6c8,0,0,1.5,{rx:0,n:30,m:5,v:0})},0,0,{schw:2.4});g.position.y=17;const r={g,s:schein(0,0,0,86,0xffd86a,.85,.7),d:0};ringe.push(r);ringSetz(r,...[[-150,150],[150,150],[-60,230]][i])}}
+function ringBild(dt,E){for(const r of ringe){r.t+=dt;const d=hyp(hx.x-r.x,hx.z-r.z),k=Math.min(1,r.t*2.5);if(r.weg>0){r.weg-=dt;r.g.scale.setScalar(1+(.5-r.weg)*2.4);if(r.weg<=0){// voraus, notfalls Richtung Mitte gebogen
+    let a=hx.d+RD(-.55,.55),x,z,v=0;do{x=hx.x+Math.sin(a)*150;z=hx.z+Math.cos(a)*150;a+=.5*(v%2?1:-1)*++v}while(v<14&&(rand(x,z,1)>-46||hyp(x,z-10)<104||ringe.some(q=>q!==r&&hyp(q.x-x,q.z-z)<70)));ringSetz(r,x,z)}}else r.g.scale.setScalar(k*(1+.05*Math.sin(zeit*5)));
+  let w=Math.atan2(hx.x-r.x,hx.z-r.z)-r.g.rotation.y;w=Math.atan2(Math.sin(w*1),Math.cos(w));if(Math.abs(w)>PI/2)w-=Math.sign(w)*PI;r.g.rotation.y+=w*Math.min(1,dt*3);r.g.position.set(r.x,17,r.z);r.s.position.set(r.x,17,r.z);if(Math.random()<dt*7)funke({x:r.x+RD(-15,15),y:RD(6,32),z:r.z,vy:10,k:1,f:0xffe98a,s:6,l:.7});
+  if(!r.weg&&r.t>.35&&d<23&&!R.zu){r.weg=.5;E.push({e:'ring',x:r.x,z:r.z})}if(d>420&&!r.weg)r.weg=.02}}
+// Freche Krähe: schnappt nach dem Ende des Schweifs und haut damit ab
+const kr={g:new T.Group(),m:'fort',x:0,z:0,d:0,t:0,h:30,beute:[]};{stell('raleib',H.RABE.leib,0,0,{in:kr.g,schw:2.4});kr.f=[-1,1].map(q=>{const f=stell('rafl',H.RABE.fluegel,0,0,{in:kr.g,schw:2.4});f.position.set(q*2.6,6,0);f.scale.x=q;return f});kr.g.scale.setScalar(2.3);kr.g.visible=false;sz.add(kr.g);kr.last=new T.Group();kr.last.position.y=-3;kr.g.add(kr.last)}
+function kraeheLos(){const a=hx.d+PI+RD(-1,1);kr.x=hx.x+Math.sin(a)*260;kr.z=hx.z+Math.cos(a)*260;kr.m='an';kr.t=0;kr.h=60;kr.beute=[];while(kr.last.children.length)kr.last.remove(kr.last.children[0]);kr.g.visible=true}
+function kraeheBild(dt,s,E){if(kr.m==='fort')return;kr.t+=dt;let zx,zz,sp;if(kr.m==='an'){const o=ende(s);zx=o.x;zz=o.z;sp=188-Math.min(40,kr.t*6);if(!s.last.length||kr.t>8||R.zu)kr.m='weg'}else{const dx=kr.x-hx.x,dz=kr.z-hx.z,d=hyp(dx,dz)||1,in_=rand(kr.x,kr.z,1)>-40;zx=in_&&kr.m==='flucht'?-kr.x*.3+dz/d*200:kr.x+dx/d*90+Math.sin(kr.t*2.4)*70;zz=in_&&kr.m==='flucht'?-kr.z*.3-dx/d*200:kr.z+dz/d*90+Math.cos(kr.t*2.4)*70;sp=kr.m==='flucht'?122:210}
+ let w=Math.atan2(zx-kr.x,zz-kr.z)-kr.d;w=Math.atan2(Math.sin(w),Math.cos(w));kr.d+=w*Math.min(1,dt*5);kr.x+=Math.sin(kr.d)*sp*dt;kr.z+=Math.cos(kr.d)*sp*dt;kr.h+=((kr.m==='weg'?90:kr.m==='flucht'?20:17)-kr.h)*Math.min(1,dt*1.7);
+ kr.g.position.set(kr.x,kr.h+Math.sin(zeit*9)*2,kr.z);kr.g.rotation.set(.15,kr.d,-w*.4);for(const[i,f]of kr.f.entries())f.rotation.z=(i?1:-1)*Math.sin(zeit*(kr.m==='flucht'?20:15))*.95;
+ const dh=hyp(kr.x-hx.x,kr.z-hx.z);
+ if(kr.m!=='weg'&&dh<27&&kr.t>.6){E.push({e:'kraehe',x:kr.x,z:kr.z,b:kr.beute});kr.beute=[];kr.m='weg';kr.t=0;while(kr.last.children.length)kr.last.remove(kr.last.children[0])}
+ else if(kr.m==='an'&&kr.h<34){const o=ende(s);if(hyp(o.x-kr.x,o.z-kr.z)<15){kr.beute=s.last.splice(-Math.min(4,Math.max(1,Math.round(s.last.length*.22))));kr.beute.forEach((k,i)=>{const m=H.netz('kr'+k,H.KRAUT[k],{schw:2.6});m.scale.setScalar(.42);m.position.set((i%2-.5)*4,-i*2.4,0);kr.last.add(m)});kr.m='flucht';kr.t=0;E.push({e:'raub',x:kr.x,z:kr.z,n:kr.beute.length})}}
+ if(kr.m==='flucht'&&kr.t>11){kr.m='weg';kr.t=0}if(kr.m==='weg'&&kr.t>2.4){kr.m='fort';kr.g.visible=false}}
+// Haarscharf an einem Baum vorbei
+const baumN=new Map();function knapp(E){const v=hyp(hx.vx,hx.vz);for(const b of baeume){const d=hyp(b[0]-hx.x,b[1]-hx.z),o=baumN.get(b);if(d<36){if(o==null||d<o)baumN.set(b,d);else if(o>=0&&d>o+1.5){baumN.set(b,-1);if(v>105&&!R.zu)E.push({e:'knapp',x:b[0],z:b[1],d:o})}}else if(o!=null)baumN.delete(b)}}
 // fliegende Dinge: Kraut zum Korb, vom Korb in die Truhe, in den Kessel, Flasche ins Regal
 const flug=[];function flieg(name,a,ziel,o={}){const q=H.hol(name,o.f,2.6),g=new T.Mesh(q.g,PM.MAT);g.castShadow=true;sz.add(g);flug.push({g,a:[...a],ziel,t:-(o.warte||0),l:o.l||.4,h:o.h==null?26:o.h,s0:o.s0||1,s1:o.s1||.45,da:o.da});g.visible=false}
 const krautFlug=(k,a,ziel,o)=>flieg('kr'+k,a,ziel,{f:H.KRAUT[k],...o}),trankName=t=>['tr'+t,H.flasche(new T.Color(K.TRANK[t].f).getHex(),K.TRANK[t].form)],trankFlug=(t,a,ziel,o)=>flieg(trankName(t)[0],a,ziel,{f:trankName(t)[1],...o});
@@ -244,7 +273,7 @@ function update(dt,s,E){zeit+=dt;PM.zeit.value=zeit;uB.uT.value=zeit;R.wackel=Ma
  {const q=kl((1.5-hyp((hx.x+2)/50,(hx.z+50)/44))/.7);// übers Dach statt ums Haus
  hx.h+=((v>8?15:12)+q*q*(3-2*q)*96-hx.h)*Math.min(1,dt*(q>0?9:4))}hk.rotation.x+=((v>8?.12:0)-hk.rotation.x)*Math.min(1,dt*6);let jy=0;if(hx.jubel>0){hx.jubel-=dt;jy=Math.abs(Math.sin(hx.jubel*9))*9;hk.rotation.y=hx.jubel*8}else hk.rotation.y=0;
  hexe.position.set(hx.x,hx.h+Math.sin(zeit*2.6)*1.6+jy,hx.z);hexe.rotation.y=hx.d;HT.kopf.rotation.x=-.2;HT.hut.rotation.x=-.22-kl(v/200)*.2+Math.sin(zeit*2.6+1)*.03;HT.korb.rotation.x=Math.sin(zeit*3)*.1+kl(v/200)*.4;HT.laterne.rotation.x=kl(v/200)*.6;HT.leib.rotation.x=kl(v/200)*.12;
- if(v>60&&Math.random()<dt*26)funke({x:hx.x-Math.sin(hx.d)*32+RD(-3,3),y:hx.h+RD(-3,3),z:hx.z-Math.cos(hx.d)*32,k:Math.random()<.4?1:0,f:[0xffe27a,0xc9a0ff,0xffffff][Math.random()*3|0],s:RD(3,7),l:.7});
+ for(let i=0;i<(R.tempo>.15?3:1);i++)if(v>60&&Math.random()<dt*(26+(R.tempo||0)*40))funke({x:hx.x-Math.sin(hx.d)*32+RD(-3,3),y:hx.h+RD(-3,3),z:hx.z-Math.cos(hx.d)*32,k:Math.random()<.4?1:0,f:[0xffe27a,0xc9a0ff,0xffffff][Math.random()*3|0],s:RD(3,7),l:.7});
  if(hx.russ>0){hx.russ-=dt;if(Math.random()<dt*14)funke({x:hx.x+RD(-6,6),y:hx.h+16,z:hx.z,vy:18,k:2,f:0x3a3248,s:9,l:1})}
  // Katze
  const kz=ka.ziel;if(kz){const dx=kz[0]-ka.x,dz=kz[1]-ka.z,d=hyp(dx,dz);if(d<3){if(ka.weg>0){ka.weg-=dt;kats.visible=false;if(ka.weg<=0){kats.visible=true;ka.ziel=[-30,4]}}else if(kz[0]===-30)ka.ziel=null}else{const sp=95*dt/d;ka.x+=dx*Math.min(1,sp);ka.z+=dz*Math.min(1,sp);kats.rotation.y=Math.atan2(dx,dz);kats.position.y=Math.abs(Math.sin(zeit*13))*4}}else{kats.rotation.y+=(.4-kats.rotation.y)*Math.min(1,dt*5);kats.position.y=0;KT.kopf.rotation.y=Math.sin(zeit*.7)*.4;KT.kopf.rotation.x=-.3;KT.kopf.rotation.z=Math.sin(zeit*1.3)*.08}
@@ -252,7 +281,7 @@ function update(dt,s,E){zeit+=dt;PM.zeit.value=zeit;uB.uT.value=zeit;R.wackel=Ma
  // Rabe
  rabe.visible=false;if(rabe.visible){rabe.t=Math.max(0,rabe.t-dt);const fl=rabe.t>0;rabe.position.y=20+(fl?Math.sin((1-rabe.t/.5)*PI)*12:0);rabe.rotation.y=Math.sin(zeit*.9)*.3;for(const[i,f]of rf.entries())f.rotation.z=(i?1:-1)*(fl?Math.sin(zeit*40)*.9:.9)}
  for(let i=wachs.length;i--;){const w=wachs[i];w.t+=dt/w.l;const q=Math.min(1,w.t);stempel(w.x,w.z,w.r*(1-(1-q)*(1-q)));if(q>=1)wachs.splice(i,1)}for(const h of huetten)if(h.t<1){h.t+=dt*1.5;const q=Math.min(1,h.t);h.g.scale.setScalar(1.15*(q+Math.sin(q*PI*2.2)*.22*(1-q)));}else if(Math.random()<dt*.8)funke({x:h.x+4,y:52,z:h.z,vy:13,vx:4,k:2,f:0xf0ecf6,s:9,l:2,a:.7});
- kesselBild(dt,s);hausBild(dt,s);if(HT0.kamin.visible&&Math.random()<dt*2.2)funke({x:27.4,y:92,z:-54,vy:15,vx:RD(2,7),k:2,f:0xe9e4f4,s:RD(9,14),l:2.4,a:.8});fensterS.forEach(m=>m.userData.a=HT0.fenster.visible?.95:0);
+ ketteBild(s,dt);ringBild(dt,E);kraeheBild(dt,s,E);knapp(E);kesselBild(dt,s);hausBild(dt,s);if(HT0.kamin.visible&&Math.random()<dt*2.2)funke({x:27.4,y:92,z:-54,vy:15,vx:RD(2,7),k:2,f:0xe9e4f4,s:RD(9,14),l:2.4,a:.8});fensterS.forEach(m=>m.userData.a=HT0.fenster.visible?.95:0);
  // Gäste
  for(const o of gaeste.values()){o.t+=dt;const dx=o.ziel[0]-o.x,dz=o.ziel[1]-o.z,d=hyp(dx,dz);if(d>2){const sp=Math.min(1,(d>70?115:75)*dt/d);o.x+=dx*sp;o.z+=dz*sp;o.W.position.set(o.x,o.D.schwebt?3+Math.sin(o.t*3)*2:Math.abs(Math.sin(o.t*9))*3.4,o.z);o.KO.rotation.z=o.D.schwebt?0:Math.sin(o.t*9)*.09;o.W.rotation.y=Math.atan2(dx,dz)}else{if(!o.g.da){o.g.da=1;E.push({e:'da',g:o.g})}o.W.position.y=o.D.schwebt?3+Math.sin(o.t*2.4)*2:0;o.KO.rotation.z=0;o.KO.scale.y=1+Math.sin(o.t*3)*.015;
   if(o.g.k==='klee'){// Schluckauf: bei jedem Hicks hüpft er
@@ -271,7 +300,7 @@ function update(dt,s,E){zeit+=dt;PM.zeit.value=zeit;uB.uT.value=zeit;R.wackel=Ma
  if(na>.4&&Math.random()<dt*7)funke({x:kamera.x+RD(-130,130),y:RD(8,30),z:kamera.z+RD(-150,120),vx:RD(-8,8),vy:RD(-3,5),vz:RD(-8,8),k:0,f:0xe4ff8a,s:RD(6,10),l:2.6});
  teilchen(dt);
  // Kamera
- ziel.w=R.weit||200;ziel.x=hx.x+hx.vx*.22;ziel.z=hx.z+hx.vz*.2;if(R.schau){ziel.x=R.schau[0];ziel.z=R.schau[1]}const kq2=1-Math.exp(-dt*3.6);kamera.x+=(ziel.x-kamera.x)*kq2;kamera.z+=(ziel.z-kamera.z)*kq2;kamera.w+=(ziel.w-kamera.w)*(1-Math.exp(-dt*2.2));
+ ziel.w=R.schauW||205+(R.tempo||0)*62+Math.min(45,s.last.length*1.6);ziel.x=hx.x+hx.vx*.27;ziel.z=hx.z+hx.vz*.25;if(R.schau){ziel.x=R.schau[0];ziel.z=R.schau[1]}const kq2=1-Math.exp(-dt*3.6);kamera.x+=(ziel.x-kamera.x)*kq2;kamera.z+=(ziel.z-kamera.z)*kq2;kamera.w+=(ziel.w-kamera.w)*(1-Math.exp(-dt*2.2));
  stelle();const cq=cam.quaternion;for(const m of scheine){if(m.parent===sz)m.quaternion.copy(cq);else m.quaternion.copy(QU.setFromEuler(EU.set(0,-(m.parent===hexe?hx.d:m.parent.rotation.y),0)).multiply(cq));m.material.opacity=m.userData.a*Math.max(na,m.userData.tag);m.visible=m.material.opacity>.02}
  hexS.position.set(0,-6,0);
  const p=pr(hx.x,hx.h+10,hx.z),D=ren.getPixelRatio();frei.value.x=p[0]*D;frei.value.y=(CH-p[1])*D;frei.value.z=CW/CH>1?CH*.1*D:CW*.19*D;frei.value.w=hx.z+14;
@@ -279,7 +308,7 @@ function update(dt,s,E){zeit+=dt;PM.zeit.value=zeit;uB.uT.value=zeit;R.wackel=Ma
 function katzeFarbe(l){const q=l?{leib:kaLila.leib.g,kopf:kaLila.kopf.g}:kaNorm;KT.leib.children[0].geometry=q.leib;KT.kopf.children[0].geometry=q.kopf}
 
 // Kräuter: wachsen, wegrennen, gezogen werden. Meldet {e:'kraut',k,p} beim Pflücken
-function kraeuter(dt,s,E,na){const zahl={};for(const k in KN)zahl[k]=0;const voll=false,mag=25,alle=plaetze;R.nah=null;
+function kraeuter(dt,s,E,na){const zahl={};for(const k in KN)zahl[k]=0;const voll=false,mag=27,alle=plaetze;R.nah=null;
  for(const p of alle){if(!s.offen[p.k]){p.da=0;continue}const D=K.KRAUT[p.k],dx=hx.x-p.x,dz=hx.z-p.z,d=hyp(dx,dz);
   if(p.t>0){p.t-=dt;if(p.t<=0){p.x=p.x0;p.z=p.z0;p.muede=0}}else p.da=Math.min(1,p.da+dt*(D.nacht?.7:1.4));
   let soll=p.t>0?0:1;if(D.nacht)soll*=na>.5?1:.0;if(p.k==='stern'&&p.fall<1)soll=0;if(p.t>0)p.da=0;p.auf=(p.auf==null?soll:p.auf+(soll-p.auf)*Math.min(1,dt*2.4));
@@ -291,7 +320,7 @@ function kraeuter(dt,s,E,na){const zahl={};for(const k in KN)zahl[k]=0;const vol
   else if(D.art==='zerr'&&reif){const an=d<25&&!voll;if(an){p.zug+=dt/.5;R.nah=p;rz=Math.sin(zeit*46)*.13;y=p.zug*7;sy=1+p.zug*.4;if(Math.random()<dt*22)funke({x:p.x+RD(-6,6),y:2,z:p.z+RD(-3,3),vy:26,vx:RD(-18,18),g:80,k:0,f:0x9a6a42,s:6,l:.5})}else p.zug=Math.max(0,p.zug-dt*2)}
   if(p.k==='glocke'&&reif&&Math.random()<dt*.8)funke({x:p.x+4,y:12,z:p.z,vy:9,k:1,f:0xbfe4ff,s:5,l:1});else if(reif&&p.k!=='irr'&&Math.random()<dt*.16)funke({x:p.x+RD(-4,4),y:15,z:p.z+3,vy:7,k:1,f:0xffffff,s:6,l:.6});
   // pflücken
-  if(reif&&!R.zu){const nah=D.art==='zerr'?p.zug>=1:p.k==='stern'?d<30:d<mag+(p.k==='stern'?8:0);if(nah&&(!voll||p.k==='stern')){E.push({e:'kraut',k:p.k,p,x:p.x,y:y+8,z:p.z,laut:D.art==='zerr'});p.zug=0;p.da=0;if(p.k==='stern'){stern.an=0}else p.t=D.art==='flug'?RD(6,9):RD(9,14);continue}else if(d<mag&&voll)E.push({e:'voll'})}
+  if(reif&&!R.zu){const nah=D.art==='zerr'?p.zug>=1:p.k==='stern'?d<30:d<mag+(p.k==='stern'?8:0);if(nah&&(!voll||p.k==='stern')){E.push({e:'kraut',k:p.k,p,x:p.x,y:y+8,z:p.z,laut:D.art==='zerr'});p.zug=0;p.da=0;if(p.k==='stern'){stern.an=0}else p.t=D.art==='flug'?RD(9,13):RD(12,18);continue}else if(d<mag&&voll)E.push({e:'voll'})}
   const m=KN[p.k];if(!m)continue;const g=gr*1.05;M4.compose(V1.set(p.x,y,p.z),QU.setFromEuler(EU.set(0,ry+(D.art==='flug'?p.w:0)*.15,rz)),V2.set(g,g*sy,g));m[0].setMatrixAt(zahl[p.k]++,M4)}
  for(const k in KN){KN[k][0].count=KN[k][1].count=zahl[k];KN[k][0].instanceMatrix.needsUpdate=true}
  // Sternschnuppe
@@ -309,5 +338,5 @@ const symbol={};function symbole(L){const N=128,sp=10,ze=Math.ceil(L.length/sp),
  r2.setPixelRatio(pr0);PM.strich.value.copy(alt);symbol.sp=sp;symbol.ze=ze;return new Promise(z=>c.toBlob(b=>{symbol.url=URL.createObjectURL(b);z()},'image/png'))}
 
 function zeichne(){if(++bild%2||bild<4)ren.shadowMap.needsUpdate=true;ren.render(sz,cam)}
-window.HexeWelt={R,wo,HO,KE,HORT,ko,HT0,hausTeil,hausGeist,belebe,stempel,huette,gastOrt,flieg,sz,cam,ren,hx,ka,TH,TOR,KREIS,kamera,plaetze,stern,gaeste,gehend,groesse,update,zeichne,pr,boden,rand,schieb,offen:o=>{offen=o;for(const k in dornen)if(!o[k])dornen[k].visible=true},dornenWeg(s){for(const k in dornen)if(s[k])dornen[k].visible=false},symbole,symbol,krautFlug,trankFlug,trankName,funke,puff,regal,gastNeu,trinkt,sternFall,katzeFarbe,rabe,rufeRabe(){rabe.t=.5},schein,scheine};
+window.HexeWelt={kette,ende,ringe,ringeAn,kr,kraeheLos,lebt,R,wo,HO,KE,HORT,ko,HT0,hausTeil,hausGeist,belebe,stempel,huette,gastOrt,flieg,sz,cam,ren,hx,ka,TH,TOR,KREIS,kamera,plaetze,stern,gaeste,gehend,groesse,update,zeichne,pr,boden,rand,schieb,offen:o=>{offen=o;for(const k in dornen)if(!o[k])dornen[k].visible=true},dornenWeg(s){for(const k in dornen)if(s[k])dornen[k].visible=false},symbole,symbol,krautFlug,trankFlug,trankName,funke,puff,regal,gastNeu,trinkt,sternFall,katzeFarbe,rabe,rufeRabe(){rabe.t=.5},schein,scheine};
 })();
