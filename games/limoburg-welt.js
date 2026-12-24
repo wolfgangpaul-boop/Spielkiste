@@ -109,7 +109,7 @@ const passt=()=>{const h=Math.max(300,H-(W<900?210:120)),b=W/H;return Math.max(2
 // Am Anfang nah am Marktstand, mit jedem neuen Betrieb etwas weiter
 // Solange von Hand gearbeitet wird, ist nur zu sehen, was man anfasst: Bäumchen, Presse, Stand
 const eng=(b,h)=>Math.max(b/(2*TG20*W/H),h/(2*TG20));
-const blick=s=>{if(C.vonHand(s))return s.b.hain?{o:S(-2.6,-11.6),d:eng(15.5,19)}:s.hd.karl?{o:S(-1.5,-12.2),d:eng(12.2,16)}:{o:S(-.75,-12.3),d:eng(9.7,13.5)};const n=Object.keys(s.b).length-3,f=[.64,.68,.76,.82,.86,.9][Math.min(5,Math.max(0,n))],u=[-13,-12.5,-10,-9,-8,-6][Math.min(5,Math.max(0,n))];return{o:S(n<1?.5:n<2?.8:0,u),d:Math.max(W>H?passt()*.62:0,passt()*f)}};
+const blick=s=>{if(C.vonHand(s))return s.b.hain?{o:S(-2.6,-12.6),d:eng(15.5,20)}:s.hd.karl?{o:S(-1.7,-14.2),d:eng(12.6,18)}:{o:S(-.95,-14.6),d:eng(10.4,15)};const n=Object.keys(s.b).length-3,f=[.64,.68,.76,.82,.86,.9][Math.min(5,Math.max(0,n))],u=[-13,-12.5,-10,-9,-8,-6][Math.min(5,Math.max(0,n))];return{o:S(n<1?.5:n<2?.8:0,u),d:Math.max(W>H?passt()*.62:0,passt()*f)}};
 function masse(){W=innerWidth;H=innerHeight;const p=Math.min(window.Perf&&Perf.dpr?Perf.dpr(2):Math.min(devicePixelRatio||1,2),2);ren.setPixelRatio(p);ren.setSize(W,H,false);cam3.aspect=W/H;cam3.updateProjectionMatrix();grenze()}
 function grenze(){cam.zd=Math.max(32,Math.min(passt()*1.15,cam.zd));let r=(cam.zx-cam.zz)/Math.SQRT2,u=(-cam.zz-cam.zx)/Math.SQRT2;r=(cam.zx+-cam.zz)/Math.SQRT2;u=(-cam.zz-cam.zx)/Math.SQRT2;const f=Math.max(0,1-cam.zd/passt()*.9);r=Math.max(-3-18*f,Math.min(3+18*f,r));u=Math.max(-9-24*f,Math.min(3+22*f,u));const q=S(r,u);cam.zx=q[0];cam.zz=-q[1]}
 const zu=(x,y,d)=>{cam.zx=x;cam.zz=-y;if(d)cam.zd=d;cam.vx=cam.vz=0;grenze()};

@@ -4,8 +4,8 @@
 const WARE={zitrone:'Zitronen',saft:'Saft',flasche:'Flaschen',zucker:'Zucker',eis:'Eis',limo:'Limonade'};
 // takt: Stück je Sekunde auf Stufe 1, braucht: Waren je Stück, ab: Land, in dem der Betrieb dazukommt
 const BETRIEB={
- hain:{name:'Zitronenhain',gibt:'zitrone',braucht:[],takt:.8,preis:40,basis:30,ab:1,wozu:'Hier wachsen die Zitronen.'},
- presse:{name:'Presse',gibt:'saft',braucht:['zitrone'],takt:.7,preis:110,basis:60,ab:1,wozu:'Macht aus Zitronen Saft.'},
+ hain:{name:'Zitronenhain',gibt:'zitrone',braucht:[],takt:.8,preis:160,basis:30,ab:1,wozu:'Hier wachsen die Zitronen.'},
+ presse:{name:'Presse',gibt:'saft',braucht:['zitrone'],takt:.7,preis:420,basis:60,ab:1,wozu:'Macht aus Zitronen Saft.'},
  glas:{name:'Glashütte',gibt:'flasche',braucht:[],takt:.7,preis:150,ab:1,wozu:'Bläst die Flaschen für die Abfüllung.'},
  abfuell:{name:'Abfüllung',gibt:'limo',braucht:['saft','flasche'],takt:.6,preis:320,ab:1,wozu:'Füllt den Saft in Flaschen.'},
  zucker:{name:'Zuckermühle',gibt:'zucker',braucht:[],takt:.6,preis:9000,basis:1500,ab:2,wozu:'Süße Limonade bringt mehr Geld.'},
@@ -43,10 +43,15 @@ const LW_=[1,1,1.9,3,5.5,11],landwert=n=>LW_[Math.min(5,n)];
 const WELLEN=[0,3,3,4,5,6],wellen=s=>WELLEN[Math.min(5,s.land)];// Markttage je Stufe
 /* Der Anfang ist Handarbeit: pflücken, pressen, dem Kunden geben. Dann nehmen einem Karl (Verkauf), der Hain mit seinen
    Pflückern und zuletzt die Presse je einen Handgriff ab. korb: Zitronen in der Schale, glas: volle Gläser, n: verkaufte Gläser */
-const HAND={korb:9,glas:6,zug:3,preis:5,karlAb:4};
+const HAND={korb:90,glas:30,preis:1,karlAb:25};
 const vonHand=s=>!s.b.presse;
-function presseHand(s){const h=s.hd,n=Math.min(HAND.zug,Math.floor(h.korb+.001),HAND.glas-h.glas);if(n>0){h.korb-=n;h.glas+=n}return n}
-function gibHand(s,q,f,mal=1){const h=s.hd;if(!vonHand(s)||h.glas<1||q.ph!=='wart')return false;h.glas--;h.n++;q.ph='weg';q.t=0;q.hat=1;s.bedient=(s.bedient||0)+1;const g=HAND.preis*mal;kasse(s,g,f);f&&f('glas',q,g);if(!h.karl&&h.n>=HAND.karlAb){h.karl=1;f&&f('karl')}return true}
+const korbDazu=(s,n)=>{s.hd.korb=Math.min(HAND.korb,s.hd.korb+n)};
+// Eine Zitrone vom Baum und eine goldene: am Anfang feste Taler, später ein kleiner Teil des Einkommens
+const tippWert=s=>Math.max(1,einkommen(s)*.11),goldWert=s=>vonHand(s)?15:Math.max(20,einkommen(s)*4);
+// Karls kleine Presse und der Verkauf am ersten Stand laufen von allein, bei viel Nachschub in größeren Schüben
+function handTakt(s,dt,f){const h=s.hd;h.pz=(h.pz||0)-dt;h.vz=(h.vz||0)-dt;
+ if(h.pz<=0&&h.korb>=1&&h.glas<HAND.glas){const n=Math.min(Math.floor(h.korb+.001),HAND.glas-h.glas,1+Math.floor(h.korb/3));if(h.glas<1)h.vz=Math.max(h.vz,.55);h.korb-=n;h.glas+=n;h.pz=.42;f&&f('press',n)}
+ if(h.vz<=0&&h.glas>0){const q=s.kd.find(q=>q.st===0&&q.ph==='wart');if(q){const n=h.glas;h.glas=0;h.n+=n;h.vz=.3;q.ph='weg';q.t=0;q.hat=1;s.bedient=(s.bedient||0)+1;const g=n*HAND.preis;kasse(s,g,f);f&&f('glas',q,g,n);if(!h.karl&&h.n>=HAND.karlAb){h.karl=1;f&&f('karl')}}}}
 function geschafft(s){s.b.hain=s.b.hain||{s:1,l:0};s.b.presse=s.b.presse||{s:1,l:0};s.hd.karl=1;s.geld=Math.max(s.geld,60);return s}
 // Darf dieser Betrieb schon gebaut werden? Neues kommt eines nach dem anderen.
 const NACH={presse:'hain',glas:'presse',abfuell:'glas',eis:'zucker'};
@@ -101,17 +106,17 @@ const nachfrage=s=>takt(s,'tor')*1.6;// Stück je Sekunde, die alle Kunden zusam
 const strom=s=>(s.tag?1.5:Math.min(1.1,.24+.07*s.land+.012*stufe(s,'tor')));// Kunden je Sekunde
 const warten=(s,i)=>s.kd.filter(q=>q.st===i&&(q.ph==='wart'||q.ph==='hin'));
 let nr=0;
-function kunden(s,dt,f,st){const K=s.kd||(s.kd=[]),w=verkauft(s),key='markt.'+w,S=staende(s),R=strom(s),hand=vonHand(s),krall=!!s.b.abfuell||s.stadt>1;
- s.neuK=(s.neuK||0)-dt;if(s.neuK<=0&&K.length<44){s.neuK+=1/R*(.7+Math.random()*.6);if(s.neuK<0)s.neuK=0;let b=0,bn=99;for(let i=0;i<S;i++){const n=warten(s,i).length;if(n<bn){bn=n;b=i}}
-  const zu=bn>=(s.tag?9:PLATZ)||krall&&Math.random()<(s.fertig?0:.13);if(!zu||krall)K.push({id:++nr,m:Math.random()*8|0,st:zu?-1:b,ph:'hin',t:0,d:Math.random()*.3,n:nachfrage(s)/strom({...s,tag:0}),so:s.sorten[Math.random()*s.sorten.length|0]})}
+function kunden(s,dt,f,st){const frisch=!s.kd||!s.kd.length&&!s.neuK,K=s.kd||(s.kd=[]),w=verkauft(s),key='markt.'+w,S=staende(s),R=strom(s),hand=vonHand(s),krall=!!s.b.abfuell||s.stadt>1;
+ s.neuK=(s.neuK||0)-dt;if(s.neuK<=0&&K.length<44){s.neuK+=1/(hand?1.5:R)*(.7+Math.random()*.6);if(s.neuK<0)s.neuK=0;let b=0,bn=99;for(let i=0;i<S;i++){const n=warten(s,i).length;if(n<bn){bn=n;b=i}}
+  const zu=bn>=(s.tag?9:hand?15:PLATZ)||krall&&Math.random()<(s.fertig?0:.13);if(!zu||krall)K.push({id:++nr,m:Math.random()*8|0,st:zu?-1:b,ph:'hin',t:0,d:Math.random()*.3,n:nachfrage(s)/strom({...s,tag:0}),so:s.sorten[Math.random()*s.sorten.length|0]})}
  const v=takt(s,'markt')*1.6/S;let leer=0;
- if(hand){const q=s.hd.karl&&K.find(q=>q.st===0&&q.ph==='wart');if(q){q.d=Math.min(1,q.d+dt/1.6);if(q.d>=1)gibHand(s,q,f)}}
+ if(hand){if(frisch)for(let i=0;i<3;i++)K.unshift({id:-1-i,m:[0,3,5][i],st:0,ph:'wart',t:0,d:0,n:1,so:s.sorten[0]});handTakt(s,dt,f)}
  else for(let i=0;i<S;i++){const q=K.find(q=>q.st===i&&q.ph==='wart');if(!q)continue;q.d+=dt*(s.tag?(.25+.08*S)*s.tag.gut/S:v/q.n);if(q.d>=1){if(!verkaufe(s,q,1,f)){q.d=1;leer++}}}
  for(let i=K.length;i--;){const q=K[i];q.t+=dt;if(q.ph==='hin'&&q.t>=(s.tag?HIN*.6:HIN)){q.ph=q.st<0?'krall':'wart';q.t=0}else if(q.ph==='krall'&&q.t>2.5){q.ph='weg';q.t=0;q.hat=2;if(s.tag)s.tag.krallK++}else if(q.ph==='weg'&&q.t>HIN)K.splice(i,1)}
  s.leer=leer?Math.min(3,(s.leer||0)+dt):Math.max(0,(s.leer||0)-dt*3);st.markt=s.leer>1?'leer':'laeuft';s.schlange=S?K.filter(q=>q.ph==='wart').length/S:0}
 function verkaufe(s,q,mal,f){const key='markt.'+verkauft(s);let n=s.tag?Math.min(q.n,durchsatz(s)*1.1):q.n;if(!s.tag){const da=s.ein[key]||0;if(da<n*(mal>1?.35:1))return false;n=Math.min(n,da);s.ein[key]-=n}const g=n*stueck(s,verkauft(s))*mal;kasse(s,g,f);q.ph='weg';q.t=0;q.hat=1;s.bedient=(s.bedient||0)+1;if(s.tag)s.tag.du++;f&&f('verkauf',q,g);return true}
 // Antippen bedient sofort und bringt ein Viertel Trinkgeld. Wer zu Krall unterwegs ist, lässt sich zurückholen.
-function bediene(s,q,f){if(q.ph==='wart'&&vonHand(s))return gibHand(s,q,f,s.hd.karl?1.2:1)?'glas':'leer';if(q.ph==='wart')return verkaufe(s,q,1.25,f)?'verkauft':'leer';if(q.st<0&&(q.ph==='hin'||q.ph==='krall')){const S=staende(s);let b=0;for(let i=1;i<S;i++)if(warten(s,i).length<warten(s,b).length)b=i;if(warten(s,b).length>5)return'voll';q.st=b;q.um=1;if(q.ph==='krall'){q.ph='hin';q.t=HIN*.6}return'geholt'}return null}
+function bediene(s,q,f){if(q.ph==='wart')return verkaufe(s,q,1.25,f)?'verkauft':'leer';if(q.st<0&&(q.ph==='hin'||q.ph==='krall')){const S=staende(s);let b=0;for(let i=1;i<S;i++)if(warten(s,i).length<warten(s,b).length)b=i;if(warten(s,b).length>5)return'voll';q.st=b;q.um=1;if(q.ph==='krall'){q.ph='hin';q.t=HIN*.6}return'geholt'}return null}
 function kasse(s,g,f){s.geld+=g;s.verdient+=g;f&&f('geld',g);if(s.auftrag&&s.auftrag.an){s.auftrag.hat+=g/stueck(s,'limo');if(s.auftrag.hat>=s.auftrag.n){s.geld+=s.auftrag.lohn;f&&f('auftrag',s.auftrag.lohn);s.auftrag=null;s.auftragAb=45;s.geliefert++}}}
 // Antippen: schiebt an. Ein voller Betrieb schickt sofort alles los, ein anderer arbeitet einen Moment vor.
 function antippen(s,k,f){const b=s.b[k];if(!b||k==='tor')return 0;
@@ -168,5 +173,5 @@ function zielJetzt(s){if(s.reif)return{t:'Bau das '+LAND[s.land+1].replace('Gold
  return{t:s.fertig?'Lade zum Markttag ein':'Gewinn den Markttag gegen Krall',teil:s.welle/wellen(s),k:'tag'}}
 // Vor jedem Markttag soll die Kette ein Stück schneller laufen: Flaschen je Minute
 const ketteSoll=s=>{const g=gang(s);return Math.round(40*Math.pow(1.29,g)*Math.pow(1.05,Math.max(0,g-6))/2)*2};
-window.LK={HAND,vonHand,presseHand,gibHand,geschafft,frei,gang,lohnt,ERFINDUNG,hatE,naechsteE,preisE,kannE,erfinde,HIN,PLATZ,staende,nachfrage,strom,bediene,markttag,tagTakt,tagEnde,stadtName,neueStadt,naechster,tu,REISEN,reiseLohn,reiseLos,reiseDa,reiseHeim,sterne,SORTEN,RATHAUS,sorteDazu,rathaus,weg,kasse,WARE,BETRIEB,REIHE,LAND,WELLEN,wellen,neu,stufe,takt,lager,ausbau,wagenPreis,ziel,braucht,stueck,fuhre,ein,einMax,verkauft,schritt,antippen,engpass,durchsatz,einkommen,kaufe,zielJetzt,ketteSoll};
+window.LK={HAND,vonHand,korbDazu,tippWert,goldWert,geschafft,frei,gang,lohnt,ERFINDUNG,hatE,naechsteE,preisE,kannE,erfinde,HIN,PLATZ,staende,nachfrage,strom,bediene,markttag,tagTakt,tagEnde,stadtName,neueStadt,naechster,tu,REISEN,reiseLohn,reiseLos,reiseDa,reiseHeim,sterne,SORTEN,RATHAUS,sorteDazu,rathaus,weg,kasse,WARE,BETRIEB,REIHE,LAND,WELLEN,wellen,neu,stufe,takt,lager,ausbau,wagenPreis,ziel,braucht,stueck,fuhre,ein,einMax,verkauft,schritt,antippen,engpass,durchsatz,einkommen,kaufe,zielJetzt,ketteSoll};
 })();
