@@ -6,7 +6,7 @@ const TON={"pflueck":[[0.1,0.59],[0.77,0.59],[1.44,0.59]],"rein":[[2.11,0.55],[2
 const K=DK,B=DB,$=id=>document.getElementById(id),ALT='spielkiste.weltkonzern',HALT=!!window.HALT;
 // Jedes Profil hat seinen eigenen Stand. #umland, #land, #nachbarn, #kontinent, #erde, #mond: Probestand ab dieser Stelle, wird nie gespeichert
 let KEY=ALT;try{const p=JSON.parse(localStorage.getItem('spielkiste.profile'));if(p)KEY+='.'+p;if(KEY!==ALT){const o=localStorage.getItem(ALT);if(o){if(!localStorage.getItem(KEY))localStorage.setItem(KEY,o);localStorage.removeItem(ALT)}}}catch(e){}
-const PROBE=['umland','land','nachbarn','kontinent','erde','mond'].indexOf(location.hash.slice(1));
+const PROBE=location.hash==='#zwei'?5:['umland','land','nachbarn','kontinent','erde','mond'].indexOf(location.hash.slice(1));
 let s=null,gab=false;if(PROBE<0)try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===3&&o.schritt>0){s=K.nach(o);gab=true}}catch(e){}
 let fort=false,modus='dorf'; // dorf: Siedlung und Stadt, erde: alles ab der Stadtgrenze, besuch: von dort noch einmal in der Stadt vorbeischauen
 let gemT=0;const melde=sofort=>{if(parent===window||PROBE>=0||!s||!sofort&&Date.now()-gemT<30000)return;gemT=Date.now();const n=Math.floor(s.erde?s.erde.life:s.glaeser*3);parent.postMessage({t:'spielkiste:save',game:'weltkonzern',save:{kreis:s.erde?s.erde.r.length:0,firma:s.erde?s.erde.firma:0,stars:s.erde?s.erde.stars:{}},score:n},'*')};
@@ -109,7 +109,7 @@ function ev(k,a,b,c){
  if(k==='gast'){B.neuerGast(a,b)}
  else if(k==='abgefuellt'){B.abgefuellt();if(!s.fab.auto||ruhig<.1){ton('stell',.6);klang(523+Math.random()*200,0,.05,.2,'triangle')}}
  else if(k==='los'){ton('anschub',s.fahrer?.25:.7)}
- else if(k==='geliefert'){ton('rein',s.fahrer?.3:.9);const o=B.PUNKT[a];for(let i=0;i<8;i++)B.puff(o.x-2.800,.6,o.z+.4,.7,.9)}
+ else if(k==='geliefert'){if(parent!==window)parent.postMessage({t:'spielkiste:sieg'},'*');ton('rein',s.fahrer?.3:.9);const o=B.PUNKT[a];for(let i=0;i<8;i++)B.puff(o.x-2.800,.6,o.z+.4,.7,.9)}
  else if(k==='verkauf'){const o=B.PUNKT[a],[x,y]=B.schirm(o.x+3,2,o.z+1);muenze(x,y,b>99?6:1);zahl(x,y-24,'+'+b+' €');reihe=reiheT>0?reihe+1:0;reiheT=1.300;spaeter(()=>muenzTon(.6),.38)}
  else if(k==='ruehr'){klang(300+Math.random()*500,0,.08,.16);klang(500+Math.random()*600,.07,.06,.14);B.puff(-16,4,44.800,.5,.7)}
  else if(k==='entdeckt')entdeckt(a)
@@ -151,7 +151,9 @@ const anleitung=()=>Hilfe.open({bg:'../art/weltkonzern/mitte.webp',hoch:1.09,tei
  film('korken','Kronkorken','Ab und zu liegt einer an einem Ort. Jeder bringt dir für immer etwas mehr.'),
  film('auftrag','Großaufträge','Beim Stern hast du zwei Möglichkeiten. Verlieren kannst du dabei nichts.'),
  film('gegner','Konkurrenten','Auf der Erde kannst du sie nach und nach aufkaufen.'),
- film('firma','Die nächste Firma','Ist auf dem Mond genug gebaut, fängst du mit einer neuen Ware an. Die alte Firma behältst du.'),
+ film('bauwerk','Bauwerke','Auf der Erde suchst du aus, was gebaut wird. Tippe auf die Kisten mit Steinen, dann wächst es.'),
+ film('rover','Der Rover','Auf dem Mond schickst du ihn dorthin, wo etwas glitzert. Die Glühbirnen sind für dein Schild.'),
+ film('firma2','Die nächste Firma','Ist auf dem Mond genug gebaut, fängst du mit einer neuen Ware an. Jede hat etwas Eigenes, und die alte Firma behältst du.'),
 ]});
 // ---------- Anfang und Schluss ----------
 // Die Stadt ist zu klein geworden: durch die Wolken hinaus auf die Kugel
