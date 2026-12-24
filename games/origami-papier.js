@@ -23,6 +23,9 @@ const M={
  grau:{n:'Nebelgrau',f:'#8a93a0',m(g,r){faser(g,r,'rgba(255,255,255,.35)',160)}},
  weiss:{n:'Schneeweiß',f:'#f4f0e8',m(g,r){faser(g,r,'rgba(170,150,120,.28)',150)}},
  rosa:{n:'Rosenrot',f:'#cf3f56',m(g,r){g.fillStyle='rgba(255,220,214,.5)';for(let j=0;j<24;j++)for(let i=0;i<24;i++)kreis(g,(i+(j&1)/2)*TG/24,(j+.5)*TG/24,6)}},
+ schwein:{n:'Rosa',f:'#e79aa3',m(g,r){faser(g,r,'rgba(255,240,236,.4)',160)}},
+ frosch:{n:'Grasgrün',f:'#6f9f46',m(g,r){faser(g,r,'rgba(236,250,200,.35)',160)}},
+ gold:{n:'Gold',f:'#d9a83e',m(g){asanoha(g,'rgba(255,246,214,.75)')}},
  waffel:{n:'Waffel',f:'#dd9a4c',m(g){for(const[f,o]of[['#b06a28',0],['#f4c785',7]]){g.strokeStyle=f;g.lineWidth=7;g.beginPath();for(let i=0;i<=11;i++){const v=i*TG/11+o;g.moveTo(v,0);g.lineTo(v,TG);g.moveTo(0,v);g.lineTo(TG,v)}g.stroke()}}},
  karo:{n:'Schachbrett',f:'#5a4a8c',m(g){g.fillStyle='#8d7fc0';const s=TG/14;for(let j=0;j<14;j++)for(let i=0;i<14;i++)if((i+j)&1)g.fillRect(i*s,j*s,s,s)}},
  bambus:{n:'Bambus',f:'#7ea35a',m(g,r){for(let i=0;i<15;i++){const x=(i+.5)*TG/15,w=TG/15*.5;g.fillStyle=i&1?'#a9c77e':'#5f8745';g.fillRect(x-w/2,0,w,TG);g.fillStyle='rgba(40,66,28,.55)';for(let y=(i*.37%1)*190;y<TG;y+=190)g.fillRect(x-w/2-2,y,w+4,7)}}}
@@ -80,13 +83,21 @@ function bauen(cv){
  function fluegel(S,h,f,a){dicke(h);n=0;const w=a*1.35,co=Math.cos(w),si=Math.sin(w),mi=Math.max(...h)*dz/2;S.forEach((l,i)=>{const s=f.vorn.includes(l.n)?1:f.hinten.includes(l.n)?-1:0;vieleck(l.p.map(p=>{const q=K.ab(l.T,p),d=s?K.seite(f.g,q):0,z=h[i]*dz-mi;if(!s||d>=0)return[q[0],q[1],z];const e=-d;return[q[0]+f.g.n[0]*e*(1-co),q[1]+f.g.n[1]*e*(1-co),z+s*e*si]}),l.p)});auf()}
  const neigung=(x,y,z)=>modell.rotation.set(x,y,z);
  // Knicke ins Papier zeichnen: Rand jeder Lage als feine Rille mit hellem Grat
- function knicke(S){kg.fillStyle='#808080';kg.fillRect(0,0,TG,TG);const L=[];for(const l of S)for(let i=0;i<l.p.length;i++){const a=l.p[i],b=l.p[(i+1)%l.p.length];L.push([(a[0]+1)/2*TG,(1-a[1])/2*TG,(b[0]+1)/2*TG,(1-b[1])/2*TG])}
-  kg.lineCap='round';for(const[w,f]of[[16,'rgba(0,0,0,.05)'],[8,'rgba(0,0,0,.09)'],[3.4,'rgba(0,0,0,.2)'],[1.6,'rgba(255,255,255,.5)']]){kg.strokeStyle=f;kg.lineWidth=w;kg.beginPath();for(const[a,b,c,d]of L){kg.moveTo(a,b);kg.lineTo(c,d)}kg.stroke()}kt.needsUpdate=true}
+ function knicke(S,neu){if(S===lz&&!neu)return;kg.fillStyle='#808080';kg.fillRect(0,0,TG,TG);const L=[];for(const l of S)for(let i=0;i<l.p.length;i++){const a=l.p[i],b=l.p[(i+1)%l.p.length];L.push([(a[0]+1)/2*TG,(1-a[1])/2*TG,(b[0]+1)/2*TG,(1-b[1])/2*TG])}
+  kg.lineCap='round';for(const[w,f]of[[16,'rgba(0,0,0,.05)'],[8,'rgba(0,0,0,.09)'],[3.4,'rgba(0,0,0,.2)'],[1.6,'rgba(255,255,255,.5)']]){kg.strokeStyle=f;kg.lineWidth=w;kg.beginPath();for(const[a,b,c,d]of L){kg.moveTo(a,b);kg.lineTo(c,d)}kg.stroke()}if(LO){kg.save();kg.setTransform(TG/2,0,0,-TG/2,TG/2,TG/2);kg.lineJoin='round';for(const M of LO.M){kg.save();kg.transform(...M);kg.beginPath();Schnitt.weg(kg,LO.f);kg.restore();for(const[w,f]of[[.03,'rgba(0,0,0,.10)'],[.014,'rgba(0,0,0,.22)']]){kg.strokeStyle=f;kg.lineWidth=w;kg.stroke()}}kg.restore()}lz=S;kt.needsUpdate=true}
+ // Gestanzte Löcher: M = Abbildungen von der Lochform auf das Papier, f = Form. Leere Liste schließt alle
+ const lc=document.createElement('canvas');let lg=null,lt=null,LO=null,lz=null;
+ function loecher(M,f){if(!M||!M.length){if(mat.alphaMap){mat.alphaMap=null;mat.alphaTest=0;mat.needsUpdate=true}LO=null}else{if(!lg){lc.width=lc.height=TG;lg=lc.getContext('2d');lt=new THREE.CanvasTexture(lc);lt.anisotropy=8}LO={M,f};lg.setTransform(1,0,0,1,0,0);lg.fillStyle='#fff';lg.fillRect(0,0,TG,TG);lg.setTransform(TG/2,0,0,-TG/2,TG/2,TG/2);lg.fillStyle='#000';for(const m of M){lg.save();lg.transform(...m);lg.beginPath();Schnitt.weg(lg,f);lg.restore();lg.fill()}lt.needsUpdate=true;if(!mat.alphaMap){mat.alphaMap=lt;mat.alphaTest=.5;mat.needsUpdate=true}}if(lz)knicke(lz,true)}
  function papier(id){mat.map=tex(bild(id));mat.needsUpdate=true}
  function tusche(L,hoch,f){tu.visible=!!(L&&L.length);if(!tu.visible)return;const g=tc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,1024,1024);g.setTransform(1024/2.4,0,0,-1024/2.4,512,512);g.fillStyle=g.strokeStyle=f||'#1d1512';g.lineCap=g.lineJoin='round';
   for(const[a,...w]of L){if(a==='a'){const[x,y,r]=w;kreis(g,x,y,r);g.fillStyle='#fff';kreis(g,x-r*.3,y+r*.35,r*.3);g.fillStyle=f||'#1d1512'}
+   else if(a==='c'){f=w[0];g.fillStyle=f}
+   else if(a==='v'){g.beginPath();w.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fill()}
+   else if(a==='r'){const[x,y,b,h]=w;g.beginPath();g.rect(x-b/2,y-h/2,b,h);g.fill()}
+   else if(a==='p'){const[x,y,r]=w;kreis(g,x,y,r)}
+   else if(a==='e'){const[x,y,r]=w;g.fillStyle='#fff6e4';kreis(g,x,y,r);g.fillStyle='#1d1512';kreis(g,x,y,r*.6);g.fillStyle='#fff';kreis(g,x-r*.18,y+r*.22,r*.18);g.fillStyle=f||'#1d1512'}
    else if(a==='n'){const[x,y,r]=w;g.beginPath();g.moveTo(x-r,y+r*.55);g.quadraticCurveTo(x,y+r*.95,x+r,y+r*.55);g.quadraticCurveTo(x+r*.7,y-r*.4,x,y-r*.8);g.quadraticCurveTo(x-r*.7,y-r*.4,x-r,y+r*.55);g.fill()}
-   else{const[p,q,s]=w;for(let i=0;i<=24;i++){const t=i/24,u=1-t;kreis(g,u*u*p[0]+2*u*t*q[0]+t*t*s[0],u*u*p[1]+2*u*t*q[1]+t*t*s[1],.0125*(1-.75*t))}}}
+   else{const[p,q,s]=w;const N=90;for(let i=0;i<=N;i++){const t=i/N,u=1-t;kreis(g,u*u*p[0]+2*u*t*q[0]+t*t*s[0],u*u*p[1]+2*u*t*q[1]+t*t*s[1],a==='s2'?.011:.0125*(1-.75*t))}}}
   tt.needsUpdate=true;tu.position.z=hoch*dz+.004}
  // Kamera: Mitte (x,y) des Tisches liegt im Bild bei (px,py) in CSS-Punkten, eine Einheit ist e Punkte lang; neig = Blickwinkel in Grad
  const A={x:0,y:0,px:0,py:0,e:100,neig:9};
@@ -95,5 +106,5 @@ function bauen(cv){
  const v=new THREE.Vector3(),ra=new THREE.Raycaster(),v2=new THREE.Vector2(),eb=new THREE.Plane(new THREE.Vector3(0,0,1),0);
  const proj=(p,z=0)=>{v.set(p[0],p[1],z).project(cam);return[(v.x+1)/2*W,(1-v.y)/2*H]};
  const punkt=(x,y)=>{v2.set(x/W*2-1,1-y/H*2);ra.setFromCamera(v2,cam);ra.ray.intersectPlane(eb,v);return[v.x,v.y]};
- return{fluegel,neigung,ruhe,klapp,bieg,knicke,papier,tusche,groesse,blick,proj,punkt,modell,netz,boden,tu,tm,A,R,get dz(){return dz},malen(){R.render(sz,cam)},sz,cam}}
+ return{loecher,fluegel,neigung,ruhe,klapp,bieg,knicke,papier,tusche,groesse,blick,proj,punkt,modell,netz,boden,tu,tm,A,R,get dz(){return dz},malen(){R.render(sz,cam)},sz,cam}}
 return{bauen,bild,M,TG,zufall}})();
