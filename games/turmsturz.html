@@ -13,7 +13,7 @@
 <script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script><script src="../lib/rapier.min.js"></script>
 <script src="park-modelle.js?v=4"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=3"></script><script>window.IgelKern={HEDGE:{}}/* igel-welt.js fragt danach, gebraucht wird hier nur die Landschaft */</script><script src="igel-modelle.js?v=3"></script><script src="igel-welt.js?v=3"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen -->
-<script src="turmsturz-daten.js?v=6"></script><script src="turmsturz-kern.js?v=6"></script><script src="turmsturz-cel.js?v=1"></script><script src="turmsturz-welt.js?v=7"></script>
+<script src="turmsturz-daten.js?v=8"></script><script src="turmsturz-kern.js?v=8"></script><script src="turmsturz-cel.js?v=8"></script><script src="turmsturz-welt.js?v=8"></script>
 <style>
 html{--w:#8a4e28;--scrim:0;--lm-bar:#e9cb97;--lm-ink:#2a1606}
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#5f8f4a}
@@ -23,11 +23,12 @@ footer.bar{gap:10px;pointer-events:none}footer.bar .btn{pointer-events:auto}
 #greif{position:fixed;inset:0;z-index:1;touch-action:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}.gs>#gl{position:absolute;z-index:0}
 .ttl b{color:#fff6df;-webkit-text-stroke:5px #4a2510;paint-order:stroke fill;text-shadow:0 2px 0 #4a2510}
-/* Vier gleiche runde Knöpfe: heller Kalkstein, dunkles Zeichen */
+/* Knöpfe wie gezeichnet: Tuscherand, eine Schattenkante, dunkles Zeichen; überall gleich */
 header.bar{gap:8px!important}header.bar .ttl{flex:1;min-width:0;text-align:center}
-html[data-spiel=turmsturz] header.bar .btn:not(.gs-hilfe){flex:none;width:46px!important;min-width:46px!important;height:46px;min-height:46px!important;padding:0!important;font-size:0;border:0;border-radius:50%;color:#4a2c14;background:rgba(255,248,232,.92);box-shadow:0 2px 6px rgba(40,25,10,.28);text-shadow:none;display:grid;place-items:center}
-html[data-spiel=turmsturz] header.bar .btn.gs-hilfe{min-height:46px;height:46px;padding:0 18px;border:0;border-radius:23px;color:#4a2c14;background:rgba(255,248,232,.92);box-shadow:0 2px 6px rgba(40,25,10,.28);text-shadow:none}
-html[data-spiel=turmsturz] header.bar .btn:active{transform:scale(.93)}
+html[data-spiel=turmsturz] header.bar .btn:not(.gs-hilfe){flex:none;width:46px!important;min-width:46px!important;height:46px;min-height:46px!important;padding:0!important;font-size:0;border:2.5px solid var(--ti)!important;border-radius:50%;color:var(--ti);background:linear-gradient(#fff6de 0 62%,#f1dcae 62%);box-shadow:0 3px 0 var(--ti);text-shadow:none;display:grid;place-items:center}
+html[data-spiel=turmsturz] header.bar .btn.gs-hilfe{min-height:46px;height:46px;padding:0 18px;border:2.5px solid var(--ti)!important;border-radius:23px;color:var(--ti);background:linear-gradient(#fff6de 0 62%,#f1dcae 62%);box-shadow:0 3px 0 var(--ti);text-shadow:none}
+html[data-spiel=turmsturz] header.bar .btn:active{transform:translateY(3px);box-shadow:none}
+html[data-spiel=turmsturz]{--ti:#2a1826}
 header.bar .btn>svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 html[data-spiel=turmsturz] .btn .ar{margin:0;width:22px;height:22px}html[data-spiel=turmsturz] header.bar .btn:not(.gs-hilfe){position:relative}html[data-spiel=turmsturz] header.bar .btn>.ar{position:absolute!important;inset:0!important;margin:auto!important;transform:none!important}
 html[data-spiel=turmsturz] #hint .tipn{right:-5px;top:-5px}
@@ -38,15 +39,15 @@ body::before,body::after{content:"";position:fixed;left:0;right:0;height:9vh;bac
 /* Vorrat: links unter den Knöpfen, der nächste zuerst, Antippen tauscht */
 #vorrat{position:fixed;z-index:3;left:max(8px,env(safe-area-inset-left));top:calc(70px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:2px}#vorrat img{display:block;width:46px;height:46px;padding:5px;filter:drop-shadow(0 2px 2px rgba(30,15,5,.45));transition:opacity .3s,transform .3s;cursor:pointer}#vorrat img.weg{display:none}#vorrat img.da{padding:0}
 html.pcwide body>header.bar{position:fixed!important;top:0;left:0;right:0;flex-direction:row!important;margin:0!important;padding:14px 18px!important;border-radius:0!important;align-self:start}html.pcwide body>header.bar .ttl{order:0!important;margin:0!important;flex:1!important}
-#toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:5;width:max-content;max-width:min(88vw,400px);padding:11px 18px;border-radius:16px;background:#f6d6a2;color:#43200a;border:4px solid #8a4e28;font-weight:700;font-size:18px;line-height:1.3;text-align:center;text-wrap:balance;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
-html[data-spiel=turmsturz] .co-tip{background:#f6d6a2!important;color:#43200a!important;border:4px solid #8a4e28}
+#toast{position:fixed;left:50%;bottom:calc(34px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:5;width:max-content;max-width:min(88vw,400px);padding:11px 18px;border-radius:16px;background:#f6d6a2;color:#43200a;border:3px solid var(--ti,#2a1826);font-weight:700;font-size:18px;line-height:1.3;text-align:center;text-wrap:balance;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+html[data-spiel=turmsturz] .co-tip{background:#f6d6a2!important;color:#43200a!important;border:3px solid var(--ti,#2a1826)}
 #lade{position:fixed;inset:0;z-index:60;background:#5f8f4a;display:grid;place-items:center;transition:opacity .4s;pointer-events:none}#lade.weg{opacity:0}#lade i{width:210px;height:18px;border-radius:9px;background:#3d2410;overflow:hidden;box-shadow:0 0 0 3px #e9cb97}#lade i::before{content:"";display:block;height:100%;width:100%;background:#ffc93c;transform-origin:left;animation:lade 2.4s ease-out both}@keyframes lade{from{transform:scaleX(.05)}to{transform:scaleX(.92)}}
 .overlay{background:rgba(16,12,6,.35)}
-html[data-spiel=turmsturz] .box{background:linear-gradient(#fffdf8,#f5ecda);color:#3e2a16;color-scheme:light;border:3px solid var(--w)!important}
+html[data-spiel=turmsturz] .box{background:linear-gradient(#fffdf8,#f5ecda);color:#3e2a16;color-scheme:light;border:3px solid var(--ti)!important;box-shadow:0 6px 0 var(--ti)!important}
 .box h2{color:#4a2c12}
-html[data-spiel=turmsturz] .box .btn:not(.big){background:linear-gradient(#fffdf6,#f3e8d2);border:2px solid var(--w);border-radius:12px;color:#432a12;box-shadow:0 2px 0 var(--w)}
-html[data-spiel=turmsturz] :is(.gs-card.gs-play,.box .btn.big,.fp-go,.lm-me){color:#3a1c06!important;text-shadow:none!important;background:linear-gradient(#ffd766,#f9b52e)!important;border:0!important;border-radius:18px!important;box-shadow:0 3px 0 #c9811a,0 6px 14px rgba(40,20,5,.25)!important;filter:none}
-html[data-spiel=turmsturz] .gs-tri{background:#8a4e28!important;box-shadow:none}
+html[data-spiel=turmsturz] .box .btn:not(.big){background:linear-gradient(#fff6de 0 60%,#f1dcae 60%);border:3px solid var(--ti);border-radius:18px;color:var(--ti);box-shadow:0 4px 0 var(--ti)}
+html[data-spiel=turmsturz] :is(.gs-card.gs-play,.box .btn.big,.fp-go,.lm-me){color:#3a1c06!important;text-shadow:none!important;background:linear-gradient(#ffd34a 0 60%,#f7ae22 60%)!important;border:3px solid var(--ti)!important;border-radius:18px!important;box-shadow:0 4px 0 var(--ti)!important;filter:none}
+html[data-spiel=turmsturz] .gs-tri{background:var(--ti)!important;box-shadow:none}
 .box .stars{display:flex;justify-content:center;gap:6px;margin:-4px 0 6px}.box .stars i{display:inline-block;width:58px;height:58px;transform:scale(0);background:url(../art/igel/stern-grau.webp) center/contain no-repeat!important;-webkit-background-clip:border-box!important;background-clip:border-box!important}.box .stars i.on{background-image:url(../art/igel/stern.webp)!important}.box .stars i.show{animation:star .5s cubic-bezier(.2,1.6,.4,1) forwards}.box .stars i:nth-child(2){width:70px;height:70px;margin-top:-12px}
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 .gs-szene h2{display:none}.gs-szene .gs-in{justify-content:flex-end!important;flex:1;padding-bottom:calc(26px + env(safe-area-inset-bottom))!important}.gs-szene .gs-weg{color:#fffaf0!important;text-shadow:0 1px 2px #1c3310,0 0 5px #1c3310,0 0 9px rgba(28,51,16,.8)!important}.gs-szene .gs-weg i{color:#fffaf0!important;filter:drop-shadow(0 1px 2px #1c3310) drop-shadow(0 0 3px #1c3310)}
@@ -61,6 +62,6 @@ html[data-spiel=turmsturz] .gs-tri{background:#8a4e28!important;box-shadow:none}
 <div id="toast" role="status"></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i></i><i></i><i></i></div><h2 id="wint">Geschafft!</h2><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 <div class="overlay" id="lose" hidden><div class="box"><h2>Fast!</h2><div class="row"><button class="btn" id="lmap">Karte</button><button class="btn big" id="retry">Nochmal</button></div></div></div>
-<script src="turmsturz.js?v=6"></script>
+<script src="turmsturz.js?v=8"></script>
 </body>
 </html>
