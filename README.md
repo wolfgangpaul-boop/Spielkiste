@@ -1,6 +1,6 @@
 # Spielkiste
 
-Kleine Spiele in einer Web-App: Pfeilwege, Farbröhrchen, Kugelwirbel (Flipper), Steinschlag, Blockregen, Perlenpfad, Bilderpuzzle, Malen nach Zahlen, Murmelbahn, Laternenfest, Sudoku, Igelschleuder, Bienenhof, Wortgarten, Leuchtturmhafen, Happs, Minigolf, Golf, Pfotenpark, Schachmeister und Origami.
+Kleine Spiele in einer Web-App: Pfeilwege, Farbröhrchen, Kugelwirbel (Flipper), Steinschlag, Blockregen, Perlenpfad, Bilderpuzzle, Malen nach Zahlen, Murmelbahn, Laternenfest, Sudoku, Igelschleuder, Bienenhof, Wortgarten, Leuchtturmhafen, Happs, Minigolf, Golf, Pfotenpark, Schachmeister, Origami und Weltkonzern.
 
 Auf dem iPhone in Safari öffnen, dann **Teilen → Zum Home-Bildschirm**. Danach startet die Spielkiste wie eine eigene App im Vollbild und funktioniert auch offline.
 
@@ -60,7 +60,7 @@ Bilderpuzzle und Malen nach Zahlen haben ihre eigene Startseite (`#home`), Block
 ## Origami (`games/origami.html`)
 `origami-kern.js` rechnet das Falten (Papier als Lagen aus Vielecken), `origami-figuren.js` kennt die 24 Figuren Schritt für Schritt, `origami-schnitt.js` erzeugt die Lochmuster (falten, stanzen, auffalten) aus einer Zahl, `origami-papier.js` zeigt das Papier in 3D und malt die Muster, `origami-daten.js` = Formen der Levelkarte und Vorrat, `origami.js` = Ablauf und Menüs. Gärten und Bretter sind in Blender gerendert, Papier und Klänge sind gerechnet, alles eigene Arbeit. Die zwei Musikstücke kommen aus Gemini.
 
-## Weltkonzern (`games/weltkonzern.html`, Beta, nirgends verlinkt)
+## Weltkonzern (`games/weltkonzern.html`)
 Der Anfang: ein Limostand vor der Schule, dann Freibad, Supermarkt mit Rad und Bahnhof. Danach die Stadt mit Fabrik, Lieferwagen, Kino, Riesenrad, Hotel, Stadion und sechs Forschungen (`FORSCHUNG`). `weltkonzern-dorf-kern.js` rechnet (Schritte und Preise in `SCHRITTE`), `weltkonzern-dorf-bild.js` zeichnet, `weltkonzern-dorf.js` steuert Ablauf, Bedienung und Klänge.
 
 Hinter der Stadtgrenze geht es in sechs Kreisen weiter hinaus: Umland, Land, Nachbarn, Kontinent, Erde, Mond, danach mit der nächsten Firma von vorn. `weltkonzern-erde-kern.js` rechnet (Kreise und Preise in `KREIS`, was wann dazukommt in `NEUES`), `weltkonzern-erde-bild.js` zeichnet Kugel, Karten und Fahrzeuge, `weltkonzern-erde.js` steuert Schilder, Leiste und Blätter. Der Heimatort ist frei wählbar, ein eigener Standort wird nur auf Wunsch abgefragt und bleibt auf dem Gerät. Zum Prüfen startet `weltkonzern.html#umland`, `#land`, `#nachbarn`, `#kontinent`, `#erde` oder `#mond` einen Probestand, der nie gespeichert wird.
