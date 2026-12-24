@@ -1,4 +1,4 @@
-// Weltkonzern (Probe): das Bild. Straße und Stadt sind eine einzige Szene, die Kamera steigt nur höher.
+// Weltkonzern (Beta): das Bild. Straße und Stadt sind eine einzige Szene, die Kamera steigt nur höher.
 // Achsen: x nach rechts unten, z nach links unten, y nach oben. Die Kamera schaut immer aus derselben Richtung,
 // darum haben Häuser nur die beiden sichtbaren Wände.
 (()=>{
@@ -12,10 +12,13 @@ const cam=new T.PerspectiveCamera(22,1,5,900);
 
 // ---------- Werkstoff ----------
 // Farbe je Ecke; Alpha sagt, was es ist: 1 fest, 0.5 bekommt die Farbe der Kopie, 0 ist ein Fenster und leuchtet nachts
-const U={uR:{value:80},uN:{value:0}};
-function stoff(welle,o={}){const m=new T.MeshLambertMaterial({vertexColors:true,...o});m.onBeforeCompile=q=>{q.uniforms.uR=U.uR;q.uniforms.uN=U.uN;
- q.vertexShader=(welle?WELLE:'')+q.vertexShader.replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(color.a>.25&&color.a<.75)vColor.rgb*=sqrt(instanceColor.rgb);\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n'+(welle?'transformed.y*=hub(mitte);':''));
- q.fragmentShader='uniform float uN;\n'+q.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb*vColor.rgb;').replace('#include <opaque_fragment>','if(vColor.a<.25){outgoingLight+=vec3(1.,.68,.26)*uN*1.7;}\n#include <opaque_fragment>')};
+const U={uR:{value:80},uN:{value:0},uQ:{value:0},uP:{value:Array.from({length:9},()=>WK.vier())}};
+// Bildsprache: je weiter draußen, desto ruhiger und heller die Welt. Nur das eigene Gebiet (uP: Mitte, Radius) behält volle Farbe und wächst mit dem Ausbau
+const REVIER='uniform float uQ;uniform vec4 uP[9];\nfloat rev(vec2 p){float m=0.;for(int i=0;i<9;i++){vec4 q=uP[i];if(q.z>1.)m=max(m,1.-smoothstep(.8,1.,length(p-q.xy)/q.z));}return m;}\nvec3 ruhig(vec3 c,float o,float gold){float l=dot(c,vec3(.3,.55,.15));float wa=smoothstep(.04,.16,c.b-c.r*1.3);vec3 h=mix(mix(vec3(l),c,.5)*.78+vec3(.2,.215,.125),mix(c,vec3(.2,.56,.74),.45),wa);vec3 e=mix(c,vec3(1.,.66,.1)*(.35+l*1.1),gold);return mix(c,mix(h,e,o),uQ);}\n';
+const mitRevier=q=>{q.uniforms.uQ=U.uQ;q.uniforms.uP=U.uP};
+function stoff(welle,o={}){const m=new T.MeshLambertMaterial({vertexColors:true,...o});m.onBeforeCompile=q=>{q.uniforms.uR=U.uR;q.uniforms.uN=U.uN;if(welle)mitRevier(q);
+ q.vertexShader=(welle?WELLE+REVIER+'varying float vO;\n':'')+q.vertexShader.replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(color.a>.25&&color.a<.75)vColor.rgb*=sqrt(instanceColor.rgb);\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n'+(welle?'transformed.y*=hub(mitte);vO=rev(mitte);':''));
+ q.fragmentShader='uniform float uN;\n'+(welle?REVIER+'varying float vO;\n':'')+q.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb*vColor.rgb;'+(welle?'diffuseColor.rgb=ruhig(diffuseColor.rgb,vO,0.);':'')).replace('#include <opaque_fragment>','if(vColor.a<.25){outgoingLight+=vec3(1.,.68,.26)*uN*1.7;}\n#include <opaque_fragment>')};
  m.customProgramCacheKey=()=>'wk'+(welle?1:0);return m}
 const WELLE='uniform float uR;attribute vec2 mitte;\nfloat hub(vec2 p){float k=clamp((uR-length(p+vec2(8.)))/14.,0.,1.);float e=k-1.;return k<=0.?.001:1.+e*e*(2.2*e+1.2);}\n';
 const MAT=stoff(false),VORN=stoff(false,{polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-90000}),STADT=stoff(true),TIEFE=new T.ShaderMaterial({uniforms:{uR:U.uR},vertexShader:WELLE+'void main(){vec3 p=position;p.y*=hub(mitte);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(1.);}',side:T.DoubleSide});
@@ -149,20 +152,20 @@ for(let q=0;q<260;q++){const i=(RD(-9,9)|0),j=(RD(-9,9)|0),x=i*BL,z=j*BL;if(!beb
 // Jahrmarkt: Zelte und Buden (das Riesenrad dreht sich und steht extra)
 {const b=chunk(60,-20);const zelt=(x,z,r,h,c)=>{b.o=[x,z];b.rohr(x,0,z,r,h*.5,'#fff6e2',{n:12});b.form(new T.ConeGeometry(r*1.120,h*.8,12),x,h*.9,z,c);b.kugel(x,h*1.350,z,.4,'#ffd21f');flaechen.push([x,z,r*1.700,r*1.700])};zelt(49,-30,5.500,8,'#e2483a');zelt(50,-10,4,6,'#4fa3ea');zelt(73,-6.500,3.500,5,'#ffb52e');for(const[x,z,c]of[[60,-6,'#ff7a5a'],[64.500,-6,'#ffd21f'],[45.500,-19,'#5bb35a'],[60,-34.500,'#ff7a5a'],[74,-33,'#4fa3ea']]){b.kiste(x,0,z,3,2,2.400,'#fff6e2');b.vier([x-1.800,2,z+2],[x+1.800,2,z+2],[x+1.800,3,z-1.300],[x-1.800,3,z-1.300],c)}for(const[x,z]of[[44,-36],[77,-12],[55,-4],[70,-36]])baum(b,x,z,1.200)}
 const UMLAND={a:[375,163],b:[99,339],c:[-354,-113],d:[-177,-389]};
-for(const k in UMLAND){const[cx,cz]=UMLAND[k],b=new Bau(),n0=flaechen.length;for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const x=cx+i*13+RD(-2,2),z=cz+j*13+RD(-2,2),d=Math.hypot(i,j)+RD(-.6,.6);if(d>4.400||Math.abs(i)<1&&Math.abs(j)<1)continue;if(d>3.400&&Z()<.5)baum(b,x,z,RD(1.500,2.400));else haus(b,x,z,RD(5.500,8),RD(5,7),d<2?2+(Z()*2|0):1+(Z()*2|0),{ab:2.600})}
- b.o=[cx,cz];const kx=cx-13,kz=cz;b.kiste(kx,0,kz,6,15,6,'#fbf6ea');b.kegel(kx,15,kz,5,11,'#48818a',4);flaechen.length=n0;teile['u'+k]=b}
+for(const k in UMLAND){const[cx,cz]=UMLAND[k],b=new Bau(),n0=flaechen.length;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const x=cx+i*21+RD(-3,3),z=cz+j*21+RD(-3,3),d=Math.hypot(i,j)+RD(-.5,.5);if(d>3.300||Math.abs(i)<1&&Math.abs(j)<1)continue;if(d>2.600&&Z()<.6)baum(b,x,z,RD(3,4.500));else haus(b,x,z,RD(9,12),RD(8,11),d<2?4:2+(Z()*2|0),{ab:3.500})}
+ b.o=[cx,cz];const kx=cx-24,kz=cz-4;b.kiste(kx,0,kz,9,24,9,'#fbf6ea');b.kegel(kx,24,kz,7.500,17,'#48818a',4);flaechen.length=n0;teile['u'+k]=b}
 for(const k in teile){const m=teile[k].netz(STADT);m.customDepthMaterial=TIEFE;m.frustumCulled=true;sz.add(m)}
 
 // ---------- Boden: großes Bild für die Stadt, scharfes für die Straße, Land als Rechenbild ----------
 // Nachts leuchten die Straßen
-function bodenStoff(t){const m=new T.MeshLambertMaterial({map:t,transparent:true,depthWrite:false});m.onBeforeCompile=q=>{q.uniforms.uN=U.uN;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xz;');q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vP;uniform float uN;').replace('#include <opaque_fragment>','vec2 g=abs(mod(vP+10.,20.)-10.);float fl=100.-.28*(vP.y+20.)+6.*sin(vP.y/28.);float gw=(exp(-g.x*.42)*(.25+1.5*exp(-g.y*.5))+exp(-g.y*.42)*(.25+1.5*exp(-g.x*.5)))*smoothstep(215.,150.,length(vP+8.))*smoothstep(9.,20.,abs(vP.x-fl));outgoingLight+=vec3(1.,.55,.17)*gw*uN*.42;\n#include <opaque_fragment>')};return m}
+function bodenStoff(t){const m=new T.MeshLambertMaterial({map:t,transparent:true,depthWrite:false});m.onBeforeCompile=q=>{mitRevier(q);q.uniforms.uN=U.uN;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=(modelMatrix*vec4(position,1.)).xz;');q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vP;uniform float uN;'+REVIER).replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=ruhig(diffuseColor.rgb,rev(vP),.4);').replace('#include <opaque_fragment>','vec2 g=abs(mod(vP+10.,20.)-10.);float fl=100.-.28*(vP.y+20.)+6.*sin(vP.y/28.);float gw=(exp(-g.x*.42)*(.25+1.5*exp(-g.y*.5))+exp(-g.y*.42)*(.25+1.5*exp(-g.x*.5)))*smoothstep(215.,150.,length(vP+8.))*smoothstep(9.,20.,abs(vP.x-fl));outgoingLight+=vec3(1.,.55,.17)*gw*uN*.42;\n#include <opaque_fragment>')};return m}
 function bild(px,x0,z0,b,fein,weich){const c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');malBoden(x,px/b,x0,z0,fein);x.globalCompositeOperation='destination-in';const m=px/2;if(weich==='rund'){const g=x.createRadialGradient(m,m,m*.86,m,m,m*.99);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,px,px)}else{for(const[a,b2]of[[0,1],[1,0]]){const g=x.createLinearGradient(0,0,a*px,b2*px);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.04,'#000');g.addColorStop(.96,'#000');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,px,px)}}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const o=new T.Mesh(new T.PlaneGeometry(b,b).rotateX(-Math.PI/2),bodenStoff(t));o.position.set(x0+b/2,0,z0+b/2);o.receiveShadow=true;return o}
 const boden=bild(2048,-240,-240,480,false,'rund');boden.position.y=0;boden.renderOrder=-3;
 const nahB=bild(2048,-48,-48,76,true,'eckig');nahB.position.y=.01;nahB.renderOrder=-2;
 const RAUSCH='float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return nn(p)*.5+nn(p*2.1+7.)*.3+nn(p*4.3+3.)*.2;}\n';
-const lm=new T.MeshLambertMaterial({color:0xffffff});lm.onBeforeCompile=q=>{q.uniforms.uN=U.uN;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position.xz;');
- q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vP;uniform float uN;'+RAUSCH).replace('#include <color_fragment>',`
+const lm=new T.MeshLambertMaterial({color:0xffffff});lm.onBeforeCompile=q=>{mitRevier(q);q.uniforms.uN=U.uN;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position.xz;');
+ q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vP;uniform float uN;'+REVIER+RAUSCH).replace('#include <color_fragment>',`
  float r=length(vP);vec3 wi=vec3(.305,.53,.105);
  vec2 g=vP+18.*vec2(nn(vP*.012),nn(vP*.012+9.));float w=.35*floor(nn(vP*.0016)*4.);mat2 M=mat2(cos(w),-sin(w),sin(w),cos(w));g=M*g;vec2 z=vec2(58.,36.),id=floor(g/z),f=fract(g/z);id.x+=step(.5,hh(id.yy))*.37;
  float h=hh(id+3.1);vec3 c=h<.3?vec3(.36,.56,.12):h<.5?vec3(.62,.55,.16):h<.66?vec3(.24,.45,.10):h<.8?vec3(.74,.62,.24):h<.9?vec3(.42,.27,.13):vec3(.45,.62,.17);
@@ -170,11 +173,12 @@ const lm=new T.MeshLambertMaterial({color:0xffffff});lm.onBeforeCompile=q=>{q.un
  vec3 L=mix(wi,c,smoothstep(205.,265.,r+30.*nn(vP*.03)));
  float wa=smoothstep(.56,.6,fb(vP*.0042+2.))*smoothstep(230.,300.,r);L=mix(L,vec3(.075,.2,.06)*(.75+.6*nn(vP*.14)),wa);
  float fl=abs(vP.x-(100.-.28*(vP.y+20.)+6.*sin(vP.y/28.)+smoothstep(200.,700.,abs(vP.y))*160.*sin(vP.y/330.)));L=mix(L,vec3(.62,.55,.3),(1.-smoothstep(9.,12.,fl)));L=mix(L,vec3(.045,.29,.55),1.-smoothstep(8.,9.,fl));
+ L=mix(L,mix(wi*1.15,L,.5),uQ*(1.-smoothstep(.0,.02,L.b-L.g)));
  // Landstraßen und Dörfer
  float st=min(abs(vP.x+vP.y*.25+30.*sin(vP.y*.006)),abs(vP.y-vP.x*.35+40.*sin(vP.x*.005)));L=mix(L,vec3(.5,.5,.52),(1.-smoothstep(1.6,2.6,st))*smoothstep(215.,235.,r)*(1.-uN*.5));
  vec2 dz=vP/330.,di=floor(dz);vec2 dm=(di+.25+.5*vec2(hh(di),hh(di+5.)))*330.;float dr=length(vP-dm),dg=26.+34.*hh(di+8.);float da=(1.-smoothstep(dg*.6,dg,dr+14.*nn(vP*.08)))*smoothstep(300.,380.,r)*step(.35,hh(di+2.))*step(12.,fl);
  vec2 hz=floor(vP/6.5),hf=fract(vP/6.5);float ho=hh(hz);vec3 hc=ho<.4?vec3(.6,.13,.06):ho<.6?vec3(.42,.12,.07):ho<.75?vec3(.8,.72,.58):vec3(.25,.42,.1);float hq=step(.14,hf.x)*step(hf.x,.8)*step(.18,hf.y)*step(hf.y,.78);L=mix(L,mix(vec3(.55,.5,.42),hc,hq),da);
- diffuseColor.rgb*=L;float licht=uN*(da*hq*step(.45,ho)*2.6+(1.-smoothstep(.8,3.,st))*step(300.,r)*.5);`).replace('#include <opaque_fragment>','outgoingLight+=vec3(1.,.62,.24)*licht;\n#include <opaque_fragment>')};
+ diffuseColor.rgb*=ruhig(L,rev(vP),.5);float licht=uN*(da*hq*step(.45,ho)*2.6+(1.-smoothstep(.8,3.,st))*step(300.,r)*.5);`).replace('#include <opaque_fragment>','outgoingLight+=vec3(1.,.62,.24)*licht;\n#include <opaque_fragment>')};
 const land=new T.Mesh(new T.PlaneGeometry(24000,24000).rotateX(-Math.PI/2),lm);land.position.y=-.05;land.renderOrder=-4;sz.add(land,boden,nahB);
 // Landstraßen zu den Städtchen
 for(const k in UMLAND){const p=WK.STUFE[2].orte[k].weg,P=[];for(let i=1;i<p.length;i++)for(let t=0;t<=20;t++){const q=[mix(p[i-1][0],p[i][0],t/20),mix(p[i-1][1],p[i][1],t/20)];if(Math.hypot(q[0],q[1])>165)P.push(q)}const g=bandGeo(P,9),o=new T.Mesh(g,new T.MeshLambertMaterial({color:'#8d929e'}));o.position.y=.03;o.renderOrder=-1;o.receiveShadow=true;sz.add(o)}
@@ -222,8 +226,8 @@ const fleck=(x,z,w,d=w)=>{if(nS>=420)return;Q.identity();V.set(x,.05,z);SK.set(w
 const ORT={schule:{stand:[-9,3.800],dreh:0,schl:[-7.300,3.700,1,0],her:[[-9,13],[-10.500,13]],hin:[[-19,3],[-2.500,14],[-14,8]],pin:4.800},
  bad:{stand:[3.900,-14],dreh:0,schl:[5.800,-14,.35,.94],her:[[6.500,-6],[9,-6.500]],hin:[[3,-17],[17,-7],[9,-6.500]],pin:4.800},
  bahnhof:{stand:[-23.900,-27],dreh:0,schl:[-25.700,-27,-1,.12],her:[[-25,-35.500],[-29,-35.500],[-22.500,-34]],hin:[[-37,-22.500],[-22.500,-19],[-34,-28]],pin:4.800},
- markt:{stand:[43.500,-20],gross:1,schl:[46,-20,1,0],her:[],hin:[],pin:12},stadion:{stand:[-43.300,20],gross:1,her:[],hin:[],pin:12},buero:{stand:[-43.500,-84],gross:1,her:[],hin:[],pin:12},
- ...Object.fromEntries(Object.entries(UMLAND).map(([k,p])=>[k,{stand:[p[0]+4,p[1]+4],gross:9,her:[],hin:[],pin:44}])),stadt:{stand:[-8,-8],pin:60},fluss:{stand:[40,80],pin:14,werk:1},bahn:{stand:[20,-60],pin:14,werk:1},kueche:{stand:[5.500,9],pin:5.500},strasse:{stand:[-8,-6],pin:20}};
+ markt:{stand:[43.500,-20],gross:5.200,schl:[46,-20,1,0],her:[],hin:[],pin:21},stadion:{stand:[-43.300,20],gross:5.200,her:[],hin:[],pin:21},buero:{stand:[-43.500,-84],gross:5.200,her:[],hin:[],pin:21},
+ ...Object.fromEntries(Object.entries(UMLAND).map(([k,p])=>[k,{stand:[p[0]+4,p[1]+4],gross:15,her:[],hin:[],pin:62}])),stadt:{stand:[-8,-8],pin:60},fluss:{stand:[40,80],pin:14,werk:1},bahn:{stand:[20,-60],pin:14,werk:1},kueche:{stand:[5.500,9],pin:5.500},strasse:{stand:[-8,-6],pin:20}};
 const staende={};
 const plus=g=>{g.plus=[ausbau1,ausbau2,ausbau3].map(b=>{const m=b.netz(MAT);m.visible=false;g.add(m);return m})};
 const ausbauBild=(g,n)=>g.plus&&g.plus.forEach((m,i)=>m.visible=n>=[4,7,10][i]);
@@ -279,7 +283,7 @@ for(const[h,s,o]of[[900,2600,.6],[1900,5200,.85],[3800,11000,1]]){const m=new T.
 // ---------- Takt ----------
 let zeit=0,zugT=99,s=null;const bereitS=new Set();
 const TAG={h:new T.Color(0xe6f2ff),g:new T.Color(0xc2a878),s:new T.Color(0xffeccb)},AB={h:new T.Color(0x5a6fc0),g:new T.Color(0x2c2a50),s:new T.Color(0x8f9be8)};
-function takt(st,dt){s=st;zeit+=dt;
+function takt(st,dt){s=st;zeit+=dt;gebiet(dt);
  if(kt<1){kt=Math.min(1,kt+dt/kd);const k=kd>2.500?kt*kt*kt*(kt*(kt*6-15)+10):glatt(kt);blick.w=Math.exp(mix(Math.log(von.w),Math.log(nach.w),k));/* Schwenk im Takt der Höhe, sonst rutscht der Boden weg */const q=von.w===nach.w?k:(blick.w-von.w)/(nach.w-von.w);blick.x=mix(von.x,nach.x,q);blick.z=mix(von.z,nach.z,q);blick.n=mix(von.n,nach.n,k);if(kt===1&&kf){const f=kf;kf=null;f()}}
  const d=stelle();const H=cam.position.y;
  if(H<9000){const zr=Math.max(blick.w*.9,40);const zR=kt<1?Math.min(700,zr):blick.w>90?Math.min(blick.w>300?700:420,U.uR.value+dt*150):0;if(U.uR.value<zR){U.uR.value=zR;if(zR<240&&(takt.n=(takt.n||0)+1)%3===0)schatten()}land.visible=blick.w>70;schattenRahmen(blick.w);so.target.position.set(kl(blick.x,-60,60),0,kl(blick.z,-60,60));so.position.set(so.target.position.x-120,250,so.target.position.z+150);so.target.updateMatrixWorld()}
@@ -304,7 +308,7 @@ function takt(st,dt){s=st;zeit+=dt;
  for(const k in strecken){const e=strecken[k];e.t+=dt;e.m.uniforms.t.value=zeit;e.m.uniforms.k.value=glatt(kl(e.t/1.300))}
  schat.count=nS;schat.instanceMatrix.needsUpdate=true}
 const wg=[[],[],[]];
-function wagenBild(q,dt){const L=wg[q.i];q.wagen.forEach((w,i)=>{let g=L[i];if(!g){g=new T.Group();if(q.i){const m=lieferwagen.netz(VORN,false);g.add(m);g.s=q.i===2?10:3.300}else{const m=karre.netz(MAT,false),f=ladung.netz(MAT,false);g.add(m,f);g.f=f;g.s=1.150;g.p=person(0,0);g.p.hemd=new T.Color(['#4ba524','#1f5fae','#cf2f1d'][i%3]);g.p.g=1.050;const pm=new T.InstancedMesh(leute.geometry,MAT,1);pm.setMatrixAt(0,new T.Matrix4());pm.setColorAt(0,g.p.hemd);pm.frustumCulled=false;pm.position.set(1.700,0,0);g.add(pm);g.pm=pm}sz.add(g);L[i]=g;g.w=0;g.x=null}
+function wagenBild(q,dt){const L=wg[q.i];q.wagen.forEach((w,i)=>{let g=L[i];if(!g){g=new T.Group();if(q.i){const m=lieferwagen.netz(VORN,false);g.add(m);g.s=q.i===2?15:4.400}else{const m=karre.netz(MAT,false),f=ladung.netz(MAT,false);g.add(m,f);g.f=f;g.s=1.150;g.p=person(0,0);g.p.hemd=new T.Color(['#4ba524','#1f5fae','#cf2f1d'][i%3]);g.p.g=1.050;const pm=new T.InstancedMesh(leute.geometry,MAT,1);pm.setMatrixAt(0,new T.Matrix4());pm.setColorAt(0,g.p.hemd);pm.frustumCulled=false;pm.position.set(1.700,0,0);g.add(pm);g.pm=pm}sz.add(g);L[i]=g;g.w=0;g.x=null}
   const p=w.ziel?WK.pfad(q,w.ziel):WK.pfad(q,Object.keys(q.o)[q.i?0:0]);let o=auf(p,w.d);const spur=q.i===2?4:q.i?1.900:.85;let W=o.w;if(w.z==='zurueck')W+=Math.PI;const rx=Math.sin(W),rz=Math.cos(W);let x=o.x+rx*spur,z=o.z+rz*spur;
   if(w.z==='heim'||w.z==='laden'){if(q.i===2){x=o.x;z=o.z}else if(q.i){x=o.x-2;z=o.z+8-i*9;W=Math.PI/2}else{x=2.700+0;z=11.500-i*2.500;W=Math.PI}}
   if(g.x===null){g.x=x;g.z=z;g.w=W}const f=Math.min(1,dt*9);g.x+=(x-g.x)*f;g.z+=(z-g.z)*f;let e=W-g.w;e=Math.atan2(Math.sin(e),Math.cos(e));g.w+=e*Math.min(1,dt*8);const l=w.z==='hin'||w.z==='zurueck';g.position.set(g.x,l&&q.i?Math.abs(Math.sin(zeit*11+i))*.12:0,g.z);g.rotation.y=g.w;g.scale.setScalar(g.s);if(g.f)g.f.visible=w.last>0;if(g.pm)g.pm.position.y=l?Math.abs(Math.sin(zeit*10+i))*.15:0;g.visible=q.i===2?w.z!=='heim'&&w.z!=='laden':blick.w<400&&!(q.i===0&&blick.w>150&&false);fleck(g.x,g.z,q.i===2?0:q.i?11:3.400,q.i===2?0:q.i?9:3)})}
@@ -313,5 +317,8 @@ function zeigStand(k,sofort){const e=staende[k];if(!e)return;e.g.visible=true;e.
 const malen=()=>ren.render(sz,cam);
 // Ausbau: der Stand hüpft, wird größer und bekommt neue Teile
 function wachs(k,n,sofort){const e=staende[k];if(!e||!e.plus&&!e.g.plus)return;ausbauBild(e.g,n);if(!sofort){e.t=.45;schatten()}}
+// Eigenes Gebiet: Straße, Werk und jeder Platz, größer mit jeder Stufe
+const ziele=()=>{const L=[];if(!s)return L;const u=s.st.length>2;L.push([-8,-8,u?222:46]);const q=s.st[1];if(q&&!u){if(q.werk)L.push([...ORT[q.werk].stand,26]);for(const k in q.o)if(q.o[k].n)L.push([...ORT[k].stand,18+q.o[k].n*3.400])}if(u)for(const k in s.st[2].o){const n=s.st[2].o[k].n;if(n)L.push([UMLAND[k][0],UMLAND[k][1],58+n*7])}return L};
+function gebiet(dt){U.uQ.value=glatt(kl((blick.w-48)/90));const L=ziele();U.uP.value.forEach((p,i)=>{const z=L[i];if(!z){p.z=0;return}if(p.x!==z[0]||p.y!==z[1]){p.x=z[0];p.y=z[1];p.z=dt>.02&&i?1:z[2]}p.z+=(z[2]-p.z)*Math.min(1,dt*4)})}
 window.WW={wachs,modell,ausbauBild,staende,M:MAT,takt,malen,fahr,blick,schirm,groesse,ORT,zeigStand,strecke,strecken,kunde,gekauft,regal,U,ren,cam,schatten,puff,stelle,get faehrt(){return kt<1},leer(){for(const k in schlangen)schlangen[k].length=0}};
 })();
