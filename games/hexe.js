@@ -9,7 +9,7 @@ const SP='spielkiste.hexe';
 const probe={'#mitte':1,'#spaet':2}[location.hash]||0;
 let s=null;try{if(!probe)s=JSON.parse(localStorage.getItem(SP))}catch(e){}
 if(!s||s.v!==1)s=K.neu();else s=Object.assign(K.neu(),s);
-if(probe){const viel=(o,n)=>{for(const k of o)s.kraut[k]=n,s.fund[k]=1};s.tut=9;s.verkauft=s.verdient=60;s.geld=probe>1?90000:900;s.zonen=probe>1?{tief:1,moor:1,berg:1}:{tief:1};viel(probe>1?Object.keys(KRAUT):['klee','mohn','pilz','glocke','wurz'],probe>1?60:14);for(const t in TRANK)if(TRANK[t].z.every(k=>s.fund[k])){s.rez[t]=1;s.trank[t]=probe>1?9:2}s.stufe=probe>1?{korb:4,besen:3,kessel:4,loeffel:3,theke:4,rabe:0,katze:3}:{korb:2,besen:1,kessel:1,theke:1};if(probe>1)for(const[i,k]of Object.keys(STUBE).entries()){if(i<9)s.stube[k]=i%3}s.letzt='kicher'}
+if(probe){const viel=(o,n)=>{for(const k of o)s.kraut[k]=n,s.fund[k]=1};s.tut=9;s.verkauft=s.verdient=probe>1?400:80;s.geld=probe>1?90000:900;s.zonen=probe>1?{tief:1,moor:1,berg:1}:{tief:1};viel(probe>1?Object.keys(KRAUT):['klee','mohn','pilz','glocke','wurz'],probe>1?60:14);for(const t in TRANK)if(TRANK[t].z.every(k=>s.fund[k])){s.rez[t]=1;s.trank[t]=probe>1?9:2}s.stufe=probe>1?{korb:4,besen:3,kessel:4,loeffel:3,theke:4,rabe:0,katze:3}:{korb:2,besen:1,kessel:1,theke:1};if(probe>1)for(const[i,k]of Object.keys(STUBE).entries()){if(i<9)s.stube[k]=i%3}s.letzt='kicher'}
 const store=()=>{if(probe||!s)return;s.z=Date.now();try{localStorage.setItem(SP,JSON.stringify(s))}catch(e){}};
 // Rang und Bestenliste der Spielkiste kommen erst, wenn das Spiel auf die Startseite darf
 
@@ -34,7 +34,7 @@ const BILDER=()=>[...Object.keys(KRAUT).map(k=>['kr'+k,H.KRAUT[k]]),...Object.ke
  ...Object.keys(STUBE).flatMap(k=>[0,1,2].map(v=>['mo'+k+v,k==='tapete'?b=>{const c=[0x8a5a9c,0x3f7a58,0x2f3f7a][v],d=[0xc79ad8,0x7fc096,0xffd96a][v];b.zyl(5,5,34,c,-8,0,0,{n:16});b.box(18,32,1.500,c,2,1,3,{r:.3,v:.1});for(const[x,y]of[[-2,8],[5,14],[-2,20],[5,27]])b.kugel(1.900,d,x,y,4,{n:9,sz:.4,v:0})}:H.MOEBEL[k](v),{rx:k==='teppich'?1:k==='bild'?0:.25,ry:k==='bild'?.15:.3}]))];
 
 // ---------- Zustand der Oberfläche ----------
-let modus='start',mix=null,blatt=null,kette=0,ketteT=0,sagT=0,warte=0,sternT=40,sag0='',handT=0,nav=0,cw=0,ch=0;
+let handK=null,modus='start',mix=null,blatt=null,kette=0,ketteT=0,sagT=0,warte=0,sternT=40,sag0='',handT=0,nav=0,cw=0,ch=0;
 const later=[],spaeter=(f,t)=>later.push([f,t]);
 function sag(t,l=4.2){if(sag0===t&&sagT>0)return;sag0=t;sagT=l;$('kat').innerHTML=ic('katze',84)+`<p>${t}</p>`;$('kat').classList.add('an')}
 function ruf(sym,a,b=''){const e=$('ruf');e.innerHTML=(sym?ic(sym,150):'')+`<b>${a}</b>${b?`<span>${b}</span>`:''}`;e.classList.remove('an');void e.offsetWidth;e.classList.add('an')}
@@ -43,20 +43,37 @@ function muenzen(x,y,n){if($('flug').childElementCount>40)return;const z=$('geld
 let geldZ=s.geld;
 
 // ---------- Fliegen ----------
-let finger=null,zielP=null,ruheT=0;const taste={};
-const greif=$('greif');greif.addEventListener('pointerdown',e=>{if(modus!=='spiel')return;finger={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now()};zielP=null;try{greif.setPointerCapture(e.pointerId)}catch(q){}});
-greif.addEventListener('pointermove',e=>{if(finger&&e.pointerId===finger.id){finger.x=e.clientX;finger.y=e.clientY}});
-const los=e=>{if(!finger||e.pointerId!==finger.id)return;if(performance.now()-finger.t<260&&hyp(finger.x-finger.x0,finger.y-finger.y0)<14)zielP=W.boden(finger.x,finger.y);finger=null};greif.addEventListener('pointerup',los);greif.addEventListener('pointercancel',los);
+let finger=null,zielP=null,weg=[],still=0;const taste={};
+const greif=$('greif');greif.addEventListener('pointerdown',e=>{if(modus!=='spiel')return;finger={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now()};if(!R.daheim){zielP=null;weg=[]}try{greif.setPointerCapture(e.pointerId)}catch(q){}});
+greif.addEventListener('pointermove',e=>{if(finger&&e.pointerId===finger.id){finger.x=e.clientX;finger.y=e.clientY;if(!finger.zieht&&hyp(finger.x-finger.x0,finger.y-finger.y0)>14){finger.zieht=1;zielP=null;weg=[]}}});
+const los=e=>{if(!finger||e.pointerId!==finger.id)return;const f=finger;finger=null;if(e.type==='pointerup'&&!f.zieht&&performance.now()-f.t<350)tippWelt(f.x,f.y)};greif.addEventListener('pointerup',los);greif.addEventListener('pointercancel',los);
+const amHof=(x,z)=>Math.abs(x)<66&&z>-14&&z<112;
+// Ein Tipp daheim trifft das Nächste in der Nähe: Gast, Kessel oder Haus. Draußen fliegt die Hexe hin.
+function tippWelt(x,y){if(R.daheim){let best=null,bd=68;const da=(q,f)=>{const d=hyp(q[0]-x,q[1]-y);if(d<bd){bd=d;best=f}};for(const g of s.gaeste){const o=W.gaeste.get(g.id);if(o&&g.da)da(pr(o.x,20,o.z),()=>bedien(g.id))}da(pr(W.KE.x,22,W.KE.z),ruehren);if(!best&&frei('stube'))da(pr(-2,50,-30),stubeAuf);if(best){best();return}const q=W.boden(x,y);if(!amHof(q[0],q[1]))fliegZu(q[0],q[1])}else{const q=W.boden(x,y);if(amHof(q[0],q[1])||hyp((q[0]+2)/54,(q[1]+52)/60)<1)fliegHeim();else zielP=q}}
+// Autoflug: durch die Tore
+const gebiet=(x,z)=>z<-318?'tief':x<-316?'moor':x>316?'berg':'wald';
+function fliegZu(x,z){const a=gebiet(hx.x,hx.z),b=gebiet(x,z),L=[];if(a!==b){if(a!=='wald')L.push(W.TOR[a]);if(b!=='wald')L.push(W.TOR[b])}L.push([x,z]);zielP=L.shift();weg=L;finger=null}
+const fliegHeim=()=>fliegZu(-10,84);
+// Das nächste reife Kraut einer Sorte
+function sucheKraut(k){if(k==='stern')return W.stern.an&&W.stern.fall>=1?W.stern:null;let b=null,bd=1e9;for(const q of W.plaetze){if(q.k!==k||q.t>0)continue;const o=W.wo(q.x,q.z);if(o!=='wald'&&!s.zonen[o])continue;if(KRAUT[k].nacht&&!K.nacht(s))continue;const d=hyp(q.x-hx.x,q.z-hx.z);if(d<bd){bd=d;b=q}}return b}
+function holKraut(k){const q=k&&sucheKraut(k);if(k&&!q){sag(wo(k));ton('ruelps',.2,1.2);return}ton('wusch',.35);if(q)fliegZu(q.x,q.z);else fliegZu(0,170)}
 addEventListener('keydown',e=>{taste[e.key.toLowerCase()]=1;if(e.key==='Escape')zurueck()});addEventListener('keyup',e=>{taste[e.key.toLowerCase()]=0});addEventListener('blur',()=>{for(const k in taste)taste[k]=0;finger=null});
-function fliege(dt){let vx=0,vz=0;const sp=K.wert(s,'besen')*(R.nah?.35:1);const tx=(taste.arrowright||taste.d?1:0)-(taste.arrowleft||taste.a?1:0),tz=(taste.arrowdown||taste.s?1:0)-(taste.arrowup||taste.w?1:0);
- if(tx||tz){const l=hyp(tx,tz);vx=tx/l*sp;vz=tz/l*sp;zielP=null}else{const z=finger?W.boden(finger.x,finger.y):zielP;if(z){const dx=z[0]-hx.x,dz=z[1]-hx.z,d=hyp(dx,dz);if(d>5){const q=sp*Math.min(1,(d-3)/34);vx=dx/d*q;vz=dz/d*q}else if(!finger)zielP=null}}
- if(R.daheim&&!finger&&!zielP&&!tx&&!tz){ruheT+=dt;if(ruheT>.7){const dx=-22-hx.x,dz=84-hx.z,d=hyp(dx,dz);if(d>4){const q=Math.min(70,d*2.2);vx=dx/d*q;vz=dz/d*q}}}else ruheT=0;
+function fliege(dt){let vx=0,vz=0;const tx=(taste.arrowright||taste.d?1:0)-(taste.arrowleft||taste.a?1:0),tz=(taste.arrowdown||taste.s?1:0)-(taste.arrowup||taste.w?1:0);
+ if(finger&&finger.alt&&finger.zieht)finger.alt=0;const f=finger&&!finger.alt&&(!R.daheim||finger.zieht||performance.now()-finger.t>220)?finger:null;
+ if(tx||tz){zielP=null;weg=[]}let z=f?W.boden(f.x,f.y):zielP;
+ // Zieht man schräg über den Waldrand in ein offenes Gebiet, rutscht sie zum Tor statt hängen zu bleiben
+ if(f&&W.rand(hx.x,hx.z)>-34){const a=W.wo(hx.x,hx.z),b=W.wo(z[0],z[1]);if(a!==b&&(a==='wald'||s.zonen[a])&&(b==='wald'||s.zonen[b])){const o=W.TOR[a==='wald'?b:a];if(o&&hyp(o[0]-hx.x,o[1]-hx.z)>30)z=o}}
+ // Über einer Wurzel bremst sie nur, wenn man auch dorthin will
+ const sp=K.wert(s,'besen')*(R.nah&&!(tx||tz)&&z&&hyp(z[0]-R.nah.x,z[1]-R.nah.z)<34?.35:1);
+ if(tx||tz){const l=hyp(tx,tz);vx=tx/l*sp;vz=tz/l*sp}else if(z){const dx=z[0]-hx.x,dz=z[1]-hx.z,d=hyp(dx,dz),n=!f&&weg.length;if(d>(n?26:5)){const q=sp*(n?1:Math.min(1,(d-3)/34));vx=dx/d*q;vz=dz/d*q}else if(!f)zielP=weg.shift()||null}
+ else if(R.daheim){const dx=-22-hx.x,dz=84-hx.z,d=hyp(dx,dz);if(d>4){const q=Math.min(80,d*2.2);vx=dx/d*q;vz=dz/d*q}}
  const k=1-Math.exp(-dt*7);hx.vx+=(vx-hx.vx)*k;hx.vz+=(vz-hx.vz)*k;hx.x+=hx.vx*dt;hx.z+=hx.vz*dt;W.schieb();
- // nicht durchs Haus: außen herum
- {const dx=(hx.x+2)/50,dz=(hx.z+52)/44,d=hyp(dx,dz);if(d<1&&d>.01){hx.x=-2+dx/d*50;hx.z=-52+dz/d*44}}
- const da=R.daheim;if(da){if(Math.abs(hx.x)>76||hx.z>124||hx.z<-60){R.daheim=0;ton('wusch',.35);mix=null;kueche()}}else if(Math.abs(hx.x)<60&&hx.z>-14&&hx.z<104){R.daheim=1;heim()}}
+ // Gelandet wird erst, wenn man im Hof loslässt oder stehen bleibt; so springt das Bild beim Sammeln am Hof nicht um
+ const lenkt=!!(tx||tz||zielP||finger&&!finger.alt&&(finger.zieht||performance.now()-finger.t>220)),im=amHof(hx.x,hx.z);
+ if(R.daheim){if(lenkt){R.daheim=0;still=0;mix=null;ton('wusch',.35);kueche()}}
+ else if(im){still=lenkt&&hyp(hx.vx,hx.vz)>16?0:still+dt;if(still>(lenkt?.7:.18)){R.daheim=1;still=0;if(finger){finger.alt=1;finger.x0=finger.x;finger.y0=finger.y;finger.zieht=0}zielP=null;weg=[];heim()}}else still=0}
 let laden=0;function heim(){laden=.15;kette=0;if(s.korb.length)hx.jubel=.35;kueche();kuecheT=0}
-function abladen(dt){if(!s.korb.length||!R.daheim)return;laden-=dt;if(laden>0)return;laden=Math.max(.035,.13-s.korb.length*.004);const k=K.abladen(s);W.krautFlug(k,W.korbOrt(),[-79,12,12],{l:.38,h:34,s0:.55,s1:.5,da:()=>{ton('raschel',.35,1+Z()*.3)}});if(!s.korb.length){kuecheT=0;if(s.tut===1&&s.kraut.klee>=2)s.tut=2}}
+function abladen(dt){if(!s.korb.length||!amHof(hx.x,hx.z))return;laden-=dt;if(laden>0)return;laden=Math.max(.035,.13-s.korb.length*.004);const k=K.abladen(s);W.krautFlug(k,W.korbOrt(),[-79,12,12],{l:.38,h:34,s0:.55,s1:.5,da:()=>{ton('raschel',.35,1+Z()*.3)}});if(!s.korb.length){kuecheT=0;if(s.tut===1&&s.kraut.klee>=2)s.tut=2}}
 
 // ---------- Ereignisse aus Regeln und Bild ----------
 function erlebe(E){for(const e of E){
@@ -78,28 +95,60 @@ const farbe=t=>new THREE.Color(t).getHex();
 function hinein(k){const a=[-79,14,12],z=[W.KE.x,32,W.KE.z],n=Math.min(4,k.n);for(let i=0;i<n;i++)[k.a,k.b].forEach((q,j)=>W.krautFlug(q,a,z,{l:.46,h:46,s0:.6,s1:.5,warte:i*.09+j*.05,da:()=>{if(R.daheim){ton('plumps'+(1+(Z()*3|0)),.32,1.5);W.puff(z[0],33,z[2],4,{k:3,f:farbe(KRAUT[q].f),s:6,h:40})}}}));
  const c=k.t&&!k.neu?TRANK[k.t].f:KRAUT[k.b].f;W.SUD.z.set(c)}
 function setzAn(a,b){if(s.kes||modus!=='spiel')return false;if(!K.ansetzen(s,a,b))return false;hinein(s.kes);ton('plopp',.4,.8);kuecheT=0;return true}
-function ruehren(){if(!s.kes){if(s.letzt&&K.reicht(s,s.letzt)>0){setzAn(...TRANK[s.letzt].z)}else{R.huepf=.22;ton('ruelps',.2,1.3)}return}R.ruehr=.42;ton('ruehr',.36,.9+s.kes.r*.5);klang(260+s.kes.r*260,0,.07,.16,'sine',420+s.kes.r*300);const c=farbe(s.kes.t?TRANK[s.kes.t].f:'#a4b86a');W.puff(W.KE.x,34,W.KE.z,7,{k:3,f:c,s:8,h:52,v:22});const f=K.ruehr(s,.26);if(f)fertig(f)}
+function ruehren(){if(!s.kes){const w=fehlend(),t=Object.keys(w).find(t=>K.reicht(s,t)>0)||s.letzt;if(t&&K.reicht(s,t)>0)setzAn(...TRANK[t].z);else{R.huepf=.22;ton('ruelps',.2,1.3);const b=Object.keys(bedarf())[0];if(b)holKraut(b)}return}R.ruehr=.42;ton('ruehr',.36,.9+s.kes.r*.5);klang(260+s.kes.r*260,0,.07,.16,'sine',420+s.kes.r*300);const c=farbe(s.kes.t?TRANK[s.kes.t].f:'#a4b86a');W.puff(W.KE.x,34,W.KE.z,7,{k:3,f:c,s:8,h:52,v:22});const f=K.ruehr(s,.34);if(f)fertig(f)}
 function fertig(f,auto){kuecheT=0;const x=W.KE.x,z=W.KE.z;if(f.e==='trank'){const n=Math.min(6,f.n);if(R.daheim){for(let i=0;i<n;i++)W.trankFlug(f.t,[x,30,z],[W.TH.x-18+i*6.2,31,W.TH.z-5],{l:.6,h:58,s0:.5,s1:.46,warte:i*.08,da:()=>{klang(1200+i*90,0,.035,.1);regalT=0}});W.puff(x,34,z,14,{k:1,f:[farbe(TRANK[f.t].f),0xffffff],s:9,h:80,v:38});ton('korken',.6);R.huepf=.2}
    if(f.erst){ruf('tr'+f.t,TRANK[f.t].n,'Neues Rezept');ton('neu',.7);hx.jubel=1.1;W.puff(x,40,z,26,{k:1,f:[0xffe27a,0xff8fc4,0x8fdcff],s:11,h:100,v:60})}else if(!auto){const p=pr(x,52,z);zahl(p[0],p[1],'+'+f.n)}}
  else{ton('ruelps',.8,.75);R.wackel=.3;const p=pr(x,40,z);if(f.g){ruf('murks',f.m,'+'+f.g);muenzen(p[0],p[1],4)}else zahl(p[0],p[1],f.m);
   if(f.m==='Rülpswolke')W.puff(x,36,z,20,{k:2,f:[0x9ab85a,0xb8d07a],s:20,h:60,g:6,l:1.5});else if(f.m==='Schaumbad')W.puff(x,34,z,46,{k:3,f:[0xffffff,0xc8f0ff,0xffd6f0],s:15,h:90,v:60,g:22,l:2.2});else if(f.m==='Rußbombe'){W.puff(x,36,z,26,{k:2,f:[0x2a2432,0x4a4256],s:24,h:70,v:60,g:8,l:1.5});hx.russ=6}else if(f.m==='Huhn'){W.huhn();klang(600,.1,.1,.1,'triangle',900);klang(700,.26,.12,.3,'triangle',420);W.puff(x,36,z,14,{k:7,f:0xfffaf0,s:9,h:80})}else if(f.m==='Hüpfkessel')R.huepf=2.4;else{W.katzeFarbe(1);W.ka.lila=30;W.puff(-66,16,74,18,{k:1,f:[0xb88cff,0xffffff],s:9})}}}
-function bedien(id){const g=s.gaeste.find(g=>g.id==id);if(!g)return;if(!s.rez[g.will]){const z=TRANK[g.will].z;ton('plopp',.3);sag(`Da gehört ${KRAUT[z[1]].n} rein. Und noch was. Probier es aus.`);return}const v=K.bediene(s,g);if(!v){ton('ruelps',.2,1.2);const o=W.gaeste.get(g.id);if(o){const p=pr(o.x,44,o.z);zahl(p[0],p[1]-40,K.reicht(s,g.will)?'Erst brauen':'Erst sammeln')}return}verkauft(v)}
+function bedien(id){const g=s.gaeste.find(g=>g.id==id);if(!g)return;const t=g.will,Zt=TRANK[t].z;
+ // Unbekannter Wunsch: das gezeigte Kraut liegt schon im Kessel, das zweite sucht man aus
+ if(!s.rez[t]&&t!=='kicher'){if(s.kes){ruehren();return}if(K.hat(s.kraut,Zt[1])<1){holKraut(Zt[1]);return}mix={a:Zt[1]};ton('raschel',.5);kuecheT=0;rezepte();return}
+ const v=K.bediene(s,g);if(v){verkauft(v);return}
+ if(s.kes)ruehren();else if(K.reicht(s,t)>0)setzAn(...Zt);else{const o=W.gaeste.get(g.id);if(o){const p=pr(o.x,44,o.z);zahl(p[0],p[1]-40,KRAUT[Zt.find(k=>K.hat(s.kraut,k)<(Zt[0]===Zt[1]?2:1))].n+' fehlt')}holKraut(Object.keys(bedarf(g))[0])}}
 function verkauft(v,auto){const o=W.gaeste.get(v.g.id);W.trinkt(v.g.id,v.g.will);regalT=0;kuecheT=0;if(R.daheim&&modus==='spiel'&&o){const p=pr(o.x,40,o.z);zahl(p[0],p[1]-14,'+'+z1(v.l),s.mode===v.g.will?'g':'');muenzen(p[0],p[1],Math.min(6,1+Math.round(Math.log2(v.l+1)/2)));ton('korken',auto?.25:.45,1.2)}if(s.tut<5&&s.verkauft>=1)s.tut=5}
+
+// ---------- Der nächste Schritt ----------
+// Was erst später auftaucht: es kommt immer nur eine Sache dazu
+const frei=x=>x==='ausbau'?s.verkauft>=AUSBAU.korb.ab||!!s.stufe.korb:x==='buch'?K.bekannt(s).length>=4:s.verkauft>=K.AB[x]||x==='stube'&&K.herzen(s)>0||x==='tief'&&!!s.zonen.tief;
+const sichtbar=k=>s.stufe[k]>0||s.verkauft>=AUSBAU[k].ab;
+// Flaschen, die den wartenden Gästen fehlen
+function fehlend(){const w={},o={};for(const g of s.gaeste)if(s.rez[g.will]||g.will==='kicher')w[g.will]=(w[g.will]||0)+g.n;for(const t in w){const n=w[t]-K.hat(s.trank,t)-(s.kes&&s.kes.t===t?s.kes.n:0);if(n>0)o[t]=n}return o}
+// Kräuter, die dafür noch zu holen sind; gleich genug für einen vollen Kessel
+function bedarf(nur){const b={},w=nur?{[nur.will]:1}:fehlend(),da=k=>K.hat(s.kraut,k)+s.korb.filter(q=>q===k).length;for(const t in w){const n=Math.max(w[t],Math.min(10,K.wert(s,'kessel')));for(const k of TRANK[t].z)b[k]=(b[k]||0)+n}
+ for(const g of s.gaeste)if(!s.rez[g.will]&&g.will!=='kicher')for(const k of TRANK[g.will].z)if(!b[k])b[k]=1;
+ const o={};for(const k in b)if(da(k)<b[k]&&K.da(s,k))o[k]=[da(k),b[k]];return o}
+const kannBau=()=>Object.keys(AUSBAU).some(k=>{const p=K.preis(s,k);return sichtbar(k)&&p!=null&&p<=s.geld})||!!naechste()&&(naechste()!=='tief'||frei('tief'))&&ZONE[naechste()].k<=s.geld,kannStube=()=>Object.keys(STUBE).some(k=>s.stube[k]==null&&STUBE[k].k<=s.geld);
+let jetzt={};
+function naechst(){if(modus!=='spiel'||blatt||!R.daheim)return{};const da=s.gaeste.filter(g=>g.da);
+ if(mix)return{k:'mix'};
+ const v=da.find(g=>K.hat(s.trank,g.will)>0&&(s.rez[g.will]));if(v)return{k:'gast',id:v.id};
+ if(s.kes)return{k:'kessel'};if(s.korb.length)return{};
+ const w=fehlend(),t=Object.keys(w).find(t=>K.reicht(s,t)>0);if(t)return{k:'brau',t};
+ const u=da.find(g=>!s.rez[g.will]&&g.will!=='kicher'&&TRANK[g.will].z.every(k=>K.hat(s.kraut,k)>0));if(u)return{k:'gast',id:u.id};
+ if(frei('ausbau')&&kannBau())return{k:'ausbau'};if(frei('stube')&&kannStube())return{k:'stube'};
+ return da.length?{k:'raus'}:{}}
+
 
 // ---------- Küche: Rezepte unten ----------
 let kuecheT=0,kuecheK='',regalT=0;
-function kueche(){const zeig=R.daheim&&modus==='spiel'&&!blatt&&s.tut>=2;$('unten').classList.toggle('weg',!zeig);$('korb').classList.toggle('weg',!(modus==='spiel'&&!R.daheim)&&!(modus==='spiel'&&s.tut<2));$('kat').classList.toggle('kueche',zeig);$('kat').classList.toggle('korb',!zeig&&modus==='spiel')}
-function rezepte(){let h='';const will={};for(const g of s.gaeste)if(g.da)will[g.will]=(will[g.will]||0)+g.n;
- if(mix){h+=`<button class="rz kr" data-a="mixzu" aria-label="Zurück zu den Rezepten"><span class="rk" style="margin:auto">${KREUZ}</span></button>`;for(const k in KRAUT)if(s.fund[k]){const n=K.hat(s.kraut,k)-(mix.a===k?1:0),kk=mix.a&&K.key(mix.a,k),t=kk&&K.REZEPT[kk],alt=kk&&s.probiert[kk];h+=`<button class="rz kr${mix.a===k?' an':''}${n<1?' nix':''}" data-a="mix" data-k="${k}" aria-label="${KRAUT[k].n}">${kr(k,52)}<b>${n+(mix.a===k?1:0)}</b>${kk&&t&&s.rez[t]?`<span class="mk">${tr(t,34)}</span>`:alt?`<span class="mk">${ic('murks',34)}</span>`:''}</button>`}}
- else{const L=K.bekannt(s).reverse();if(!s.rez.kicher)L.push('kicher');L.sort((a,b)=>(will[b]&&K.hat(s.trank,b)<will[b]&&K.reicht(s,b)>0?1:0)-(will[a]&&K.hat(s.trank,a)<will[a]&&K.reicht(s,a)>0?1:0));
-  if(s.verkauft>=2)h+=`<button class="rz${s.verkauft>=3&&K.offen(s).length&&!s.kes?' will':''}" data-a="mixauf">${ic('kessel',66)}<b>Aus&shy;probieren</b></button>`;
-  for(const t of L){const r=K.reicht(s,t),w=will[t]&&K.hat(s.trank,t)<will[t];h+=`<button class="rz${r?'':' nix'}${w&&r&&!s.kes?' will':''}" data-a="brau" data-t="${t}" aria-label="${TRANK[t].n} brauen">${tr(t,56)}<div class="zu">${TRANK[t].z.map((k,i,a)=>{const n=K.hat(s.kraut,k);return`<span class="${n<(a[0]===a[1]?2:1)?'f':''}">${kr(k,26)}${n}</span>`}).filter((x,i)=>!(i&&TRANK[t].z[0]===TRANK[t].z[1])).join('')}</div>${K.hat(s.trank,t)?`<em>${s.trank[t]}</em>`:''}</button>`}}
+function kueche(){const zeig=R.daheim&&modus==='spiel'&&!blatt&&(s.tut>=2||s.verkauft>0);$('unten').classList.toggle('weg',!zeig);$('korb').classList.toggle('weg',!(modus==='spiel'&&!R.daheim)&&!(modus==='spiel'&&s.tut<2));$('kat').classList.toggle('kueche',zeig);$('kat').classList.toggle('korb',!zeig&&modus==='spiel')}
+function rezepte(){let h='';jetzt=naechst();const J=(k,x)=>jetzt.k===k&&(x==null||jetzt.t===x)?' jetzt':'',w=fehlend();
+ if(mix){h+=`<button class="rz kr" data-a="mixzu" aria-label="Zurück zu den Rezepten"><span class="rk" style="margin:auto">${KREUZ}</span></button>`;for(const k in KRAUT)if(s.fund[k]){const n=K.hat(s.kraut,k)-(mix.a===k?1:0),kk=mix.a&&K.key(mix.a,k),t=kk&&K.REZEPT[kk],alt=kk&&s.probiert[kk];if(n<1&&mix.a!==k)continue;h+=`<button class="rz kr${mix.a===k?' an':mix.a&&!alt&&!(t&&s.rez[t])?' jetzt':''}" data-a="mix" data-k="${k}" aria-label="${KRAUT[k].n}">${kr(k,52)}<b>${n+(mix.a===k?1:0)}</b>${kk&&t&&s.rez[t]?`<span class="mk">${tr(t,34)}</span>`:alt?`<span class="mk">${ic('murks',34)}</span>`:''}</button>`}}
+ else{const b=Object.keys(bedarf())[0];h+=`<button class="rz${J('raus')}" data-a="raus" data-k="${b||''}">${b?`<span class="ko">${ic('korb',58)}${kr(b,34)}</span>`:ic('korb',62)}<b>Kräuter holen</b></button>`;
+  // höchstens drei Tränke: was die Gäste wollen, dann der letzte; alle anderen stehen im Buch
+  const L=[];for(const g of s.gaeste)if((s.rez[g.will]||g.will==='kicher')&&!L.includes(g.will))L.push(g.will);if(s.auftrag&&!L.includes(s.auftrag.t))L.push(s.auftrag.t);if(s.letzt&&!L.includes(s.letzt))L.push(s.letzt);for(const t of K.bekannt(s).reverse())if(!L.includes(t))L.push(t);
+  for(const t of L.slice(0,3))h+=karte(t,J('brau',t));
+  if(frei('probier'))h+=`<button class="rz" data-a="mixauf">${ic('kessel',66)}<b>Aus&shy;probieren</b></button>`}
  if(h!==kuecheK){const r=$('rez'),l=r.scrollLeft;kuecheK=h;r.innerHTML=h;r.scrollLeft=l}
- const kann=Object.keys(AUSBAU).some(k=>{const p=K.preis(s,k);return p!=null&&p<=s.geld})||naechste()&&ZONE[naechste()].k<=s.geld,st=Object.keys(STUBE).some(k=>s.stube[k]==null&&STUBE[k].k<=s.geld),n=(s.verdient>=20||s.stufe.korb?`<button class="nv${kann?' neu':''}" data-a="ausbau">${ic('besen',34)}Ausbau</button>`:'')+(s.verdient>=35||s.stube.teppich!=null?`<button class="nv${st?' neu':''}" data-a="stube">${ic('haus',36)}Stube</button>`:'')+(K.bekannt(s).length>1?`<button class="nv" data-a="buch">${ic('buch',34)}Buch</button>`:'');if(n!==nav){nav=n;$('nav').innerHTML=n}}
-$('unten').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
- if(a==='brau'){const t=b.dataset.t;if(s.kes){const p=pr(W.KE.x,50,W.KE.z);zahl(p[0],p[1],'Erst rühren');ton('ruelps',.2,1.3)}else if(!setzAn(...TRANK[t].z)){ton('ruelps',.2,1.2);const f=TRANK[t].z.find((k,i,z)=>K.hat(s.kraut,k)<(z[0]===z[1]?2:1));if(f)sag(wo(f))}}
+ const n=(frei('ausbau')?`<button class="nv${kannBau()?' neu':''}${J('ausbau')}" data-a="ausbau">${ic('besen',34)}Ausbau</button>`:'')+(frei('stube')?`<button class="nv${kannStube()?' neu':''}${J('stube')}" data-a="stube">${ic('haus',36)}Stube</button>`:'')+(frei('buch')?`<button class="nv" data-a="buch">${ic('buch',34)}Buch</button>`:'');if(n!==nav){nav=n;$('nav').innerHTML=n}}
+const karte=(t,c='')=>`<button class="rz${K.reicht(s,t)?'':' nix'}${c}" data-a="brau" data-t="${t}" aria-label="${TRANK[t].n} brauen">${tr(t,56)}<div class="zu">${TRANK[t].z.map((k,i,a)=>{const n=K.hat(s.kraut,k);return`<span class="${n<(a[0]===a[1]?2:1)?'f':''}">${kr(k,26)}${n}</span>`}).filter((x,i)=>!(i&&TRANK[t].z[0]===TRANK[t].z[1])).join('')}</div>${K.hat(s.trank,t)?`<em>${s.trank[t]}</em>`:''}</button>`;
+function brau(t){if(s.kes){ruehren();return}if(setzAn(...TRANK[t].z))return;const f=TRANK[t].z.find((k,i,z)=>K.hat(s.kraut,k)<(z[0]===z[1]?2:1));if(f)holKraut(f)}
+// Tippen zählt beim Loslassen, auch wenn das Bild darunter inzwischen neu gemalt wurde; wischen zählt nicht
+function tipp(el,q,f){let d=null;el.addEventListener('pointerdown',e=>{const b=e.target.closest(q);d=b?{x:e.clientX,y:e.clientY,b:{...b.dataset}}:null});el.addEventListener('pointercancel',()=>{d=null});el.addEventListener('pointerup',e=>{const g=d;d=null;if(g&&hyp(e.clientX-g.x,e.clientY-g.y)<16)f(g.b)});el.addEventListener('click',e=>{if(e.detail)return;const b=e.target.closest(q);if(b)f(b.dataset)})}
+tipp($('unten'),'[data-a]',d=>{const a=d.a;
+ if(a==='brau')brau(d.t);else if(a==='raus')holKraut(d.k);
  else if(a==='mixauf'){mix={};ton('plopp',.4)}else if(a==='mixzu'){mix=null;ton('plopp',.3,.8)}
- else if(a==='mix'){const k=b.dataset.k;if(!mix.a){if(K.hat(s.kraut,k)<1){sag(wo(k));return}mix.a=k;ton('raschel',.5)}else if(mix.a===k&&K.hat(s.kraut,k)<2){mix.a=null}else if(K.hat(s.kraut,k)<1)sag(wo(k));else if(s.kes){const p=pr(W.KE.x,50,W.KE.z);zahl(p[0],p[1],'Erst rühren')}else{const q=mix.a;mix=null;setzAn(q,k)}}
+ else if(a==='mix'&&mix){const k=d.k;if(!mix.a){mix.a=k;ton('raschel',.5)}else if(mix.a===k&&K.hat(s.kraut,k)<2){mix.a=null}else if(s.kes)ruehren();else{const q=mix.a;mix=null;setzAn(q,k)}}
  else if(a==='ausbau')ausbau();else if(a==='stube')stubeAuf();else if(a==='buch')buch();kuecheT=0;rezepte()});
 const wo=k=>({klee:'Kicherklee wächst gleich vor der Tür.',mohn:'Schnarchmohn steht im Wald. Er schläft, also leise.',pilz:'Hüpflinge rennen weg. Bleib dran, die sind schnell müde.',glocke:'Die Mondglocke geht nur nachts auf, im Tiefen Wald.',wurz:'Brüllwurz im Tiefen Wald. Kurz drüber stehen bleiben, dann kommt sie raus. Laut.',blub:'Das Blubberblatt schwimmt auf den Teichen im Moor.',irr:'Irrlichter schwirren durchs Moor.',distel:'Funkeldisteln stehen oben am Berg.',pfeffer:'Drachenpfeffer wächst am Berg. Den musst du rausziehen.',stern:'Sternkraut fällt nachts vom Himmel. Achte auf den Lichtstrahl.'})[k];
 
@@ -110,40 +159,48 @@ function auf(h,klar){if(blatt)blatt.remove();blatt=el('div','bl'+(klar?' klar':'
 const X=`<button class="rk zu_" aria-label="Schließen">${KREUZ}</button>`;
 // „24 → 34 Kräuter“: was in beiden Texten gleich ist, steht nur einmal da
 function jetztDann(a,b){const x=a.split(' '),y=b.split(' ');let e=0,i=0;while(e<x.length-1&&e<y.length-1&&x[x.length-1-e]===y[y.length-1-e])e++;if(e&&x[x.length-e]==='s')e=0;while(i<x.length-1-e&&i<y.length-1&&x[i]===y[i])i++;return[x.slice(0,x.length-e).join(' '),y.slice(i).join(' ')].map(q=>q.replace(/ (s|km\/h)$/,'\u00a0$1'))}
-function ausbau(){ton('plopp',.4);const male=()=>{let h='';const n=naechste();if(n)h+=`<div class="ze">${kr(ZKR[n][0],54)}<div class="t"><b>${ZONE[n].n}</b><span>neues Gebiet ${RICHT[n]}</span></div><button class="pr${s.geld>=ZONE[n].k?' ja':''}" data-z="${n}">${MU}${z1(ZONE[n].k)}</button></div>`;
-  for(const k in AUSBAU){const A=AUSBAU[k],i=s.stufe[k]||0,p=K.preis(s,k);if((k==='rabe'||k==='loeffel')&&s.verkauft<6||k==='katze'&&s.verkauft<15)continue;h+=`<div class="ze">${ic(k,54)}<div class="t"><b>${A.n}</b><span>${p!=null?(q=>`${q[0]} <i>→ ${q[1]}</i>`)(jetztDann(A.t(A.w[i]),A.t(A.w[i+1]))):A.t(A.w[i])}</span></div>${p!=null?`<button class="pr${s.geld>=p?' ja':''}" data-k="${k}">${MU}${z1(p)}</button>`:'<b style="font-size:17px;padding-right:12px">Fertig</b>'}</div>`}return h};
+function ausbau(){ton('plopp',.4);
+ // was man sich leisten kann, steht oben; die Reihenfolge bleibt, solange das Blatt offen ist
+ const ko=k=>{const p=K.preis(s,k);return p==null?2:p<=s.geld?0:1},reihe=Object.keys(AUSBAU).filter(sichtbar).sort((a,b)=>ko(a)-ko(b));const male=()=>{let h='';const n=naechste();if(n&&(n!=='tief'||frei('tief')))h+=`<div class="ze">${kr(ZKR[n][0],54)}<div class="t"><b>${ZONE[n].n}</b><span>neues Gebiet ${RICHT[n]}</span></div><button class="pr${s.geld>=ZONE[n].k?' ja':''}" data-z="${n}">${MU}${z1(ZONE[n].k)}</button></div>`;
+  for(const k of reihe){const A=AUSBAU[k],i=s.stufe[k]||0,p=K.preis(s,k);h+=`<div class="ze">${ic(k,54)}<div class="t"><b>${A.n}</b><span>${p!=null?(q=>`${q[0]} <i>→ ${q[1]}</i>`)(jetztDann(A.t(A.w[i]),A.t(A.w[i+1]))):A.t(A.w[i])}</span></div>${p!=null?`<button class="pr${s.geld>=p?' ja':''}" data-k="${k}">${MU}${z1(p)}</button>`:'<b style="font-size:17px;padding-right:12px">Fertig</b>'}</div>`}return h};
  const b=auf(X+`<h2>Ausbau</h2><div class="roll">${male()}</div>`),r=b.querySelector('.roll');b.neu=()=>{const h=male();if(h!==b.h){b.h=h;const y=r.scrollTop;r.innerHTML=h;r.scrollTop=y}};
  r.addEventListener('click',e=>{const q=e.target.closest('button');if(!q)return;if(q.dataset.z){if(zoneAuf(q.dataset.z))zu();else ton('ruelps',.2,1.3);return}if(K.kaufe(s,q.dataset.k)){ton('kauf',.5);hx.jubel=.7;b.neu();const t=q.dataset.k;if(t==='rabe'&&s.stufe.rabe===1){zu();ruf('rabe','Der Rabe verkauft jetzt','auch wenn du unterwegs bist')}else if(t==='katze'&&s.stufe.katze===1){zu();sag('Na gut. Ich geh auch mal Kräuter holen. Ausnahmsweise.')}else if(t==='loeffel'&&s.stufe.loeffel===1){zu();ruf('loeffel','Der Löffel rührt selbst','immer den letzten Trank')}}else ton('ruelps',.2,1.3)})}
 function zoneAuf(z){if(!K.zone(s,z))return false;W.offen(s.zonen);ton('bruch',.8);ton('neu',.6);R.wackel=.4;ruf('kr'+ZKR[z][0],ZONE[z].n,RICHT[z]);store();return true}
-function buch(){ton('plopp',.4);let h='<div class="gi">';for(const t in TRANK)h+=s.rez[t]?`<div>${tr(t,74)}<b>${TRANK[t].n.replace(/(Schlummer|Haarwuchs|Schwebe|Schrumpf|Wunsch|Blubber|Drachen|Regenbogen|Raketen|Verschwindi)(?=[a-z])/,'$1&shy;')}</b><span class="zz">${kr(TRANK[t].z[0],30)}${kr(TRANK[t].z[1],30)}</span><small>${MU}${z1(K.lohn(s,t))}</small></div>`:`<div><span class="dunkel">${tr(t,74)}</span><b>?</b><span class="zz">${s.fund[TRANK[t].z[1]]?kr(TRANK[t].z[1],30):''}</span></div>`;h+=`</div><h3>Murks ${Object.keys(s.murks).length} von 6</h3><div class="gi">${K.MURKS.map(m=>`<div>${s.murks[m]?ic('murks',62):`<span class="dunkel">${ic('murks',62)}</span>`}<b>${s.murks[m]?m:'?'}</b></div>`).join('')}</div>`;auf(X+`<h2>Rezepte ${K.bekannt(s).length} von ${Object.keys(TRANK).length}</h2><div class="roll">${h}</div>`)}
+function buch(){ton('plopp',.4);let h='<div class="gi">';for(const t in TRANK)h+=s.rez[t]?`<div data-b="${t}">${tr(t,74)}<b>${TRANK[t].n.replace(/(Schlummer|Haarwuchs|Schwebe|Schrumpf|Wunsch|Blubber|Drachen|Regenbogen|Raketen|Verschwindi)(?=[a-z])/,'$1&shy;')}</b><span class="zz">${kr(TRANK[t].z[0],30)}${kr(TRANK[t].z[1],30)}</span><small>${MU}${z1(K.lohn(s,t))}</small></div>`:`<div><span class="dunkel">${tr(t,74)}</span><b>?</b><span class="zz">${s.fund[TRANK[t].z[1]]?kr(TRANK[t].z[1],30):''}</span></div>`;h+=`</div><h3>Murks ${Object.keys(s.murks).length} von 6</h3><div class="gi">${K.MURKS.map(m=>`<div>${s.murks[m]?ic('murks',62):`<span class="dunkel">${ic('murks',62)}</span>`}<b>${s.murks[m]?m:'?'}</b></div>`).join('')}</div>`;auf(X+`<h2>Rezepte ${K.bekannt(s).length} von ${Object.keys(TRANK).length}</h2><div class="roll">${h}</div>`).querySelector('.roll').addEventListener('click',e=>{const d=e.target.closest('[data-b]');if(d){zu();brau(d.dataset.b)}})}
 
 // ---------- Stube ----------
-let platz=null;
+let platz=null,zielK=null;
 function stubeAuf(){ton('plopp',.5);modus='stube';mix=null;finger=zielP=null;hx.vx=hx.vz=0;ST.stelle(s);welt0();kueche();masse();herz();$('rand').hidden=true;$('korb').classList.add('weg')}
 function stubeZu(){moebelZu();modus='spiel';$('herz').hidden=true;$('rand').hidden=false;welt0();kueche();kuecheT=0;masse()}
 function herz(){const h=K.herzen(s),n=Object.keys(GAST).find(a=>GAST[a].ab>h);$('herz').hidden=false;$('herz').innerHTML=`${HERZ}${h}${n?`<span style="opacity:.75">/ ${GAST[n].ab}</span><span class="dunkel">${ic('ga'+n,36)}</span>`:''}`}
 function moebelAuf(k){platz=k;ton('plopp',.4);const male=()=>[0,1,2].map(v=>{const p=K.moebelPreis(s,k,v),an=s.stube[k]===v;return`<button data-v="${v}" class="${an?'an':''}">${ic('mo'+k+v,84)}<b>${STUBE[k].v[v]}</b><span class="pr${s.geld>=p&&!an?' ja':''}">${an?'Steht':p?MU+z1(p):'Hinstellen'}</span></button>`}).join('');
  const b=auf(X+`<h2>${STUBE[k].n}</h2><div class="dr">${male()}</div>`,1);welt0();b.querySelector('.dr').addEventListener('click',e=>{const q=e.target.closest('button');if(!q)return;const v=+q.dataset.v;if(s.stube[k]===v)return;const war=K.herzen(s),alt=Object.keys(GAST).filter(a=>GAST[a].ab<=war).length;
-  if(K.moebel(s,k,v)){ton('kauf',.6);ton('stampf',.4);ST.stelle(s);ST.jubel();herz();store();moebelZu();const L=Object.keys(GAST).filter(a=>GAST[a].ab<=K.herzen(s));if(L.length>alt){const a=L[L.length-1];ruf('ga'+a,{zwerg:'Zwerge',ritter:'Ritter',troll:'Trolle',geist:'Gespenster',koenig:'Der König'}[a]+(a==='koenig'?' kommt jetzt':' kommen jetzt'),'zahlen '+String(GAST[a].x).replace('.',',')+'-fach');ton('neu',.6)}}
+  if(K.moebel(s,k,v)){ton('kauf',.6);ton('stampf',.4);ST.stelle(s);ST.jubel();herz();store();moebelZu();const L=Object.keys(GAST).filter(a=>GAST[a].ab<=K.herzen(s));if(L.length>alt){const a=L[L.length-1];ruf('ga'+a,{zwerg:'Zwerge',ritter:'Ritter',troll:'Trolle',geist:'Gespenster',koenig:'Der König'}[a]+(a==='koenig'?' kommt jetzt':' kommen jetzt'),(a==='koenig'?'zahlt ':'zahlen ')+String(GAST[a].x).replace('.',',')+'-fach');ton('neu',.6)}}
   else{ton('ruelps',.2,1.3);ST.vorschau(k,v,s);spaeter(()=>{if(modus==='stube')ST.stelle(s)},1.6)}})}
 function moebelZu(){platz=null;if(blatt){blatt.remove();blatt=null}if(modus==='stube')ST.stelle(s);welt0()}
 
 // ---------- Schilder über dem Bild ----------
 const schilder=new Map();function welt0(){for(const e of schilder.values())e.remove();schilder.clear()}
-function schild(id,kl,h,x,y,f){let e=schilder.get(id);if(!e){e=el(f?'button':'div',kl);e.id_=id;schilder.set(id,e);if(f)e.addEventListener('click',()=>e.f());$('welt').append(e)}if(e.kl!==kl){e.kl=kl;e.className=kl}if(e.h!==h){e.h=h;e.innerHTML=h}e.f=f;e.da=1;e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;return e}
+function schild(id,kl,h,x,y,f){let e=schilder.get(id);if(!e){e=el(f?'button':'div',kl);e.id_=id;schilder.set(id,e);if(f){let d=null;e.addEventListener('pointerdown',q=>{d=[q.clientX,q.clientY]});e.addEventListener('pointerup',q=>{const a=d;d=null;if(a&&hyp(q.clientX-a[0],q.clientY-a[1])<20)e.f()});e.addEventListener('click',q=>{if(!q.detail)e.f()})}$('welt').append(e)}if(e.kl!==kl){e.kl=kl;e.className=kl}if(e.h!==h){e.h=h;e.innerHTML=h}e.f=f;e.da=1;e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;return e}
 function schilderZ(){for(const e of schilder.values())e.da=0;
  if(modus==='stube'){let offenN=0;if(!blatt)for(const k in STUBE){const p=ST.ort(k);if(s.stube[k]==null){if(offenN++>3)continue;const ja=s.geld>=STUBE[k].k;schild('m'+k,'sl'+(ja?' ja':''),`<span class="in">${MU}${z1(STUBE[k].k)}</span>`,p[0],p[1],()=>moebelAuf(k)).setAttribute('aria-label',STUBE[k].n)}else schild('m'+k,'sl hat','<span class="in"></span>',p[0],p[1],()=>moebelAuf(k)).setAttribute('aria-label',STUBE[k].n)}}
  else if(modus==='spiel'&&!blatt){
-  if(R.daheim){for(const g of s.gaeste){const o=W.gaeste.get(g.id);if(!o||!g.da)continue;const p=pr(o.x,(o.D.h+19)*o.gr,o.z),ja=K.hat(s.trank,g.will)>0,kn=s.rez[g.will]||g.will==='kicher';schild('g'+g.id,'wu'+(ja?' ja':''),`<span class="in">${kn?tr(g.will,48)+(g.n>1?`<b>${g.n}</b>`:''):kr(TRANK[g.will].z[1],42)+'<span class="fr">+?</span>'}</span>`,Math.max(42,Math.min(cw-42,p[0])),p[1],()=>bedien(g.id)).setAttribute('aria-label',kn?TRANK[g.will].n+' verkaufen':'Unbekannter Trank')}
+  if(R.daheim){for(const g of s.gaeste){const o=W.gaeste.get(g.id);if(!o||!g.da)continue;const p=pr(o.x,(o.D.h+19)*o.gr,o.z),ja=K.hat(s.trank,g.will)>0,kn=s.rez[g.will]||g.will==='kicher';schild('g'+g.id,'wu'+(ja?' ja':'')+(jetzt.k==='gast'&&jetzt.id===g.id?' jetzt':''),`<span class="in">${kn?tr(g.will,48)+(g.n>1?`<b>${g.n}</b>`:''):kr(TRANK[g.will].z[1],42)+'<span class="fr">+?</span>'}</span>`,Math.max(42,Math.min(cw-42,p[0])),p[1],()=>bedien(g.id)).setAttribute('aria-label',kn?TRANK[g.will].n+' verkaufen':'Unbekannter Trank')}
+   if(mix){const p=pr(W.KE.x,62,W.KE.z);schild('mx','mx',`<span class="in">${mix.a?kr(mix.a,46):'<b>?</b>'}<i>+</i><b>?</b></span>`,Math.max(88,p[0]),p[1])}
    if(s.tut>=2){const p=pr(W.KE.x,20,W.KE.z),e=schild('kb','',`<span class="in"></span>${s.kes?'<span class="r"><i></i></span>':''}`,p[0],p[1],ruehren);e.id='kb';e.setAttribute('aria-label','Rühren');if(s.kes)e.style.setProperty('--v',Math.min(1,s.kes.r).toFixed(3))}}
-  else{const h=pr(0,20,30),rx=44,m=(h[0]<0||h[0]>cw||h[1]<70||h[1]>ch-60);if(m){const a=Math.atan2(h[1]-ch*.46,h[0]-cw/2),x=Math.max(rx,Math.min(cw-rx,cw/2+Math.cos(a)*2e3)),q=Math.min(Math.abs((cw/2-rx)/Math.cos(a)),Math.abs((ch*.46-(Math.sin(a)<0?130:0)-(Math.sin(a)>0?-ch*.08+126:0))/Math.sin(a)));const e=schild('heim','pf'+(s.korb.length>=K.wert(s,'korb')?' voll':''),`<span class="in">${ic('haus',42)}</span>`,cw/2+Math.cos(a)*q,ch*.46+Math.sin(a)*q);e.style.setProperty('--w',a*180/Math.PI+135+'deg')}
-   if(W.stern.an&&W.stern.fall>=1){const p=pr(W.stern.x,20,W.stern.z);if(p[0]<0||p[0]>cw||p[1]<0||p[1]>ch){const a=Math.atan2(p[1]-ch*.46,p[0]-cw/2),q=Math.min(Math.abs((cw/2-rx)/Math.cos(a)),Math.abs((ch*.46-130)/Math.sin(a)));schild('stern','pf',`<span class="in">${kr('stern',42)}</span>`,cw/2+Math.cos(a)*q,ch*.46+Math.sin(a)*q).style.setProperty('--w',a*180/Math.PI+135+'deg')}}
-   for(const z in W.TOR)if(!s.zonen[z]&&(z===naechste()||z==='tief')){const o=W.TOR[z];if(hyp(hx.x-o[0],hx.z-o[1])<150){const p=pr(o[0],30,o[1]),x=Math.max(92,Math.min(cw-92,p[0])),ja=s.geld>=ZONE[z].k;schild('t'+z,'tor'+(ja?' ja':''),`<span class="in"><b>${ZONE[z].n}</b><span class="z">${ZKR[z].map(k=>kr(k,50)).join('')}</span><span class="pr">${MU}${z1(ZONE[z].k)}</span></span>`,x,Math.max(190,p[1]),()=>{if(!zoneAuf(z))ton('ruelps',.2,1.3)})}}}
+  else{const need=bedarf(),voll=s.korb.length>=K.wert(s,'korb'),genug=voll||!Object.keys(need).length&&s.gaeste.some(g=>g.da);
+   // Pfeile am Rand; ist das Ziel im Bild, hüpft der Pfeil darüber. Tippen fliegt hin.
+   const rand=(id,x,z,h,bild,an,f)=>{const p=pr(x,h,z),rx=44,drin=p[0]>20&&p[0]<cw-20&&p[1]>110&&p[1]<ch-110;if(drin){if(an)schild(id+'d','da','<svg viewBox="0 0 40 40"><path d="M8 7h24a4 4 0 013 6.600L23 33a4 4 0 01-6 0L5 13.600A4 4 0 018 7z" fill="#ffc93c" stroke="#281845" stroke-width="3" stroke-linejoin="round"/></svg>',p[0],p[1]);return}const a=Math.atan2(p[1]-ch*.46,p[0]-cw/2),q=Math.min(Math.abs((cw/2-rx)/Math.cos(a)),Math.abs((ch*.46-(Math.sin(a)<0?130:0)-(Math.sin(a)>0?-ch*.08+136:0))/Math.sin(a)));schild(id,'pf'+(an?' voll':''),`<span class="in">${bild}</span>`,cw/2+Math.cos(a)*q,ch*.46+Math.sin(a)*q,f).style.setProperty('--w',a*180/Math.PI+135+'deg')};
+   rand('heim',genug?-8:0,genug?92:30,genug?34:20,ic('haus',42),genug,fliegHeim);
+   if(!voll){const k0=Object.keys(need)[0];if(!k0)zielK=null;else{if(!zielK||zielK.k!==k0||zielK.t>0)zielK=sucheKraut(k0);if(zielK){const q=zielK;rand('kraut',q.x,q.z,30,kr(k0,42),1,()=>fliegZu(q.x,q.z))}}}
+   if(W.stern.an&&W.stern.fall>=1)rand('stern',W.stern.x,W.stern.z,30,kr('stern',42),0,()=>fliegZu(W.stern.x,W.stern.z));
+   for(const z in W.TOR)if(!s.zonen[z]&&z===naechste()&&(z!=='tief'||frei('tief'))){const o=W.TOR[z];if(hyp(hx.x-o[0],hx.z-o[1])<150){const p=pr(o[0],30,o[1]),x=Math.max(92,Math.min(cw-92,p[0])),ja=s.geld>=ZONE[z].k;schild('t'+z,'tor'+(ja?' ja':''),`<span class="in"><b>${ZONE[z].n}</b><span class="z">${ZKR[z].map(k=>kr(k,50)).join('')}</span><span class="pr">${MU}${z1(ZONE[z].k)}</span></span>`,x,Math.max(190,p[1]),()=>{if(!zoneAuf(z))ton('ruelps',.2,1.3)})}}}
   hand()}
  for(const[k,e]of schilder)if(!e.da){e.remove();schilder.delete(k)}}
 // Die ersten Schritte zeigt eine Hand: hinfliegen, brauen, rühren, verkaufen
-function hand(){if(finger){handT=0;return}handT+=1/60;let p=null,zieh=0;if(s.tut<=1&&s.korb.length<4){const a=pr(hx.x,hx.h,hx.z),b=pr(6,8,150),q=(performance.now()/1700)%1,k=Math.min(1,q*1.5);p=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];zieh=1}else if(s.tut<=1){}
- else if(s.tut<5&&R.daheim){const g=s.gaeste.find(g=>g.da&&K.hat(s.trank,g.will)>0),o=g&&W.gaeste.get(g.id);if(o){p=pr(o.x,(o.D.h+22)*o.gr,o.z);p[1]-=22}else if(s.kes)p=pr(W.KE.x,24,W.KE.z);else{const b=$('rez').querySelector('.will');if(b){const r=b.getBoundingClientRect();p=[r.left+r.width/2,r.top+r.height*.45]}}}
+function hand(){if(finger){handT=0;return}handT+=1/60;let p=null,zieh=0;const neuling=s.verkauft<4;if(jetzt.k!==handK){handK=jetzt.k;handT=neuling?1:0}
+ if(!s.verkauft&&s.korb.length<3&&s.tut<=1&&!zielP){const q0=zielK||sucheKraut('klee'),a=pr(hx.x,hx.h,hx.z),b=pr(q0.x,8,q0.z),q=(performance.now()/1700)%1,k=Math.min(1,q*1.5);p=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];zieh=1}
+ else if(R.daheim&&handT>(neuling?.6:6)){const el=q=>{const e=$('unten').querySelector(q);if(e){const r=e.getBoundingClientRect();if(r.left<cw-30)p=[r.left+r.width/2,r.top+r.height*.45]}};if(jetzt.k==='gast'){const o=W.gaeste.get(jetzt.id);if(o){p=pr(o.x,(o.D.h+22)*o.gr,o.z);p[1]-=22}}else if(jetzt.k==='kessel')p=pr(W.KE.x,24,W.KE.z);else if(['brau','raus','ausbau','stube'].includes(jetzt.k))el('.jetzt')}
  if(p)schild('hand','hand'+(zieh?' zieh':''),HAND,p[0],p[1])}
 
 function modeZ(){const m=$('mode');m.hidden=!s.mode;if(s.mode){m.className='chip x2';m.innerHTML=tr(s.mode,44)+'×2'}}
@@ -159,19 +216,18 @@ function schritt(dt){if(R.daheim&&R.unten!=null){const u=s.tut<2?.02:.24;R.unten
  // Sternschnuppe: nachts, wenn man draußen ist
  if(K.nacht(s)&&!R.daheim&&s.zonen.tief&&!W.stern.an){sternT-=dt;if(sternT<=0){sternT=70;W.sternFall();ton('gluehn',.5,1.4)}}
  R.zu=modus!=='spiel';W.update(dt,s,E);erlebe(E);
- if(s.tut===0&&modus==='spiel'){s.tut=1;sag('Kundschaft! Die will Kichertee. Flieg los und hol Kicherklee.',7)}
+ if(s.tut===0&&modus==='spiel'){s.tut=1;sag('Kundschaft! Hol Kicherklee.',5)}
  if(s.tut===2&&s.sagK!==2){s.sagK=2;kuecheT=0;kueche();sagT=0;$('kat').classList.remove('an')}
  if(s.tut===5&&s.verkauft>=2&&!s.sagM){s.sagM=1;s.tut=6}
- if(s.tut===6&&!s.sagN&&K.offen(s).length&&R.daheim){s.sagN=1;sag('Im Kessel geht mehr als Tee. Wirf zwei Sachen rein und schau, was passiert.',5)}
  if(s.zonen.tief&&K.nacht(s)&&!s.nachtS){s.nachtS=1;sag('Nacht. Jetzt blühen die Mondglocken.')}}
 let vorher=0;function bild(t){requestAnimationFrame(bild);let dt=Math.min(.05,(t-vorher)/1e3||0);vorher=t;if(document.hidden||window.__halt)return;lauf(dt)}
 function lauf(dt){schritt(dt);if(modus==='stube'){ST.update(dt);ST.zeichne()}else W.zeichne();schilderZ();tZ-=dt;regalT-=dt;kuecheT-=dt;
  geldZ+=(s.geld-geldZ)*Math.min(1,dt*7);if(Math.abs(s.geld-geldZ)<1)geldZ=s.geld;const g=z1(Math.round(geldZ)),e=$('geld').lastChild;if(e.textContent!==g)e.textContent=g;
- if(regalT<=0){regalT=1;W.regal(s)}if(kuecheT<=0&&modus==='spiel'){kuecheT=.6;if(R.daheim)rezepte();auftragZ();modeZ()}if(blatt&&blatt.neu&&tZ<=0){blatt.neu()}
+ if(regalT<=0){regalT=1;W.regal(s)}if(kuecheT<=0&&modus==='spiel'){kuecheT=.3;if(R.daheim)rezepte();else jetzt={};auftragZ();modeZ()}if(blatt&&blatt.neu&&tZ<=0){blatt.neu()}
  if(tZ<=0){tZ=.25;const u=(s.uhr%K.TAG)/K.TAG,n=u>K.NACHT;$('zeit').className=n?'n':'';$('zeit').style.setProperty('--l',4+28*(n?(u-K.NACHT)/(1-K.NACHT):u/K.NACHT)+'px')}
- const w=K.wert(s,'korb'),kk=s.korb.length+'/'+w;if(kk!==korbK){korbK=kk;$('korb').innerHTML=`<u></u>${ic('korb',50)}<span>${s.korb.length}<span style="font-size:19px"> / ${w}</span></span>`;$('korb').style.setProperty('--v',s.korb.length/w)}
+ const w=K.wert(s,'korb');if(korbN!==s.korb.length||(korbT-=dt)<=0){korbT=.5;korbN=s.korb.length;const b=bedarf(),L=Object.keys(b).slice(0,3),kk=korbN+'/'+w+L.map(k=>k+b[k]).join();if(kk!==korbK){korbK=kk;$('korb').innerHTML=`<u></u>${ic('korb',50)}<span>${korbN}<span style="font-size:19px"> / ${w}</span></span>${L.map(k=>`<span class="br">${kr(k,38)}${b[k][0]}/${b[k][1]}</span>`).join('')}`;$('korb').style.setProperty('--v',korbN/w)}}
  spT-=dt;if(spT<=0){spT=5;store()}}
-let korbK='';
+let korbK='',korbN=-1,korbT=0;
 function zurueck(){if(modus==='stube'){if(blatt)moebelZu();else stubeZu();return}if(blatt){zu();return}store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'}
 $('back').onclick=zurueck;if(window.Zurueck)Zurueck.an({tiefe:()=>modus==='stube'||blatt?2:1,schritt:zurueck});Sound.button($('snd'));
 addEventListener('pagehide',store);document.addEventListener('visibilitychange',()=>{if(document.hidden)store();vorher=performance.now()});

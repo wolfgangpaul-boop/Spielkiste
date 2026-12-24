@@ -198,7 +198,8 @@ let zeit=0,bild=0;
 function update(dt,s,E){zeit+=dt;PM.zeit.value=zeit;uB.uT.value=zeit;R.wackel=Math.max(0,R.wackel-dt);const na=licht(s.uhr),daheim=R.daheim;
  // Hexe
  const v=hyp(hx.vx,hx.vz);if(v>8){const w=Math.atan2(hx.vx,hx.vz);let d=w-hx.d;d=Math.atan2(Math.sin(d),Math.cos(d));hx.d+=d*Math.min(1,dt*9);hk.rotation.z+=(kl(-d*.9,-.6,.6)-hk.rotation.z)*Math.min(1,dt*8)}else hk.rotation.z*=1-Math.min(1,dt*6);
- hx.h+=((v>8?15:12)-hx.h)*Math.min(1,dt*4);hk.rotation.x+=((v>8?.12:0)-hk.rotation.x)*Math.min(1,dt*6);let jy=0;if(hx.jubel>0){hx.jubel-=dt;jy=Math.abs(Math.sin(hx.jubel*9))*9;hk.rotation.y=hx.jubel*8}else hk.rotation.y=0;
+ {const q=kl((1.7-hyp((hx.x+2)/50,(hx.z+50)/44))/.8);// übers Dach statt ums Haus
+ hx.h+=((v>8?15:12)+q*q*(3-2*q)*96-hx.h)*Math.min(1,dt*(q>0?9:4))}hk.rotation.x+=((v>8?.12:0)-hk.rotation.x)*Math.min(1,dt*6);let jy=0;if(hx.jubel>0){hx.jubel-=dt;jy=Math.abs(Math.sin(hx.jubel*9))*9;hk.rotation.y=hx.jubel*8}else hk.rotation.y=0;
  hexe.position.set(hx.x,hx.h+Math.sin(zeit*2.6)*1.6+jy,hx.z);hexe.rotation.y=hx.d;HT.kopf.rotation.x=-.2;HT.hut.rotation.x=-.22-kl(v/200)*.2+Math.sin(zeit*2.6+1)*.03;HT.korb.rotation.x=Math.sin(zeit*3)*.1+kl(v/200)*.4;HT.laterne.rotation.x=kl(v/200)*.6;HT.leib.rotation.x=kl(v/200)*.12;
  if(v>60&&Math.random()<dt*26)funke({x:hx.x-Math.sin(hx.d)*32+RD(-3,3),y:hx.h+RD(-3,3),z:hx.z-Math.cos(hx.d)*32,k:Math.random()<.4?1:0,f:[0xffe27a,0xc9a0ff,0xffffff][Math.random()*3|0],s:RD(3,7),l:.7});
  if(hx.russ>0){hx.russ-=dt;if(Math.random()<dt*14)funke({x:hx.x+RD(-6,6),y:hx.h+16,z:hx.z,vy:18,k:2,f:0x3a3248,s:9,l:1})}
@@ -234,7 +235,7 @@ function update(dt,s,E){zeit+=dt;PM.zeit.value=zeit;uB.uT.value=zeit;R.wackel=Ma
 function katzeFarbe(l){const q=l?{leib:kaLila.leib.g,kopf:kaLila.kopf.g}:kaNorm;KT.leib.children[0].geometry=q.leib;KT.kopf.children[0].geometry=q.kopf}
 
 // Kräuter: wachsen, wegrennen, gezogen werden. Meldet {e:'kraut',k,p} beim Pflücken
-function kraeuter(dt,s,E,na){const zahl={};for(const k in KN)zahl[k]=0;const voll=s.korb.length>=K.wert(s,'korb'),mag=17+(s.stufe.besen||0)*2.4,alle=stern.an?[...plaetze,stern]:plaetze;R.nah=null;
+function kraeuter(dt,s,E,na){const zahl={};for(const k in KN)zahl[k]=0;const voll=s.korb.length>=K.wert(s,'korb'),mag=20+(s.stufe.besen||0)*2.2,alle=stern.an?[...plaetze,stern]:plaetze;R.nah=null;
  for(const p of alle){const D=K.KRAUT[p.k],dx=hx.x-p.x,dz=hx.z-p.z,d=hyp(dx,dz);
   if(p.t>0){p.t-=dt;if(p.t<=0){p.x=p.x0;p.z=p.z0;p.muede=0}}else p.da=Math.min(1,p.da+dt*(D.nacht?.7:1.4));
   let soll=p.t>0?0:1;if(D.nacht)soll*=na>.5?1:.0;if(p.k==='stern'&&p.fall<1)soll=0;if(p.t>0)p.da=0;p.auf=(p.auf==null?soll:p.auf+(soll-p.auf)*Math.min(1,dt*2.4));
@@ -243,7 +244,7 @@ function kraeuter(dt,s,E,na){const zahl={};for(const k in KN)zahl[k]=0;const vol
   const reif=p.t<=0&&p.da>.9&&p.auf>.8;y=0;sy=1+Math.sin(zeit*3+p.w)*.05;rz=Math.sin(zeit*1.7+p.w)*.07;
   if(D.art==='flucht'){if(reif&&d<64&&p.muede<2.6&&!voll){p.wach=1;const fx=-dx/(d||1),fz=-dz/(d||1),sp=88*(1-p.muede/4);p.x+=(fx+Math.sin(zeit*3+p.w)*.5)*sp*dt;p.z+=(fz+Math.cos(zeit*2.3+p.w)*.5)*sp*dt;const r=rand(p.x,p.z);if(r>-26){const c=KREIS[wo(p.x,p.z)],q=hyp(p.x-c[0],p.z-c[1])||1;p.x-=(p.x-c[0])/q*(r+26);p.z-=(p.z-c[1])/q*(r+26)}p.muede+=dt;y=Math.abs(Math.sin(zeit*11+p.w))*9;sy=1+Math.sin(zeit*22)*.12;ry=Math.atan2(fx,fz)}else{if(p.muede>=2.6){sy=.86+Math.abs(Math.sin(zeit*9))*.16;p.muede+=dt;if(p.muede>8)p.muede=0;if(Math.random()<dt*4)funke({x:p.x+RD(-5,5),y:14,z:p.z,vy:12,k:0,f:0xbfe8ff,s:4,l:.5})}else p.muede=Math.max(0,p.muede-dt*.5);const h=Math.sin(zeit*1.4+p.w);if(h>.9)y=(h-.9)*60}}
   else if(D.art==='irr'){p.x=p.x0+Math.sin(zeit*.9+p.w)*30;p.z=p.z0+Math.sin(zeit*1.3+p.w*2)*22;y=4+Math.sin(zeit*2.7+p.w)*4;if(Math.random()<dt*5)funke({x:p.x,y:y+10,z:p.z,vy:6,k:0,f:0xd8ff7a,s:8,l:.8})}
-  else if(D.art==='zerr'&&reif){const an=d<21&&!voll;if(an){p.zug+=dt/.75;R.nah=p;rz=Math.sin(zeit*46)*.13;y=p.zug*7;sy=1+p.zug*.4;if(Math.random()<dt*22)funke({x:p.x+RD(-6,6),y:2,z:p.z+RD(-3,3),vy:26,vx:RD(-18,18),g:80,k:0,f:0x9a6a42,s:6,l:.5})}else p.zug=Math.max(0,p.zug-dt*2)}
+  else if(D.art==='zerr'&&reif){const an=d<25&&!voll;if(an){p.zug+=dt/.5;R.nah=p;rz=Math.sin(zeit*46)*.13;y=p.zug*7;sy=1+p.zug*.4;if(Math.random()<dt*22)funke({x:p.x+RD(-6,6),y:2,z:p.z+RD(-3,3),vy:26,vx:RD(-18,18),g:80,k:0,f:0x9a6a42,s:6,l:.5})}else p.zug=Math.max(0,p.zug-dt*2)}
   if(p.k==='glocke'&&reif&&Math.random()<dt*.8)funke({x:p.x+4,y:12,z:p.z,vy:9,k:1,f:0xbfe4ff,s:5,l:1});else if(reif&&p.k!=='irr'&&Math.random()<dt*.16)funke({x:p.x+RD(-4,4),y:15,z:p.z+3,vy:7,k:1,f:0xffffff,s:6,l:.6});
   // pflücken
   if(reif&&!R.zu){const nah=D.art==='zerr'?p.zug>=1:d<mag+(p.k==='stern'?8:0);if(nah&&!voll){E.push({e:'kraut',k:p.k,p,x:p.x,y:y+8,z:p.z,laut:D.art==='zerr'});p.zug=0;p.da=0;if(p.k==='stern'){stern.an=0}else p.t=D.art==='flug'?RD(24,38):RD(32,48);continue}else if(d<mag&&voll)E.push({e:'voll'})}
@@ -264,5 +265,5 @@ const symbol={};function symbole(L){const N=128,sp=10,ze=Math.ceil(L.length/sp),
  r2.setPixelRatio(pr0);PM.strich.value.copy(alt);symbol.sp=sp;symbol.ze=ze;return new Promise(z=>c.toBlob(b=>{symbol.url=URL.createObjectURL(b);z()},'image/png'))}
 
 function zeichne(){if(++bild%2||bild<4)ren.shadowMap.needsUpdate=true;ren.render(sz,cam)}
-window.HexeWelt={R,sz,cam,ren,hx,ka,KE,TH,TOR,KREIS,kamera,plaetze,stern,gaeste,gehend,groesse,update,zeichne,pr,boden,rand,schieb,offen:o=>{offen=o;for(const k in dornen)if(!o[k])dornen[k].visible=true},dornenWeg(s){for(const k in dornen)if(s[k])dornen[k].visible=false},symbole,symbol,krautFlug,trankFlug,trankName,korbOrt,funke,puff,regal,gastNeu,trinkt,sternFall,katzeFarbe,SUD,rabe,rufeRabe(){rabe.t=.5},huhn(){flieg('huhn',[KE.x,30,KE.z],[KE.x+60,2,KE.z+150],{f:H.huhn,l:1.6,h:60,s0:.4,s1:1.3})},schein,scheine};
+window.HexeWelt={R,wo,sz,cam,ren,hx,ka,KE,TH,TOR,KREIS,kamera,plaetze,stern,gaeste,gehend,groesse,update,zeichne,pr,boden,rand,schieb,offen:o=>{offen=o;for(const k in dornen)if(!o[k])dornen[k].visible=true},dornenWeg(s){for(const k in dornen)if(s[k])dornen[k].visible=false},symbole,symbol,krautFlug,trankFlug,trankName,korbOrt,funke,puff,regal,gastNeu,trinkt,sternFall,katzeFarbe,SUD,rabe,rufeRabe(){rabe.t=.5},huhn(){flieg('huhn',[KE.x,30,KE.z],[KE.x+60,2,KE.z+150],{f:H.huhn,l:1.6,h:60,s0:.4,s1:1.3})},schein,scheine};
 })();
