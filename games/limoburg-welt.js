@@ -108,7 +108,7 @@ const passt=()=>{const h=Math.max(300,H-(W<900?210:120)),b=W/H;return Math.max(2
 // Am Anfang nah am Marktstand, mit jedem neuen Betrieb etwas weiter
 // Ganz am Anfang sind nur Plantage und Stand im Bild
 const eng=(b,h)=>Math.max(b/(2*TG20*W/H),h/(2*TG20));
-const blick=s=>{const n=Object.keys(s.b).length-3;if(n<1)return{o:S(-2.3,-9.6),d:eng(13.6,18)};if(n<2&&!(s.stadt>1))return{o:S(0,-9.4),d:eng(18.5,23)};const f=[.64,.68,.76,.82,.86,.9][Math.min(5,Math.max(0,n))],u=[-13,-12.5,-10,-9,-8,-6][Math.min(5,Math.max(0,n))];return{o:S(n<1?.5:n<2?.8:0,u),d:Math.max(W>H?passt()*.62:0,passt()*f)}};
+const blick=s=>{const n=Object.keys(s.b).length-3;if(n<1)return{o:S(-3.7,-6.2),d:eng(17,19)};if(n<2&&!(s.stadt>1))return{o:S(0,-9.4),d:eng(18.5,23)};const f=[.64,.68,.76,.82,.86,.9][Math.min(5,Math.max(0,n))],u=[-13,-12.5,-10,-9,-8,-6][Math.min(5,Math.max(0,n))];return{o:S(n<1?.5:n<2?.8:0,u),d:Math.max(W>H?passt()*.62:0,passt()*f)}};
 function masse(){W=innerWidth;H=innerHeight;const p=Math.min(window.Perf&&Perf.dpr?Perf.dpr(2):Math.min(devicePixelRatio||1,2),2);ren.setPixelRatio(p);ren.setSize(W,H,false);cam3.aspect=W/H;cam3.updateProjectionMatrix();grenze()}
 function grenze(){cam.zd=Math.max(32,Math.min(passt()*1.15,cam.zd));let r=(cam.zx-cam.zz)/Math.SQRT2,u=(-cam.zz-cam.zx)/Math.SQRT2;r=(cam.zx+-cam.zz)/Math.SQRT2;u=(-cam.zz-cam.zx)/Math.SQRT2;const f=Math.max(0,1-cam.zd/passt()*.9);r=Math.max(-3-18*f,Math.min(3+18*f,r));u=Math.max(-9-24*f,Math.min(3+22*f,u));const q=S(r,u);cam.zx=q[0];cam.zz=-q[1]}
 const zu=(x,y,d)=>{cam.zx=x;cam.zz=-y;if(d)cam.zd=d;cam.vx=cam.vz=0;grenze()};

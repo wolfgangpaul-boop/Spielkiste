@@ -15,18 +15,22 @@ const BETRIEB={
 /* Karls Erfindungen. Eine neue braucht hier eine Zeile und in limoburg-welt.js ein Modell mit Platz.
    f: Preis in Sekunden Einkommen, t: Bauzeit in Sekunden, ab: gewonnene Markttage, wirkt: Betriebe, die doppelt so schnell werden */
 const ERFINDUNG=[
- {k:'rad',n:'Hamsterpresse',s:'Der Hamster rennt eh die ganze Nacht.',w:'Presse doppelt so schnell',f:45,t:25,ab:1,wirkt:['presse']},
- {k:'kanone',n:'Zitronenkanone',s:'Karren sind fad. Wir schießen.',w:'Plantage doppelt so schnell',f:80,t:45,ab:2,wirkt:['hain']},
- {k:'orgel',n:'Blubberorgel',s:'Rülpst Walzer. Mir gefällt’s.',w:'Limo 30 % teurer',f:120,t:75,ab:4,preis:1.3},
- {k:'geist',n:'Flaschengeist',s:'Der war schon drin, als ich aufgemacht hab.',w:'Glashütte doppelt so schnell',f:150,t:80,ab:5,wirkt:['glas']},
- {k:'krake',n:'Abfüllkrake',s:'Acht Arme, ein Gehalt.',w:'Abfüllung doppelt so schnell',f:170,t:90,ab:7,wirkt:['abfuell']},
- {k:'zeppelin',n:'Limo-Zeppelin',s:'War noch Stoff übrig.',w:'Doppelt so viel Andrang am Tor',f:190,t:100,ab:8,wirkt:['tor']},
- {k:'yeti',n:'Eis-Yeti',s:'Der stand auf einmal vor der Tür.',w:'Eishaus doppelt so schnell',f:210,t:110,ab:9,wirkt:['eis']},
- {k:'wolke',n:'Zuckerwolke',s:'Die muss man melken. Ich mach’s nicht.',w:'Zuckermühle doppelt so schnell',f:230,t:120,ab:11,wirkt:['zucker']},
- {k:'robo',n:'Kellner-Roboter',s:'Kann zwei Wörter: „Noch eine?“',w:'Markt doppelt so schnell',f:250,t:130,ab:13,wirkt:['markt']},
- {k:'vulkan',n:'Limonadenvulkan',s:'Was soll da schon passieren.',w:'Limo 50 % teurer',f:280,t:150,ab:15,preis:1.5},
- {k:'fluester',n:'Zitronenflüsterer',s:'Den kenn ich vom Stammtisch.',w:'Plantage noch einmal doppelt so schnell',f:290,t:160,ab:17,wirkt:['hain']},
- {k:'laser',n:'Hydro-Laser-Umwandler',s:'Keine Ahnung, was der macht. Leuchtet aber.',w:'Limo doppelt so teuer',f:320,t:180,ab:19,preis:2}];
+ {k:'kanone',r:0,n:'Zitronenkanone',w:'Plantage doppelt so schnell',wirkt:['hain']},
+ {k:'zeppelin',r:0,n:'Limo-Zeppelin',w:'Doppelt so viele Bestellungen am Tor',wirkt:['tor']},
+ {k:'wolke',r:0,n:'Zuckerwolke',w:'Zuckermühle doppelt so schnell',wirkt:['zucker'],haus:'zucker'},
+ {k:'yeti',r:0,n:'Eis-Yeti',w:'Eishaus doppelt so schnell',wirkt:['eis'],haus:'eis'},
+ {k:'fluester',r:0,n:'Zitronenflüsterer',w:'Plantage noch einmal doppelt so schnell',wirkt:['hain']},
+ {k:'orgel',r:1,n:'Blubberorgel',w:'Alles 30 % teurer',preis:1.3},
+ {k:'vulkan',r:1,n:'Limonadenvulkan',w:'Alles 50 % teurer',preis:1.5,ab:7},
+ {k:'laser',r:1,n:'Hydro-Laser-Umwandler',w:'Alles doppelt so teuer',preis:2,ab:14},
+ {k:'rad',r:2,n:'Hamsterpresse',w:'Presse doppelt so schnell',wirkt:['presse']},
+ {k:'geist',r:2,n:'Flaschengeist',w:'Glashütte doppelt so schnell',wirkt:['glas']},
+ {k:'krake',r:2,n:'Abfüllkrake',w:'Abfüllung doppelt so schnell',wirkt:['abfuell']},
+ {k:'robo',r:2,n:'Kellner-Roboter',w:'Markt doppelt so schnell',wirkt:['markt']}];
+// Drei Richtungen. Man wählt, welche als Nächstes weitergeht, je Richtung der Reihe nach
+const RICHTUNG=['Menge','Qualität','Maschinen'];
+// Die wievielte Forschung ab wie vielen Markttagen, ihr Preis in Sekunden Einkommen und ihre Dauer
+const F_AB=[1,2,3,4,6,7,9,10,12,14,16,18],F_PREIS=[45,70,100,130,150,170,190,210,230,250,270,300],F_ZEIT=[25,45,60,75,85,95,105,115,125,140,155,175];
 const preisE_=s=>ERFINDUNG.reduce((m,e)=>e.preis&&hatE(s,e.k)?m*e.preis:m,1);
 const hatE=(s,k)=>!!(s.erf&&s.erf[k]);
 const REIHE=Object.keys(BETRIEB);
@@ -132,10 +136,12 @@ function engpass(s){if(s.kaputt)return{k:s.kaputt,art:'kaputt'};
 const lohnt=(s,k)=>{const e=engpass(s);if(e.k===k)return true;if(k!=='markt'&&k!=='tor'&&!ziel(s,k))return false;return takt(s,k)*(k==='markt'||k==='tor'?1.6:1)<e.v*(s.b.abfuell?1.5:1.25)};
 const durchsatz=s=>{const m=engpass(s);return m.v||0};
 const einkommen=s=>durchsatz(s)*stueck(s,verkauft(s))*malP(s);
-const naechsteE=s=>ERFINDUNG.find(e=>!hatE(s,e.k));
-const preisE=(s,e)=>{const n=Math.max(300,einkommen({...s,doppelt:0})*e.f),z=Math.pow(10,Math.max(1,Math.floor(Math.log10(n))-1));s.pE=s.pE||{};return s.pE[e.k]||(s.pE[e.k]=Math.ceil(n/z)*z)};
-const kannE=s=>{const e=naechsteE(s);return e&&!s.bau&&(s.stadt>1?99:s.sieg)>=e.ab?e:null};
-function erfinde(s){const e=kannE(s);if(!e)return false;const p=preisE(s,e);if(s.geld<p)return false;s.geld-=p;s.bau={k:e.k,rest:e.t,t:e.t};return true}
+const zahlE=s=>ERFINDUNG.filter(e=>hatE(s,e.k)).length;
+const preisE=(s,e)=>{const i=zahlE(s),w=e.k+i,n=Math.max(300,einkommen({...s,doppelt:0,fokus:s.wunsch})*F_PREIS[Math.min(11,i)]),z=Math.pow(10,Math.max(1,Math.floor(Math.log10(n))-1));s.pE=s.pE||{};return s.pE[w]||(s.pE[w]=Math.ceil(n/z)*z)};
+// Je Richtung das Nächste: tage sagt, wie viele Markttage noch fehlen, haus, welches Gebäude noch fehlt
+function wahlE(s){const sieg=s.stadt>1?99:s.sieg,ab=F_AB[Math.min(11,zahlE(s))];return RICHTUNG.map((n,r)=>{const L=ERFINDUNG.filter(e=>e.r===r),e=L.find(e=>!hatE(s,e.k)&&!(s.bau&&s.bau.k===e.k)&&!(e.haus&&!s.b[e.haus]&&L.some(q=>q!==e&&!hatE(s,q.k)&&!q.haus)))||null,tage=e?Math.max(0,Math.max(ab,e.ab||0)-sieg):0,haus=e&&e.haus&&!s.b[e.haus]?e.haus:'';return{r,n,L,e,tage,haus,ok:!!e&&!tage&&!haus&&!s.bau}})}
+const kannE=s=>{const L=wahlE(s).filter(q=>q.ok).map(q=>q.e);return L.length?L.reduce((a,b)=>preisE(s,b)<preisE(s,a)?b:a):null};
+function erfinde(s,k){const q=wahlE(s).find(q=>q.ok&&q.e.k===k);if(!q)return false;const p=preisE(s,q.e);if(s.geld<p)return false;s.geld-=p;const t=F_ZEIT[Math.min(11,zahlE(s))];s.bau={k,rest:t,t};return true}
 function kaufe(s,k,art){const neuB=!s.b[k],p=neuB?BETRIEB[k].preis:art==='wagen'?wagenPreis(s,k):ausbau(s,k);if(s.geld<p||(neuB&&BETRIEB[k].ab>s.land))return false;s.geld-=p;if(neuB)s.b[k]={s:1,l:0};else if(art==='wagen')s.w[k]=(s.w[k]||1)+1;else s.b[k].s++;return true}
 /* Markttag: vierzig Sekunden Andrang. Geschafft ist er, wenn genug Kunden bedient sind. */
 const gang=s=>WELLEN.slice(0,s.land).reduce((a,b)=>a+b,0)+s.runde*WELLEN[5]+s.welle;
@@ -172,5 +178,5 @@ function zielJetzt(s){if(s.reif)return{t:'Bau das '+LAND[s.land+1].replace('Gold
  return{t:'Mach einen Markttag',teil:s.welle/wellen(s),k:'tag'}}
 // Vor jedem Markttag soll die Kette ein Stück schneller laufen: Flaschen je Minute
 const ketteSoll=s=>{const g=gang(s);return Math.round(40*Math.pow(1.29,g)*Math.pow(1.05,Math.max(0,g-6))/2)*2};
-window.LK={PRODUKT,wahl,stelleUm,tippWert,goldWert,geschafft,frei,gang,lohnt,ERFINDUNG,hatE,naechsteE,preisE,kannE,erfinde,HIN,PLATZ,staende,nachfrage,strom,bediene,markttag,tagTakt,tagEnde,stadtName,neueStadt,naechster,tu,REISEN,reiseLohn,reiseLos,reiseDa,reiseHeim,sterne,SORTEN,RATHAUS,sorteDazu,rathaus,weg,kasse,WARE,BETRIEB,REIHE,LAND,WELLEN,wellen,neu,stufe,takt,lager,ausbau,wagenPreis,ziel,braucht,stueck,fuhre,ein,einMax,verkauft,schritt,antippen,engpass,durchsatz,einkommen,kaufe,zielJetzt,ketteSoll};
+window.LK={PRODUKT,wahl,stelleUm,tippWert,goldWert,geschafft,frei,gang,lohnt,ERFINDUNG,hatE,RICHTUNG,wahlE,zahlE,preisE,kannE,erfinde,HIN,PLATZ,staende,nachfrage,strom,bediene,markttag,tagTakt,tagEnde,stadtName,neueStadt,naechster,tu,REISEN,reiseLohn,reiseLos,reiseDa,reiseHeim,sterne,SORTEN,RATHAUS,sorteDazu,rathaus,weg,kasse,WARE,BETRIEB,REIHE,LAND,WELLEN,wellen,neu,stufe,takt,lager,ausbau,wagenPreis,ziel,braucht,stueck,fuhre,ein,einMax,verkauft,schritt,antippen,engpass,durchsatz,einkommen,kaufe,zielJetzt,ketteSoll};
 })();
