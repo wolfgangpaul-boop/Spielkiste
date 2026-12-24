@@ -56,3 +56,6 @@ Bilderpuzzle und Malen nach Zahlen haben ihre eigene Startseite (`#home`), Block
 
 ## Origami (`games/origami.html`)
 `origami-kern.js` rechnet das Falten (Papier als Lagen aus Vielecken), `origami-figuren.js` kennt die 24 Figuren Schritt für Schritt, `origami-schnitt.js` erzeugt die Lochmuster (falten, stanzen, auffalten) aus einer Zahl, `origami-papier.js` zeigt das Papier in 3D und malt die Muster, `origami-daten.js` = Formen der Levelkarte und Vorrat, `origami.js` = Ablauf und Menüs. Gärten und Bretter sind in Blender gerendert, Papier und Klänge sind gerechnet, alles eigene Arbeit. Die zwei Musikstücke kommen aus Gemini.
+
+## Weltkonzern (`games/weltkonzern.html`, Beta, nirgends verlinkt)
+`weltkonzern-kern.js` rechnet die sechs Stufen (Straße, Stadt, Umland, dann dreimal Weltkugel), `weltkonzern-welt.js` zeichnet Straße bis Umland, `weltkonzern-kugel.js` die Erde, `weltkonzern.js` steuert Ablauf und Bedienung. Ein selbst gewählter Standort wird nur auf dem Gerät gespeichert. Karten in `art/weltkonzern/`: Land, Flüsse, Grenzen und Orte aus Natural Earth (gemeinfrei), Relief aus den Terrain Tiles auf AWS (Mapzen; Daten u. a. von USGS (SRTM, GMTED2010), NOAA (ETOPO1) und EU-DEM, erstellt mit Mitteln der Europäischen Union/Copernicus). Klänge und Musik sind von Limoburg geliehen.
