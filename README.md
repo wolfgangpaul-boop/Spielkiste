@@ -1,6 +1,6 @@
 # Spielkiste
 
-Kleine Spiele in einer Web-App: Pfeilwege, Farbröhrchen, Kugelwirbel (Flipper), Steinschlag, Blockregen, Perlenpfad, Bilderpuzzle, Malen nach Zahlen, Murmelbahn, Laternenfest, Sudoku, Igelschleuder, Bienenhof, Wortgarten, Leuchtturmhafen, Happs, Minigolf, Golf, Pfotenpark, Schachmeister, Origami und Handelsburg.
+Kleine Spiele in einer Web-App: Pfeilwege, Farbröhrchen, Kugelwirbel (Flipper), Steinschlag, Blockregen, Perlenpfad, Bilderpuzzle, Malen nach Zahlen, Murmelbahn, Laternenfest, Sudoku, Igelschleuder, Bienenhof, Wortgarten, Leuchtturmhafen, Happs, Minigolf, Golf, Pfotenpark, Schachmeister und Origami.
 
 Auf dem iPhone in Safari öffnen, dann **Teilen → Zum Home-Bildschirm**. Danach startet die Spielkiste wie eine eigene App im Vollbild und funktioniert auch offline.
 
@@ -56,6 +56,3 @@ Bilderpuzzle und Malen nach Zahlen haben ihre eigene Startseite (`#home`), Block
 
 ## Origami (`games/origami.html`)
 `origami-kern.js` rechnet das Falten (Papier als Lagen aus Vielecken), `origami-figuren.js` kennt die 24 Figuren Schritt für Schritt, `origami-schnitt.js` erzeugt die Lochmuster (falten, stanzen, auffalten) aus einer Zahl, `origami-papier.js` zeigt das Papier in 3D und malt die Muster, `origami-daten.js` = Formen der Levelkarte und Vorrat, `origami.js` = Ablauf und Menüs. Gärten und Bretter sind in Blender gerendert, Papier und Klänge sind gerechnet, alles eigene Arbeit. Die zwei Musikstücke kommen aus Gemini.
-
-## Handelsburg (`games/handelsburg.html`)
-`handelsburg-kern.js` rechnet die Wirtschaft (Zitronen, Saft, Flaschen, Kunden, Markttage, Aufträge, Reisen, Liste `ERFINDUNG`), `handelsburg-welt.js` zeigt die Stadt in 3D, `handelsburg.js` = Ablauf, Bedienung und Figuren. Alle Modelle und Figuren sind in Blender gebaut und liegen gepackt in `art/handelsburg/`, eigene Arbeit. `#land2` bis `#land5` startet einen Probestand, der nicht gespeichert wird.
