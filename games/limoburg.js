@@ -73,7 +73,7 @@ function schilder(){for(const k in sch)sch[k].da=0;
   for(let i=0;i<C.staende(s);i++){const q=s.kd&&s.kd.find(q=>q.st===i&&q.ph==='wart'),g=q&&W.kunde.get(q.id);if(!g)continue;g.vorn=1;const o=W.kundeOrt(q.id,3.1);schild('w'+q.id,'wu'+(leer?' leer':C.wahl(s)&&q.w===s.fokus?' ja':''),wunsch(q)+'<i></i>',o[0],o[1]);sch['w'+q.id].style.setProperty('--d',Math.min(1,q.d).toFixed(2))}
   // Wer unterwegs zum Stand ist, zeigt auch schon, was er mag
   if(C.wahl(s)){let n=0;for(const q of s.kd||[]){if(q.ph!=='hin'||q.t<2.5||n>3)continue;const o=W.kundeOrt(q.id,3);if(o&&o[1]>150&&o[1]<innerHeight-150){n++;schild('w'+q.id,'wu kl'+(q.w===s.fokus?' ja':''),wunsch(q),o[0],o[1])}}}
-  if(leer&&!s.tag&&s.b.presse){const o=W.schirm(W.STX[0],W.STY,3.6);schild('leer','sch weh','Ausverkauft!',o[0],o[1])}
+  if(leer&&!s.tag&&s.b.presse){const o=W.schirm(W.STX[0],W.STY,5.6);schild('leer','sch weh','Ausverkauft!',o[0],o[1])}
   const q=hand&&hand()||LH.tip(s);if(q)schild('hand','fin',HAND,q[0],q[1])}
  for(const k in sch)if(!sch[k].da){sch[k].remove();delete sch[k]}}
 // ---------- Einsammeln, Anschieben, Bauen ----------
@@ -81,7 +81,7 @@ function antipp(k){const r=C.antippen(s,k,melde);if(r==='repariert'){ton('hammer
 function bauen(k){if(s.geld<B[k].preis){ton('tipp');karte(k);return}if(!C.kaufe(s,k))return;ton('hammer');setTimeout(()=>ton('platz'),200);karteZu();hand=null;W.abgleich(s);aufDenMarkt();hinZu(k);const[x,y]=ueber(k);zahl(x,y,B[k].name+'!','gr');nach();setTimeout(()=>nachBau(k),1500);if(['presse','glas'].includes(k))setTimeout(()=>{if(!Z.size&&!karteK&&!blatt&&!vorn&&!s.tag)aufDenMarkt()},3200)}
 function nachBau(k){const T={presse:'Endlich eine Presse. Dann gibt’s ab heute Limo.',abfuell:'Schau, jetzt haben wir eigene Flaschen.'}[k];if(T&&!s.tag&&!vorn&&!blatt)sprich([T])}
 function rathausBau(){const alt=s.land;if(!C.rathaus(s))return ton('nein');karteZu();blattZu();hinZu('rathaus');setTimeout(()=>{ton('hammer');W.abgleich(s);ton('land');aufDenMarkt();},450);store();
- setTimeout(()=>feier(C.LAND[s.land],`<img class="gebd" src="${A}rathaus${s.land}.webp" alt="">`,['','','Jede Flasche bringt jetzt mehr. Und es gibt Platz für eine Zuckermühle.','Jede Flasche bringt jetzt mehr. Und es gibt Platz für ein Eishaus.','Jede Flasche bringt jetzt viel mehr.','Größer geht es nicht.'][s.land],()=>{if(s.land===2)sprich(['Ein eigenes Kontor. Das hätt ich nicht gedacht.'])}),1500)}
+ setTimeout(()=>feier(C.LAND[s.land],`<img class="gebd" src="${A}rathaus${s.land}.webp" alt="">`,['','','Jede Flasche bringt jetzt mehr. Und es gibt Platz für eine Zuckermühle.','Jede Flasche bringt jetzt mehr. Und es gibt Platz für ein Eishaus.','Jede Flasche bringt jetzt viel mehr.','Größer geht es nicht.'][s.land],()=>{if(s.land===2)sprich(['Ein eigenes Kontor. Schön ist es geworden.'])}),1500)}
 // ---------- Was die Presse macht: ein Tipp stellt alles um ----------
 let fokAlt='';
 function fokus(){const e=$('fok'),da=C.wahl(s)&&!s.tag,t=[da,s.fokus,s.wunsch].join();if(t===fokAlt)return;fokAlt=t;e.hidden=!da;if(da)e.innerHTML=C.PRODUKT.map((p,i)=>`<button data-i="${i}" class="${i===s.fokus?'an':''}${i===s.wunsch?' ge':''}">${flasche(p.f)}<span>${p.n}</span>${i===s.wunsch?'<em>Gefragt</em>':''}</button>`).join('')}
@@ -146,7 +146,7 @@ function tagSchluss(){cls('tag',0);$('kl').hidden=true}
 function tagTakt(dt){const T=s.tag;C.tagTakt(s,dt);const t=[T.du,Math.ceil(T.T-T.t)].join();if(t!==klT){const vorn=T.du>=T.soll;klT=t;$('kl').innerHTML=`<div class="du ${vorn?'vorn':''}">${img('karl')}<b>${T.du}</b></div><div class="uhr"><span>${Math.max(0,Math.ceil(T.T-T.t))}</span><small>Sek.</small></div><div class="zl"><small>Ziel</small><b>${T.soll}</b></div>`}
  if(T.aus){tagAus+=dt;if(tagAus>.9)tagEnde()}}
 function tagEnde(){const nr=(s.stadt||1)+'.'+C.gang(s),T=s.tag,land=s.land,ersterSieg=!s.sieg&&!(s.stadt>1),r=C.tagEnde(s);tagSchluss();W.abgleich(s);store();
- if(T.aus==='gewonnen'){const v=T.du-T.soll;s.stars=s.stars||{};s.stars[nr]=v>7?3:v>2?2:1;store();meldeRang(1);ton(r.letzter?'land':'sieg');const L=s.eben?()=>sprich(['Und angefangen haben wir mit einem Korb Zitronen.'],()=>zeigHand('neustadt',()=>s.fertig&&!blatt&&!karteK&&ueber('rathaus'))):ersterSieg?()=>sprich(['Ich hab mir hinten eine Werkstatt eingerichtet.'],()=>{if(W.haus.werk)zeigHand('werk',()=>!s.bau&&!blatt&&C.kannE(s)&&ueber('werk'))}):null;s.eben=0;
+ if(T.aus==='gewonnen'){const v=T.du-T.soll;s.stars=s.stars||{};s.stars[nr]=v>7?3:v>2?2:1;store();meldeRang(1);ton(r.letzter?'land':'sieg');const L=s.eben?()=>zeigHand('neustadt',()=>s.fertig&&!blatt&&!karteK&&ueber('rathaus')):ersterSieg?()=>sprich(['Ich hab mir hinten eine Werkstatt eingerichtet.'],()=>{if(W.haus.werk)zeigHand('werk',()=>!s.bau&&!blatt&&C.kannE(s)&&ueber('werk'))}):null;s.eben=0;
   feier(['Gewonnen!','Ausverkauft!','Alle versorgt!'][s.sieg%3],`<span class="lohn">${T.du} Kunden</span><span class="lohn">${img('taler')}+${fmt(r.g)}</span>`,'',()=>{flieg(innerWidth/2,innerHeight/2,8);nach();if(r.sorte)sorteFeier(r.sorte,L);else L&&L()})}
  else{ton('nein');feier('Knapp!',`<span class="lohn">${T.du} Kunden</span>`,'Ziel waren '+T.soll+'. Tipp die Kunden selbst an, das geht schneller.',nach)}}
 // ---------- Was die Kette meldet ----------

@@ -16,13 +16,13 @@ const BETRIEB={
    f: Preis in Sekunden Einkommen, t: Bauzeit in Sekunden, ab: gewonnene Markttage, wirkt: Betriebe, die doppelt so schnell werden */
 const ERFINDUNG=[
  {k:'kanone',r:0,n:'Zitronenkanone',w:'Plantage doppelt so schnell',wirkt:['hain']},
- {k:'zeppelin',r:0,n:'Limo-Zeppelin',w:'Doppelt so viele Bestellungen am Tor',wirkt:['tor']},
+ {k:'zeppelin',r:0,n:'Limo-Zeppelin',w:'Jeder Kunde kauft doppelt so viel',wirkt:['tor']},
  {k:'wolke',r:0,n:'Zuckerwolke',w:'Zuckermühle doppelt so schnell',wirkt:['zucker'],haus:'zucker'},
  {k:'yeti',r:0,n:'Eis-Yeti',w:'Eishaus doppelt so schnell',wirkt:['eis'],haus:'eis'},
  {k:'fluester',r:0,n:'Zitronenflüsterer',w:'Plantage noch einmal doppelt so schnell',wirkt:['hain']},
- {k:'orgel',r:1,n:'Blubberorgel',w:'Alles 30 % teurer',preis:1.3},
- {k:'vulkan',r:1,n:'Limonadenvulkan',w:'Alles 50 % teurer',preis:1.5,ab:7},
- {k:'laser',r:1,n:'Hydro-Laser-Umwandler',w:'Alles doppelt so teuer',preis:2,ab:14},
+ {k:'orgel',r:1,n:'Blubberorgel',w:'Jede Flasche bringt 30 % mehr',preis:1.3},
+ {k:'vulkan',r:1,n:'Limonadenvulkan',w:'Jede Flasche bringt 50 % mehr',preis:1.5,ab:7},
+ {k:'laser',r:1,n:'Hydro-Laser-Umwandler',w:'Jede Flasche bringt doppelt so viel',preis:2,ab:14},
  {k:'rad',r:2,n:'Hamsterpresse',w:'Presse doppelt so schnell',wirkt:['presse']},
  {k:'geist',r:2,n:'Flaschengeist',w:'Glashütte doppelt so schnell',wirkt:['glas']},
  {k:'krake',r:2,n:'Abfüllkrake',w:'Abfüllung doppelt so schnell',wirkt:['abfuell']},
