@@ -1,8 +1,8 @@
 // Sucht im Hintergrund den besten nächsten Wurf: spielt die bisherigen Würfe nach und probiert dann ein Raster aus.
-importScripts('../lib/rapier.min.js','turmsturz-kern.js?v=3','turmsturz-daten.js?v=3');
+importScripts('../lib/rapier.min.js','turmsturz-kern.js?v=4','turmsturz-daten.js?v=4');
 const K=self.TurmsturzKern,bereit=RAPIER.init();
 onmessage=async e=>{await bereit;const{id,L,w,art,ms}=e.data,t0=performance.now();let best=null;
  const X=Math.max(.8,L.bx-.4),R=[];for(let i=0;i<7;i++)for(let j=0;j<6;j++)R.push([(i-3)/3*X,.6+(L.top-.9)*j/5]);R.sort((a,b)=>Math.abs(a[0])+Math.abs(a[1]-L.top*.45)*.6-Math.abs(b[0])-Math.abs(b[1]-L.top*.45)*.6);
  for(const[x,h]of R){if(performance.now()-t0>ms&&best)break;const s=new K.Sim(L);for(const[a,b,c,n]of w){s.schuss(a,b,c);for(let i=0;i<n;i++)s.schritt()}
-  s.schuss(x,h,art);for(let i=0;i<300;i++){s.schritt();if(i>70&&s.still>15&&!s.fliegt())break}const o=s.hoch();s.frei();if(!best||o<best.o-.02)best={x,h,o};if(o<L.linie-.35)break}
+  s.schuss(x,h,art);for(let i=0;i<300;i++){s.schritt();if(i>70&&s.still>15&&!s.fliegt())break}const o=s.offen*10+s.hoch();s.frei();if(!best||o<best.o-.02)best={x,h,o};if(o<10)break}
  postMessage({id,best})};

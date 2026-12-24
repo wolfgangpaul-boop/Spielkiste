@@ -74,6 +74,9 @@ const H=[
 [b=>{let y=b.kreuz('stein',0,0,0,3,4,.6);b.fass(0,0,0);y=b.box('holz',3.3,.35,3,0,y,0);y=b.stock('glas','stein',0,0,y,2.9,2.4,1.4,1);y=b.kreuz('holz',0,0,y,2.3,4,.5);b.dach(0,y,0,2,1.5)},'stein fass kugel',2],
 [b=>{b.wand('stein',0,.3,0,2.4,4,.65,.6,1.2);for(const s of[-1,1]){let y=b.ring('stein',s*2.1,0,0,1.5,5,.7,.5);b.fass(s*2.1,0,0);b.dach(s*2.1,y,0,1.7,1.5)}let y=b.ring('stein',0,-1.6,0,1.9,8,.7,.5);b.dach(0,y,-1.6,2.1,1.8)},'kugel fass feuer',3]
 ];
+// Vorposten: kleine Bauten neben oder vor dem Turm, jeder mit eigener Fahne. [Seite, z, Art]
+const PO={6:[[-1,0,0]],7:[[1,.4,0]],9:[[1,0,1]],10:[[-1,1,0]],11:[[-1,0,1]],12:[[1,.3,0]],13:[[1,0,2]],15:[[-1,0,2]],16:[[0,3,0]],17:[[-1,.5,2]],20:[[0,2.8,1]],22:[[0,2.9,0]],24:[[0,3,2]],26:[[-1,0,2],[1,0,1]],27:[[1,.6,1]],29:[[-1,.4,2]]};
+Bau.prototype.posten=function(L){const w=Math.max(...this.l.filter(o=>o.a!=='fluegel').map(o=>Math.abs(o.x)+o.w/2)),q=this.l.length;for(const[s,z,a]of L){const x=s*(w+.95);if(a===0)this.kisten('holz',x,z,0,2,1.05);else if(a===1){const y=this.kreuz('holz',x,z,0,1.3,5,.42);this.box('holz',1.45,.22,1.45,x,y,z)}else{let y=0;for(let i=0;i<3;i++)y=this.box('stein',1.1,.8,1.1,x,y,z)}}for(let i=q;i<this.l.length;i++)this.l[i].p=1};
 Bau.prototype.windmuehle=function(x,z){let y=this.ring('stein',x,z,0,2.8,3,.75,.55);y=this.box('holz',3,.3,2.9,x,y,z);y=this.ring('holz',x,z,y,2.3,4,.65,.5);y=this.box('holz',2.5,.3,2.4,x,y,z);this.l.push({m:'holz',a:'fluegel',w:4.8,h:4.8,d:.2,x,y:y-1.3,z:z+1.75});y=this.dach(x,y,z,2.5,1.9);return y};
 
 const WELTEN=[
@@ -91,15 +94,28 @@ function misch(n){const R=wuerfel(n*31+7),b=new Bau(),st=Math.min(1,(n-31)/120),
  else if(art===2){const w=1.45,q=b.l.length;let y=saeule(-2.1,w,R.z(2.6,3.6));b.dach(-2.1,y,0,1.5,1.2);const T=b.l.slice(q).map(o=>Object.assign({},o,{x:-o.x}));b.l.push(...T);y=saeule(0,2.1,R.z(4.4,5.6));b.dach(0,y,0,1.8,1.5)}
  else{const f=R.i(2,4);let y=b.wand(R.aus(['stein','holz']),0,0,0,4.8,f,.65,.9,1.2);y=b.box('holz',5,.3,1.8,0,y,0);const q=b.l.length;for(const s of[-1,1])b.kreuz(R.aus(['holz','glas']),s*1.3,0,y,1.5,4,.45);y=b.box('holz',4.3,.35,1.6,0,y+1.8,0);b.kisten(MA(),0,0,y,1,1.1)}
  if(n%17===0){b.l.length=0;b.windmuehle(0,0)}
+ if(b.l.length&&R()<.7){const w=Math.max(...b.l.filter(o=>o.a!=='fluegel').map(o=>Math.abs(o.x)+o.w/2));b.posten(w<2.1?[[R.aus([-1,1]),R.z(-.3,.8),R.i(0,2)]]:[[0,3,R.i(0,2)]])}
  const mu=['stein','fass','drei','kugel','feuer'];const L=[R.aus(mu),R.aus(mu),R.aus(mu)];return{b,g:L.join(' ')}}
 
-// Tabelle vom Rechenspieler: je Level [Linie, Würfe für drei Sterne, bester erster Wurf x, h] (turmsturz-daten.js), dahinter bei erzeugten Leveln die Bauzahl
+// ==================== Fahnen ====================
+// Ziel des Spiels: alle Fahnen müssen fallen. Erst kommen freie Dächer und Spitzen, von oben nach unten und gut verteilt,
+// danach Fahnen vorn an der Mauer auf halber Höhe. {i Teil, v: 1 = vorn befestigt}
+function fahnen(l,n){const top=Math.max(...l.map(o=>o.y+o.h/2)),F=[],ort=o=>[o.x,o.y+o.h/2],gut=(o,min)=>F.every(f=>{const q=l[f.i],a=ort(o),b=ort(q);return Math.hypot(a[0]-b[0],a[1]-b[1])>min});
+ const breit=o=>o.a!=='fluegel'&&o.m!=='glas'&&o.m!=='tnt',frei=l.map((o,i)=>({o,i})).filter(({o})=>breit(o)&&!l.some(q=>q!==o&&q.y-q.h/2>=o.y+o.h/2-.05&&Math.abs(q.x-o.x)<(q.w+o.w)/2-.05&&Math.abs(q.z-o.z)<(q.d+o.d)/2-.05));
+ frei.sort((a,b)=>(b.o.y+b.o.h/2)-(a.o.y+a.o.h/2)||a.o.x-b.o.x);
+ // Erst die Turmspitze, dann die Vorposten, dann der Rest
+ if(frei.length)frei.splice(0,frei.length,frei[0],...frei.slice(1).filter(f=>f.o.p),...frei.slice(1).filter(f=>!f.o.p));for(const{o,i}of frei){if(F.length>=n)break;if(o.y+o.h/2>1.4&&gut(o,1.15))F.push({i,v:0})}
+ const vorn=l.map((o,i)=>({o,i})).filter(({o})=>breit(o)&&o.a==='box'&&!o.p&&o.y>.7&&o.y<top*.72&&!l.some(q=>q!==o&&q.z>o.z+.1&&Math.abs(q.x-o.x)<(q.w+o.w)/2-.1&&Math.abs(q.y-o.y)<(q.h+o.h)/2+.5));
+ for(const min of[2,1.4]){vorn.sort((a,b)=>Math.abs(a.o.y-top*.45)-Math.abs(b.o.y-top*.45)||a.o.x-b.o.x);for(const{o,i}of vorn){if(F.length>=n)break;if(!F.some(f=>f.i===i)&&gut(o,min))F.push({i,v:1})}}
+ return F}
+
+// Tabelle vom Rechenspieler: je Level [Zahl der Fahnen, Würfe für drei Sterne, bester erster Wurf x, h] (turmsturz-daten.js), dahinter bei erzeugten Leveln die Bauzahl
 function level(n){let nn=n;const D=root.TurmsturzDaten||[];if(n>HAND&&D.length>HAND)nn=HAND+1+(n-HAND-1)%(D.length-HAND);
- let b,g,ziel=0;if(nn<=HAND){const h=H[nn-1];b=new Bau();h[0](b);g=h[1];ziel=h[2]}else{const m=misch(D[nn-1]&&D[nn-1][4]||nn);b=m.b;g=m.g}
+ let b,g,ziel=0;if(nn<=HAND){const h=H[nn-1];b=new Bau();h[0](b);if(PO[nn])b.posten(PO[nn]);g=h[1];ziel=h[2]}else{const m=misch(D[nn-1]&&D[nn-1][4]||nn);b=m.b;g=m.g}
  const w=WELTEN.findIndex(w=>n<=w.to),W=WELTEN[w],top=Math.max(...b.l.map(o=>o.y+o.h/2)),d=D[nn-1];
  const par=d?d[1]:ziel||2,zahl=par+(par>2?1:2),f=g.split(' '),mu=Array.from({length:zahl},(_,i)=>f[i%f.length]);
  const gross=b.l.filter(o=>o.a!=='fluegel'),bx=Math.max(...gross.map(o=>Math.abs(o.x)+o.w/2)),bz=Math.max(...gross.map(o=>o.z+o.d/2)),bh=Math.min(...gross.map(o=>o.z-o.d/2));
- return{n,w,sc:W.sc[Math.floor((n-W.from)/(w===5?4:3))%W.sc.length],teile:b.l,top,linie:d?d[0]:top*.55,par,muni:mu,tipp:d?[d[2],d[3]]:null,bx,bz,bh,ziel}}
+ return{n,w,sc:W.sc[Math.floor((n-W.from)/(w===5?4:3))%W.sc.length],teile:b.l,top,fahnen:fahnen(b.l,d?d[0]:2),par,muni:mu,tipp:d?[d[2],d[3]]:null,bx,bz,bh,ziel}}
 
 // ==================== Wurf ====================
 // x, h = Punkt in der Ebene z = 0, durch den das Geschoss fliegt. Weiter ausholen = schneller und höher.
@@ -118,10 +134,12 @@ class Sim{
    if(fl){for(const r of[0,1]){const c=RA.ColliderDesc.cuboid(o.w/2,.32,.07);if(r)c.setRotation({x:0,y:0,z:Math.SQRT1_2,w:Math.SQRT1_2});setz(c)}
     const anker=w.createRigidBody(RA.RigidBodyDesc.fixed().setTranslation(o.x,o.y,o.z)),j=w.createImpulseJoint(RA.JointData.revolute({x:0,y:0,z:0},{x:0,y:0,z:0},{x:0,y:0,z:1}),anker,b,true);j.configureMotorVelocity(1.1,14);u.gelenk=j;u.frei=1}
    else setz(o.a==='fass'?RA.ColliderDesc.cylinder(o.h/2,o.w/2):o.a==='dach'?RA.ColliderDesc.convexHull(new Float32Array([[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([a,c])=>[a*o.w/2,-o.h/2,c*o.d/2]).concat([0,o.h/2,0]))):RA.ColliderDesc.cuboid(o.w/2-.004,o.h/2,o.d/2-.004));
-   this.D.push(u)});
-  for(let i=0;i<50;i++)this.schritt();for(const u of this.D){u.p=null;if(!u.gelenk)u.b.sleep()}this.top0=this.hoch();this.aktiv=true;this.unten=0;this.still=99;this.t=0}
+   this.D.push(u)});this.F=[];this.offen=L.fahnen.length;
+  for(let i=0;i<50;i++)this.schritt();for(const u of this.D){u.p=null;if(!u.gelenk)u.b.sleep()}this.F=L.fahnen.map(f=>{const u=this.D[f.i];return{u,v:f.v,y0:u.y,da:1}});this.aktiv=true;this.still=99;this.t=0}
  lies(u){const p=u.b.translation(),q=u.b.rotation();u.p=u.p||[p.x,p.y,p.z,q.x,q.y,q.z,q.w];u.p[0]=u.x;u.p[1]=u.y;u.p[2]=u.z;u.p[3]=u.q[0];u.p[4]=u.q[1];u.p[5]=u.q[2];u.p[6]=u.q[3];u.x=p.x;u.y=p.y;u.z=p.z;u.q=[q.x,q.y,q.z,q.w]}
  oben(u){const[x,y,z,w]=u.q,a=Math.abs(2*(x*y+w*z)),b=1-2*(x*x+z*z),c=Math.abs(2*(y*z-w*x));if(u.a==='dach')return u.y+Math.max(b*u.h/2,-b*u.h/2+(a*u.w+c*u.d)/2);return u.y+(a*u.w+Math.abs(b)*u.h+c*u.d)/2}
+ // Eine Fahne ist gefallen, wenn ihr Stück zerbricht, deutlich absackt oder kippt
+ steh(){let n=0;for(const f of this.F){if(!f.da)continue;const u=f.u,[x,,z]=u.q;if(u.tot||u.y<f.y0-Math.min(1,f.y0*.35)||1-2*(x*x+z*z)<.55){f.da=0;this.ev('fahne',f)}else n++}return n}
  // höchste Stelle des Bauwerks; die Windmühlenflügel zählen nicht
  hoch(){let m=0;for(const u of this.D)if(!u.tot&&u.a!=='fluegel')m=Math.max(m,this.oben(u));return m}
  schuss(x,h,art){const RA=root.RAPIER,g=GESCHOSS[art],v=wurf(x,h,art);const L=[];for(let i=0;i<g.n;i++){const s=g.n>1?i-1:0,b=this.w.createRigidBody(RA.RigidBodyDesc.dynamic().setTranslation(AB.x+s*.5,AB.y+(s?0:.25)*(g.n>1),AB.z).setLinvel(v.x+s*.85,v.y+(g.n>1&&!s?.6:0),v.z).setAngvel({x:-6,y:s,z:0}).setCcdEnabled(true).setAngularDamping(.6));
@@ -152,9 +170,9 @@ class Sim{
   while(this.weg.length){const u=this.weg.shift();const p=u.b.translation();if(u.gelenk){this.w.removeImpulseJoint(u.gelenk,true);u.gelenk=null}this.ev('weg',u);this.w.removeRigidBody(u.b);if(u.knall||u.m==='tnt')this.druck(p.x,p.y,p.z)}
   let v=0;for(const u of this.D){if(u.tot)continue;this.lies(u);if(u.a==='fluegel'&&u.gelenk)continue;if(!u.b.isSleeping()){const l=u.b.linvel();v=Math.max(v,Math.abs(l.x)+Math.abs(l.y)+Math.abs(l.z))}if(Math.abs(u.x)>16||u.z<-16||u.z>12.5){this.tote(u)}}
   for(const u of this.K){if(u.tot)continue;u.t+=DT;this.lies(u);const l=u.b.linvel();u.v=[l.x,l.y,l.z];if(u.z<-22||Math.abs(u.x)>20||u.t>7){u.tot=1;this.ev('fort',u);this.w.removeRigidBody(u.b)}else if(!u.traf&&u.y<u.r+.03&&u.t>.3){u.traf=1;this.ev('boden',u);if(u.knall)this.tote(u)}}
-  this.tempo=v;this.seit=(this.seit||0)+DT;if(this.aktiv){this.still=v<.25&&!this.D.some(u=>u.brand&&!u.tot)?this.still+1:0;this.hoehe=this.hoch();this.unten=this.hoehe<this.L.linie?this.unten+1:0}}
+  this.tempo=v;this.seit=(this.seit||0)+DT;if(this.aktiv){this.still=v<.25&&!this.D.some(u=>u.brand&&!u.tot)?this.still+1:0;this.hoehe=this.hoch();this.offen=this.steh()}}
  frei(){this.w.free();this.q.free()}
  fliegt(){return this.K.some(u=>!u.tot&&!u.traf)}
 }
-const api={level,Sim,Bau,wurf,bahn,WELTEN,HAND,GESCHOSS,AB,G,DT,wuerfel,misch};root.TurmsturzKern=api;if(typeof module!=='undefined')module.exports=api;
+const api={level,Sim,Bau,wurf,bahn,WELTEN,HAND,GESCHOSS,AB,G,DT,wuerfel,misch};api.fahnen=fahnen;root.TurmsturzKern=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
