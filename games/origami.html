@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de" data-eigenwink>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Origami</title>
+<meta name="claude:search" content="Origami: ruhiges Faltspiel im Zen-Garten. Papier mit dem Finger falten, bis es genau in die Linie passt, und Schritt für Schritt Figuren vom Hund bis zum Kranich, ohne Zeitdruck.">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script src="../levelmap.js"></script><script src="../hilfe.js"></script>
+<script src="../lib/three.min.js"></script>
+<script src="origami-kern.js"></script><script src="origami-figuren.js"></script><script src="origami-papier.js"></script><script src="origami-daten.js"></script>
+<style>
+/* Alles aus Papier: helle Zettel mit umgeknickter Ecke, der Hauptknopf aus rotem Musterpapier */
+html{--tinte:#2e2018;--zp:url(../art/origami/zettel.webp);--rp:url(../art/origami/rot.webp);--w:#c9a878;--lm-bar:#8d3326;--lm-ink:#fff1d8;--scrim:0;
+ --ecke:linear-gradient(225deg,transparent 0 11px,rgba(60,35,15,.30) 11.500px,#fffaf0 12.500px,#ded0b4 22px,transparent 22.500px) top right/32px 32px no-repeat;--schnitt:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+body{display:flex;flex-direction:column;color:var(--tinte);overflow:hidden;position:relative;background:#cbbfae}
+header.bar,footer.bar{position:relative;z-index:3}
+html[data-spiel=origami] :is(.bar .btn,footer.bar .tb){color:var(--tinte);text-shadow:none;background:var(--ecke),var(--zp) center/220px;border:0;border-radius:0;clip-path:var(--schnitt);box-shadow:none}
+.bar :is(.huelle),.zettel{filter:drop-shadow(0 1px 1px rgba(40,22,8,.45)) drop-shadow(0 5px 6px rgba(40,22,8,.32))}
+html[data-spiel=origami] .bar .btn{padding:0 20px 0 14px;min-height:50px}
+html[data-spiel=origami] :is(.bar .btn,footer.bar .tb):active{transform:translateY(2px) rotate(-1deg);filter:brightness(1.06)}
+.huelle{display:block;position:relative}
+.ttl{display:flex;justify-content:center}
+.ttl .zettel{display:block;opacity:1}
+.ttl .innen{display:block;opacity:1!important;min-width:120px;padding:9px 20px 8px;background:var(--zp) center/220px;color:var(--tinte)}
+.ttl b{white-space:nowrap}
+#lvlz{display:block;font-size:16px;font-weight:600;white-space:nowrap;opacity:1}#lvlz:empty{display:none}
+footer.bar{gap:10px;flex-wrap:nowrap;justify-content:center;padding-left:12px;padding-right:12px}
+footer .huelle{flex:1 1 0;max-width:118px;min-width:0}footer .huelle.breit{flex-grow:1.4;max-width:132px}footer .huelle[hidden]{display:none}
+footer .tb{position:relative;width:100%;min-width:0;min-height:72px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:15px;line-height:1;white-space:nowrap}
+footer .tb svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round}
+footer .tb:disabled{opacity:1;color:#8c7d6a}
+footer .huelle>.tipn{top:-10px;right:-5px;left:auto;background:#b3372f;color:#fff6e4;box-shadow:0 2px 4px rgba(0,0,0,.35);border-radius:3px;transform:rotate(4deg)}
+.ruf{animation:ruf .55s ease-in-out 3}@keyframes ruf{25%{transform:rotate(-4deg) translateY(-3px)}75%{transform:rotate(4deg) translateY(-3px)}}
+#stage{flex:1;position:relative;z-index:1;min-height:0;display:flex;flex-direction:column;align-items:center}
+#cv,#cu{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#greif{position:absolute;inset:0;touch-action:none;cursor:grab}#greif:active{cursor:grabbing}
+#brett{position:absolute;background:url(../art/origami/brett-nuss.webp) center/102.5% 102.5%;border-radius:12px;box-shadow:0 2px 3px rgba(30,16,6,.5),5px 14px 26px rgba(30,16,6,.48)}
+html[data-welt=nacht] #brett,html[data-welt=schnee] #brett{background-image:url(../art/origami/brett-lack.webp)}
+#ziel{position:relative;z-index:2;pointer-events:none;margin:4px 12px 0;max-width:calc(100% - 24px)}
+#ziel .innen{display:flex;align-items:center;justify-content:center;gap:14px;min-height:96px;padding:8px 24px 8px 14px;background:var(--ecke),var(--zp) center/220px;clip-path:var(--schnitt)}
+#zc{flex:none;width:84px;height:84px}#zc[hidden]{display:none}
+#zt{font-size:20px;font-weight:800;line-height:1.25;text-align:left;text-wrap:balance}
+#zt small{display:block;font-size:17px;font-weight:600;margin-top:3px}#zt small:empty{display:none}
+#ziel.figur .innen{padding-left:24px;height:106px;width:min(400px,94vw)}#ziel.figur #zt{text-align:center;font-size:21px}
+#feld{flex:1;width:100%;min-height:0;pointer-events:none}
+#wind{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#wind i{position:absolute;top:-40px;width:20px;height:20px;background:var(--bl) center/contain no-repeat;animation:fall 15s linear infinite;filter:drop-shadow(5px 9px 3px rgba(40,22,8,.32))}
+@keyframes fall{0%{transform:translate3d(0,-5vh,0) rotate(0)}25%{transform:translate3d(9vw,24vh,0) rotate(120deg)}50%{transform:translate3d(-3vw,52vh,0) rotate(200deg)}75%{transform:translate3d(8vw,80vh,0) rotate(330deg)}100%{transform:translate3d(2vw,112vh,0) rotate(430deg)}}
+#toast{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-10px);z-index:12;width:max-content;max-width:min(92vw,440px);padding:14px 22px;background:var(--zp) center/220px;color:var(--tinte);font-weight:700;font-size:18px;line-height:1.3;text-align:center;box-shadow:0 1px 2px rgba(40,22,8,.5),0 8px 24px rgba(40,22,8,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-wrap:balance}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+/* Fenster und Hauptknöpfe */
+html[data-spiel=origami] :is(.gs-card.gs-play,.box .btn.big,.fp-go,.lm-me){color:#fff6e4!important;text-shadow:0 1px 2px rgba(60,8,0,.75)!important;background:linear-gradient(rgba(140,30,22,.35),rgba(120,20,14,.5)),var(--rp) center/190px!important;border:0!important;border-radius:3px!important;box-shadow:inset 0 0 0 2px rgba(255,232,190,.55),0 1px 2px rgba(40,10,4,.6),0 6px 12px rgba(40,10,4,.35)!important}
+html[data-spiel=origami] .box .btn:not(.big){color:var(--tinte)!important;text-shadow:none!important;background:var(--zp) center/220px!important;border:0!important;border-radius:3px!important;box-shadow:0 1px 2px rgba(40,22,8,.5),0 4px 8px rgba(40,22,8,.22)!important;min-height:54px}
+html[data-spiel=origami] .box{background:var(--zp) center/260px!important;border:0!important;border-radius:4px!important;color:var(--tinte)}
+html[data-spiel=origami] .box h2{color:#8d2a20;font-size:34px}html[data-spiel=origami] .box p{color:var(--tinte)}
+html[data-spiel=origami] .box #next{font-size:22px}
+html[data-spiel=origami] .gs-tri{background:#fff1d8!important;box-shadow:none;border-radius:3px}html[data-spiel=origami] .gs-tri::after{border-left-color:#a5302a!important}
+#win .box{max-width:400px}
+#win .stars{display:flex;justify-content:center;gap:8px;margin:-2px 0 6px}
+#win .stars i{display:block;width:66px;height:66px;font-size:0;transform:scale(0);background:url(../art/origami/stern.webp) center/contain no-repeat;filter:brightness(0) opacity(.14)}
+#win .stars i.on{filter:drop-shadow(0 3px 4px rgba(90,40,10,.4))}#win .stars i.show{animation:star .5s cubic-bezier(.2,1.6,.4,1) forwards}#win .stars i:nth-child(2){width:80px;height:80px;margin-top:-12px}
+@keyframes star{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1) rotate(0)}}
+#wbild{display:block;width:170px;height:170px;margin:-6px auto 4px;object-fit:contain;filter:drop-shadow(4px 8px 7px rgba(40,22,8,.4))}#wbild[hidden]{display:none}
+#winp{font-size:18px;line-height:1.4;text-wrap:balance}#winp[hidden]{display:none}
+.lm-node.sp-end .lm-badge{background:none;border:0;box-shadow:none;right:-20px;top:-24px;padding:0}.lm-node.sp-end .lm-badge{z-index:3}.lm-node.sp-end .lm-badge img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(1px 3px 2px rgba(0,0,0,.5))}
+.fp-intro{display:none}.lm-fp .fp-g:first-child .fp-pics button{background:#d9c9ab!important}.lm-fp .fp-g:first-child .fp-pics img{object-fit:contain;box-sizing:border-box;padding:7px 9px 34px;filter:drop-shadow(1px 3px 2px rgba(40,22,8,.35))}
+html[data-spiel=origami] .co-tip{background:var(--zp) center/220px!important;color:var(--tinte)!important;border-radius:4px!important}
+html[data-spiel=origami] .co-tip button{color:#fff6e4!important;text-shadow:0 1px 2px rgba(60,8,0,.75);background:linear-gradient(rgba(140,30,22,.35),rgba(120,20,14,.5)),var(--rp) center/190px!important;border-radius:3px!important;box-shadow:inset 0 0 0 2px rgba(255,232,190,.55),0 3px 6px rgba(40,10,4,.4)!important}
+/* Startbild */
+.sb{background:linear-gradient(rgba(30,18,10,0) 58%,rgba(30,18,10,.62) 82%,rgba(24,14,8,.86)),var(--gs-bg) center/cover no-repeat #cbbfae!important}
+html[data-spiel=origami] .gs-szene h2{margin:0;height:0;visibility:hidden}.sb .gs-in{justify-content:flex-end}
+.sb .gs-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.sb>:is(header,.gs-in){position:relative}
+.sb .gs-weg .ic{background:#ffe3b8}
+@media(max-width:360px){#zt{font-size:18px}#zt small{font-size:16px}#ziel.figur #zt{font-size:19px}footer.bar{gap:7px;padding-left:8px;padding-right:8px}footer .tb{font-size:14px}.ttl .innen{min-width:0;padding-left:14px;padding-right:14px}}
+@media(max-height:620px){#ziel .innen{min-height:76px;padding-top:4px;padding-bottom:4px}#zc{width:68px;height:68px}#ziel.figur .innen{height:92px}footer .tb{min-height:62px}#wbild{width:120px;height:120px}}
+@media(min-width:700px){#zc{width:120px;height:120px}#zt{font-size:26px}#zt small{font-size:20px}#ziel.figur #zt{font-size:27px}#ziel.figur .innen{width:560px;height:118px}}
+@media(min-width:900px) and (min-aspect-ratio:5/4){html.pcwide body>main{margin:8px 0!important}html.scene.pcwide body>:is(header,footer).bar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}html.pcwide body>footer.bar .huelle{width:100%;max-width:210px;flex:none}html.pcwide footer.bar .tb span{font-size:18px!important}html.pcwide body>footer.bar .tb{flex-direction:row;justify-content:center;gap:12px;font-size:18px;overflow:visible;max-width:none;padding:0;min-height:64px}html.pcwide body>header.bar .ttl b{font-size:30px}.sb .gs-in{max-width:560px}}
+@media(prefers-reduced-motion:reduce){#wind{display:none}}
+</style>
+</head>
+<body>
+<div id="wind" aria-hidden="true"></div>
+<header class="bar"><span class="huelle"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button></span><div class="ttl"><span class="zettel"><span class="innen"><b id="lvl">Level 1</b><span id="lvlz"></span></span></span></div><span class="gegen" aria-hidden="true"></span></header>
+<main id="stage"><div id="brett"></div><canvas id="cv" aria-label="Papier zum Falten"></canvas><canvas id="cu" aria-hidden="true"></canvas><div id="greif"></div>
+ <div id="ziel" class="zettel" role="status"><div class="innen"><canvas id="zc" aria-hidden="true"></canvas><div id="zt"><span id="z1"></span><small id="z2"></small></div></div></div><div id="feld"></div></main>
+<footer class="bar">
+ <span class="huelle"><button class="tb" id="snd"></button></span>
+ <span class="huelle breit" id="undoH"><button class="tb" id="undo"><svg viewBox="0 0 28 28"><path d="M10 6 4 12l6 6M4.500 12H17a6 6 0 0 1 0 12h-4"/></svg><span style="font-size:14px">Rückgängig</span></button></span>
+ <span class="huelle"><button class="tb" id="neu"><svg viewBox="0 0 28 28"><path d="M23 14a9 9 0 1 1-2.800-6.500M21 2.500V8h-5.500"/></svg><span>Neu</span></button></span>
+ <span class="huelle" id="hintH"><button class="tb" id="hint"><svg viewBox="0 0 28 28"><path d="M10.500 20h7M11.500 24.500h5M14 3.500a8 8 0 0 0-4.500 14.500c.8.600 1 1.200 1 2h7c0-.8.200-1.400 1-2A8 8 0 0 0 14 3.500Z"/></svg><span id="hintT">Tipp</span></button></span>
+</footer>
+<template id="i-ton0"><svg viewBox="0 0 28 28"><path d="M4 11v6h4.500L15 22.500v-17L8.500 11ZM19 10.500a5 5 0 0 1 0 7M22 7a10 10 0 0 1 0 14"/></svg></template>
+<template id="i-ton1"><svg viewBox="0 0 28 28"><path d="M4 11v6h4.500L15 22.500v-17L8.500 11ZM19 10.500a5 5 0 0 1 0 7"/></svg></template>
+<template id="i-ton2"><svg viewBox="0 0 28 28"><path d="M4 11v6h4.500L15 22.500v-17L8.500 11ZM19 11l6 6M25 11l-6 6"/></svg></template>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars" id="wst"><i></i><i></i><i></i></div><img id="wbild" alt="" hidden><h2 id="wint"></h2><p id="winp"></p><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<script src="origami.js"></script>
+</body>
+</html>
