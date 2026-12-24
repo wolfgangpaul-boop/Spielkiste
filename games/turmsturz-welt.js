@@ -207,11 +207,11 @@ class Welt extends IW.Welt{
   this.fahnenLauf(R,dt,al);
   this._bruch(R,dt);this._teile(R,dt);R.staub.fertig();R.glanz.fertig();this._male(R)}
 }
-window.TurmsturzWelt={Welt,klotz,katapult,kugelNetz,geht:IW.geht,KATZ};
+window.TurmsturzWelt={Welt,BAU,klotz,katapult,kugelNetz,geht:IW.geht,KATZ};
 })();
 // ---------- Startbild: Der Name steht auf Kisten und Steinen, die in die Landschaft fallen ----------
 Object.assign(TurmsturzWelt.Welt.prototype,{
- titelT(sc){const T=THREE,{hex,BAU}=IgelModelle,PI=Math.PI;this.weg(this.start);const R=this.start=this.raumT(sc,-6,6,sc+40),sz=R.sz;R.st=[];
+ titelT(sc){const T=THREE,{hex}=IgelModelle,{BAU}=TurmsturzWelt,PI=Math.PI;this.weg(this.start);const R=this.start=this.raumT(sc,-6,6,sc+40),sz=R.sz;R.st=[];
   const buch=(b,g,farbe,saum)=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.font='800 200px Spielschrift,serif';x.textAlign='center';x.lineJoin='round';const m=x.measureText(b),y=128+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;x.lineWidth=34;x.strokeStyle=saum;x.strokeText(b,128,y);x.fillStyle=farbe;x.fillText(b,128,y);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const mt=new T.MeshLambertMaterial({map:t,transparent:true,emissive:hex(farbe),emissiveMap:t,emissiveIntensity:.25});R.weg.push(t,mt);const n=new T.Mesh(new T.PlaneGeometry(g,g),mt);R.weg.push(n.geometry);return n};
   const teil=(m,w,h,d,a,x,y,v,b,f,s,dr)=>{const G=new T.Group(),n=new T.Mesh(TurmsturzWelt.klotz(m,w,h,d,a),BAU);n.castShadow=n.receiveShadow=true;G.add(n);R.weg.push(n.geometry);if(b){const q=buch(b,Math.min(w,h)*.94,f,s);n.geometry.computeBoundingBox();q.position.z=n.geometry.boundingBox.max.z+.012;G.add(q)}G.position.set(x,-50,0);sz.add(G);R.st.push({G,x,y,v,r0:dr||0,dr:Math.sin(x*7+y)*.6})};
   const k=1.2;[...'Sturz'].forEach((b,i)=>teil('stein',k,k,k,'box',(i-2)*k*1.02,k/2,.1+Math.abs(i-2)*.06,b,'#ffffff','#26242c'));
