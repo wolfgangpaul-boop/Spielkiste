@@ -254,7 +254,7 @@ const mal=(L,k)=>{const z={...L.ziele};for(const q in z)if(q[0]==='f')z[q]=Math.
 // Zugzahl aus vielen Probespielen. q = Anteil der Probespiele, die es schaffen sollen
 // Mit welchen Tieren man ungefähr bei diesem Level ankommt
 const teamFuer=(n,L)=>{const a=n<3?[]:n<18?['reihe']:n<45?['reihe','hummeln']:n<100?['reihe','hummeln','kreis']:['reihen','schwarm','grosskreis'];return a.map((art,k)=>({art,c:L.farben[k%L.farben.length],need:n<18?25:n<45?23:n<100?21:17}))};
-function messe(L,n,q,spiele,max=50,team=[]){const rng=rngVon(n*31+5),l=[];for(let i=0;i<spiele;i++)l.push(probelauf(L,rng,max,.45,team));l.sort((a,b)=>a-b);const Q=p=>l[Math.min(l.length-1,Math.floor(p*l.length))];return{zuege:Q(q),s3:Q(.3),s2:Q(.6),mitte:Q(.5)}}
+function messe(L,n,q,spiele,max=50,team=[]){const rng=rngVon(n*31+5),l=[];for(let i=0;i<spiele;i++)l.push(probelauf(L,rng,max,.45,team));l.sort((a,b)=>a-b);const Q=p=>l[Math.min(l.length-1,Math.floor(p*l.length))];return{zuege:Q(q),s3:Q(.3),s2:Q(.6),mitte:Q(.5),s75:Q(.75)}}
 const anteil=n=>n<=10?.97:n%10===0?.55:n%5===0?.7:.84;
 const T=()=>(typeof self!=='undefined'&&self.PARK_TABELLE)||null,FEST=1000;
 const spiegel=L=>({...L,feld:L.feld.map(z=>[...z].reverse().join(''))});
@@ -267,7 +267,12 @@ function level(n){
 function frisch(n,wahl={},q=.8,spiele=24){let L=bau(n,0,wahl),tm=teamFuer(60,L),e=messe(L,n,q,spiele,45,tm);
  for(let v=0;v<4&&(e.zuege>36||e.zuege<10);v++){L=e.zuege>36?mal(bau(n,v+1,wahl),.7):mal(L,1.6);e=messe(L,n+v,q,spiele,45,tm)}
  L.n=n;L.zuege=Math.min(40,Math.max(10,e.zuege+1));L.rest3=Math.max(1,L.zuege-e.s3);L.rest2=Math.max(0,L.zuege-e.s2);if(L.rest3<=L.rest2)L.rest3=L.rest2+1;L.schwer=0;return L}
+// Tagesrätsel: für alle gleich, darum mit nur einem helfenden Tier ausgerechnet (so weit ist man nach wenigen Leveln).
+// Fast jeder Probelauf soll es schaffen; zwei Sterne gibt es in drei von vier Fällen, drei Sterne knapp in jedem zweiten.
+function tages(n){let L=bau(n),e;const eins=L=>[{art:'reihe',c:L.farben[0],need:25}],miss=v=>e=messe(L,n+v,.95,32,45,eins(L));miss(0);
+ for(let v=0;v<4&&(e.zuege>34||e.zuege<12);v++){L=e.zuege>34?mal(bau(n,v+1),.7):mal(L,1.6);miss(v)}
+ L.n=n;L.zuege=Math.min(40,Math.max(12,e.zuege+2));L.rest3=Math.max(2,L.zuege-e.mitte);L.rest2=Math.max(1,L.zuege-e.s75);if(L.rest3<=L.rest2)L.rest3=L.rest2+1;L.schwer=0;return L}
 
-const Kern={Spiel,rngVon,besterZug,probelauf,HP,bau,mal,messe,teamFuer,anteil,zielzuege,level,frisch,NEU,AB,FORMEN};
+const Kern={Spiel,rngVon,besterZug,probelauf,HP,bau,mal,messe,teamFuer,anteil,zielzuege,level,frisch,tages,NEU,AB,FORMEN};
 if(typeof module!=='undefined'&&module.exports)module.exports=Kern;else root.ParkKern=Kern;
 })(typeof self!=='undefined'?self:this);

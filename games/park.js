@@ -190,7 +190,7 @@ function masseS(){const M=$('spiel');W=M.clientWidth;H=M.clientHeight;if(!W||!S)
  const holz=IMG.holz;for(let i=0;i<S.n;i++)if(!S.da[i]&&!aussen.has(i)){const x=X0+i%S.w*C,y=Y0+(i/S.w|0)*C;b.fillStyle=f3;b.fillRect(x-1,y-1,C+2,C+2);if(holz.naturalWidth)b.drawImage(holz,x,y,C,C);else holz.onload=masseS}}
 
 function lade(n,o={}){const R=ruhend&&ruhend.n===n?ruhend:null;ruhend=null;lauf++;plan=[];teile=[];fluege=[];strahlen=[];V=new Map();level=n;busy=false;ende=false;puffer=null;wahl=-1;tip=null;still=0;tempo=1;hilft=false;dazu=false;wackel=0;ketteN=0;stupser=0;knaller=[];hitze=0;fokus=null;locke=-1;FXP.leer();
- L=R?R.L:istTag(n)?K.frisch(500000+n-TAG,{},.75):istLevel(n)?K.level(n):K.frisch(n,o.wahl||frei(),[.96,.8,.55][(save.fp||{}).sch??1]);
+ L=R?R.L:istTag(n)?K.tages(500000+n-TAG):istLevel(n)?K.level(n):K.frisch(n,o.wahl||frei(),[.96,.8,.55][(save.fp||{}).sch??1]);
  bonus=R?R.bonus:istLevel(n)&&(save.f[n]||0)>=2?Math.min(8,((save.f[n]||0)-1)*2):0;S=R?R.S:new K.Spiel({...L,zuege:L.zuege+bonus},K.rngVon(Date.now()%1e9+n));zs={...S.ziel};if(R)dazu=R.dazu;
  for(let i=0;i<S.n;i++)if(S.p[i]){const p=S.p[i];V.set(p.id,{id:p.id,c:p.c,k:p.k,x:i%S.w,y:i/S.w|0,s:1,a:1,rein:uhr+.1+(S.h-(i/S.w|0))*.045+(i%S.w)*.02})}
  VB=S.bl.map(b=>b&&{...b,max:b.hp,z:0});VL=S.laub.slice();VR=S.ranke.slice();
