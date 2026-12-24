@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Weltkonzern</title>
+<link rel="apple-touch-icon" href="../icon2-180.png">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<!-- Beta: nirgends verlinkt. Musik und Geräusche sind von Limoburg geliehen -->
+<script>window.SPIEL='limoburg';window.MUSIKPAUSE=8</script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script>delete document.documentElement.dataset.skin;document.documentElement.classList.remove('pcwide')</script>
+<script src="../lib/three.min.js"></script>
+<!-- ?v bei jeder Änderung an diesen Dateien erhöhen -->
+<script src="weltkonzern-kern.js?v=2"></script>
+<style>
+:root{--nacht:#1b2a4e;--creme:#fffaf0;--gelb:#ffd021;--gr1:#6fcb3e;--gr2:#3a931f}
+html{background:#8fbf55;position:fixed;inset:0;overflow:hidden}
+body{margin:0;height:100dvh;overflow:hidden;background:#8fbf55;color:var(--nacht);touch-action:none;overscroll-behavior:none;font-family:Spielschrift,serif;-webkit-user-select:none;user-select:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:inherit;color:inherit}
+#lade{position:absolute;inset:0;z-index:40;background:#ffd021;display:grid;place-items:center;transition:opacity .5s;pointer-events:none}#lade.weg{opacity:0}#lade svg{width:120px;animation:wieg 1.1s ease-in-out infinite alternate;transform-origin:50% 90%}@keyframes wieg{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+/* Kopf */
+#kopf{position:absolute;left:0;right:0;top:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 10px 0;display:flex;align-items:center;gap:10px;pointer-events:none}
+.rk{pointer-events:auto;flex:none;width:52px;height:52px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--nacht);box-shadow:0 2px 6px rgba(20,30,50,.4)}.rk:active{transform:scale(.94)}.rk svg{width:26px;height:26px}
+#geld{flex:1;text-align:center;color:#fff;font-weight:800;font-size:31px;line-height:1;white-space:nowrap;text-shadow:0 2px 0 var(--nacht),0 0 6px var(--nacht),0 0 6px var(--nacht),0 0 14px rgba(27,42,78,.6);transform-origin:50% 60%}#geld.pop{animation:pop .22s}@keyframes pop{40%{transform:scale(1.13)}}
+/* Ziel: ein Balken, der sich füllt; voll wird er zum Knopf */
+#ziel{position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));width:min(330px,calc(100% - 40px));height:36px;padding:0;border:0;border-radius:18px;background:rgba(27,42,78,.82);color:#fff;overflow:hidden;font-size:16px;font-weight:700;text-align:center;box-shadow:0 2px 6px rgba(20,30,50,.35)}#ziel i{position:absolute;inset:0;background:linear-gradient(#ffdf55,#f7b80f);transform-origin:left;transform:scaleX(0);transition:transform .25s}#ziel span{position:relative;display:block;line-height:36px;text-shadow:0 0 4px var(--nacht),0 0 4px var(--nacht),0 1px 2px var(--nacht)}
+#ziel.voll{height:62px;border-radius:31px;color:var(--nacht);font-size:23px;font-weight:800;animation:zpuls 1s ease-in-out infinite}#ziel.voll span{line-height:60px;text-shadow:none}@keyframes zpuls{50%{transform:translateX(-50%) scale(1.05)}}
+/* Schilder über den Plätzen: oben schicken, unten ausbauen */
+#welt{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;transition:opacity .35s}#welt.aus{opacity:0}#welt>*{position:absolute;left:0;top:0;will-change:transform}
+.pin .in{position:relative;transform:translate(-50%,-100%);width:max-content;border-radius:22px;background:var(--creme);box-shadow:0 3px 8px rgba(20,30,50,.42);font-weight:800}
+.pin button{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;padding:3px 12px 3px 5px;border:0;background:none;border-radius:22px;font-size:18px;font-weight:800;line-height:1.05;white-space:nowrap}.pin button:active{transform:scale(.95)}
+.pin h3{margin:0;padding:5px 12px 0;font-size:15px;font-weight:800;line-height:1.1;text-align:center;white-space:nowrap}
+.ring{position:relative;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:800;background:conic-gradient(#f7b80f calc(var(--u)*1turn),#d9dbe2 0)}.ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff}.ring span{position:relative}.ring.voll{background:#f7b80f}.ring.voll::before{background:#ffe88a}
+.pin .w{display:grid;grid-template-columns:18px auto;align-items:center;gap:0 5px;font-size:17px;min-width:44px;text-align:left}.pin .w svg{width:18px;height:20px}
+.pin .hoch{position:relative;overflow:hidden;min-height:52px;padding:0 12px;margin:0;border-radius:18px;background:#dfe2ea;color:#3d4866;gap:6px;font-size:18px}.pin .hoch i{position:absolute;inset:0;background:#c3e6a8;transform-origin:left;transform:scaleX(var(--p,0))}.pin .hoch>*{position:relative}.pin .hoch>i{position:absolute}.pin .hoch svg{width:18px;height:18px;flex:none}
+.pin .ja{background:linear-gradient(var(--gr1),var(--gr2))!important;color:#fff!important;text-shadow:0 1px 2px #1f5a0c,0 0 3px #1f5a0c}.pin .ja i{display:none}
+.pin.zu button{flex-direction:column;gap:1px;padding:7px 16px 8px;background:#e4e6ec;color:#3d4866;font-size:18px}.pin.zu b{font-size:19px}.pin.zu small{font-size:15px;font-weight:700}.pin.zu .ja{animation:hops .75s ease-in-out infinite alternate}@keyframes hops{to{translate:0 -6px}}
+.pin.fern{opacity:.72}
+.pin .wg{position:absolute;right:-6px;top:-13px;display:flex;gap:2px;background:var(--nacht);border-radius:13px;padding:3px 7px;height:26px;align-items:center}.pin .wg:empty{display:none}.pin .wg svg{width:26px;height:19px}.pin .wg .m{opacity:.55}
+.pin.q .in{display:flex;align-items:center;min-height:36px;padding:2px 12px 3px 8px;gap:6px;font-size:18px;background:var(--nacht);color:#fff}.pin.q svg{width:20px;height:22px}
+/* Fuß: höchstens drei Käufe */
+#fuss{position:absolute;z-index:5;left:0;right:0;bottom:0;padding:0 10px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;transition:transform .35s}#fuss.aus{transform:translateY(130%)}
+.kauf{position:relative;overflow:hidden;flex:1;max-width:170px;min-width:0;height:88px;border:0;border-radius:22px;background:#e4e6ec;color:#3d4866;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:16px;font-weight:800;line-height:1.1;box-shadow:0 3px 9px rgba(20,30,50,.4)}.kauf>*{position:relative}.kauf>i{position:absolute;inset:0;background:#c3e6a8;transform-origin:left;transform:scaleX(var(--p,0))}.kauf svg{width:40px;height:30px;flex:none}.kauf small{display:block;font-size:17px;font-weight:800;margin-top:1px;white-space:nowrap}.kauf.ja{background:linear-gradient(var(--gr1),var(--gr2));color:#fff;text-shadow:0 1px 2px #1f5a0c,0 0 3px #1f5a0c}.kauf.ja>i{display:none}.kauf:active{transform:scale(.96)}
+/* Zitronenballon */
+#ballon{position:absolute;left:0;top:0;z-index:6;width:86px;height:112px;padding:0;border:0;background:none;pointer-events:auto}#ballon svg{width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(20,30,50,.4))}
+#ziel.voll~#doppelt{margin-top:26px}#doppelt{position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:calc(114px + env(safe-area-inset-top));padding:4px 16px 6px;border-radius:18px;background:#ef4a2f;color:#fff;font-size:18px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(20,30,50,.35)}
+/* Hinweis und Frage */
+#sagt{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(116px + env(safe-area-inset-bottom));padding:11px 20px 13px;border-radius:24px;background:var(--nacht);color:#fff;font-size:19px;font-weight:700;line-height:1.2;text-align:center;width:max-content;max-width:calc(100% - 40px);box-shadow:0 4px 12px rgba(20,30,50,.45);pointer-events:none;transition:opacity .25s}#sagt.aus{opacity:0}
+#frage{position:absolute;z-index:8;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(370px,calc(100% - 20px));padding:18px 18px 16px;border-radius:28px;background:var(--creme);box-shadow:0 10px 30px rgba(20,30,50,.5);animation:rein .35s cubic-bezier(.2,1.3,.5,1)}@keyframes rein{from{transform:translate(-50%,110%)}}#frage h2{margin:0 0 4px;font-size:26px;font-weight:800;line-height:1.1}#frage p{margin:0 0 14px;font-size:18px;font-weight:600;line-height:1.35}#frage p b{white-space:nowrap}#frage div{display:flex;gap:10px}#frage .wahl{flex:1;min-height:104px;padding:12px;border:0;border-radius:20px;background:linear-gradient(#ffdf55,#f7b80f);font-size:19px;font-weight:800;line-height:1.15}#frage .wahl small{display:block;margin-top:6px;font-size:16px;font-weight:600;line-height:1.25}#frage .wahl:active{transform:scale(.96)}
+.kn{flex:1;min-height:60px;padding:0 18px;border:0;border-radius:20px;font-size:20px;font-weight:800;color:#fff;background:linear-gradient(var(--gr1),var(--gr2));text-shadow:0 1px 2px #1f5a0c,0 0 3px #1f5a0c;white-space:nowrap}.kn:active{transform:scale(.96)}.kn.zart{background:#e4e6ec;color:var(--nacht);text-shadow:none}.kn.gold{background:linear-gradient(#ffdf55,#f7b80f);color:var(--nacht);text-shadow:none}
+#flug{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}#flug b{position:absolute;left:0;top:0;font-size:21px;font-weight:800;color:#ffe36b;text-shadow:0 0 4px var(--nacht),0 0 4px var(--nacht),0 1px 2px var(--nacht);white-space:nowrap}#flug i{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffcf2a 45%,#d98f0c);box-shadow:0 1px 3px rgba(20,30,50,.5)}
+/* Startbild und Schluss */
+#start,#ende{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;padding:calc(90px + env(safe-area-inset-top)) 24px calc(56px + env(safe-area-inset-bottom));transition:opacity .4s}#start h1{margin:0;font-size:clamp(44px,14vw,76px);font-weight:800;line-height:1;text-shadow:0 3px 0 var(--nacht),0 0 10px var(--nacht),0 0 22px rgba(27,42,78,.7)}#start p{margin:10px 0 0;font-size:20px;font-weight:700;text-shadow:0 0 5px var(--nacht),0 0 5px var(--nacht),0 1px 2px var(--nacht)}#start .kn,#ende .kn{flex:none;min-width:240px}#start .luft,#ende .luft{flex:1}#start .aus,#ende.aus{opacity:0;pointer-events:none}
+#ende{justify-content:flex-start;padding-top:calc(76px + env(safe-area-inset-top));opacity:0;pointer-events:none;transition:opacity 1.2s}#ende.an{opacity:1;pointer-events:auto}#ende h2{margin:0;white-space:nowrap;font-size:32px;font-weight:800;line-height:1.1;text-shadow:0 0 12px #050a1e}#ende p{margin:10px 0 0;font-size:19px;font-weight:600;line-height:1.4;text-shadow:0 0 8px #050a1e}
+#weiss{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><div id="weiss"></div><div id="welt"></div>
+<div id="kopf"><button class="rk" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5L7.500 12l7 7"/></svg></button><div id="geld"></div><button class="rk" id="snd" aria-label="Ton"></button></div>
+<button id="ziel"><i></i><span></span></button><div id="fuss" class="aus"></div><div id="doppelt" hidden></div><button id="ballon" aria-label="Zitronenballon" hidden></button><div id="sagt" class="aus"></div><div id="frage" hidden></div><div id="flug"></div>
+<div id="start" hidden></div><div id="ende"></div>
+<div id="lade"><svg viewBox="0 0 46 78"><path d="M17 3h12v7l-1.500 2v12c7 4 11 9 11 17v26q0 8-8 8h-15q-8 0-8-8V41c0-8 4-13 11-17V12L17 10z" fill="#fffaf0" stroke="#1b2a4e" stroke-width="2.500" stroke-linejoin="round"/><ellipse cx="23" cy="52" rx="9" ry="7" fill="#ffd021" stroke="#1b2a4e" stroke-width="2"/></svg></div>
+<script src="weltkonzern-kugel.js?v=2"></script><script src="weltkonzern-welt.js?v=2"></script><script src="weltkonzern.js?v=2"></script>
+</body>
+</html>
