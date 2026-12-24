@@ -131,13 +131,36 @@ function muenze(x,y,n){const z=geldE.getBoundingClientRect(),h=$('back').getBoun
 let zeig=0;const geldE=$('geld');geldE.innerHTML=MUE+'<span></span>';
 function kopf(){const d=s.geld-zeig;zeig=Math.abs(d)<1?s.geld:zeig+d*.25;const t=(s.erde?EK.kurz(zeig):Math.floor(zeig).toLocaleString('de-DE'))+' €';if(geldE.lastChild.textContent!==t)geldE.lastChild.textContent=t}
 
+// ---------- So geht's: kurze Aufnahmen aus dem Spiel ----------
+const film=(f,n,t)=>({film:'../art/hilfe/welt-'+f+'.webp',n,t});
+const anleitung=()=>Hilfe.open({bg:'../art/weltkonzern/mitte.webp',hoch:1.09,teile:[
+ {ueber:'Der Limostand'},
+ film('limo','Ausschenken','Tippe auf den Gast, der eine Limo möchte.'),
+ film('hilfe','Kaufen','Ist ein Preisschild grün, reicht dein Geld. Tippe es an.'),
+ film('markt','Zitronen holen','Gehen die Zitronen aus, tippst du auf den Supermarkt. Das Rad bringt neue.'),
+ film('labor','Forschen','Im Labor suchst du dir etwas Neues aus. Antippen macht es schneller fertig.'),
+ {ueber:'Immer weiter hinaus'},
+ film('ort','Neue Orte','Mit dem Schild am Ort eröffnest du dort deinen nächsten Stand.'),
+ film('ausbau','Ausbauen','Jeder Tipp auf den Pfeil macht den Ort größer. Alle paar Stufen springt er deutlich nach oben.'),
+ film('bestellung','Bestellungen','Tippe auf die Sprechblase, dann fährt ein Wagen los. Sie wartet, bis du Zeit hast.'),
+ film('hinaus','Weiter weg','Der Knopf unten rechts füllt sich. Leuchtet er grün, geht es ein Stück weiter hinaus.'),
+ film('drehen','Die Erde drehen','Zieh mit dem Finger oder der Maus über die Kugel.'),
+ {ueber:'Damit es schneller geht'},
+ film('ideen','Schwerpunkte','Für Ausbauten bekommst du Glühbirnen. Damit entscheidest du, was deine Firma am besten kann.'),
+ film('plantage','Ernten','Ist die Plantage reif, tippst du sie an. Dann verdienst du eine Weile doppelt.'),
+ film('korken','Kronkorken','Ab und zu liegt einer an einem Ort. Jeder bringt dir für immer etwas mehr.'),
+ film('auftrag','Großaufträge','Beim Stern hast du zwei Möglichkeiten. Verlieren kannst du dabei nichts.'),
+ film('gegner','Konkurrenten','Auf der Erde kannst du sie nach und nach aufkaufen.'),
+ film('firma','Die nächste Firma','Ist auf dem Mond genug gebaut, fängst du mit einer neuen Ware an. Die alte Firma behältst du.'),
+]});
 // ---------- Anfang und Schluss ----------
 // Die Stadt ist zu klein geworden: durch die Wolken hinaus auf die Kugel
 function hinaus(){for(const k in da){da[k].remove();delete da[k]}modus='erde';ERDE.auf()}
 const stadt=an=>{modus=an?'besuch':'erde';jetzt=8;Object.assign(B.blick,{h:ANSICHT[7].h,...ANSICHT[7]});if(an)B.fahr(ANSICHT[6],3)};
 function los(){laeuft=true;$('start').hidden=true;$('kopf').style.opacity='';if(modus==='erde')ERDE.los();if(gab)geldE.classList.remove('leer');else{spaeter(laeute,0.5);spaeter(schritte,1.3)}}
-function start(){$('kopf').style.opacity=0;const e=$('start');e.hidden=false;e.innerHTML=`<h1>Welt&shy;konzern</h1><div class="luft"></div><button class="kn" id="w">${gab?'Weiterspielen':'Losspielen'}</button>${gab?'<button class="kn" id="n" style="margin-top:12px;background:#fffaf0;color:#1b2a4e;text-shadow:none">Neues Spiel</button>':''}`;$('w').onclick=()=>{window.Sound&&Sound.start&&Sound.start();ton('tipp');los()};if(gab)$('n').onclick=()=>{const b=$('n');if(b.dataset.ja){fort=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else{b.dataset.ja=1;b.textContent='Wirklich alles löschen?';setTimeout(()=>{delete b.dataset.ja;b.textContent='Neues Spiel'},4000)}}}
+function start(){$('kopf').style.opacity=0;const e=$('start');e.hidden=false;e.innerHTML=`<h1>Welt&shy;konzern</h1><div class="luft"></div><button class="kn" id="w">${gab?'Weiterspielen':'Losspielen'}</button>${gab?'<button class="kn hell" id="n">Neues Spiel</button>':''}<button class="kn hell gs-hilfe" id="sogehts">So geht’s</button>`;$('sogehts').onclick=()=>{ton('tipp');anleitung()};$('w').onclick=()=>{window.Sound&&Sound.start&&Sound.start();ton('tipp');los()};if(gab)$('n').onclick=()=>{const b=$('n');if(b.dataset.ja){fort=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else{b.dataset.ja=1;b.textContent='Wirklich alles löschen?';setTimeout(()=>{delete b.dataset.ja;b.textContent='Neues Spiel'},4000)}}}
 $('back').onclick=()=>{if(modus!=='dorf'&&laeuft&&ERDE.zurueck())return;store();melde(1);if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};if(window.Sound&&Sound.button)Sound.button($('snd'));
+if(window.Zurueck)Zurueck.an({tiefe:()=>Hilfe.isOpen||modus!=='dorf'&&ERDE.blatt?2:1,schritt:()=>(document.querySelector('.hilfe:not(.gs-out) .lm-back')||$('back')).click()});
 
 // ---------- Schleife ----------
 let spar=0;

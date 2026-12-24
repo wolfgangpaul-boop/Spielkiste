@@ -145,11 +145,11 @@ function heimat(titel,vorschlag,fertig){const b=auf(`<h2>${titel}</h2><button cl
  b.querySelector('#hier').onclick=()=>{const m=b.querySelector('#hm');m.textContent='Einen Moment …';const nein=()=>{m.textContent='Das hat nicht geklappt. Such deinen Ort bitte aus.'};if(!navigator.geolocation)return nein();navigator.geolocation.getCurrentPosition(p=>{const lo=Math.round(p.coords.longitude*100)/100,la=Math.round(p.coords.latitude*100)/100;nimm([K.naechster(lo,la,orte),lo,la])},nein,{timeout:12000,maximumAge:6e5})}}
 const WN={limo:'Limo',eis:'Eis',schoko:'Schokolade',rad:'Fahrräder',spiel:'Spielzeug',uhr:'Uhren',klavier:'Klaviere',rakete:'Raketen'};
 function neueFirma(){U.ton('sieg');const v=e.alt.length;const b=auf(`<h2>Die nächste Firma</h2><p class="t">${v?'Alle bisherigen Firmen gehören':'Die Limo gehört'} weiter dir. Alles bringt ab jetzt ${(1+(v+1)*1.5).toLocaleString('de-DE')}-mal so viel.</p><div class="zw">${K.wahlWare(e).map(w=>`<button class="z ja" data-w="${w}"><span class="g">${P.ware[w]}</span><b>${WN[w]}</b></button>`).join('')}</div>`);
- b.querySelectorAll('.z').forEach(q=>q.onclick=()=>{const w=q.dataset.w;heimat('Wo geht es los?',['New York City','Paris','Tokio','Rio de Janeiro'],h=>{sperre=99;blende(()=>{K.gruenden(s,w,h);K.orte(e,0,orte,EB.see);U.store();anfang()})})})}
+ b.querySelectorAll('.z').forEach(q=>q.onclick=()=>{const w=q.dataset.w;heimat('Wo geht es los?',['New York','Paris','Tokio','Rio de Janeiro'],h=>{sperre=99;blende(()=>{K.gruenden(s,w,h);K.orte(e,0,orte,EB.see);U.store();anfang()})})})}
 function anfang(){EB.lichter(orte.slice(0,1800));EB.baue(e,e.ring);const z=EB.ziel(e,e.ring);EB.setz(e.ring<4?{...z,d:z.d*.22}:{...z,d:z.d*1.6});sperre=99;an=true;EB.fahr(z,4,()=>sperre=0);lh=''}
 
 // ---------- Ablauf ----------
-const laden=()=>laed||(laed=fetch('../art/weltkonzern/staedte.txt?v=1').then(r=>r.text()).then(t=>{orte=K.lies(t)}).catch(()=>new Promise(j=>setTimeout(j,2500)).then(()=>{laed=null;return laden()})));
+const laden=()=>laed||(laed=fetch('../art/weltkonzern/staedte.txt?v=2').then(r=>r.text()).then(t=>{orte=K.lies(t)}).catch(()=>new Promise(j=>setTimeout(j,2500)).then(()=>{laed=null;return laden()})));
 const daNach=async()=>{EB.laden();await laden();while(!EB.da)await new Promise(j=>setTimeout(j,60))};
 function bereit(S){U=WKU;s=S;bilder();EB.groesse();e=s.erde||null;if(e)daNach().then(()=>{if(!an&&!EB.kreis){EB.lichter(orte.slice(0,1800));EB.baue(e,e.ring);const z=EB.ziel(e,e.ring);EB.setz(z)}});else if(s.schritt>13||U.PROBE>=0)daNach()}
 // Aus der Stadt: Heimatort wählen, dann durch die Wolken hinaus

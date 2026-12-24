@@ -13,7 +13,7 @@
 <script>window.SPIEL='limoburg';window.MUSIKPAUSE=8</script>
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script>delete document.documentElement.dataset.skin;document.documentElement.classList.remove('pcwide')</script>
-<script src="../lib/three.min.js"></script>
+<script src="../lib/three.min.js"></script><script src="../hilfe.js"></script>
 <style>
 :root{--nacht:#1b2a4e;--creme:#fffaf0;--gr1:#6fcb3e;--gr2:#3a931f}
 html{background:#a8cb77;position:fixed;inset:0;overflow:hidden}
@@ -59,9 +59,13 @@ button{font-family:inherit;color:inherit}
 .bl{position:relative;box-sizing:border-box;width:100%;max-width:460px;max-height:100%;overflow:auto;padding:24px 18px 22px;border-radius:28px;background:var(--creme);box-shadow:0 10px 40px rgba(10,16,36,.6);text-align:center;touch-action:pan-y;animation:hoch .3s cubic-bezier(.2,1.3,.5,1)}@keyframes hoch{from{transform:translateY(40px)}}
 .bl h2{margin:0 44px 12px;font-size:27px;line-height:1.15;font-weight:800}.bl .t{margin:10px 0 0;font-size:17px;line-height:1.35;font-weight:500}.bl .kn{margin-top:14px;width:100%}.zu{position:absolute;right:10px;top:10px;width:48px;height:48px}.zu svg{width:22px;height:22px}
 .mz{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 0 12px;font-size:22px;font-weight:800}.mz .g{width:34px;height:30px}
-.zw{margin-top:14px;display:flex;gap:8px;align-items:stretch}.z{position:relative;flex:1 1 0;min-width:0;border:0;padding:10px 6px 60px;border-radius:20px;background:#efe6d3;display:flex;flex-direction:column;align-items:center}.z:active{transform:scale(.97)}.z b{font-size:18px;font-weight:800}.z em{font-style:normal;font-size:15px;font-weight:600}.z .g{width:62px;height:52px;margin-bottom:4px}.z .t{margin-top:6px;font-size:15px;line-height:1.25;hyphens:auto}.z .ab{padding-top:6px;border-top:1.5px solid #d3c7ad;color:#5b5140}.z .k{position:absolute;left:6px;right:6px;bottom:8px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:20px;font-weight:800;background:#d4d8e2;color:#47526f}.z .k .g{width:30px;height:26px;margin:0}.z.ja .k{background:linear-gradient(var(--gr1),var(--gr2));color:#fff;text-shadow:0 1px 2px #1f5a0c,0 0 3px #1f5a0c}.z[data-w]{padding-bottom:16px}
+.zw{margin-top:14px;display:flex;gap:8px;align-items:stretch}.zw .z{position:relative;flex:1 1 0;min-width:0;border:0;padding:10px 6px 60px;border-radius:20px;background:#efe6d3;display:flex;flex-direction:column;align-items:center}.zw .z:active{transform:scale(.97)}.zw .z b{font-size:18px;font-weight:800}.zw .z em{font-style:normal;font-size:15px;font-weight:600}.zw .z .g{width:62px;height:52px;margin-bottom:4px}.zw .z .t{margin-top:6px;font-size:15px;line-height:1.25;hyphens:auto}.zw .z .ab{padding-top:6px;border-top:1.5px solid #d3c7ad;color:#5b5140}.zw .z .k{position:absolute;left:6px;right:6px;bottom:8px;height:44px;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:2px;font-size:20px;font-weight:800;background:#d4d8e2;color:#47526f}.zw .z .k .g{width:30px;height:26px;margin:0}.zw .z.ja .k{background:linear-gradient(var(--gr1),var(--gr2));color:#fff;text-shadow:0 1px 2px #1f5a0c,0 0 3px #1f5a0c}.z[data-w]{padding-bottom:16px}
 .kk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.kk svg{display:block;width:100%}.wa{display:flex;flex-direction:column;gap:10px}.wk{min-height:76px;border:0;border-radius:20px;padding:10px 14px;background:linear-gradient(var(--gr1),var(--gr2));color:#fff;text-shadow:0 1px 2px #1f5a0c,0 0 3px #1f5a0c}.wk:active{transform:scale(.97)}.wk b{display:block;font-size:20px;font-weight:800}.wk span{font-size:17px;font-weight:700}
 #suche{box-sizing:border-box;width:100%;height:56px;margin-top:14px;padding:0 18px;border:2px solid #b9ae95;border-radius:20px;background:#fff;color:var(--nacht);font:600 19px Spielschrift,serif;-webkit-user-select:text;user-select:text}.li{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.lo{min-height:52px;padding:0 18px;border:0;border-radius:18px;background:#e9dfc8;font-size:18px;font-weight:700}.gr{display:flex;justify-content:center;width:auto;height:52px}.gr svg{width:48px;height:48px;margin:0 -7px}
+/* ---------- So geht's ---------- */
+.kn.hell{margin-top:12px;background:var(--creme);color:var(--nacht);text-shadow:none}
+.hilfe{--hi-tint:rgba(14,24,54,.86)}.hilfe .hi-gegen{width:52px}.hi-roll{touch-action:pan-y}.hilfe h3,.hi-reihe figcaption b{color:#ffe27a}
+.hilfe .lm-back{display:flex;align-items:center;justify-content:center;gap:0;width:52px;min-width:52px;height:52px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--nacht);color:#fff;font-size:0;box-shadow:0 2px 6px rgba(8,14,34,.6)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -70,6 +74,6 @@ button{font-family:inherit;color:inherit}
 <div id="kopf"><button class="rk" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5L7.500 12l7 7"/></svg></button><div id="geld" class="leer"></div><button class="rk" id="snd" aria-label="Ton"></button></div>
 <div id="rate" hidden></div><div id="leiste" hidden></div><div id="wolken"></div><div id="flug"></div><div id="start" hidden></div><div id="ende"></div><div id="lade"></div>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen -->
-<script src="weltkonzern-dorf-kern.js?v=3"></script><script src="weltkonzern-erde-kern.js?v=3"></script><script src="weltkonzern-dorf-bild.js?v=3"></script><script src="weltkonzern-erde-bild.js?v=3"></script><script src="weltkonzern-erde.js?v=3"></script><script src="weltkonzern-dorf.js?v=3"></script>
+<script src="weltkonzern-dorf-kern.js?v=4"></script><script src="weltkonzern-erde-kern.js?v=4"></script><script src="weltkonzern-dorf-bild.js?v=4"></script><script src="weltkonzern-erde-bild.js?v=4"></script><script src="weltkonzern-erde.js?v=4"></script><script src="weltkonzern-dorf.js?v=4"></script>
 </body>
 </html>

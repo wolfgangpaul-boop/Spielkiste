@@ -65,6 +65,8 @@ Der Anfang: ein Limostand vor der Schule, dann Freibad, Supermarkt mit Rad und B
 
 Hinter der Stadtgrenze geht es in sechs Kreisen weiter hinaus: Umland, Land, Nachbarn, Kontinent, Erde, Mond, danach mit der nächsten Firma von vorn. `weltkonzern-erde-kern.js` rechnet (Kreise und Preise in `KREIS`, was wann dazukommt in `NEUES`), `weltkonzern-erde-bild.js` zeichnet Kugel, Karten und Fahrzeuge, `weltkonzern-erde.js` steuert Schilder, Leiste und Blätter. Der Heimatort ist frei wählbar, ein eigener Standort wird nur auf Wunsch abgefragt und bleibt auf dem Gerät. Zum Prüfen startet `weltkonzern.html#umland`, `#land`, `#nachbarn`, `#kontinent`, `#erde` oder `#mond` einen Probestand, der nie gespeichert wird.
 
+„So geht's“ (Knopf auf dem Startbild) zeigt kurze Aufnahmen aus dem Spiel, `art/hilfe/welt-*.webp`.
+
 Orte in `art/weltkonzern/staedte.txt`: [GeoNames](https://www.geonames.org/), Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), ausgewählt und gekürzt, deutsche Namen teils aus Natural Earth (gemeinfrei).
 
 Die erste Fassung mit sechs Stufen bis zur Weltkugel ruht in `games/weltkonzern-stufen.html`: `weltkonzern-kern.js` rechnet die sechs Stufen (Straße, Stadt, Umland, dann dreimal Weltkugel), `weltkonzern-welt.js` zeichnet Straße bis Umland, `weltkonzern-kugel.js` die Erde, `weltkonzern.js` steuert Ablauf und Bedienung. Ein selbst gewählter Standort wird nur auf dem Gerät gespeichert. Karten in `art/weltkonzern/`: Land, Flüsse, Grenzen und Orte aus Natural Earth (gemeinfrei), Relief aus den Terrain Tiles auf AWS (Mapzen; Daten u. a. von USGS (SRTM, GMTED2010), NOAA (ETOPO1) und EU-DEM, erstellt mit Mitteln der Europäischen Union/Copernicus). Klänge und Musik sind von Limoburg geliehen.
