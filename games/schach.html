@@ -11,28 +11,30 @@
 <script src="../levelmap.js"></script><script src="../hilfe.js"></script>
 <script src="schach-kern.js"></script><script src="schach-spiel.js"></script><script src="schach-daten.js"></script>
 <style>
-/* Knöpfe sind aus demselben Material wie die Figuren: dunkle Platte mit Goldrand, der Hauptknopf hell */
-html{--kd:url(../art/schach/knopf-holz-d.webp);--kh:url(../art/schach/knopf-holz-h.webp);--kf:#4a2416;--kg:#e2bd84;--hd:#2e160c;--w:#b98a3c;--lm-bar:#4a2416;--lm-ink:#f6dfae}
-html[data-satz=marmor]{--kd:url(../art/schach/knopf-marmor-d.webp);--kh:url(../art/schach/knopf-marmor-h.webp);--kf:#1d4a40;--kg:#e9e5dc;--hd:#17352f;--lm-bar:#1d4a40}
-html[data-satz=eis]{--kd:url(../art/schach/knopf-eis-d.webp);--kh:url(../art/schach/knopf-eis-h.webp);--kf:#24588f;--kg:#e3eef4;--hd:#143a63;--lm-bar:#1f4d80}
-html[data-satz=gold]{--kd:url(../art/schach/knopf-gold-d.webp);--kh:url(../art/schach/knopf-gold-h.webp);--kf:#252236;--kg:#eccb74;--hd:#2a2112;--lm-bar:#252236}
+/* Knöpfe: polierte Platte aus dem Material der Figuren mit schmaler Goldkante. --pd dunkel, --ph hell */
+html{--pd:url(../art/schach/platte-holz-d.webp);--ph:url(../art/schach/platte-holz-h.webp);--ff:url(../art/schach/fig-holz.webp);--kf:#5a2814;--kg:#efd3a0;--hd:#2e160c;--w:#b98a3c;--lm-bar:#4a2416;--lm-ink:#f6dfae;--kante:linear-gradient(165deg,#fbeab0,#d2a04a 28%,#8d5b1c 58%,#c08a36 80%,#f0cf80);--glanz:linear-gradient(rgba(255,255,255,.26),rgba(255,255,255,.05) 46%,rgba(0,0,0,.05) 54%,rgba(0,0,0,.24))}
+html[data-satz=marmor]{--pd:url(../art/schach/platte-marmor-d.webp);--ph:url(../art/schach/platte-marmor-h.webp);--ff:url(../art/schach/fig-marmor.webp);--kf:#1d4a40;--kg:#eeeae2;--hd:#17352f;--lm-bar:#1d4a40}
+html[data-satz=eis]{--pd:url(../art/schach/platte-eis-d.webp);--ph:url(../art/schach/platte-eis-h.webp);--ff:url(../art/schach/fig-eis.webp);--kf:#24507c;--kg:#e3eef4;--hd:#143a63;--lm-bar:#1f4d80;--kante:linear-gradient(165deg,#fff,#a9c4da 30%,#5f86a8 58%,#93b4cf 80%,#f2f9ff)}
+html[data-satz=gold]{--pd:url(../art/schach/platte-gold-d.webp);--ph:url(../art/schach/platte-gold-h.webp);--ff:url(../art/schach/fig-gold.webp);--kf:#252236;--kg:#eccb74;--hd:#2a2112;--lm-bar:#252236}
 body{display:flex;flex-direction:column;color:#fff4de;overflow:hidden;position:relative;background:#1c120c}
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(90% 70% at 50% 48%,rgba(0,0,0,0),rgba(0,0,0,.42))}
 html[data-satz=eis] #bg{background:linear-gradient(rgba(8,24,48,.6),rgba(8,24,48,.25) 26%,rgba(8,24,48,0) 40% 62%,rgba(8,24,48,.45))}html[data-satz=marmor] #bg{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.2) 26%,rgba(0,0,0,0) 40% 62%,rgba(0,0,0,.4))}
 header.bar,footer.bar{position:relative;z-index:3}
 .ttl b{text-shadow:0 2px 6px rgba(0,0,0,.7);white-space:nowrap}
 #lvlz{display:block;font-size:16px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.8)}#lvlz:empty{display:none}
-html[data-spiel=schach] :is(.bar .btn,footer.bar .tb){color:#f9e6bb;text-shadow:0 1px 3px rgba(0,0,0,.85);background:var(--kf) padding-box;border:15px solid transparent;border-image:var(--kd) 48 fill/15px;border-radius:15px;box-shadow:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
-html[data-spiel=schach] .bar .btn{padding:0 4px;min-height:52px;border-width:12px}
-html[data-spiel=schach] :is(.bar .btn,footer.bar .tb):active{transform:translateY(2px);filter:brightness(1.15) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+html[data-spiel=schach] :is(.bar .btn,footer.bar .tb){color:#fbecc8;text-shadow:0 1px 3px rgba(0,0,0,.9);background:var(--glanz) padding-box,var(--pd) center/cover padding-box,var(--kante) border-box var(--kf);border:3px solid transparent;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 2px 2px rgba(255,255,255,.28),0 4px 8px rgba(0,0,0,.45)}
+html[data-spiel=schach] .bar .btn{padding:0 14px;min-height:50px}
+html[data-spiel=schach] :is(.bar .btn,footer.bar .tb):active{transform:translateY(2px);filter:brightness(1.15)}
 footer.bar{gap:10px;flex-wrap:nowrap;justify-content:center;padding-left:12px;padding-right:12px}
 footer .tb{position:relative;flex:1 1 0;max-width:118px;min-width:0;min-height:72px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:15px;line-height:1;white-space:nowrap}
+footer #undo{flex-grow:1.4;max-width:130px}
 footer .tb[hidden]{display:none}
-footer .tb svg{width:28px;height:28px;margin:-6px 0 0;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
-footer .tb>*{margin-left:-8px;margin-right:-8px}
+footer .tb svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 footer .tb:disabled{opacity:.5}
 footer .tb .tipn{top:-14px;right:-4px;margin:0}
 footer .tb.ruf{animation:ruf .5s ease-in-out 2}@keyframes ruf{50%{filter:brightness(1.5)}}
+#ziel>:is(#zb,#zs){transition:opacity .15s}#ziel.sagt>:is(#zb,#zs){opacity:0}
+#zm{position:absolute;inset:4px 14px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;line-height:1.25;color:#ffe08a;opacity:0;transition:opacity .15s}#ziel.sagt #zm{opacity:1}
 #stage{flex:1;position:relative;z-index:1;min-height:0;display:flex;flex-direction:column}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #ziel{position:relative;z-index:2;pointer-events:none;text-align:center;padding:6px 16px 0;min-height:58px;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 3px #000,0 0 14px rgba(0,0,0,.75);text-wrap:balance}
@@ -41,7 +43,7 @@ footer .tb.ruf{animation:ruf .5s ease-in-out 2}@keyframes ruf{50%{filter:brightn
 .uhr{font-size:34px;color:#ffe08a;font-variant-numeric:tabular-nums}.uhr.knapp{color:#ffb09c}
 #feld{flex:1;min-height:0;pointer-events:none}
 #unten{position:relative;z-index:2;min-height:52px;display:flex;align-items:center;justify-content:center;padding:0 12px 4px;pointer-events:none}
-#unten.liste{gap:14px;flex-wrap:nowrap;overflow:hidden;font-size:17px;font-weight:600;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.8);white-space:nowrap}#unten.liste .neu{color:#ffe08a;font-weight:800;font-size:19px}
+#unten.liste{gap:10px;font-size:18px;font-weight:700;line-height:1.25;text-align:center;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.8);text-wrap:balance}#unten .wort{color:#ffe08a}
 #unten.fach{gap:10px;min-height:84px}
 #unten.fach button,.beute button{pointer-events:auto;position:relative;border:0;padding:0;cursor:pointer;color:#fff4de;background:none;font:800 18px/1 var(--font)}
 #unten.fach button{width:68px;height:78px;border-radius:14px;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.28));display:flex;align-items:center;justify-content:center;transition:transform .15s,background .15s}
@@ -61,14 +63,16 @@ footer .tb.ruf{animation:ruf .5s ease-in-out 2}@keyframes ruf{50%{filter:brightn
 /* Umwandlung */
 #umw{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center}#umw:has(#um[hidden]){display:none}
 #umh{position:absolute;inset:0;border:0;background:rgba(0,0,0,.35)}
-#um{position:relative;display:flex;gap:4px;padding:6px;border:15px solid transparent;border-image:var(--kd) 48 fill/15px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.6))}
+#um{position:relative;display:flex;gap:4px;padding:10px;border:3px solid transparent;border-radius:16px;background:var(--glanz) padding-box,var(--pd) center/cover padding-box,var(--kante) border-box;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 #um button{border:0;background:rgba(255,240,210,.16);border-radius:10px;padding:4px 7px;min-width:56px;cursor:pointer}#um button:active{background:rgba(255,205,70,.7)}
 /* Fenster und Hauptknöpfe */
-html[data-spiel=schach] :is(.gs-card.gs-play,.box .btn.big,.fp-go,.lm-me){background:var(--kg) padding-box!important;color:var(--hd)!important;text-shadow:0 1px 0 rgba(255,255,255,.45)!important;border:16px solid transparent!important;border-image:var(--kh) 48 fill/16px!important;border-radius:16px!important;box-shadow:none!important;filter:drop-shadow(0 5px 7px rgba(0,0,0,.45))}
-html[data-spiel=schach] :is(.box .btn.big,.fp-go,.lm-me){padding:0 10px;min-height:62px}
-html[data-spiel=schach] .box .btn:not(.big){background:linear-gradient(#fffdf6,#f3e8d2)!important;border:2px solid var(--w)!important;border-radius:14px!important;color:#432a12!important;box-shadow:0 2px 0 var(--w)!important}
+html[data-spiel=schach] :is(.box .btn.big,.fp-go,.lm-me){color:#fbecc8!important;text-shadow:0 1px 3px rgba(0,0,0,.9)!important;background:var(--glanz) padding-box,var(--pd) center/cover padding-box,var(--kante) border-box var(--kf)!important;border:3px solid transparent!important;border-radius:14px!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 2px 2px rgba(255,255,255,.28),0 4px 8px rgba(0,0,0,.45) !important;min-height:60px;padding:0 18px}
+html[data-spiel=schach] :is(.gs-card.gs-play,.box .btn:not(.big)){color:var(--hd)!important;text-shadow:0 1px 0 rgba(255,255,255,.55)!important;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.06) 48%,rgba(90,50,10,.12)) padding-box,var(--ph) center/cover padding-box,var(--kante) border-box var(--kg)!important;border:3px solid transparent!important;border-radius:14px!important;box-shadow:inset 0 0 0 1px rgba(90,55,15,.4),inset 0 2px 2px rgba(255,255,255,.7),0 4px 8px rgba(0,0,0,.35)!important}
+html[data-spiel=schach] .box .btn:not(.big){min-height:54px}
+html[data-spiel=schach] .box #next{display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px}
+#next::before{content:"";flex:none;width:30px;height:46px;margin:-4px 0 -4px -16px;background:var(--ff) -64px 0/424px 106px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 html[data-spiel=schach] .box{border:3px solid var(--w)!important}
-html[data-spiel=schach] .gs-play{padding:0 14px 0 4px!important;min-height:78px}
+html[data-spiel=schach] .gs-play{padding:0 18px 0 14px!important;min-height:78px}
 html[data-spiel=schach] .gs-tri{background:var(--hd)!important;box-shadow:none}html[data-spiel=schach] .gs-tri::after{border-left-color:#ffe6a8!important}
 #win .box{max-width:400px}
 #win .stars{display:flex;justify-content:center;gap:6px;margin:-4px 0 4px}#win .stars[hidden]{display:none}
@@ -84,11 +88,11 @@ html[data-spiel=schach] .gs-tri{background:var(--hd)!important;box-shadow:none}h
 .sb-titel{font:800 clamp(38px,12vw,64px)/1.05 var(--disp,var(--font));margin:0 0 auto;padding-top:2vh;text-align:center;color:#ffe7a6;background:linear-gradient(#fff4cf 15%,#f0c35c 55%,#b97a22);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 2px rgba(40,15,0,.9)) drop-shadow(0 0 18px rgba(20,8,0,.7))}
 html[data-spiel=schach] .gs-szene h2{margin:0;height:0}
 .sb-zwei{display:flex;gap:10px;width:100%;max-width:460px;margin:12px auto 0}
-.sb-zwei button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:0 2px;color:#f9e6bb;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,.85);background:#4a2416 padding-box;border:15px solid transparent;border-image:url(../art/schach/knopf-holz-d.webp) 48 fill/15px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));cursor:pointer;margin:0}
+.sb-zwei button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:72px;padding:0 8px;text-align:left;cursor:pointer;margin:0;color:#fbecc8;text-shadow:0 1px 3px rgba(0,0,0,.9);background:var(--glanz) padding-box,var(--pd) center/cover padding-box,var(--kante) border-box var(--kf);border:3px solid transparent;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset 0 2px 2px rgba(255,255,255,.28),0 4px 8px rgba(0,0,0,.45)}
 .sb-zwei button:active{transform:translateY(2px);filter:brightness(1.15)}
-.sb-zwei .fg{margin:-8px 0 -8px -10px}.sb-zwei span{min-width:0;margin-right:-8px}.sb-zwei b{display:block;font-size:18px;font-weight:800;line-height:1.15}.sb-zwei small{display:block;font-size:14px;font-weight:600;line-height:1.2;margin-top:3px}
+.sb-zwei .fg{margin:-4px 0}.sb-zwei span{min-width:0}.sb-zwei b{display:block;font-size:17px;font-weight:800;line-height:1.15}.sb-zwei small{display:block;font-size:14px;font-weight:600;line-height:1.2;margin-top:3px}
 .sb .gs-wege{margin-top:10px!important}
-@media(max-width:360px){#zb{font-size:19px}.sb-zwei b{font-size:17px}.sb-zwei .fg{display:none}.sb-zwei span{margin:0 -8px;text-align:center}footer .tb{font-size:14px}footer #undo{flex-grow:1.45}.gs-szene .gs-weg b{font-size:14px!important}footer.bar{gap:6px;padding-left:8px;padding-right:8px}.sp{font-size:16px;gap:5px}}
+@media(max-width:360px){#zb{font-size:19px}.sb-zwei b{font-size:17px}.sb-zwei .fg{display:none}.sb-zwei span{text-align:center}footer .tb{font-size:14px}.gs-szene .gs-weg b{font-size:14px!important}footer.bar{gap:6px;padding-left:8px;padding-right:8px}.sp{font-size:16px;gap:5px}}
 @media(max-height:620px){#ziel{min-height:48px}#unten{min-height:40px}#unten.fach{min-height:70px}#unten.fach button{height:66px}footer .tb{min-height:62px}.sb-zwei button{min-height:62px}#win .stars i{width:54px;height:48px}#win .stars i:nth-child(2){width:66px;height:58px}}
 @media(min-width:700px){#zb{font-size:26px}#zs{font-size:18px}#ziel{min-height:76px}.sp{font-size:20px}#unten{min-height:68px}}
 @media(min-width:900px) and (min-aspect-ratio:5/4){html.pcwide body>main{margin:8px 0!important}html.pcwide body>footer.bar .tb{flex-direction:row;justify-content:center;gap:12px;font-size:18px;overflow:visible;max-width:220px;padding:0}html.pcwide footer .tb svg{margin:0}html.pcwide body>footer.bar .tb .tipn{top:-12px;right:-8px}html.pcwide body>header.bar .ttl b{font-size:clamp(20px,2vw,30px)}.sb .gs-in{max-width:560px}}
@@ -98,7 +102,7 @@ html[data-spiel=schach] .gs-szene h2{margin:0;height:0}
 <body>
 <div id="bg"></div>
 <header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><span id="lvlz"></span></div><span class="gegen" aria-hidden="true"></span></header>
-<main id="stage"><canvas id="cv" aria-label="Schachbrett"></canvas><div id="ziel" role="status"><b id="zb"></b><span id="zs"></span></div><div id="feld"></div><div id="unten"></div>
+<main id="stage"><canvas id="cv" aria-label="Schachbrett"></canvas><div id="ziel" role="status"><b id="zb"></b><span id="zs"></span><span id="zm"></span></div><div id="feld"></div><div id="unten"></div>
  <div id="umw"><button id="umh" aria-label="Abbrechen"></button><div id="um" hidden></div></div></main>
 <footer class="bar">
  <button class="tb" id="snd"></button>

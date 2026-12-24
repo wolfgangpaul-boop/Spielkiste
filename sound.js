@@ -31,6 +31,7 @@ const raw={},buf={};
 
 function dec(n){const a=raw[n];if(!a||buf[n])return;delete raw[n];try{ctx.decodeAudioData(a,b=>{buf[n]=b},()=>{})}catch(e){}}
 const GAME=window.SPIEL||(location.pathname.match(/games\/(\w+)\.html/)||[])[1]; // window.SPIEL: Probefassungen leihen sich Klang und Musik des Originals
+if(GAME==='schach')NAMES.push('heb','gleit1','gleit2','gleit3','setz1','setz2','setz3','schlag1','schlag2','schlag3','weg1','weg2','fall','nein'); // Schachfiguren: anheben, gleiten, aufsetzen, schlagen, neben dem Brett landen, König fällt
 // Am PC (breiter Bildschirm) legen die Spiele ihre Leisten links und rechts neben das Spielfeld; der Flipper regelt das selbst.
 if(GAME&&GAME!=='flipper')document.documentElement.classList.add('pcwide');
 if(/Android/i.test(navigator.userAgent))document.documentElement.classList.add('android');
@@ -63,8 +64,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const OWN={pfeile:['tap','whoosh','bump','pop','ding','win'],farben:['tap','whoosh','pour','cork','pop','ding','bump','win'],
  flipper:['flip','bumper','bounce','ding','launch','whoosh','brick','cork','tap','win','lose'],steine:['bounce','brick','bump','launch','ding','tap','cork','pop','lose','win'],
  bloecke:['tap','pop','bump','brick','ding','win','lose','cork','flip'],perlen:['flip','tap','bumper','ding','bump','bounce','whoosh','cork','pop','win','lose'],
- murmeln:['flip','bounce','ding','brick','pour','win','lose'],laternen:['pop','bump','win','lose'],sudoku:['pop','cork','bump','ding','win'],malen:['pop'],bienen:['pop','ding'],wortgarten:['pop','bump','ding','win'],park:['pop','bump','ding','win','bumper','brick','bounce','flip'],wortschatz:['pop','bump','ding','win'],zahlen:['tap','brick','ding','bump','launch','bounce','whoosh','pop','cork','win','lose'],hafen:['pop','bump','ding','cork','launch','win'],happs:['pop','bump','ding','launch','win','lose'],golf:['pop','bump','ding','launch','win','lose','flip','brick','bounce','bumper','cork','pour','whoosh'],schach:['pop','flip','brick','bump','ding','win','lose']};
-const QUELLE=GAME==='minigolf'?'golf':GAME,MUSIK=GAME==='schach'?'sudoku':QUELLE; // Minigolf teilt sich Klänge und Musik mit Golf, Schachmeister nur die Musik mit Sudoku
+ murmeln:['flip','bounce','ding','brick','pour','win','lose'],laternen:['pop','bump','win','lose'],sudoku:['pop','cork','bump','ding','win'],malen:['pop'],bienen:['pop','ding'],wortgarten:['pop','bump','ding','win'],park:['pop','bump','ding','win','bumper','brick','bounce','flip'],wortschatz:['pop','bump','ding','win'],zahlen:['tap','brick','ding','bump','launch','bounce','whoosh','pop','cork','win','lose'],hafen:['pop','bump','ding','cork','launch','win'],happs:['pop','bump','ding','launch','win','lose'],golf:['pop','bump','ding','launch','win','lose','flip','brick','bounce','bumper','cork','pour','whoosh'],schach:['ding','win','lose','heb','gleit1','gleit2','gleit3','setz1','setz2','setz3','schlag1','schlag2','schlag3','weg1','weg2','fall','nein']};
+const QUELLE=GAME==='minigolf'?'golf':GAME,MUSIK=GAME==='schach'?'malen':QUELLE; // Minigolf teilt sich Klänge und Musik mit Golf, Schachmeister nur die Musik mit Malen nach Zahlen
 const own=new Set(OWN[QUELLE]||[]);
 const getA=u=>fetch(u).then(r=>r.ok?r.arrayBuffer():null);
 NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+QUELLE+'/'+n+'.mp3').catch(()=>null).then(a=>a||getA(BASE+'sfx/'+n+'.mp3')):getA(BASE+'sfx/'+n+'.mp3')).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
