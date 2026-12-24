@@ -1,4 +1,4 @@
-// Handelsburg: die Stadt in 3D. Die Modelle stecken in art/handelsburg/stadt.bin.gz (gebaut mit Blender, Schatten vorab gerechnet).
+// Limoburg: die Stadt in 3D. Die Modelle stecken in art/limoburg/stadt.bin.gz (gebaut mit Blender, Schatten vorab gerechnet).
 (()=>{
 'use strict';
 const T=THREE,C=LK,CV=document.getElementById('cv'),TAU=Math.PI*2,mix=(a,b,k)=>a+(b-a)*k,RD=(a,b)=>a+Math.random()*(b-a);
@@ -15,7 +15,7 @@ const blitz={value:0};
 function stoff(o={}){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,side:T.DoubleSide,...o});m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <color_fragment>','vec4 vc=vColor;diffuseColor.rgb*=vc.rgb*vc.rgb;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vc.a;').replace('#include <opaque_fragment>','float ra=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);outgoingLight+=diffuseColor.rgb*vec3(1.,.95,.8)*ra*.3;\n#include <opaque_fragment>')};return m}
 const MAT=stoff(),HELL=stoff({emissive:0xfff2c0,emissiveIntensity:.35}),WEISS=new T.MeshBasicMaterial({color:0xffffff}),GRAU=stoff({color:0x8a8a94});
 const GEO={},RAUCH={};
-async function laden(){const u='../art/handelsburg/stadt.bin.gz?v=6';let b;const a=await fetch(u);if(!a.ok)throw new Error('Stadt fehlt');
+async function laden(){const u='../art/limoburg/stadt.bin.gz?v=9';let b;const a=await fetch(u);if(!a.ok)throw new Error('Stadt fehlt');
  if(window.DecompressionStream)b=await new Response(a.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();else{await new Promise((j,n)=>{const s=document.createElement('script');s.src='../lib/gunzip.js';s.onload=j;s.onerror=n;document.head.append(s)});b=gunzip(new Uint8Array(await a.arrayBuffer())).buffer}
  const n=new DataView(b).getUint32(0,true),K=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;
  for(const k of K){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Int16Array(b,o+k.o[0],k.v*4),4));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o+k.o[1],k.v*4),4,true));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(b,o+k.o[2],k.v*4),4,true));g.setIndex(new T.BufferAttribute(k.v>65535?new Uint32Array(b,o+k.o[3],k.i):new Uint16Array(b,o+k.o[3],k.i),1));g.computeBoundingBox();g.computeBoundingSphere();GEO[k.n]=g;if(k.r)RAUCH[k.n]=k.r}
@@ -37,7 +37,7 @@ const paff=(x,y,z,s=1,v=1)=>{if(RP.length<RN)RP.push({x,y,z,s,t:0,v,d:RD(-.2,.2)
 const weg=p=>{const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,L,l:L[L.length-1]}};
 const auf=(w,d,q=0)=>{d=Math.max(0,Math.min(w.l,d));let i=1;while(i<w.L.length-1&&w.L[i]<d)i++;const a=w.p[i-1],b=w.p[i],k=(d-w.L[i-1])/(w.L[i]-w.L[i-1]||1),h=Math.atan2(b[1]-a[1],b[0]-a[0]);return{x:mix(a[0],b[0],k)+Math.sin(h)*q,y:mix(a[1],b[1],k)-Math.cos(h)*q,h}};
 const E=4.5,F=13.5;
-const WEGE={'hain>presse':weg([[3,-9],[E,-9],[E,-E],[9,-E],[9,-3]]),'hain>markt':weg([[3,-9],[E,-9],[E,-E],[10,-E],[10,-5.5]]),'presse>markt':weg([[9,-3],[9,-E],[11,-E],[11,-5.5]]),'presse>abfuell':weg([[6,0],[3,0]]),'abfuell>markt':weg([[0,-3],[0,-E],[9.5,-E],[9.5,-5.5]]),'glas>abfuell':weg([[-6,0],[-3,0]]),'zucker>abfuell':weg([[9,-15],[9,-F],[E,-F],[E,-E],[1.2,-E],[1.2,-3]]),'eis>abfuell':weg([[0,6],[0,3]])};
+const WEGE={'hain>hand':weg([[3,-9],[E,-9],[6.1,-8.6]]),'hain>presse':weg([[3,-9],[E,-9],[E,-E],[9,-E],[9,-3]]),'hain>markt':weg([[3,-9],[E,-9],[E,-E],[10,-E],[10,-5.5]]),'presse>markt':weg([[9,-3],[9,-E],[11,-E],[11,-5.5]]),'presse>abfuell':weg([[6,0],[3,0]]),'abfuell>markt':weg([[0,-3],[0,-E],[9.5,-E],[9.5,-5.5]]),'glas>abfuell':weg([[-6,0],[-3,0]]),'zucker>abfuell':weg([[9,-15],[9,-F],[E,-F],[E,-E],[1.2,-E],[1.2,-3]]),'eis>abfuell':weg([[0,6],[0,3]])};
 const RUND=weg([[E,E],[E,-E],[-E,-E],[-E,1.4],[-1.4,E],[E,E]]);
 /* ---------- Aufbau ---------- */
 const haus={},fahr=[],leute=[];let fl=null,acker={},bereit=false;
@@ -45,17 +45,17 @@ const bild_=(k,s)=>k==='rathaus'?'rathaus'+s.land:k==='werk'?'werk':k+(s.b[k].s>
 function aufbau(){for(const n of['strassen','natur'])sz.add(netz(n));for(let i=0;i<4;i++)leute.push({m:i*2,v:RD(1.6,2.1),d:RD(0,RUND.l),q:RD(.2,.6)*(i%2?-1:1),r:i%2?1:-1,p:RD(0,6),halt:0});
  for(let m=0;m<8;m++){VOLK[m]=[];for(let p=0;p<3;p++){const o=new T.InstancedMesh(GEO['b'+m+p],MAT,24);o.frustumCulled=false;o.receiveShadow=true;o.count=0;sz.add(o);VOLK[m].push(o)}}
  VS=new T.InstancedMesh(fg,fm,70);VS.renderOrder=1;VT=new T.InstancedMesh(GEO.flasche,MAT,50);VK=new T.InstancedMesh(GEO.flasche,DUNKEL,20);for(const o of[VS,VT,VK]){o.frustumCulled=false;o.count=0;sz.add(o)}
- karl=netz('karlchen');karl.scale.setScalar(1.15/512);an(karl,STX[0],STY+.05);sz.add(karl);krallS=netz('krallstand');an(krallS,...KP);krallS.visible=false;sz.add(krallS);krallM=netz('boss');krallM.scale.setScalar(.8/512);an(krallM,KP[0],KP[1]+1.15);krallM.rotation.y=-Math.PI/2;krallM.visible=false;sz.add(krallM);
+ krallS=netz('krallstand');an(krallS,...KP);krallS.visible=false;sz.add(krallS);krallM=netz('boss');krallM.scale.setScalar(.8/512);an(krallM,KP[0],KP[1]+1.15);krallM.rotation.y=-Math.PI/2;krallM.visible=false;sz.add(krallM);
  wimpel=netz('wimpel',false);an(wimpel,...ORT.markt);wimpel.visible=false;sz.add(wimpel);const q=S(-3.9,-23.4);kapelle=netz('kapelle');an(kapelle,q[0],q[1]);kapelle.visible=false;sz.add(kapelle);
  bereit=true}
 /* ---------- Marktvolk: alle Leute zusammen brauchen nur wenige Zeichenbefehle ---------- */
-const VOLK=[],STX=[10.1,12,8.2,13.9,6.3],STY=-6.75,KP=[18.35,-9.1],FRONT=-12.75;let VS,VT,VK,karl,krallS,krallM,wimpel,kapelle;const DUNKEL=stoff({color:0x55505e});
+const VOLK=[],STX=[10.1,12,8.2,13.9,6.3],STY=-6.75,KP=[18.35,-9.1],FRONT=-12.75;let VS,VT,VK,krallS,krallM,wimpel,kapelle;const DUNKEL=stoff({color:0x55505e});
 const stD=[],kunde=new Map(),TOR=S(0,-34),PM=new T.Matrix4(),PQ=new T.Quaternion(),PE=new T.Euler(),PP=new T.Vector3(),PS=new T.Vector3();
 let zahlV=[],nS=0,nT=0,nK=0;
 function mensch(m,x,y,h,geht,ph,t,ware,gr=1.22){const s=geht?Math.sin(ph):0,p=geht?(s>.25?1:s<-.25?2:0):0,o=VOLK[m][p],i=zahlV[m*3+p]++;if(i>=24)return;const z=geht?Math.abs(Math.cos(ph))*.1:Math.abs(Math.sin(t*1.7+m))*.025;
  PE.set(geht?s*.05:0,h,0);PQ.setFromEuler(PE);PP.set(x,.1+z,-y);PS.setScalar(gr/512);PM.compose(PP,PQ,PS);o.setMatrixAt(i,PM);if(nS<70){PM.makeScale(1.25,1,1.25).setPosition(x,.15,-y);VS.setMatrixAt(nS++,PM)}
  if(ware){const c=Math.cos(h),d=Math.sin(h);PP.set(x+c*.5+d*.3,1.15+z,-(y+d*.5-c*.3));PS.setScalar((ware===1?warG:.62)/512);PM.compose(PP,PQ,PS);if(ware===1){if(nT<50)VT.setMatrixAt(nT++,PM)}else if(nK<20)VK.setMatrixAt(nK++,PM)}}
-const WAREN={zitrone:['zitrone',.42],saft:['w_saft',.7],limo:['flasche',.66]};let warG=.6;
+const WAREN={zitrone:['becher',.8],saft:['w_saft',.7],limo:['flasche',.66]};let warG=.6;
 function marktvolk(s,dt,zeit){const wa=WAREN[C.verkauft(s)];if(VT.geometry!==GEO[wa[0]])VT.geometry=GEO[wa[0]];warG=wa[1];zahlV=new Array(24).fill(0);nS=nT=nK=0;const da=new Set(),reihe={};
  for(const q of s.kd||[]){da.add(q.id);let g=kunde.get(q.id);if(!g){g={x:TOR[0]+RD(-.7,.7),y:TOR[1]+RD(-.7,.7),h:3*Math.PI/4,w:[],alt:'',ph:RD(0,6)};if(q.ph==='wart'){g.x=STX[Math.max(0,q.st)];g.y=FRONT}kunde.set(q.id,g)}
   const art=q.ph+q.st;if(q.ph==='hin'||q.ph==='wart'){const i=q.st<0?0:(reihe[q.st]=(reihe[q.st]||0)+1)-1;const zx=q.st<0?KP[0]+((q.id%3)-1)*.9:STX[q.st],zy=q.st<0?KP[1]-1.7:STY-1.35-Math.min(i,5)*.98;
@@ -68,9 +68,9 @@ function marktvolk(s,dt,zeit){const wa=WAREN[C.verkauft(s)];if(VT.geometry!==GEO
   if(!g.geht&&q.ph!=='weg'){let u=Math.PI/2-g.h;u=Math.atan2(Math.sin(u),Math.cos(u));g.h+=u*Math.min(1,dt*9)}g.ph+=dt*(4+v*2.2);g.q=q;mensch(q.m,g.x,g.y,g.h,g.geht,g.ph,zeit,q.ph==='weg'?q.hat:0)}
  for(const k of kunde.keys())if(!da.has(k))kunde.delete(k);
  for(const l of leute){if(l.halt>0)l.halt-=dt;else{l.d+=l.r*l.v*dt;if(l.d<0)l.d+=RUND.l;if(l.d>RUND.l)l.d-=RUND.l;l.p+=dt*8;if(Math.random()<dt*.05)l.halt=RD(1,3)}const o=auf(RUND,l.d,l.q);mensch(l.m,o.x,o.y,o.h+(l.r<0?Math.PI:0),l.halt<=0,l.p,zeit,0)}
- for(let i=1;i<stD.length;i++)mensch([1,4,6,2][i-1],STX[i],STY+.05,-Math.PI/2,false,0,zeit,0,1.15);
+ for(let i=s.b.presse?0:1;i<stD.length;i++)mensch([3,1,4,6,2][i],STX[i],STY+.05,-Math.PI/2,false,0,zeit,0,1.15);
  for(let m=0;m<8;m++)for(let p=0;p<3;p++){const o=VOLK[m][p];o.count=Math.min(24,zahlV[m*3+p]);if(o.count)o.instanceMatrix.needsUpdate=true}VS.count=nS;VT.count=nT;VK.count=nK;for(const o of[VS,VT,VK])o.instanceMatrix.needsUpdate=true;
- karl.position.y=.05+Math.abs(Math.sin(zeit*1.6))*.03;if(krallM.visible)krallM.position.y=Math.abs(Math.sin(zeit*(s.tag?5:1.4)))*.06;const f=!!s.tag;if(wimpel.visible!==f){wimpel.visible=kapelle.visible=f;schatten()}if(f)kapelle.position.y=Math.abs(Math.sin(zeit*6))*.12}
+ if(krallM.visible)krallM.position.y=Math.abs(Math.sin(zeit*(s.tag?5:1.4)))*.06;const f=!!s.tag;if(wimpel.visible!==f){wimpel.visible=kapelle.visible=f;schatten()}if(f)kapelle.position.y=Math.abs(Math.sin(zeit*6))*.12}
 // Vorderster Kunde je Stand und alle, die zu Krall wollen
 const kundeOrt=(id,z=3)=>{const g=kunde.get(id);return g?schirm(g.x,g.y,z):null};
 function kundeBei(px,py){let b=null;for(const[id,g]of kunde){if(!g.q||g.q.ph==='weg'||(g.q.ph==='hin'&&g.q.st>=0))continue;for(const z of[1,g.q.st<0||g.vorn?3.5:1.8]){const o=schirm(g.x,g.y,z),d=Math.hypot(o[0]-px,o[1]-py);if(d<34&&(!b||d<b.d))b={id,d}}}return b&&b.id}
@@ -90,7 +90,7 @@ const ERF={rad:{o:[13.75,-1.7],bau(g){g.add(netz('bock'));const r=netz('hrad'),h
 const erf={},FLUG=[];
 function erfAbgleich(s,still){for(const k in ERF){if(!C.hatE(s,k)||erf[k])continue;const E_=ERF[k],g=new T.Group();E_.bau(g);an(g,E_.o[0],E_.o[1],.08);if(E_.frei)E_.tun(g,0);if(E_.h)g.rotation.y=E_.h;sz.add(g);erf[k]=g;if(!still)for(let i=0;i<14;i++)paff(E_.o[0]+RD(-1.6,1.6),RD(.2,2),-E_.o[1]+RD(-1.6,1.6),RD(.4,.8),1.3);schatten()}}
 let zustand='';
-function abgleich(s,still){if(!bereit)return;for(const k in ORT){const[x,y]=ORT[k],gibt=k==='rathaus'?s.land>1:k==='werk'?s.sieg>0||s.stadt>1:s.b[k];if(!gibt){const soll=k==='rathaus'?s.reif:k!=='werk'&&C.BETRIEB[k].ab<=s.land&&(k!=='glas'||s.b.presse)&&(k!=='abfuell'||s.b.glas)&&(k!=='eis'||s.b.zucker);if(!acker[k]&&soll){acker[k]=an(netz('acker'),x,y);sz.add(acker[k]);schatten()}continue}
+function abgleich(s,still){if(!bereit)return;for(const k in ORT){const[x,y]=ORT[k],gibt=k==='rathaus'?s.land>1:k==='werk'?s.sieg>0||s.stadt>1:s.b[k];if(!gibt){const soll=k==='rathaus'?s.reif:k!=='werk'&&C.frei(s,k);if(!acker[k]&&soll){acker[k]=an(netz('acker'),x,y);sz.add(acker[k]);schatten()}continue}
   if(acker[k]){sz.remove(acker[k]);acker[k]=null}const n=bild_(k,s),h=haus[k];if(h&&h.n===n)continue;if(h)sz.remove(h.g);const g=netz(n);an(g,x,y);let box=kasten(n,x,y);if(k==='tor'){g.rotation.y=Math.PI/4;box={min:new T.Vector3(x-3.6,0,-y-3.6),max:new T.Vector3(x+3.6,5.5,-y+3.6)}}sz.add(g);haus[k]={g,n,x,y,z:still?0:1,box};if(!still){for(let i=0;i<9;i++)paff(x+RD(-3,3),RD(.2,.8),-y+RD(-3,3),RD(.3,.55),1.2)}
   if(k==='zucker'){if(!fl){fl=netz('fluegel',false);sz.add(fl)}const st=+n.slice(-1),q={1:.85,2:1,3:1.12}[st],hh={1:3.6,2:4.6,3:5.8}[st];fl.scale.setScalar((.8+.15*st)/512);an(fl,x,y+.9-1.95*q-.1,hh*.86)}}
  for(let i=stD.length;i<C.staende(s);i++){const g=netz('stand'+[1,2,3,2,3][i]);an(g,STX[i],STY);sz.add(g);stD.push(g);if(!still){for(let j=0;j<8;j++)paff(STX[i]+RD(-1,1),RD(.2,1),-STY+RD(-1,1),.5,1.3);g.neu=1}}
@@ -107,14 +107,18 @@ const cam={x:MI[0],z:-MI[1],zx:MI[0],zz:-MI[1],d:150,zd:130,vx:0,vz:0,ruck:0};le
 const TG20=Math.tan(10*Math.PI/180);
 const passt=()=>{const h=Math.max(300,H-(W<900?210:120)),b=W/H;return Math.max(24.5/(2*TG20*b),43/(2*TG20)*H/h)};
 // Am Anfang nah am Marktstand, mit jedem neuen Betrieb etwas weiter
-const blick=s=>{const n=Object.keys(s.b).length-3,f=[.64,.68,.76,.82,.86,.9][Math.min(5,Math.max(0,n))],u=[-13,-12.5,-10,-9,-8,-6][Math.min(5,Math.max(0,n))];return{o:S(n<1?.5:n<2?.8:0,u),d:Math.max(W>H?passt()*.62:0,passt()*f)}};
+// Solange von Hand gearbeitet wird, ist nur zu sehen, was man anfasst: Bäumchen, Presse, Stand
+const eng=(b,h)=>Math.max(b/(2*TG20*W/H),h/(2*TG20));
+const blick=s=>{if(C.vonHand(s))return s.b.hain?{o:S(-2.6,-11.6),d:eng(15.5,19)}:s.hd.karl?{o:S(-1.5,-12.2),d:eng(12.2,16)}:{o:S(-.75,-12.3),d:eng(9.7,13.5)};const n=Object.keys(s.b).length-3,f=[.64,.68,.76,.82,.86,.9][Math.min(5,Math.max(0,n))],u=[-13,-12.5,-10,-9,-8,-6][Math.min(5,Math.max(0,n))];return{o:S(n<1?.5:n<2?.8:0,u),d:Math.max(W>H?passt()*.62:0,passt()*f)}};
 function masse(){W=innerWidth;H=innerHeight;const p=Math.min(window.Perf&&Perf.dpr?Perf.dpr(2):Math.min(devicePixelRatio||1,2),2);ren.setPixelRatio(p);ren.setSize(W,H,false);cam3.aspect=W/H;cam3.updateProjectionMatrix();grenze()}
-function grenze(){cam.zd=Math.max(60,Math.min(passt()*1.15,cam.zd));let r=(cam.zx-cam.zz)/Math.SQRT2,u=(-cam.zz-cam.zx)/Math.SQRT2;r=(cam.zx+-cam.zz)/Math.SQRT2;u=(-cam.zz-cam.zx)/Math.SQRT2;const f=Math.max(0,1-cam.zd/passt()*.9);r=Math.max(-3-18*f,Math.min(3+18*f,r));u=Math.max(-9-24*f,Math.min(3+22*f,u));const q=S(r,u);cam.zx=q[0];cam.zz=-q[1]}
+function grenze(){cam.zd=Math.max(32,Math.min(passt()*1.15,cam.zd));let r=(cam.zx-cam.zz)/Math.SQRT2,u=(-cam.zz-cam.zx)/Math.SQRT2;r=(cam.zx+-cam.zz)/Math.SQRT2;u=(-cam.zz-cam.zx)/Math.SQRT2;const f=Math.max(0,1-cam.zd/passt()*.9);r=Math.max(-3-18*f,Math.min(3+18*f,r));u=Math.max(-9-24*f,Math.min(3+22*f,u));const q=S(r,u);cam.zx=q[0];cam.zz=-q[1]}
 const zu=(x,y,d)=>{cam.zx=x;cam.zz=-y;if(d)cam.zd=d;cam.vx=cam.vz=0;grenze()};
 function kamera(dt){const k=1-Math.exp(-dt*(cam.fest?30:7));cam.x+=(cam.zx-cam.x)*k;cam.z+=(cam.zz-cam.z)*k;cam.d+=(cam.zd-cam.d)*k;cam.ruck=Math.max(0,cam.ruck-dt*3);const w=cam.ruck*cam.ruck*.5,o=Math.sin(performance.now()*.06)*w,c=Math.cos(NE)*cam.d*Math.SQRT1_2;cam3.position.set(cam.x+c+o,1+Math.sin(NE)*cam.d,cam.z+c-o);cam3.lookAt(cam.x+o,1,cam.z-o);cam3.updateMatrixWorld()}
 const V=new T.Vector3(),RC=new T.Raycaster(),EB=new T.Plane(new T.Vector3(0,1,0),0);
 const schirm=(x,y,z=0)=>{V.set(x,z,-y).project(cam3);return[(V.x+1)/2*W,(1-V.y)/2*H]};
 const strahl=(px,py)=>RC.setFromCamera({x:px/W*2-1,y:1-py/H*2},cam3);
+// Bildpunkte je Meter auf dem Markt, und der Punkt unter dem Finger in einer bestimmten Höhe
+const masstab=()=>H/(2*TG20*cam.d),EH=new T.Plane(new T.Vector3(0,1,0),0),ebene=(px,py,h)=>{strahl(px,py);EH.constant=-h;const p=RC.ray.intersectPlane(EH,V);return p?[p.x,-p.z]:null};
 const boden=(px,py)=>{strahl(px,py);const p=RC.ray.intersectPlane(EB,V);return p?[p.x,-p.z]:null};
 function treffer(px,py){strahl(px,py);let b=null;const kd=kundeBei(px,py);if(kd)return'kunde:'+kd;if(regenBei(px,py))return'regen';if(dieb){const q=schirm(dieb.x,dieb.y,1);if(Math.hypot(q[0]-px,q[1]-py)<46)return'dieb'}if(truhe&&truhe.g.visible){const q=schirm(truhe.x,truhe.y,.6);if(Math.hypot(q[0]-px,q[1]-py)<40)return'truhe'}if(kut){const q=schirm(kut.x,kut.y,1.4);if(Math.hypot(q[0]-px,q[1]-py)<52)return'kutsche'}
  for(const k in haus){const p=RC.ray.intersectBox(haus[k].box,V);if(p){const d=p.distanceTo(RC.ray.origin);if(!b||d<b.d)b={k,d}}}if(b)return b.k;const p=boden(px,py);if(p)for(const k in acker)if(acker[k]&&Math.abs(p[0]-ORT[k][0])<3.8&&Math.abs(p[1]-ORT[k][1])<3.8)return k;return null}
@@ -163,6 +167,6 @@ function bewegen(s,dt,still){zeit+=dt;
 let hell=null;const leuchte=k=>{hell=k};
 function bild(s,dt,opt={}){if(!bereit)return;bewegen(s,dt,opt.still);kamera(dt);if(sw>0){ren.shadowMap.needsUpdate=true;sw--}ren.render(sz,cam3)}
 /* Einzelbild eines Modells für die Vorschaubilder (nur beim Bauen gebraucht) */
-function portraet(n,g=256,vorn=false,z=1.12){const r=ren,s2=new T.Scene();s2.add(new T.HemisphereLight(0xe4f1ff,0xb7a56a,2.3));const l=new T.DirectionalLight(0xfff0cf,2.7);l.position.set(-6,60,46);s2.add(l);const m=netz(n);s2.add(m);const b=kasten(n,0,0),c=b.min.clone().add(b.max).multiplyScalar(.5),k=new T.PerspectiveCamera(12,1,1,900);const w=vorn?new T.Vector3(.12,.10,1):new T.Vector3(Math.cos(NE)*.707,Math.sin(NE)*.86,Math.cos(NE)*.707);w.normalize();k.position.copy(c).addScaledVector(w,300);k.lookAt(c);k.updateMatrixWorld();k.updateProjectionMatrix();const P=GEO[n].attributes.position,p=new T.Vector3();let x0=9,x1=-9,y0=9,y1=-9;for(let i=0;i<P.count;i++){p.set(P.getX(i),P.getY(i),P.getZ(i)).multiplyScalar(1/512).project(k);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}const h=Math.max(x1-x0,y1-y0)/2*z;k.setViewOffset(1000,1000,((x0+x1)/2-h+1)*500,(1-(y0+y1)/2-h)*500,h*1000,h*1000);r.setPixelRatio(1);r.setSize(g,g,false);r.setClearColor(0,0);r.render(s2,k);const u=CV.toDataURL('image/png');masse();return u}
-window.LW={diebAn,diebWeg,get dieb(){return dieb},regenAn,regenAus,regenNimm,get regen(){return regen},regenOrt,wagenFort,wagenHeim,kunde,kundeOrt,kundeBei,STX,STY,KP,ERF,blick,ren,laden,abgleich,masse,cam,zu,grenze,passt,schirm,boden,treffer,bild,leuchte,truheHin,truheWeg,get truhe(){return truhe&&truhe.g.visible?truhe:null},kutscheAn,kutscheFort,get kutsche(){return kut},paff,ORT,HOCH,MI,schatten,portraet,haus,fahr,S};
+function portraet(n,g=256,vorn=false,z=1.12,rot=0){const r=ren,s2=new T.Scene();s2.add(new T.HemisphereLight(0xe4f1ff,0xb7a56a,2.3));const l=new T.DirectionalLight(0xfff0cf,2.7);l.position.set(-6,60,46);s2.add(l);const m=netz(n);m.rotation.y=rot;s2.add(m);const b=kasten(n,0,0),c=b.min.clone().add(b.max).multiplyScalar(.5),k=new T.PerspectiveCamera(12,1,1,900);const w=vorn?new T.Vector3(.12,.10,1):new T.Vector3(Math.cos(NE)*.707,Math.sin(NE)*.86,Math.cos(NE)*.707);w.normalize();k.position.copy(c).addScaledVector(w,300);k.lookAt(c);k.updateMatrixWorld();k.updateProjectionMatrix();const P=GEO[n].attributes.position,p=new T.Vector3();let x0=9,x1=-9,y0=9,y1=-9;for(let i=0;i<P.count;i++){p.set(P.getX(i),P.getY(i),P.getZ(i)).multiplyScalar(1/512).applyAxisAngle(new T.Vector3(0,1,0),rot).project(k);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}const h=Math.max(x1-x0,y1-y0)/2*z;k.setViewOffset(1000,1000,((x0+x1)/2-h+1)*500,(1-(y0+y1)/2-h)*500,h*1000,h*1000);r.setPixelRatio(1);r.setSize(g,g,false);r.setClearColor(0,0);r.render(s2,k);const u=CV.toDataURL('image/png');masse();return u}
+window.LW={netz,an,sz,masstab,ebene,diebAn,diebWeg,get dieb(){return dieb},regenAn,regenAus,regenNimm,get regen(){return regen},regenOrt,wagenFort,wagenHeim,kunde,kundeOrt,kundeBei,STX,STY,KP,ERF,blick,ren,laden,abgleich,masse,cam,zu,grenze,passt,schirm,boden,treffer,bild,leuchte,truheHin,truheWeg,get truhe(){return truhe&&truhe.g.visible?truhe:null},kutscheAn,kutscheFort,get kutsche(){return kut},paff,ORT,HOCH,MI,schatten,portraet,haus,fahr,S};
 })();
