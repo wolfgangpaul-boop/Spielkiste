@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Turmsturz</title>
+<meta name="robots" content="noindex">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<!-- Musik ist bis zu einem eigenen Stück von der Igelschleuder geliehen -->
+<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script src="../levelmap.js"></script><script src="../hilfe.js"></script>
+<script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script><script src="../lib/rapier.min.js"></script>
+<script src="park-modelle.js?v=4"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=2"></script><script>window.IgelKern={HEDGE:{}}/* igel-welt.js fragt danach, gebraucht wird hier nur die Landschaft */</script><script src="igel-modelle.js?v=3"></script><script src="igel-welt.js?v=3"></script>
+<!-- ?v bei jeder Änderung an diesen Dateien erhöhen -->
+<script src="turmsturz-daten.js?v=1"></script><script src="turmsturz-kern.js?v=1"></script><script src="turmsturz-welt.js?v=1"></script>
+<style>
+html{--w:#8a4e28;--scrim:0;--lm-bar:#e9cb97;--lm-ink:#2a1606}
+body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#5f8f4a}
+header.bar,footer.bar{position:relative;z-index:2;background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+footer.bar{gap:10px;pointer-events:none}footer.bar .btn{pointer-events:auto}
+#stage{flex:1;position:relative;z-index:1;min-height:0}
+#greif{position:fixed;inset:0;z-index:1;touch-action:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}.gs>#gl{position:absolute;z-index:0}
+.ttl b{color:#fff6df;-webkit-text-stroke:5px #4a2510;paint-order:stroke fill;text-shadow:0 2px 0 #4a2510}
+/* Knöpfe aus Holz mit Eisenkante */
+html[data-spiel=turmsturz] :is(.bar .btn){background:#92582c;color:#fff4dc;text-shadow:0 1px 2px #3a1a06,0 0 3px #3a1a06;border:1px solid transparent;border-image:url(../art/igel/knopf-holz.webp) 34 fill/16px;border-radius:14px;box-shadow:none;filter:drop-shadow(0 2px 3px rgba(40,20,5,.35));height:50px;min-height:50px;font-size:16px}
+html[data-spiel=turmsturz] .bar :is(.btn:has(>.ar),#snd){width:50px;min-width:50px;padding:0;font-size:0;border-image:none;border:0;background:url(../art/igel/knopf-rund.webp) center/100% 100% no-repeat;flex:none}
+html[data-spiel=turmsturz] .btn .ar{margin:0;width:24px;height:24px}
+/* Vorrat: so viele Würfe bleiben */
+#vorrat{display:flex;justify-content:center;gap:4px;height:38px;margin-top:2px}#vorrat img{width:36px;height:36px;filter:drop-shadow(0 2px 2px rgba(30,15,5,.45));transition:opacity .3s,transform .3s}#vorrat img.weg{opacity:0;transform:translateY(16px) scale(.6)}#vorrat img.da{transform:scale(1.18)}
+#toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:5;width:max-content;max-width:min(88vw,400px);padding:11px 18px;border-radius:16px;background:#f6d6a2;color:#43200a;border:4px solid #8a4e28;font-weight:700;font-size:18px;line-height:1.3;text-align:center;text-wrap:balance;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}#toast.on{opacity:1;transform:translate(-50%,0)}
+html[data-spiel=turmsturz] .co-tip{background:#f6d6a2!important;color:#43200a!important;border:4px solid #8a4e28}
+#lade{position:fixed;inset:0;z-index:60;background:#5f8f4a;display:grid;place-items:center;transition:opacity .4s;pointer-events:none}#lade.weg{opacity:0}#lade i{width:210px;height:18px;border-radius:9px;background:#3d2410;overflow:hidden;box-shadow:0 0 0 3px #e9cb97}#lade i::before{content:"";display:block;height:100%;width:100%;background:#ffc93c;transform-origin:left;animation:lade 2.4s ease-out both}@keyframes lade{from{transform:scaleX(.05)}to{transform:scaleX(.92)}}
+.overlay{background:rgba(16,12,6,.35)}
+html[data-spiel=turmsturz] .box{background:linear-gradient(#fffdf8,#f5ecda);color:#3e2a16;color-scheme:light;border:3px solid var(--w)!important}
+.box h2{color:#4a2c12}
+html[data-spiel=turmsturz] .box .btn:not(.big){background:linear-gradient(#fffdf6,#f3e8d2);border:2px solid var(--w);border-radius:12px;color:#432a12;box-shadow:0 2px 0 var(--w)}
+html[data-spiel=turmsturz] :is(.gs-card.gs-play,.box .btn.big,.fp-go,.lm-me){color:#2a1606!important;text-shadow:0 1px 0 rgba(255,240,210,.7)!important;background:none!important;border:1px solid transparent!important;border-radius:12px!important;border-image:url(../art/igel/knopf-start.webp) 34 fill/18px!important;box-shadow:none!important;filter:drop-shadow(0 3px 5px rgba(40,20,5,.35))}
+html[data-spiel=turmsturz] .gs-tri{background:#8a4e28!important;box-shadow:none}
+.box .stars{display:flex;justify-content:center;gap:6px;margin:-4px 0 6px}.box .stars i{display:inline-block;width:58px;height:58px;transform:scale(0);background:url(../art/igel/stern-grau.webp) center/contain no-repeat!important;-webkit-background-clip:border-box!important;background-clip:border-box!important}.box .stars i.on{background-image:url(../art/igel/stern.webp)!important}.box .stars i.show{animation:star .5s cubic-bezier(.2,1.6,.4,1) forwards}.box .stars i:nth-child(2){width:70px;height:70px;margin-top:-12px}
+@keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+.gs-szene h2{display:none}.gs-szene .gs-in{justify-content:flex-end!important;flex:1;padding-bottom:calc(26px + env(safe-area-inset-bottom))!important}.gs-szene .gs-weg{color:#fffaf0!important;text-shadow:0 1px 2px #1c3310,0 0 5px #1c3310,0 0 9px rgba(28,51,16,.8)!important}.gs-szene .gs-weg i{color:#fffaf0!important;filter:drop-shadow(0 1px 2px #1c3310) drop-shadow(0 0 3px #1c3310)}
+@media (min-width:900px) and (min-aspect-ratio:5/4){html.pcwide #stage{position:fixed;inset:0}html.pcwide body>:is(header,footer).bar{align-self:start}}
+</style>
+</head>
+<body>
+<div id="lade"><i></i></div>
+<header class="bar"><button class="btn" id="back"><i class="ar" aria-hidden="true"></i>Zurück</button><div class="ttl"><b id="lvl">Level 1</b><div id="vorrat" role="img"></div></div><button class="btn" id="snd"></button></header>
+<main id="stage"></main><div id="greif" aria-label="Zielen"></div>
+<footer class="bar"><button class="btn" id="redo">Neu starten</button><button class="btn" id="hint">Tipp</button></footer>
+<div id="toast" role="status"></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars"><i></i><i></i><i></i></div><h2 id="wint">Geschafft!</h2><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="lose" hidden><div class="box"><h2>Fast!</h2><div class="row"><button class="btn" id="lmap">Karte</button><button class="btn big" id="retry">Nochmal</button></div></div></div>
+<script src="turmsturz.js?v=1"></script>
+</body>
+</html>
