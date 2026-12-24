@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Origami</title>
-<meta name="claude:search" content="Origami: ruhiges Faltspiel im Zen-Garten. Papier mit dem Finger falten, bis es genau in die Linie passt, und Schritt für Schritt Figuren vom Hund bis zum Kranich, ohne Zeitdruck.">
+<meta name="claude:search" content="Origami: ruhiges Faltspiel im Zen-Garten. Papier mit dem Finger falten, bis es genau in die Linie passt, Lochmuster stanzen und Schritt für Schritt 24 Figuren vom Tannenbaum bis zum Kranich, ohne Zeitdruck.">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../levelmap.js"></script><script src="../hilfe.js"></script>
 <script src="../lib/three.min.js"></script>
-<script src="origami-kern.js"></script><script src="origami-figuren.js"></script><script src="origami-papier.js"></script><script src="origami-daten.js"></script>
+<script src="origami-kern.js"></script><script src="origami-figuren.js"></script><script src="origami-schnitt.js"></script><script src="origami-papier.js"></script><script src="origami-daten.js"></script>
 <style>
 /* Alles aus Papier: helle Zettel mit umgeknickter Ecke, der Hauptknopf aus rotem Musterpapier */
 html{--tinte:#2e2018;--zp:url(../art/origami/zettel.webp);--rp:url(../art/origami/rot.webp);--w:#c9a878;--lm-bar:#8d3326;--lm-ink:#fff1d8;--scrim:0;
@@ -45,6 +45,21 @@ html[data-welt=nacht] #brett,html[data-welt=schnee] #brett{background-image:url(
 #zt{font-size:20px;font-weight:800;line-height:1.25;text-align:left;text-wrap:balance}
 #zt small{display:block;font-size:17px;font-weight:600;margin-top:3px}#zt small:empty{display:none}
 #ziel.figur .innen{padding-left:24px;height:106px;width:min(400px,94vw)}#ziel.figur #zt{text-align:center;font-size:21px}
+#ziel.loch #zc{width:132px;height:132px}#ziel.loch .innen{padding:8px 22px 8px 10px;min-height:148px}
+.streu{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}.streu i{position:absolute;top:-34px;background:center/contain no-repeat;animation:streu 2s cubic-bezier(.35,.2,.6,1) both;filter:drop-shadow(3px 6px 2px rgba(40,22,8,.3))}
+@keyframes streu{0%{transform:translate3d(0,0,0) rotate(0);opacity:1}80%{opacity:1}100%{transform:translate3d(var(--x),92vh,0) rotate(var(--r));opacity:0}}
+/* Sammlung */
+#samm{position:fixed;inset:0;z-index:41;display:flex;flex-direction:column;background:var(--scene,none) center/cover #cbbfae;animation:lmin .25s ease-out}
+#samm{background-image:url(../art/origami/abend.webp)}
+#samm #samz{display:block;font-size:16px;font-weight:600;white-space:nowrap}
+#samm .regal{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 14px;align-content:start;width:100%;max-width:980px;margin:0 auto;padding:12px 16px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box}
+#samm .regal button{display:block;padding:0;border:0;background:none;font:inherit;color:var(--tinte);min-width:0;text-align:center}
+#samm .b{display:block;aspect-ratio:1;background:url(../art/origami/brett-nuss.webp) center/104%;border-radius:8px;box-shadow:0 1px 2px rgba(30,16,6,.5),3px 7px 12px rgba(30,16,6,.4);padding:11%;box-sizing:border-box}
+#samm img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 4px 3px rgba(20,10,4,.5))}
+#samm .zu img{filter:brightness(0) opacity(.3)}
+#samm .regal b{display:inline-block;margin:-9px -8px 0;position:relative;box-sizing:border-box;background:var(--zp) center/220px;padding:4px 7px 5px;font-size:15px;line-height:1.15;font-weight:700;box-shadow:0 1px 2px rgba(40,22,8,.5);white-space:nowrap}
+#samm .zu b{color:#6d5c48}#samm button.da:active{transform:translateY(2px)}
+.gs-samm .ic{background:#ffe3b8;-webkit-mask:var(--sm) center/contain no-repeat;mask:var(--sm) center/contain no-repeat;--sm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 13 9 9 5 2 13 8 23 5 16 12 14 20 10 14Z'/%3E%3C/svg%3E")}
 #feld{flex:1;width:100%;min-height:0;pointer-events:none}
 #wind{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #wind i{position:absolute;top:-40px;width:20px;height:20px;background:var(--bl) center/contain no-repeat;animation:fall 15s linear infinite;filter:drop-shadow(5px 9px 3px rgba(40,22,8,.32))}
@@ -74,9 +89,11 @@ html[data-spiel=origami] .co-tip button{color:#fff6e4!important;text-shadow:0 1p
 html[data-spiel=origami] .gs-szene h2{margin:0;height:0;visibility:hidden}.sb .gs-in{justify-content:flex-end}
 .sb .gs-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.sb>:is(header,.gs-in){position:relative}
 .sb .gs-weg .ic{background:#ffe3b8}
+@media(max-width:560px){.sb .gs-wege{display:grid;grid-template-columns:auto auto;justify-content:center;gap:0 26px;margin-top:10px}.sb .gs-weg{flex-direction:row;justify-content:flex-start;min-height:50px;max-width:none;gap:10px;padding:6px 2px}.sb .gs-weg .ic{width:25px;height:25px;flex:none}}
 @media(max-width:360px){#zt{font-size:18px}#zt small{font-size:16px}#ziel.figur #zt{font-size:19px}footer.bar{gap:7px;padding-left:8px;padding-right:8px}footer .tb{font-size:14px}.ttl .innen{min-width:0;padding-left:14px;padding-right:14px}}
-@media(max-height:620px){#ziel .innen{min-height:76px;padding-top:4px;padding-bottom:4px}#zc{width:68px;height:68px}#ziel.figur .innen{height:92px}footer .tb{min-height:62px}#wbild{width:120px;height:120px}}
-@media(min-width:700px){#zc{width:120px;height:120px}#zt{font-size:26px}#zt small{font-size:20px}#ziel.figur #zt{font-size:27px}#ziel.figur .innen{width:560px;height:118px}}
+@media(max-height:620px){#ziel .innen{min-height:76px;padding-top:4px;padding-bottom:4px}#zc{width:68px;height:68px}#ziel.figur .innen{height:92px}#ziel.loch #zc{width:104px;height:104px}#ziel.loch .innen{min-height:114px}footer .tb{min-height:62px}#wbild{width:120px;height:120px}}
+@media(min-width:700px){#zc{width:120px;height:120px}#ziel.loch #zc{width:200px;height:200px}#zt{font-size:26px}#zt small{font-size:20px}#ziel.figur #zt{font-size:27px}#ziel.figur .innen{width:560px;height:118px}}
+@media(min-width:700px) and (max-height:860px){#ziel.loch #zc{width:132px;height:132px}}
 @media(min-width:900px) and (min-aspect-ratio:5/4){html.pcwide body>main{margin:8px 0!important}html.scene.pcwide body>:is(header,footer).bar{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}html.pcwide body>footer.bar .huelle{width:100%;max-width:210px;flex:none}html.pcwide footer.bar .tb span{font-size:18px!important}html.pcwide body>footer.bar .tb{flex-direction:row;justify-content:center;gap:12px;font-size:18px;overflow:visible;max-width:none;padding:0;min-height:64px}html.pcwide body>header.bar .ttl b{font-size:30px}.sb .gs-in{max-width:560px}}
 @media(prefers-reduced-motion:reduce){#wind{display:none}}
 </style>
