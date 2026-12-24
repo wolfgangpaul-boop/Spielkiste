@@ -1,6 +1,6 @@
 # Spielkiste
 
-Kleine Spiele in einer Web-App: Pfeilwege, Farbröhrchen, Kugelwirbel (Flipper), Steinschlag, Blockregen, Perlenpfad, Bilderpuzzle, Malen nach Zahlen, Murmelbahn, Laternenfest, Sudoku, Igelschleuder, Bienenhof, Wortgarten, Leuchtturmhafen, Happs, Minigolf, Golf und Pfotenpark.
+Kleine Spiele in einer Web-App: Pfeilwege, Farbröhrchen, Kugelwirbel (Flipper), Steinschlag, Blockregen, Perlenpfad, Bilderpuzzle, Malen nach Zahlen, Murmelbahn, Laternenfest, Sudoku, Igelschleuder, Bienenhof, Wortgarten, Leuchtturmhafen, Happs, Minigolf, Golf, Pfotenpark und Schachmeister.
 
 Auf dem iPhone in Safari öffnen, dann **Teilen → Zum Home-Bildschirm**. Danach startet die Spielkiste wie eine eigene App im Vollbild und funktioniert auch offline.
 
@@ -50,3 +50,6 @@ GameStart.open({
 ```
 
 Bilderpuzzle und Malen nach Zahlen haben ihre eigene Startseite (`#home`), Blockregen die Spielarten-Liste, Kugelwirbel die Tischauswahl.
+
+## Schachmeister (`games/schach.html`)
+`schach.js` malt und steuert, `schach-kern.js` rechnet Rätsel und eigene Aufgaben, `schach-spiel.js` kennt die Regeln aller Partien und ist zugleich der Computergegner (läuft als Worker). `schach-daten.js` = Rätsel der Levelkarte und Klassiker, `schach-mehr.js` = großer Vorrat, wird erst bei Bedarf geladen. Die Rätsel stammen aus der freien Lichess-Sammlung (CC0), Figuren, Bretter, Klänge und Code sind eigene Arbeit.
