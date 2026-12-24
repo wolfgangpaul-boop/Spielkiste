@@ -72,7 +72,7 @@ NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+QUELLE+'/'+n+'.mp3').catch(()=>nul
 let mpause=0,mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
 // Zweites Stück im Wechsel (music/<spiel>-2.m4a), nur wo es eines gibt
 const MVER=GAME==='park'?3:2; // hochzählen, wenn Musikdateien neu sind: umgeht alte Zwischenspeicher
-const TWO=['pfeile','farben','puzzle','sudoku','malen','igel','bienen','wortgarten','hafen','zahlen','happs','golf','laternen'];let alt=null,araw=null;
+const TWO=['pfeile','farben','puzzle','sudoku','malen','igel','bienen','wortgarten','hafen','zahlen','happs','golf','laternen','murmeln','park','wortschatz'];let alt=null,araw=null;
 // erst nach dem Start holen, damit es das Laden des Spiels nicht bremst
 if(TWO.includes(MUSIK))setTimeout(()=>fetch(BASE+'music/'+MUSIK+'-2.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{}),20000);
 const edges=b=>{const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;return[i/b.sampleRate,(j+1)/b.sampleRate]};
