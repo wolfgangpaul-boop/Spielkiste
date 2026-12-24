@@ -3,11 +3,16 @@
 (function(){
 'use strict';
 const TON={"pflueck":[[0.1,0.59],[0.77,0.59],[1.44,0.59]],"rein":[[2.11,0.55],[2.74,0.55],[3.37,0.55]],"plumps":[[4.0,0.6]],"stell":[[4.68,0.65],[5.41,0.65],[6.14,0.65]],"klirr":[[6.87,0.85]],"hebel":[[7.8,0.55]],"press":[[8.43,1.25],[9.76,1.25]],"kasse":[[11.09,0.75],[11.92,0.75],[12.75,0.75]],"muenze":[[13.58,0.55],[14.21,0.55],[14.84,0.55]],"plopp":[[15.47,0.55],[16.1,0.55]],"anschub":[[16.73,1.35],[18.16,1.35]],"hammer":[[19.59,1.0]],"platz":[[20.67,0.85]],"krach":[[21.6,1.55]],"horn":[[23.23,2.15]],"sieg":[[25.46,2.45],[27.99,2.45]],"land":[[30.52,3.85]],"nein":[[34.45,0.55]],"hieb":[[35.08,0.5]],"weg":[[35.66,0.85]],"tipp":[[36.59,0.35]]};
-const K=DK,B=DB,$=id=>document.getElementById(id),KEY='spielkiste.weltkonzern',HALT=!!window.HALT;
-let s=null,gab=false;try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===3&&!o.ende&&o.schritt>0){s=K.nach(o);gab=true}}catch(e){}
+const K=DK,B=DB,$=id=>document.getElementById(id),ALT='spielkiste.weltkonzern',HALT=!!window.HALT;
+// Jedes Profil hat seinen eigenen Stand. #umland, #land, #nachbarn, #kontinent, #erde, #mond: Probestand ab dieser Stelle, wird nie gespeichert
+let KEY=ALT;try{const p=JSON.parse(localStorage.getItem('spielkiste.profile'));if(p)KEY+='.'+p;if(KEY!==ALT){const o=localStorage.getItem(ALT);if(o){if(!localStorage.getItem(KEY))localStorage.setItem(KEY,o);localStorage.removeItem(ALT)}}}catch(e){}
+const PROBE=['umland','land','nachbarn','kontinent','erde','mond'].indexOf(location.hash.slice(1));
+let s=null,gab=false;if(PROBE<0)try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===3&&o.schritt>0){s=K.nach(o);gab=true}}catch(e){}
+let fort=false,modus='dorf'; // dorf: Siedlung und Stadt, erde: alles ab der Stadtgrenze, besuch: von dort noch einmal in der Stadt vorbeischauen
+let gemT=0;const melde=sofort=>{if(parent===window||PROBE>=0||!s||!sofort&&Date.now()-gemT<30000)return;gemT=Date.now();const n=Math.floor(s.erde?s.erde.life:s.glaeser*3);parent.postMessage({t:'spielkiste:save',game:'weltkonzern',save:{kreis:s.erde?s.erde.r.length:0,firma:s.erde?s.erde.firma:0,stars:s.erde?s.erde.stars:{}},score:n},'*')};
 const uhr=[],spaeter=(f,t)=>uhr.push([t,f]); // läuft mit der Spielzeit
 let laeuft=false,pause=0,ruhig=0; // pause: Kamerafahrt, in der keine Schilder stehen; ruhig: Sekunden ohne Tipp
-const store=()=>{if(!laeuft||s.ende)return;const o=JSON.parse(JSON.stringify(s,(k,v)=>k==='schl'||k==='rad'?undefined:v));for(const k in o.st){const q=o.st[k];q.schl=[];q.giess=0;q.tipp=0;q.rest=0;q.zug=0}o.markt.rad=null;o.markt.liste=[];for(const w of o.wagen){if(w.k&&w.hin)o.fab.kisten=Math.min(K.RAMPE,o.fab.kisten+w.last);w.k=null}o.fest=null;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const store=()=>{if(!laeuft||PROBE>=0||fort)return;if(s.erde)s.erde.zuletzt=Date.now();melde();const o=JSON.parse(JSON.stringify(s,(k,v)=>k==='schl'||k==='rad'?undefined:v));for(const k in o.st){const q=o.st[k];q.schl=[];q.giess=0;q.tipp=0;q.rest=0;q.zug=0}o.markt.rad=null;o.markt.liste=[];for(const w of o.wagen){if(w.k&&w.hin)o.fab.kisten=Math.min(K.RAMPE,o.fab.kisten+w.last);w.k=null}o.fest=null;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 
 // ---------- Klänge: Datei von Limoburg, dazu Glocke, Einschenken und Schritte gerechnet ----------
 let roh=null,tb=null;const letzt={};fetch('../art/limoburg/klang.mp3?v=1').then(r=>r.arrayBuffer()).then(a=>roh=a).catch(()=>{});
@@ -88,7 +93,7 @@ function dazu(n,sofort){const z=(k,t=0)=>sofort?B.zeig(k,true):spaeter(()=>{B.ze
  if(n===11)z('fabrik',500);if(n===12){z('norden');z('kino',900)}if(n===13)for(let i=20;i<23;i++)z('haus'+i,300+i*50);if(n===15)z('labor',300);if(n===16){z('riesen',900);for(let i=23;i<27;i++)z('haus'+i,1200+i*60)}if(n===18){z('hotel',300);for(let i=27;i<B.HAEUSER;i++)z('haus'+i,600+i*60)}if(n===20)z('stadion',300)}
 const reise=(p,d=2.600)=>{jetzt=sicht();pause=p;spaeter(()=>B.fahr(ANSICHT[jetzt],d),.35);if(jetzt>1)ton('land',.5)};
 function kaufe(){const a=K.angebot(s);if(!a)return;if(!K.kauf(s,ev))return ton('nein',.5);ton('hammer',.8);ton('sieg',.6);const n=s.schritt;dazu(n);if(a.was==='packer')ton('land',.4);
- if(s.st[a.k]&&a.was!=='stand')B.hops(a.k);if(a.was==='land'){pause=99;spaeter(()=>B.fahr(ANSICHT[8],7),.4);ton('land',.6);spaeter(schluss,7);jetzt=8}else if(sicht()!==jetzt)reise(a.was==='eis'?3.600:3);store()}
+ if(s.st[a.k]&&a.was!=='stand')B.hops(a.k);if(a.was==='land'){pause=99;spaeter(()=>B.fahr(ANSICHT[8],5),.4);ton('land',.6);spaeter(hinaus,4.5);jetzt=8}else if(sicht()!==jetzt)reise(a.was==='eis'?3.600:3);store()}
 function tippe(k){const q=s.st[k];ruhig=0;if(s.markt.da&&q.zit<=0)return holen(k);const r=K.tipp(s,k,ev);if(r)B.hops(k);if(r==='merk')ton('tipp',.5)}
 const abfuellen=()=>{ruhig=0;const r=K.fuellen(s,ev);if(r==='voll')ton('nein',.4)};
 const bringen=k=>{ruhig=0;const r=K.liefern(s,k,ev);if(r==='leer')ton('nein',.4)};
@@ -124,20 +129,26 @@ function entdeckt(id){ton('sieg',.8);const e=document.createElement('div');e.cla
 function zahl(x,y,t){if(fl.childElementCount>30)return;const e=document.createElement('b');e.textContent=t;fl.append(e);x=Math.min(innerWidth-e.offsetWidth-8,x);e.animate([{transform:`translate(${x}px,${y}px) scale(.5)`,opacity:0},{transform:`translate(${x}px,${y-22}px) scale(1.15)`,opacity:1,offset:.25},{transform:`translate(${x}px,${y-34}px)`,opacity:1,offset:.7},{transform:`translate(${x}px,${y-50}px)`,opacity:0}],{duration:900}).onfinish=()=>e.remove()}
 function muenze(x,y,n){const z=geldE.getBoundingClientRect(),h=$('back').getBoundingClientRect(),X=z.left+13,Y=h.top+11;for(let i=0;i<Math.min(3,1+(n>5)+(n>10));i++){if(fl.childElementCount>40)return;const e=document.createElement('i');e.innerHTML=MUE;fl.append(e);const ax=x+(Math.random()-.5)*50;e.animate([{transform:`translate(${x}px,${y}px) scale(.4)`},{transform:`translate(${ax}px,${y-60}px) scale(1.15)`,offset:.35,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${X}px,${Y}px) scale(.9)`}],{duration:620+i*70,easing:'ease-out'}).onfinish=()=>{e.remove();const g=$('geld');g.classList.remove('leer','pop');void g.offsetWidth;g.classList.add('pop')}}}
 let zeig=0;const geldE=$('geld');geldE.innerHTML=MUE+'<span></span>';
-function kopf(){const d=s.geld-zeig;zeig=Math.abs(d)<1?s.geld:zeig+d*.25;const t=Math.floor(zeig).toLocaleString('de-DE')+' €';if(geldE.lastChild.textContent!==t)geldE.lastChild.textContent=t}
+function kopf(){const d=s.geld-zeig;zeig=Math.abs(d)<1?s.geld:zeig+d*.25;const t=(s.erde?EK.kurz(zeig):Math.floor(zeig).toLocaleString('de-DE'))+' €';if(geldE.lastChild.textContent!==t)geldE.lastChild.textContent=t}
 
 // ---------- Anfang und Schluss ----------
-function schluss(){try{localStorage.removeItem(KEY)}catch(e){}const e=$('ende');e.innerHTML=`<h2>${s.glaeser.toLocaleString('de-DE')} Gläser Limo</h2><div class="luft"></div><button class="kn">Nochmal</button>`;e.classList.add('an');$('kopf').style.opacity=0;e.querySelector('button').onclick=()=>location.reload()}
-function los(){laeuft=true;$('start').hidden=true;$('kopf').style.opacity='';if(gab)geldE.classList.remove('leer');else{spaeter(laeute,0.5);spaeter(schritte,1.3)}}
-function start(){$('kopf').style.opacity=0;const e=$('start');e.hidden=false;e.innerHTML=`<h1>Welt&shy;konzern</h1><div class="luft"></div><button class="kn" id="w">${gab?'Weiterspielen':'Losspielen'}</button>${gab?'<button class="kn" id="n" style="margin-top:12px;background:#fffaf0;color:#1b2a4e;text-shadow:none">Neues Spiel</button>':''}`;$('w').onclick=()=>{window.Sound&&Sound.start&&Sound.start();ton('tipp');los()};if(gab)$('n').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}
-$('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};if(window.Sound&&Sound.button)Sound.button($('snd'));
+// Die Stadt ist zu klein geworden: durch die Wolken hinaus auf die Kugel
+function hinaus(){for(const k in da){da[k].remove();delete da[k]}modus='erde';ERDE.auf()}
+const stadt=an=>{modus=an?'besuch':'erde';jetzt=8;Object.assign(B.blick,{h:ANSICHT[7].h,...ANSICHT[7]});if(an)B.fahr(ANSICHT[6],3)};
+function los(){laeuft=true;$('start').hidden=true;$('kopf').style.opacity='';if(modus==='erde')ERDE.los();if(gab)geldE.classList.remove('leer');else{spaeter(laeute,0.5);spaeter(schritte,1.3)}}
+function start(){$('kopf').style.opacity=0;const e=$('start');e.hidden=false;e.innerHTML=`<h1>Welt&shy;konzern</h1><div class="luft"></div><button class="kn" id="w">${gab?'Weiterspielen':'Losspielen'}</button>${gab?'<button class="kn" id="n" style="margin-top:12px;background:#fffaf0;color:#1b2a4e;text-shadow:none">Neues Spiel</button>':''}`;$('w').onclick=()=>{window.Sound&&Sound.start&&Sound.start();ton('tipp');los()};if(gab)$('n').onclick=()=>{const b=$('n');if(b.dataset.ja){fort=true;try{localStorage.removeItem(KEY)}catch(e){}location.reload()}else{b.dataset.ja=1;b.textContent='Wirklich alles löschen?';setTimeout(()=>{delete b.dataset.ja;b.textContent='Neues Spiel'},4000)}}}
+$('back').onclick=()=>{if(modus!=='dorf'&&laeuft&&ERDE.zurueck())return;store();melde(1);if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};if(window.Sound&&Sound.button)Sound.button($('snd'));
 
 // ---------- Schleife ----------
 let spar=0;
-function takt(dt){for(let i=uhr.length-1;i>=0;i--)if((uhr[i][0]-=dt)<=0){const f=uhr[i][1];uhr.splice(i,1);f()}if(pause&&pause<90&&(pause=Math.max(0,pause-dt))===0)ruhig=0;reiheT-=dt;if(laeuft)for(let r=dt;r>1e-4;r-=.05)K.takt(s,Math.min(.05,r),ev);if(laeuft&&!pause&&sicht()!==jetzt)reise(3);B.takt(s,dt);B.malen();schilder(dt);if(laeuft)kopf();if((spar+=dt)>4){spar=0;store()}}
-if(!s)s=K.neu();for(let n=0;n<=s.schritt;n++)dazu(n,true);jetzt=sicht();Object.assign(B.blick,{h:ANSICHT[jetzt].w*1.350,...ANSICHT[jetzt]});for(const id of s.fertig)B.zeig(id,true);zeig=s.geld;B.groesse();addEventListener('resize',B.groesse);takt(.01);start();
-window.TEST={abfuellen,bringen,ruehren,feiern,forsche,takt,get s(){return s},K,B,kaufe,tippe,holen,get pause(){return pause}};
+// Beim Besuch in der Stadt nur Bilder, keine Klänge und kein Geld
+const evStadt=(k,a,b,c)=>{if(k==='gast')B.neuerGast(a,b);else if(k==='verkauft')B.verkauft(a,b,c);else if(k==='zug')B.zugKommt();else if(k==='abgefuellt')B.abgefuellt()};
+function takt(dt){for(let i=uhr.length-1;i>=0;i--)if((uhr[i][0]-=dt)<=0){const f=uhr[i][1];uhr.splice(i,1);f()}if(pause&&pause<90&&(pause=Math.max(0,pause-dt))===0)ruhig=0;reiheT-=dt;if(modus==='erde'){ERDE.takt(dt);if(laeuft)kopf()}else{const g=s.geld;if(laeuft)for(let r=dt;r>1e-4;r-=.05)K.takt(s,Math.min(.05,r),modus==='besuch'?evStadt:ev);if(modus==='besuch'){s.geld=g;ERDE.rechne(dt)}else if(laeuft&&!pause&&sicht()!==jetzt)reise(3);B.takt(s,dt);B.malen();if(modus==='dorf')schilder(dt);if(laeuft)kopf()}if((spar+=dt)>4){spar=0;store()}}
+if(!s)s=K.neu();for(let n=0;n<=s.schritt;n++)dazu(n,true);jetzt=sicht();Object.assign(B.blick,{h:ANSICHT[jetzt].w*1.350,...ANSICHT[jetzt]});for(const id of s.fertig)B.zeig(id,true);zeig=s.geld;B.groesse();addEventListener('resize',()=>{B.groesse();EB.groesse();if(modus==='erde')ERDE.neuesFormat()});
+const U=window.WKU={get s(){return s},get laeuft(){return laeuft},ton,klang,rausch,muenze,zahl,spaeter,store,stadt,S,N,O2,GLAS,ZIT,STAND,RAD,KISTE,DORF,BLASE,HAND,MUE,ORTB,BIB,FORSCH,WAGEN,muenzTon,naechsterTon(){reihe=reiheT>0?reihe+1:0;reiheT=1.3},PROBE};
+if(PROBE>=0){s.schritt=21;s.ende=true}window.ERDE&&ERDE.bereit(s);if(s.ende){modus='erde';for(let n=0;n<=21;n++)dazu(n,true);for(const f of K.FORSCHUNG)B.zeig(f.id,true)}takt(.01);start();if(PROBE>=0){gab=true;los()}
+window.TEST={get modus(){return modus},store,abfuellen,bringen,ruehren,feiern,forsche,takt,get s(){return s},K,B,kaufe,tippe,holen,get pause(){return pause}};
 setTimeout(()=>{$('lade').classList.add('weg');setTimeout(()=>$('lade').remove(),600)},150);
 if(!HALT){let l=0;const b=t=>{requestAnimationFrame(b);const dt=Math.min(.1,(t-l)/1000||.016);l=t;if(!document.hidden)takt(dt)};requestAnimationFrame(b)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)store()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){store();melde(1)}else if(modus!=='dorf'&&laeuft)ERDE.wieder()});
 })();
