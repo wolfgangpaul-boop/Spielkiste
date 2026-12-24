@@ -9,18 +9,21 @@ let HEIM=[11.57,48.13];
 const leer=()=>{const c=document.createElement('canvas');c.width=c.height=4;return c};
 const tex=(farbe,rep)=>{const t=new T.CanvasTexture(leer());t.flipY=false;t.anisotropy=8;if(farbe)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=1000;return t};
 const TW=tex(1,1),TM=tex(1),TN=tex(1),TC=tex(0,1);let da=0,geholt=false;
-const u={w:{value:TW},m:{value:TM},q:{value:TN},c:{value:TC},s:{value:new T.Vector3()},t:{value:0},zoom:{value:1}};
+const u={w:{value:TW},m:{value:TM},q:{value:TN},c:{value:TC},s:{value:new T.Vector3()},t:{value:0},zoom:{value:1},uP:{value:Array.from({length:6},()=>WK.vier())}};
 function laden(){if(geholt)return;geholt=true;for(const[t,n]of[[TW,'welt'],[TM,'mitte'],[TN,'nah'],[TC,'wolken']]){const im=new Image();im.onload=()=>{t.dispose();t.image=im;t.needsUpdate=true;da++};im.onerror=()=>da++;im.src='../art/weltkonzern/'+n+'.webp?v=2'}}
 const vs='varying vec3 p,v;void main(){p=position;vec4 w=modelMatrix*vec4(position,1.);v=cameraPosition-w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
 const erde=new T.Mesh(new T.SphereGeometry(1,144,96),new T.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:`
-varying vec3 p,v;uniform sampler2D w,m,q,c;uniform vec3 s;uniform float t,zoom;
+varying vec3 p,v;uniform sampler2D w,m,q,c;uniform vec3 s;uniform float t,zoom;uniform vec4 uP[6];
 void main(){vec3 n=normalize(p),V=normalize(v);vec2 o=vec2(atan(-n.z,n.x)*57.29578,asin(clamp(n.y,-1.,1.))*57.29578);
  vec2 k=vec2(o.x/360.+.5,.5-o.y/180.);vec2 k2=vec2(fract(k.x+.5),k.y);vec2 dx=dFdx(k),dy=dFdy(k),ex=dFdx(k2),ey=dFdy(k2);if(dot(dx,dx)>dot(ex,ex))dx=ex;if(dot(dy,dy)>dot(ey,ey))dy=ey;
  vec3 f=textureGrad(w,k,dx,dy).rgb;
  vec2 a=vec2((o.x+14.)/59.,(64.-o.y)/30.5);vec2 r=min(a,1.-a);vec2 ga=dx*vec2(360./59.,180./30.5),gb=dy*vec2(360./59.,180./30.5);f=mix(f,textureGrad(m,a,ga,gb).rgb,smoothstep(0.,.05,min(r.x,r.y)));
  a=vec2((o.x-2.5)/17.5,(57.-o.y)/13.5);r=min(a,1.-a);ga=dx*vec2(360./17.5,180./13.5);gb=dy*vec2(360./17.5,180./13.5);f=mix(f,textureGrad(q,a,ga,gb).rgb,smoothstep(0.,.07,min(r.x,r.y)));
- f=mix(f,vec3(.74,.83,.9),smoothstep(76.,84.,abs(o.y)));f=mix(vec3(dot(f,vec3(.3,.5,.2))),f,.82);
- float tag=dot(n,s),d=smoothstep(-.14,.2,tag),me=smoothstep(.02,.12,f.b-f.r*1.15);
+ float me=smoothstep(.02,.12,f.b-f.r*1.15);f=mix(f,vec3(.74,.83,.9),smoothstep(76.,84.,abs(o.y)));
+ // dieselbe Bildsprache wie unten: helle, ruhige Welt, das eigene Gebiet golden
+ float l=dot(f,vec3(.3,.55,.15)),own=0.;for(int i=0;i<6;i++)if(uP[i].w>0.)own=max(own,1.-smoothstep(.82,1.,distance(n,uP[i].xyz)/uP[i].w+.12*(l-.2)));
+ vec3 lr=mix(vec3(l),f,.45)*.8+vec3(.125,.165,.06),se=mix(f,vec3(.05,.33,.52),.5);f=mix(lr,se,me);f=mix(f,vec3(1.,.62,.07)*(.42+l*1.35),own*(1.-me)*.88);
+ float tag=dot(n,s),d=smoothstep(-.14,.2,tag);
  float wo=smoothstep(.12,.9,textureGrad(c,k+vec2(t*.0005,0.),dx,dy).r)*zoom,ws=smoothstep(.12,.9,textureGrad(c,k+vec2(t*.0005+.0035,.002),dx,dy).r)*zoom;
  vec3 L=f*(.16+1.28*smoothstep(-.1,.95,tag))*(1.-.35*ws);
  vec3 h=normalize(s+V);float gz=pow(max(dot(n,h),0.),42.)*me;L+=vec3(1.,.9,.7)*gz*.4;
@@ -55,9 +58,9 @@ function bauen(q,weiter){if(alt)sz.remove(alt.g);alt=null;if(stufe){if(weiter){a
  const M1=WW.M;const z=WW.modell('werk');stufe.heim=z;g.add(z);for(const k in q.o)if(q.o[k].n)oeffne(k,true)}
 const mass=()=>ziel(stufe.q).h*.03; // Größe der Sachen: auf jeder Stufe gleich groß im Bild
 function oeffne(k,sofort){if(!stufe||stufe.o[k])return;const o=stufe.q.o[k],q=stufe.q,h=q.i<4?0:q.i===4?.012+WK.weg(q,k)*G*.12:.03+WK.weg(q,k)*G*.13,e={t:sofort?1:0,hoch:h,m:WW.modell('stand')};e.b=band(q.start,o.ort,h,mass()*.16);stufe.g.add(e.m,e.b);
- e.l=punkte([[ort(o.ort[0],o.ort[1],1.002),.05,.45]],{vorn:1,f:'vec3(1.,.72,.2)'});sz.remove(e.l);stufe.g.add(e.l);stufe.o[k]=e}
+ e.l=punkte([[ort(o.ort[0],o.ort[1],1.002),.04,.22]],{vorn:1,f:'vec3(1.,.72,.2)'});sz.remove(e.l);stufe.g.add(e.l);stufe.o[k]=e}
 // passender Bildausschnitt: alle Orte im Bild, der Heimatort mit drin
-const ZC={};function ziel(q){if(q.i===5)return{lo:HEIM[0]+18,la:16,h:b<.8?6.9:4.6};const key=q.i+q.start.join()+b.toFixed(2);if(ZC[key])return ZC[key];let a=[q.start[0],q.start[0],q.start[1],q.start[1]];for(const k in q.o){const o=q.o[k].ort;a=[Math.min(a[0],o[0]),Math.max(a[1],o[0]),Math.min(a[2],o[1]),Math.max(a[3],o[1])]}const la=(a[2]+a[3])/2,bx=(a[1]-a[0])*Math.cos(la*G)*G,by=(a[3]-a[2])*G,t=Math.tan(15*G);const h=Math.max(bx*(q.i===3?1.500:1.320)/(2*t*Math.min(b,1.1)),by*1.75/(2*t),.3);return ZC[key]={lo:(a[0]+a[1])/2,la:la,h}}
+const ZC={};function ziel(q){if(q.i===5)return{lo:HEIM[0]+18,la:14,h:b<.8?6.2:4.6};const key=q.i+q.start.join()+b.toFixed(2);if(ZC[key])return ZC[key];let a=[q.start[0],q.start[0],q.start[1],q.start[1]];for(const k in q.o){const o=q.o[k].ort;a=[Math.min(a[0],o[0]),Math.max(a[1],o[0]),Math.min(a[2],o[1]),Math.max(a[3],o[1])]}const la=(a[2]+a[3])/2,bx=(a[1]-a[0])*Math.cos(la*G)*G,by=(a[3]-a[2])*G,t=Math.tan(15*G);const h=Math.max(bx*(q.i===3?1.500:1.320)/(2*t*Math.min(b,1.1)),by*1.75/(2*t),.3);return ZC[key]={lo:(a[0]+a[1])/2,la:la,h}}
 // ---------- Kamera ----------
 let b=1,W=1,H=1,zeit=0;const s={lo:11,la:48,h:.3},von={...s},nach={...s};let kt=1,kd=1,kf=null,dreh=0,sonL=null;
 const setzB=z=>{Object.assign(s,z);Object.assign(nach,z);kt=1};
@@ -72,10 +75,10 @@ function takt(dt,spiel){zeit+=dt;u.t.value=zeit;
  const f=glatt(kl((s.h-1.4)/4.500));ort(s.lo-mix(26,66,f),mix(s.la-8,14,f),1,u.s.value).normalize();u.zoom.value=.35+.65*glatt(kl((s.h-.8)/3));
  li.position.copy(u.s.value).multiplyScalar(5);hl.position.copy(cam.position);
  for(const q of[sterne,staedte])if(q)q.material.uniforms.a.value=b;sterne.visible=s.h>1.500;
- if(alt){stufeBild(alt,dt,alt.fest);if(kt>=1){sz.remove(alt.g);alt=null}}if(stufe)stufeBild(stufe,dt,s.h*.03)}
-function stufeBild(stufe,dt,g){{const q=stufe.q;const up=ort(q.start[0],q.start[1]+90,1,new T.Vector3());ort(q.start[0],q.start[1],1.0005,HO);const sued=new T.Vector3().crossVectors(up,HO).multiplyScalar(1).addScaledVector(up,-1).normalize();const ng=q.i===5?.5:1.350;steh(stufe.heim,HO,sued,g*.03,0,ng,9);
-  for(const k in stufe.o){const e=stufe.o[k],o=q.o[k];e.t=Math.min(1,e.t+dt*1.500);const p=ort(o.ort[0],o.ort[1],1.0005,new T.Vector3()),n=ort(o.ort[0],o.ort[1]+90,1,new T.Vector3());const v=new T.Vector3().crossVectors(n,p).addScaledVector(n,-1).normalize();const w=e.t-1,pl=1+2.700*w*w*w+1.700*w*w;steh(e.m,p,v,Math.max(.0001,g*(q.i===5?.13:.16)*pl*(1+.05*o.n)),0,ng,3.500);WW.ausbauBild(e.m,o.n);e.b.material.uniforms.t.value=zeit;e.b.material.uniforms.k.value=glatt(e.t);e.l.material.uniforms.a.value=b;e.l.material.uniforms.g.value=(.6+.06*o.n)*(1+.06*Math.sin(zeit*2.500+o.ort[0]))*e.t;e.l.visible=p.dot(cam.position)>1.050}
-  q.wagen.forEach((w,i)=>{let m=stufe.w[i];if(!m){m=stufe.w[i]=WW.modell(q.i>3?'flieger':'laster');stufe.g.add(m)}m.visible=w.z==='hin'||w.z==='zurueck'||w.z==='aus';if(!m.visible)return;const o=q.o[w.ziel].ort,L=WK.weg(q,w.ziel),k=kl(w.d/L),e=stufe.o[w.ziel];if(!e)return;const r=w.z==='zurueck'?-1:1,P=flug(q.start,o,k,e.hoch+(q.i>3?0:0),new T.Vector3()),Q=flug(q.start,o,kl(k+.02),e.hoch,new T.Vector3()),R=flug(q.start,o,kl(k-.02),e.hoch,new T.Vector3());Q.sub(R).multiplyScalar(r);steh(m,P,Q,g*(q.i>3?.17:.16),g*.12,q.i>3?.35:.9,q.i>3?0:1.200);if(q.i>3){const y=new T.Vector3().copy(P).normalize(),n=Math.asin(kl(Q.normalize().dot(y),-1,1));m.rotateZ(n)}})}}
+ if(alt){stufeBild(alt,dt,alt.fest);if(kt>=1){sz.remove(alt.g);alt=null}}if(stufe){stufeBild(stufe,dt,s.h*.03);let i=0;const zh=kt<1?s.h:ziel(stufe.q).h,setz=(o,w)=>{const p=u.uP.value[i++];ort(o[0],o[1],1,A);p.set(A.x,A.y,A.z,p.w+(w*zh-p.w)*(dt>.02?Math.min(1,dt*4):1))};setz(stufe.q.start,.062);for(const k in stufe.q.o){const o=stufe.q.o[k];if(o.n&&stufe.o[k])setz(o.ort,.04+o.n*.0056);else if(i<6)u.uP.value[i++].w=0}while(i<6)u.uP.value[i++].w=0}}
+function stufeBild(stufe,dt,g){{const q=stufe.q;const up=ort(q.start[0],q.start[1]+90,1,new T.Vector3());ort(q.start[0],q.start[1],1.0005,HO);const sued=new T.Vector3().crossVectors(up,HO).multiplyScalar(1).addScaledVector(up,-1).normalize();const ng=q.i===5?.5:1.350;steh(stufe.heim,HO,sued,g*(q.i===5?.03:.042),0,ng,9);
+  for(const k in stufe.o){const e=stufe.o[k],o=q.o[k];e.t=Math.min(1,e.t+dt*1.500);const p=ort(o.ort[0],o.ort[1],1.0005,new T.Vector3()),n=ort(o.ort[0],o.ort[1]+90,1,new T.Vector3());const v=new T.Vector3().crossVectors(n,p).addScaledVector(n,-1).normalize();const w=e.t-1,pl=1+2.700*w*w*w+1.700*w*w;steh(e.m,p,v,Math.max(.0001,g*(q.i===5?.17:.24)*pl*(1+.05*o.n)),0,ng,3.500);WW.ausbauBild(e.m,o.n);e.b.material.uniforms.t.value=zeit;e.b.material.uniforms.k.value=glatt(e.t);e.l.material.uniforms.a.value=b;e.l.material.uniforms.g.value=(.6+.06*o.n)*(1+.06*Math.sin(zeit*2.500+o.ort[0]))*e.t;e.l.visible=p.dot(cam.position)>1.050}
+  q.wagen.forEach((w,i)=>{let m=stufe.w[i];if(!m){m=stufe.w[i]=WW.modell(q.i>3?'flieger':'laster');stufe.g.add(m)}m.visible=w.z==='hin'||w.z==='zurueck'||w.z==='aus';if(!m.visible)return;const o=q.o[w.ziel].ort,L=WK.weg(q,w.ziel),k=kl(w.d/L),e=stufe.o[w.ziel];if(!e)return;const r=w.z==='zurueck'?-1:1,P=flug(q.start,o,k,e.hoch+(q.i>3?0:0),new T.Vector3()),Q=flug(q.start,o,kl(k+.02),e.hoch,new T.Vector3()),R=flug(q.start,o,kl(k-.02),e.hoch,new T.Vector3());Q.sub(R).multiplyScalar(r);steh(m,P,Q,g*.21,g*.12,q.i>3?.35:.9,q.i>3?0:1.200);if(q.i>3){const y=new T.Vector3().copy(P).normalize(),n=Math.asin(kl(Q.normalize().dot(y),-1,1));m.rotateZ(n)}})}}
 const v3=new T.Vector3();
 function schirm(o,hoch=0){ort(o[0],o[1],1+hoch*(stufe?mass():.01),v3);const sicht=v3.dot(cam.position)>1.0;const n=v3.clone().project(cam);let x=(n.x+1)/2*W,y=(1-n.y)/2*H;
  if(!sicht){ // hinter dem Horizont: an den Rand der Kugel

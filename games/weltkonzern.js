@@ -26,6 +26,7 @@ const FL='<svg viewBox="0 0 20 24"><path d="M7.500 1h5v5l-.5 1v2.500c3 1.500 4.5
  LA='<svg viewBox="0 0 52 40"><path d="M2 6h32v24H2z" fill="#ffc61a" stroke="#1b2a4e" stroke-width="2.500" stroke-linejoin="round"/><path d="M34 13h9l7 8v9H34z" fill="#e2483a" stroke="#1b2a4e" stroke-width="2.500" stroke-linejoin="round"/><path d="M39 16h4l4 5h-8z" fill="#cfe8f7"/><g fill="#fff" stroke="#1b2a4e" stroke-width="3"><circle cx="9" cy="31" r="5"/><circle cx="21" cy="31" r="5"/><circle cx="42" cy="31" r="5"/></g></svg>',
  FG='<svg viewBox="0 0 52 40"><path d="M20 18L12 3h6l13 15zM20 22l-8 15h6l13-15z" fill="#ffc61a" stroke="#1b2a4e" stroke-width="2.500" stroke-linejoin="round"/><path d="M4 9l6 8h31c5 0 8 2 8 3s-3 3-8 3H9c-3 0-4-2-4-4z" fill="#fff" stroke="#1b2a4e" stroke-width="2.500" stroke-linejoin="round"/></svg>',
  FR='<svg viewBox="0 0 52 40"><circle cx="26" cy="17" r="9" fill="#f0b98a" stroke="#1b2a4e" stroke-width="2.500"/><path d="M15 13c0-7 5-10 11-10s11 3 11 10l4 2H15z" fill="#4f8fe0" stroke="#1b2a4e" stroke-width="2.500" stroke-linejoin="round"/><path d="M9 39c0-8 7-12 17-12s17 4 17 12z" fill="#4f8fe0" stroke="#1b2a4e" stroke-width="2.500" stroke-linejoin="round"/></svg>',
+ ST='<svg viewBox="0 0 24 24"><path d="M12 2l3 6.600 7.200.8-5.400 4.900 1.500 7.100L12 17.800l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600z" fill="#f7a80f" stroke="#1b2a4e" stroke-width="1.600" stroke-linejoin="round"/></svg>',
  PF='<svg viewBox="0 0 20 20"><path d="M10 2l8 9h-5v7H7v-7H2z" fill="currentColor"/></svg>',
  BA='<svg viewBox="0 0 86 112"><path d="M28 72l5 18M58 72l-5 18" stroke="#8a5b35" stroke-width="3"/><path d="M31 88h24l-3 20H34z" fill="#c98f4e" stroke="#1b2a4e" stroke-width="3" stroke-linejoin="round"/><path d="M43 4c5 0 7 4 11 6 15 6 25 17 25 32S64 76 43 76 7 57 7 42s10-26 25-32c4-2 6-6 11-6z" fill="#ffd021" stroke="#1b2a4e" stroke-width="3" stroke-linejoin="round"/><path d="M21 25c-5 5-7 11-7 17" fill="none" stroke="#fff3b0" stroke-width="6" stroke-linecap="round"/><path d="M45 6c3-5 11-6 17-3-3 6-11 8-17 3z" fill="#5fa63a" stroke="#1b2a4e" stroke-width="2.500" stroke-linejoin="round"/></svg>';
 const wagenZ=()=>[KA,VA,LA,LA,FG,FG][s.stufe],WAGEN=['Karren','Wagen','Laster','Laster','Flugzeug','Flugzeug'],LIMO=['Mehr Limo','Größere Fabrik'];
@@ -33,25 +34,26 @@ const wagenZ=()=>[KA,VA,LA,LA,FG,FG][s.stufe],WAGEN=['Karren','Wagen','Laster','
 // ---------- Schilder ----------
 const welt=$('welt'),pins={};
 // Ort eines Platzes auf dem Bildschirm, auf der Straße wie auf der Kugel
-const punkt=(k,h)=>{if(aufKugel()){const q=Q(),o=q.o[k];return K.schirm(o?o.ort:q.start,h===undefined?1:h*.3)}const o=W.ORT[k];return W.schirm(o.stand[0],o.stand[1],h===undefined?o.pin:h*o.pin)};
+const punkt=(k,h)=>{if(aufKugel()){const q=Q(),o=q.o[k];const p=K.schirm(o?o.ort:q.start,h===undefined?1:h*.3);if(h===undefined&&p[2]&&s.stufe<5)p[1]-=o&&o.n?30:12;return p}const o=W.ORT[k];return W.schirm(o.stand[0],o.stand[1],h===undefined?o.pin:h*o.pin)};
 const quelle=()=>s.stufe===0?'kueche':s.stufe===1?Q().werk:s.stufe===2?'stadt':'heim';
-function pin(k,klasse,html,wo){let e=pins[k];if(!e){e=pins[k]=document.createElement('div');e.innerHTML='<div class="in"></div>';e.in=e.firstChild;welt.append(e)}
+function pin(k,klasse,html,wo){let e=pins[k];if(!e){e=pins[k]=document.createElement('div');e.innerHTML='<div class="in"></div>';e.in=e.firstChild;e.st=document.createElement('span');e.st.className='stiel';e.prepend(e.st);welt.append(e)}
  klasse='pin '+klasse;if(e.k!==klasse){e.className=klasse;e.k=klasse}if(e.h!==html){e.in.innerHTML=html;e.h=html;e.b=0}
  if(!e.b){e.b=e.in.offsetWidth/2;e.hh=e.in.offsetHeight}
- const p=punkt(wo);e.x=p[0];e.y=p[1];e.da=1;e.fern=p[2]===false;return e}
+ const p=punkt(wo);e.x=p[0];e.y=p[1];e.p0=punkt(wo,.12);e.da=1;e.fern=p[2]===false;return e}
 const oben=()=>($('ziel').offsetTop||70)+($('ziel').classList.contains('voll')?62:36)+(s.doppelt>0?40:0);
 // Schilder dürfen sich nicht decken: schieben, bis alle Platz haben
 function ordnen(){const L=Object.values(pins),o=oben()+16,u=innerHeight-($('fuss').classList.contains('aus')?16:$('fuss').offsetHeight+6);
  const rein=e=>{e.x=Math.max(e.b+6,Math.min(innerWidth-e.b-6,e.x));e.y=Math.max(o+e.hh,Math.min(u,e.y))};L.forEach(rein);
- for(let r=0;r<24;r++){let t=false;for(let i=0;i<L.length;i++)for(let j=0;j<i;j++){const a=L[i],b=L[j],ox=a.b+b.b+8-Math.abs(a.x-b.x),ay=a.y-a.hh/2,by=b.y-b.hh/2,oy=(a.hh+b.hh)/2+12-Math.abs(ay-by);if(ox<=0||oy<=0)continue;t=true;if(ox<oy){const d=(a.x<b.x?-1:1)*ox*.52;a.x+=d;b.x-=d}else{const d=(ay<by?-1:1)*oy*.52;a.y+=d;b.y-=d}rein(a);rein(b)}if(!t)break}
- for(const e of L)e.style.transform=`translate(${e.x.toFixed(1)}px,${e.y.toFixed(1)}px)`}
+ for(let r=0;r<60;r++){let t=false;for(let i=0;i<L.length;i++)for(let j=0;j<i;j++){const a=L[i],b=L[j],ox=a.b+b.b+8-Math.abs(a.x-b.x),ay=a.y-a.hh/2,by=b.y-b.hh/2,oy=(a.hh+b.hh)/2+12-Math.abs(ay-by);if(ox<=0||oy<=0)continue;t=true;if(ox<oy){const d=(a.x<b.x?-1:1)*ox*.52;a.x+=d;b.x-=d}else{const d=(ay<by?-1:1)*oy*.52;a.y+=d;b.y-=d}rein(a);rein(b)}if(!t)break}
+ for(const e of L){e.style.transform=`translate(${e.x.toFixed(1)}px,${e.y.toFixed(1)}px)`;const dx=e.p0[0]-e.x,dy=e.p0[1]-(e.y-e.hh/2),l=Math.hypot(dx,dy);e.st.style.transform=`translate(-2.500px,${(-e.hh/2).toFixed(1)}px) rotate(${(Math.atan2(-dx,dy)).toFixed(3)}rad) scaleY(${(e.fern?0:l/100).toFixed(3)})`}}
 const stand=(e,g,p)=>{const v=Math.min(1,g/p).toFixed(2);if(e&&e.pv!==v){e.pv=v;e.style.setProperty('--p',v)}};
 function schilder(){for(const k in pins)pins[k].da=0;const q=Q(),D=C.STUFE[s.stufe],g=s.geld;
  if(!q.werk)for(const k in D.werke){const p=C.standort(q,k);pin(k,'zu',`<button data-bau="${k}" class="${g>=p?'ja':''}"><b>${D.werke[k].name}</b>${eur(p)}<small>${k==='fluss'?'weiter Weg':'mittendrin'}</small></button>`,k)}
  else{for(const k in q.o){const o=q.o[k],p=C.kosten(q,k),ja=g>=p?'ja':'';
    if(!o.n){pin(k,'zu',`<button data-auf="${k}" class="${ja}"><b>${C.name(q,k)}</b>${eur(p)}</button>`,k);continue}
-   const v=Math.floor(o.vorrat);let wg='';if(!q.auto){q.wagen.forEach(w=>{if(w.ziel===k&&w.z!=='zurueck'&&w.z!=='heim')wg+=wagenZ()});if(q.order.includes(k))wg+=wagenZ().replace('<svg','<svg class="m"')}
-   const e=pin(k,'',`${s.stufe>1?`<h3>${C.name(q,k)}</h3>`:''}<button data-los="${k}"><span class="ring${o.n>=C.VOLL?' voll':''}" style="--u:${o.n/C.VOLL}"><span>${o.n}</span></span><span class="w">${FL}<span>${v}</span>${LE}<span>${Math.floor(o.schl)}</span></span></button>${p?`<button class="hoch ${ja}" data-auf="${k}"><i></i>${PF}<span>${eur(p)}</span></button>`:''}<span class="wg">${wg}</span>`,k);
+   const v=Math.floor(o.vorrat),voll=o.n>=C.VOLL,nam=s.stufe>1?`<h3>${C.name(q,k)}</h3>`:'',ring=`<span class="ring${voll?' voll':''}" style="--u:${o.n/C.VOLL}">${voll?ST:`<span>${o.n}</span>`}</span>`;let wg='';if(!q.auto){q.wagen.forEach(w=>{if(w.ziel===k&&w.z!=='zurueck'&&w.z!=='heim')wg+=wagenZ()});if(q.order.includes(k))wg+=wagenZ().replace('<svg','<svg class="m"')}
+   // mit Fahrer ist das ganze Schild der Ausbau-Knopf, ohne Fahrer schickt die obere Hälfte einen Wagen
+   const e=q.auto?pin(k,voll?'ganz':'eins',`${nam}<button class="hoch ${ja}" data-auf="${k}"><i></i>${ring}${p?`<span>${eur(p)}</span>`:''}</button>`,k):pin(k,'',`${nam}<button data-los="${k}" class="${v<1&&o.schl>3&&!wg?'leer':''}">${ring}${FL}<span class="z">${v}</span></button>${p?`<button class="hoch ${ja}" data-auf="${k}"><i></i>${PF}<span>${eur(p)}</span></button>`:''}<span class="wg">${wg}</span>`,k);
    if(p&&!ja){if(e.html2!==e.h){e.html2=e.h;e.bal=e.in.querySelector('.hoch');e.bal.pv=null}stand(e.bal,g,p)}if(!aufKugel())W.regal(k,v)}
   if(C.offen(q).length&&!q.auto){const e=pin('q'+s.stufe,'q',`${FL}<span>${Math.floor(q.lager)}</span>`,quelle())}}
  for(const k in pins){const e=pins[k];if(!e.da){e.remove();delete pins[k]}else e.classList.toggle('fern',!!e.fern)}

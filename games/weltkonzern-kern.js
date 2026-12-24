@@ -92,5 +92,7 @@ function orteSuchen(s,q,liste){const h=s.heim||HEIM,K=Object.keys(q.o),n=K.lengt
 const naechster=(lo,la,liste)=>{let b=null,d=9;for(const a of liste){const e=bogen([lo,la],[a[1],a[2]])*(a[3]>90?1:1.6);if(e<d){d=e;b=a}}return b&&d<1.2?b[0]:'Zuhause'};
 const bereit=s=>summe(jetzt(s))>=soll(jetzt(s));
 function hoch(s,liste=[]){if(!bereit(s))return false;const q=jetzt(s);q.auto=true;if(s.stufe>=STUFE.length-1){s.fertig=true;return true}s.stufe++;s.st.push(neuStufe(s.stufe));if(s.stufe>1)orteSuchen(s,jetzt(s),liste);return true}
-w.WK={STUFE,VOLL,ZIEL3,neu,takt,bauWerk,ausbau,kaufWagen,kaufWerk,kaufFahrer,frageDa,waehle,schick,selbst,weg,pfad,tempo,last,rate,cap,preis,kosten,wagenPreis,werkPreis,fahrerPreis,standort,offen,summe,soll,unterwegs,bereit,hoch,jetzt,name,bogen,orteSuchen,naechster,HEIM};
+// Vierer für die Grafik (fehlt im three-Auszug)
+const vier=()=>({x:0,y:0,z:0,w:0,set(x,y,z,w){this.x=x;this.y=y;this.z=z;this.w=w},toArray(a,o){a[o]=this.x;a[o+1]=this.y;a[o+2]=this.z;a[o+3]=this.w}});
+w.WK={vier,STUFE,VOLL,ZIEL3,neu,takt,bauWerk,ausbau,kaufWagen,kaufWerk,kaufFahrer,frageDa,waehle,schick,selbst,weg,pfad,tempo,last,rate,cap,preis,kosten,wagenPreis,werkPreis,fahrerPreis,standort,offen,summe,soll,unterwegs,bereit,hoch,jetzt,name,bogen,orteSuchen,naechster,HEIM};
 })(typeof window==='undefined'?globalThis:window);
