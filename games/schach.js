@@ -22,60 +22,68 @@ const satzVon=w=>SAETZE[Math.floor(w/3)];
 
 // ---------- Bilder ----------
 const IM={};
-function lade(name){let e=IM[name];if(!e){e=IM[name]=new Image();e.onload=()=>{e.ok=true;wach()};e.src='../art/schach/'+name+'.webp'}return e}
+function lade(name){let e=IM[name];if(!e){e=IM[name]=new Image();e.onload=()=>{e.ok=true;if(/^f/.test(name)&&G.q)klein(name);unten_=1;wach()};e.src='../art/schach/'+name+'.webp'}return e}
 const ART='PNBRQKXS';
 // Kleine Figur für Leisten und Knöpfe, aus demselben Bild wie auf dem Brett
 const mini=(c,h,satz=V.satz)=>{const s=h/.88,x=ART.indexOf(c.toUpperCase()),y=c>'a'?1:0;return`<i class="fg" style="width:${(s*.56).toFixed(1)}px;height:${h}px;background:url(../art/schach/fig-${satz}.webp) ${(-(x+.22)*s).toFixed(1)}px ${(-(y+.01)*s).toFixed(1)}px/${8*s}px ${2*s}px"></i>`};
 
 // ---------- Brett ----------
 const HOCH=.829; // Reihenhöhe im Verhältnis zur Feldbreite (Kamera schräg von oben)
-const V={N:8,satz:'holz',flip:false,fig:[],licht:new Map(),extra:null,letzt:[],schach:-1,wahl:-1,tipp:-1,funken:[],staub:[],flug:[],stoss:null};
-const cv=$('cv'),cx=cv.getContext('2d');let G={u:40,x:0,y:0},an=0,raf=0,tAlt=0;
+const V={N:8,satz:'holz',flip:false,fig:[],licht:new Map(),extra:null,letzt:[],schach:-1,wahl:-1,tipp:-1,funken:[],staub:[],flug:[]};
+const cv=$('cv'),cx=cv.getContext('2d'),cu=$('cu'),cux=cu.getContext('2d');let unten_=1,G={u:40,x:0,y:0},an=0,raf=0,tAlt=0;
 function layout(){const r=$('stage').getBoundingClientRect(),f=$('feld').getBoundingClientRect(),q=window.Perf?Perf.dpr(2.5):Math.min(devicePixelRatio||1,2.5);if(!r.width||!f.height)return;
- const W=Math.round(r.width*q),H=Math.round(r.height*q);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const W=Math.round(r.width*q),H=Math.round(r.height*q);for(const e of[cv,cu])if(e.width!==W||e.height!==H){e.width=W;e.height=H}
  const N=V.N,u=Math.min((f.width-2)/(N+1.15),(f.height-6)/((N+1.1)*HOCH+.72),r.width>700?104:76);
- G={u,q,W:r.width,H:r.height,x:f.left-r.left+f.width/2,y:f.top-r.top+f.height/2+u*.26};wach()}
+ G={u,q,W:r.width,H:r.height,x:f.left-r.left+f.width/2,y:f.top-r.top+f.height/2+u*.26};unten_=1;wach()}
+// Figurenbilder einmal in genau der Größe auf dem Schirm vorrechnen, damit beim Ziehen und Schlagen nichts mehr umgerechnet wird
+const KB=new Map();
+function klein(name){const im=IM[name];if(!im||!im.ok)return null;const n=name[1]==='i'?8:6,z=Math.max(8,Math.round(1.6*1.09*G.u*G.q));let k=KB.get(name);if(k&&k.z===z)return k;const c=k?k.c:document.createElement('canvas'),m=im.width/n,h=Math.round(im.height/m);c.width=n*z;c.height=h*z;const x=c.getContext('2d');x.imageSmoothingQuality='high';for(let j=0;j<h;j++)for(let i=0;i<n;i++)x.drawImage(im,i*m,j*m,m,m,i*z,j*z,z,z);k={c,z};KB.set(name,k);return k}
 const anz=i=>{const N=V.N,x=i%N,y=(i-x)/N;return V.flip?[N-1-x,N-1-y]:[x,y]};
 const mitte=i=>{const[x,y]=anz(i);return[G.x+(x-(V.N-1)/2)*G.u,G.y+(y-(V.N-1)/2)*HOCH*G.u]};
 function feldBei(px,py){const N=V.N,x=Math.floor((px-G.x)/G.u+N/2),y=Math.floor((py-G.y)/(HOCH*G.u)+N/2);if(x<0||y<0||x>=N||y>=N)return-1;return V.flip?(N-1-y)*N+N-1-x:y*N+x}
-function sprite(c,k,satz,x,y,u,o={}){const im=lade('fig-'+satz);if(!im.ok)return;const s=im.height/2,j=ART.indexOf(k.toUpperCase()),r=k>'a'?1:0,g=1.6*1.09*(o.g||1)*u;c.save();c.globalAlpha*=o.a??1;c.translate(x,y);if(o.dreh)c.rotate(o.dreh);if(o.sq)c.scale(1+o.sq*.5,1-o.sq);c.drawImage(im,j*s,r*s,s,s,-g/2,-g/2-.312*1.09*(o.g||1)*u,g,g);c.restore()}
+function sprite(c,k,satz,x,y,u,o={}){let im=lade('fig-'+satz);if(!im.ok)return;if(c===cx)im=klein('fig-'+satz).c;const s=im.height/2,j=ART.indexOf(k.toUpperCase()),r=k>'a'?1:0,g=1.6*1.09*(o.g||1)*u;if(o.fest){const q=G.q;c.setTransform(1,0,0,1,0,0);c.drawImage(im,j*s,r*s,s,s,Math.round(x*q-s/2),Math.round((y-.312*1.09*u)*q-s/2),s,s);c.setTransform(q,0,0,q,0,0);return}c.save();c.globalAlpha*=o.a??1;c.translate(x,y);if(o.dreh)c.rotate(o.dreh);if(o.sq)c.scale(1+o.sq*.5,1-o.sq);c.drawImage(im,j*s,r*s,s,s,-g/2,-g/2-.312*1.09*(o.g||1)*u,g,g);c.restore()}
 // Matter König: vorab gerechnete Bilder vom Kippen bis zum Liegen (schräg auf dem eigenen Feld, berührt keinen Nachbarn)
 const FALL=[0,90,165,230,290,340,385,425,470,525,570,620,700,780,870,970,1090],FALLW=[4,9,16,25,36,49,63,77,97];
-const fallBild=w=>lade(`fall-${V.satz}-${w?'w':'b'}`);
-function faellt(c,f,x,y,u){const im=fallBild(f.c<'a'),t=f.fall;let n=0;while(n<FALL.length-1&&FALL[n+1]<=t)n++;const s=im.width/6,g=1.6*1.09*u,w=n<8?(FALLW[n+1]-FALLW[n])*Math.min(1,(t-FALL[n])/(FALL[n+1]-FALL[n]))*Math.PI/180*.6:0;c.save();c.translate(x+u*.06*Math.min(1,t/470),y);if(n<6)c.rotate(w);c.drawImage(im,n%6*s,Math.floor(n/6)*s,s,s,-g/2,-g/2-.312*1.09*u,g,g);c.restore()}
+const fallName=w=>`fall-${V.satz}-${w?'w':'b'}`,fallBild=w=>lade(fallName(w));
+function faellt(c,f,x,y,u){const im=klein(fallName(f.c<'a')).c,t=f.fall;let n=0;while(n<FALL.length-1&&FALL[n+1]<=t)n++;const s=im.width/6,g=1.6*1.09*u,w=n<8?(FALLW[n+1]-FALLW[n])*Math.min(1,(t-FALL[n])/(FALL[n+1]-FALL[n]))*Math.PI/180*.6:0;c.save();c.translate(x+u*.06*Math.min(1,t/470),y);if(n<6)c.rotate(w);c.drawImage(im,n%6*s,Math.floor(n/6)*s,s,s,-g/2,-g/2-.312*1.09*u,g,g);c.restore()}
 // Ein Feld leuchtet weich als Ganzes
 function glanz(c,x,y,u,f,a){const h=HOCH*u,g=c.createRadialGradient(0,0,0,0,0,u*.75);g.addColorStop(0,`rgba(${f},${a})`);g.addColorStop(1,`rgba(${f},${a*.62})`);c.save();c.translate(x,y);c.scale(1,HOCH);c.fillStyle=g;c.fillRect(-u/2+.5,-u/2+.5,u-1,u-1);c.restore()}
 const GOLD='255,205,70',ROT='235,60,40',GRUEN='110,200,90',ORANGE='255,120,40';
 function brettBild(c,N,satz,x,y,u){const im=lade(`brett-${satz}-${N}`);if(im.ok){const w=(N+1.7)*u,h=w*im.height/im.width;c.drawImage(im,x-w/2,y-h/2,w,h)}}
-function mal(){const c=cx,{u,q}=G,N=V.N,t=performance.now();c.setTransform(q,0,0,q,0,0);c.clearRect(0,0,G.W,G.H);c.imageSmoothingQuality='high';
- if(V.stoss){const d=t-V.stoss.t;if(d<260)c.translate(0,V.stoss.k*u*.075*Math.exp(-d/75)*Math.cos(d/30));else V.stoss=null}
- brettBild(c,N,V.satz,G.x,G.y,u);
- if(N===8&&u>30){c.fillStyle=V.satz==='eis'?'#f4fbff':'#f3dcae';c.font=`600 ${Math.max(14,Math.round(u*.27))}px Spielschrift,serif`;c.textAlign='center';c.textBaseline='middle';for(let i=0;i<8;i++){const[x]=mitte(i),y=mitte(i*8)[1];c.fillText('abcdefgh'[i],x,G.y+(4+.28)*HOCH*u);c.fillText(8-i,G.x-(4+.28)*u,y)}}
+// Brett und Beschriftung liegen auf einer eigenen Leinwand und werden nur neu gemalt, wenn sich dort etwas ändert
+function malUnten(){const c=cux,{u,q}=G,N=V.N;unten_=0;c.setTransform(q,0,0,q,0,0);c.clearRect(0,0,G.W,G.H);c.imageSmoothingQuality='high';brettBild(c,N,V.satz,G.x,G.y,u);
+ if(N===8&&u>30){c.fillStyle=V.satz==='eis'?'#f4fbff':'#f3dcae';c.font=`600 ${Math.max(14,Math.round(u*.27))}px Spielschrift,serif`;c.textAlign='center';c.textBaseline='middle';for(let i=0;i<8;i++){const[x]=mitte(i),y=mitte(i*8)[1];c.fillText('abcdefgh'[i],x,G.y+(4+.28)*HOCH*u);c.fillText(8-i,G.x-(4+.28)*u,y)}}}
+let untenK='';
+function mal(t=performance.now()){const c=cx,{u,q}=G,N=V.N,uk=V.satz+N+V.flip;if(uk!==untenK){untenK=uk;unten_=1}if(unten_)malUnten();c.setTransform(q,0,0,q,0,0);c.clearRect(0,0,G.W,G.H);
  if(V.extra)V.extra(c);
  for(const i of V.letzt)glanz(c,...mitte(i),u,GOLD,.34);
  if(V.schach>=0)glanz(c,...mitte(V.schach),u,ROT,.6);
  for(const[i,[f,a]]of V.licht)glanz(c,...mitte(i),u,f,a*(V.puls===i?.75+.25*Math.sin(t/180):1));
- V.staub=V.staub.filter(p=>t-p.t<p.d);for(const p of V.staub){const z=(t-p.t)/p.d,s=1-(1-z)**3,r=u*p.r*(.5+s),x=p.x+p.vx*s*u,y=p.y+p.vy*s*u-z*u*.05,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${STAUB[V.satz]},${.5*(1-z)})`);g.addColorStop(1,`rgba(${STAUB[V.satz]},0)`);c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+ V.staub=V.staub.filter(p=>t-p.t<p.d);for(const p of V.staub){const z=Math.max(0,(t-p.t)/p.d),w=1-(1-z)**3,r=u*p.r*(.5+w);c.globalAlpha=.5*(1-z);c.drawImage(staubBild(),p.x+p.vx*w*u-r,p.y+p.vy*w*u-z*u*.05-r,2*r,2*r)}c.globalAlpha=1;
  const L=V.fig.map(f=>{const[x,y]=f.p||mitte(f.i);return{f,x,y}}).sort((a,b)=>(a.f.oben||0)-(b.f.oben||0)||a.y-b.y||a.x-b.x);
- for(const{f,x,y}of L){let h=(f.h||0);if(f.i===V.wahl&&!f.p)h+=.16+.03*Math.sin(t/260);if(f.hop)h+=Math.abs(Math.sin((t-f.hop)/210*Math.PI/1.6))*.24*Math.max(0,1-(t-f.hop)/2100);if(f.fall!=null&&fallBild(f.c<'a').ok)faellt(c,f,x,y,u);else sprite(c,f.c,f.satz||V.satz,x,y-h*u,u,{a:f.a??1,g:f.g||1,sq:f.sq||0})}
+ for(const{f,x,y}of L){let h=(f.h||0);if(f.i===V.wahl&&!f.p)h+=.16+.03*Math.sin(t/260);if(f.hop)h+=Math.abs(Math.sin((t-f.hop)/210*Math.PI/1.6))*.24*Math.max(0,1-(t-f.hop)/2100);if(f.fall!=null&&fallBild(f.c<'a').ok)faellt(c,f,x,y,u);else sprite(c,f.c,f.satz||V.satz,x,y-h*u,u,{a:f.a??1,g:f.g||1,sq:f.sq||0,fest:!f.p&&!h&&!f.sq&&(f.a??1)===1&&(f.g||1)===1})}
  V.flug=V.flug.filter(f=>t-f.t<f.d);for(const f of V.flug){const z=(t-f.t)/f.d;if(z>0)sprite(c,f.c,V.satz,f.x+f.vx*z*u,f.y+(f.vy*z-f.hoch*4*z*(1-z)*.8)*u,u,{a:z<.8?1:(1-z)/.2,dreh:f.dreh*z})}
- for(const p of V.funken){const z=(t-p.t)/p.d;if(z<1)Schein(c,p.x+p.vx*z*u,p.y+(p.vy*z+1.1*z*z)*u,u*p.r*(1-z*.6),p.f,.9*(1-z))}V.funken=V.funken.filter(p=>t-p.t<p.d)}
+ for(const p of V.funken){const z=Math.max(0,(t-p.t)/p.d);if(z<1)Schein(c,p.x+p.vx*z*u,p.y+(p.vy*z+1.1*z*z)*u,u*p.r*(1-z*.6),p.f,.9*(1-z))}V.funken=V.funken.filter(p=>t-p.t<p.d)}
 function wach(ms=0){an=Math.max(an,performance.now()+ms);if(!raf)raf=requestAnimationFrame(lauf)}
-function lauf(){raf=0;if(LevelMap.isOpen||document.hidden){return}mal();const t=performance.now();if(t<an||BEW.size||V.funken.length||V.staub.length||V.flug.length||V.stoss||V.fig.some(f=>f.hop&&t-f.hop<2100)||V.puls>=0&&V.licht.has(V.puls)||(V.wahl>=0&&!slow))raf=requestAnimationFrame(lauf)}
+// Ein Takt für alles: erst alle Bewegungen weiterrechnen, dann einmal malen. Die Zeit kommt vom Bildschirm, sonst zittert es
+function lauf(ts){raf=0;const t=ts||performance.now(),weg=LevelMap.isOpen||document.hidden;for(const b of[...BEW])b(weg?1e12:t);if(weg)return;mal(t);if(t<an||BEW.size||V.funken.length||V.staub.length||V.flug.length||V.fig.some(f=>f.hop&&t-f.hop<2100)||V.puls>=0&&V.licht.has(V.puls)||(V.wahl>=0&&!slow))raf=requestAnimationFrame(lauf)}
 function funkeln(i,n=14,f='#ffd873'){if(slow)return;const[x,y]=mitte(i);for(let k=0;k<n;k++){const a=Math.random()*6.28,v=.5+Math.random()*1.2;V.funken.push({x,y:y-G.u*.35,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.8-.7,r:.12+Math.random()*.16,t:performance.now(),d:500+Math.random()*500,f})}wach()}
 // Holzklänge in mehreren Fassungen, nie zweimal dieselbe hintereinander
 const KL={};function klang(n,o={}){const k={gleit:3,setz:3,schlag:3,weg:2}[n];let i=1+Math.floor(Math.random()*k);if(i===KL[n])i=i%k+1;KL[n]=i;Sound.play(n+i,{rate:.96+Math.random()*.08,...o})}
 const STAUB={holz:'238,214,176',marmor:'226,226,218',eis:'240,250,255',gold:'250,222,150'},WUCHT={p:.55,n:.75,b:.75,r:.9,q:1,k:1};
 const summ=ms=>{try{navigator.vibrate&&Sound.mode!==2&&navigator.vibrate(ms)}catch(e){}};
-function stoss(k){if(!slow){V.stoss={t:performance.now(),k};wach(260)}}
+// Das Brett federt kaum sichtbar nach (nur verschoben, nichts wird neu gemalt)
+function stoss(k){if(slow||!cv.animate)return;for(const e of[cv,cu])e.animate([{translate:'0 0'},{translate:`0 ${(k*G.u*.022).toFixed(1)}px`,offset:.3},{translate:'0 0'}],{duration:170,easing:'ease-out'})}
+let stB={};function staubBild(){let c=stB[V.satz];if(!c){c=stB[V.satz]=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,`rgba(${STAUB[V.satz]},1)`);g.addColorStop(1,`rgba(${STAUB[V.satz]},0)`);x.fillStyle=g;x.fillRect(0,0,64,64)}return c}
 function stauben(i,k){if(slow)return;const[x,y]=mitte(i),n=Math.round(6+k*7);for(let j=0;j<n;j++){const a=(j+Math.random()*.7)/n*6.28,v=.32+Math.random()*.3*k;V.staub.push({x:x+Math.cos(a)*G.u*.22,y:y+Math.sin(a)*G.u*.16,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.7,r:.13+Math.random()*.12*k,t:performance.now(),d:320+Math.random()*200})}}
-// Treffer: Holz auf Holz, Staub, das Brett gibt nach; die geschlagene Figur fliegt zur Seite und landet hörbar neben dem Brett
-function treffer(i,opfer,dx){const k=Math.max(.5,...opfer.map(f=>WUCHT[f.c.toLowerCase()]||.5));klang('schlag',{rate:1.12-k*.16+Math.random()*.05,vol:.65+k*.35});stoss(.5+k*.5);stauben(i,k);summ(Math.round(8+k*14));
- if(slow)return;for(const f of opfer){const[x,y]=mitte(f.i),v=Math.abs(dx)>4?Math.sign(dx):x<G.x?-1:1;const weit=(v>0?G.x+G.u*4.9-x:x-G.x+G.u*4.9)/G.u;V.flug.push({c:f.c,x,y,vx:v*weit,vy:.35,hoch:1.35-k*.3,dreh:v*(2.2+weit*.35-k*.5),t:performance.now(),d:360+weit*42})}
- setTimeout(()=>klang('weg',{rate:1.14-k*.2,vol:.35+k*.3}),470);wach(600)}
+// Schlagen in einem Fluss: Kurz bevor die Figur aufsetzt, fliegt die geschlagene zur Seite weg; beim Aufsetzen Holz auf Holz und Staub
+function wegstossen(opfer,dx){if(slow)return;const k=wucht(opfer);for(const f of opfer){const[x,y]=mitte(f.i),v=Math.abs(dx)>4?Math.sign(dx):x<G.x?-1:1,weit=(v>0?G.x+G.u*4.9-x:x-G.x+G.u*4.9)/G.u;V.flug.push({c:f.c,x,y,vx:v*weit,vy:.35,hoch:1.35-k*.3,dreh:v*(2.2+weit*.35-k*.5),t:performance.now(),d:360+weit*42})}
+ setTimeout(()=>klang('weg',{rate:1.14-k*.2,vol:.35+k*.3}),500)}
+const wucht=opfer=>Math.max(.5,...opfer.map(f=>WUCHT[f.c.toLowerCase()]||.5));
+function aufprall(i,k){klang('schlag',{rate:1.12-k*.16+Math.random()*.05,vol:.65+k*.35});stoss(.5+k*.5);stauben(i,k);summ(Math.round(8+k*14))}
 // Bewegungen: jede Figur hat höchstens eine
 const BEW=new Set();
-function bewege(ms,f){return new Promise(r=>{const t0=performance.now(),b={};BEW.add(b);const T=slow?Math.min(ms,80):ms;(function s(){const z=Math.min(1,(performance.now()-t0)/T);f(z);if(z<1&&!document.hidden)requestAnimationFrame(s);else{f(1);BEW.delete(b);r()}wach()})()})}
+function bewege(ms,f){return new Promise(r=>{const T=slow?Math.min(ms,80):ms;let t0=0;const b=t=>{if(!t0)t0=Math.min(t,performance.now())-8;const z=Math.min(1,Math.max(0,(t-t0)/T));f(z);if(z>=1){BEW.delete(b);r()}};BEW.add(b);wach()})}
 const sanft=z=>z*z*(3-2*z);
 // Brett ohne Bewegung aufstellen
 function stelle(b){V.fig=[];b.forEach((c,i)=>{if(c)V.fig.push({c,i})});wach()}
@@ -87,10 +95,10 @@ async function zeige(b,hin,o={}){const alt=V.fig,neu=[],weg=[],da=new Set(),ms=o
  b.forEach((c,i)=>{if(!c||da.has(i))return;const j=weg.findIndex(f=>f.c===c);if(j>=0&&!(hin&&weg[j].i===hin.t)){const f=weg.splice(j,1)[0];neu.push(f);Z.push([f,i,c])}else{const f={c,i,a:0};neu.push(f);bewege(260,z=>{f.a=z;f.h=(1-sanft(z))*.8}).then(()=>klang('setz'))}});
  V.fig=neu.concat(weg);schlag=!!(zug&&weg.length&&!o.knall); // einer schlägt: mit Schwung hoch und hart herunter
  if(Z.length&&!schlag&&!o.gezogen&&zug&&zug.c.toLowerCase()!=='n'){const v=mitte(zug.i),n=mitte(hin.t),l=Math.hypot(n[0]-v[0],n[1]-v[1])/G.u;klang('gleit',{rate:1.12-Math.min(.35,l*.05),vol:.55+Math.min(.4,l*.08)})}
- let von=0;
- await Promise.all(Z.map(([f,i,e])=>{const v=f.p||mitte(f.i),n=mitte(i),ross=f.c.toLowerCase()==='n',h0=f.h||0;if(f===zug)von=n[0]-v[0];f.i=i;f.oben=1;return bewege(f.p&&o.gezogen?90:ms+Math.min(160,Math.hypot(n[0]-v[0],n[1]-v[1])*.3),z=>{const s=sanft(z);f.p=[v[0]+(n[0]-v[0])*s,v[1]+(n[1]-v[1])*s];f.h=o.gezogen?h0*(1-z*z):schlag&&f===zug?.46*(1-(2*z-1)**4):Math.sin(z*Math.PI)*(ross?.62:.03);if(z===1){f.p=null;f.oben=0;f.h=0;if(e)f.c=e}})}));
+ let von=0,ab=false;
+ await Promise.all(Z.map(([f,i,e])=>{const v=f.p||mitte(f.i),n=mitte(i),ross=f.c.toLowerCase()==='n',h0=f.h||0;if(f===zug)von=n[0]-v[0];f.i=i;f.oben=1;return bewege(f.p&&o.gezogen?90:ms+Math.min(160,Math.hypot(n[0]-v[0],n[1]-v[1])*.3),z=>{const s=sanft(z);f.p=[v[0]+(n[0]-v[0])*s,v[1]+(n[1]-v[1])*s];if(schlag&&f===zug&&z>.84&&!ab){ab=true;V.fig=V.fig.filter(f=>!weg.includes(f));wegstossen(weg,von)}f.h=o.gezogen?h0*(1-z*z):schlag&&f===zug?.46*(1-(2*z-1)**4):Math.sin(z*Math.PI)*(ross?.62:.03);if(z===1){f.p=null;f.oben=0;f.h=0;if(e)f.c=e}})}));
  if(Z.some(([f,i,e])=>!e))weg.push(...Z.filter(q=>!q[2]).map(q=>q[0]));
- if(schlag){treffer(hin.t,weg,von);V.fig=V.fig.filter(f=>!weg.includes(f));bewege(150,z=>{zug.sq=.09*Math.sin(z*Math.PI)*(1-z*.4)});await warte(slow?0:130);wach();return}
+ if(schlag){aufprall(hin.t,wucht(weg));bewege(150,z=>{zug.sq=z<1?.07*Math.sin(z*Math.PI)*(1-z*.4):0});await warte(slow?0:110);return}
  if(Z.length)o.knall?klang('schlag'):klang('setz',o.gezogen?{vol:.9}:{});
  if(weg.length&&hin)funkeln(hin.t,34,'#ff8a3c');if(o.knall){stoss(1.3);summ(30)}
  const w=weg.map(f=>bewege(o.knall?320:200,z=>{f.a=1-z;f.g=1-z*.35}));await Promise.all(w);V.fig=V.fig.filter(f=>!weg.includes(f));wach()}
@@ -390,6 +398,10 @@ const geh=(z,von,L,o={})=>hb(5,z,L,{licht:T=>T<L[0][0]?zielL(5,z,von):[],...o});
 const teile=()=>[{t:'Tippe eine Figur an, dann ein leuchtendes Feld. Ziehen geht auch.',mal:geh('...../...../..R../...../.....','c3',[[1.8,'c3','c5']])},
  {t:'Greif den König so an, dass er nicht mehr entkommt. Das ist Matt.',mal:hb(5,'k..../..K../...../...../.Q...',[[1.2,'b1','b4']],{licht:T=>T>1.9?[[0,ROT,.6]]:[]})},
  {t:'Stimmt dein Zug nicht, siehst du die Antwort und versuchst es noch einmal.',mal:hb(5,'k.r../...../...../...../.Q..K',[[1.2,'b1','b3'],[2.6,'c5','c1']],{licht:T=>T>3.3?[[24,ROT,.6]]:[]})},
+ {ueber:'Das steht oben als Ziel'},
+ {n:'Setz den König matt',t:'Darunter steht, in wie vielen Zügen. Jeder deiner Züge zählt.',mal:hb(5,'k..../...../.K.../...../....R',[[1.2,'e1','e5']],{licht:T=>T>1.9?[[0,ROT,.6]]:[],satz:'marmor'})},
+ {n:'Finde den stärksten Zug',t:'Gewinne eine Figur oder bring einen Bauern durch. Hier greift der Springer König und Turm zugleich an.',mal:hb(5,'k.r../...../...../...N./....K',[[1.2,'d2','b3']],{licht:T=>T>1.9?[[0,ORANGE,.6],[2,ORANGE,.6]]:[]})},
+ {n:'Rette ein Unentschieden',t:'Du stehst schlechter. Verhindere, dass der andere gewinnt.',mal:hb(5,'..k../..P../...../..K../.....',[],{hop:[[.6,'c2']]})},
  {ueber:'So ziehen die Figuren'},
  {n:'König',t:'Ein Feld in jede Richtung, nie auf ein bedrohtes.',mal:geh('...../...../..K../...../.....','c3',[[1.8,'c3','d4']])},
  {n:'Dame',t:'Gerade und schräg, so weit sie will.',mal:geh('...../...../..Q../...../.....','c3',[[1.8,'c3','e5']])},
@@ -409,9 +421,10 @@ const teile=()=>[{t:'Tippe eine Figur an, dann ein leuchtendes Feld. Ziehen geht
  {n:'Schlagkette',t:AUFG.kette[1],mal:VB.kette},
  {n:'Schleichweg',t:AUFG.schleich[1],mal:VB.schleich},
  {ueber:'Partien'},
- ...[1,2,7,4,3,6,5].map(v=>({n:ARTN[v][0],t:ARTN[v][1],mal:VB[v]})),
+ {n:'Partie beginnen',t:'Auf dem Startbild steht „Partie“. Dort wählst du Gegner, Spielart, Farbe und Figuren. Zu zweit geht auch.',mal:hb(5,'rnkbr/ppppp/...../PPPPP/RNKBR',[[1.2,'c2','c3']],{satz:'gold'})},
+ ...[8,1,2,7,4,3,6,5].map(v=>({n:ARTN[v][0],t:ARTN[v][1],mal:VB[v]})),
  {n:'Rätselsturm',t:'Löse in drei Minuten so viele Rätsel wie möglich. Serien bringen Zeit, ein Fehler kostet zehn Sekunden.',mal:hb(5,'k.R../P..../.K.../...../.....',[],{licht:()=>[[0,ROT,.6]],hop:[[.5,'c5'],[1.6,'c5']],satz:'gold'})}];
-const VB={1:hb(4,'..../..../.K../....',[[1.2,'b2','b3']],{licht:()=>[5,6,9,10].map(i=>[i,GOLD,.45])}),2:hb(5,'k..../...../...../...../.R...',[[1,'b1','a1']],{licht:T=>T>1.7?[[0,ROT,.6]]:[]}),
+const VB={8:hb(5,'bnkrr/ppppp/...../PPPPP/BNKRR',[],{hop:[[.5,'a1'],[.9,'b1'],[1.3,'c1'],[1.7,'d1'],[2.1,'e1']]}),1:hb(4,'..../..../.K../....',[[1.2,'b2','b3']],{licht:()=>[5,6,9,10].map(i=>[i,GOLD,.45])}),2:hb(5,'k..../...../...../...../.R...',[[1,'b1','a1']],{licht:T=>T>1.7?[[0,ROT,.6]]:[]}),
  3:hb(4,'..r./..../..../.PR.',[[1.2,'c1','c4']]),4:(()=>{const a=hb(4,'.nr./.p../..../..R.',[[1.1,'c1','c4']],{d:4.6}),b=hb(4,'..../.p../..../....',[],{});return(c,t,w,h)=>{const T=t<0?.5:t%4.6;if(T<1.8)a(c,T,w,h);else{b(c,0,w,h);const z=(T-1.8)/.7,u=Math.min(w/5.2,h/4.93);if(z<1)Schein(c,w/2+u*.5,h/2-u,u*(1+z*1.2),'#ff8a3c',.95*(1-z))}}})(),
  5:hb(5,'k.r../ppp../...../PPPPP/PPPPP',[[1.2,'d2','d3']]),6:hb(5,'...../...../k.K../...../.....',[[1.2,'c3','d4'],[2.4,'d4','d5']],{licht:()=>[0,1,2,3,4].map(i=>[i,GOLD,.4])}),7:hb(4,'k.../..n./..../..R.',[[1,'c1','c3'],[2.4,'@','b2','N']])};
 const WACHE=(()=>{const z='X.S./..../rX../.R..',b=z.split('/').join('').split('').map(c=>c==='.'?'':c),g=K.gefahr(b.map(c=>c==='R'?'':c),4,-1);return{z,rot:b.map((c,i)=>g[i]&&!b[i]?[i,ROT,.42]:null).filter(Boolean)}})();
