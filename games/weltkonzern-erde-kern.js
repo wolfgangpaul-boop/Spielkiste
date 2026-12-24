@@ -29,7 +29,8 @@ const einkommen=e=>{let a=STADT;for(let r=0;r<e.r.length;r++)a+=kreisWert(e,r);r
 const jetzt=e=>einkommen(e)*(e.ernte>0?2:1)*(e.bonus>0?1.5:1);
 // ---------- Preise ----------
 const teuer=e=>Math.pow(.98,e.zweig[2])*Math.pow(2.8,Math.min(e.firma,1))*Math.pow(2.3,Math.max(0,e.firma-1));
-const kostenOrt=(e,r,j)=>{const n=e.r[r].o[j].n,L=KREIS[r].L;if(n>=L)return 0;const x=n/L;return rund((wert1(r,n+1)-wert1(r,n))*(n%KREIS[r].s===KREIS[r].s-1?.75:1)*F[r]*Math.pow(Q,j)*(1+ZUS*x*.8)**2*pay(r,x)*(1+j*.05)*teuer(e))};
+// Der erste Ort eines neuen Kreises ist fast geschenkt, damit es dort sofort losgeht
+const kostenOrt=(e,r,j)=>{const n=e.r[r].o[j].n,L=KREIS[r].L;if(n>=L)return 0;const x=n/L;return rund((wert1(r,n+1)-wert1(r,n))*(n%KREIS[r].s===KREIS[r].s-1?.75:1)*F[r]*Math.pow(Q,j)*(1+ZUS*x*.8)**2*pay(r,x)*(1+j*.05)*teuer(e)*(r&&!j&&!n?.03:1))};
 const kostenZus=(e,r,was)=>{const n=e.r[r][was];const Z=KREIS[r].z;if(n>=Z)return 0;const x=(n+.6)/Z,z=ZUS/Z;return rund(z/(1+z*n)*soll(r,x)*F[r]*pay(r,x)*.62*teuer(e))};
 const stand=(e,r)=>{const k=e.r[r],K=KREIS[r];return{offen:k.o.filter(o=>o.n).length,summe:k.o.reduce((a,o)=>a+o.n,0),brauch:Math.ceil(K.n*K.L*.6),alles:K.n*K.L}};
 const reif=e=>{const q=stand(e,vorn(e));return q.offen===KREIS[vorn(e)].n&&q.summe>=q.brauch}; // darf weiter hinaus
@@ -96,7 +97,7 @@ function gruenden(s,ware,heim){const e=s.erde;if(!fertig(e))return false;e.alt.p
 const bogen=(a,b)=>Math.acos(Math.min(1,Math.sin(a[1]*G)*Math.sin(b[1]*G)+Math.cos(a[1]*G)*Math.cos(b[1]*G)*Math.cos((a[0]-b[0])*G)))/G;
 const FELD=[[.3,.6],[2.1,4.1],[6.6,11.5],[23,25]]; // halbe Breite und Höhe des Ausschnitts in Grad
 const WELT=[['New York',-74,40.7],['Tokio',139.7,35.7],['São Paulo',-46.6,-23.5],['Dubai',55.3,25.2],['Sydney',151.2,-33.9],['Kapstadt',18.4,-33.9],['Singapur',103.8,1.3],['Mexiko-Stadt',-99.1,19.4],['London',-.1,51.5],['Lagos',3.4,6.5],['Vancouver',-123.1,49.3],['Mumbai',72.9,19.1]];
-const MOND=[['Meer der Ruhe',32,8],['Honigmeer',32,-24],['Regenmeer',-24,36],['Meer der Heiterkeit',18,38],['Wolkenmeer',-18,-30],['Kopernikus',-34,6]];
+const MOND=[['Meer der Ruhe',32,8],['Honigmeer',32,-24],['Regenmeer',-24,36],['Traumsee',18,38],['Wolkenmeer',-18,-30],['Kopernikus',-34,6]];
 function orte(e,r,liste,see=()=>false){const k=e.r[r],h=e.heim,K=KREIS[r];let W=[];
  if(r===5)W=MOND.slice();else if(r===4)W=WELT.filter(a=>bogen([a[1],a[2]],h)>17).slice(0,K.n);
  else{const R=FELD[r],cs=Math.cos(h[1]*G),dx=(a,b)=>{let d=a-b;d-=360*Math.round(d/360);return d*cs};

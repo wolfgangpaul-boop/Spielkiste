@@ -48,7 +48,7 @@ function schild(id,klasse,html,x,y,tun,br=88){let q=da[id];if(!q){q=da[id]=docum
 const br=(p,n,g)=>geld(p).length*9.6+(g?62:46)+(n>1?22:0); // so breit wird ein Preisschild
 const kurzN=n=>n.split(/ (?:an|am|bei|im|in|auf|ob) /)[0];
 const preisS=(bild,p,geldDa,n)=>`<span class="s">${bild}</span><b>${geld(p)}</b>${n>1?`<i class="n">${n}×</i>`:''}<u style="--v:${geldDa?1:Math.min(1,s.geld/p).toFixed(2)}"></u>`;
-let belegt=[];
+let belegt=[],gedreht='';
 // Preisschilder überdecken sich nie: Das günstigere bleibt, das andere kommt durch Antippen des Orts
 const platz=(x,y,b,h)=>{x=Math.max(b/2+4,Math.min(innerWidth-b/2-4,x));y=Math.max(176,Math.min(innerHeight-104,y));const f=[x-b/2,y-h,x+b/2,y];if(belegt.some(g=>Math.min(g[2],f[2])-Math.max(g[0],f[0])>4&&Math.min(g[3],f[3])-Math.max(g[1],f[1])>4))return false;belegt.push(f);return true};
 function leeren(){for(const k in da){da[k].remove();delete da[k]}}
@@ -65,6 +65,8 @@ function schilder(dt){belegt=[];const spaet=[];for(const k in da)da[k].da=0;cons
    if(e.gross&&e.gross.warte==null&&e.gross.j===j)return platz(x,y,66,72),schild('g','wunsch fest',P.frage,x,y,()=>frei?frage():dreh(),66);
    if(best)return platz(x,y,66,72),schild('b'+j,'wunsch',P.blase[e.ware],x,y,()=>liefere(j),66);
    if(a&&Z.has(j)&&(frei||s.geld>=a.q.p)){const ja=s.geld>=a.q.p,b=br(a.q.p,a.q.n,!o.n);spaet.push([!o.n?0:j===zeigP?0:a.q.p,x,y,b,()=>schild('p'+j,'px'+(ja?' ja':'')+(o.n?'':' neu'),preisS(o.n?P.auf:P.stand,a.q.p,ja,a.q.n),x,y,()=>frei?kaufOrt(j):dreh(),b)])}});
+  // Auf der Kugel dreht sich das nächste Ziel von selbst nach vorn, sobald vorn nichts zu tun ist
+  if(r>3){const ziel=kann[0]||zu;if(ziel&&ruhig>3.5&&gedreht!==r+'.'+ziel.j&&!EB.schirm(ziel.o.ort)[2]&&!L.some(a=>EB.schirm(a.o.ort)[2]&&s.geld>=a.q.p)){gedreht=r+'.'+ziel.j;EB.zeigAuf(ziel.o.ort[0])}}
   // am Hauptsitz: Halle und Wagen, immer das Billigere
   {const h=K.kostenZus(e,r,'h'),w=K.kostenZus(e,r,'w'),was=!h?'w':!w?'h':h<=w?'h':'w',p=was==='h'?h:w,[x,y,frei]=EB.schirm(EB.heimOrt(),1.9);if(p&&k.o[1].n&&(s.geld>=p||!kann.length&&!zu)){const ja=s.geld>=p;spaet.push([p,x,y,br(p,1,1),()=>schild('zus','px haupt'+(ja?' ja':''),preisS(was==='h'?P.halle:P.fahr[r],p,ja),x,y,()=>frei?kaufZus(was):EB.zeigAuf(EB.heimOrt()[0]),br(p,1,1))])}}
   if(K.hat(e,'plan')&&e.plan&&e.plan.t<=0){const o=EB.kreis.hainOrt,[x,y,frei]=EB.schirm(o,1.2);if(frei)platz(x,y,66,72),schild('hain','wunsch fest',P.reif,x,y,()=>ernte(),66)}
