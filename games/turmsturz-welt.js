@@ -2,34 +2,84 @@
 // Geschaut wird immer gerade von hinten über das Katapult nach −z, damit das Zielen stimmt.
 (function(){
 'use strict';
-const T=THREE,PI=Math.PI,IW=IgelWelt,IM=IgelModelle,GM=GolfModelle,K=TurmsturzKern,{hex,BAU,EIS,Teile,splitter,wuerfel}=IM,{O,sst}=IW;
+const T=THREE,PI=Math.PI,IW=IgelWelt,IM=IgelModelle,GM=GolfModelle,K=TurmsturzKern,{hex,stoff,Teile,splitter,wuerfel}=IM,{O,sst}=IW;
 const V=(a,b,c)=>new T.Vector3(a,b,c),_m=new T.Matrix4(),_q=new T.Quaternion(),_q2=new T.Quaternion(),_p=V(0,0,0),_s=V(1,1,1),_v=V(0,0,0),NULL=new T.Matrix4().makeScale(0,0,0);
 const mix=(a,b,t)=>a+(b-a)*t,GOLD=hex(0xffd04a),CREME=hex(0xfff3cf),STAUB=hex(0xe6d8bd),STEINST=hex(0xc9c5bd),RAUCH=hex(0x5d4a3c),GLUT=hex(0xffa23a),EISF=hex(0xd8f3ff),SCHNEE=hex(0xf4faff);
 const KATZ=13.9; // Standort des Katapults
 
+// ==================== Werkstoffe ====================
+// Grundlage ist der Werkstoff der Igelschleuder; dazu kommen Farbunterschiede von Klotz zu Klotz, spürbare Oberfläche und Schatten am Boden.
+// Arten wie dort (0 Holz, 1 Stein, 2 Glas, 6 Eisen, 7 Lack) und neu: 10 Dachziegel, 11 warmes Fensterlicht, 12 dunkle Öffnung, 13 Fahnentuch
+const uni={uDach:{value:hex(0xb8402a)},uTuch:{value:hex(0xe0a020)},uStein:{value:hex(0xe2c795)},uZeit:{value:0}};
+const FARB2=`{float a=vT.x,z=fract(vZ.y*7.31+vT.y*3.7);vec3 q=vG,c=diffuseColor.rgb;
+ if(a>.5&&a<1.5){float n1=texture2D(uK,q.xy*.23+q.z*.31).g,n2=texture2D(uK,q.zy*.8+q.x*.7).r,n3=texture2D(uK,q.xz*.11+q.y*.17).b;c=uStein*mix(.74,1.12,smoothstep(.15,.85,n1*.5+n3*.5));c*=.88+.24*n2;c=mix(c,c*vec3(1.12,.96,.80),z*.55);c=mix(c,vec3(.33,.42,.20)*(.7+.6*n2),smoothstep(.60,.80,n3+.16*(1.-smoothstep(0.,1.6,vWY)))*.55);c*=vT.y;}
+ else if(a<.5){c=mix(c,c*vec3(1.15,.92,.72),z*.6)*(.92+.2*fract(z*5.3));}
+ else if(a>1.5&&a<2.5){vec3 t=z<.34?vec3(.98,.66,.20):z<.67?vec3(.25,.72,.72):vec3(.86,.36,.42);float n=texture2D(uK,q.xy*.35+q.z*.2).b;c=mix(t,vec3(1.),.05+.22*n);}
+ else if(a>9.5&&a<10.5){float n=texture2D(uK,q.xy*.9+q.z).g;c=uDach*(.72+.5*n)*vT.y;}
+ else if(a>10.5&&a<11.5)c=vec3(1.,.72,.28);
+ else if(a>11.5&&a<12.5)c=vec3(.10,.075,.06);
+ else if(a>12.5&&a<13.5)c=uTuch*vT.y;
+ c*=mix(.55,1.,smoothstep(-.05,.75,vWY));diffuseColor.rgb=c;}`;
+// Relief: dieselbe Körnung kippt die Fläche ein wenig, so greift das Licht in Fugen und Maserung
+const RELIEF=`#include <normal_fragment_maps>
+{float a=vT.x;vec3 q=vG;float h=0.,st=0.;if(a<.5){h=texture2D(uK,vec2(q.x*.16,(q.y+q.z*1.31)*1.5)).g*.6+texture2D(uK,vec2(q.x*.3,(q.y-q.z)*3.1)).r*.4;st=.030;}
+ else if(a<1.5){h=texture2D(uK,q.xy*.42+q.z*.37).g*.55+texture2D(uK,q.zy*.9+q.x*.8).r*.3+texture2D(uK,q.xz*.22).b*.5;st=.05;}
+ else if(a>9.5&&a<10.5){h=texture2D(uK,q.xy*.9+q.z).g;st=.03;}
+ if(st>0.){vec3 p=-vViewPosition,dx=dFdx(p),dy=dFdy(p);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float de=dot(dx,r1);vec3 g=sign(de)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(de)*normal-st*g);}}`;
+function werkstoff(o,k){const m=stoff(o),alt=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{alt(s,r);Object.assign(s.uniforms,uni);s.fragmentShader=s.fragmentShader.replace('uniform sampler2D uK;','uniform sampler2D uK;uniform vec3 uDach,uTuch,uStein;').replace(' diffuseColor.rgb=c;}',' diffuseColor.rgb=c;}'+FARB2).replace('#include <normal_fragment_maps>',RELIEF).replace('#include <opaque_fragment>','if(vT.x>10.5&&vT.x<11.5)outgoingLight=diffuseColor.rgb*1.15;\n#include <opaque_fragment>')};if(k===3){const v=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{v(s,r);s.fragmentShader=s.fragmentShader.replace('c*=mix(.55,1.,smoothstep(-.05,.75,vWY));','')}}m.customProgramCacheKey=()=>'turmbau'+k;return m}
+const BAU=werkstoff({},0),EIS=werkstoff({transparent:true,opacity:1},1),BODEN=werkstoff({},3);
+
 // ==================== Klötze ====================
 // Faser läuft entlang der längsten Kante: gebaut wird liegend entlang x und dann gedreht
-function klotz(m,w,h,d,a){const t=new Teile(),R=wuerfel(1+Math.round(w*97+h*13+d*31)),f=.988;
+// z = Zier: 'tor', 'fenster', 'zinne', 'fahne'. Nur Aussehen, die Rechnung kennt sie nicht
+function klotz(m,w,h,d,a,z){const t=new Teile(),R=wuerfel(1+Math.round(w*97+h*13+d*31)),f=.985;
+ const kasten=(l,k,b,art,o)=>{const g=new T.BoxGeometry(l,k,b);return t.add(g,art,Object.assign({ohne:1},o))};
  if(a==='fass'){fassTeile(t,w/2,h);return t.fertig()}
- if(a==='dach'){const g=new T.ConeGeometry(w/Math.SQRT2,h,4,3).toNonIndexed();g.rotateY(PI/4);g.computeVertexNormals();t.add(g,7,{ohne:1,streu:0});
-  for(let i=0;i<4;i++){const c=PI/4+i*PI/2,x=Math.cos(c)*w/Math.SQRT2,z=Math.sin(c)*w/Math.SQRT2,l=Math.hypot(w/Math.SQRT2,h),q=new T.CylinderGeometry(.045,.045,l,6);q.rotateZ(PI/2);const dir=V(x,-h,z).normalize(),e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(1,0,0),dir),'YXZ');t.add(q,7,{x:x/2,z:z/2,rx:e.x,ry:e.y,rz:e.z,ohne:1,hell:.72,streu:0})}
-  t.box(w*1.02,.09,w*1.02,7,{y:-h/2+.045,ohne:1,hell:.7,r:.3});t.add(new T.SphereGeometry(.12,12,8),8,{y:h/2,ohne:1});return t.fertig()}
+ if(a==='dach'){dachTeile(t,w,h,R);return t.fertig()}
  if(a==='fluegel'){for(const r of[0,1])t.box(w,.16,.1,0,{rz:r*PI/2,z:.02*r,r:.2,hell:.8});
-  for(let i=0;i<4;i++){const c=i*PI/2,mm=new T.Matrix4().makeRotationZ(c);const s=new Teile();for(let k=0;k<6;k++)s.box(.5,.07,.05,0,{x:.75+k*.3,y:.22,rz:PI/2,ohne:1,hell:1.05});s.box(1.75,.07,.05,0,{x:1.5,y:.45,ohne:1});for(const q of s.l){q.applyMatrix4(mm);t.l.push(q)}}
+  for(let i=0;i<4;i++){const mm=new T.Matrix4().makeRotationZ(i*PI/2);const s=new Teile();for(let k=0;k<6;k++)s.box(.5,.07,.05,0,{x:.75+k*.3,y:.22,rz:PI/2,ohne:1,hell:1.05});s.box(1.75,.07,.05,0,{x:1.5,y:.45,ohne:1});const tu=new T.BoxGeometry(1.6,.42,.02);s.add(tu,13,{x:1.5,y:.23,z:-.02,ohne:1,hell:1.1});for(const q of s.l){q.applyMatrix4(mm);t.l.push(q)}}
   const n=new T.CylinderGeometry(.2,.2,.3,14);n.rotateX(PI/2);t.add(n,6,{ohne:1});return t.fertig()}
- if(m==='glas'){t.box(w*f,h*f,d*f,2,{r:.09,ohne:1});return t.fertig()}
- if(m==='stein'){const L=Math.max(w,h,d);if(L>2&&h<.5){const n=Math.max(2,Math.round(w/1.1)),b=w*f/n;t.box(w*.97,h*.9,d*.96,1,{hell:.5,r:.05,ohne:1});for(let i=0;i<n;i++)t.box(b*.975,h*f,d*f,1,{x:(i-(n-1)/2)*b,r:.12,ohne:1,hell:R.z(.92,1.12)});return t.fertig()}
-  t.box(w*f,h*f,d*f,1,{r:.12,ohne:1,hell:1.05});return t.fertig()}
+ if(m==='glas'){ // Buntglas in Bleifassung
+  t.box(w*f*.94,h*f*.96,d*f*.94,2,{r:.05,ohne:1});const b=Math.min(.09,Math.min(w,h,d)*.2);for(const x of[-1,1])for(const q of[-1,1]){kasten(b,h*f,b,6,{x:x*(w*f-b)/2,z:q*(d*f-b)/2,hell:1.7});kasten(w*f,b,b,6,{y:x*(h*f-b)/2,z:q*(d*f-b)/2,hell:1.7});kasten(b,b,d*f,6,{x:x*(w*f-b)/2,y:q*(h*f-b)/2,hell:1.7})}
+  const n=Math.round(Math.max(w,h)/.5);for(let i=1;i<n;i++)for(const q of[-1,1])w>h?kasten(b*.6,h*f,b*.5,6,{x:(i/n-.5)*w,z:q*(d*f*.94)/2,hell:1.7}):kasten(w*f,b*.6,b*.5,6,{y:(i/n-.5)*h,z:q*(d*f*.94)/2,hell:1.7});return t.fertig()}
+ if(m==='stein'){
+  if(h<=.46&&w>1){ // Deckplatte mit vorspringendem Rand
+   const n=Math.max(2,Math.round(w/.95)),b=w*f/n;kasten(w*.96,h*.86,d*.95,1,{hell:.5});for(let i=0;i<n;i++)t.box(b*.972,h*f,d*f,1,{x:(i-(n-1)/2)*b,r:.2,ohne:1,hell:R.z(.9,1.12)});return t.fertig()}
+  // Mauerstein: innen Mörtel, außen behauene Quader in wechselnder Breite
+  const lx=w>=d,L=lx?w:d,B=lx?d:w,ry=lx?0:PI/2;kasten(w*.965,h*.965,d*.965,1,{hell:.46});let n=Math.max(1,Math.round(L/(h*1.25)));const G=[];let su=0;for(let i=0;i<n;i++){const g=R.z(.8,1.25);G.push(g);su+=g}let x=-L/2;
+  for(let i=0;i<n;i++){const b=G[i]/su*L;const two=h>.6&&b>.5&&R()<.3;for(const[y,hh]of two?[[-h/4,h/2],[h/4,h/2]]:[[0,h]]){const cx=x+b/2;t.box(b*f-.022,hh*f-.018,B*(1+.014*R()),1,{ry,x:lx?cx:0,z:lx?0:-cx,y,r:.12,ohne:1,hell:R.z(.86,1.16)})}x+=b}
+  if(z==='zinne'){const k=Math.max(1,Math.round(L/.62));for(let i=0;i<k;i++){const cx=((i+.5)/k-.5)*L;t.box(L/k*.56,.3,B*1.02,1,{ry,x:lx?cx:0,z:lx?0:-cx,y:h/2+.14,r:.14,ohne:1,hell:R.z(.95,1.12)})}}
+  if(z==='fenster')fenster(t,0,0,d/2,.3,Math.min(.52,h*.8));
+  return t.fertig()}
  // Holz
- const mn=Math.min(w,h,d),mx=Math.max(w,h,d);
- if(mx/mn<1.5&&mn>.7){const b=w*.16,D=.05;t.box(w*.93,h*.93,d*.93,0,{r:.04,hell:.74,ohne:1});
-  for(let s=0;s<4;s++){const ry=s*PI/2,br=s%2?d:w,ti=(s%2?w:d)/2-.022,sx=Math.sin(ry),cz=Math.cos(ry);const leg=(l,x,y,rz,hl)=>t.box(l,b,D,0,{ry,rz,x:sx*ti+cz*x,z:cz*ti-sx*x,y,hell:hl,ohne:1});
-   for(const q of[-1,1]){leg(br*f,0,q*(h*f-b)/2,0,1.12);leg(h*f-2*b,q*(br*f-b)/2,0,PI/2,1.05)}leg(Math.hypot(br-2*b,h-2*b)*.98,0,0,Math.atan2(h,br)*(s%2?1:-1),.95)}
+ const mn=Math.min(w,h,d),mx=Math.max(w,h,d),nagel=(x,y,zz,r)=>{const g=new T.SphereGeometry(r||.035,6,4);t.add(g,6,{x,y,z:zz,ohne:1,hell:2})};
+ if(mx/mn<1.5&&mn>.7){const b=w*.16,D=.05;t.box(w*.93,h*.93,d*.93,0,{r:.04,hell:.62,ohne:1});
+  for(let s=0;s<4;s++){const ry=s*PI/2,br=s%2?d:w,ti=(s%2?w:d)/2-.022,sx=Math.sin(ry),cz=Math.cos(ry);const leg=(l,x,y,rz,hl,k)=>t.box(l,b*(k||1),D,0,{ry,rz,x:sx*ti+cz*x,z:cz*ti-sx*x,y,hell:hl,ohne:1});
+   for(const q of[-1,1]){leg(br*f,0,q*(h*f-b)/2,0,1.16);leg(h*f-2*b,q*(br*f-b)/2,0,PI/2,1.05)}leg(Math.hypot(br-2*b,h-2*b)*.98,0,0,Math.atan2(h,br)*(s%2?1:-1),.95)
+   // Eisenwinkel und Nägel an den Ecken
+   for(const q of[-1,1])for(const e of[-1,1]){const X=q*(br*f/2-b*.62),Y=e*(h*f/2-b*.62);t.box(b*1.5,b*1.5,.03,6,{ry,x:sx*(ti+.026)+cz*X,z:cz*(ti+.026)-sx*X,y:Y,r:.3,ohne:1,hell:1.5});const g=new T.SphereGeometry(.035,6,4);t.add(g,6,{x:sx*(ti+.05)+cz*X,z:cz*(ti+.05)-sx*X,y:Y,ohne:1,hell:2.6})}}
   for(let i=0;i<4;i++)t.box(w*f,.05,d/4*.94,0,{y:h/2-.022,z:(i-1.5)*d/4,hell:1.08,ohne:1,r:.3});return t.fertig()}
- if(h===mn&&d>.8&&w>.8){const n=Math.max(2,Math.round(d/.55)),lx=w>=d;for(let i=0;i<n;i++){if(lx)t.box(w*f,h*(.95+.04*(i%2)),d/n*.955,0,{z:(i-(n-1)/2)*d/n,r:.12,hell:1+.08*(i%2)});else t.box(d*f,h*(.95+.04*(i%2)),w/n*.955,0,{ry:PI/2,x:(i-(n-1)/2)*w/n,r:.12,hell:1+.08*(i%2)})}return t.fertig()}
- if(h===mx)t.box(h*f,w*f,d*f,0,{rz:PI/2,r:.12});else if(d===mx)t.box(d*f,h*f,w*f,0,{ry:PI/2,r:.12});else t.box(w*f,h*f,d*f,0,{r:.12});return t.fertig()}
+ if(h===mn&&d>.8&&w>.8){ // Bohlendecke auf zwei Trägern
+  const lx=w>=d,L=lx?w:d,B=lx?d:w,n=Math.max(4,Math.round(L/.34));for(let i=0;i<n;i++){const x=(i-(n-1)/2)*L*f/n;t.box(B*f*R.z(.975,1.01),h*.44,L/n*.93,0,{ry:lx?PI/2:0,x:lx?x:0,z:lx?0:x,y:h*.27,r:.16,hell:R.z(.92,1.16)})}
+  for(const s of[-1,1]){t.box(L*f,h*.56,Math.min(.26,B*.2),0,{ry:lx?0:PI/2,z:lx?s*(B*f/2-.13):0,x:lx?0:s*(B*f/2-.13),y:-h*.22,r:.14,hell:.82});for(const e of[-1,1]){const X=e*(L*f/2-.2),Z=s*(B*f/2+.004);t.box(.09,h*.6,.03,6,{ry:lx?0:PI/2,x:lx?X:Z,z:lx?Z:X,y:-h*.2,ohne:1,hell:1.5});if(lx)nagel(X,-h*.2,Z+.02)}}return t.fertig()}
+ // Pfosten und Balken mit Eisenbändern
+ const L=mx,o=h===mx?{rz:PI/2}:d===mx?{ry:PI/2}:{},A=h===mx?w:h,C=h===mx?d:d===mx?w:d;t.box(L*f,A*f,C*f,0,Object.assign({r:.13},o));
+ for(const e of[-1,1]){const x=e*(L/2-Math.min(.2,L*.14));t.box(.1,A*1.035,C*1.035,6,Object.assign({ohne:1,r:.1,hell:1.45,x:h===mx?0:d===mx?0:x,y:h===mx?x:0,z:d===mx?x:0},o));if(h===mx)nagel(0,x,C/2+.02);else if(w===mx)nagel(x,0,C/2+.02)}
+ return t.fertig()}
+// Rundbogenfenster mit Licht dahinter
+function fenster(t,x,y,z,w,h){const bogen=(b,k,e)=>{const s=new T.Shape(),r=b/2;s.moveTo(-r,-k/2);s.lineTo(r,-k/2);s.lineTo(r,k/2-r);s.absarc(0,k/2-r,r,0,PI,false);s.lineTo(-r,-k/2);return new T.ExtrudeGeometry(s,{depth:e,bevelEnabled:false,curveSegments:8})};
+ t.add(bogen(w+.16,h+.12,.05),1,{x,y:y+.01,z:z-.012,ohne:1,hell:1.25});t.add(bogen(w,h-.06,.02),11,{x,y:y-.02,z:z+.03,ohne:1});t.add(new T.BoxGeometry(.035,h-.08,.03),12,{x,y:y-.02,z:z+.05,ohne:1});t.add(new T.BoxGeometry(w,.035,.03),12,{x,y:y-.02,z:z+.05,ohne:1})}
+// Ziegeldach: Reihen einzelner Ziegel auf vier Flächen, Firstkugel und Fahne
+function dachTeile(t,w,h,R){const r=w/Math.SQRT2,g=new T.ConeGeometry(r*.96,h*.97,4,1).toNonIndexed();g.rotateY(PI/4);g.computeVertexNormals();t.add(g,10,{ohne:1,hell:.5,y:-.02});
+ const n=Math.max(4,Math.round(Math.hypot(w/2,h)/.27)),nei=Math.atan2(h,w/2);for(let s=0;s<4;s++){const e=new T.Matrix4().makeRotationY(s*PI/2),q=new Teile();for(let i=0;i<n;i++){const u=(i+.5)/n,b=w*(1-u)*1.02,k=Math.max(1,Math.round(b/.27)),y=-h/2+u*h,zz=w/2*(1-u);for(let j=0;j<k;j++){const x=((j+.5+(i%2?.0:.0))/k-.5)*b;q.add(new T.BoxGeometry(b/k*.93,Math.hypot(w/2,h)/n*1.28,.055),10,{x,y,z:zz+.03,rx:-(PI/2-nei)+.09,ohne:1,hell:R.z(.8,1.28)})}}for(const l of q.l){l.applyMatrix4(e);t.l.push(l)}}
+ for(let i=0;i<4;i++){const c=PI/4+i*PI/2,x=Math.cos(c)*r,z=Math.sin(c)*r,l=Math.hypot(r,h),q=new T.CylinderGeometry(.055,.055,l*1.01,7);q.rotateZ(PI/2);const e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(1,0,0),V(x,-h,z).normalize()),'YXZ');t.add(q,10,{x:x/2,z:z/2,y:.03,rx:e.x,ry:e.y,rz:e.z,ohne:1,hell:.75})}
+ t.box(w*1.05,.1,w*1.05,0,{y:-h/2+.05,ohne:1,hell:.7,r:.3});const st=new T.CylinderGeometry(.025,.03,.62,7);t.add(st,6,{y:h/2+.26,ohne:1,hell:1.6});t.add(new T.SphereGeometry(.09,12,8),8,{y:h/2+.02,ohne:1});t.add(new T.SphereGeometry(.05,8,6),8,{y:h/2+.58,ohne:1});
+ const p=[],N=6;for(let i=0;i<N;i++){const a=i/N,b=(i+1)/N,za=Math.sin(a*5)*.06*a,zb=Math.sin(b*5)*.06*b,ha=.15*(1-a*.92),hb=.15*(1-b*.92),X=.62;p.push(a*X,ha,za,a*X,-ha,za,b*X,hb,zb,b*X,hb,zb,a*X,-ha,za,b*X,-hb,zb)}const f=new T.BufferGeometry();f.setAttribute('position',new T.Float32BufferAttribute(p,3));f.computeVertexNormals();t.add(f,13,{x:.02,y:h/2+.42,ohne:1});const f2=f.clone();{const P=f2.attributes.position,Q=f2.attributes.normal;for(let i=0;i<P.count;i+=3){for(let k=0;k<3;k++){const a=P.getComponent(i+1,k);P.setComponent(i+1,k,P.getComponent(i+2,k));P.setComponent(i+2,k,a)}}for(let i=0;i<Q.count;i++)Q.setXYZ(i,-Q.getX(i),-Q.getY(i),-Q.getZ(i))}t.add(f2,13,{x:.02,y:h/2+.42,z:-.004,ohne:1})}
+// Welche Zier ein Klotz trägt, ergibt sich aus seinem Platz im Bau
+function zier(D){for(const u of D){if(u.m!=='stein'||u.a!=='box'||u.h<.5)continue;const auf=D.some(o=>o!==u&&o.y-o.h/2>u.y&&o.y-o.h/2<u.y+u.h/2+.2&&Math.abs(o.x-u.x)<(o.w+u.w)/2-.1&&Math.abs(o.z-u.z)<(o.d+u.d)/2-.1),vorn=!D.some(o=>o!==u&&o.a==='box'&&Math.abs(o.y-u.y)<.2&&o.z>u.z+.1&&Math.abs(o.x-u.x)<(o.w+u.w)/2-.1);
+  if(!auf)u.z0='zinne';else if(vorn&&u.w>.95&&u.d<1&&u.y>1&&Math.round(u.y/u.h)%3===2)u.z0='fenster'}}
 function fassTeile(t,r,h){const L=[];for(let i=0;i<=8;i++){const y=i/8-.5;L.push(new T.Vector2(r*(1-.2*4*y*y*.7),y*h))}const g=new T.LatheGeometry([new T.Vector2(0,-h/2),...L,new T.Vector2(0,h/2)],18);t.add(g,7,{ohne:1,streu:0});
- for(const y of[-.36,-.12,.12,.36]){const q=r*(1-.56*y*y*4*.25*4*.25)+.004,k=new T.CylinderGeometry(q,q,.07,18,1,true);t.add(k,6,{y:y*h,ohne:1})}
+ for(const y of[-.36,-.12,.12,.36]){const q=r*(1-.56*y*y)+.012,k=new T.CylinderGeometry(q,q,.07,18,1,true);t.add(k,6,{y:y*h,ohne:1})}
  for(let s=0;s<3;s++){const sh=new T.Shape();for(let i=0;i<16;i++){const w=i/16*PI*2,q=i%2?.1:.2;i?sh.lineTo(Math.cos(w)*q,Math.sin(w)*q):sh.moveTo(q,0)}const k=new T.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:false}),w=s*PI*2/3;t.add(k,8,{ohne:1,ry:w,x:Math.sin(w)*r*.98,z:Math.cos(w)*r*.98})}
  t.stamm(.22,.025,4,{rz:1.2,y:h/2+.07,x:.03,ohne:1})}
 
@@ -49,7 +99,13 @@ function katapult(){const G=new T.Group(),t=new Teile();
  t.box(1.5,.24,.24,0,{y:2.05,z:-.44,r:.14});const p=new T.CylinderGeometry(.22,.22,.62,14);p.rotateZ(PI/2);t.add(p,5,{y:2.05,z:-.44,ohne:1,hell:1.3});
  // Seilbündel am Drehpunkt
  for(let i=0;i<7;i++){const r=new T.TorusGeometry(.2,.045,6,16);r.rotateY(PI/2);t.add(r,4,{x:(i-3)*.085,y:DREH,ohne:1})}for(const s of[-1,1]){const n=new T.CylinderGeometry(.27,.27,.14,14);n.rotateZ(PI/2);t.add(n,6,{x:s*.42,y:DREH,ohne:1,hell:1.3})}
+ // Beschläge, Winde am Heck und Wimpel an den Böcken
+ for(const s of[-1,1]){for(const z of[-1.38,-.55,.55,1.38]){t.box(.3,.34,.05,6,{ry:PI/2,x:s*.7,y:.52,z,r:.2,ohne:1,hell:1.5});for(const q of[-1,1])t.add(new T.SphereGeometry(.035,6,5),6,{x:s*.735,y:.52+q*.1,z,ohne:1,hell:2.4})}
+  t.box(.3,.34,.27,6,{x:s*.56,y:2.04,z:-.43,r:.16,ohne:1,hell:1.4});t.add(new T.SphereGeometry(.1,10,8),8,{x:s*.56,y:2.27,z:-.43,ohne:1});t.box(.16,.62,.26,0,{x:s*.56,y:.92,z:1.22,r:.12,hell:.95})}
  const b=new T.Mesh(t.fertig(),BAU);b.castShadow=b.receiveShadow=true;G.add(b);
+ const W=new Teile(),tr=new T.CylinderGeometry(.13,.13,.98,14);tr.rotateZ(PI/2);W.add(tr,0,{mitte:1,hell:.85});for(let i=0;i<5;i++){const r=new T.TorusGeometry(.145,.032,6,14);r.rotateY(PI/2);W.add(r,4,{x:(i-2)*.066,ohne:1})}for(const s of[-1,1]){W.box(.06,.62,.07,6,{x:s*.7,ohne:1,hell:1.6});W.box(.06,.07,.62,6,{x:s*.7,ohne:1,hell:1.6});const n=new T.CylinderGeometry(.07,.07,.44,10);n.rotateZ(PI/2);W.add(n,6,{x:s*.58,ohne:1,hell:1.3})}
+ const wi=G.winde=new T.Mesh(W.fertig(),BAU);wi.position.set(0,1.1,1.22);wi.castShadow=true;G.add(wi);
+ const sg=new T.CylinderGeometry(1,1,1,8,1);sg.rotateZ(PI/2);G.seil=new T.Mesh(new Teile().add(sg,4,{ohne:1,mitte:1,streu:0,hell:1.1}).fertig(),BAU);G.seil.castShadow=true;G.add(G.seil);
  const A=new T.Group();A.position.y=DREH;const u=new Teile();u.box(ARM+.25,.2,.24,0,{rz:PI/2,y:ARM/2-.1,r:.2,hell:1.12});for(const y of[.55,1.2])for(const d of[-.05,.05])u.box(.08,.25,.29,4,{rz:PI/2,y:y+d,r:.4,ohne:1});
  // Löffel
  const l=[];for(let i=0;i<=7;i++){const w=i/7*1.45;l.push(new T.Vector2(Math.sin(w)*.5,-Math.cos(w)*.5))}for(let i=7;i>=0;i--){const w=i/7*1.45;l.push(new T.Vector2(Math.sin(w)*.42,-Math.cos(w)*.42+.02))}const c=new T.LatheGeometry(l,20);c.rotateX(-PI/2);u.add(c,0,{y:ARM+.32,z:-.34,ohne:1,hell:.92,mitte:1});const ri=new T.TorusGeometry(.48,.05,6,22);u.add(ri,6,{y:ARM+.32,z:-.4,ohne:1,hell:1.4});
@@ -62,11 +118,13 @@ class Welt extends IW.Welt{
   R.sz.traverse(m=>{const g=m.geometry;if(m.isMesh&&g&&g.attributes.tv&&!m.isInstancedMesh){const p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getZ(i)>-8)p.setY(i,0);g.computeVertexNormals()}});
   const c=R.so.shadow.camera;c.left=-9;c.right=9;c.bottom=-17;c.top=10;c.updateProjectionMatrix();return R}
  baue(L,sim){this.weg(this.spiel);const R=this.spiel=this.raumT(L.sc,-6,6,L.n%97),sz=R.sz;R.L=L;R.sim=sim;
-  const gr=R.gruppen={};for(const u of sim.D){const k=[u.m,u.a,u.w.toFixed(2),u.h.toFixed(2),u.d.toFixed(2)].join(),g=gr[k]=gr[k]||{l:[],u};u.gi=g.l.length;g.l.push(u)}
-  for(const k in gr){const g=gr[k],o=g.u,q=klotz(o.m,o.w,o.h,o.d,o.a);q.setAttribute('zu',new T.InstancedBufferAttribute(new Float32Array(g.l.length*2).map((_,j)=>j%2?(j*.37)%1:0),2));const n=g.netz=new T.InstancedMesh(q,o.m==='glas'?EIS:BAU,g.l.length);n.castShadow=n.receiveShadow=true;n.frustumCulled=false;if(o.m==='glas')n.renderOrder=2;sz.add(n);R.weg.push(q)}
+  zier(sim.D);const gr=R.gruppen={};for(const u of sim.D){const k=[u.m,u.a,u.w.toFixed(2),u.h.toFixed(2),u.d.toFixed(2),u.z0].join(),g=gr[k]=gr[k]||{l:[],u};u.gi=g.l.length;g.l.push(u)}
+  for(const k in gr){const g=gr[k],o=g.u,q=klotz(o.m,o.w,o.h,o.d,o.a,o.z0);q.setAttribute('zu',new T.InstancedBufferAttribute(new Float32Array(g.l.length*2).map((_,j)=>j%2?(j*.317+o.w*3.1+o.h)%1:0),2));const n=g.netz=new T.InstancedMesh(q,o.m==='glas'?EIS:BAU,g.l.length);n.castShadow=n.receiveShadow=true;n.frustumCulled=false;if(o.m==='glas')n.renderOrder=2;sz.add(n);R.weg.push(q)}
   R.kat=katapult();R.kat.position.set(0,0,KATZ);sz.add(R.kat);R.kat.traverse(m=>m.geometry&&R.weg.push(m.geometry));R.arm=1.05;R.armV=0;R.kug=new Map();
   // Ziel: rotes Seil mit Wimpeln rund um den Turm
-  this.seil(R,L);
+  this.seil(R,L);this.lager(R,L);
+  // Platz für dichten Staub
+  R.sz.remove(R.staub.m);R.staub=new R.staub.constructor(sz,560,{});this.stoss=0;
   R.br={};for(const m of['holz','stein','eis']){const q=splitter[m](),n=110,i=new T.InstancedMesh(q,m==='eis'?EIS:BAU,n);q.setAttribute('zu',new T.InstancedBufferAttribute(new Float32Array(n*2).map((_,j)=>j%2?Math.random():0),2));i.castShadow=true;i.frustumCulled=false;i.count=0;sz.add(i);R.br[m]={i,l:[]};R.weg.push(q)}
   const kg=new T.SphereGeometry(1,24,16);R.knall=new T.Mesh(kg,new T.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));R.knall.visible=false;sz.add(R.knall);R.weg.push(kg,R.knall.material);
   R.nah=0;this.sofort=true;return R}
@@ -77,15 +135,26 @@ class Welt extends IW.Welt{
   for(const[a,b,c,d]of E){const l=Math.hypot(c-a,d-b),s=new T.CylinderGeometry(.05,.05,l,8);s.rotateZ(PI/2);const n=new T.Mesh(s,mt);n.position.set((a+c)/2,h,(b+d)/2);n.rotation.y=Math.abs(d-b)>.01?PI/2:0;n.castShadow=true;G.add(n);R.weg.push(s);
    const k=Math.max(2,Math.round(l/.62));for(let i=0;i<k;i++){const u=(i+.5)/k,x=mix(a,c,u),z=mix(b,d,u),dx=(c-a)/l*.2,dz=(d-b)/l*.2;P.push(x-dx,h,z-dz,x+dx,h,z+dz,x,h-.42,z)}}
   const w=new T.BufferGeometry();w.setAttribute('position',new T.Float32BufferAttribute(P,3));w.computeVertexNormals();const n=new T.Mesh(w,mt);G.add(n);R.weg.push(w);R.sz.add(G);R.wimpel=w;R.wimpel0=Float32Array.from(P)}
+ // Gepflasterter Platz unter dem Turm, dahinter Palisade, Zelte und Vorräte
+ lager(R,L){const sz=R.sz,X=Math.max(2.2,L.bx+.9),Z1=L.bz+1.1,Z0=Math.min(-1.8,L.bh-1.1),RD=wuerfel(L.n*3+5);uni.uDach.value.setHex([0xc2432a,0x2f7f86,0xb4502c,0x3f6fa8,0x8c3560,0xb8402a][L.w]);uni.uTuch.value.setHex([0xf0b32a,0xf0b32a,0xe9e2cf,0xe2483d,0xf0b32a,0x3f8fd6][L.w]);uni.uStein.value.setHex([0xe2c795,0xe6d4b4,0xcfc3b0,0xdcbc8c,0xd9c0a4,0xddc9a4][L.w]);
+  const st=[],t=new Teile();for(let z=Z0;z<Z1;z+=.52)for(let x=-X;x<X;x+=.62){const a=x/X,b=(z-(Z0+Z1)/2)/((Z1-Z0)/2);if(a*a*a*a+b*b*b*b>.8+RD()*.35)continue;st.push([x+RD.z(-.07,.07)+(Math.round(z/.52)%2)*.3,z+RD.z(-.05,.05),RD.z(.8,1.1),RD.z(-.25,.25)])}
+  const g=new Teile().box(.58,.16,.48,1,{r:.4,ohne:1,hell:.82}).fertig();g.setAttribute('zu',new T.InstancedBufferAttribute(new Float32Array(st.length*2).map((_,j)=>j%2?RD():0),2));const p=new T.InstancedMesh(g,BODEN,st.length);st.forEach(([x,z,k,w],i)=>p.setMatrixAt(i,_m.compose(_p.set(x,-.062,z),_q.setFromAxisAngle(V(0,1,0),w),_s.set(k,1,k))));p.receiveShadow=true;p.frustumCulled=false;sz.add(p);R.weg.push(g);
+  // Palisade im Bogen
+  for(let i=0;i<46;i++){const w=(i/45-.5)*2.1,x=Math.sin(w)*13.5,z=2.4-Math.cos(w)*12.4;if(Math.abs(x)<1.2)continue;const h=RD.z(1.35,1.75),q=new T.CylinderGeometry(.17,.19,h,8);q.rotateZ(PI/2);t.add(q,3,{rz:PI/2,x,y:h/2-.1,z,mitte:1,hell:1.5});const k=new T.ConeGeometry(.17,.34,8);t.add(k,0,{x,y:h+.06,z,ohne:1,hell:1.15})}
+  // Zelte mit Wimpel
+  for(const s of[-1,1]){const x=s*(X+2.5),z=-4.6;const k=new T.ConeGeometry(1.35,1.15,10,1,true).toNonIndexed();k.computeVertexNormals();t.add(k,10,{x,y:2,z,ohne:1});const m=new T.CylinderGeometry(1.12,1.2,1.5,10,1,true).toNonIndexed();m.computeVertexNormals();t.add(m,13,{x,y:.72,z,ohne:1});for(let i=0;i<10;i++){const w=i/10*PI*2;t.add(new T.BoxGeometry(.34,.24,.03),13,{x:x+Math.sin(w)*1.3,z:z+Math.cos(w)*1.3,y:1.36,ry:w,ohne:1,hell:1.1})}t.add(new T.BoxGeometry(.6,1.15,.04),12,{x:x-s*.45,y:.56,z:z+1.1,ry:-s*.38,ohne:1});t.add(new T.CylinderGeometry(.03,.03,.7,6),0,{x,y:2.85,z,ohne:1});t.add(new T.SphereGeometry(.07,8,6),8,{x,y:3.2,z,ohne:1})}
+  // Vorräte neben dem Katapult
+  for(const[x,y,z,r]of[[-2.05,.3,12.1,.34],[-1.45,.28,11.7,.3],[-1.8,.72,11.95,.27]])t.add(kugelG('stein').clone().scale(r,r,r),1,{x,y,z,ohne:1});{const f=new Teile();fassTeile(f,.42,1);for(const q of f.l)q.applyMatrix4(new T.Matrix4().makeTranslation(2,.5,11.8));t.l.push(...f.l)}
+  const mm=new T.Mesh(t.fertig(),BAU);mm.castShadow=mm.receiveShadow=true;sz.add(mm);R.weg.push(mm.geometry)}
  // Splitter im Raum: u = zerstörter Klotz
  splittern(u,n,f){const R=this.spiel,B=R.br[u.m==='glas'?'eis':u.m==='stein'?'stein':'holz'],r=Math.random,l=u.b?_q.set(u.q[0],u.q[1],u.q[2],u.q[3]):_q.identity(),k=u.v||[0,0,0];for(let i=0;i<n;i++){if(B.l.length>=110)B.l.shift();_v.set((r()-.5)*(u.w||.4),(r()-.5)*(u.h||.4),(r()-.5)*(u.d||.4)).applyQuaternion(l);const a=r()*7,v=(1+r()*4)*f;B.l.push({x:u.x+_v.x,y:u.y+_v.y,z:u.z+_v.z,vx:Math.cos(a)*v+k[0]*.25,vy:1.5+r()*3.5*f,vz:Math.sin(a)*v+k[2]*.25,g:f>.8?.14+r()*.3:.05+r()*.1,ax:V(r()-.5,r()-.5,r()-.5).normalize(),w:r()*6,vw:(r()-.5)*18,t:0,l:1.4+r()*1})}}
- staub(x,y,z,r,o){o=o||{};const R=this.spiel;if(R.teile.length>250)return;const n=o.n||4;for(let i=0;i<n;i++){const a=Math.random()*7,v=(o.v||1)*(.5+Math.random());R.teile.push({k:0,x:x+Math.cos(a)*r*.5,y:Math.max(.15,y+(Math.random()-.5)*r*.5),z:z+Math.sin(a)*r*.5,vx:Math.cos(a)*v,vy:.3+Math.random()*.7+(o.vy||0),vz:Math.sin(a)*v,s:r*(.6+Math.random()*.6),f:o.f||(R.A.schnee?SCHNEE:STAUB),a:o.a||.55,w:Math.random()*6,t:0,l:(o.l||.8)+Math.random()*.7})}}
+ staub(x,y,z,r,o){o=o||{};const R=this.spiel;if(R.teile.length>470)return;const n=o.n||4;for(let i=0;i<n;i++){const a=Math.random()*7,v=(o.v||1)*(.5+Math.random());R.teile.push({k:0,x:x+Math.cos(a)*r*.5,y:Math.max(.15,y+(Math.random()-.5)*r*.5),z:z+Math.sin(a)*r*.5,vx:Math.cos(a)*v,vy:.3+Math.random()*.7+(o.vy||0),vz:Math.sin(a)*v,s:r*(.6+Math.random()*.6),f:o.f||(R.A.schnee?SCHNEE:STAUB),a:o.a||.55,w:Math.random()*6,t:0,l:(o.l||.8)+Math.random()*.7})}}
  bumm(x,y,z){const R=this.spiel;R.knall.position.set(x,y,z);R.kt=.0001;for(let i=0;i<34;i++){const a=Math.random()*7,b=Math.random()*3-1,v=4+Math.random()*9;R.teile.push({k:2,x,y,z,vx:Math.cos(a)*v,vy:b*v*.6+3,vz:Math.sin(a)*v,s:.42,f:GLUT,a:1,w:0,t:0,l:.4+Math.random()*.5,g:9})}this.staub(x,y,z,1.9,{n:12,v:3,f:RAUCH,a:.7,l:1});this.staub(x,y,z,1.3,{n:7,v:1.8,f:GLUT,a:.85})}
  sternregen(x,y,z,n){const R=this.spiel;for(let i=0;i<n;i++){const a=Math.random()*7,v=1.5+Math.random()*3.5;R.teile.push({k:1,x,y,z,vx:Math.cos(a)*v,vy:3+Math.random()*5,vz:Math.sin(a)*v,s:.26+Math.random()*.22,f:GOLD,a:1,w:Math.random()*6,vw:3,t:0,l:1.2+Math.random()*.7,g:8})}}
 
  // Kamera: Turm und Katapult passen immer ganz ins Bild. nah 0…1 rückt an den Turm heran
- blick(rand,dt,nah,tempo){const L=this.spiel.L,q=this.B/this.H,X=Math.max(1.9,L.bx+.55)+.2,h=Math.max(L.top,6.4)+.5;this.cam.fov=q<.6?46:q<1.2?31:29;const P=[];for(const x of[-X,X])for(const y of[0,h])P.push([x,y,L.bz+.3]);const a=this.lage(P.concat([[-1.15,.1,KATZ+1.6],[1.15,.1,KATZ+1.6]]),0,.2,rand,this.cam.fov);
-  if(nah>0){const b=this.lage(P,0,.13,[rand[0]*.8,8,rand[2]*1.6,8],this.cam.fov);for(const k of['x','y','z','pit'])a[k]=mix(a[k],b[k],nah*.8)}this.kamera(a,dt,tempo||3.2)}
+ blick(rand,dt,nah,tempo,zug){const L=this.spiel.L,q=this.B/this.H,X=Math.max(1.9,L.bx+.55)+.2,h=Math.max(L.top,6.4)+.5;this.cam.fov=q<.6?46:q<1.2?31:29;const P=[];for(const x of[-X,X])for(const y of[0,h])P.push([x,y,L.bz+.3]);const a=this.lage(P.concat([[-1.15,.1,KATZ+1.6],[1.15,.1,KATZ+1.6]]),0,.2,rand,this.cam.fov);
+  if(nah>0){const b=this.lage(P,0,.13,[rand[0]*.8,8,rand[2]*1.6,8],this.cam.fov);for(const k of['x','y','z','pit'])a[k]=mix(a[k],b[k],nah*.8)}const z=zug||0;a.z+=z*1.5;a.y-=z*.45;this.kamera(a,dt,tempo||3.2);this.stoss*=Math.exp(-dt*6);if(Math.abs(this.stoss)>.002){this.cam.fov*=1-.13*this.stoss;this.cam.updateProjectionMatrix()}}
 
  // e: {al, art (im Löffel), zug 0…1, ziel [x,h]|null, tipp [x,h]|null, linieOk}
  zeige(e,dt){const R=this.spiel,al=e.al,sim=R.sim,le=(a,b)=>a+(b-a)*al;
@@ -95,8 +164,11 @@ class Welt extends IW.Welt{
   // Katapult: dreht sich zum Ziel, der Arm folgt dem Zug und schnellt nach vorn
   const zi=e.ziel?-Math.atan2(e.ziel[0],KATZ):0;R.kat.rotation.y+=(zi-R.kat.rotation.y)*Math.min(1,dt*12);
   if(e.wurfT<.5){const t=e.wurfT;R.arm=t<.09?mix(R.arm0||1.4,-.02,(t/.09)**1.6):-.02+Math.exp(-(t-.09)*7)*Math.sin((t-.09)*38)*.22}else{const z=e.art?1.02+.42*(e.zug||0):.5;R.arm+=(z-R.arm)*Math.min(1,dt*(e.ziel?16:3.5));R.arm0=R.arm}
-  R.kat.arm.rotation.x=R.arm;R.kat.position.z=KATZ+(e.wurfT<.35?Math.sin(e.wurfT/.35*PI)*.22:0);
-  if(R.ladArt!==e.art){R.ladArt=e.art;if(R.lad)R.kat.arm.remove(R.lad);R.lad=null;if(e.art){const g=K.GESCHOSS[e.art],G=R.lad=new T.Group();for(let i=0;i<g.n;i++){const n=kugelNetz(e.art);n.scale.setScalar(Math.min(g.r,.46)*(g.n>1?.85:1));if(g.n>1)n.position.set((i-1)*.27,i===1?.22:-.1,0);G.add(n)}G.position.set(0,ARM+.32,-.5);G.plop=0;R.kat.arm.add(G)}}
+  const zg=e.zug||0,zi2=zg>.8?(zg-.8)*.09:0;R.kat.arm.rotation.x=R.arm+(Math.random()-.5)*zi2;
+  {const t=e.wurfT,rs=t>.07&&t<.75?Math.exp(-(t-.07)*5):0,s=Math.sin((t-.07)*20);R.kat.position.set((Math.random()-.5)*zi2*.35,Math.max(0,rs*.3*s),KATZ+rs*.34*Math.abs(s)+zg*.12);R.kat.rotation.x=-rs*.10*s+zg*.03;R.kat.scale.set(1+zg*.02,1-zg*.035,1)}
+  // Seil von der Winde zum Arm
+  {const S=R.kat.seil,l=ARM*.8,ax=Math.cos(R.arm)*l+DREH,az=Math.sin(R.arm)*l,an=!!e.art;S.visible=an;R.wz=(R.wz||0)+(((R.zugAlt||0)-zg)*-9-0);R.zugAlt=zg;R.kat.winde.rotation.x=R.wz;if(an){const A=_v.set(0,1.1,1.1),dx=ax-A.y,dz=az-A.z,L2=Math.hypot(dx,dz);S.position.set(0,(ax+A.y)/2,(az+A.z)/2);S.quaternion.setFromUnitVectors(V(1,0,0),V(0,dx/L2,dz/L2));const d=.052-.014*zg;S.scale.set(L2,d,d)}}
+  if(R.ladArt!==e.art){R.ladArt=e.art;if(R.lad)R.kat.arm.remove(R.lad);R.lad=null;if(e.art){const g=K.GESCHOSS[e.art],G=R.lad=new T.Group();for(let i=0;i<g.n;i++){const n=kugelNetz(e.art);n.scale.setScalar(Math.min(g.r,.46)*(g.n>1?.85:1));if(e.art==='fass')n.rotation.x=-1.15;if(g.n>1)n.position.set((i-1)*.27,i===1?.22:-.1,0);G.add(n)}G.position.set(0,ARM+.32,-.5);G.plop=0;R.kat.arm.add(G)}}
   if(R.lad){R.lad.plop=Math.min(1,R.lad.plop+dt*4);const q=R.lad.plop;R.lad.scale.setScalar(q<1?1.15*Math.sin(q*PI*.62):1)}
   // Flugbahn: wandernde Lichter bis zum ersten Treffer
   const Z=R.ziel;Z.leer();const bahn=(x,h,f,gr)=>{const v=K.wurf(x,h),lauf=(R.t*1.4)%1;let i=0;for(let t=.06+lauf*.045;t<3;t+=.045,i++){const px=K.AB.x+v.x*t,py=K.AB.y+v.y*t-K.G*t*t/2,pz=K.AB.z+v.z*t;if(py<.1)break;const tr=e.trifft&&e.trifft(px,py,pz);Z.neu(px,py,pz,(tr?.5+.08*Math.sin(R.t*9):.27*gr),f,tr?1:.95,tr?1:3,tr?R.t:0);if(tr)break}};
