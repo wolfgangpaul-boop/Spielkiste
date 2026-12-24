@@ -36,7 +36,7 @@ const ZUSATZ={zucker:2.4,eis:2.6};// Zutat in der Abfüllung vervielfacht den Pr
 // Nach dem goldenen Rathaus: neue Stadt gründen. Man fängt klein an, aber jede Flasche bringt das Dreifache, und die Sorten bleiben.
 const STADT=['Handelsburg','Neuhafen','Birkenfeld','Goldtal','Lindenfurt','Rosenbrück','Silbersee','Kronstein'];
 const stadtName=s=>{const i=(s.stadt||1)-1;return STADT[i%STADT.length]+(i>=STADT.length?' '+(Math.floor(i/STADT.length)+1):'')};
-function neueStadt(s){if(!s.fertig)return null;const n=neu();for(const k of['sorten','st_','tips','reisen','verdient'])if(s[k]!==undefined)n[k]=s[k];n.geliefert=s.geliefert;n.stadt=(s.stadt||1)+1;n.gesamt=(s.gesamt||0)+s.zeit;return n}
+function neueStadt(s){if(!s.fertig)return null;const n=neu();for(const k of['sorten','st_','tips','reisen','verdient','stars'])if(s[k]!==undefined)n[k]=s[k];n.geliefert=s.geliefert;n.stadt=(s.stadt||1)+1;n.gesamt=(s.gesamt||0)+s.zeit;return n}
 const LAND=['','Limonadenstand','Kontor','Handelshaus','Rathaus','Goldenes Rathaus'];
 const RATHAUS=[0,0,6000,190000,2500000,14000000];// Preis der nächsten Stufe
 const LW_=[1,1,1.9,3,5.5,11],landwert=n=>LW_[Math.min(5,n)];
@@ -156,5 +156,5 @@ function zielJetzt(s){if(s.reif)return{t:'Bau das '+LAND[s.land+1].replace('Gold
  return{t:s.fertig?'Lade zum Markttag ein':'Gewinn den Markttag gegen Krall',teil:s.welle/wellen(s),k:'tag'}}
 // Vor jedem Markttag soll die Kette ein Stück schneller laufen: Flaschen je Minute
 const ketteSoll=s=>{const g=gang(s);return Math.round(40*Math.pow(1.29,g)*Math.pow(1.05,Math.max(0,g-6))/2)*2};
-window.LK={lohnt,ERFINDUNG,hatE,naechsteE,preisE,kannE,erfinde,HIN,PLATZ,staende,nachfrage,strom,bediene,markttag,tagTakt,tagEnde,stadtName,neueStadt,naechster,tu,REISEN,reiseLohn,reiseLos,reiseDa,reiseHeim,sterne,SORTEN,RATHAUS,sorteDazu,rathaus,weg,kasse,WARE,BETRIEB,REIHE,LAND,WELLEN,wellen,neu,stufe,takt,lager,ausbau,wagenPreis,ziel,braucht,stueck,fuhre,ein,einMax,verkauft,schritt,antippen,engpass,durchsatz,einkommen,kaufe,zielJetzt,ketteSoll};
+window.LK={gang,lohnt,ERFINDUNG,hatE,naechsteE,preisE,kannE,erfinde,HIN,PLATZ,staende,nachfrage,strom,bediene,markttag,tagTakt,tagEnde,stadtName,neueStadt,naechster,tu,REISEN,reiseLohn,reiseLos,reiseDa,reiseHeim,sterne,SORTEN,RATHAUS,sorteDazu,rathaus,weg,kasse,WARE,BETRIEB,REIHE,LAND,WELLEN,wellen,neu,stufe,takt,lager,ausbau,wagenPreis,ziel,braucht,stueck,fuhre,ein,einMax,verkauft,schritt,antippen,engpass,durchsatz,einkommen,kaufe,zielJetzt,ketteSoll};
 })();
