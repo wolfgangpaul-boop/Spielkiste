@@ -274,7 +274,7 @@ const meine=()=>A.g<0||(A.P.w?'b':'w')===A.ich;
 const parEigen=i=>{const p=A.P.b[nach88(i)];return p&&(p&8)===A.P.w&&meine()&&!A.ende};
 // Züge der Figur auf Feld i als {f,t,p,z}; bei der Rochade gilt das Zielfeld des Königs und das des Turms
 function parZiele(i){const P=A.P,L=P.zuege().filter(z=>!(SS.artV(z)&SS.DROP)&&SS.von(z)===nach88(i)),R=[];for(const z of L)if(!(SS.artV(z)&SS.ROCHADE))R.push({f:i,t:von88(SS.nach(z)),p:SS.um(z)?SS.ZEI[SS.um(z)|8]:'',z});
- for(const z of L)if(SS.artV(z)&SS.ROCHADE){const f=SS.von(z),t=SS.nach(z),k=(f&112)+(t>f?6:2);if(k!==f&&!R.some(q=>q.t===von88(k)))R.push({f:i,t:von88(k),p:'',z});R.push({f:i,t:von88(t),p:'',z})}return R}
+ for(const z of L)if(SS.artV(z)&SS.ROCHADE){const f=SS.von(z),t=SS.nach(z),k=(f&112)+(t>f?6:2);if(k!==f&&!R.some(q=>q.t===von88(k)))R.push({f:i,t:von88(k),p:'',z});if(!R.some(q=>q.t===von88(t)))R.push({f:i,t:von88(t),p:'',z})}return R}
 function parSchach(){const P=A.P;V.schach=P.schach()?von88(P.k[P.w>>3]):-1;wach()}
 async function parZieh(z,o={}){const P=A.P,id=lauf_,a=SS.artV(z),drop=a&SS.DROP,f=drop?-1:von88(SS.von(z));let t=von88(SS.nach(z));if(a&SS.ROCHADE)t=von88((SS.von(z)&112)+(SS.nach(z)>SS.von(z)?6:2));
  const vor=P.anz[0]+P.anz[1];A.uci.push(P.uci(z));P.zieh(z);parSichern();V.wahl=-1;V.licht.clear();A.wahlK='';V.letzt=drop?[t]:[f,t];V.schach=-1;parLeiste();const knall=A.v===4&&P.anz[0]+P.anz[1]<vor;
@@ -381,7 +381,7 @@ function partie(g){const w=save.pw,P=save.par;
   onStart:v=>{started=true;save.pw={v:+v.v,g:+v.g,f:v.f,s:v.s};local();level=FREE;startePartie({v:+v.v,g:+v.g,ich:v.f==='z'?Math.random()<.5?'w':'b':v.f})}})}
 // Beim allerersten Spielen: Wo soll die Karte beginnen?
 function frage(){if(save.gefragt||save.max>1){return false}const d=$('frage');d.hidden=false;for(const b of d.querySelectorAll('button'))b.onclick=()=>{Sound.play('tap');const[m,e]=b.dataset.v.split(',').map(Number);save.gefragt=1;save.max=m;save.level=m;save.elo=e;d.hidden=true;store();load(m)};return true}
-addEventListener('resize',layout);new ResizeObserver(layout).observe($('feld'));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wach()});
+addEventListener('resize',layout);new ResizeObserver(layout).observe($('feld'));document.addEventListener('visibilitychange',()=>{if(ST&&ST.ende)uhr();if(!document.hidden)wach()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&umAb)umAb()});
 Sound.song({bpm:66,mel:[69,0,0,72,0,0,76,0,0,0,74,0,0,72,0,0,67,0,0,71,0,0,74,0,0,0,72,0,0,71,0,0],bass:[45,52,45,52,43,50,43,50]});
 
