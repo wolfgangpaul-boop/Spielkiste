@@ -260,5 +260,5 @@ let bildNr=0;function takt(s,dt){zeit+=dt;const nahe=blick.w<40;for(const k in L
  let n=0;for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.t+=dt*(p.lang?.45:1.500);if(p.t>=1){puffs.splice(i,1);continue}const k=p.t;mT.makeScale(1,1,1);const g=p.s*(.4+k*1.100)*(1-k*k);mT.compose(v1.set(p.x+p.dx*k,p.y+p.dy*k,p.z+p.dz*k),q1.identity(),v2.set(g,g,g));puffI.setMatrixAt(n++,mT)}puffI.count=n;puffI.instanceMatrix.needsUpdate=true}
 const BADE=[0,1,2,3,4].map(()=>person(0,0,true));BADE.forEach(b=>b.ranzen=null);
 const vorn=k=>gaeste[k][0];
-window.DB={vorn,PUNKT:STADT,abgefuellt,FF,hops(k){const g=staende[k];g.t=.35;g.fertig=false;g.staub=false},takt,malen:()=>ren.render(sz,cam),groesse,fahr,blick,schirm,zeig,neuerGast,verkauft,puff,PLATZ,HAEUSER:HP.length,steht,BELEGT,laeute(){glockeT=0},zugKommt(){zugT=0},get faehrt(){return kt<1},ren,leere(){for(const k in gaeste)gaeste[k]=[];gehen.length=0}};
+window.DB={Bau,MAT,vorn,PUNKT:STADT,abgefuellt,FF,hops(k){const g=staende[k];g.t=.35;g.fertig=false;g.staub=false},takt,malen:()=>ren.render(sz,cam),groesse,fahr,blick,schirm,zeig,neuerGast,verkauft,puff,PLATZ,HAEUSER:HP.length,steht,BELEGT,laeute(){glockeT=0},zugKommt(){zugT=0},get faehrt(){return kt<1},ren,leere(){for(const k in gaeste)gaeste[k]=[];gehen.length=0}};
 })();
