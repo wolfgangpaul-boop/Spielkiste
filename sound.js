@@ -66,7 +66,10 @@ const OWN={pfeile:['tap','whoosh','bump','pop','ding','win'],farben:['tap','whoo
  flipper:['flip','bumper','bounce','ding','launch','whoosh','brick','cork','tap','win','lose'],steine:['bounce','brick','bump','launch','ding','tap','cork','pop','lose','win'],
  bloecke:['tap','pop','bump','brick','ding','win','lose','cork','flip'],perlen:['flip','tap','bumper','ding','bump','bounce','whoosh','cork','pop','win','lose'],
  murmeln:['flip','bounce','ding','brick','pour','win','lose'],laternen:['pop','bump','win','lose'],sudoku:['pop','cork','bump','ding','win'],malen:['pop'],bienen:['pop','ding'],wortgarten:['pop','bump','ding','win'],park:['pop','bump','ding','win','bumper','brick','bounce','flip'],wortschatz:['pop','bump','ding','win'],zahlen:['tap','brick','ding','bump','launch','bounce','whoosh','pop','cork','win','lose'],hafen:['pop','bump','ding','cork','launch','win'],happs:['pop','bump','ding','launch','win','lose'],golf:['pop','bump','ding','launch','win','lose','flip','brick','bounce','bumper','cork','pour','whoosh'],origami:['ding','win','heb','zieh1','zieh2','zieh3','falz1','falz2','falz3','wende','zurueck','auf','stanz'],schach:['ding','win','lose','heb','gleit1','gleit2','gleit3','setz1','setz2','setz3','schlag1','schlag2','schlag3','weg1','weg2','fall','nein']};
-const QUELLE=GAME==='minigolf'?'golf':GAME,MUSIK=GAME==='turmsturz'?'igel':QUELLE; // Turmsturz leiht sich die Musik vorerst von der Igelschleuder. // Minigolf teilt sich Klänge und Musik mit Golf
+// Spiele mit mehr als zwei Stücken: der Reihe nach, das eigene zuerst (Turmsturz auch die der Igelschleuder, Weltkonzern auch die von Limoburg)
+const REIHEN={turmsturz:['turmsturz','igel','turmsturz-2','igel-2'],weltkonzern:['weltkonzern','limoburg','limoburg-2']};
+const REIHE=REIHEN[(location.pathname.match(/games\/(\w+)\.html/)||[])[1]];
+const QUELLE=GAME==='minigolf'?'golf':GAME,MUSIK=REIHE?REIHE[0]:QUELLE; // Minigolf teilt sich Klänge und Musik mit Golf
 const own=new Set(OWN[QUELLE]||[]);
 const getA=u=>fetch(u).then(r=>r.ok?r.arrayBuffer():null);
 NAMES.forEach(n=>(own.has(n)?getA(BASE+'sfx/'+QUELLE+'/'+n+'.mp3').catch(()=>null).then(a=>a||getA(BASE+'sfx/'+n+'.mp3')):getA(BASE+'sfx/'+n+'.mp3')).then(a=>{if(a){raw[n]=a;if(ctx)dec(n)}}).catch(()=>{}));
@@ -75,10 +78,14 @@ let mpause=0,mrate=1,mraw=null,mbuf=null,msrc=null,mpending=!!GAME,mLS=0,mLE=0;
 const MVER=GAME==='park'||GAME==='origami'?3:2; // hochzählen, wenn Musikdateien neu sind: umgeht alte Zwischenspeicher
 const TWO=['pfeile','farben','puzzle','sudoku','malen','igel','bienen','wortgarten','hafen','zahlen','happs','golf','laternen','murmeln','park','wortschatz','steine','bloecke','perlen','origami','limoburg'];let alt=null,araw=null;
 // erst nach dem Start holen, damit es das Laden des Spiels nicht bremst
-if(TWO.includes(MUSIK))setTimeout(()=>fetch(BASE+'music/'+MUSIK+'-2.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{}),20000);
+const holeAlt=n=>fetch(BASE+'music/'+n+'.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){araw=a;if(ctx)adec()}}).catch(()=>{});
+let platz=1; // Platz des nächsten Stücks in der Reihe
+if(REIHE||TWO.includes(MUSIK))setTimeout(()=>holeAlt(REIHE?REIHE[platz]:MUSIK+'-2'),20000);
 const edges=b=>{const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;return[i/b.sampleRate,(j+1)/b.sampleRate]};
 function adec(){if(!araw)return;const a=araw;araw=null;try{ctx.decodeAudioData(a,b=>{const[l,e]=edges(b);alt={b,l,e}},()=>{})}catch(e){}}
-function swap(){if(!alt)return;const o={b:mbuf,l:mLS,e:mLE};mbuf=alt.b;mLS=alt.l;mLE=alt.e;alt=o}
+function swap(){if(!alt){if(REIHE)holeAlt(REIHE[platz]);return}const o={b:mbuf,l:mLS,e:mLE};mbuf=alt.b;mLS=alt.l;mLE=alt.e;alt=o;
+ // Reihe: das gespielte Stück verwerfen und das übernächste holen, so liegen nie mehr als zwei entpackt im Speicher
+ if(REIHE){alt=null;platz=(platz+1)%REIHE.length;setTimeout(()=>holeAlt(REIHE[platz]),20000)}}
 if(GAME)fetch(BASE+'music/'+MUSIK+'.m4a?v='+MVER).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a){mraw=a;if(ctx)mdec()}else mpending=false}).catch(()=>{mpending=false});
 function mdec(){if(!mraw||mbuf)return;const a=mraw;mraw=null;try{ctx.decodeAudioData(a,b=>{mbuf=b;mpending=false;
  const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<1e-4)i++;while(j>i&&Math.abs(d[j])<1e-4)j--;mLS=i/b.sampleRate;mLE=(j+1)/b.sampleRate;
