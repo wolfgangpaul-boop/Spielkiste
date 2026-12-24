@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Kräutergold</title>
+<link rel="apple-touch-icon" href="../icon2-180.png">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<!-- Probe mit nur einem Handgriff. Musik und Geräusche sind geliehen (Laternenfest und andere) -->
+<script>window.SPIEL='laternen';window.MUSIKPAUSE=8</script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script>delete document.documentElement.dataset.skin;delete document.documentElement.dataset.spiel;document.documentElement.classList.remove('pcwide')</script>
+<script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script>
+<style>
+:root{--pf:#3a2563;--pfd:#281845;--gold:#f0c251;--pap:#fff8e8;--tin:#3b2350}
+html{background:#241a4a;position:fixed;inset:0;overflow:hidden}
+body{margin:0;height:100dvh;overflow:hidden;background:#241a4a;color:var(--tin);touch-action:none;overscroll-behavior:none;font-family:Spielschrift,serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font-family:inherit;color:inherit;border:0;padding:0;background:none;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+#cv,#kurve,#flaeche{position:absolute;inset:0;width:100%;height:100%;display:block}#kurve{pointer-events:none;z-index:1}#flaeche{z-index:3;touch-action:none}
+#kopf{position:absolute;left:0;right:0;top:0;z-index:6;padding:calc(10px + env(safe-area-inset-top)) 10px 0;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.rk{pointer-events:auto;flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--pap);background:radial-gradient(circle at 40% 30%,#5a3c90,var(--pf) 60%,var(--pfd));box-shadow:0 0 0 2.5px var(--gold),0 3px 8px rgba(20,8,40,.5)}.rk:active{transform:scale(.94)}.rk>svg{width:26px;height:26px}
+#geld{display:flex;align-items:center;gap:8px;height:50px;padding:0 20px 2px 8px;border-radius:26px;background:var(--pap);font-weight:800;font-size:27px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2.5px var(--gold),0 3px 8px rgba(20,8,40,.4)}
+.mu{display:block;flex:none;width:1.25em;height:1.25em;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff3b8 0 12%,#ffd84a 40%,#e39a1c 88%);box-shadow:inset 0 0 0 .1em #c67a12,inset 0 0 0 .19em #ffe27a}
+#wert,#plus,#urteil,#selten{position:absolute;z-index:4;pointer-events:none;font-weight:800;white-space:nowrap;text-shadow:0 0 5px var(--pfd),0 0 8px var(--pfd),0 3px 3px var(--pfd)}
+#wert{left:0;top:0;font-size:46px;line-height:1;font-variant-numeric:tabular-nums;transform-origin:50% 100%;opacity:0}
+#plus{left:50%;top:60%;translate:-50% 0;font-size:52px;color:#ffe27a;opacity:0}#plus.an{animation:plus 1.7s ease-out both}#plus.gross{font-size:72px}@keyframes plus{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(1.25)}25%{transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-50px)}}
+#urteil{left:50%;top:51%;translate:-50% 0;font-size:44px;color:#fff;opacity:0}#urteil.an{animation:ur .35s cubic-bezier(.2,1.7,.5,1) both}#urteil.top{color:#ffe27a;font-size:66px}#urteil.gut{color:#a8f08a}#urteil.weh{color:#e0d6f4}@keyframes ur{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+#selten{left:50%;top:40%;translate:-50% 0;font-size:48px;color:#ffe25a;opacity:0}#selten.an{animation:plus 1.9s ease-out both}
+#hand{position:absolute;left:0;top:0;z-index:4;pointer-events:none}#hand svg{width:84px;height:84px;filter:drop-shadow(0 3px 4px rgba(20,8,40,.5));animation:tipp .8s ease-in-out infinite;transform-origin:30% 10%}@keyframes tipp{0%,100%{transform:translate(8px,14px) scale(1.08)}50%{transform:none}}
+#start{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(110px + env(safe-area-inset-top)) 20px calc(56px + env(safe-area-inset-bottom))}#start h1{margin:0;font-size:clamp(40px,13vw,84px);white-space:nowrap;font-weight:800;line-height:1;color:#ffe9a8;text-shadow:0 3px 0 var(--pfd),0 0 14px var(--pfd)}
+#los{min-width:240px;height:70px;border-radius:30px;font-size:26px;font-weight:800;color:#fff;background:linear-gradient(#8bd04a,#4c9a2a);text-shadow:0 1px 2px #1f5a0c,0 0 3px #1f5a0c;box-shadow:0 0 0 3px var(--gold),0 6px 16px rgba(20,8,40,.5)}#los:active{transform:scale(.96)}
+#lade{position:absolute;inset:0;z-index:40;background:#241a4a}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas><canvas id="kurve"></canvas><div id="flaeche" role="button" aria-label="Verkaufen"></div>
+<div id="kopf"><button class="rk" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5L7.5 12l7 7"/></svg></button><div id="geld"><i class="mu"></i><span>0</span></div><button class="rk" id="snd" aria-label="Ton"></button></div>
+<div id="wert"></div><div id="plus"></div><div id="urteil" role="status"></div><div id="selten">Sternkraut!</div>
+<div id="hand" hidden><svg viewBox="0 0 48 48"><path d="M17 5c2.3 0 4 1.700 4 4v11l1-.1c.4-1.700 1.800-2.900 3.500-2.900 1.700 0 3 1 3.500 2.500.6-.6 1.500-1 2.500-1 1.700 0 3 1 3.500 2.600.5-.4 1.200-.6 2-.6 2.200 0 3.500 1.700 3.500 3.900V31c0 7.500-5 13-12.500 13-5.500 0-8.700-2.300-11.500-6.500l-6.800-10c-1.200-1.800-.8-3.900.8-5 1.600-1 3.500-.6 4.700 1L13 25V9c0-2.300 1.700-4 4-4z" fill="#fff" stroke="#281845" stroke-width="2.6" stroke-linejoin="round"/></svg></div>
+<div id="start"><h1>Kräutergold</h1><button id="los">Los geht’s</button></div><div id="lade"></div>
+<script src="park-modelle.js?v=4"></script><script src="hexe-modelle.js?v=4"></script><script src="kraeutergold.js?v=1"></script>
+</body>
+</html>
