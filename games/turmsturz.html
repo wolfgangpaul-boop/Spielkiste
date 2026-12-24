@@ -11,9 +11,9 @@
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script src="../levelmap.js"></script><script src="../hilfe.js"></script>
 <script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script><script src="../lib/rapier.min.js"></script>
-<script src="park-modelle.js?v=4"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=3"></script><script>window.IgelKern={HEDGE:{}}/* igel-welt.js fragt danach, gebraucht wird hier nur die Landschaft */</script><script src="igel-modelle.js?v=3"></script><script src="igel-welt.js?v=3"></script>
+<script src="park-modelle.js?v=5"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=3"></script><script>window.IgelKern={HEDGE:{}}/* igel-welt.js fragt danach, gebraucht wird hier nur die Landschaft */</script><script src="igel-modelle.js?v=3"></script><script src="igel-welt.js?v=3"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen -->
-<script src="turmsturz-daten.js?v=4"></script><script src="turmsturz-kern.js?v=4"></script><script src="turmsturz-welt.js?v=4"></script>
+<script src="turmsturz-daten.js?v=5"></script><script src="turmsturz-kern.js?v=5"></script><script src="turmsturz-welt.js?v=5"></script>
 <style>
 html{--w:#8a4e28;--scrim:0;--lm-bar:#e9cb97;--lm-ink:#2a1606}
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#5f8f4a}
@@ -30,6 +30,8 @@ html[data-spiel=turmsturz] header.bar .btn:active{transform:scale(.93)}
 header.bar .btn>svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 html[data-spiel=turmsturz] .btn .ar{margin:0;width:22px;height:22px}#back{position:relative}html[data-spiel=turmsturz] #back .ar{position:absolute;inset:0;margin:auto}
 html[data-spiel=turmsturz] #hint .tipn{right:-5px;top:-5px}
+/* Entscheidender Treffer: Kinobalken, Leisten treten zurück */
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:9vh;background:#120b06;z-index:4;pointer-events:none;transition:transform .35s ease-out}body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:translateY(101%)}body.kino::before,body.kino::after{transform:none}header.bar,#vorrat{transition:opacity .25s}body.kino :is(header.bar,#vorrat,#toast){opacity:0;pointer-events:none}
 /* Fahnen, die noch stehen */
 #fahnen{display:flex;justify-content:center;gap:3px;height:24px;margin-top:1px}#fahnen i{width:21px;height:24px;background:url(../art/turmsturz/fahne.svg) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(30,15,5,.5));transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .45s,filter .45s}#fahnen i.um{transform:rotate(72deg) scale(.8);opacity:.5;filter:grayscale(1)}
 /* Vorrat: links unter den Knöpfen, der nächste zuerst, Antippen tauscht */
@@ -58,6 +60,6 @@ html[data-spiel=turmsturz] .gs-tri{background:#8a4e28!important;box-shadow:none}
 <div id="toast" role="status"></div>
 <div class="overlay" id="win" hidden><div class="box"><div class="stars"><i></i><i></i><i></i></div><h2 id="wint">Geschafft!</h2><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
 <div class="overlay" id="lose" hidden><div class="box"><h2>Fast!</h2><div class="row"><button class="btn" id="lmap">Karte</button><button class="btn big" id="retry">Nochmal</button></div></div></div>
-<script src="turmsturz.js?v=4"></script>
+<script src="turmsturz.js?v=5"></script>
 </body>
 </html>
