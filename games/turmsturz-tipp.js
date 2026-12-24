@@ -1,5 +1,5 @@
 // Sucht im Hintergrund den besten nächsten Wurf: spielt die bisherigen Würfe nach und probiert dann ein Raster aus.
-importScripts('../lib/rapier.min.js','turmsturz-kern.js?v=6','turmsturz-daten.js?v=6');
+importScripts('../lib/rapier.min.js','turmsturz-kern.js?v=8','turmsturz-daten.js?v=8');
 const K=self.TurmsturzKern,bereit=RAPIER.init();
 // Vorschau eines Wurfs, der gerade fliegt: Räumt er alle Fahnen ab? Dann zeigt das Spiel ihn in Zeitlupe
 function vorschau({id,L,w}){const s=new K.Sim(L);let b=0;w.forEach(([x,h,a,n],i)=>{s.schuss(x,h,a);const z=i<w.length-1?n:330;for(let k=0;k<z;k++){s.schritt();if(i===w.length-1&&!s.offen){b=k+1;break}}});s.frei();postMessage({id,vor:1,krit:b})}
