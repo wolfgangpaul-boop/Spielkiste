@@ -28,7 +28,7 @@ function geroell(m,n){for(let i=0;i<n;i++)setTimeout(()=>{ton(m,.5-.05*i,.75+Mat
 const brumm=m=>{try{!ruhig&&navigator.vibrate&&navigator.vibrate(m)}catch(e){}};
 
 // ---------- Zustand ----------
-let kino=0,kinoT=0,kinoG=0,kritisch=0,wurfNr=0,schwenk=0,endeT=0,L=null,sim=null,level=1,stand='bereit',vorrat=[],i0=0,art=null,ziel=null,zug=null,tipp=null,wurfT=9,offen=null,zeit=1,starr=0,lupe=0,lupeWert=1,acc=0,letzt=0,started=false,pause=false,nah=0,wuerfe=[],schritte=0,getroffen=false,unterT=false,stoesse=0,altH=0,neuS=false,pech=0,ende=0;const GB=a=>'../art/turmsturz/g-'+a+'.webp?v=5';
+let kino=0,kinoT=0,kinoG=0,kritisch=0,wurfNr=0,schwenk=0,endeT=0,L=null,sim=null,level=1,stand='bereit',vorrat=[],i0=0,art=null,ziel=null,zug=null,tipp=null,wurfT=9,offen=null,zeit=1,starr=0,lupe=0,lupeWert=1,acc=0,letzt=0,started=false,pause=false,nah=0,wuerfe=[],schritte=0,getroffen=false,unterT=false,stoesse=0,altH=0,neuS=false,pech=0,ende=0;const GB=a=>'../art/turmsturz/g-'+a+'.webp?v=6';
 const frei=n=>n>=1e7;let fcfg={g:0,w:1,sc:0};
 function ev(e,u,F){
  if(e==='stoss'){const v=Math.min(1,F/2600),m=u.m==='glas'?'eis':u.m==='stein'||u.m==='dach'?'stein':'holz';if(F>160)ton(m,.18+v*.8,u.m==='stein'?.85:1);if(F>900)rumms(Math.min(1,.3+v),58,.6);if(F>700)W3.wackel=Math.min(26,W3.wackel+3+v*9);if(F>300&&stoesse++<7){const tief=u.y<1.3;W3.staub(u.x,tief?.25:u.y-u.h/2,u.z,.45+v*.75,{n:tief?4:2,v:1.2+v*1.6,l:tief?1.3:.7,a:.62})}if(F>1500&&u.m!=='glas')W3.splittern(u,3,.55)}
@@ -63,7 +63,7 @@ function trifft(x,y,z){if(z>L.bz+2.5)return null;for(const u of sim.D){if(u.tot)
 
 // ---------- Tipp ----------
 let rechner=null,denkt=0,tnr=0,tipps=0;
-function helfer(){if(!rechner)try{rechner=new Worker('turmsturz-tipp.js?v=5');rechner.onmessage=e=>{if(e.data.vor){if(e.data.id===wurfNr&&e.data.krit&&stand==='flug')kritisch=1;return}if(e.data.id!==denkt)return;denkt=0;if(stand==='bereit'&&e.data.best)zeigTipp([e.data.best.x,e.data.best.h])}}catch(e){}return rechner}
+function helfer(){if(!rechner)try{rechner=new Worker('turmsturz-tipp.js?v=6');rechner.onmessage=e=>{if(e.data.vor){if(e.data.id===wurfNr&&e.data.krit&&stand==='flug')kritisch=1;return}if(e.data.id!==denkt)return;denkt=0;if(stand==='bereit'&&e.data.best)zeigTipp([e.data.best.x,e.data.best.h])}}catch(e){}return rechner}
 const folge=()=>wuerfe.map((q,i)=>[...q.slice(0,3),(i+1<wuerfe.length?wuerfe[i+1][3]:schritte)-q[3]]);
 function tippen(){if(stand!=='bereit'||denkt)return;if(tipp)return toast('Zieh, bis deine Punkte auf der goldenen Bahn liegen.');if(tipps>=Tipps.MAX){Sound.play('bump');toast(Tipps.text);return}Sound.play('tap');
  if(!wuerfe.length&&L.tipp&&!frei(level)&&art===L.muni[0])return zeigTipp(L.tipp);
@@ -106,6 +106,17 @@ function freiesSpiel(onClose){const N=['Wiese','Herbst','Winter','Felsen','Blüt
   {id:'w',label:'Würfe',choices:[{v:0,t:'Knapp'},{v:1,t:'Normal'},{v:2,t:'Reichlich'}],def:1},
   {id:'sc',label:'Landschaft',pics:true,choices:N.map((t,k)=>({v:k,t,img:'../art/igel/karte3d-'+(k+1)+'.webp',bg:'#6a8a4a'}))}],
   onStart:v=>{save.fp=v;fcfg={...fcfg,...v};started=true;lade(1e7+(Math.random()*9e6|0))},onClose})}
+// „So geht's“: kurze Aufnahmen aus dem Spiel (art/hilfe/turmsturz-*.webp)
+const FILM='../art/hilfe/turmsturz-',anleitung=()=>Hilfe.open({bg:'../art/igel/karte3d-'+(L.sc+1)+'.webp',hoch:1,teile:[
+ {film:FILM+'zug.webp',t:'Zieh das Katapult nach unten und lass los. Je weiter du ziehst, desto höher trifft der Stein.'},
+ {film:FILM+'fahnen.webp',t:'Das Teil, das du triffst, leuchtet. Alle Fahnen müssen fallen.'},
+ {film:FILM+'tausch.webp',t:'Links liegt dein Vorrat. Tippe auf eine Kugel, dann kommt sie als Nächste dran.'},
+ {ueber:'Die fünf Kugeln'},
+ {n:'Stein',film:FILM+'stein.webp',t:'Er geht durch Holz und Glas.'},
+ {n:'Pulverfass',film:FILM+'fass.webp',t:'Es knallt beim ersten Treffer.'},
+ {n:'Drei Steine',film:FILM+'drei.webp',t:'Sie fliegen nebeneinander und treffen in die Breite.'},
+ {n:'Eisenkugel',film:FILM+'kugel.webp',t:'Sie fliegt flach und bricht sogar Mauern.'},
+ {n:'Feuerkugel',film:FILM+'feuer.webp',t:'Sie steckt Holz in Brand. Das Feuer springt weiter.'}]});
 $('back').onclick=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
 $('hint').onclick=tippen;for(const k of['redo','again','retry'])$(k).onclick=()=>{Sound.play('tap');lade(level);if(k==='retry'&&pech>1)setTimeout(()=>{toast('Der Tipp zeigt dir eine Bahn, die passt.',4200);window.Wink&&Wink($('hint'))},900)};
 $('lmap').onclick=()=>{Sound.play('tap');$('lose').hidden=true;karte()};
@@ -116,7 +127,7 @@ W3.groesse(innerWidth,innerHeight);lade(Math.max(1,Math.min(save.level||1,save.m
 function szene(cv,el){cv.remove();el.prepend(gl);let la=0,sc=-1;const lauf=t=>{if(!el.isConnected||el.classList.contains('gs-out')){if(gl.parentNode===el)document.body.prepend(gl);return}requestAnimationFrame(lauf);if(document.hidden)return;if(document.fonts&&document.fonts.status!=='loaded'&&!la)return;
   if(sc!==L.sc){sc=L.sc;W3.titelT(sc)}if(W3.B!==innerWidth||W3.H!==innerHeight)W3.groesse(innerWidth,innerHeight);const O=el.getBoundingClientRect().top-el.scrollTop,Z=el.querySelector('.lm-back').getBoundingClientRect().bottom-O;let y=0,e=el.querySelector('.gs-play');while(e&&e!==el){y+=e.offsetTop;e=e.offsetParent}
   const dt=la?Math.min(.05,(t-la)/1000):.016;la=t;W3.titelBildT(dt,[Z*.7,14,Math.max(40,innerHeight-y+16),14],ruhig);$('lade').classList.add('weg')};requestAnimationFrame(lauf)}
-if(location.hash.startsWith('#test'))window.__ts={W3:()=>W3,sim:()=>sim,L:()=>L,lade:n=>{started=true;GameStart.hide();document.body.prepend(gl);$('lade').classList.add('weg');lade(n)},werfen,rechne,ziel:(z,p)=>{ziel=z;zug=z?{p,id:-1}:null},stand:()=>stand,tipp:z=>{tipp=z},halt:()=>{pause=true},save:()=>save};
-GameStart.open({title:'Turmsturz',szene,bg:()=>'../art/igel/karte3d-'+(L.sc+1)+'.webp',label:()=>({t:started||level>1?'Weiterspielen':'Spielen',sub:frei(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;W3.sofort=true;hinweise()},begin:()=>{started=true},map:()=>karte(),free:()=>freiesSpiel()});
+if(location.hash.startsWith('#test'))window.__ts={W3:()=>W3,sim:()=>sim,L:()=>L,lade:n=>{started=true;GameStart.hide();document.body.prepend(gl);$('lade').classList.add('weg');lade(n)},werfen,rechne,ziel:(z,p)=>{ziel=z;zug=z?{p,id:-1}:null},setz:a=>{vorrat[i0]=art=a;zeigVorrat()},stand:()=>stand,tipp:z=>{tipp=z},halt:()=>{pause=true},save:()=>save};
+GameStart.open({title:'Turmsturz',szene,bg:()=>'../art/igel/karte3d-'+(L.sc+1)+'.webp',label:()=>({t:started||level>1?'Weiterspielen':'Spielen',sub:frei(level)?'Freies Spiel':'Level '+level}),play:()=>{started=true;W3.sofort=true;hinweise()},begin:()=>{started=true},map:()=>karte(),free:()=>freiesSpiel(),hilfe:anleitung});
 requestAnimationFrame(bild);
 })();

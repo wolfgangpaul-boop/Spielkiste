@@ -54,6 +54,9 @@ Bilderpuzzle und Malen nach Zahlen haben ihre eigene Startseite (`#home`), Block
 ## Schachmeister (`games/schach.html`)
 `schach.js` malt und steuert, `schach-kern.js` rechnet Rätsel und eigene Aufgaben, `schach-spiel.js` kennt die Regeln aller Partien und ist zugleich der Computergegner (läuft als Worker). `schach-daten.js` = Rätsel der Levelkarte und Klassiker, `schach-mehr.js` = großer Vorrat, wird erst bei Bedarf geladen. Die Rätsel stammen aus der freien Lichess-Sammlung (CC0), Figuren, Bretter, Klänge und Code sind eigene Arbeit.
 
+## Turmsturz (`games/turmsturz.html`)
+`turmsturz-kern.js` baut die Türme und rechnet Wurf, Bruch und Einsturz (Rapier, läuft auch in Node), `turmsturz-welt.js` zeigt alles in 3D und nutzt Landschaft und Werkstoffe der Igelschleuder mit, `turmsturz-tipp.js` sucht als Worker den Tipp und schaut voraus, ob ein Wurf alle Fahnen abräumt (dann Zeitlupe), `turmsturz-daten.js` kommt vom Rechenspieler: je Level [Zahl der Fahnen, Würfe für drei Sterne, guter erster Wurf x, h, Bauzahl]. Ändert sich an Bau, Bruch oder Geschossen etwas, müssen alle Level neu durchgerechnet werden. `#test` an der Adresse öffnet die Testhaken. Musik vorerst von der Igelschleuder.
+
 ## Origami (`games/origami.html`)
 `origami-kern.js` rechnet das Falten (Papier als Lagen aus Vielecken), `origami-figuren.js` kennt die 24 Figuren Schritt für Schritt, `origami-schnitt.js` erzeugt die Lochmuster (falten, stanzen, auffalten) aus einer Zahl, `origami-papier.js` zeigt das Papier in 3D und malt die Muster, `origami-daten.js` = Formen der Levelkarte und Vorrat, `origami.js` = Ablauf und Menüs. Gärten und Bretter sind in Blender gerendert, Papier und Klänge sind gerechnet, alles eigene Arbeit. Die zwei Musikstücke kommen aus Gemini.
 
