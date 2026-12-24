@@ -14,7 +14,7 @@ const rund=x=>{if(x<100)return Math.round(x);const p=Math.pow(10,Math.floor(Math
 const pay=(r,x)=>{const K=KREIS[r];return K.p0+(K.p1-K.p0)*Math.pow(x,1.35)};
 // Waren der Firmen. Nach der letzten geht es wieder von vorn los, mit Nummer
 const WAREN=['limo','eis','schoko','rad','spiel','uhr','klavier','rakete'];
-const GEGNER=[{name:'Sprudel & Söhne',ort:[-87.6,41.9]},{name:'Blubber AG',ort:[121.5,31.2]},{name:'Fizz Brothers',ort:[151.2,-33.9]},{name:'Brause Real',ort:[-58.4,-34.6]}];
+const GEGNER=[{name:'Sprudel & Söhne',ort:[-98.5,29.4]},{name:'Blubber AG',ort:[104.1,30.7]},{name:'Fizz Brothers',ort:[115.9,-31.9]},{name:'Brause Real',ort:[-58.4,-34.6]}];
 const KORKEN=36,REIHE=6;
 const neuKreis=r=>({o:Array.from({length:KREIS[r].n},()=>({n:0,name:'',ort:null})),h:0,w:0});
 const neu=heim=>({v:1,heim,ring:0,r:[neuKreis(0)],firma:0,ware:'limo',alt:[],ideen:0,zweig:[0,0,0],korken:[],kz:420,gegner:[],best:[],bz:6,fahrt:[],plan:null,ernte:0,gross:null,gz:240,bonus:0,t:0,geliefert:0,life:0,stars:{},da:{},zuletzt:0});
