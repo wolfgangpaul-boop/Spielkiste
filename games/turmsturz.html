@@ -13,7 +13,7 @@
 <script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script><script src="../lib/rapier.min.js"></script>
 <script src="park-modelle.js?v=4"></script><script src="park-bauten.js"></script><script src="happs-modelle.js"></script><script src="golf-modelle.js?v=3"></script><script>window.IgelKern={HEDGE:{}}/* igel-welt.js fragt danach, gebraucht wird hier nur die Landschaft */</script><script src="igel-modelle.js?v=3"></script><script src="igel-welt.js?v=3"></script>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen -->
-<script src="turmsturz-daten.js?v=6"></script><script src="turmsturz-kern.js?v=6"></script><script src="turmsturz-welt.js?v=6"></script>
+<script src="turmsturz-daten.js?v=6"></script><script src="turmsturz-kern.js?v=6"></script><script src="turmsturz-cel.js?v=1"></script><script src="turmsturz-welt.js?v=7"></script>
 <style>
 html{--w:#8a4e28;--scrim:0;--lm-bar:#e9cb97;--lm-ink:#2a1606}
 body{display:flex;flex-direction:column;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:none;background:#5f8f4a}
@@ -29,7 +29,7 @@ html[data-spiel=turmsturz] header.bar .btn:not(.gs-hilfe){flex:none;width:46px!i
 html[data-spiel=turmsturz] header.bar .btn.gs-hilfe{min-height:46px;height:46px;padding:0 18px;border:0;border-radius:23px;color:#4a2c14;background:rgba(255,248,232,.92);box-shadow:0 2px 6px rgba(40,25,10,.28);text-shadow:none}
 html[data-spiel=turmsturz] header.bar .btn:active{transform:scale(.93)}
 header.bar .btn>svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
-html[data-spiel=turmsturz] .btn .ar{margin:0;width:22px;height:22px}#back{position:relative}html[data-spiel=turmsturz] #back .ar{position:absolute;inset:0;margin:auto}
+html[data-spiel=turmsturz] .btn .ar{margin:0;width:22px;height:22px}html[data-spiel=turmsturz] header.bar .btn:not(.gs-hilfe){position:relative}html[data-spiel=turmsturz] header.bar .btn>.ar{position:absolute!important;inset:0!important;margin:auto!important;transform:none!important}
 html[data-spiel=turmsturz] #hint .tipn{right:-5px;top:-5px}
 /* Entscheidender Treffer: Kinobalken, Leisten treten zurück */
 body::before,body::after{content:"";position:fixed;left:0;right:0;height:9vh;background:#120b06;z-index:4;pointer-events:none;transition:transform .35s ease-out}body::before{top:0;transform:translateY(-101%)}body::after{bottom:0;transform:translateY(101%)}body.kino::before,body.kino::after{transform:none}header.bar,#vorrat{transition:opacity .25s}body.kino :is(header.bar,#vorrat,#toast){opacity:0;pointer-events:none}
