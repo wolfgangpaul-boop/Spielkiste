@@ -15,7 +15,7 @@ const blitz={value:0};
 function stoff(o={}){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:1,metalness:0,side:T.DoubleSide,...o});m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <color_fragment>','vec4 vc=vColor;diffuseColor.rgb*=vc.rgb*vc.rgb;').replace('#include <roughnessmap_fragment>','float roughnessFactor=vc.a;').replace('#include <opaque_fragment>','float ra=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);outgoingLight+=diffuseColor.rgb*vec3(1.,.95,.8)*ra*.3;\n#include <opaque_fragment>')};return m}
 const MAT=stoff(),HELL=stoff({emissive:0xfff2c0,emissiveIntensity:.35}),WEISS=new T.MeshBasicMaterial({color:0xffffff}),GRAU=stoff({color:0x8a8a94});
 const GEO={},RAUCH={};
-async function laden(){const u='../art/limoburg/stadt.bin.gz?v=9';let b;const a=await fetch(u);if(!a.ok)throw new Error('Stadt fehlt');
+async function laden(){const u='../art/limoburg/stadt.bin.gz?v=10';let b;const a=await fetch(u);if(!a.ok)throw new Error('Stadt fehlt');
  if(window.DecompressionStream)b=await new Response(a.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();else{await new Promise((j,n)=>{const s=document.createElement('script');s.src='../lib/gunzip.js';s.onload=j;s.onerror=n;document.head.append(s)});b=gunzip(new Uint8Array(await a.arrayBuffer())).buffer}
  const n=new DataView(b).getUint32(0,true),K=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n;
  for(const k of K){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Int16Array(b,o+k.o[0],k.v*4),4));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(b,o+k.o[1],k.v*4),4,true));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(b,o+k.o[2],k.v*4),4,true));g.setIndex(new T.BufferAttribute(k.v>65535?new Uint32Array(b,o+k.o[3],k.i):new Uint16Array(b,o+k.o[3],k.i),1));g.computeBoundingBox();g.computeBoundingSphere();GEO[k.n]=g;if(k.r)RAUCH[k.n]=k.r}
@@ -41,37 +41,36 @@ const WEGE={'hain>hand':weg([[3,-9],[E,-9],[6.1,-8.6]]),'hain>presse':weg([[3,-9
 const RUND=weg([[E,E],[E,-E],[-E,-E],[-E,1.4],[-1.4,E],[E,E]]);
 /* ---------- Aufbau ---------- */
 const haus={},fahr=[],leute=[];let fl=null,acker={},bereit=false;
-const bild_=(k,s)=>k==='rathaus'?'rathaus'+s.land:k==='werk'?'werk':k+(s.b[k].s>=20?3:s.b[k].s>=8?2:1);
+const bild_=(k,s)=>k==='rathaus'?'rathaus'+s.land:k==='werk'?'werk':k==='hain'&&s.b.hain.s<8?'hain0':k+(s.b[k].s>=20?3:s.b[k].s>=8?2:1);
 function aufbau(){for(const n of['strassen','natur'])sz.add(netz(n));for(let i=0;i<4;i++)leute.push({m:i*2,v:RD(1.6,2.1),d:RD(0,RUND.l),q:RD(.2,.6)*(i%2?-1:1),r:i%2?1:-1,p:RD(0,6),halt:0});
  for(let m=0;m<8;m++){VOLK[m]=[];for(let p=0;p<3;p++){const o=new T.InstancedMesh(GEO['b'+m+p],MAT,24);o.frustumCulled=false;o.receiveShadow=true;o.count=0;sz.add(o);VOLK[m].push(o)}}
- VS=new T.InstancedMesh(fg,fm,70);VS.renderOrder=1;VT=new T.InstancedMesh(GEO.flasche,MAT,50);VK=new T.InstancedMesh(GEO.flasche,DUNKEL,20);for(const o of[VS,VT,VK]){o.frustumCulled=false;o.count=0;sz.add(o)}
- krallS=netz('krallstand');an(krallS,...KP);krallS.visible=false;sz.add(krallS);krallM=netz('boss');krallM.scale.setScalar(.8/512);an(krallM,KP[0],KP[1]+1.15);krallM.rotation.y=-Math.PI/2;krallM.visible=false;sz.add(krallM);
+ VS=new T.InstancedMesh(fg,fm,70);VS.renderOrder=1;VT=new T.InstancedMesh(GEO.flasche,MAT,50);VK=new T.InstancedMesh(GEO.flasche,DUNKEL,20);for(let i=0;i<50;i++)VT.setColorAt(i,TON[0]);for(const o of[VS,VT,VK]){o.frustumCulled=false;o.count=0;sz.add(o)}
  wimpel=netz('wimpel',false);an(wimpel,...ORT.markt);wimpel.visible=false;sz.add(wimpel);const q=S(-3.9,-23.4);kapelle=netz('kapelle');an(kapelle,q[0],q[1]);kapelle.visible=false;sz.add(kapelle);
  bereit=true}
 /* ---------- Marktvolk: alle Leute zusammen brauchen nur wenige Zeichenbefehle ---------- */
-const VOLK=[],STX=[10.1,12,8.2,13.9,6.3],STY=-6.75,KP=[18.35,-9.1],FRONT=-12.75;let VS,VT,VK,krallS,krallM,wimpel,kapelle;const DUNKEL=stoff({color:0x55505e});
+const VOLK=[],STX=[10.1,12,8.2,13.9,6.3],STY=-6.75,FRONT=-12.75;let VS,VT,VK,wimpel,kapelle;const DUNKEL=stoff({color:0x55505e});
 const stD=[],kunde=new Map(),TOR=S(0,-34),PM=new T.Matrix4(),PQ=new T.Quaternion(),PE=new T.Euler(),PP=new T.Vector3(),PS=new T.Vector3();
 let zahlV=[],nS=0,nT=0,nK=0;
-function mensch(m,x,y,h,geht,ph,t,ware,gr=1.22){const s=geht?Math.sin(ph):0,p=geht?(s>.25?1:s<-.25?2:0):0,o=VOLK[m][p],i=zahlV[m*3+p]++;if(i>=24)return;const z=geht?Math.abs(Math.cos(ph))*.1:Math.abs(Math.sin(t*1.7+m))*.025;
+function mensch(m,x,y,h,geht,ph,t,ware,gr=1.22,fa=0){const s=geht?Math.sin(ph):0,p=geht?(s>.25?1:s<-.25?2:0):0,o=VOLK[m][p],i=zahlV[m*3+p]++;if(i>=24)return;const z=geht?Math.abs(Math.cos(ph))*.1:Math.abs(Math.sin(t*1.7+m))*.025;
  PE.set(geht?s*.05:0,h,0);PQ.setFromEuler(PE);PP.set(x,.1+z,-y);PS.setScalar(gr/512);PM.compose(PP,PQ,PS);o.setMatrixAt(i,PM);if(nS<70){PM.makeScale(1.25,1,1.25).setPosition(x,.15,-y);VS.setMatrixAt(nS++,PM)}
- if(ware){const c=Math.cos(h),d=Math.sin(h);PP.set(x+c*.5+d*.3,1.15+z,-(y+d*.5-c*.3));PS.setScalar((ware===1?warG:.62)/512);PM.compose(PP,PQ,PS);if(ware===1){if(nT<50)VT.setMatrixAt(nT++,PM)}else if(nK<20)VK.setMatrixAt(nK++,PM)}}
-const WAREN={zitrone:['becher',.8],saft:['w_saft',.7],limo:['flasche',.66]};let warG=.6;
-function marktvolk(s,dt,zeit){const wa=WAREN[C.verkauft(s)];if(VT.geometry!==GEO[wa[0]])VT.geometry=GEO[wa[0]];warG=wa[1];zahlV=new Array(24).fill(0);nS=nT=nK=0;const da=new Set(),reihe={};
+ if(ware){const c=Math.cos(h),d=Math.sin(h);PP.set(x+c*.5+d*.3,1.15+z,-(y+d*.5-c*.3));PS.setScalar((ware===1?warG:.62)/512);PM.compose(PP,PQ,PS);if(ware===1){if(nT<50){VT.setColorAt(nT,TON[fa]);VT.setMatrixAt(nT++,PM)}}else if(nK<20)VK.setMatrixAt(nK++,PM)}}
+// Was die Leute forttragen, in der Farbe des Produkts
+const WAREN={zitrone:['zitrone',.36],saft:['becher',.9],limo:['flasche',.8]},TON=[0xffffff,0xff9a4a,0xe0386a].map(c=>new T.Color(c)),FLA=TON.map(c=>stoff({color:c.getHex()}));let warG=.6;
+function marktvolk(s,dt,zeit){const ware=C.verkauft(s),wa=WAREN[ware];if(VT.geometry!==GEO[wa[0]])VT.geometry=GEO[wa[0]];warG=wa[1];zahlV=new Array(24).fill(0);nS=nT=nK=0;const da=new Set(),reihe={};
  for(const q of s.kd||[]){da.add(q.id);let g=kunde.get(q.id);if(!g){g={x:TOR[0]+RD(-.7,.7),y:TOR[1]+RD(-.7,.7),h:3*Math.PI/4,w:[],alt:'',ph:RD(0,6)};if(q.ph==='wart'){g.x=STX[Math.max(0,q.st)];g.y=FRONT}kunde.set(q.id,g)}
-  const art=q.ph+q.st;if(q.ph==='hin'||q.ph==='wart'){const i=q.st<0?0:(reihe[q.st]=(reihe[q.st]||0)+1)-1;const zx=q.st<0?KP[0]+((q.id%3)-1)*.9:STX[q.st],zy=q.st<0?KP[1]-1.7:STY-1.35-Math.min(i,5)*.98;
-   if(g.alt!==art){if(q.ph==='hin'){const j=RD(-.6,.6);g.w=q.um?[[15.6,-12.6]]:[[F+j,-F-Math.abs(j)]];if(q.st>=0)g.w.push([STX[q.st]+.05,FRONT+.2*j]);else g.w.push([16.4,-12.6])}g.alt=art}g.z=[zx,zy]}
-  else if(q.ph==='krall'){g.alt=art}else if(g.alt!==art){g.alt=art;const j=RD(-.7,.7);g.w=q.hat===2?[[16.4,-12.8]]:[[g.x+.9,g.y-.15],[g.x+.9,FRONT-.3]];g.w.push([F+.5+j,-F-.4+j]);g.z=[TOR[0]+j,TOR[1]+j]}
+  const art=q.ph+q.st;if(q.ph==='hin'||q.ph==='wart'){const i=(reihe[q.st]=(reihe[q.st]||0)+1)-1;const zx=STX[q.st],zy=STY-1.35-Math.min(i,5)*.98;
+   if(g.alt!==art){if(q.ph==='hin'){const j=RD(-.6,.6);g.w=[[F+j,-F-Math.abs(j)],[STX[q.st]+.05,FRONT+.2*j]]}g.alt=art}g.z=[zx,zy]}
+  else if(g.alt!==art){g.alt=art;const j=RD(-.7,.7);g.w=[[g.x+.9,g.y-.15],[g.x+.9,FRONT-.3]];g.w.push([F+.5+j,-F-.4+j]);g.z=[TOR[0]+j,TOR[1]+j]}
   // Tempo so, dass alle pünktlich ankommen
   let weit=0,ax=g.x,ay=g.y;for(const w of[...g.w,g.z||[g.x,g.y]]){weit+=Math.hypot(w[0]-ax,w[1]-ay);ax=w[0];ay=w[1]}
-  const rest=q.ph==='hin'?Math.max(.4,(s.tag?C.HIN*.6:C.HIN)-q.t):q.ph==='weg'?Math.max(.4,C.HIN-q.t):0;let v=q.ph==='wart'?3.2:q.ph==='krall'?3:Math.min(7,weit/rest),d=v*dt;g.geht=weit>.06;
+  const rest=q.ph==='hin'?Math.max(.4,(s.tag?C.HIN*.6:C.HIN)-q.t):q.ph==='weg'?Math.max(.4,C.HIN-q.t):0;let v=q.ph==='wart'?3.2:Math.min(7,weit/rest),d=v*dt;g.geht=weit>.06;
   while(d>0){const w=g.w[0]||g.z;if(!w)break;const dx=w[0]-g.x,dy=w[1]-g.y,l=Math.hypot(dx,dy);if(l>.04){const h=Math.atan2(dy,dx);let u=h-g.h;u=Math.atan2(Math.sin(u),Math.cos(u));g.h+=u*Math.min(1,dt*11)}if(l<=d){g.x=w[0];g.y=w[1];d-=l;if(g.w.length)g.w.shift();else break}else{g.x+=dx/l*d;g.y+=dy/l*d;d=0}}
-  if(!g.geht&&q.ph!=='weg'){let u=Math.PI/2-g.h;u=Math.atan2(Math.sin(u),Math.cos(u));g.h+=u*Math.min(1,dt*9)}g.ph+=dt*(4+v*2.2);g.q=q;mensch(q.m,g.x,g.y,g.h,g.geht,g.ph,zeit,q.ph==='weg'?q.hat:0)}
+  if(!g.geht&&q.ph!=='weg'){let u=Math.PI/2-g.h;u=Math.atan2(Math.sin(u),Math.cos(u));g.h+=u*Math.min(1,dt*9)}g.ph+=dt*(4+v*2.2);g.q=q;mensch(q.m,g.x,g.y,g.h,g.geht,g.ph,zeit,q.ph==='weg'?q.hat:0,1.22,ware==='zitrone'?0:q.f||0)}
  for(const k of kunde.keys())if(!da.has(k))kunde.delete(k);
  for(const l of leute){if(l.halt>0)l.halt-=dt;else{l.d+=l.r*l.v*dt;if(l.d<0)l.d+=RUND.l;if(l.d>RUND.l)l.d-=RUND.l;l.p+=dt*8;if(Math.random()<dt*.05)l.halt=RD(1,3)}const o=auf(RUND,l.d,l.q);mensch(l.m,o.x,o.y,o.h+(l.r<0?Math.PI:0),l.halt<=0,l.p,zeit,0)}
  for(let i=s.b.presse?0:1;i<stD.length;i++)mensch([3,1,4,6,2][i],STX[i],STY+.05,-Math.PI/2,false,0,zeit,0,1.15);
- for(let m=0;m<8;m++)for(let p=0;p<3;p++){const o=VOLK[m][p];o.count=Math.min(24,zahlV[m*3+p]);if(o.count)o.instanceMatrix.needsUpdate=true}VS.count=nS;VT.count=nT;VK.count=nK;for(const o of[VS,VT,VK])o.instanceMatrix.needsUpdate=true;
- if(krallM.visible)krallM.position.y=Math.abs(Math.sin(zeit*(s.tag?5:1.4)))*.06;const f=!!s.tag;if(wimpel.visible!==f){wimpel.visible=kapelle.visible=f;schatten()}if(f)kapelle.position.y=Math.abs(Math.sin(zeit*6))*.12}
-// Vorderster Kunde je Stand und alle, die zu Krall wollen
+ for(let m=0;m<8;m++)for(let p=0;p<3;p++){const o=VOLK[m][p];o.count=Math.min(24,zahlV[m*3+p]);if(o.count)o.instanceMatrix.needsUpdate=true}VS.count=nS;VT.count=nT;if(VT.instanceColor)VT.instanceColor.needsUpdate=true;VK.count=nK;for(const o of[VS,VT,VK])o.instanceMatrix.needsUpdate=true;
+ const f=!!s.tag;if(wimpel.visible!==f){wimpel.visible=kapelle.visible=f;schatten()}if(f)kapelle.position.y=Math.abs(Math.sin(zeit*6))*.12}
 const kundeOrt=(id,z=3)=>{const g=kunde.get(id);return g?schirm(g.x,g.y,z):null};
 function kundeBei(px,py){let b=null;for(const[id,g]of kunde){if(!g.q||g.q.ph==='weg'||(g.q.ph==='hin'&&g.q.st>=0))continue;for(const z of[1,g.q.st<0||g.vorn?3.5:1.8]){const o=schirm(g.x,g.y,z),d=Math.hypot(o[0]-px,o[1]-py);if(d<34&&(!b||d<b.d))b={id,d}}}return b&&b.id}
 /* ---------- Erfindungen: Modell, Platz und Bewegung ---------- */
@@ -94,11 +93,11 @@ function abgleich(s,still){if(!bereit)return;for(const k in ORT){const[x,y]=ORT[
   if(acker[k]){sz.remove(acker[k]);acker[k]=null}const n=bild_(k,s),h=haus[k];if(h&&h.n===n)continue;if(h)sz.remove(h.g);const g=netz(n);an(g,x,y);let box=kasten(n,x,y);if(k==='tor'){g.rotation.y=Math.PI/4;box={min:new T.Vector3(x-3.6,0,-y-3.6),max:new T.Vector3(x+3.6,5.5,-y+3.6)}}sz.add(g);haus[k]={g,n,x,y,z:still?0:1,box};if(!still){for(let i=0;i<9;i++)paff(x+RD(-3,3),RD(.2,.8),-y+RD(-3,3),RD(.3,.55),1.2)}
   if(k==='zucker'){if(!fl){fl=netz('fluegel',false);sz.add(fl)}const st=+n.slice(-1),q={1:.85,2:1,3:1.12}[st],hh={1:3.6,2:4.6,3:5.8}[st];fl.scale.setScalar((.8+.15*st)/512);an(fl,x,y+.9-1.95*q-.1,hh*.86)}}
  for(let i=stD.length;i<C.staende(s);i++){const g=netz('stand'+[1,2,3,2,3][i]);an(g,STX[i],STY);sz.add(g);stD.push(g);if(!still){for(let j=0;j<8;j++)paff(STX[i]+RD(-1,1),RD(.2,1),-STY+RD(-1,1),.5,1.3);g.neu=1}}
- krallS.visible=krallM.visible=!!s.b.abfuell||s.stadt>1;erfAbgleich(s,still);
+ erfAbgleich(s,still);
  // Karren: ein bis drei je Strecke
  const soll={};for(const k in s.b){const z=C.ziel(s,k);if(z)soll[k+'>'+z]=Math.min(3,s.w[k]||1)+(s.b[k].s>=20?1:0)}
  for(let i=fahr.length;i--;){const f=fahr[i];if(!soll[f.w]||f.i>=soll[f.w]){sz.remove(f.voll,f.leer);fahr.splice(i,1)}}
- for(const w in soll)for(let i=0;i<soll[w];i++)if(!fahr.some(f=>f.w===w&&f.i===i)){const[a]=w.split('>'),art={hain:'z',presse:'saft',glas:'glasl',abfuell:'f',zucker:'zucker',eis:'eis'}[a],W=WEGE[w];const voll=laeufer('k_'+art,1.9,3.4),leer=laeufer('k_leer',1.9,3.4);for(const g of[voll,leer]){const m=netz('m_blau',false);m.position.x=2.2;g.add(m);g.mann=m}fahr.push({w,k:a,z:w.split('>')[1],i,n:soll[w],W,t:(i/soll[w])*2,voll,leer})}
+ for(const w in soll)for(let i=0;i<soll[w];i++)if(!fahr.some(f=>f.w===w&&f.i===i)){const[a]=w.split('>'),art={hain:'z',presse:'saft',glas:'glasl',abfuell:'f',zucker:'zucker',eis:'eis'}[a],W=WEGE[w];const voll=laeufer('k_'+art,1.9,3.4),leer=laeufer('k_leer',1.9,3.4);for(const g of[voll,leer]){const m=netz('m_blau',false);m.position.x=2.2;g.add(m);g.mann=m}voll.fla=[];if(a==='presse'||a==='abfuell')for(let j=0;j<3;j++){const m=netz('flasche',false,FLA[s.fokus||0]);m.scale.setScalar(1.25/512);m.position.set(-.75+j*.7,1.05,j%2?.28:-.28);voll.m.parent.add(m);voll.fla.push(m)}fahr.push({w,k:a,z:w.split('>')[1],i,n:soll[w],W,t:(i/soll[w])*2,voll,leer})}
  for(const f of fahr)f.n=soll[f.w];schatten()}
 let sw=2;const schatten=()=>{sw=Math.max(sw,2)};
 /* ---------- Kamera ---------- */
@@ -107,9 +106,9 @@ const cam={x:MI[0],z:-MI[1],zx:MI[0],zz:-MI[1],d:150,zd:130,vx:0,vz:0,ruck:0};le
 const TG20=Math.tan(10*Math.PI/180);
 const passt=()=>{const h=Math.max(300,H-(W<900?210:120)),b=W/H;return Math.max(24.5/(2*TG20*b),43/(2*TG20)*H/h)};
 // Am Anfang nah am Marktstand, mit jedem neuen Betrieb etwas weiter
-// Solange von Hand gearbeitet wird, ist nur zu sehen, was man anfasst: Bäumchen, Presse, Stand
+// Ganz am Anfang sind nur Plantage und Stand im Bild
 const eng=(b,h)=>Math.max(b/(2*TG20*W/H),h/(2*TG20));
-const blick=s=>{if(C.vonHand(s))return s.b.hain?{o:S(-2.6,-12.6),d:eng(15.5,20)}:s.hd.karl?{o:S(-1.7,-14.2),d:eng(12.6,18)}:{o:S(-.95,-14.6),d:eng(10.4,15)};const n=Object.keys(s.b).length-3,f=[.64,.68,.76,.82,.86,.9][Math.min(5,Math.max(0,n))],u=[-13,-12.5,-10,-9,-8,-6][Math.min(5,Math.max(0,n))];return{o:S(n<1?.5:n<2?.8:0,u),d:Math.max(W>H?passt()*.62:0,passt()*f)}};
+const blick=s=>{const n=Object.keys(s.b).length-3;if(n<1)return{o:S(-2.3,-9.6),d:eng(13.6,18)};if(n<2&&!(s.stadt>1))return{o:S(0,-9.4),d:eng(18.5,23)};const f=[.64,.68,.76,.82,.86,.9][Math.min(5,Math.max(0,n))],u=[-13,-12.5,-10,-9,-8,-6][Math.min(5,Math.max(0,n))];return{o:S(n<1?.5:n<2?.8:0,u),d:Math.max(W>H?passt()*.62:0,passt()*f)}};
 function masse(){W=innerWidth;H=innerHeight;const p=Math.min(window.Perf&&Perf.dpr?Perf.dpr(2):Math.min(devicePixelRatio||1,2),2);ren.setPixelRatio(p);ren.setSize(W,H,false);cam3.aspect=W/H;cam3.updateProjectionMatrix();grenze()}
 function grenze(){cam.zd=Math.max(32,Math.min(passt()*1.15,cam.zd));let r=(cam.zx-cam.zz)/Math.SQRT2,u=(-cam.zz-cam.zx)/Math.SQRT2;r=(cam.zx+-cam.zz)/Math.SQRT2;u=(-cam.zz-cam.zx)/Math.SQRT2;const f=Math.max(0,1-cam.zd/passt()*.9);r=Math.max(-3-18*f,Math.min(3+18*f,r));u=Math.max(-9-24*f,Math.min(3+22*f,u));const q=S(r,u);cam.zx=q[0];cam.zz=-q[1]}
 const zu=(x,y,d)=>{cam.zx=x;cam.zz=-y;if(d)cam.zd=d;cam.vx=cam.vz=0;grenze()};
@@ -150,7 +149,7 @@ let zeit=0,rz=0;
 function bewegen(s,dt,still){zeit+=dt;
  for(const f of fahr){const st=s.st&&s.st[f.k],zst=s.st&&s.st[f.z];const lauf=st&&st!=='kaputt'&&!(zst==='kaputt');const v=lauf?(st==='laeuft'?3.6:st==='voll'?2.2:1.9):0;f.t+=dt*v/f.W.l;if(f.t>=2){f.t-=2}
   // Karren einer Strecke halten Abstand
-  const hin=f.t<1,d=(hin?f.t:2-f.t)*f.W.l,o=auf(f.W,d,hin?.5:-.5),g=hin?f.voll:f.leer;if(!hin)o.h+=Math.PI;f.voll.visible=hin;f.leer.visible=!hin;const rand=Math.min(1,Math.min(d,f.W.l-d)/1.1+.02);g.scale.setScalar(.92*rand);stelle(g,o);const b=v?Math.abs(Math.sin(zeit*7+f.i*2)):0;g.m.position.y=b*.05;g.mann.position.y=b*.14;g.mann.rotation.x=v?Math.sin(zeit*7+f.i*2)*.07:0}
+  const hin=f.t<1,d=(hin?f.t:2-f.t)*f.W.l,o=auf(f.W,d,hin?.5:-.5),g=hin?f.voll:f.leer;if(!hin)o.h+=Math.PI;f.voll.visible=hin;if(d<.4||!hin)for(const m of f.voll.fla)m.material=FLA[f.fo=s.fokus||0];f.leer.visible=!hin;const rand=Math.min(1,Math.min(d,f.W.l-d)/1.1+.02);g.scale.setScalar(.92*rand);stelle(g,o);const b=v?Math.abs(Math.sin(zeit*7+f.i*2)):0;g.m.position.y=b*.05;g.mann.position.y=b*.14;g.mann.rotation.x=v?Math.sin(zeit*7+f.i*2)*.07:0}
  if(!still)marktvolk(s,dt,zeit);for(const k in erf)ERF[k].tun(erf[k],dt);
  for(let i=FLUG.length;i--;){const p=FLUG[i];p.t+=dt/p.T;p.g.visible=p.t>0;if(p.t<0)continue;if(p.t>=1){sz.remove(p.g);FLUG.splice(i,1);for(let j=0;j<3;j++)paff(p.b[0]+RD(-.4,.4),1.6,-p.b[1]+RD(-.4,.4),.35,1.6);continue}const q=p.t;p.g.position.set(mix(p.a[0],p.b[0],q),mix(p.a[2],1.4,q)+Math.sin(q*Math.PI)*p.h,-mix(p.a[1],p.b[1],q));p.g.rotation.x+=dt*8}
  if(s.bau&&haus.werk&&Math.random()<dt*7)paff(haus.werk.x+RD(-1.4,1.4),RD(1,5),-haus.werk.y+RD(-1.4,1.4),RD(.25,.6),1.4);
@@ -168,5 +167,5 @@ let hell=null;const leuchte=k=>{hell=k};
 function bild(s,dt,opt={}){if(!bereit)return;bewegen(s,dt,opt.still);kamera(dt);if(sw>0){ren.shadowMap.needsUpdate=true;sw--}ren.render(sz,cam3)}
 /* Einzelbild eines Modells für die Vorschaubilder (nur beim Bauen gebraucht) */
 function portraet(n,g=256,vorn=false,z=1.12,rot=0){const r=ren,s2=new T.Scene();s2.add(new T.HemisphereLight(0xe4f1ff,0xb7a56a,2.3));const l=new T.DirectionalLight(0xfff0cf,2.7);l.position.set(-6,60,46);s2.add(l);const m=netz(n);m.rotation.y=rot;s2.add(m);const b=kasten(n,0,0),c=b.min.clone().add(b.max).multiplyScalar(.5),k=new T.PerspectiveCamera(12,1,1,900);const w=vorn?new T.Vector3(.12,.10,1):new T.Vector3(Math.cos(NE)*.707,Math.sin(NE)*.86,Math.cos(NE)*.707);w.normalize();k.position.copy(c).addScaledVector(w,300);k.lookAt(c);k.updateMatrixWorld();k.updateProjectionMatrix();const P=GEO[n].attributes.position,p=new T.Vector3();let x0=9,x1=-9,y0=9,y1=-9;for(let i=0;i<P.count;i++){p.set(P.getX(i),P.getY(i),P.getZ(i)).multiplyScalar(1/512).applyAxisAngle(new T.Vector3(0,1,0),rot).project(k);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}const h=Math.max(x1-x0,y1-y0)/2*z;k.setViewOffset(1000,1000,((x0+x1)/2-h+1)*500,(1-(y0+y1)/2-h)*500,h*1000,h*1000);r.setPixelRatio(1);r.setSize(g,g,false);r.setClearColor(0,0);r.render(s2,k);const u=CV.toDataURL('image/png');masse();return u}
-window.LW={netz,an,sz,masstab,ebene,diebAn,diebWeg,get dieb(){return dieb},regenAn,regenAus,regenNimm,get regen(){return regen},regenOrt,wagenFort,wagenHeim,kunde,kundeOrt,kundeBei,STX,STY,KP,ERF,blick,ren,laden,abgleich,masse,cam,zu,grenze,passt,schirm,boden,treffer,bild,leuchte,truheHin,truheWeg,get truhe(){return truhe&&truhe.g.visible?truhe:null},kutscheAn,kutscheFort,get kutsche(){return kut},paff,ORT,HOCH,MI,schatten,portraet,haus,fahr,S};
+window.LW={netz,an,sz,masstab,ebene,diebAn,diebWeg,get dieb(){return dieb},regenAn,regenAus,regenNimm,get regen(){return regen},regenOrt,wagenFort,wagenHeim,kunde,kundeOrt,kundeBei,STX,STY,ERF,blick,ren,laden,abgleich,masse,cam,zu,grenze,passt,schirm,boden,treffer,bild,leuchte,truheHin,truheWeg,get truhe(){return truhe&&truhe.g.visible?truhe:null},kutscheAn,kutscheFort,get kutsche(){return kut},paff,ORT,HOCH,MI,schatten,portraet,haus,fahr,S};
 })();
