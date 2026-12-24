@@ -84,7 +84,7 @@ function fassTeile(t,r,h){const L=[];for(let i=0;i<=8;i++){const y=i/8-.5;L.push
  t.stamm(.22,.025,4,{rz:1.2,y:h/2+.07,x:.03,ohne:1})}
 
 // ==================== Geschosse ====================
-const GG={};function kugelG(art){if(GG[art])return GG[art];const t=new Teile();if(art==='fass')fassTeile(t,1,2.1);else{const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position;if(art!=='kugel')for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=.97+.05*Math.sin(a*3.1+1)*Math.cos(c*2.7+2)+.035*Math.sin(b*5+a*2);p.setXYZ(i,a*k,b*k,c*k)}g.computeVertexNormals();if(art==='kugel'){const n=g.attributes.normal;for(let i=0;i<p.count;i++)n.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i))}t.add(g,art==='kugel'?6:1,{ohne:1,streu:0,hell:art==='kugel'?1.25:1.1});if(art==='kugel'){const b=new T.TorusGeometry(1,.07,8,28);b.rotateX(PI/2);t.add(b,6,{ohne:1,hell:2})}}return GG[art]=t.fertig()}
+const GG={};function kugelG(art){if(GG[art])return GG[art];const t=new Teile();if(art==='fass')fassTeile(t,1,2.1);else if(art==='feuer'){t.add(new T.IcosahedronGeometry(.9,2),7,{ohne:1,streu:0,hell:2.6});const R=wuerfel(5),n=new T.IcosahedronGeometry(1,1).attributes.position;for(let i=0;i<n.count;i+=3){const x=(n.getX(i)+n.getX(i+1)+n.getX(i+2))/3,y=(n.getY(i)+n.getY(i+1)+n.getY(i+2))/3,z=(n.getZ(i)+n.getZ(i+1)+n.getZ(i+2))/3,e=new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,0,1),V(x,y,z).normalize()),'YXZ');t.box(.4*R.z(.85,1.1),.36*R.z(.85,1.1),.2,12,{x:x*.97,y:y*.97,z:z*.97,rx:e.x,ry:e.y,rz:e.z,ohne:1,r:.3})}}else{const g=new T.IcosahedronGeometry(1,3),p=g.attributes.position;if(art!=='kugel')for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i),c=p.getZ(i),k=.97+.05*Math.sin(a*3.1+1)*Math.cos(c*2.7+2)+.035*Math.sin(b*5+a*2);p.setXYZ(i,a*k,b*k,c*k)}g.computeVertexNormals();if(art==='kugel'){const n=g.attributes.normal;for(let i=0;i<p.count;i++)n.setXYZ(i,p.getX(i),p.getY(i),p.getZ(i))}t.add(g,art==='kugel'?6:1,{ohne:1,streu:0,hell:art==='kugel'?1.25:1.1});if(art==='kugel'){const b=new T.TorusGeometry(1,.07,8,28);b.rotateX(PI/2);t.add(b,6,{ohne:1,hell:2})}}return GG[art]=t.fertig()}
 const kugelNetz=art=>{const m=new T.Mesh(kugelG(art),BAU);m.castShadow=true;return m};
 
 // ==================== Katapult ====================
@@ -127,6 +127,8 @@ class Welt extends IW.Welt{
   R.sz.remove(R.staub.m);R.staub=new R.staub.constructor(sz,560,{});this.stoss=0;
   R.br={};for(const m of['holz','stein','eis']){const q=splitter[m](),n=110,i=new T.InstancedMesh(q,m==='eis'?EIS:BAU,n);q.setAttribute('zu',new T.InstancedBufferAttribute(new Float32Array(n*2).map((_,j)=>j%2?Math.random():0),2));i.castShadow=true;i.frustumCulled=false;i.count=0;sz.add(i);R.br[m]={i,l:[]};R.weg.push(q)}
   const kg=new T.SphereGeometry(1,24,16);R.knall=new T.Mesh(kg,new T.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));R.knall.visible=false;sz.add(R.knall);R.weg.push(kg,R.knall.material);
+  // Das Teil, auf das gezielt wird, leuchtet golden
+  {const dg=new T.ConeGeometry(Math.SQRT1_2,1,4,1);dg.rotateY(PI/4);R.markG={box:new T.BoxGeometry(1,1,1),dach:dg,fass:new T.CylinderGeometry(.5,.5,1,18)};R.mark=new T.Mesh(R.markG.box,new T.MeshBasicMaterial({color:0xffc53a,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false}));R.mark.visible=false;R.mark.renderOrder=5;R.mark.frustumCulled=false;sz.add(R.mark);R.weg.push(R.mark.material,...Object.values(R.markG))}
   R.nah=0;this.sofort=true;return R}
  seil(R,L){const G=R.seil=new T.Group(),h=L.linie,X=Math.max(1.9,L.bx+.55),Z1=L.bz+.5,Z0=Math.min(-1.2,L.bh-.5),t=new Teile();
   for(const x of[-X,X])for(const z of[Z0,Z1]){const p=new T.CylinderGeometry(.075,.095,h+.45,10);p.rotateZ(PI/2);t.add(p,0,{rz:PI/2,x,y:(h+.45)/2,z,mitte:1,hell:1.15});t.add(new T.SphereGeometry(.13,12,8),8,{x,y:h+.5,z,ohne:1})}
@@ -152,15 +154,24 @@ class Welt extends IW.Welt{
  bumm(x,y,z){const R=this.spiel;R.knall.position.set(x,y,z);R.kt=.0001;for(let i=0;i<34;i++){const a=Math.random()*7,b=Math.random()*3-1,v=4+Math.random()*9;R.teile.push({k:2,x,y,z,vx:Math.cos(a)*v,vy:b*v*.6+3,vz:Math.sin(a)*v,s:.42,f:GLUT,a:1,w:0,t:0,l:.4+Math.random()*.5,g:9})}this.staub(x,y,z,1.9,{n:12,v:3,f:RAUCH,a:.7,l:1});this.staub(x,y,z,1.3,{n:7,v:1.8,f:GLUT,a:.85})}
  sternregen(x,y,z,n){const R=this.spiel;for(let i=0;i<n;i++){const a=Math.random()*7,v=1.5+Math.random()*3.5;R.teile.push({k:1,x,y,z,vx:Math.cos(a)*v,vy:3+Math.random()*5,vz:Math.sin(a)*v,s:.26+Math.random()*.22,f:GOLD,a:1,w:Math.random()*6,vw:3,t:0,l:1.2+Math.random()*.7,g:8})}}
 
- // Kamera: Turm und Katapult passen immer ganz ins Bild. nah 0…1 rückt an den Turm heran
- blick(rand,dt,nah,tempo,zug){const L=this.spiel.L,q=this.B/this.H,X=Math.max(1.9,L.bx+.55)+.2,h=Math.max(L.top,6.4)+.5;this.cam.fov=q<.6?46:q<1.2?31:29;const P=[];for(const x of[-X,X])for(const y of[0,h])P.push([x,y,L.bz+.3]);const a=this.lage(P.concat([[-1.15,.1,KATZ+1.6],[1.15,.1,KATZ+1.6]]),0,.2,rand,this.cam.fov);
-  if(nah>0){const b=this.lage(P,0,.13,[rand[0]*.8,8,rand[2]*1.6,8],this.cam.fov);for(const k of['x','y','z','pit'])a[k]=mix(a[k],b[k],nah*.8)}const z=zug||0;a.z+=z*1.5;a.y-=z*.45;this.kamera(a,dt,tempo||3.2);this.stoss*=Math.exp(-dt*6);if(Math.abs(this.stoss)>.002){this.cam.fov*=1-.13*this.stoss;this.cam.updateProjectionMatrix()}}
+ // Kamera: hoch über der linken Schulter des Katapults, mit langer Brennweite. So steht der Turm frei, man sieht vorn und hinten,
+ // und das Katapult bleibt klein unten links. nah 0…1 rückt an den Turm heran, dreh 1…0 ist der Schwenk zum Levelstart
+ blick(rand,dt,nah,tempo,zug,dreh){const L=this.spiel.L,q=this.B/this.H,yaw=q>1.1?-.52:-.22,pit=q>1.1?.27:.36,X=Math.max(1.9,L.bx+.55)+.15,h=Math.max(L.top,5)+.4,hin=Math.min(-1.2,L.bh-.5);this.cam.fov=q<.6?29:q<1.2?24:22;
+  const P=[];for(const x of[-X,X])for(const z of[hin,L.bz+.5])for(const y of[0,h])P.push([x,y,z]);const kat=[];for(const x of[-1.1,1.1])for(const y of[.1,2.6])for(const z of[KATZ-1.6,KATZ+1.6])kat.push([x,y,z]);kat.push([-.6,.7,KATZ+2.3],[.6,.7,KATZ+2.3]);
+  const a=this.lage(P.concat(kat),yaw,pit,rand,this.cam.fov),w=dreh||0,k=Math.max(w*.95,nah*.85+(zug||0)*.1*(1-nah));
+  if(k>0){const b=this.lage(P,yaw*.8-w*.42,pit*(.8-w*.25),[rand[0]*.9,8,rand[2]*1.5,8],this.cam.fov);for(const n of['x','y','z','yaw','pit'])a[n]=mix(a[n],b[n],k)}
+  this.kamera(a,dt,tempo||3.2);this.stoss*=Math.exp(-dt*6);if(Math.abs(this.stoss)>.002){this.cam.fov*=1-.13*this.stoss;this.cam.updateProjectionMatrix()}}
+
+ // Brennende Balken und die Feuerkugel im Löffel
+ flammen(R,dt){const r=Math.random,f=(x,y,z,s,v)=>{if(R.teile.length>440)return;R.teile.push({k:2,x,y,z,vx:(r()-.5)*.5,vy:1.1+r()*1.7*(v||1),vz:(r()-.5)*.5,s,f:GLUT,a:.95,w:0,t:0,l:.35+r()*.3,g:-1})};if(dt<=0)return;
+  for(const u of R.sim.D){if(!u.brand||u.tot)continue;const n=2+Math.min(3,u.w*u.d);for(let i=0;i<n;i++)if(r()<.55){_v.set((r()-.5)*u.w,(r()-.5)*u.h,(r()-.5)*u.d).applyQuaternion(_q.set(...u.q));f(u.x+_v.x,u.y+_v.y+.1,u.z+_v.z,.2+r()*.26)}if(r()<.12)R.teile.push({k:0,x:u.x,y:u.y+u.h/2,z:u.z,vx:.3,vy:1.6,vz:0,s:.55,f:RAUCH,a:.4,w:r()*6,t:0,l:1.2})}
+  if(R.ladArt==='feuer'&&R.lad&&r()<.8){R.lad.getWorldPosition(_v);f(_v.x+(r()-.5)*.4,_v.y+.25,_v.z+(r()-.5)*.4,.2+r()*.16,.7)}}
 
  // e: {al, art (im Löffel), zug 0…1, ziel [x,h]|null, tipp [x,h]|null, linieOk}
  zeige(e,dt){const R=this.spiel,al=e.al,sim=R.sim,le=(a,b)=>a+(b-a)*al;
   for(const k in R.gruppen){const g=R.gruppen[k];g.l.forEach((u,i)=>{if(u.tot){if(!u.fort){u.fort=1;g.netz.setMatrixAt(i,NULL)}return}const p=u.p;if(!p)g.netz.setMatrixAt(i,_m.compose(_p.set(u.x,u.y,u.z),_q.set(...u.q),_s.set(1,1,1)));else g.netz.setMatrixAt(i,_m.compose(_p.set(le(p[0],u.x),le(p[1],u.y),le(p[2],u.z)),_q.set(p[3],p[4],p[5],p[6]).slerp(_q2.set(...u.q),al),_s.set(1,1,1)))});g.netz.instanceMatrix.needsUpdate=true}
   for(const u of sim.K){let n=R.kug.get(u);if(u.tot){if(n){R.sz.remove(n);R.kug.delete(u)}continue}if(!n){n=kugelNetz(u.art);n.scale.setScalar(u.r);R.kug.set(u,n);R.sz.add(n)}const p=u.p||[u.x,u.y,u.z,...u.q];n.position.set(le(p[0],u.x),le(p[1],u.y),le(p[2],u.z));n.quaternion.set(p[3],p[4],p[5],p[6]).slerp(_q2.set(...u.q),al);
-   if(!u.traf&&Math.random()<.8)R.teile.push({k:0,x:n.position.x,y:n.position.y,z:n.position.z+.2,vx:0,vy:.1,vz:0,s:u.r*.9,f:u.knall?RAUCH:CREME,a:.32,w:Math.random()*6,t:0,l:.45});if(u.knall)R.teile.push({k:2,x:n.position.x,y:n.position.y+u.r,z:n.position.z,vx:(Math.random()-.5)*2,vy:1+Math.random()*2,vz:Math.random()*3,s:.2,f:GLUT,a:1,w:0,t:0,l:.3,g:4})}
+   if(!u.traf&&Math.random()<.8)R.teile.push({k:0,x:n.position.x,y:n.position.y,z:n.position.z+.2,vx:0,vy:.1,vz:0,s:u.r*.9,f:u.knall||u.feuer?RAUCH:CREME,a:.32,w:Math.random()*6,t:0,l:.45});if(u.knall||u.feuer)for(let i=0;i<(u.feuer?3:1);i++)R.teile.push({k:2,x:n.position.x+(Math.random()-.5)*u.r,y:n.position.y+(u.feuer?(Math.random()-.5)*u.r:u.r),z:n.position.z,vx:(Math.random()-.5)*2,vy:1+Math.random()*2,vz:Math.random()*3,s:u.feuer?.34:.2,f:GLUT,a:1,w:0,t:0,l:.3,g:u.feuer?-2:4})}
   // Katapult: dreht sich zum Ziel, der Arm folgt dem Zug und schnellt nach vorn
   const zi=e.ziel?-Math.atan2(e.ziel[0],KATZ):0;R.kat.rotation.y+=(zi-R.kat.rotation.y)*Math.min(1,dt*12);
   if(e.wurfT<.5){const t=e.wurfT;R.arm=t<.09?mix(R.arm0||1.4,-.02,(t/.09)**1.6):-.02+Math.exp(-(t-.09)*7)*Math.sin((t-.09)*38)*.22}else{const z=e.art?1.02+.42*(e.zug||0):.5;R.arm+=(z-R.arm)*Math.min(1,dt*(e.ziel?16:3.5));R.arm0=R.arm}
@@ -171,8 +182,10 @@ class Welt extends IW.Welt{
   if(R.ladArt!==e.art){R.ladArt=e.art;if(R.lad)R.kat.arm.remove(R.lad);R.lad=null;if(e.art){const g=K.GESCHOSS[e.art],G=R.lad=new T.Group();for(let i=0;i<g.n;i++){const n=kugelNetz(e.art);n.scale.setScalar(Math.min(g.r,.46)*(g.n>1?.85:1));if(e.art==='fass')n.rotation.x=-1.15;if(g.n>1)n.position.set((i-1)*.27,i===1?.22:-.1,0);G.add(n)}G.position.set(0,ARM+.32,-.5);G.plop=0;R.kat.arm.add(G)}}
   if(R.lad){R.lad.plop=Math.min(1,R.lad.plop+dt*4);const q=R.lad.plop;R.lad.scale.setScalar(q<1?1.15*Math.sin(q*PI*.62):1)}
   // Flugbahn: wandernde Lichter bis zum ersten Treffer
-  const Z=R.ziel;Z.leer();const bahn=(x,h,f,gr)=>{const v=K.wurf(x,h),lauf=(R.t*1.4)%1;let i=0;for(let t=.06+lauf*.045;t<3;t+=.045,i++){const px=K.AB.x+v.x*t,py=K.AB.y+v.y*t-K.G*t*t/2,pz=K.AB.z+v.z*t;if(py<.1)break;const tr=e.trifft&&e.trifft(px,py,pz);Z.neu(px,py,pz,(tr?.5+.08*Math.sin(R.t*9):.27*gr),f,tr?1:.95,tr?1:3,tr?R.t:0);if(tr)break}};
-  if(e.tipp)bahn(e.tipp[0],e.tipp[1],GOLD,1.15);if(e.ziel)bahn(e.ziel[0],e.ziel[1],CREME,1);Z.fertig();
+  const Z=R.ziel;Z.leer();R.tr=null;const bahn=(x,h,f,gr,an)=>{const v=K.wurf(x,h,e.art||'stein'),lauf=(R.t*1.4)%1;let i=0;for(let t=.06+lauf*.045;t<3;t+=.045,i++){const px=K.AB.x+v.x*t,py=K.AB.y+v.y*t-K.G*t*t/2,pz=K.AB.z+v.z*t;if(py<.1)break;const tr=e.trifft&&e.trifft(px,py,pz);Z.neu(px,py,pz,(tr?.5+.08*Math.sin(R.t*9):.27*gr),f,tr?1:.95,tr?1:3,tr?R.t:0);if(tr){if(an)R.tr=tr;break}}};
+  if(e.tipp)bahn(e.tipp[0],e.tipp[1],GOLD,1.15);if(e.ziel)bahn(e.ziel[0],e.ziel[1],CREME,1.15,1);Z.fertig();
+  {const M=R.mark,u=R.tr;R.ma=(R.ma||0)+((u?1:0)-(R.ma||0))*Math.min(1,dt*14);M.visible=R.ma>.02;if(u){M.geometry=R.markG[u.a==='dach'?'dach':u.a==='fass'?'fass':'box'];M.position.set(u.x,u.y,u.z);M.quaternion.set(...u.q);M.scale.set(u.w*1.05+.05,u.h*1.05+.05,(u.d||.2)*1.05+.05)}M.material.opacity=R.ma*(.34+.1*Math.sin(R.t*8))}
+  this.flammen(R,dt)
   // Wimpel flattern, das Seil wird grün, sobald der Turm darunter liegt
   {const p=R.wimpel.attributes.position,a=R.wimpel0;for(let i=2;i<p.count;i+=3)p.setZ(i,a[i*3+2]+Math.sin(R.t*4+a[i*3]*2+a[i*3+2])*.07);p.needsUpdate=true;R.ok=R.ok||0;R.ok+=((e.linieOk?1:0)-R.ok)*Math.min(1,dt*8);R.seilM.color.setHex(0xe2281c).lerp(_gr,R.ok);R.seilM.emissive.copy(R.seilM.color)}
   this._bruch(R,dt);this._teile(R,dt);R.staub.fertig();R.glanz.fertig();this._male(R)}

@@ -1,5 +1,5 @@
 // Sucht im Hintergrund den besten nächsten Wurf: spielt die bisherigen Würfe nach und probiert dann ein Raster aus.
-importScripts('../lib/rapier.min.js','turmsturz-kern.js?v=2','turmsturz-daten.js?v=2');
+importScripts('../lib/rapier.min.js','turmsturz-kern.js?v=3','turmsturz-daten.js?v=3');
 const K=self.TurmsturzKern,bereit=RAPIER.init();
 onmessage=async e=>{await bereit;const{id,L,w,art,ms}=e.data,t0=performance.now();let best=null;
  const X=Math.max(.8,L.bx-.4),R=[];for(let i=0;i<7;i++)for(let j=0;j<6;j++)R.push([(i-3)/3*X,.6+(L.top-.9)*j/5]);R.sort((a,b)=>Math.abs(a[0])+Math.abs(a[1]-L.top*.45)*.6-Math.abs(b[0])-Math.abs(b[1]-L.top*.45)*.6);
