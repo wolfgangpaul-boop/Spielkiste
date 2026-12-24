@@ -28,25 +28,27 @@ function geroell(m,n){for(let i=0;i<n;i++)setTimeout(()=>{ton(m,.5-.05*i,.75+Mat
 const brumm=m=>{try{!ruhig&&navigator.vibrate&&navigator.vibrate(m)}catch(e){}};
 
 // ---------- Zustand ----------
-let schwenk=0,L=null,sim=null,level=1,stand='bereit',vorrat=[],i0=0,art=null,ziel=null,zug=null,tipp=null,wurfT=9,offen=null,zeit=1,starr=0,lupe=0,lupeWert=1,acc=0,letzt=0,started=false,pause=false,nah=0,wuerfe=[],schritte=0,getroffen=false,unterT=false,stoesse=0,altH=0,neuS=false,pech=0,ende=0;const GB=a=>'../art/turmsturz/g-'+a+'.webp?v=3';
+let schwenk=0,endeT=0,L=null,sim=null,level=1,stand='bereit',vorrat=[],i0=0,art=null,ziel=null,zug=null,tipp=null,wurfT=9,offen=null,zeit=1,starr=0,lupe=0,lupeWert=1,acc=0,letzt=0,started=false,pause=false,nah=0,wuerfe=[],schritte=0,getroffen=false,unterT=false,stoesse=0,altH=0,neuS=false,pech=0,ende=0;const GB=a=>'../art/turmsturz/g-'+a+'.webp?v=4';
 const frei=n=>n>=1e7;let fcfg={g:0,w:1,sc:0};
 function ev(e,u,F){
  if(e==='stoss'){const v=Math.min(1,F/2600),m=u.m==='glas'?'eis':u.m==='stein'||u.m==='dach'?'stein':'holz';if(F>160)ton(m,.18+v*.8,u.m==='stein'?.85:1);if(F>900)rumms(Math.min(1,.3+v),58,.6);if(F>700)W3.wackel=Math.min(26,W3.wackel+3+v*9);if(F>300&&stoesse++<7){const tief=u.y<1.3;W3.staub(u.x,tief?.25:u.y-u.h/2,u.z,.45+v*.75,{n:tief?4:2,v:1.2+v*1.6,l:tief?1.3:.7,a:.62})}if(F>1500&&u.m!=='glas')W3.splittern(u,3,.55)}
  else if(e==='treffer'){W3.wackel=Math.max(W3.wackel,u.art==='kugel'?34:24);rumms(1,66,.9);if(u.art==='kugel')glocke();if(u.feuer)luft(.7,900,240,.8);ton('stein-bruch',1,u.art==='drei'?1.05:.75);ton('holz',1,.7);W3.staub(u.x,u.y,u.z+.3,.95,{n:11,v:3.2,a:.7});W3.splittern({x:u.x,y:u.y,z:u.z+.3,m:'stein',q:[0,0,0,1]},9,1);if(!getroffen){getroffen=true;starr=.075;W3.stoss=1;lupe=.5;lupeWert=.22;brumm(45);geroell('stein',5)}}
  else if(e==='weg'){if(u.ku){if(u.knall)knall(u);return}if(u.m==='tnt'){knall(u);return}if(Math.abs(u.x)>15||Math.abs(u.z)>12)return;const m=u.m==='glas'?'eis':u.m==='stein'?'stein':'holz';ton(m+'-bruch',.95);W3.splittern(u,u.m==='glas'?16:13,1);W3.staub(u.x,u.y,u.z,.75,{n:5,v:1.6})}
  else if(e==='brand'){luft(.28,1400,420,.5);W3.staub(u.x,u.y,u.z,.5,{n:2,v:1,a:.4})}
+ else if(e==='fahne'){Sound.play('ding',{rate:.9+.12*(sim?sim.F.filter(f=>!f.da).length:0)});brumm(18);W3.sternregen(u.u.x,u.u.y+u.u.h/2+.8,u.u.z+.3,7);zeigFahnen()}
  else if(e==='boden'){rumms(.8,66,.6);W3.staub(u.x,.2,u.z,.7,{n:6,v:2})}}
 function knall(u){ton('knall',1,.8);zul.r=0;rumms(1,46,1.6);W3.wackel=58;W3.stoss=1.5;starr=Math.max(starr,.06);brumm([30,20,90]);geroell('holz',6);W3.bumm(u.x,u.y,u.z);lupe=Math.max(lupe,.34);lupeWert=.3;const b=document.body;if(!ruhig)b.animate&&gl.animate([{filter:'brightness(1.7)'},{filter:'none'}],{duration:220})}
 
 function lade(n){level=n;if(!frei(n))save.level=n;if(frei(n)){const D=globalThis.TurmsturzDaten,b=HAND+1+(n%Math.max(1,D.length-HAND));L=K.level(b);L.n=n;L.sc=fcfg.sc;const g=['','stein','fass','drei','kugel','feuer'][fcfg.g],z=[L.par,L.par+2,L.par+4][fcfg.w];L.muni=Array.from({length:z},(_,i)=>g||L.muni[i%L.muni.length])}else L=K.level(n);
  if(sim)sim.frei();sim=new K.Sim(L,ev);W3.baue(L,sim);vorrat=L.muni.slice();i0=0;art=vorrat[0];stand='bereit';ziel=zug=tipp=offen=null;wurfT=9;zeit=1;lupe=0;acc=0;nah=0;wuerfe=[];schritte=0;ende=0;unterT=false;schwenk=1;denkt=0;tipps=0;Tipps.show($('hint'),Tipps.MAX);
- $('lvl').textContent=frei(n)?'Freies Spiel':'Level '+n;$('win').hidden=$('lose').hidden=true;zeigVorrat();if(started)hinweise()}
+ $('lvl').textContent=frei(n)?'Freies Spiel':'Level '+n;$('win').hidden=$('lose').hidden=true;zeigVorrat();zeigFahnen();if(started)hinweise()}
+function zeigFahnen(){const v=$('fahnen'),n=sim.F.length;if(v.children.length!==n)v.replaceChildren(...sim.F.map(()=>document.createElement('i')));const um=sim.F.filter(f=>!f.da).length;[...v.children].forEach((e,i)=>e.className=i<um?'um':'');v.setAttribute('aria-label',`Noch ${n-um} Fahnen`)}
 function zeigVorrat(){const v=$('vorrat');if(v.dataset.k!==vorrat.join()+level){v.dataset.k=vorrat.join()+level;v.replaceChildren(...vorrat.map(a=>{const i=new Image();i.alt='';i.src=GB(a);return i}))}
  [...v.children].forEach((e,i)=>e.onclick=()=>tausche(i));[...v.children].forEach((e,i)=>{e.className=i<i0?'weg':i===i0&&stand!=='gewonnen'?'da':''});v.setAttribute('aria-label',`Noch ${vorrat.length-i0} Würfe`)}
 // Antippen legt ein anderes Geschoss in den Löffel
 function tausche(i){if(stand!=='bereit'||zug||i<=i0||vorrat[i]===vorrat[i0])return;[vorrat[i0],vorrat[i]]=[vorrat[i],vorrat[i0]];art=vorrat[i0];tipp=null;denkt=0;ton('holz',.6,1.2);brumm(10);zeigVorrat()}
 const SAG={fass:'Das Pulverfass knallt beim ersten Treffer.',drei:'Jetzt fliegen drei Steine auf einmal.',kugel:'Die Eisenkugel fliegt flach und bricht sogar Stein.',feuer:'Die Feuerkugel steckt Holz in Brand.',glas:'Glas zerspringt sofort.',tnt:'Triff das rote Fass im Turm.'};
-function hinweise(){if(!window.Coach)return;if(!Coach.seen('turmsturz')){Coach.run('turmsturz',[{id:'wurf',tip:'bottom',text:'Zieh nach unten und lass los. Der Turm muss unter das rote Seil.'}]);return}
+function hinweise(){if(!window.Coach)return;if(!Coach.seen('turmsturz')){Coach.run('turmsturz',[{id:'wurf',tip:'bottom',text:'Zieh das Katapult nach unten und lass los. Alle Fahnen müssen fallen.'}]);return}
  save.neu=save.neu||{};const k=[...new Set(vorrat),...L.teile.map(o=>o.m)].find(a=>SAG[a]&&!save.neu[a]);if(k){save.neu[k]=1;store();setTimeout(()=>toast(SAG[k],4200),500)}}
 let tt=0;function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||3000)}
 
@@ -63,7 +65,7 @@ function trifft(x,y,z){if(z>L.bz+2.5)return null;for(const u of sim.D){if(u.tot)
 let rechner=null,denkt=0,tnr=0,tipps=0;
 function tippen(){if(stand!=='bereit'||denkt)return;if(tipp)return toast('Zieh, bis deine Punkte auf der goldenen Bahn liegen.');if(tipps>=Tipps.MAX){Sound.play('bump');toast(Tipps.text);return}Sound.play('tap');
  if(!wuerfe.length&&L.tipp&&!frei(level)&&art===L.muni[0])return zeigTipp(L.tipp);
- if(!rechner)try{rechner=new Worker('turmsturz-tipp.js?v=3');rechner.onmessage=e=>{if(e.data.id!==denkt)return;denkt=0;if(stand==='bereit'&&e.data.best)zeigTipp([e.data.best.x,e.data.best.h])}}catch(e){return}
+ if(!rechner)try{rechner=new Worker('turmsturz-tipp.js?v=4');rechner.onmessage=e=>{if(e.data.id!==denkt)return;denkt=0;if(stand==='bereit'&&e.data.best)zeigTipp([e.data.best.x,e.data.best.h])}}catch(e){return}
  denkt=++tnr;toast('Mal sehen …',5000);const w=wuerfe.map((q,i)=>[...q.slice(0,3),(i+1<wuerfe.length?wuerfe[i+1][3]:schritte)-q[3]]);rechner.postMessage({id:denkt,L,w,art,ms:3500})}
 function zeigTipp(z){tipps++;Tipps.show($('hint'),Tipps.MAX-tipps);tipp=z;Sound.play('ding');toast('Zieh, bis deine Punkte auf der goldenen Bahn liegen.',4500)}
 
@@ -72,22 +74,20 @@ function schritt(){schritte++;stoesse=Math.max(0,stoesse-.5);sim.schritt();if(st
  // Sackt der Bau schnell, quillt unten eine Wolke heraus
  if(schritte%5===0){const f=(altH-s.hoehe)*12;altH=s.hoehe;if(f>2.2){const w=Math.min(1,f/9);for(let i=0;i<2+w*3;i++){const a=Math.random()*7;W3.staub(Math.cos(a)*(L.bx+.2),.35,Math.sin(a)*(L.bz+.3),.8+w*.7,{n:2,v:1.8+w*2,l:1.5,a:.55})}W3.wackel=Math.min(30,W3.wackel+w*7);if(w>.45){rumms(w,50,.9)}}}
  if(stand!=='flug')return;
- // Der Turm sackt zum ersten Mal unter das Seil: ein Augenblick Zeitlupe
- if(!unterT&&s.hoehe<L.linie){unterT=true;lupe=Math.max(lupe,.5);lupeWert=.3}
- if(s.unten>=40)return gewonnen();
- if(s.seit>1.25&&!s.fliegt()&&(s.still>12||s.seit>(i0<vorrat.length?3.6:7.5))){if(s.unten>0)return;if(i0<vorrat.length){stand='bereit';art=vorrat[i0];unterT=false}else verloren()}}
-function gewonnen(){stand='gewonnen';pech=0;Etappe.sieg();const n=i0,st=n<=L.par?3:n===L.par+1?2:1;if(!frei(level)){neuS=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max}store();Sound.play('win');W3.sternregen(0,Math.max(1.5,L.linie),L.bz+.6,26);
+ if(!s.offen){if(!unterT){unterT=true;lupe=Math.max(lupe,.6);lupeWert=.28;endeT=s.t}if(s.t-endeT>.55)return gewonnen();return}
+ if(s.seit>1.25&&!s.fliegt()&&(s.still>12||s.seit>(i0<vorrat.length?3.6:7.5))){if(i0<vorrat.length){stand='bereit';art=vorrat[i0];unterT=false}else verloren()}}
+function gewonnen(){stand='gewonnen';pech=0;Etappe.sieg();const n=i0,st=n<=L.par?3:n===L.par+1?2:1;if(!frei(level)){neuS=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=save.max}store();Sound.play('win');W3.sternregen(0,2,L.bz+.6,26);
  setTimeout(()=>{if(stand!=='gewonnen')return;$('wint').textContent=st===3?'Großartig!':st===2?'Sehr gut!':'Geschafft!';if(frei(level))Etappe.hide($('win'));else Etappe.show({box:$('win'),worlds:welten(),level,stars:n=>save.stars[n]||0,first:neuS});$('next').textContent=frei(level)?'Neues Spiel':'Weiter';$('win').hidden=false;
-  const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)Sound.play('ding',{rate:1+k*.12})},250+k*260))},1500)}
+  const S=[...document.querySelectorAll('#win .stars i')];S.forEach(e=>e.className='');S.forEach((e,k)=>setTimeout(()=>{e.className=(k<st?'on ':'')+'show';if(k<st)Sound.play('ding',{rate:1+k*.12})},250+k*260))},1900)}
 function verloren(){stand='verloren';pech++;Sound.play('lose');setTimeout(()=>{if(stand==='verloren')$('lose').hidden=false},900)}
-function rand(){const u=$('redo').closest('.bar').getBoundingClientRect(),o=$('back').closest('.bar').getBoundingClientRect(),pc=u.top<innerHeight/2;return[Math.max(o.bottom,pc?u.bottom:0)+4,10,pc?18:innerHeight-u.top+6,10]}
+function rand(){return[$('back').closest('.bar').getBoundingClientRect().bottom+2,8,18,8]}
 function bild(now){requestAnimationFrame(bild);let dt=Math.min(.05,(now-letzt)/1000);const roh=now-letzt;letzt=now;if(pause||!started||LevelMap.isOpen||!L)return;W3.messe(roh);rechne(dt)}
 function rechne(dt){if(W3.B!==innerWidth||W3.H!==innerHeight)W3.groesse(innerWidth,innerHeight);
  if(lupe>0){lupe-=dt;zeit+=(lupeWert-zeit)*Math.min(1,dt*30)}else zeit+=(1-zeit)*Math.min(1,dt*7);if(ruhig)zeit=1;let d=dt*zeit;if(starr>0){starr-=dt;d=0}
  wurfT+=dt;if(offen&&wurfT>.08){const[x,h,a]=offen;offen=null;sim.schuss(x,h,a);wuerfe.push([x,h,a,schritte]);i0++;art=null;stand='flug';zeigVorrat()}
  acc+=d;let n=0;while(acc>=DT&&n<4){schritt();acc-=DT;n++}if(n===4)acc=0;
  const z=stand==='flug'&&sim.seit>.22||stand==='gewonnen'||stand==='verloren'?1:0;nah+=(z-nah)*Math.min(1,dt*(z?3.2:3.5));W3.wackel*=Math.exp(-dt*7);if(ruhig)W3.wackel=0;
- if(schwenk>0)schwenk=zug||stand!=='bereit'?Math.max(0,schwenk-dt*3):Math.max(0,schwenk-dt/2.1);W3.blick(rand(),dt,nah,9,zug&&zug.p||0,ruhig?0:schwenk*schwenk*(3-2*schwenk));W3.zeige({al:Math.min(1,acc/DT),art,zug:zug&&zug.p||0,ziel:ziel||(offen||wurfT<.5?W3.spiel.wurfZ:null)&&ziel,tipp,wurfT,trifft,linieOk:stand==='gewonnen'||sim.unten>4},d)}
+ if(schwenk>0)schwenk=zug||stand!=='bereit'?Math.max(0,schwenk-dt*3):Math.max(0,schwenk-dt/2.1);W3.blick(rand(),dt,nah,9,zug&&zug.p||0,ruhig?0:schwenk*schwenk*(3-2*schwenk));W3.zeige({al:Math.min(1,acc/DT),art,zug:zug&&zug.p||0,ziel:ziel||(offen||wurfT<.5?W3.spiel.wurfZ:null)&&ziel,tipp,wurfT,trifft},d)}
 
 // ---------- Menüs ----------
 const FARBE=['#6d9a3c','#4f9fae','#7a7f86','#c08a3e','#a5527a','#3f6fb0'];
