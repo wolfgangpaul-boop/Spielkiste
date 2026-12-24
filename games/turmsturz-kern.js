@@ -6,7 +6,7 @@ const PI=Math.PI,G=15,DT=1/60,AB={x:0,y:2.9,z:13.6};
 const wuerfel=s=>{s=(s*7919+13)%2147483647||1;const f=()=>(s=s*16807%2147483647)/2147483647;f();f();f.z=(a,b)=>a+(b-a)*f();f.i=(a,b)=>a+Math.floor(f()*(b-a+1));f.aus=l=>l[Math.floor(f()*l.length)];return f};
 const DICHTE={holz:.55,stein:1.5,glas:.9,tnt:.7,dach:.5};
 // Bruchfestigkeit über der Ruhelast (Kraft im Rechenschritt)
-const FEST={holz:1500,stein:5200,glas:150,tnt:260,dach:900};
+const FEST={holz:1150,stein:4600,glas:150,tnt:260,dach:900};
 
 // ==================== Geschosse ====================
 // r Radius, d Dichte, n Anzahl; knall = platzt beim ersten Treffer
@@ -135,9 +135,9 @@ class Sim{
    else if(F>u.ruhe*1.3+70)this.ev('stoss',u,F);
    if(u.gelenk&&ku&&u.frei){u.frei=0;this.w.removeImpulseJoint(u.gelenk,true);u.gelenk=null}}}
  // Druckwelle
- druck(x,y,z){const R=3.3;this.ev('knall',{x,y,z});for(const u of this.D){if(u.tot)continue;const dx=u.x-x,dy=u.y-y,dz=u.z-z,d=Math.hypot(dx,dy,dz);if(d>R)continue;if(u.gelenk){this.w.removeImpulseJoint(u.gelenk,true);u.gelenk=null;u.frei=0}
-   if(u.m==='tnt'){u.zuend=6;continue}if(d<2.6&&u.m==='glas'||d<1.15&&u.m==='holz'){this.tote(u);continue}
-   const k=(1-d/R*.75)*11,m=u.b.mass(),f=Math.min(1,1.6/Math.sqrt(m))*m*k,e=1/(d||1);u.b.applyImpulse({x:dx*e*f,y:(dy*e*.8+.45)*f,z:(dz*e-.15)*f},true);u.b.applyTorqueImpulse({x:-dz*f*.12,y:0,z:-dx*f*.12},true)}}
+ druck(x,y,z){const R=3.9;this.ev('knall',{x,y,z});for(const u of this.D){if(u.tot)continue;const dx=u.x-x,dy=u.y-y,dz=u.z-z,d=Math.hypot(dx,dy,dz);if(d>R)continue;if(u.gelenk){this.w.removeImpulseJoint(u.gelenk,true);u.gelenk=null;u.frei=0}
+   if(u.m==='tnt'){u.zuend=6;continue}if(d<2.9&&u.m==='glas'||d<1.6&&u.m==='holz'){this.tote(u);continue}
+   const k=(1-d/R*.75)*13,m=u.b.mass(),f=Math.min(1,1.6/Math.sqrt(m))*m*k,e=1/(d||1);u.b.applyImpulse({x:dx*e*f,y:(dy*e*.8+.45)*f,z:(dz*e-.15)*f},true);u.b.applyTorqueImpulse({x:-dz*f*.12,y:0,z:-dx*f*.12},true)}}
  schritt(){this.t+=DT;this.w.step(this.q);this.q.drainContactForceEvents(e=>this.kraft(e.collider1(),e.collider2(),e.totalForceMagnitude()));
   for(const u of this.D)if(u.zuend&&--u.zuend===0&&!u.tot)this.tote(u);
   while(this.weg.length){const u=this.weg.shift();const p=u.b.translation();if(u.gelenk){this.w.removeImpulseJoint(u.gelenk,true);u.gelenk=null}this.ev('weg',u);this.w.removeRigidBody(u.b);if(u.knall||u.m==='tnt')this.druck(p.x,p.y,p.z)}
