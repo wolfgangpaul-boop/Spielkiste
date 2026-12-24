@@ -64,21 +64,28 @@ const GAST={
 const fensterGold=(b,x,y,z,w,h,ry=0)=>b.teil(u=>{u.box(w+3,h+3,1.6,HOLZD,0,-1.5,0,{r:.5});u.box(w,h,1.4,0xffe27a,0,0,.6,{r:.3,v:0});u.box(.9,h,.6,HOLZD,0,0,1.3,{r:0,v:0});u.box(w,.9,.6,HOLZD,0,h*.5,1.3,{r:0,v:0});u.box(w+5,1.6,3,HOLZH,0,-3,.8,{r:.4})},x,y,z,{ry});
 const pilzchen=(b,x,y,z,s,c=0xe2483d)=>{b.zyl(1.6*s,1.2*s,4*s,0xfff0d6,x,y,z,{n:8});b.dreh([[0,3.4],[4.2,3.2],[3.6,5.4],[1.6,7],[0,7.4]].map(p=>[p[0]*s,p[1]*s]),c,x,y,z,{n:12,v:0});um(4,2.4*s,(p,q)=>b.kugel(.8*s,0xfffaf0,x+p,y+5.7*s,z+q,{n:5,v:0,fein:1}))};
 const ziegel=(b,r0,y0,r1,y1,x0,x1,c,cd)=>{const N=7;for(let i=0;i<N;i++){const k=i/N,k2=(i+1)/N,ra=r0+(r1-r0)*Math.pow(k,.8),rb=r0+(r1-r0)*Math.pow(k2,.8),ya=y0+(y1-y0)*Math.pow(k,1.25),yb=y0+(y1-y0)*Math.pow(k2,1.25),cx=x0+(x1-x0)*k*k;b.add(new T.CylinderGeometry(rb,ra+2.6*(1-k*.6),yb-ya+1.6,18),i%2?c:cd,cx,(ya+yb)/2,-cx*.2,{v:.3,ry:i*.4});const m=Math.max(6,Math.round(ra*.62));um(m,ra+1.8*(1-k*.6),(x,z)=>b.kugel(TAU*ra/m*.54,i%2?c:cd,cx+x,ya+.6,-cx*.2+z,{n:7,sy:.75,v:.1}),i*.4)}};
-const haus=b=>{
- um(18,33,(x,z,a,i)=>b.fels(5.4+i%3,i%2?STEIN:STEIND,x*1.05,2,z*.9));
- b.dreh([[0,0],[33,0],[31,14],[33,30],[36,44],[0,44]],0xf3dfb8,0,0,0,{n:22,sz:.86,v:.22});
- for(const a of[.35,1.0,2.14,2.8,3.7,4.7,5.6]){const x=Math.cos(a),z=Math.sin(a)*.86;b.stab([x*32,0,z*32],[x*35.4,44,z*35.4],2.3,HOLZD,{n:7})}
- for(const y of[15,31])b.ring(y<20?31.4:33.6,1.7,HOLZD,0,y,0,{n:26,sy:.86,m:5});
- ziegel(b,45,42,3.5,104,0,15,0x7a4ab8,0x5f3896);b.stab([15,102,-3],[24,109,-3],3.4,0x5f3896,{r1:.6});
- // Tür
- b.box(17,27,3,HOLZD,0,0,27.4,{r:3});b.box(13,24,3,0x3f8f72,0,0,28.6,{r:2.4,v:.15});for(const x of[-3,3])b.box(.7,23,.6,0x2f6f58,x,.5,30.2,{r:0,v:0,fein:1});b.kugel(1.3,GOLD,4,11,30.8,{n:8,v:0});b.zyl(3.4,3.4,1.2,0xffe27a,0,16.5,30.2,{rx:PI/2,n:14,v:0});b.box(24,3,10,STEIN,0,-.6,32,{r:1});
- fensterGold(b,-19,19,22,10,12,-.62);fensterGold(b,19,19,22,10,12,.62);
- // Gaube und Schornstein
- b.box(15,14,15,0xf3dfb8,-13,54,20,{r:1,ry:-.3});fensterGold(b,-15.4,57,28,7,7,-.3);b.teil(u=>{u.box(12,2.6,18,0x5f3896,-5,0,0,{rz:.75,r:.8});u.box(12,2.6,18,0x5f3896,5,0,0,{rz:-.75,r:.8})},-13.6,70,20.6,{ry:-.3});
- b.box(9,40,9,STEIND,27,48,-10,{r:1.4,rz:-.1});b.box(12,4,12,STEIN,29.2,86,-10,{r:1});
- pilzchen(b,-30,0,24,1.5);pilzchen(b,-35,0,18,1);pilzchen(b,33,0,17,1.3,0xff9a3c);pilzchen(b,-27,52,16,1);
- b.kugel(5,0x58a83e,-26,1.5,28,{n:10});b.kugel(4,0x74c94e,27,1.5,27,{n:10});
- for(let i=0;i<9;i++){const k=i/8;b.kugel(3.4-k,i%2?0x58a83e:0x74c94e,-34+Math.sin(i)*2+k*3,6+i*4.6,8+Math.cos(i)*3,{n:8})}};
+// Das Hexenhaus steht in Teilen da: erst nur die Mauern, der Rest wird Stück für Stück gebaut
+const haus={
+ mauer(b){um(18,33,(x,z,a,i)=>b.fels(5.4+i%3,i%2?STEIN:STEIND,x*1.05,2,z*.9));
+  b.dreh([[29,2],[33,0],[31,14],[33,30],[36,44],[32,44],[30,30],[28,14],[28,4],[0,4]],0xf3dfb8,0,0,0,{n:22,sz:.86,v:.22});b.zyl(28,28,1,0x6a4630,0,4,0,{n:22,sz:.86,v:.1});
+  for(const a of[.35,1.0,2.14,2.8,3.7,4.7,5.6]){const x=Math.cos(a),z=Math.sin(a)*.86;b.stab([x*32,0,z*32],[x*35.4,44,z*35.4],2.3,HOLZD,{n:7})}
+  for(const y of[15,31])b.ring(y<20?31.4:33.6,1.7,HOLZD,0,y,0,{n:26,sy:.86,m:5});
+  b.box(17,27,3,HOLZD,0,0,27.4,{r:3});b.box(13,24,3,0x2a1b34,0,0,28.4,{r:2.4,v:0});b.box(24,3,10,STEIN,0,-.6,32,{r:1});
+  for(const q of[-1,1])b.teil(u=>{u.box(13,15,1.6,HOLZD,0,-1.5,0,{r:.5});u.box(10,12,1.4,0x2a1b34,0,0,.6,{r:.3,v:0})},q*19,19,22,{ry:q*.62})},
+ schutt(b){b.stab([-34,1,22],[-24,46,14],1.8,HOLZ);b.stab([30,1,24],[8,44,10],1.8,HOLZH);b.stab([-30,45,-6],[30,47,4],2,HOLZ);b.stab([-20,46,14],[24,45,-14],1.8,HOLZD);for(const[x,z,r]of[[-40,30,.4],[-30,36,1.4],[36,32,-.5],[28,38,.9],[44,20,.2]])b.box(9,1.8,6,x>0?0x5f3896:0x7a4ab8,x,0,z,{ry:r,r:.8});b.box(16,1.6,3,HOLZ,1,13,30.4,{rz:.3,r:.3});b.box(16,1.6,3,HOLZH,-1,9,30.6,{rz:-.24,r:.3})},
+ dach(b){ziegel(b,45,42,3.5,104,0,15,0x7a4ab8,0x5f3896);b.stab([15,102,-3],[24,109,-3],3.4,0x5f3896,{r1:.6})},
+ fenster(b){fensterGold(b,-19.6,19,22.8,10,12,-.62);fensterGold(b,19.6,19,22.8,10,12,.62);
+  b.box(15,14,15,0xf3dfb8,-13,54,20,{r:1,ry:-.3});fensterGold(b,-15.4,57,28,7,7,-.3);b.teil(u=>{u.box(12,2.6,18,0x5f3896,-5,0,0,{rz:.75,r:.8});u.box(12,2.6,18,0x5f3896,5,0,0,{rz:-.75,r:.8})},-13.6,70,20.6,{ry:-.3})},
+ tuer(b){b.box(13.4,24.4,3,0x3f8f72,0,0,29,{r:2.4,v:.15});for(const x of[-3,3])b.box(.7,23,.6,0x2f6f58,x,.5,30.7,{r:0,v:0,fein:1});b.kugel(1.3,GOLD,4,11,31.2,{n:8,v:0});b.zyl(3.4,3.4,1.2,0xffe27a,0,16.5,30.6,{rx:PI/2,n:14,v:0})},
+ kamin(b){b.box(9,40,9,STEIND,27,48,-10,{r:1.4,rz:-.1});b.box(12,4,12,STEIN,29.2,86,-10,{r:1})},
+ garten(b){pilzchen(b,-30,0,27,1.7);pilzchen(b,-36,0,20,1.1);pilzchen(b,34,0,19,1.5,0xff9a3c);pilzchen(b,-27,52,16,1);
+  b.kugel(6,0x58a83e,-24,1.5,32,{n:10});b.kugel(5.4,0x74c94e,26,1.5,31,{n:10});for(const[x,z,c]of[[-24,36,0xff8fc4],[-20,34,0xffe066],[27,35,0xff8fc4],[23,33,0xffffff],[30,32,0xffe066]])b.kugel(1.7,c,x,7,z,{n:7,v:0});
+  for(let i=0;i<9;i++){const k=i/8;b.kugel(3.4-k,i%2?0x58a83e:0x74c94e,-34+Math.sin(i)*2+k*3,6+i*4.6,8+Math.cos(i)*3,{n:8})}},
+ // für das Sinnbild auf Knöpfen
+ ganz(b){for(const k of['mauer','dach','fenster','tuer','kamin','garten'])haus[k](b)}};
+// Bauplatz: vier Pflöcke mit Seil und ein paar Bretter
+const bauplatz=b=>{const P=[[-15,-11],[15,-11],[15,11],[-15,11]];P.forEach(([x,z],i)=>{b.stab([x,0,z],[x,9,z],1.5,HOLZ);const[a,c]=P[(i+1)%4];b.stab([x,7,z],[a,7,c],.6,0xe8d2a8)});for(let i=0;i<3;i++)b.box(17,1.6,4.4,i%2?HOLZH:HOLZ,-1+i,i*.2,-5+i*5,{ry:.08*(i-1),r:.4})};
+const muenze=b=>{b.zyl(4.4,4.4,1.7,0xffc93c,0,0,0,{n:16,v:0});b.zyl(3,3,.5,0xffe58a,0,1.6,0,{n:14,v:0,fein:1})};
 const kessel={topf(b){b.dreh([[0,0],[9,1],[15,7],[16,14],[13,20],[12.6,23],[15,24.6],[14.6,26.4],[11.4,26],[11.4,22],[0,22]],0x3d3850,0,6,0,{n:22,v:.2});for(const q of[-1,1])b.ring(3.2,1.1,0x57506e,q*16.4,22,0,{rx:0,n:12});um(3,11,(x,z)=>b.stab([x,9,z],[x*1.35,0,z*1.35],1.9,0x2c2840),PI/6);um(12,13.4,(x,z)=>b.kugel(1,0x6a6284,x,29.4,z,{n:6,v:0,fein:1}))},
  feuer(b){um(9,20,(x,z,a,i)=>b.fels(4.2,i%2?STEIN:STEIND,x,1.2,z));for(let i=0;i<5;i++){const a=i/5*TAU;b.stab([Math.cos(a)*14,1.6,Math.sin(a)*14],[Math.cos(a)*-3,4,Math.sin(a)*-3],2,i%2?HOLZ:HOLZD)}},
  flamme(b){b.dreh([[0,0],[5,2],[6,6],[3,12],[0,17]],0xff8a1e,0,0,0,{n:9,v:-.5});b.dreh([[0,0],[3,2],[3.4,5],[0,11]],0xffe25a,0,0,3,{n:8,v:0})},
@@ -153,5 +160,5 @@ const MOEBEL={
 const CACHE={};
 const hol=(k,f,schw)=>CACHE[k]||(CACHE[k]=(()=>{const b=new Bau();f(b);return geos(b,schw==null?3:schw)})());
 const netz=(k,f,o={})=>{const q=hol(k,f,o.schw),G=new T.Group(),m=new T.Mesh(q.g,o.mat||MAT);m.castShadow=o.schatten!==0;m.receiveShadow=!!o.empf;G.add(m);if(q.k&&o.kontur!==0)G.add(new T.Mesh(q.k,KON));return G};
-window.HexeModelle={KRAUT,HEXE,GAST,BAUM,GRAS,BLUME,MOEBEL,RABE,katze,huhn,frosch,flasche,haus,kessel,theke,truhe,laterne,zaun,schild,pilzchen,hol,netz,um};
+window.HexeModelle={KRAUT,HEXE,GAST,BAUM,GRAS,BLUME,MOEBEL,RABE,katze,huhn,frosch,flasche,haus,bauplatz,muenze,kessel,theke,truhe,laterne,zaun,schild,pilzchen,hol,netz,um};
 })();
