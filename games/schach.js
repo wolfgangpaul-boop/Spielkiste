@@ -125,26 +125,42 @@ const mehr=()=>M()?Promise.resolve(M()):mehrP||(mehrP=new Promise((r,x)=>{const 
 const MOTIV={e:'Ersticktes Matt',a:'Anastasias Matt',r:'Arabisches Matt',b:'Bodens Matt',j:'Hakenmatt',d:'Taubenschwanz-Matt',l:'Matt mit zwei Läufern',g:'Grundreihenmatt',u:'Unterverwandlung',Z:'Zugzwang',I:'Unterbrechung',R:'Röntgenangriff',z:'Zwischenzug',c:'Linienräumung',p:'Schlagen en passant',H:'Hinlenkung',L:'Ablenkung',q:'Stiller Zug',D:'Doppelschach',A:'Abzugsangriff',S:'Spieß',B:'Verteidiger beseitigt',T:'Gefangene Figur',O:'Opfer',G:'Gabel',F:'Fesselung',U:'Umwandlung',V:'Rettender Zug',P:'Freibauer',K:'Königsangriff',k:'Offener König',h:'Ungedeckte Figur',1:'Bauernendspiel',2:'Turmendspiel',3:'Damenendspiel',4:'Läuferendspiel',5:'Springerendspiel'},MOTIVE=Object.keys(MOTIV).filter(k=>k>'9').sort((a,b)=>Object.keys(MOTIV).indexOf(a)-Object.keys(MOTIV).indexOf(b));
 const zeile=s=>{const[f,z,r,m,a]=s.split('|');return{f,z:z.split(' '),r:+r,m,a,vor:1}};
 const klass=i=>{const k=SCHACH.klassiker[i];return{f:k.f,z:k.z.split(' '),r:0,m:'',a:i===8?'r':'',vor:0,alt:k.alt,n:k.n,t:k.t,s:k.s}};
-const FOLGE=['kette','reise','schleich','damen','wacht','frieden'],STUFE=[0,1,1,2,2,3,3,4,4,5,5,6];
+const FOLGE=['kette','reise','schleich','damen','wacht','frieden'],STUFE=[0,1,2,3,3,4,4,5,5,6,6,6];
 const AUFG={reise:['Springerreise','Betritt mit dem Springer jedes Feld genau einmal.'],frieden:['Friedlich','Stell alle Figuren auf. Keine darf eine andere schlagen.'],damen:['Damenproblem','Stell alle Damen auf. Keine darf eine andere schlagen.'],wacht:['Wachposten','Stell alle Figuren auf. Jedes freie Feld muss bewacht sein.'],kette:['Schlagkette','Jeder Zug muss schlagen, bis nur eine Figur übrig ist.'],schleich:['Schleichweg','Geh zum Stern. Bewachte Felder sind tabu.']};
 const streu=(n,m)=>((n*2654435761)>>>0)%m;
 const nahR=(L,r)=>{let a=0,b=L.length;while(a<b){const m=(a+b)>>1;if(+L[m].split('|')[2]<r)a=m+1;else b=m}return a};
 // Rätsel mit etwa der Schwierigkeit r aus einem Vorrat; Zuletzt gespielte kommen nicht wieder
-const zuletzt=[];
-function ausVorrat(L,r,R=Math.random){const m=nahR(L,r);for(let v=0;v<30;v++){const i=Math.max(0,Math.min(L.length-1,m+Math.round((R()+R()-1)*(12+v*2)))),s=L[i];if(!zuletzt.includes(s)){zuletzt.push(s);if(zuletzt.length>200)zuletzt.shift();return zeile(s)}}return zeile(L[Math.min(m,L.length-1)])}
+// Was schon dran war, bleibt über das Schließen hinaus gemerkt (Kurzzeichen der Stellung, Ältestes zuerst)
+const GES=KEY+'.gesehen';let ges=null;const kurz=s=>{let h=7;for(let i=0;i<s.length&&s[i]!=='|';i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36)};
+const gesehen=()=>{if(!ges)try{ges=new Set((localStorage.getItem(GES)||'').split(' ').filter(Boolean))}catch(e){ges=new Set()}return ges};
+function merke1(s){const g=gesehen(),k=kurz(s);g.delete(k);g.add(k);if(g.size>9000)g.delete(g.values().next().value);try{localStorage.setItem(GES,[...g].join(' '))}catch(e){}}
+const merkeRaetsel=s=>{merke1(s);return zeile(s)};
+let motive=[];const motivVon=s=>{const t=s.split('|');return t[1].split(' ').length+[...t[3]].filter(k=>MOTIV[k]).sort((a,b)=>MOTIVE.indexOf(a)-MOTIVE.indexOf(b))[0]};
+// Neues Rätsel nahe der Schwierigkeit r: nichts, was schon dran war, und nicht dasselbe Motiv wie eben
+function ausVorrat(L,r){const g=gesehen(),nimm=s=>{motive.push(motivVon(s));if(motive.length>4)motive.shift();return merkeRaetsel(s)},w=A=>A[Math.floor(Math.random()*A.length)];
+ r=Math.max(+L[0].split('|')[2],Math.min(+L[L.length-1].split('|')[2],r));
+ for(const b of[60,110,180,280]){const A=L.slice(nahR(L,r-b),nahR(L,r+b+1)).filter(s=>!g.has(kurz(s)));if(A.length<(b<280?8:1))continue;const B=A.filter(s=>!motive.includes(motivVon(s)));return nimm(w(B.length?B:A))}
+ const O=[...g],A=L.slice(nahR(L,r-280),nahR(L,r+281)),P=new Map(O.map((k,i)=>[k,i]));A.sort((a,b)=>P.get(kurz(a))-P.get(kurz(b)));return nimm(w(A.slice(0,Math.ceil(A.length/4))))} // alles gelöst: das, was am längsten her ist
+// Feste Auswahl ohne Wiederholung: der j-te Schritt durch alle Rätsel zwischen von und bis
+function schritt(L,von,bis,j){const A=L.slice(nahR(L,von),nahR(L,bis)),n=A.length;let s=Math.max(1,Math.floor(n*.618));const ggt=(a,b)=>b?ggt(b,a%b):a;while(ggt(s,n)>1)s++;return A[(j*s+(n>>1))%n]}
+// Eigene Aufgabe; Schlagketten kommen aus geprüften Startzahlen, bei denen Raten nicht hilft
+const eigene=(art,st,n,i)=>{const S=art==='kette'&&SCHACH.saat[st];return K.erzeuge(art,st,S?S[i%S.length]:n)};
+const MK=[['takt',2450],['m3',2400],['end',2450],['takt',2450],['m4',2400],['remis',2200],['end',2450],['takt',2450],['m2',2300]];
 async function inhalt(n){ // → {r: Rätsel} oder {a: eigene Aufgabe}
- if(n>360){const k=n-361;if(n%5===0)return{a:K.erzeuge(FOLGE[(n/5)%6],5+n%2,n)};const m=await mehr(),R=K.zufall(n),L=[m.takt,m.m3,m.m4,m.end,m.m2][k%5];return{r:zeile(L[Math.min(L.length-1,nahR(L,1750+Math.min(700,k*3))+Math.floor(R()*90))])}}
- const w=Math.floor((n-1)/30),k=(n-1)%30+1;if(k===30)return{r:klass(w)};if(k%5===0)return{a:K.erzeuge(FOLGE[(w*5+k/5-1)%6],STUFE[w],n)};
- return{r:zeile(SCHACH.karte[w*24+k-1-Math.floor((k-1)/5)])}}
-async function tagesInhalt(n){if(n%2)return{a:K.erzeuge(FOLGE[(n>>1)%6],2+n%3,n)};try{const m=await mehr(),R=K.zufall(n),L=[m.m2,m.takt,m.m3][(n>>1)%3];return{r:zeile(L[nahR(L,1150+Math.floor(R()*400))+Math.floor(R()*20)])}}catch(e){return{r:zeile(SCHACH.karte[96+streu(n,72)])}}}
+ if(n>360){const k=n-361;if(n%5===0)return{a:eigene(FOLGE[(n/5)%6],(n/5)%6===3?4+Math.floor(n/30)%2:5+Math.floor(n/30)%2,n,12+Math.floor(k/30))};const c=k-Math.floor(k/5),q=c%9,[a,von]=MK[q],m=await mehr(),je=MK.filter(x=>x[0]===a).length,vor=MK.slice(0,q).filter(x=>x[0]===a).length;return{r:zeile(schritt(m[a],von,9999,Math.floor(c/9)*je+vor)),geheim:c%2}}
+ const w=Math.floor((n-1)/30),k=(n-1)%30+1;if(k===30)return{r:klass(w)};if(k%5===0)return{a:eigene(FOLGE[(w*5+k/5-1)%6],STUFE[w],n,w)};
+ return{r:zeile(SCHACH.karte[w*24+k-1-Math.floor((k-1)/5)]),geheim:w>5&&k%2}}
+// Das Tagesrätsel richtet sich nach dem Können; die Stufe bleibt für den Tag, wie sie beim ersten Öffnen war
+async function tagesInhalt(n){if(!save.tag||save.tag[0]!==n){save.tag=[n,save.max>=211||save.elo>=1700?2:save.max>=61||save.elo>=1150?1:0];local()}const t=save.tag[1];if(n%2)return{a:eigene(FOLGE[(n>>1)%6],1+t*2+(n>>2)%2,n,60+Math.floor(n/12)%60)};
+ try{const m=await mehr(),a=['m2','takt','m3','end'][(n>>1)%4];return{r:zeile(schritt(m[a],[800,1250,1950][t],[1100,1600,2350][t],n>>3))}}catch(e){return{r:zeile(SCHACH.karte[[24,72,192][t]+streu(n,24)])}}}
 
 function starteRaetsel(p,o={}){const S=K.lese(p.f);let T=S;for(const u of p.z)T=K.zieh(T,K.ausUci(u));
  const nr=Math.ceil((p.z.length-p.vor)/2);A={typ:o.sturm?'s':'r',p,S,k:0,ich:p.vor?!S.w:S.w,matt:K.matt(T),nr,tipps:0,fehler:0,stufe:0,san:[],loesung:false,...o};
  V.N=8;V.flip=!A.ich;V.extra=null;o.sturm||still();lichtAus();if(A.matt&&!o.sturm)fallBild(!A.ich);V.letzt=[];V.schach=-1;stelle(S.b);leiste();layout();knoepfe();aufgabe();
  const id=++lauf_;ruhe=true;return(async()=>{if(p.vor){await warte(o.sturm?260:750);if(id!==lauf_)return;await gegner(id)}if(id!==lauf_)return;ruhe=false;schachLicht();if(level===1&&!save.seen.tippe&&!o.sturm){save.seen.tippe=1;setTimeout(()=>id===lauf_&&A.k<2&&huepf(K.ausUci(p.z[A.k]).f),1200)}})()}
 // Oben steht immer das Ziel, darunter mit welcher Farbe man spielt und wie viele Züge es noch sind
-const zielText=()=>A.matt?`Setz den ${A.ich?'schwarzen':'weißen'} König matt`:A.p.a==='r'?'Rette ein Unentschieden':A.nr>1?`Finde die ${A.nr} stärksten Züge`:'Finde den stärksten Zug';
-function aufgabe(){if(A.typ==='s')return sturmKopf();const n=Math.ceil((A.p.z.length-Math.max(A.k,A.p.vor))/2),erst=A.k<=A.p.vor;ziel(zielText(),`${A.p.n?A.p.n+'<br>':''}Du spielst ${SEITE(A.ich)}${A.matt||!erst?`, ${erst?'':'noch '}${n} ${n===1?'Zug':'Züge'}`:''}`)}
+const zielText=()=>A.geheim?'Finde den stärksten Zug':A.matt?`Setz den ${A.ich?'schwarzen':'weißen'} König matt`:A.p.a==='r'?'Rette ein Unentschieden':A.nr>1?`Finde die ${A.nr} stärksten Züge`:'Finde den stärksten Zug';
+function aufgabe(){if(A.typ==='s')return sturmKopf();const n=Math.ceil((A.p.z.length-Math.max(A.k,A.p.vor))/2),erst=A.k<=A.p.vor;ziel(zielText(),`${A.p.n?A.p.n+'<br>':''}Du spielst ${SEITE(A.ich)}${A.geheim?erst?'':', es geht noch weiter':A.matt||!erst?`, ${erst?'':'noch '}${n} ${n===1?'Zug':'Züge'}`:''}`)}
 // Ein Zug in Worten statt „Dd8#“
 const FIG={k:'König',q:'Dame',r:'Turm',b:'Läufer',n:'Springer',p:'Bauer'},feldName=i=>'abcdefgh'[i%8]+(8-(i>>3));
 function inWorten(S,z){const c=S.b[z.f].toLowerCase(),T=K.zieh(S,z),o=S.b[z.t]||(c==='p'&&z.t===S.e?'p':'');if(c==='k'&&Math.abs(z.t%8-z.f%8)===2)return'Rochade';
@@ -165,8 +181,9 @@ async function zugRaetsel(z,o){const id=lauf_,art=passt(z);ruhe=true;
  // Falsch: Antwort zeigen, dann alles zurück
  A.fehler++;const S0=A.S,l0=V.letzt,n0=A.san.length;if(A.typ==='s')return sturmFehler(z,o,id);
  await ausfuehren(z,o);if(id!==lauf_)return;Sound.play('nein',{rate:1});const T=A.S;let text='';
- if(K.patt(T))text='Patt! So wird es nur remis.';else{const a=K.antwort(T,1,9000);if(a){text=`Darauf kommt: ${inWorten(T,a)}.`;await warte(380);if(id!==lauf_)return;await ausfuehren(a);if(id!==lauf_)return}}
- toast(text||'Das reicht noch nicht.',1900);await warte(1900);if(id!==lauf_)return;A.S=S0;A.san.length=n0;V.letzt=l0;await zurueckStellen(S0.b);leiste();schachLicht();ruhe=false}
+ if(A.geheim&&A.matt){A.geheim=0;A.fehler--;text='Hier geht mehr: Es gibt ein Matt.'} // der erste Irrtum kostet nichts, danach steht das Ziel oben
+ else if(K.patt(T))text='Patt! So wird es nur remis.';else{const a=K.antwort(T,1,9000);if(a){text=`Darauf kommt: ${inWorten(T,a)}.`;await warte(380);if(id!==lauf_)return;await ausfuehren(a);if(id!==lauf_)return}}
+ toast(text||'Das reicht noch nicht.',1900);await warte(1900);if(id!==lauf_)return;A.S=S0;A.san.length=n0;V.letzt=l0;await zurueckStellen(S0.b);leiste();aufgabe();schachLicht();ruhe=false}
 async function zurueckStellen(b){await bewege(150,z=>{for(const f of V.fig)f.a=1-z*.6});stelle(b);await bewege(150,z=>{for(const f of V.fig)f.a=.4+z*.6})}
 
 // ---------- Tippen und Ziehen ----------
@@ -280,7 +297,7 @@ async function parZieh(z,o={}){const P=A.P,id=lauf_,a=SS.artV(z),drop=a&SS.DROP,
  const vor=P.anz[0]+P.anz[1];A.uci.push(P.uci(z));P.zieh(z);parSichern();V.wahl=-1;V.licht.clear();A.wahlK='';V.letzt=drop?[t]:[f,t];V.schach=-1;parLeiste();const knall=A.v===4&&P.anz[0]+P.anz[1]<vor;
  await zeige(parArr(P),drop?null:{f,t},{...o,knall});if(id!==lauf_)return false;parSchach();const e=P.ergebnis();if(e){await parEnde(e);return false}return true}
 async function parZug(z,o){ruhe=true;const id=lauf_;if(await parZieh(z.z,o)&&id===lauf_){ruhe=false;parDran()}}
-async function parDran(){parLeiste();knoepfe();if(meine()||A.ende){ruhe=false;return}const id=lauf_,g=GEGN[A.g],o={...g[3]};if(A.g>3&&A.uci.length<5&&(A.v===0||A.v===8)){o.tiefe=3;o.rausch=24}ruhe=true;const t0=performance.now(),r=await rechne(A.P,hv(A.v),o);if(id!==lauf_)return;await warte(Math.max(0,620-(performance.now()-t0)));if(id!==lauf_)return;
+async function parDran(){parLeiste();knoepfe();if(meine()||A.ende){ruhe=false;return}const id=lauf_,g=GEGN[A.g],o={...g[3]};if(A.g>3&&A.uci.length<5&&(A.v===0||A.v===8)){o.tiefe=3;o.rausch=45}ruhe=true;const t0=performance.now(),r=await rechne(A.P,hv(A.v),o);if(id!==lauf_)return;await warte(Math.max(0,620-(performance.now()-t0)));if(id!==lauf_)return;
  const z=A.P.zuege().find(z=>A.P.uci(z)===r.z)||A.P.zuege()[0];if(await parZieh(z)&&id===lauf_){ruhe=false;parDran()}}
 function parSetze(i){const P=A.P,k=SS.ZEI.indexOf(A.wahlK.toLowerCase())&7,z=P.zuege().find(z=>SS.artV(z)&SS.DROP&&SS.von(z)===k&&von88(SS.nach(z))===i);if(z){parZug({z},{});return}A.wahlK='';V.licht.clear();parLeiste();if(eigen(i))waehle(i);wach()}
 function handLicht(){V.wahl=-1;V.licht.clear();if(A.wahlK){const k=SS.ZEI.indexOf(A.wahlK.toLowerCase())&7;for(const z of A.P.zuege())if(SS.artV(z)&SS.DROP&&SS.von(z)===k)V.licht.set(von88(SS.nach(z)),[GOLD,.45])}wach()}
@@ -305,7 +322,7 @@ async function parEnde(e){A.ende=e;ruhe=true;const id=lauf_;parSichern();parLeis
 let ST=null;
 async function sturm(){still();$('win').hidden=true;gsWon=false;save.mode='free';level=FREE;kopf('Rätselsturm','');try{await mehr()}catch(e){toast('Dafür brauchst du kurz Internet.');GameStart.show();return}
  ST={ende:0,n:0,serie:0,best:0,fehler:0,r:Math.max(500,(save.elo||900)-450),ab:false};A=null;const s=save.free.satz||'holz';satz(s,SAETZE.indexOf(s)*3+1);sturmWeiter()}
-function sturmWeiter(){const m=M(),L=ST.n<4?m.m1:[m.m2,m.takt,m.m1,m.m2,m.m3,m.takt][ST.n%6];starteRaetsel(ausVorrat(L,ST.r+ST.n*38),{sturm:true}).then(()=>{if(ST&&!ST.ende){ST.ende=performance.now()+18e4;uhr()}})}
+function sturmWeiter(){const m=M(),t=ST.r+ST.n*42,L=ST.n<4&&t<1300?m.m1:[m.m2,m.takt,t<1500?m.m1:m.end,m.m3,m.takt,m.m2][ST.n%6];starteRaetsel(ausVorrat(L,t),{sturm:true}).then(()=>{if(ST&&!ST.ende){ST.ende=performance.now()+18e4;uhr()}})}
 const zeit=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function sturmKopf(){if(!ST)return;const r=ST.ende?ST.ende-performance.now():18e4;$('zb').innerHTML=`<span class="uhr${r<15e3?' knapp':''}">${zeit(r)}</span>`;const t=`${zielText()}<br>Du spielst ${SEITE(A.ich)}`;if(ST.t!==t){ST.t=t;$('zs').innerHTML=t}kopf('Rätselsturm',`${ST.n} gelöst${ST.serie>2?`, Serie ${ST.serie}`:''}`)}
 let uhrT=0;function uhr(){clearTimeout(uhrT);if(!ST||!A||A.typ!=='s')return;if(LevelMap.isOpen||document.hidden){ST.pause=ST.pause||performance.now()}else if(ST.pause){ST.ende+=performance.now()-ST.pause;ST.pause=0}if(!ST.pause){sturmKopf();if(performance.now()>=ST.ende)return sturmEnde()}uhrT=setTimeout(uhr,200)}
@@ -320,11 +337,11 @@ async function fertig(){const id=lauf_;ruhe=true;V.wahl=-1;V.licht.clear();if(A.
  gsWon=true;knoepfe();const st=A.gezeigt?1:A.fehler+A.tipps===0?3:A.fehler+A.tipps<=2?2:1;let neu=false,info='';Etappe.sieg(isDaily(level));
  if(A.typ==='r'&&K.matt(A.S)){await umfallen(K.koenig(A.S.b,A.S.w));if(id!==lauf_)return}for(const f of V.fig.filter(f=>f.c!=='X'&&(A.typ==='a'||(f.c<'a')===A.ich)))setTimeout(()=>{f.hop=performance.now()-Math.random()*200;funkeln(f.i,4);wach()},300+Math.random()*350);Sound.play('win');
  if(A.typ==='r'){const p=A.p,mo=[...p.m].filter(k=>MOTIV[k]).sort((a,b)=>MOTIVE.indexOf(a)-MOTIVE.indexOf(b))[0];info=p.t||(mo?`Motiv: ${MOTIV[mo]}`:'');
-  if(A.wertung){const e=save.elo||1200,x=1/(1+10**((p.r-e)/400)),k=save.elon<15?48:24,d=Math.round(k*((st===3?1:0)-x));save.elo=Math.max(400,e+d);save.elon++;info+=`${info?'<br>':''}Deine Wertung: ${save.elo} (${d>=0?'+':'−'}${Math.abs(d)})`}}
- if(!isFree(level)){if(isDaily(level))save.daily[level]=Math.max(save.daily[level]||0,st);else{neu=!save.stars[level];save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=Math.min(level+1,save.max)}}
+  if(A.wertung){const e=save.elo||1200,x=1/(1+10**((p.r-e)/400)),k=save.elon<10?120:save.elon<25?60:28,d=Math.round(k*((st===3?1:0)-x));save.elo=Math.max(400,e+d);save.elon++;info+=`${info?'<br>':''}Deine Wertung: ${save.elo} (${d>=0?'+':'−'}${Math.abs(d)})`}}
+ if(!isFree(level)){if(isDaily(level))save.daily[level]=Math.max(save.daily[level]||0,st);else{neu=!save.stars[level];save.folge=st===3?(save.folge||0)+1:0;if(A.typ==='r'&&st===3)save.elo=Math.max(save.elo||0,A.p.r-200);save.stars[level]=Math.max(save.stars[level]||0,st);save.max=Math.max(save.max,level+1);save.level=Math.min(level+1,save.max)}}
  store();await warte(1250);if(id===lauf_&&!LevelMap.isOpen)fenster({t:isDaily(level)?'Tagesrätsel gelöst!':['Geschafft!','Stark!','Sehr gut!','Klasse!'][level%4],p:info,st,neu})}
 function fenster(o){const w=$('win');[...$('wst').children].forEach((s,k)=>{s.className=k<(o.st||0)?'on':'';s.style.animationDelay=(200+k*240)+'ms';s.classList.add('show');if(k<(o.st||0))setTimeout(()=>Sound.play('ding',{rate:1+k*.12}),200+k*240)});$('wst').hidden=!o.st;
- $('wint').textContent=o.t;$('winp').innerHTML=o.p||'';$('winp').hidden=!o.p;Etappe.hide(w);if(o.st&&!isFree(level)&&!isDaily(level))Etappe.show({box:w,worlds:WORLDS,level,stars:n=>save.stars[n]||0,first:o.neu});$('again').hidden=o.st===3||(isFree(level)&&o.st>0&&!o.nochmal&&!o.sturm);w.hidden=false;$('next').focus({preventScroll:true})}
+ $('wint').textContent=o.t;$('winp').innerHTML=o.p||'';$('winp').hidden=!o.p;Etappe.hide(w);if(o.st&&!isFree(level)&&!isDaily(level))Etappe.show({box:w,worlds:WORLDS,level,stars:n=>save.stars[n]||0,first:o.neu});$('again').hidden=o.st===3||(isFree(level)&&o.st>0&&!o.nochmal&&!o.sturm);$('schwer').hidden=!(o.st===3&&!isFree(level)&&!isDaily(level)&&save.folge>=5&&save.max<301);w.hidden=false;$('next').focus({preventScroll:true})}
 
 // ---------- Tipps ----------
 async function tipp(){if(!A||ruhe||gsWon)return;Sound.play('tap');if(A.typ==='p'){if(A.tipps>=Tipps.MAX)return toast(Tipps.text);return parTipp()}
@@ -344,17 +361,18 @@ function knoepfe(){if(!A)return;const t=A.typ;$('undo').hidden=t==='r'||t==='s';
 // ---------- Laden ----------
 async function load(n){$('win').hidden=true;umAb&&umAb();ST=null;clearTimeout(uhrT);gsWon=false;level=n;const id=++lauf_;ruhe=true;save.mode=isFree(n)?'free':isDaily(n)?'tag':'lv';if(!isFree(n)&&!isDaily(n))save.level=n;local();
  let c;try{c=isFree(n)?await freiInhalt():isDaily(n)?await tagesInhalt(n):await inhalt(n)}catch(e){toast('Dafür brauchst du kurz Internet.');c={r:zeile(SCHACH.karte[streu(n+Date.now(),288)])}}if(id!==lauf_)return;
- const w=isFree(n)?SAETZE.indexOf(save.free.satz||'holz')*3+n%3:welt(n);V.N=c.a?c.a.N:8;satz(satzVon(w),w);kopf(isDaily(n)?'Tagesrätsel':isFree(n)?'Freies Spiel':'Level '+n,c.a?AUFG[c.a.art][0]:isFree(n)?c.r.n||(c.r.r?'Schwierigkeit '+c.r.r:''):isDaily(n)?'':n>360?'Meisterklasse':WELT[w][0]);
- if(c.r&&c.r.n)kopf($('lvl').textContent,'Klassiker');if(c.a)starteAufgabe(c.a);else starteRaetsel(c.r,{wertung:c.wertung})}
+ const w=isFree(n)?SAETZE.indexOf(save.free.satz||'holz')*3+n%3:welt(n);V.N=c.a?c.a.N:8;if(c.r&&!c.r.n&&n>360&&!isFree(n))merke1(c.r.f);satz(satzVon(w),w);kopf(isDaily(n)?'Tagesrätsel':isFree(n)?'Freies Spiel':'Level '+n,c.a?AUFG[c.a.art][0]:isFree(n)?c.r.n||(c.r.r?'Schwierigkeit '+c.r.r:''):isDaily(n)?'':n>360?'Meisterklasse':WELT[w][0]);
+ if(c.r&&c.r.n)kopf($('lvl').textContent,'Klassiker');if(c.a)starteAufgabe(c.a);else starteRaetsel(c.r,{wertung:c.wertung,geheim:c.geheim?1:0})}
 const FA={mir:'Passend zu mir',m1:'Matt in 1',m2:'Matt in 2',m3:'Matt in 3',m4:'Matt in 4 und mehr',takt:'Gewinnzug finden',end:'Endspiel',remis:'Remis retten',klass:'Klassiker',...Object.fromEntries(Object.entries(AUFG).map(([k,v])=>[k,v[0]]))};
-const SR={m1:[600,1000,1500,2000],m2:[750,1200,1700,2250],m3:[950,1350,1800,2400],m4:[1050,1500,2000,2550],takt:[850,1300,1800,2500],end:[950,1350,1850,2500],remis:[1000,1150,1300,1450]};
-async function freiInhalt(){const f=save.free,a=f.a||'mir';if(AUFG[a])return{a:K.erzeuge(a,[0,2,4,6][f.s??1]+(Math.random()<.4&&f.s<3?1:0),1+Math.floor(Math.random()*1e9))};if(a==='klass')return{r:klass(f.k||0)};const m=await mehr();
+const SR={m1:[600,1000,1500,2000],m2:[750,1250,1800,2400],m3:[950,1400,1950,2550],m4:[1050,1550,2150,2650],takt:[850,1350,1950,2650],end:[850,1400,1950,2650],remis:[950,1350,1700,2350]};
+async function freiInhalt(){const f=save.free,a=f.a||'mir';if(AUFG[a])return{a:eigene(a,[0,2,4,6][f.s??1]+(Math.random()<.4&&f.s<3?1:0),1+Math.floor(Math.random()*1e9),Math.floor(Math.random()*120))};if(a==='klass')return{r:klass(f.k||0)};const m=await mehr();
  if(a==='mir'){const L=[m.takt,m.m2,m.m3,m.end,m.takt,m.m1,m.m4][Math.floor(Math.random()*7)];return{r:ausVorrat(L,save.elo||1200),wertung:true}}return{r:ausVorrat(m[a],SR[a][f.s??1]+(Math.random()-.5)*200)}}
 
 // ---------- Menüs ----------
 const weiterFrei=()=>{const f=save.free;if(f.a==='klass'){f.k=((f.k||0)+1)%SCHACH.klassiker.length;local()}load(FREE+Math.floor(Math.random()*1e6))};
 $('next').onclick=()=>{$('win').hidden=true;Sound.play('tap');if(A&&A.typ==='p')return partie(A.ende&&A.ende.e&&(A.ende.e>0)===(A.ich==='w')&&A.g>=0?Math.min(5,A.g+1):A.g);if(sturmZeit){sturmZeit=null;return openFree()}if(isFree(level))return weiterFrei();if(isDaily(level))return openMap();if(level<=360&&level%30===0)return openMap({level,stars:save.stars[level]||0});load(level+1)};
 $('again').onclick=()=>{$('win').hidden=true;Sound.play('tap');if(sturmZeit){sturmZeit=null;return sturm()}if(A.typ==='p')return startePartie({v:A.v,g:A.g,ich:save.pw.f==='z'||A.g>=0&&!save.pw.f?A.ich==='w'?'b':'w':A.ich});gsWon=false;if(A.typ==='a')starteAufgabe(A.d);else starteRaetsel(A.p0||A.p)};
+$('schwer').onclick=()=>{Sound.play('tap');$('win').hidden=true;frage(true)};
 $('undo').onclick=()=>{if(A.typ==='p'){Sound.play('tap');return parZurueck()}if(!ruhe)aufgZurueck()};
 $('neu').onclick=()=>{Sound.play('tap');if(A.typ==='p')return partie();if(gsWon)return;const g=A.gezeigt,t=A.tipps,f=A.fehler;starteAufgabe(A.d,{gezeigt:g,tipps:t,fehler:f});knoepfe()};
 $('hint').onclick=tipp;$('raus').onclick=()=>{if(ST)sturmEnde()};
@@ -379,8 +397,13 @@ function partie(g){const w=save.pw,P=save.par;
    {id:'f',label:'Du spielst',choices:v=>+v.g<0?[{v:'w',t:'Weiß beginnt'}]:[{v:'w',t:'Weiß'},{v:'b',t:'Schwarz'},{v:'z',t:'Zufall'}],def:'w'},
    {id:'s',label:'Figuren',pics:true,choices:satzWahl(),def:'holz'}],
   onStart:v=>{started=true;save.pw={v:+v.v,g:+v.g,f:v.f,s:v.s};local();level=FREE;startePartie({v:+v.v,g:+v.g,ich:v.f==='z'?Math.random()<.5?'w':'b':v.f})}})}
-// Beim allerersten Spielen: Wo soll die Karte beginnen?
-function frage(){if(save.gefragt||save.max>1){return false}const d=$('frage');d.hidden=false;for(const b of d.querySelectorAll('button'))b.onclick=()=>{Sound.play('tap');const[m,e]=b.dataset.v.split(',').map(Number);save.gefragt=1;save.max=m;save.level=m;save.elo=e;d.hidden=true;store();load(m)};return true}
+// Beim allerersten Spielen: Wo soll die Karte beginnen? Wem es zu leicht ist, der kann später von hier weiter nach vorne springen
+const EINSTIEG=[[1,700,'Ich lerne noch'],[61,1150,'Ich kann die Regeln gut'],[211,1900,'Ich gewinne fast immer'],[301,2300,'Ich will es richtig schwer']];
+function frage(schwerer){const leicht=save.max<211&&save.gefragt<2&&Object.values(save.stars).filter(n=>n===3).length>=5;if(!schwerer&&!leicht&&(save.gefragt||save.max>1))return false;
+ const spring=schwerer||leicht,d=$('frage'),L=EINSTIEG.filter(e=>!spring||e[0]>save.max);$('frageT').textContent=spring?'Zu leicht?':'Wie gut spielst du Schach?';const e=$('frageB');e.innerHTML='';
+ const n=schwerer?Math.min(level+1,save.max):save.level,K_=(t,u,f)=>{const b=document.createElement('button');b.className='btn';b.innerHTML=`${t}<small>${u}</small>`;b.onclick=()=>{Sound.play('tap');save.gefragt=2;save.folge=0;d.hidden=true;f();store()};e.append(b)};
+ if(spring)K_('Weiter wie bisher','Level '+n,()=>load(n));
+ for(const[m,elo,t]of L)K_(t,m===1?'Los geht es mit Matt in einem Zug':'Los geht es mit Level '+m,()=>{save.max=save.level=m;save.elo=Math.max(save.elo||0,elo);load(m)});d.hidden=false;return true}
 addEventListener('resize',layout);new ResizeObserver(layout).observe($('feld'));document.addEventListener('visibilitychange',()=>{if(ST&&ST.ende)uhr();if(!document.hidden)wach()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&umAb)umAb()});
 Sound.song({bpm:66,mel:[69,0,0,72,0,0,76,0,0,0,74,0,0,72,0,0,67,0,0,71,0,0,74,0,0,0,72,0,0,71,0,0],bass:[45,52,45,52,43,50,43,50]});
@@ -441,5 +464,5 @@ if(save.mode==='par'&&save.par){level=FREE;startePartie(save.par)}else{save.mode
 GameStart.open({szene,title:'Schachmeister',bg:()=>`../art/schach/held-${quer()?'b':'h'}.webp`,label:()=>{const p=A&&A.typ==='p'&&!gsWon;return{t:save.max>1||p||geloest()?'Weiterspielen':'Spielen',sub:p?`Partie, ${ARTN[A.v][0]}`:A&&A.typ==='p'||isFree(level)||isDaily(level)?'Level '+save.level:'Level '+(gsWon?save.level:level)}},
  play:anfang,resume:()=>{if(ST){wach();uhr();return}if(!gsWon&&A&&(A.typ==='p'||!isFree(level)&&!isDaily(level))){wach();return}sturmZeit=null;zumLevel()},begin:()=>{started=true;layout()},map:()=>openMap(),hilfe:anleitung,
  daily:()=>{const td=DAILY+today(),ds=save.daily[td]||0;return{text:ds?'Heute geschafft':'Heute noch offen',done:!!ds,onClick:()=>{started=true;load(td)}}},free:()=>openFree()});
-if(location.hash==='#test')window.__sm={V,save,load,K,A:()=>A,G:()=>G,teile,mitte,startePartie,sturm,partie,openFree,setzeZug,zugRaetsel,ruhe:()=>ruhe,won:()=>gsWon,inhalt,loesung,tipp,ST:()=>ST,anleitung,passt,aufgSetzen,aufgSchritt,aufgZug,parZiele,parEnde};
+if(location.hash==='#test')window.__sm={V,save,load,K,A:()=>A,G:()=>G,teile,mitte,startePartie,sturm,partie,openFree,setzeZug,zugRaetsel,ruhe:()=>ruhe,won:()=>gsWon,inhalt,tagesInhalt,freiInhalt,ausVorrat,gesehen,frage,loesung,tipp,ST:()=>ST,anleitung,passt,aufgSetzen,aufgSchritt,aufgZug,parZiele,parEnde};
 }

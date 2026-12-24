@@ -80,7 +80,7 @@ html[data-spiel=schach] .gs-tri{background:var(--hd)!important;box-shadow:none}h
 #win .stars i.on{filter:drop-shadow(0 4px 6px rgba(120,70,10,.35))}#win .stars i.show{animation:star .5s cubic-bezier(.2,1.6,.4,1) forwards}#win .stars i:nth-child(2){width:86px;height:76px;margin-top:-12px}
 @keyframes star{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 #winp{font-size:18px;line-height:1.4;text-wrap:balance}#winp[hidden]{display:none}
-#frage .box{max-width:420px}#frage .btn{display:block;white-space:normal;width:100%;margin-top:12px;text-align:center;padding:12px 14px}#frage .btn small{display:block;font-size:15px;font-weight:600;margin-top:3px}
+#frage .box{max-width:420px}#frage .btn{display:block;white-space:normal;width:100%;margin-top:12px;text-align:center;padding:12px 14px}#frage .btn small{display:block;font-size:15px;font-weight:600;margin-top:3px}@media(max-height:640px){#frage .box{padding-top:16px;padding-bottom:16px}#frage .btn{margin-top:8px;padding:7px 8px;font-size:17px}#frage .btn small{margin-top:0}}
 .lm-node.sp-end .lm-badge{background:none;border:0;box-shadow:none;right:-14px;top:-20px;padding:0}.lm-node.sp-end .lm-badge img{width:36px;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}.lm-node.sp-end.lock .lm-badge img{filter:brightness(.8) saturate(.6)}
 .fp-intro{display:none}
 /* Startbild */
@@ -115,9 +115,8 @@ html[data-spiel=schach] .gs-szene h2{margin:0;height:0}
 <template id="i-ton1"><svg viewBox="0 0 28 28"><path d="M4 11v6h4.500L15 22.500v-17L8.500 11ZM19 10.500a5 5 0 0 1 0 7"/></svg></template>
 <template id="i-ton2"><svg viewBox="0 0 28 28"><path d="M4 11v6h4.500L15 22.500v-17L8.500 11ZM19 11l6 6M25 11l-6 6"/></svg></template>
 <div id="toast" role="status" aria-live="polite"></div>
-<div class="overlay" id="win" hidden><div class="box"><div class="stars" id="wst"><i></i><i></i><i></i></div><h2 id="wint"></h2><p id="winp"></p><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn big" id="next">Weiter</button></div></div></div>
-<div class="overlay" id="frage" hidden><div class="box"><h2>Wie gut spielst du Schach?</h2>
- <button class="btn" data-v="1,700">Ich lerne noch<small>Los geht es mit Matt in einem Zug</small></button><button class="btn" data-v="91,1200">Ich kann die Regeln gut<small>Los geht es mit Level 91</small></button><button class="btn" data-v="211,1800">Ich gewinne fast immer<small>Los geht es mit Level 211</small></button></div></div>
+<div class="overlay" id="win" hidden><div class="box"><div class="stars" id="wst"><i></i><i></i><i></i></div><h2 id="wint"></h2><p id="winp"></p><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn" id="schwer" hidden>Schwerer</button><button class="btn big" id="next">Weiter</button></div></div></div>
+<div class="overlay" id="frage" hidden><div class="box"><h2 id="frageT"></h2><div id="frageB"></div></div></div>
 <script src="schach.js"></script>
 </body>
 </html>
