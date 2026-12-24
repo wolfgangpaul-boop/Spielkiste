@@ -17,7 +17,17 @@ const BETRIEB={
 const ERFINDUNG=[
  {k:'rad',n:'Hamsterpresse',s:'Ein Hamster, ein Rad, doppelt so viel Saft.',w:'Presse doppelt so schnell',f:45,t:25,ab:1,wirkt:['presse']},
  {k:'kanone',n:'Zitronenkanone',s:'Karren sind mir zu langsam. Wir schießen.',w:'Hain doppelt so schnell',f:80,t:45,ab:2,wirkt:['hain']},
- {k:'orgel',n:'Blubberorgel',s:'Sie rülpst Walzer. Die Leute zahlen trotzdem mehr.',w:'Limo 30 % teurer',f:120,t:75,ab:4,preis:1.3}];
+ {k:'orgel',n:'Blubberorgel',s:'Sie rülpst Walzer. Die Leute zahlen trotzdem mehr.',w:'Limo 30 % teurer',f:120,t:75,ab:4,preis:1.3},
+ {k:'geist',n:'Flaschengeist',s:'Drei Wünsche hatte ich frei. Alle drei: Flaschen.',w:'Glashütte doppelt so schnell',f:150,t:80,ab:5,wirkt:['glas']},
+ {k:'krake',n:'Abfüllkrake',s:'Acht Arme, acht Hähne, ein Gehalt.',w:'Abfüllung doppelt so schnell',f:170,t:90,ab:7,wirkt:['abfuell']},
+ {k:'zeppelin',n:'Limo-Zeppelin',s:'Man sieht ihn drei Dörfer weit. Man hört ihn fünf.',w:'Doppelt so viel Andrang am Tor',f:190,t:100,ab:8,wirkt:['tor']},
+ {k:'yeti',n:'Eis-Yeti',s:'Er wollte nur kurz fragen, wer hier heizt.',w:'Eishaus doppelt so schnell',f:210,t:110,ab:9,wirkt:['eis']},
+ {k:'wolke',n:'Zuckerwolke',s:'Gemolken wird sie morgens. Sie ist kitzlig.',w:'Zuckermühle doppelt so schnell',f:230,t:120,ab:11,wirkt:['zucker']},
+ {k:'robo',n:'Kellner-Roboter',s:'Er kann nur zwei Wörter: „Noch eine?“',w:'Markt doppelt so schnell',f:250,t:130,ab:13,wirkt:['markt']},
+ {k:'vulkan',n:'Limonadenvulkan',s:'Bricht alle paar Sekunden aus. Schmeckt nach Zitrone.',w:'Limo 50 % teurer',f:280,t:150,ab:15,preis:1.5},
+ {k:'fluester',n:'Zitronenflüsterer',s:'Er lobt jede einzeln. Sie wachsen vor Verlegenheit.',w:'Hain noch einmal doppelt so schnell',f:290,t:160,ab:17,wirkt:['hain']},
+ {k:'laser',n:'Hydro-Laser-Umwandler',s:'Ich weiß nicht, was er umwandelt. Aber es leuchtet.',w:'Limo doppelt so teuer',f:320,t:180,ab:19,preis:2}];
+const preisE_=s=>ERFINDUNG.reduce((m,e)=>e.preis&&hatE(s,e.k)?m*e.preis:m,1);
 const hatE=(s,k)=>!!(s.erf&&s.erf[k]);
 const REIHE=Object.keys(BETRIEB);
 // Was der Bahnhof verkauft, richtet sich danach, wie weit die Kette schon reicht
@@ -28,9 +38,9 @@ const STADT=['Handelsburg','Neuhafen','Birkenfeld','Goldtal','Lindenfurt','Rosen
 const stadtName=s=>{const i=(s.stadt||1)-1;return STADT[i%STADT.length]+(i>=STADT.length?' '+(Math.floor(i/STADT.length)+1):'')};
 function neueStadt(s){if(!s.fertig)return null;const n=neu();for(const k of['sorten','st_','tips','reisen','verdient'])if(s[k]!==undefined)n[k]=s[k];n.geliefert=s.geliefert;n.stadt=(s.stadt||1)+1;n.gesamt=(s.gesamt||0)+s.zeit;return n}
 const LAND=['','Limonadenstand','Kontor','Handelshaus','Rathaus','Goldenes Rathaus'];
-const RATHAUS=[0,0,6000,190000,2300000,8000000];// Preis der nächsten Stufe
+const RATHAUS=[0,0,6000,190000,2500000,14000000];// Preis der nächsten Stufe
 const LW_=[1,1,1.9,3,5.5,11],landwert=n=>LW_[Math.min(5,n)];
-const WELLEN=3;// Markttage je Stufe
+const WELLEN=[0,3,3,4,5,6],wellen=s=>WELLEN[Math.min(5,s.land)];// Markttage je Stufe
 const neu=()=>({v:4,geld:20,land:1,b:{hain:{s:1,l:0},markt:{s:1,l:0},tor:{s:1,l:0}},w:{},ein:{},welle:0,sieg:0,zeit:0,verdient:0,kaputt:null,auftrag:null,auftragAb:90,getan:{},pech:0,sorten:['klassisch'],doppelt:0,geliefert:0,runde:0,tips:{}});
 const stufe=(s,k)=>s.b[k]?s.b[k].s:0;
 const meilen=n=>Math.pow(2,Math.floor(n/10));// alle zehn Stufen doppelt so schnell
@@ -38,9 +48,11 @@ const mehrE=(s,k)=>ERFINDUNG.reduce((m,e)=>e.wirkt&&e.wirkt.includes(k)&&hatE(s,
 const takt=(s,k,n=stufe(s,k))=>n?mehrE(s,k)*BETRIEB[k].takt*(1+.22*(n-1))*meilen(n):0;
 const lager=(s,k,n=stufe(s,k))=>Math.round(12+takt(s,k,n)*14);
 // je Stufe des Rathauses kosten Ausbauten mehr, damit die Einnahmen nicht davonlaufen
-const TEUER=[1,1.15,3,5.6,8.4,15];
-const ausbau=(s,k)=>Math.round(TEUER[s.land]*(BETRIEB[k].basis||BETRIEB[k].preis||30)*.6*Math.pow(k==='tor'?1.2:1.225,stufe(s,k)-1));
-const wagenPreis=(s,k)=>Math.round(TEUER[s.land]*(BETRIEB[k].basis||BETRIEB[k].preis||30)*.7*Math.pow(1.75,(s.w[k]||1)-1));
+const TEUER=[1,1.15,3,16,45,65];
+// ab dem Handelshaus rücken die Grundpreise zusammen, sonst wartet man nur noch auf den teuersten Betrieb
+const NAH=[0,0,0,.5,.7,.85],grundP=(s,k)=>{const b=BETRIEB[k].basis||BETRIEB[k].preis||30,a=NAH[s.land];return Math.pow(b,1-a)*Math.pow(1500,a)};
+const ausbau=(s,k)=>Math.round(TEUER[s.land]*grundP(s,k)*.6*Math.pow(k==='tor'?1.2:1.225,stufe(s,k)-1));
+const wagenPreis=(s,k)=>Math.round(TEUER[s.land]*grundP(s,k)*.7*Math.pow(1.75,(s.w[k]||1)-1));
 // Wohin die Ware eines Betriebs fährt. Fehlt der nächste Betrieb noch, geht sie gleich zum Bahnhof.
 function ziel(s,k){
  if(k==='hain')return s.b.presse?'presse':'markt';
@@ -49,7 +61,7 @@ function ziel(s,k){
  if(k==='glas'||k==='zucker'||k==='eis')return s.b.abfuell?'abfuell':null;
  return null}
 const braucht=(s,k)=>k==='markt'?[]:k==='abfuell'?[...BETRIEB.abfuell.braucht,...(s.b.zucker?['zucker']:[]),...(s.b.eis?['eis']:[])]:BETRIEB[k].braucht;
-const stueck=(s,w)=>PREIS[w]*(w==='limo'?(s.b.zucker?ZUSATZ.zucker:1)*(s.b.eis?ZUSATZ.eis:1):1)*landwert(s.land)*(1+.05*s.sieg)*(1+.04*(s.sorten.length-1+sterne(s)))*(s.doppelt>0?2:1)*(hatE(s,'orgel')?1.3:1)*Math.pow(3,(s.stadt||1)-1);
+const stueck=(s,w)=>PREIS[w]*(w==='limo'?(s.b.zucker?ZUSATZ.zucker:1)*(s.b.eis?ZUSATZ.eis:1):1)*landwert(s.land)*(1+.05*s.sieg)*(1+.04*(s.sorten.length-1+sterne(s)))*(s.doppelt>0?2:1)*preisE_(s)*Math.pow(3,(s.stadt||1)-1);
 const fuhre=(s,k)=>(s.w[k]||1)*takt(s,k,1)*1.6*meilen(stufe(s,k))*(1+.1*(stufe(s,k)-1));// Stück je Sekunde, die die Karren schaffen
 // Eingangslager je Betrieb und Ware
 const ein=(s,k,w)=>(s.ein[k+'.'+w]||0);
@@ -106,14 +118,14 @@ const durchsatz=s=>{const m=engpass(s);return m.v||0};
 const einkommen=s=>durchsatz(s)*stueck(s,verkauft(s));
 const naechsteE=s=>ERFINDUNG.find(e=>!hatE(s,e.k));
 const preisE=(s,e)=>{const n=Math.max(300,einkommen({...s,doppelt:0})*e.f),z=Math.pow(10,Math.max(1,Math.floor(Math.log10(n))-1));s.pE=s.pE||{};return s.pE[e.k]||(s.pE[e.k]=Math.ceil(n/z)*z)};
-const kannE=s=>{const e=naechsteE(s);return e&&!s.bau&&(s.sieg||(s.stadt>1?9:0))>=e.ab?e:null};
+const kannE=s=>{const e=naechsteE(s);return e&&!s.bau&&(s.stadt>1?99:s.sieg)>=e.ab?e:null};
 function erfinde(s){const e=kannE(s);if(!e)return false;const p=preisE(s,e);if(s.geld<p)return false;s.geld-=p;s.bau={k:e.k,rest:e.t,t:e.t};return true}
 function kaufe(s,k,art){const neuB=!s.b[k],p=neuB?BETRIEB[k].preis:art==='wagen'?wagenPreis(s,k):ausbau(s,k);if(s.geld<p||(neuB&&BETRIEB[k].ab>s.land))return false;s.geld-=p;if(neuB)s.b[k]={s:1,l:0};else if(art==='wagen')s.w[k]=(s.w[k]||1)+1;else s.b[k].s++;return true}
 /* Markttag: vierzig Sekunden Andrang. Wer mehr Kunden bedient, du oder Krall? */
-const gang=s=>(s.land-1+s.runde)*WELLEN+s.welle;
+const gang=s=>WELLEN.slice(0,s.land).reduce((a,b)=>a+b,0)+s.runde*WELLEN[5]+s.welle;
 function markttag(s){const g=gang(s),gut=Math.max(.6,Math.min(1.25,durchsatz(s)*60/ketteSoll(s)));s.tag={t:0,T:40,du:0,krallK:0,gut,krall:0,soll:Math.round(((.25+.08*staende(s))*40+11+Math.min(14,g)*.35)*(g?1:.8)*Math.pow(.85,s.pech)),aus:null};s.kd=(s.kd||[]).filter(q=>q.ph!=='weg');s.neuK=0;return s.tag}
 function tagTakt(s,dt){const T=s.tag;if(!T||T.aus)return T&&T.aus;T.t+=dt;T.krall=Math.min(T.soll,Math.floor(T.soll*Math.min(1,Math.max(0,T.t-3)/(T.T-3))));if(T.t>=T.T)T.aus=T.du>=Math.floor(T.soll)?'gewonnen':'verloren';return T.aus}
-function tagEnde(s){const T=s.tag;s.tag=null;if(T.aus!=='gewonnen'){s.pech++;return{g:0}}s.pech=0;const letzter=s.welle===WELLEN-1,g=Math.round(Math.max(60,einkommen(s)*(letzter?90:45)));s.geld+=g;s.verdient+=g;s.welle++;s.sieg++;const sorte=letzter?sorteDazu(s):null;if(s.welle>=WELLEN){if(s.land<5)s.reif=1;else{s.welle=0;s.runde++;if(!s.fertig){s.fertig=1;s.eben=1}}}return{g,sorte,letzter}}
+function tagEnde(s){const T=s.tag;s.tag=null;if(T.aus!=='gewonnen'){s.pech++;return{g:0}}s.pech=0;const letzter=s.welle>=wellen(s)-1,g=Math.round(Math.max(60,einkommen(s)*(letzter?90:45)));s.geld+=g;s.verdient+=g;s.welle++;s.sieg++;const sorte=letzter?sorteDazu(s):null;if(s.welle>=wellen(s)){if(s.land<5)s.reif=1;else{s.welle=0;s.runde++;if(!s.fertig){s.fertig=1;s.eben=1}}}return{g,sorte,letzter}}
 const SORTEN=[['klassisch','Klassisch','#ffd91f'],['minze','Minze','#58cf8a'],['himbeer','Himbeere','#ee4a78'],['holunder','Holunder','#e9efb0'],['ingwer','Ingwer','#e0a23a'],['kirsch','Kirsche','#c2203c'],['orange','Orange','#ff8a1f'],['lavendel','Lavendel','#a987e6'],['waldmeister','Waldmeister','#3fae3a'],['rose','Rose','#ff9fc0'],['blaubeer','Blaubeere','#4a63d8'],['gold','Goldene Zitrone','#ffbf1a']];
 const sorteDazu=s=>{const q=SORTEN.find(x=>!s.sorten.includes(x[0]));if(!q){s.st_=s.st_||{};const L=[...SORTEN].sort((a,b)=>(s.st_[a[0]]||0)-(s.st_[b[0]]||0)),w=L[0];s.st_[w[0]]=(s.st_[w[0]]||0)+1;return[w[0],w[1],w[2],s.st_[w[0]]]}s.sorten.push(q[0]);return q};const sterne=s=>Object.values(s.st_||{}).reduce((a,b)=>a+b,0);
 const rathaus=s=>{const p=RATHAUS[s.land+1];if(!s.reif||s.geld<p)return false;s.geld-=p;s.land++;s.welle=0;s.reif=0;return true};
@@ -141,8 +153,8 @@ function zielJetzt(s){if(s.reif)return{t:'Bau das '+LAND[s.land+1].replace('Gold
  for(const[t,f,,k]of ZIELE)if(!s.b[k])return{t,teil:Math.min(1,f(s)),k};
  for(const k of['zucker','eis'])if(!s.b[k]&&BETRIEB[k].ab<=s.land)return{t:'Bau '+(k==='zucker'?'die ':'das ')+BETRIEB[k].name,teil:Math.min(1,s.geld/BETRIEB[k].preis),k};
  const ist=Math.floor(durchsatz(s)*60+.01),ks=ketteSoll(s);if(ist<ks)return{t:'Verkaufe '+ks+' Flaschen je Minute',teil:ist/ks,ist,soll:ks,k:'kette'};
- return{t:s.fertig?'Lade zum Markttag ein':'Gewinn den Markttag gegen Krall',teil:s.welle/WELLEN,k:'tag'}}
+ return{t:s.fertig?'Lade zum Markttag ein':'Gewinn den Markttag gegen Krall',teil:s.welle/wellen(s),k:'tag'}}
 // Vor jedem Markttag soll die Kette ein Stück schneller laufen: Flaschen je Minute
-const ketteSoll=s=>Math.round(40*Math.pow(1.29,gang(s))/2)*2;
-window.LK={lohnt,ERFINDUNG,hatE,naechsteE,preisE,kannE,erfinde,HIN,PLATZ,staende,nachfrage,strom,bediene,markttag,tagTakt,tagEnde,stadtName,neueStadt,naechster,tu,REISEN,reiseLohn,reiseLos,reiseDa,reiseHeim,sterne,SORTEN,RATHAUS,sorteDazu,rathaus,weg,kasse,WARE,BETRIEB,REIHE,LAND,WELLEN,neu,stufe,takt,lager,ausbau,wagenPreis,ziel,braucht,stueck,fuhre,ein,einMax,verkauft,schritt,antippen,engpass,durchsatz,einkommen,kaufe,zielJetzt,ketteSoll};
+const ketteSoll=s=>{const g=gang(s);return Math.round(40*Math.pow(1.29,g)*Math.pow(1.05,Math.max(0,g-6))/2)*2};
+window.LK={lohnt,ERFINDUNG,hatE,naechsteE,preisE,kannE,erfinde,HIN,PLATZ,staende,nachfrage,strom,bediene,markttag,tagTakt,tagEnde,stadtName,neueStadt,naechster,tu,REISEN,reiseLohn,reiseLos,reiseDa,reiseHeim,sterne,SORTEN,RATHAUS,sorteDazu,rathaus,weg,kasse,WARE,BETRIEB,REIHE,LAND,WELLEN,wellen,neu,stufe,takt,lager,ausbau,wagenPreis,ziel,braucht,stueck,fuhre,ein,einMax,verkauft,schritt,antippen,engpass,durchsatz,einkommen,kaufe,zielJetzt,ketteSoll};
 })();
