@@ -15,25 +15,38 @@ const w=SchatzWelt(cv),bilder=w.fotos();bilder.haus=w.hausfotos();
 
 // ---------- Klang ----------
 const roh={},puffer={},letzt={};const lade=(n,u)=>fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a)(roh[n]=roh[n]||[]).push(a)}).catch(()=>{});
-for(const n of['holz','holz-bruch','stein','knall','abschuss','eis','eis-bruch'])for(let i=1;i<4;i++)lade(n,'../sfx/igel/'+n+'-'+i+'.mp3');lade('pfeil','../sfx/whoosh.mp3');lade('trommel','../sfx/happs/bump.mp3');for(const n of['jubel','tief'])lade(n,'../sfx/tiefe/'+n+'.mp3');
+for(const n of['holz','holz-bruch','stein','stein-bruch','knall','abschuss','plumps','eis','eis-bruch'])for(let i=1;i<4;i++)lade(n,'../sfx/igel/'+n+'-'+i+'.mp3');lade('pfeil','../sfx/whoosh.mp3');lade('trommel','../sfx/happs/bump.mp3');for(const n of['jubel','tief'])lade(n,'../sfx/tiefe/'+n+'.mp3');
 // Alles läuft durch einen weichen Filter und einen Begrenzer, damit zwanzig Türme nicht scheppern
-let bus=null;const knoten=()=>{const k=window.Sound&&Sound.knoten&&Sound.knoten();if(!k)return k;if(!bus||bus.context!==k.ctx){bus=k.ctx.createBiquadFilter();bus.type='lowpass';bus.frequency.value=4600;bus.Q.value=.4;const c=k.ctx.createDynamicsCompressor();c.threshold.value=-18;c.ratio.value=4;bus.connect(c).connect(k.master)}return{ctx:k.ctx,master:bus}};let vor=true,tempo=1;
+let bus=null,pegel=null,imDorf=false;const stumm=()=>vor&&!imDorf||imDorf&&!$('forsch').hidden;const knoten=()=>{const k=window.Sound&&Sound.knoten&&Sound.knoten();if(!k)return k;if(!bus||bus.context!==k.ctx){bus=k.ctx.createBiquadFilter();bus.type='lowpass';bus.frequency.value=4600;bus.Q.value=.4;const c=k.ctx.createDynamicsCompressor();c.threshold.value=-18;c.ratio.value=4;pegel=k.ctx.createGain();bus.connect(c).connect(pegel).connect(k.master)}pegel.gain.value=imDorf?.4:1;return{ctx:k.ctx,master:bus}};let vor=true,tempo=1;
 const frei=(n,t,d)=>{if(letzt[n]&&t-letzt[n]<d)return false;letzt[n]=t;return true};
 function auspacken(){const k=knoten();if(!k)return;for(const n in roh)for(const a of roh[n].splice(0))k.ctx.decodeAudioData(a,b=>(puffer[n]=puffer[n]||[]).push(b),()=>{})}
-function ton(n,v,r,ab){const k=knoten(),L=puffer[n];if(vor||!k||!L||!L.length)return;const t=k.ctx.currentTime;if(!frei(n,t,ab||.06))return;const q=k.ctx.createBufferSource(),g=k.ctx.createGain();q.buffer=L[R()*L.length|0];q.playbackRate.value=(r||1)*(.93+R()*.14)*(tempo<.6?.75:1);g.gain.value=(v==null?1:v)*.6;q.connect(g).connect(k.master);q.start()}
+function ton(n,v,r,ab){const k=knoten(),L=puffer[n];if(stumm()||!k||!L||!L.length)return;const t=k.ctx.currentTime;if(!frei(n,t,ab||.06))return;const q=k.ctx.createBufferSource(),g=k.ctx.createGain();q.buffer=L[R()*L.length|0];q.playbackRate.value=(r||1)*(.93+R()*.14)*(tempo<.6?.75:1);g.gain.value=(v==null?1:v)*.6;q.connect(g).connect(k.master);q.start()}
 const spiel=(n,r,v)=>Sound.play(n,{rate:r||1,vol:v==null?1:v});
 let rausch=null;function rauschen(c){if(!rausch){rausch=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=rausch.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}return rausch}
-function schlag(tief,laut,dauer,ab){const k=knoten();if(vor||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('s'+(tief>100),t,ab||.05))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='lowpass';f.frequency.setValueAtTime(tief*(9+R()*5),t);f.frequency.exponentialRampToValueAtTime(tief,t+dauer);g.gain.setValueAtTime(laut,t);g.gain.exponentialRampToValueAtTime(.001,t+dauer);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.3,dauer);
+function schlag(tief,laut,dauer,ab){const k=knoten();if(stumm()||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('s'+(tief>100),t,ab||.05))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='lowpass';f.frequency.setValueAtTime(tief*(9+R()*5),t);f.frequency.exponentialRampToValueAtTime(tief,t+dauer);g.gain.setValueAtTime(laut,t);g.gain.exponentialRampToValueAtTime(.001,t+dauer);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.3,dauer);
  const o=c.createOscillator(),h=c.createGain();o.frequency.setValueAtTime(tief*1.5,t);o.frequency.exponentialRampToValueAtTime(tief*.4,t+dauer*.7);h.gain.setValueAtTime(laut*.9,t);h.gain.exponentialRampToValueAtTime(.001,t+dauer*.8);o.connect(h).connect(k.master);o.start(t);o.stop(t+dauer)}
-// Pfeil: leises Sausen. Blitz: knisterndes Zischen
-const sehne=()=>ton('pfeil',.2,1.7,.1);
-function zisch(){const k=knoten();if(vor||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('zisch',t,.1))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(500,t+.2);for(let i=0;i<5;i++){g.gain.setValueAtTime(.26*(1-i/6),t+i*.04);g.gain.linearRampToValueAtTime(.03,t+i*.04+.03)}g.gain.linearRampToValueAtTime(0,t+.24);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.5,.25)}
+// Satter Stoß aus Rauschen und einem fallenden Dreieckton. Bleibt bewusst zwischen 150 und 900 Hz: tiefer kann ein Handylautsprecher nicht
+function stoss(n,hoch,tief,dauer,laut,ab){const k=knoten();if(stumm()||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('st'+n,t,ab||.07))return;laut*=daempf();const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.setValueAtTime(hoch,t);o.frequency.exponentialRampToValueAtTime(tief,t+dauer*.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(laut,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+dauer);o.connect(g).connect(k.master);o.start(t);o.stop(t+dauer);
+ const q=c.createBufferSource(),f=c.createBiquadFilter(),h=c.createGain();q.buffer=rauschen(c);f.type='lowpass';f.Q.value=.8;f.frequency.setValueAtTime(hoch*7,t);f.frequency.exponentialRampToValueAtTime(tief*3,t+dauer);h.gain.setValueAtTime(laut*1.1,t);h.gain.exponentialRampToValueAtTime(.001,t+dauer);q.connect(f).connect(h).connect(k.master);q.start(t,R()*.4,dauer)}
+// Je mehr Türme zugleich schießen, desto leiser jeder einzelne
+let dicht=0;const daempf=()=>1/(1+dicht*.13);
+// Jeder Turm klingt eigen. kr: Volltreffer
+const SCHUSS={
+ bogen(kr){ton('abschuss',.6*daempf(),1.35,.08);ton('pfeil',.42*daempf(),kr?1.1:1.55,.08);if(kr)stoss('b',420,150,.16,.5)},
+ mine(kr){SCHUSS.bogen(kr)},
+ kanone(kr){ton('knall',.85*daempf(),kr?.85:1.2,.08);stoss('k',kr?300:360,kr?90:120,kr?.42:.26,kr?1:.7);schlag(kr?70:95,kr?.7:.4,kr?.4:.22)},
+ moerser(kr){ton('plumps',1*daempf(),.7,.1);stoss('m',250,95,.32,.75);schlag(60,.5,.3)},
+ eis(kr){ton('eis',1*daempf(),kr?.75:1.05,.12);ton('eis-bruch',(kr?1:.3)*daempf(),kr?.8:1.4,.12);hauch(kr?900:1500,.3,.16)},
+ blitz(kr){zisch(kr);ton('holz-bruch',.6*daempf(),kr?1:1.6,.1);stoss('z',520,170,kr?.3:.13,kr?.8:.4)},
+ drache(kr){fauch(kr);if(kr)stoss('d',260,110,.4,.8)}};
+function hauch(f0,d,v){const k=knoten();if(stumm()||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('hauch',t,.15))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f0*.4,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*daempf(),t+d*.25);g.gain.linearRampToValueAtTime(0,t+d);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.5,d)}
+function zisch(kr){const k=knoten();if(stumm()||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('zisch',t,.1))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(500,t+.2);for(let i=0;i<5;i++){g.gain.setValueAtTime((kr?.75:.5)*daempf()*(1-i/6),t+i*.04);g.gain.linearRampToValueAtTime(.03,t+i*.04+.03)}g.gain.linearRampToValueAtTime(0,t+.24);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.5,.25)}
 // Goblinstimme: quäkende Silben
-let sprach=-9;function quak(hoch,n){const k=knoten();if(vor||!k)return;const c=k.ctx;let t=c.currentTime;if(t-sprach<.45)return;sprach=t;for(let i=0;i<(n||2);i++){const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),h=hoch*(.85+R()*.5),l=.06+R()*.07;o.type='sawtooth';o.frequency.setValueAtTime(h,t);o.frequency.linearRampToValueAtTime(h*(.8+R()*.6),t+l);f.type='bandpass';f.Q.value=5;f.frequency.setValueAtTime(600+R()*500,t);f.frequency.linearRampToValueAtTime(900+R()*900,t+l);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.012);g.gain.linearRampToValueAtTime(0,t+l);o.connect(f).connect(g).connect(k.master);o.start(t);o.stop(t+l+.02);t+=l+.025}}
+let sprach=-9;function quak(hoch,n){const k=knoten();if(stumm()||!k)return;const c=k.ctx;let t=c.currentTime;if(t-sprach<.45)return;sprach=t;for(let i=0;i<(n||2);i++){const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),h=hoch*(.85+R()*.5),l=.06+R()*.07;o.type='sawtooth';o.frequency.setValueAtTime(h,t);o.frequency.linearRampToValueAtTime(h*(.8+R()*.6),t+l);f.type='bandpass';f.Q.value=5;f.frequency.setValueAtTime(600+R()*500,t);f.frequency.linearRampToValueAtTime(900+R()*900,t+l);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.012);g.gain.linearRampToValueAtTime(0,t+l);o.connect(f).connect(g).connect(k.master);o.start(t);o.stop(t+l+.02);t+=l+.025}}
 // Kriegstrommeln vor jeder Welle, beim Häuptling länger und tiefer
 function horn(tief){(tief?[0,300,600,750,900,1200]:[0,170,340]).forEach((t,i)=>setTimeout(()=>{ton('trommel',1.3,(tief?.6:.8)-(i%3===2?.12:0),.01);schlag(tief?62:80,.45,.22,.01)},t))}
 // Drachenfeuer: kurzes Fauchen
-function fauch(){const k=knoten();if(vor||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('fauch',t,.22))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='bandpass';f.Q.value=.6;f.frequency.setValueAtTime(420,t);f.frequency.linearRampToValueAtTime(900,t+.12);f.frequency.linearRampToValueAtTime(300,t+.32);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.05);g.gain.linearRampToValueAtTime(0,t+.33);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.5,.34)}
+function fauch(kr){const k=knoten();if(stumm()||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('fauch',t,.22))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='bandpass';f.Q.value=.6;f.frequency.setValueAtTime(420,t);f.frequency.linearRampToValueAtTime(900,t+.12);f.frequency.linearRampToValueAtTime(300,t+.32);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((kr?.95:.55)*daempf(),t+.05);g.gain.linearRampToValueAtTime(0,t+.33);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.5,.34)}
 
 // ---------- Stand ----------
 let S,wahl=0,karte=null,zug=null,unterwegs=0,zeit=0,haltT=0,zeitlupe=0,fassGezeigt=false,vorfuehr=true,schluss=0,gerettetT=-9,pause=false,mal=1;
@@ -93,13 +106,16 @@ let seltenT={};const selten=(k,s)=>{if(zeit<(seltenT[k]||0))return false;seltenT
 function geldZiel(){const r=$('geld').getBoundingClientRect();return[r.left+22,r.top+26]}
 const muenzen=(x,z,g,n)=>{if(vor)return;unterwegs+=g;let rest=g;for(let j=0;j<n;j++){const q=j===n-1?rest:Math.floor(g/n);rest-=q;w.fliege('m',x,.6,z,j*.05,geldZiel(),()=>{unterwegs-=q;wackel($('geld'),'pu');if(knoten()&&frei('mz',knoten().ctx.currentTime,.05))spiel('pop',1.4+R()*.2,.28)})}};
 const ti=f=>Math.min(f.p,K.TRUHE.length-1),TR=f=>K.TRUHE[ti(f)];
+const KRW={bogen:'Volltreffer!',kanone:'Wumms!',moerser:'Rumms!',eis:'Klirr!',blitz:'Zapp!'};
 function ereignis(e){switch(e.t){
- case'schuss':{const t=K.finde(S,e.id);if(!t)break;w.ruck(e.id);const m=w.muendung(e.id);if(t.a==='bogen'||t.a==='mine')sehne();else if(t.a==='kanone'||t.a==='moerser'){schlag(t.a==='kanone'?95:65,.4,.22);ton('abschuss',.28,t.a==='kanone'?.8:.6);w.wolke(...m,5,.18,0xe9e2da,1.2)}else if(t.a==='eis'){ton('eis',.35,1.1,.15);w.eisstoss(t.x,t.z,t.W.r)}else if(t.a==='drache'){fauch();w.feuer(m,t.x,t.z,t.W.r,t.W.ring)}else{zisch();w.blitz(t.x,w.kopfhoehe(e.id)+.3,t.z,e.P)}break}
- case'pfeil':if(e.a==='panzer'||e.a==='karren')schlag(260,.1,.05);break;
- case'einschlag':w.bumm(e.x,e.z,e.r*.72,false);ton('knall',.34,e.m?.9:1.15);schlag(e.m?60:80,.4,.25);break;
+ case'schuss':{const t=K.finde(S,e.id);if(!t)break;const kr=e.kr,a=t.a;dicht++;w.ruck(e.id,kr?1.6:1);const m=w.muendung(e.id);if(SCHUSS[a])SCHUSS[a](kr);
+  if(a==='kanone'||a==='moerser'){w.wolke(...m,kr?12:5,kr?.27:.18,0xe9e2da,kr?2:1.2);w.funken(...m,kr?14:5,[0xffe25a,0xff8a2c]);if(kr)w.ruettel(.2)}else if(a==='eis'){w.eisstoss(t.x,t.z,t.W.r*(kr?1.2:1));if(kr){w.splitter(t.x,t.z);w.ruettel(.16)}}else if(a==='drache'){w.feuer(m,t.x,t.z,t.W.r,t.W.ring);if(kr){w.feuer(m,t.x,t.z,t.W.r*1.25,t.W.ring);w.feuer(m,t.x,t.z,t.W.r*.8,t.W.ring);w.ruettel(.14)}}else if(a==='blitz'){const h=w.kopfhoehe(e.id)+.3;w.blitz(t.x,h,t.z,e.P);if(kr){w.blitz(t.x,h,t.z,e.P);w.funken(t.x,h,t.z,16,[0xffffff,0xffe25a,0x9fe6ff]);w.ruettel(.2)}}else if(kr)w.funken(...m,8,[0xffffff,0xffd23f]);
+  if(kr&&a!=='drache'&&a!=='mine'&&selten('kr',3.5))text(KRW[a],t.x,1.900,t.z,'we');break}
+ case'pfeil':if(e.kr){w.funken(e.x,.6,e.z,12,[0xffffff,0xffd23f,0xff8a2c]);w.wolke(e.x,.4,e.z,4,.16,0xfff0c8,1.2);ton('stein-bruch',.6*daempf(),1,.1)}else if(e.a==='panzer'||e.a==='karren')stoss('t',700,300,.06,.16,.08);break;
+ case'einschlag':w.bumm(e.x,e.z,e.r*(e.kr?.95:.72),!!e.kr);if(e.kr)w.funken(e.x,.4,e.z,14,[0xffe25a,0xff8a2c]);ton('knall',(e.kr?1.2:.8)*daempf(),e.kr?.7:e.m?.85:1.05);ton('stein-bruch',.45*daempf(),e.m?.7:.9,.12);stoss('e',e.m?270:330,95,e.kr?.5:.3,e.kr?1.1:.7);schlag(e.m?60:80,e.kr?.9:.45,.28);if(e.kr)haltT=Math.max(haltT,.035);break;
  case'wurf':spiel('whoosh',.8,.7);break;
- case'fass':w.bumm(e.x,e.z,1.35,true);ton('knall',1,.8,.01);schlag(46,1.25,.8,.01);haltT=.07;if(e.n>3){text('×'+e.n,e.x,1.4,e.z,'gr');spiel('ding',1.2,.8);if(e.n>5)zeter('fass')}break;
- case'bombe':w.bumm(e.x,e.z,1.05,true);ton('knall',.8,1,.01);schlag(58,.9,.5,.01);haltT=.04;break;
+ case'fass':w.bumm(e.x,e.z,1.35,true);ton('knall',1,.8,.01);schlag(46,1.25,.8,.01);stoss('f',290,80,.7,1.4,.01);haltT=.07;if(e.n>3){text('×'+e.n,e.x,1.4,e.z,'gr');spiel('ding',1.2,.8);if(e.n>5)zeter('fass')}break;
+ case'bombe':w.bumm(e.x,e.z,1.05,true);ton('knall',.8,1,.01);schlag(58,.9,.5,.01);stoss('f',320,90,.45,1.1,.01);haltT=.04;break;
  case'tanz':{horn();const t=K.finde(S,e.id);if(t)w.ruck(e.id,1);text('Tanzpause!',e.x,1.500,e.z,'we');break}
  case'heil':w.heilung(e.f.x,e.f.z);break;
  case'tot':{const f=e.f,boss=f.a==='boss';if(!vor)gezaehlt(f.a);w.falle(f,e.art,e.x,e.z);if(f.a==='karren'){w.brocken(f.x,.5,f.z,22,[0xa8683a,0x8f5630,0xd9a05c],5);w.wolke(f.x,.3,f.z,8,.3,0xd9c096,2);ton('holz-bruch',.9);w.ruettel(.25);zeter('karren')}if(f.a==='dieb'){text('Dieb gefasst!',f.x,1.4,f.z,'gr');w.muenzregen(f.x,f.z,14)}if(e.art==='eis')ton('eis-bruch',.45);if(R()<.3||boss)quak(boss?110:f.a==='panzer'?190:320,boss?7:2);muenzen(f.x,f.z,e.gold,boss?16:Math.min(3,1+e.gold/5|0));
@@ -149,18 +165,19 @@ $('zurueckf').onclick=()=>{merk.f=[0,0,0];store();spiel('tap');forschung()};
 const forschZu=()=>{$('forsch').hidden=true;spiel('tap');dorfschild()};$('fzu').onclick=forschZu;
 
 // ---------- Schatzdorf ----------
-let imDorf=false,dorfT=null;const SCH=[];for(let i=0;i<5;i++){const b=document.createElement('button');b.className='hs';b.innerHTML=`<b>${HAUS[i]}</b><i></i>`;b.onclick=()=>{spiel('tap');forschung(i)};$('dorf').appendChild(b);SCH.push(b)}
+let dorfT=null;const SCH=[];for(let i=0;i<5;i++){const b=document.createElement('button');b.className='hs';b.innerHTML=`<b>${HAUS[i]}</b><i></i>`;b.onclick=()=>{spiel('tap');forschung(i)};$('dorf').appendChild(b);SCH.push(b)}
 const dorfstand=()=>({st:stufen(),erf:merk.erf,rang:rang(),siege:K.KARTEN.map((_,i)=>i).filter(i=>merk.sterne[i]),tuerme:merk.offen.map(a=>[a,merk.zier[a]||[0,0,0]])});let DS=null;
 function dorfschild(){DS=dorfstand();const r=rang(),a=K.rangAb(r),b=K.rangAb(r+1);SCH.forEach((e,i)=>{const n=machbar(i);klasse(e,'neu',n)});setzeH($('rangb'),`<b>Rang ${r}</b><q><i style="width:${(merk.erf-a)/(b-a)*100|0}%"></i></q>`)}
 function insDorf(sieg){// Zwischen zwei Wellen bleibt alles stehen, was gebaut ist. Mitten in der Welle gilt der Stand von ihrem Anfang
  if(!vor&&S&&!S.aus&&S.frist!=null&&(S.T.length||S.welle)){setzeStand(K.kopie(S));store()}
  vor=true;imDorf=true;wahl=0;karte=null;zug=legen=null;schluss=0;unterwegs=0;pause=false;for(const k of['ende','tafel','info','start','auftrag'])$(k).hidden=true;document.body.classList.remove('aus','tafel');document.body.classList.add('vor','dorf');$('dorf').hidden=false;w.leeren();w.sicht('dorf');groesse();dorfschild();w.fahre();if(sieg)w.goldregen()}
 function ausDorf(){imDorf=false;document.body.classList.remove('dorf');$('dorf').hidden=true;w.sicht('karte');groesse()}
-function zurKarte(){ausDorf();$('start').hidden=false;w.leeren();demo();startbild()}
-function dorflauf(dt){bewege(dt);zeit+=dt;if(dorfT&&(dorfT.t-=dt)<=0){dorfT.f();dorfT=null}w.dorfbild(dt,DS);if((dorfT2-=dt)<0&&$('forsch').hidden){dorfT2=11+R()*8;const m=w.dorfmensch();if(m)blase(DSPRUCH[dorfN++%DSPRUCH.length],...m)}const zu=!$('forsch').hidden;SCH.forEach((e,i)=>{const q=w.hausfuss(i),b=e.offsetWidth/2;e.style.transform=`translate(${kl(q[0],b+4,innerWidth-b-4)-b}px,${q[1]-8}px)`;e.style.opacity=zu?0:kl(w.fahrt()-2.8,0,1)});const t=$('titel'),o=w.fahrt();t.style.opacity=kl((3.4-o)*1.4,0,1)}
+
+function zurKarte(){ausDorf();$('start').hidden=false;w.leeren();demo();startbild();groesse()}
+function dorflauf(dt){bewege(dt);zeit+=dt;if(dorfT&&(dorfT.t-=dt)<=0){dorfT.f();dorfT=null}w.dorfbild(dt,DS);for(const a of w.dorfE.splice(0)){dicht++;if(a==='bumm'){ton('knall',.7*daempf(),1.1);stoss('e',330,95,.3,.6)}else if(SCHUSS[a])SCHUSS[a]()}if((dorfT2-=dt)<0&&$('forsch').hidden){dorfT2=11+R()*8;const m=w.dorfmensch();if(m)blase(DSPRUCH[dorfN++%DSPRUCH.length],...m)}const zu=!$('forsch').hidden;SCH.forEach((e,i)=>{const q=w.hausfuss(i),b=e.offsetWidth/2;e.style.transform=`translate(${kl(q[0],b+4,innerWidth-b-4)-b}px,${q[1]-8}px)`;e.style.opacity=zu?0:kl(w.fahrt()-2.8,0,1)});const t=$('titel'),o=w.fahrt();t.style.opacity=kl((3.4-o)*1.4,0,1)}
 function dorfton(T){if(T.k==='gob'){spiel('pop',.7,.8);spiel('bump',.8,.5)}else if(T.k==='busch'){spiel('ding',1.3,.7);blase('Erwischt!',T.x,1.200,T.z,{kurz:1})}else spiel('pop',1.300+R()*.4,.5);if(T.k==='mensch'&&R()<.6||T.k==='huhn'&&R()<.3)dorfT2=Math.max(dorfT2,8),blase(T.k==='huhn'?'Gack!':DSPRUCH[R()*DSPRUCH.length|0],T.x,1.200,T.z,{kurz:T.k==='huhn'})}
 const DSPRUCH=['Schon wieder Goblins? Vor dem Frühstück?','Die Mauer hält. Meistens.','Wer hat den Esel gefüttert?','Da läuft ein Busch. Ganz normal.','Der Professor hat wieder gezündelt.','Hat jemand meinen Kochtopf gesehen?','Das Huhn schaut mich komisch an.','Gold zählen macht müde.','Heute rennen sie aber schön geradeaus.','Ich wollte Bäcker werden.'];let dorfT2=7,dorfN=R()*10|0;
-cv.addEventListener('pointerdown',e=>{if(!imDorf||!e.isPrimary)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=-1,bd=70;{const T=w.dorftipp(x,y);if(T){dorfton(T);return}}for(let i=0;i<6;i++){const q=w.hausort(i),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b=i}}if(b===5){spiel('tap');zurKarte()}else if(b>=0){spiel('tap');forschung(b)}});
+cv.addEventListener('pointerdown',e=>{if(!imDorf||!e.isPrimary||Wischschutz.amRand(e.clientY))return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=-1,bd=70;{const T=w.dorftipp(x,y);if(T){dorfton(T);return}}for(let i=0;i<6;i++){const q=w.hausort(i),d=Math.hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;b=i}}if(b===5){spiel('tap');zurKarte()}else if(b>=0){spiel('tap');forschung(b)}});
 $('mission').onclick=()=>{spiel('tap');zurKarte()};
 
 // ---------- Ende ----------
@@ -208,13 +225,13 @@ $('welle').onclick=()=>{if(vor||S.aus||pause)return;if(S.frist==null){if(!S.well
 
 // ---------- Schleife ----------
 let tipp=null;
-function lauf(dt){if(imDorf)return dorflauf(dt);zeit+=dt;bewege(dt);zeitlupe=Math.max(0,zeitlupe-dt);tempo+=((zeitlupe>0?.25:1)-tempo)*Math.min(1,dt*12);let d=dt*tempo;if(haltT>0){haltT-=dt;d*=.08}if(pause)d=0;
+function lauf(dt){dicht*=Math.exp(-dt*5);if(imDorf)return dorflauf(dt);zeit+=dt;bewege(dt);zeitlupe=Math.max(0,zeitlupe-dt);tempo+=((zeitlupe>0?.25:1)-tempo)*Math.min(1,dt*12);let d=dt*tempo;if(haltT>0){haltT-=dt;d*=.08}if(pause)d=0;
  const x2=!vor&&merk.schnell&&zeitlupe<=0?2:1;
  if(!S.aus&&!pause)for(let i=0;i<x2;i++){if(S.frist!=null&&!S.welle&&!vor&&!S.T.length)S.frist=null;K.schritt(S,d)}
  if(vor&&(S.aus||S.welle>6||S.frist==null&&!S.plan.length&&!S.F.length&&!S.offen))demo();
  for(const e of S.E.splice(0))ereignis(e);
  if(schluss){const a=schluss;schluss+=dt;if(a<1.7&&schluss>=1.7)ende()}
- const B={wahl,reichweite:null,reich:null,geist:null};
+ const B={ruhe:vor,wahl,reichweite:null,reich:null,geist:null};
  if(!vor){const ga=zug&&zug.weit?zug.k:legen&&legen.weit?karte:null,o=zug&&zug.weit?zug.ort:legen&&legen.q;
   if(ga&&ga!=='fass'&&o&&!(zug&&zug.unten)){const p=K.einrasten(S,o.x,o.z),q=p||o;B.geist={a:ga,x:q.x,z:q.z,ok:!!p};B.reichweite={x:q.x,z:q.z,r:K.TURM[ga].w.r+(K.TURM[ga].w.r<50?S.B.r||0:0),rot:!p}}
   else if(ga==='fass'&&o)B.reichweite={x:o.x,z:o.z,r:K.FASS.um+(S.B.fassUm||0)};else if(karte==='fass')B.reichweite={x:0,z:0,r:30};
@@ -225,18 +242,22 @@ function lauf(dt){if(imDorf)return dorflauf(dt);zeit+=dt;bewege(dt);zeitlupe=Mat
   if(!wahl&&!karte&&!ga)B.reich=new Set(S.T.filter(t=>[0,1,2].some(i=>!K.sperre(S,t,i)&&S.gold>=K.kostet(S,t,i))).map(t=>t.id));anzeige()}
  w.bild(d*x2,S,B)}
 let lz=0;function bild(t){requestAnimationFrame(bild);const dt=Math.min(.05,(t-lz)/1000||0);lz=t;if(!TEST||!window.Wache.halt)lauf(dt)}
-function groesse(){leiste();$('info').style.bottom=innerHeight-fuss.getBoundingClientRect().top+10+'px';const r=parseFloat(getComputedStyle($('kopf')).paddingTop)||8;const u=imDorf?$('mission').getBoundingClientRect().top:fuss.getBoundingClientRect().top;w.groesse(r+54,innerHeight-u+4)}
-function starten(neu){if(neu){setzeStand(null);merk.pech=0;store()}vor=false;const a=stand();S=a?K.laden(a,merk.f):K.neu(haerte(),merk.f);stehen();wn=-1;tipp=null;merkA=K.aufgabe(S)?1:0;zeterT=zeit+6;seltenT={};w.leeren();document.body.classList.remove('vor');$('start').hidden=true;groesse();Sound.start&&Sound.start();auspacken();spiel('tap');quak(280,3);if(!a)ziel()}
+function groesse(weich){leiste();$('info').style.bottom=innerHeight-fuss.getBoundingClientRect().top+10+'px';const r=parseFloat(getComputedStyle($('kopf')).paddingTop)||8;const u=(imDorf?$('mission'):$('start').hidden?fuss:$('kwahl')).getBoundingClientRect().top;w.groesse(r+54,innerHeight-u+4,weich===true)}
+function starten(neu){if(neu){setzeStand(null);merk.pech=0;store()}vor=false;const a=stand();S=a?K.laden(a,merk.f):K.neu(haerte(),merk.f);stehen();wn=-1;tipp=null;merkA=K.aufgabe(S)?1:0;zeterT=zeit+6;seltenT={};w.leeren();document.body.classList.remove('vor');$('start').hidden=true;groesse(true);Sound.start&&Sound.start();auspacken();spiel('tap');quak(280,3);if(!a)ziel()}
 // Auftrag zu Beginn: ein Satz, der von selbst wieder geht
 function ziel(){const e=$('auftrag');const Z=zielArt(),A=K.KARTEN[K.KA].auf;let ab=null;e.innerHTML=`<b>${Z[0]}</b>${Z[1]}<i>${STERN}${A[2]}</i>`;e.hidden=false;BEW.set(e,{t:0,f:t=>{if(ab==null&&(t>4.6||S.T.length||S.welle))ab=t;e.style.opacity=ab!=null?Math.max(0,1-(t-ab)*3):Math.min(1,t*4);if(ab!=null&&t>ab+.35||vor){e.hidden=true;return true}return false},bleibt:1})}
 function zurueck(){if(!$('forsch').hidden){forschZu();return}if(!imDorf){insDorf();return}if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'}
 // Startbild: hinter der Kartenwahl spielt sich die gewählte Karte schon selbst
 function karteWahl(d){const n=K.KARTEN.length;merk.k=(merk.k+d+n)%n;merk.pech=0;store();K.karte(merk.k);w.leeren();w.land();demo();startbild()}
-const startbild=()=>{const s=stand(),k=$('kwahl');$('los').textContent=s?'Weiter mit Welle '+(s.welle+1):'Los geht’s';$('nochneu').hidden=!s;const n=merk.sterne[merk.k]||0;setze(k.querySelector('b'),K.KARTEN[merk.k].name);setzeH(k.querySelector('span'),[1,2,4].map(i=>STERN.replace('<svg','<svg class="'+(n&i?'v':'')+'"')).join(''));setze(k.querySelector('em'),haerte()?'Härte '+(haerte()+1):`Karte ${merk.k+1} von ${K.KARTEN.length}`);setzeH($('kziel'),`<b>${zielArt()[2]}</b><span>${STERN.replace('<svg','<svg class="'+(n&4?'v':'')+'"')}${K.KARTEN[merk.k].auf[2]}</span>`)};
+const startbild=()=>{const s=stand(),k=$('kwahl');$('los').textContent=s?'Weiter: Welle\u00a0'+(s.welle+1):'Los geht’s';$('nochneu').hidden=!s;const n=merk.sterne[merk.k]||0;setze(k.querySelector('b'),K.KARTEN[merk.k].name);setzeH(k.querySelector('span'),[1,2,4].map(i=>STERN.replace('<svg','<svg class="'+(n&i?'v':'')+'"')).join(''));setze(k.querySelector('em'),haerte()?'Härte '+(haerte()+1):`${merk.k+1} von ${K.KARTEN.length}`);setzeH($('kziel'),`<b>${zielArt()[2]}</b><span>${STERN.replace('<svg','<svg class="'+(n&4?'v':'')+'"')}${K.KARTEN[merk.k].auf[2]}</span>`)};
 $('kl').onclick=()=>{spiel('tap');karteWahl(-1)};$('kr').onclick=()=>{spiel('tap');karteWahl(1)};
 $('back').onclick=()=>{spiel('tap');zurueck()};if(window.Zurueck)Zurueck.an({tiefe:()=>imDorf&&$('forsch').hidden?1:2,schritt:zurueck});Sound.button($('snd'));
 $('los').onclick=()=>starten(false);$('nochneu').onclick=()=>starten(true);addEventListener('pointerdown',()=>setTimeout(auspacken,50));
-addEventListener('resize',groesse);document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
-groesse();w.aufwaermen();insDorf();if(TEST)window.Wache={get S(){return S},set S(x){S=x},K,w,lauf,starten,halt:false,get wahl(){return wahl},set wahl(x){wahl=x},merk,forschung,punkte,insDorf,dorfschild};
+addEventListener('resize',()=>groesse());document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
+// Weiter, wo man war: Wer innerhalb einer Viertelstunde zurückkommt, steht wieder im selben Haus oder auf derselben Karte
+const HIER=SP+'.hier';let hier=null;try{hier=JSON.parse(localStorage.getItem(HIER));if(!hier||Date.now()-hier.t>9e5)hier=null}catch(e){}
+function merkeOrt(){if(TEST)return;if(!vor&&S&&!S.aus&&S.frist!=null&&(S.T.length||S.welle))setzeStand(K.kopie(S));store();try{localStorage.setItem(HIER,JSON.stringify({t:Date.now(),wo:!vor&&!S.aus?'karte':imDorf?'dorf':'wahl',haus:$('forsch').hidden?-1:hf}))}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)merkeOrt()});addEventListener('pagehide',merkeOrt);
+groesse();w.aufwaermen();insDorf();if(hier&&!TEST){if(hier.wo==='karte'){zurKarte();starten(false);addEventListener('pointerdown',()=>Sound.start&&Sound.start(),{once:true})}else{w.fahre(9);if(hier.wo==='wahl')zurKarte();else if(hier.haus>=0)forschung(hier.haus)}}if(TEST)window.Wache={klang:{SCHUSS,ton,stoss,schlag,letzt,puffer,auspacken,ereignis},get S(){return S},set S(x){S=x},K,w,lauf,starten,halt:false,get wahl(){return wahl},set wahl(x){wahl=x},merk,forschung,punkte,insDorf,dorfschild};
 requestAnimationFrame(t=>{lz=t;bild(t);$('lade').classList.add('weg')});
 })();
