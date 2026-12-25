@@ -9,11 +9,11 @@
 <link rel="apple-touch-icon" href="../icon2-180.png">
 <link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../common.css">
-<!-- Probe, nirgends verlinkt. Musik und Geräusche sind von der Igelschleuder geliehen -->
+<!-- Probe, nirgends verlinkt. Musik und Geräusche sind aus anderen Spielen geliehen -->
 <script>window.SPIEL='igel';window.MUSIKPAUSE=8</script>
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script>delete document.documentElement.dataset.skin;delete document.documentElement.dataset.spiel;document.documentElement.classList.remove('pcwide')</script>
-<script src="../lib/three.min.js"></script>
+<script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script>
 <style>
 :root{--ti:#2a1826;--blau:#2f74e0;--rot:#e0402c;--gold:#ffd34a}
 html{background:#8fcdf0;position:fixed;inset:0;overflow:hidden}
@@ -58,6 +58,6 @@ body.dreh{--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom);--o:env(s
 <div class="blatt" id="ende" hidden><h1></h1><div id="karten"></div><button class="gross" id="weiter"></button></div>
 <div id="lade"></div>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen -->
-<script src="armeen-kern.js?v=2"></script><script src="armeen-modelle.js?v=2"></script><script src="armeen.js?v=2"></script>
+<script src="armeen-kern.js?v=3"></script><script src="armeen-modelle.js?v=3"></script><script src="armeen.js?v=3"></script>
 </body>
 </html>
