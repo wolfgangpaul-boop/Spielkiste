@@ -9,8 +9,9 @@ const w=SchatzWelt(cv),bilder=w.fotos();
 
 // ---------- Klang ----------
 const roh={},puffer={},letzt={};const lade=(n,u)=>fetch(u).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a)(roh[n]=roh[n]||[]).push(a)}).catch(()=>{});
-for(const n of['holz','holz-bruch','stein','knall','abschuss','eis','eis-bruch'])for(let i=1;i<4;i++)lade(n,'../sfx/igel/'+n+'-'+i+'.mp3');for(const n of['jubel','tief'])lade(n,'../sfx/tiefe/'+n+'.mp3');
-const knoten=()=>window.Sound&&Sound.knoten&&Sound.knoten();let vor=true,tempo=1;
+for(const n of['holz','holz-bruch','stein','knall','abschuss','eis','eis-bruch'])for(let i=1;i<4;i++)lade(n,'../sfx/igel/'+n+'-'+i+'.mp3');lade('pfeil','../sfx/whoosh.mp3');lade('trommel','../sfx/happs/bump.mp3');for(const n of['jubel','tief'])lade(n,'../sfx/tiefe/'+n+'.mp3');
+// Alles läuft durch einen weichen Filter und einen Begrenzer, damit zwanzig Türme nicht scheppern
+let bus=null;const knoten=()=>{const k=window.Sound&&Sound.knoten&&Sound.knoten();if(!k)return k;if(!bus||bus.context!==k.ctx){bus=k.ctx.createBiquadFilter();bus.type='lowpass';bus.frequency.value=4600;bus.Q.value=.4;const c=k.ctx.createDynamicsCompressor();c.threshold.value=-18;c.ratio.value=4;bus.connect(c).connect(k.master)}return{ctx:k.ctx,master:bus}};let vor=true,tempo=1;
 const frei=(n,t,d)=>{if(letzt[n]&&t-letzt[n]<d)return false;letzt[n]=t;return true};
 function auspacken(){const k=knoten();if(!k)return;for(const n in roh)for(const a of roh[n].splice(0))k.ctx.decodeAudioData(a,b=>(puffer[n]=puffer[n]||[]).push(b),()=>{})}
 function ton(n,v,r,ab){const k=knoten(),L=puffer[n];if(vor||!k||!L||!L.length)return;const t=k.ctx.currentTime;if(!frei(n,t,ab||.06))return;const q=k.ctx.createBufferSource(),g=k.ctx.createGain();q.buffer=L[R()*L.length|0];q.playbackRate.value=(r||1)*(.93+R()*.14)*(tempo<.6?.75:1);g.gain.value=(v==null?1:v)*.6;q.connect(g).connect(k.master);q.start()}
@@ -18,15 +19,14 @@ const spiel=(n,r,v)=>Sound.play(n,{rate:r||1,vol:v==null?1:v});
 let rausch=null;function rauschen(c){if(!rausch){rausch=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=rausch.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1}return rausch}
 function schlag(tief,laut,dauer,ab){const k=knoten();if(vor||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('s'+(tief>100),t,ab||.05))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='lowpass';f.frequency.setValueAtTime(tief*(9+R()*5),t);f.frequency.exponentialRampToValueAtTime(tief,t+dauer);g.gain.setValueAtTime(laut,t);g.gain.exponentialRampToValueAtTime(.001,t+dauer);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.3,dauer);
  const o=c.createOscillator(),h=c.createGain();o.frequency.setValueAtTime(tief*1.5,t);o.frequency.exponentialRampToValueAtTime(tief*.4,t+dauer*.7);h.gain.setValueAtTime(laut*.9,t);h.gain.exponentialRampToValueAtTime(.001,t+dauer*.8);o.connect(h).connect(k.master);o.start(t);o.stop(t+dauer)}
-// Pfeil: kurzes Schnalzen der Sehne. Blitz: knisterndes Zischen
-function sehne(){const k=knoten();if(vor||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('sehne',t,.07))return;const o=c.createOscillator(),g=c.createGain(),h=300+R()*70;o.type='triangle';o.frequency.setValueAtTime(h,t);o.frequency.exponentialRampToValueAtTime(h*.45,t+.09);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(g).connect(k.master);o.start(t);o.stop(t+.11)}
+// Pfeil: leises Sausen. Blitz: knisterndes Zischen
+const sehne=()=>ton('pfeil',.2,1.7,.1);
 function zisch(){const k=knoten();if(vor||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('zisch',t,.1))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(500,t+.2);for(let i=0;i<5;i++){g.gain.setValueAtTime(.26*(1-i/6),t+i*.04);g.gain.linearRampToValueAtTime(.03,t+i*.04+.03)}g.gain.linearRampToValueAtTime(0,t+.24);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.5,.25)}
 // Goblinstimme: quäkende Silben
 let sprach=-9;function quak(hoch,n){const k=knoten();if(vor||!k)return;const c=k.ctx;let t=c.currentTime;if(t-sprach<.45)return;sprach=t;for(let i=0;i<(n||2);i++){const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),h=hoch*(.85+R()*.5),l=.06+R()*.07;o.type='sawtooth';o.frequency.setValueAtTime(h,t);o.frequency.linearRampToValueAtTime(h*(.8+R()*.6),t+l);f.type='bandpass';f.Q.value=5;f.frequency.setValueAtTime(600+R()*500,t);f.frequency.linearRampToValueAtTime(900+R()*900,t+l);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.012);g.gain.linearRampToValueAtTime(0,t+l);o.connect(f).connect(g).connect(k.master);o.start(t);o.stop(t+l+.02);t+=l+.025}}
-// Kriegshorn vor jeder Welle
-function horn(tief){const k=knoten();if(vor||!k)return;const c=k.ctx,t=c.currentTime;for(const[a,d,h]of tief?[[0,1.3,82]]:[[0,.22,147],[.26,.6,196]])for(const m of[1,1.006,2]){const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(h*m*.94,t+a);o.frequency.linearRampToValueAtTime(h*m,t+a+.07);f.type='lowpass';f.frequency.setValueAtTime(300,t+a);f.frequency.linearRampToValueAtTime(900,t+a+.12);g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(m===2?.03:.085,t+a+.05);g.gain.setValueAtTime(m===2?.03:.085,t+a+d*.6);g.gain.linearRampToValueAtTime(0,t+a+d);o.connect(f).connect(g).connect(k.master);o.start(t+a);o.stop(t+a+d+.02)}}
-
-// Drachenfeuer: kurzes Fauchen. Trommel: zwei Schläge
+// Kriegstrommeln vor jeder Welle, beim Häuptling länger und tiefer
+function horn(tief){(tief?[0,300,600,750,900,1200]:[0,170,340]).forEach((t,i)=>setTimeout(()=>{ton('trommel',1.3,(tief?.6:.8)-(i%3===2?.12:0),.01);schlag(tief?62:80,.45,.22,.01)},t))}
+// Drachenfeuer: kurzes Fauchen
 function fauch(){const k=knoten();if(vor||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('fauch',t,.22))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='bandpass';f.Q.value=.6;f.frequency.setValueAtTime(420,t);f.frequency.linearRampToValueAtTime(900,t+.12);f.frequency.linearRampToValueAtTime(300,t+.32);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.05);g.gain.linearRampToValueAtTime(0,t+.33);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.5,.34)}
 
 // ---------- Stand ----------

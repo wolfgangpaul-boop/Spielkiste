@@ -67,7 +67,7 @@ const bonusse=f=>{const B={};FORSCHUNG.forEach((z,i)=>z.L.forEach((q,j)=>{if(j<(
 const rangAb=r=>r<7?20*r*(r-1):600+(r-6)*220,rang=e=>{let r=1;while(e>=rangAb(r+1))r++;return r},erfWelle=w=>10+3*w;
 
 // ---------- Goblins ----------
-const ART={goblin:{hp:32,v:1.45,gold:4,b:1},flitz:{hp:22,v:2.6,gold:4,b:1},panzer:{hp:95,v:1.02,gold:9,b:1,panzer:8},bombe:{hp:60,v:1.25,gold:8,b:1},schamane:{hp:85,v:1.15,gold:12,b:1},karren:{hp:620,v:.85,gold:28,b:2,panzer:6},boss:{hp:2600,v:.7,gold:150,b:10,boss:1}};
+const ART={goblin:{hp:32,v:1.45,gold:4,b:1},flitz:{hp:22,v:2.6,gold:4,b:1},panzer:{hp:95,v:1.02,gold:9,b:1,panzer:8},bombe:{hp:60,v:1.25,gold:8,b:1},schamane:{hp:85,v:1.15,gold:12,b:1},karren:{hp:620,v:.85,gold:28,b:2,panzer:6},boss:{hp:2600,v:.7,gold:150,b:6,boss:1}};
 const WELLE=[
  [['goblin',7,1,0]],
  [['goblin',10,.7,0]],
