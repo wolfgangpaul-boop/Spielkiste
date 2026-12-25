@@ -73,3 +73,7 @@ Die erste Fassung mit sechs Stufen bis zur Weltkugel ruht in `games/weltkonzern-
 
 ## Goblin-Bergwerk (`games/bergwerk.html`, Probe, nirgends verlinkt)
 Der Finger malt einen Stollen durchs Gestein, der Goblintrupp gräbt ihn. `bergwerk-kern.js` enthält Karte, Regeln und Preise ohne Bild, `bergwerk-welt.js` baut den aufgeschnittenen Berg, die Goblins und das Dorf (Häuser aus `hafen3d-modelle.js`), `bergwerk.js` steuert Ablauf und Bedienung. Musik und Geräusche sind geliehen.
+
+
+## Zwei Burgen (`games/armeen.html`, Probe, nirgends verlinkt)
+Halten sammelt Soldaten, Loslassen schickt sie los: Speer schlägt Reiter, Reiter schlägt Bogen, Bogen schlägt Speer. `armeen-kern.js` rechnet (Werte in `W`, Schlachten in `SCHLACHT`, läuft auch in Node), `armeen-modelle.js` baut die Figuren, `armeen.js` zeigt und steuert. Musik und Geräusche sind von der Igelschleuder geliehen.
