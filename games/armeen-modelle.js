@@ -121,7 +121,9 @@ function rand(o={}){return new T.ShaderMaterial({side:T.BackSide,uniforms:{uRes:
  #endif
  vec4 c=projectionMatrix*m*vec4(p,1.);vec2 d=(mat3(m)*n).xy;float l=length(d);if(l>1e-4)c.xy+=d/l*uPx*2./uRes*c.w;c.z+=.0016*c.w;gl_Position=c;}`,fragmentShader:'uniform vec3 uF;void main(){gl_FragColor=vec4(uF,1.);\n#include <colorspace_fragment>\n}'})}
 const FIG=stoff({bieg:1}),FIGR=rand({bieg:1}),DING=stoff(),DINGR=rand();
-const geoS={};const figur=(a,t,lv)=>geoS[a+'-'+t+'-'+lv]||(geoS[a+'-'+t+'-'+lv]=BAU[a](t,lv));
+// Geforscht wird bis Stufe 5, sichtbar sind drei Ausrüstungen
+const vis=l=>l<2?1:l<4?2:3;
+const geoS={};const figur=(a,t,l,lv=vis(l))=>geoS[a+'-'+t+'-'+lv]||(geoS[a+'-'+t+'-'+lv]=BAU[a](t,lv));
 // Viele gleiche Dinge auf einmal; Umriss teilt sich Form und Lage
 class Schar{constructor(sz,geo,n,o={}){geo=geo.clone();this.n=n;this.a=new T.InstancedMesh(geo,o.fig?FIG:o.stoff||DING,n);this.a.frustumCulled=false;this.a.castShadow=!o.ohneS;this.a.receiveShadow=!o.ohneE;this.a.count=0;sz.add(this.a);
   if(o.fig){this.I=new T.InstancedBufferAttribute(new Float32Array(n*4),4);geo.setAttribute('aI',this.I)}
@@ -129,5 +131,5 @@ class Schar{constructor(sz,geo,n,o={}){geo=geo.clone();this.n=n;this.a=new T.Ins
  setz(m,p,g,s,w){if(this.k>=this.n)return;this.a.setMatrixAt(this.k,m);if(this.I)this.I.setXYZW(this.k,p,g,s,w);this.k++}
  fertig(){this.a.count=this.k;if(this.b)this.b.count=this.k;this.a.instanceMatrix.needsUpdate=true;if(this.I)this.I.needsUpdate=true;this.k=0}
  weg(){this.sz.remove(this.a);if(this.b)this.sz.remove(this.b);this.a.geometry.dispose();this.a.dispose();this.b&&this.b.dispose()}}
-window.ArmeenModelle={uni,teil,legen,kugel,zyl,kiste,kegel,figur,turm,TURMH,Schar,stoff,rand,FIG,FIGR,DING,DINGR,TEAM};
+window.ArmeenModelle={uni,teil,legen,kugel,zyl,kiste,kegel,figur,vis,turm,TURMH,Schar,stoff,rand,FIG,FIGR,DING,DINGR,TEAM};
 })();
