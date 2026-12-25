@@ -221,12 +221,12 @@ const FEU=[[.0,0xfff0a0],[.14,0xffb52a],[.32,0xf0561a],[.52,0x5a3a36],[.75,0x3a2
 const flug=[],ziel=new T.Vector3();
 function fliege(k,x,y,warte,ankunft){flug.push({k,x,y,z:.3,t:-(warte||0),ankunft,dx:(R()-.5)*1.6,dy:.7+R()*.7})}
 
-// ---------- Kreidestrich ----------
-const KM=new T.MeshBasicMaterial({color:0xffffff}),KR=new T.MeshBasicMaterial({color:0x160c12}),seg=(()=>{const g=new T.PlaneGeometry(1,1);return g})(),kr=new T.CircleGeometry(1,20),
- linie=new Viele(seg,160,{mat:KM,kont:false}),linieR=new Viele(seg,160,{mat:KR,kont:false}),punkt=new Viele(kr,200,{mat:KM,kont:false}),punktR=new Viele(kr,200,{mat:KR,kont:false}),rot=new Viele(new T.PlaneGeometry(.9,.9),70,{mat:new T.MeshBasicMaterial({color:0xff5a2a,transparent:true,opacity:.42,depthWrite:false}),kont:false});
-for(const v of[linie,linieR,punkt,punktR])v.m.material.depthTest=false,v.m.material.transparent=true;linieR.m.renderOrder=punktR.m.renderOrder=6;linie.m.renderOrder=punkt.m.renderOrder=7;rot.m.renderOrder=5;
-function strich(w,f,dick,ende){for(let i=0;i<w.length;i++){const x=X(w[i]),y=Y(w[i]);punktR.an(x,y,.14,dick/2+.055);punkt.an(x,y,.15,dick/2,0,0,0,f);if(i){const a=X(w[i-1]),b=Y(w[i-1]),hz=Math.abs(x-a)>.5;for(const[V,d,z]of[[linieR,dick+.11,.14],[linie,dick,.15]]){O.position.set((x+a)/2,(y+b)/2,z);O.rotation.set(0,0,0);O.scale.set(hz?1:d,hz?d:1,1);O.updateMatrix();V.mat(O.matrix,V===linie?f:null)}}}
- if(ende&&w.length){const i=w[w.length-1],s=.27+Math.sin(zeit*9)*.03;punktR.an(X(i),Y(i),.14,s+.07);punkt.an(X(i),Y(i),.15,s,0,0,0,f)}}
+// ---------- Abgesteckter Weg ----------
+// Bohlen im Fels zeigen, wo als Nächstes gegraben wird, am Ziel hackt eine Spitzhacke. Reicht das Gold noch nicht, liegt beides im Dunkeln
+const BOHLE=new Viele(geo((()=>{const b=new M.Bau();b.box(27,15,6,0xf0b558,0,0,0,{r:1.5,v:0});b.box(3.4,15.5,6.6,0x8a5226,-7,0,0,{r:.6,v:0});return b})()),120),PICKE=new Viele(geo((()=>{const b=new M.Bau();for(const g of TEIL.arm1.l.slice(2))b.l.push(g.clone());return b})()),3),
+ rot=new Viele(new T.PlaneGeometry(.9,.9),70,{mat:new T.MeshBasicMaterial({color:0xff5a2a,transparent:true,opacity:.42,depthWrite:false}),kont:false});rot.m.renderOrder=5;
+function strich(w,da,ende){const f=da?0xffffff:0x9a8b94;for(let i=1;i<w.length;i++){const q=w[i],p=w[i-1];if(sicht[q]>.5)continue;const x=X(q),y=Y(q),a=X(p),b=Y(p),hz=Math.abs(x-a)>.5;for(const t of[.25,.75]){if(i===w.length-1&&t>.5&&ende)continue;const n=q*2+(t>.5?1:0);BOHLE.an(a+(x-a)*t,b+(y-b)*t,.16,U*(1+(da?.05*Math.sin(zeit*5-i*1.6-t*1.6):0)),0,0,(hz?0:Math.PI/2)+(hash(n,3)-.5)*.3,f)}}
+ if(ende&&w.length){const i=w[w.length-1],k=da?Math.pow(Math.abs(Math.sin(zeit*3.4)),2):.25;PICKE.an(X(i)+.42,Y(i)+.5,.75,U*1.5,0,-1.15,.5-k*.75,f)}}
 
 // ---------- Kamera ----------
 let feinheit=2,zeit=0,ruettel=0,bw=1,bh=1,dist=20,sichtH=20,schatz={};const blick={y:1.2,zoom:1};
@@ -253,7 +253,7 @@ function bild(dt,B){zeit+=dt;schatz=B.S.d;if(dreck.size){lichtNeu();for(const k 
  for(const a of B.minen){const y=Y(a.i);if(y>oben||y<unten)continue;const q=1+(a.hieb||0)*.10,x=X(a.i),k='ksar'[a.t];EZ[k].an(x,y+.12,-.95,U*1.9*q,0,0,0);EZ[k].an(x-.33,y-.26,-.85,U*.9*q,0,0,.5);EZ[k].an(x+.35,y-.28,-.85,U*.8*q,0,0,-.6)}
  for(const a of B.last)if(a.y<oben&&a.y>unten){if(a.karre)LORE.an(a.x,a.y,a.z,U*.95,0,a.dreh||0,0);EZ[a.k].an(a.x,a.y+(a.karre?.30:0),a.z,U*a.s,0,a.dreh||0,0)}LORE.fertig();LORE.leer();
  // Kreide
- for(const v of[linie,linieR,punkt,punktR,rot])v.leer();for(const s of B.striche)strich(s.w,s.f,s.dick,s.ende);for(const i of B.rot||[])rot.an(X(i),Y(i),.11,1);for(const v of[linie,linieR,punkt,punktR,rot])v.fertig();
+ for(const v of[BOHLE,PICKE,rot])v.leer();for(const s of B.striche)strich(s.w,s.da,s.ziel);for(const i of B.rot||[])rot.an(X(i),Y(i),.11,1);for(const v of[BOHLE,PICKE,rot])v.fertig();
  // Goblins
  for(const g of B.goblins)if(g.y<oben&&g.y>unten-1)goblin(g);for(const k in GT){GT[k].fertig();GT[k].leer()}
  // Teilchen
@@ -284,6 +284,6 @@ const fotos=()=>{const b=(...k)=>{const b=new M.Bau();for(const[t,x,y,z]of k)for
  // Werkzeug ohne Arm: die ersten beiden Teile sind Arm und Hand
  const wz=i=>{const b=new M.Bau();for(const g of TEIL['arm'+i].l.slice(2))b.l.push(g.clone());return b};
  const F_={hacke1:foto(wz(1),-1.15),hacke2:foto(wz(2),-1.0),goblin:foto(b(['kopf0',0,31.5,2]),-.35),chef:foto(b(['kopf3',0,31.5,2]),-.35),lore:foto((()=>{const b=LOREB();for(const[x,y,r]of[[-9,25,7],[4,26,8],[12,24,6],[-2,31,6]])b.add(flach(new T.IcosahedronGeometry(r)),0xffcf3d,x,y,2,{ry:x});return b})(),-.4),schmelze:foto((()=>{const b=new M.Bau();b.zyl(44,30,70,F.steind,0,0,0,{n:12});b.zyl(47,46,9,F.dunkel,0,0,0,{n:12});b.zyl(24,18,34,F.ziegel,0,70,0,{n:10});b.zyl(22,24,7,F.dunkel,0,100,0,{n:10});b.box(34,34,8,F.dunkel,0,2,38,{r:4});b.box(26,26,8,0xffa02a,0,5,41,{r:3,v:0});b.box(24,11,14,F.gold,-22,0,60,{r:2});b.box(24,11,14,F.gold,8,0,62,{r:2,ry:.3});return b})(),-.25),
-  dyn:foto((()=>{const b=new M.Bau();for(const g of gem.T.l)b.l.push(g.clone());return b})(),-.3),erz:'ksar'.split('').map(k=>foto((()=>{const b=new M.Bau();for(const g of gem[k].l)b.l.push(g.clone());return b})(),0))};groesse();return F_};
+  ...Object.fromEntries(['pilz','bett','werk'].map(k=>{const b=new M.Bau();for(const g of deko[k].l)b.l.push(g.clone());return[k,foto(b,-.4)]})),dyn:foto((()=>{const b=new M.Bau();for(const g of gem.T.l)b.l.push(g.clone());return b})(),-.3),erz:'ksar'.split('').map(k=>foto((()=>{const b=new M.Bau();for(const g of gem[k].l)b.l.push(g.clone());return b})(),0))};groesse();return F_};
 return{art:ART,bild,setze,vorbau(id,l){hausBau(id,l)},feiner(q){feinheit=q;rd.setPixelRatio(q);rd.setSize(bw,bh,false)},lampe(x,y){uLa.value.x=x;uLa.value.y=y},sicht,netz,haus,hacken,bumm,feuer,rauch,fliege,groesse,feld,schirm,blick,fotos,foto,X,Y,HOEHLE,muenzen(x,y,n,v){for(let i=0;i<n;i++)neuT({k:'m',x:x+(R()-.5)*.4,y,z:.2+R()*.5,vx:(R()-.5)*(v||4),vy:4+R()*(v||4)*1.6,vz:R()*2,s:.12+R()*.05,l:1.2+R()*.6,g:12})},ruettel(v){ruettel=Math.max(ruettel,v)},get sichtH(){return sichtH},get px(){return bh/sichtH},rd,sz,cam,alle(){for(let k=0;k<H/ZE;k++)dreck.add(k)},sofortLicht(){lichtNeu();licht.set(lz);for(const i of netz)seit[i]=9}}};
 })();

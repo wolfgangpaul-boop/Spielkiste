@@ -1,5 +1,5 @@
 // Goblin-Bergwerk: Regeln, ohne Bild und Ton. Läuft im Browser (BergKern) und in Node (Rechenspieler).
-// Der Finger malt einen Stollen zu einer Erzader. Die Ader bleibt für immer: Dort arbeiten Goblins, ein Träger bringt das Erz nach oben,
+// Der Trupp gräbt einen Stollen zu einer Erzader. Die Ader bleibt für immer: Dort arbeiten Goblins, ein Träger bringt das Erz nach oben,
 // erst oben wird es zu Gold. Das läuft auch ohne Zutun und während man weg ist. Jedes gegrabene Feld kostet Gold, je Schicht immer mehr,
 // darum räumt niemand den Berg leer. Tiefer geht es nur in zwei Schritten: Spitzhacke und Bohrer. Unten liegt der Drache, danach ist Schluss mit Tiefe.
 (function(root){
@@ -21,21 +21,26 @@ const KARTEN=[['....o....','....o....','.k....k..','.........','.........','..s.
 '.........','.........','.........','.........','L.r...a..','.........','.........','.a...G..r','.........',
 '.........','r..a..L.r','.........','.........','.ooooooo.','ooooooooo','ooooooooo','ooooooooo','#########']];
 // Berge: Nach dem dritten geht es von vorn los, nur größer. regel 1: Adern ohne Vorarbeiter frieren zu, regel 2: Lavaquellen heizen
-const BERGE=[{n:'Kupferberg',erz:['Kupfer','Smaragd','Amethyst','Rubin'],satz:'Drei gleiche Adern bringen doppelt.'},{n:'Frostberg',erz:['Eisen','Silber','Saphir','Diamant'],satz:'Adern frieren zu. Antippen taut sie auf, ein Vorarbeiter hält das Feuer an.'},{n:'Glutberg',erz:['Schwefel','Obsidian','Feueropal','Drachenauge'],satz:'Jede Lavaquelle, die ihr anschließt, bringt ein Viertel mehr Gold.'}];
+const BERGE=[{n:'Kupferberg',erz:['Kupfer','Smaragd','Amethyst','Rubin'],satz:'3 gleiche Adern: ×2'},{n:'Frostberg',erz:['Eisen','Silber','Saphir','Diamant'],satz:'Adern frieren zu. Antippen taut sie auf.'},{n:'Glutberg',erz:['Schwefel','Obsidian','Feueropal','Drachenauge'],satz:'Jede Lavaquelle: +25 % Gold'}];
 const artVon=b=>b%3,bergname=b=>BERGE[b%3].n+(b>2?' '+((b/3|0)+1):'');
 // Forschung: bleibt für immer, bezahlt mit Runen. Je Ast von oben nach unten
-const FORSCH={g:['Graben',['Scharfe Hacken','Graben kostet ein Viertel weniger.'],['Mehr Pulver','Dynamit reißt die ganze Etage auf.'],['Gute Nase','Goldfunde kommen doppelt so oft.'],['Guter Start','Jeder neue Berg beginnt mit der Spitzhacke.']],
- m:['Goblins',['Kräftige Arme','Alle Goblins hacken ein Viertel mehr.'],['Enge Reihen','An jeder Ader ist Platz für zwei mehr.'],['Gute Chefs','Vorarbeiter kosten die Hälfte.'],['Alle Mann','Alle Goblins hacken noch einmal halb so viel mehr.']],
- o:['Gold',['Großes Lager','Seid ihr weg, passt doppelt so viel Gold ins Lager.'],['Heiße Glut','Alles Erz bringt fast ein Drittel mehr Gold.'],['Erzkenner','Schon zwei gleiche Adern bringen doppelt.'],['Drachenbund','Jeder Drache heizt noch stärker.']]},RUNEN=[1,2,3,5];
+// Jeder Eintrag: Name und Wirkung als Zahl, mehr steht im Spiel nicht
+const FORSCH={g:['Graben',['Graben','−25 %'],['Dynamit','+80 %'],['Funde','×2'],['Spitzhacke','sofort']],
+ m:['Goblins',['Hacken','+25 %'],['Je Ader','+2'],['Vorarbeiter','−50 %'],['Hacken','+50 %']],
+ o:['Gold',['Lager','×2'],['Erz','+30 %'],['2 gleiche','×2'],['Drache','×4']]},RUNEN=[1,2,3,5];
 const hat=(S,k)=>S.D.f[k]?1:0;
 function forsche(S,k){const n=+k[1],p=RUNEN[n-1];if(hat(S,k)||n>1&&!hat(S,k[0]+(n-1))||S.D.runen<p)return false;S.D.runen-=p;S.D.f[k]=1;return true}
 // Eine ganz erschlossene Etage bringt eine Rune, der Drache fünf
 function runen(S,zu){const A=[];for(const e of ETAGEN)if(!S.r[e]&&!fehlt(S,e)&&adern(S,e).length&&!adern(S,e).some(m=>zu&&zu.has(m.i))){S.r[e]=1;S.D.runen++;A.push(e)}if(S.ende&&!S.r.d){S.r.d=1;S.D.runen+=5;A.push('d')}return A}
 // Umbau alter Etagen: Die Adern geben auf, ihre Goblins ziehen tiefer, die Etage stärkt den ganzen Berg
-const UMBAU={pilz:['Pilzfarm','Satte Goblins hacken 15 % mehr, überall.'],bett:['Schlafhöhle','An jeder Ader ist Platz für zwei mehr.'],werk:['Werkstatt','Graben und Dorf kosten 15 % weniger.']},UM=[900,24000];
+const UMBAU={pilz:['Pilzfarm','Hacken +15 %'],bett:['Schlafhöhle','Je Ader +2'],werk:['Werkstatt','Preise −15 %']},UM=[900,24000];
 const zaehl=(S,a)=>Object.values(S.um).filter(x=>x===a).length,umbar=(S,e)=>!!S.vor[e]&&!S.um[e]&&schicht(e)<S.hacke,umpreis=(S,e)=>rund(UM[Math.min(1,schicht(e))]*C(S));
 function baueUm(S,e,a){const p=umpreis(S,e);if(!umbar(S,e)||S.gold<p||!UMBAU[a])return false;S.gold-=p;let n=0;S.minen=S.minen.filter(m=>(m.i/W|0)!==e||(n+=m.l,false));S.um[e]=a;for(const m of [...S.minen].sort((x,y)=>ERZ[y.t].w-ERZ[x.t].w))while(n&&m.l<platz(S)){m.l++;n--}return true}
 const nachUmbau=(S,e,a)=>{const T=JSON.parse(JSON.stringify(S));T.gold=1e18;baueUm(T,e,a);return einkommen(T)};
+// Angeboten wird immer nur ein Umbau: die oberste fertige Etage, zuerst als Pilzfarm. Erst wenn darunter schon eine Etage fertig ist, und nur, wenn er sich gleich lohnt
+function umbauRat(S){const e=ETAGEN.find(e=>umbar(S,e));if(e==null||!ETAGEN.some(x=>schicht(x)>schicht(e)&&S.r[x]))return null;const a=['pilz','bett','werk'][Object.keys(S.um).length%3],dann=nachUmbau(S,e,a);return dann>einkommen(S)?{e,a,p:umpreis(S,e),dann}:null}
+// Was gräbt der Trupp als Nächstes? Die billigste erreichbare Ader, Lavaquelle oder der verschüttete Goblin, ganz unten der Drache
+function naechstes(S){let b=null;const L=Object.keys(S.d).filter(i=>S.d[i]!=='T').map(Number);if(!S.ende)L.push(31*W+SCHACHT);for(const i of L){const w=hin(S,i,60);if(!w||w.length<2)continue;const p=rechne(S,w).kosten;if(!b||p<b.p||p===b.p&&w.length<b.weg.length)b={ziel:i,weg:w,p}}return b}
 // Aufbruch zum nächsten Berg: Runen, Forschung und Drachen kommen mit
 const naechster=S=>neu({...S.D,berg:S.D.berg+1,drachen:S.D.drachen+1});
 // Ordnung im Berg: ein gerader Hauptschacht mit der Leiter, davon gehen Stollen nur auf festen Etagen nach links und rechts ab
@@ -100,6 +105,6 @@ function umzug(a){const S=neu();for(const k of['hacke','lore','schmelze'])S[k]=a
  for(const m of L){const w=Object.keys(S.d).filter(i=>S.d[i]==='ksar'[m.t]).map(i=>hin(S,+i,60)).filter(Boolean).sort((x,y)=>x.length-y.length)[0];if(w){grab(S,w);l.push([w[w.length-1],m.l])}else{const n=S.minen.find(q=>q.t===m.t&&!l.some(e=>e[0]===q.i));if(n)l.push([n.i,m.l]);else g+=ERZ[m.t].p*3}}
  if(a.ende){const w=hin(S,31*W+SCHACHT,60);if(w)grab(S,w)}for(const[i,n]of l){const m=S.minen.find(m=>m.i===i);if(m)m.l=Math.max(m.l,n)}
  for(const k of['zuege','gesamt','zeit','da'])S[k]=a[k]||0;S.ende=a.ende||0;S.gold=g;return S}
-const K={BERGE,artVon,bergname,FORSCH,RUNEN,hat,forsche,runen,UMBAU,umbar,umpreis,baueUm,nachUmbau,naechster,zaehl,ergaenze,platz,dauer,VOR,adern,fehlt,vorpreis,stelleVor,vorarbeit,leute,danach,SCHACHT,ETAGEN,bahn,umzug,W,H,ERZ,PREIS,MAX,NACH,schicht,neu,idx,drin,kannst,mal,sorte,faktor,sprengung,rechne,verbunden,hin,laufe,wege,tempo,abbau,einkommen,grab,betrieb,goblinpreis,stelleEin,preis,kaufe,fund,weg};
+const K={BERGE,artVon,bergname,FORSCH,RUNEN,hat,forsche,runen,UMBAU,umbar,umpreis,baueUm,nachUmbau,umbauRat,naechstes,naechster,zaehl,ergaenze,platz,dauer,VOR,adern,fehlt,vorpreis,stelleVor,vorarbeit,leute,danach,SCHACHT,ETAGEN,bahn,umzug,W,H,ERZ,PREIS,MAX,NACH,schicht,neu,idx,drin,kannst,mal,sorte,faktor,sprengung,rechne,verbunden,hin,laufe,wege,tempo,abbau,einkommen,grab,betrieb,goblinpreis,stelleEin,preis,kaufe,fund,weg};
 if(typeof module!=='undefined')module.exports=K;else root.BergKern=K;
 })(typeof window!=='undefined'?window:globalThis);
