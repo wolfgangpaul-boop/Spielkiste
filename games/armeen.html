@@ -46,6 +46,13 @@ body.dreh{--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom);--o:env(s
 #kommt img{position:absolute;left:-7px;top:-10px;width:80px;height:80px;z-index:1}#kommt.an{animation:auf .3s cubic-bezier(.2,1.7,.5,1) both}@keyframes auf{from{scale:0}}
 .blatt{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(20px + var(--o)) 16px calc(22px + var(--u))}
 .blatt h1{margin:0;font-size:clamp(42px,15vmin,84px);font-weight:800;line-height:1;color:#fff6df;-webkit-text-stroke:9px var(--ti);paint-order:stroke fill;text-shadow:0 5px 0 var(--ti);text-align:center;white-space:nowrap}.blatt h1.auf{animation:auf .45s cubic-bezier(.2,1.7,.5,1) both}
+#unten{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}.gross.zwei{min-width:150px;background:linear-gradient(#fff6de 0 60%,#f1dcae 60%)}
+/* Kartenauswahl */
+#start{z-index:5;justify-content:space-evenly;background:rgba(42,24,38,.28)}#start h1{font-size:clamp(38px,13vmin,84px)}.hoch #start h1{font-size:38px}
+#kw{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 10px;width:100%}.kk{flex:0 1 210px;min-width:98px;max-width:calc(20% - 8px);border-radius:20px;border:3.5px solid var(--ti);background:#fff6de;box-shadow:0 5px 0 var(--ti);overflow:hidden;position:relative;display:flex;flex-direction:column}.hoch .kk{max-width:46%;min-width:40%}.kk:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ti)}
+.kk img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}.kk b{font-size:17px;line-height:30px;font-weight:800;color:#3a1c06;text-align:center;border-top:3.5px solid var(--ti)}.kk.neu{background:#ffd34a;animation:hopp2 .8s ease-in-out infinite}@keyframes hopp2{0%,100%{transform:none}45%{transform:translateY(-9px)}}
+.kk span{position:absolute;left:6px;top:6px;display:flex;gap:2px}.kk span svg{width:26px;height:22px}.kk:disabled{background:#c9bfae}.kk:disabled img{filter:grayscale(1) brightness(.62)}.kk .schl{position:absolute;left:50%;top:calc(50% - 17px);width:40px;height:44px;transform:translate(-50%,-50%)}
+@media (prefers-reduced-motion:reduce){.kk.neu{animation:none}}
 .gross{min-width:240px;height:64px;border-radius:24px;font-size:25px;font-weight:800;color:#3a1c06;background:linear-gradient(#ffd34a 0 60%,#f7ae22 60%);border:3.5px solid var(--ti);box-shadow:0 6px 0 var(--ti)}.gross:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ti)}
 #karten{display:flex;gap:16px}.ka{width:132px;height:152px;border-radius:26px;border:3.5px solid var(--ti);background:linear-gradient(#ffe894 0 74%,#ffc93c 74%);box-shadow:0 6px 0 var(--ti);position:relative;animation:auf .4s cubic-bezier(.2,1.6,.5,1) both}.ka:nth-child(2){animation-delay:.1s}.ka:nth-child(3){animation-delay:.2s}.ka:active{transform:translateY(5px)}.ka img{position:absolute;left:50%;bottom:27px;width:124px;height:124px;transform:translateX(-50%)}
 .ka svg{position:absolute;right:-12px;top:-16px;width:42px;height:42px;z-index:1}.ka b{position:absolute;left:0;right:0;bottom:6px;font-size:18px;font-weight:700;text-align:center;color:#3a1c06}
@@ -58,10 +65,10 @@ body.dreh{--l:env(safe-area-inset-top);--r:env(safe-area-inset-bottom);--o:env(s
 <div id="kopf"><button class="rk" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5L7.500 12l7 7"/></svg></button><div id="balken" hidden><div class="bk" role="img" aria-label="Deine Burg"><u></u><i></i></div><div class="bk" role="img" aria-label="Gegnerische Burg"><u></u><i></i></div></div><span style="flex:1" id="luecke"></span><button class="rk" id="snd" aria-label="Ton"></button></div>
 <div id="kommt" hidden><img alt=""></div>
 <div id="plaetze"></div><div id="bau" hidden><button class="tb" aria-label="Pfeilturm bauen"><img alt=""><i class="pr"><i class="mu"></i><b></b></i></button><button class="tb" aria-label="Katapult bauen"><img alt=""><i class="pr"><i class="mu"></i><b></b></i></button></div><div id="fuss" hidden><div id="gold" role="img" aria-label="Gold"></div><div id="wahl"><button class="tr" aria-label="Speere, schlagen Reiter"><img alt=""><span><i class="mu"></i></span></button><button class="tr" aria-label="Reiter, schlagen Bogen"><img alt=""><span><i class="mu"></i><i class="mu"></i></span></button><button class="tr" aria-label="Bogen, schlagen Speere"><img alt=""><span><i class="mu"></i></span></button></div></div>
-<div class="blatt" id="start"><h1>Zwei Burgen</h1><button class="gross" id="los">Los geht’s</button></div>
-<div class="blatt" id="ende" hidden><h1></h1><div id="karten"></div><button class="gross" id="weiter"></button></div>
+<div class="blatt" id="start"><h1>Zwei Burgen</h1><div id="kw"></div></div>
+<div class="blatt" id="ende" hidden><h1></h1><div id="karten"></div><div id="unten"><button class="gross" id="weiter"></button><button class="gross zwei" id="andere">Karten</button></div></div>
 <div id="lade"></div>
 <!-- ?v bei jeder Änderung an diesen Dateien erhöhen -->
-<script src="armeen-kern.js?v=4"></script><script src="armeen-modelle.js?v=4"></script><script src="armeen.js?v=4"></script>
+<script src="armeen-kern.js?v=6"></script><script src="armeen-modelle.js?v=6"></script><script src="armeen.js?v=6"></script>
 </body>
 </html>

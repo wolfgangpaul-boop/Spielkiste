@@ -40,7 +40,7 @@ const kaktus=()=>legen([teil(new T.CapsuleGeometry(.5,2.8,3,8),0x4f9a56,[0,1.7,0
 const palme=()=>{const L=[];for(let i=0;i<5;i++)L.push(teil(zyl(.24-.02*i,.32-.02*i,1,7),i%2?0xa8743e:0x966434,[i*i*.05,.5+i*.92,0],[0,0,-.1*i]));for(let i=0;i<7;i++){const a=i/7*PI*2;L.push(teil(kugel(1,8,5),i%2?0x5da544:0x74b84f,[.9+Math.cos(a)*1.25,4.9,Math.sin(a)*1.25],[0,-a,-.42],[1.45,.14,.42]))}return legen(L)};
 const WUCHS={wiese:[laub(0x3f9a3c,0x58b548),nadel(0x2e7d46,0x3a9150,0x4aa55c),fels(0xa9aeb8,0xbfc4cc)],herbst:[laub(0xd9702a,0xf0963a),laub(0xb8402c,0xd95c36),fels(0xa79f94,0xc0b8aa)],winter:[nadel(0x3c7a68,0x7fae9f,0xf4faff),nadel(0x2f6a5c,0xdfecf4,0xffffff),fels(0xb9c4d2,0xffffff)],wueste:[kaktus,palme,fels(0xc07a4c,0xd9966a)]};
 let wuchs=[],gemalt='';
-function landschaft(){const k=g.karte;if(gemalt===k.name)return;gemalt=k.name;const w=WELT[k.welt],x=bc.getContext('2d'),X=v=>(v+55)*P;sz.background.set(w.h);sz.fog.color.set(w.h);document.body.style.background='#'+sz.background.getHexString();fern.material.color.set(w.b[0]);
+function landschaft(){const k=g.karte;if(gemalt===k.name)return;gemalt=k.name;const w=WELT[k.welt],x=bc.getContext('2d'),X=v=>(v+55)*P;sz.background.set(w.h);sz.fog.color.set(w.h);document.body.style.background='#'+sz.background.getHexString();document.documentElement.style.background=w.b[0];fern.material.color.set(w.b[0]);
  const fl=(f,a,b,r,n)=>{x.fillStyle=f;x.beginPath();for(let i=0;i<=n;i++){const c=i/n*2*PI,q=r*RD(.75,1.2);x.lineTo(X(a+Math.cos(c)*q*1.4),X(b+Math.sin(c)*q))}x.fill()};
  x.fillStyle=w.b[0];x.fillRect(0,0,G,G);for(let i=0;i<70;i++)fl(w.b[1+i%2],RD(-55,55),RD(-55,55),RD(2,6),11);
  const L=[];for(let i=-g.TOR-5;i<=g.TOR+5;i+=.5)L.push(g.weg.ort(i));const zug=(b,f,z)=>{x.strokeStyle=f;x.lineWidth=b*2*P;x.lineJoin=x.lineCap='round';x.beginPath();for(const p of L)x.lineTo(X(p[0]),X(p[1]));x.stroke();L.forEach((p,i)=>{if(i%4===0)for(const s of[-1,1])fl(f,p[0]-p[3]*s*(b-.6),p[1]+p[2]*s*(b-.6),RD(.7,1.1)*z,8)})};
@@ -90,11 +90,13 @@ const lbS=[0x2a1826,TEAM[0].f,TEAM[1].f].map(f=>new Schar(sz,legen([teil(kiste(1
 // ---------- Kamera ----------
 let cw=1,ch=1,basis={d:80,sx:0,sy:0,g:.8,e:.8},wackel=0,nah=0,nahZ=0,fx=0,fz=0,FX=0,FZ=0;
 const richt=()=>V.set(-Math.sin(basis.g)*Math.cos(basis.e),Math.sin(basis.e),Math.cos(basis.g)*Math.cos(basis.e));
-function masse(){const qu=innerHeight>innerWidth,bs=document.body;cw=qu?innerHeight:innerWidth;ch=qu?innerWidth:innerHeight;bs.classList.toggle('dreh',qu);bs.classList.toggle('flach',ch<352);bs.style.width=cw+'px';bs.style.height=ch+'px';bs.style.transform=qu?`translateX(${ch}px) rotate(90deg)`:'';ren.setPixelRatio(Perf.dpr(2.5));ren.setSize(cw,ch,false);A.uni.uRes.value.set(cw,ch);A.uni.uPx.value=ch<500?1.2:1.9;basis.g=.14;basis.e=.68;if(!g)return;
+// Gedreht wird nur auf Geräten mit Fingerbedienung. Am PC bleibt das Bild gerade; in hohen, schmalen Fenstern liegt der Weg über den Knöpfen
+const FINGER=matchMedia('(pointer:coarse)').matches;
+function masse(){const qu=FINGER&&innerHeight>innerWidth,bs=document.body;cw=qu?innerHeight:innerWidth;ch=qu?innerWidth:FINGER?innerHeight:Math.min(innerHeight,Math.round(cw*1.45));const rand=qu?0:Math.round((innerHeight-ch)/2);bs.classList.toggle('dreh',qu);bs.classList.toggle('flach',ch<352);bs.classList.toggle('hoch',cw<560);bs.style.width=cw+'px';bs.style.height=ch+'px';bs.style.transform=qu?`translateX(${ch}px) rotate(90deg)`:rand?`translateY(${rand}px)`:'';ren.setPixelRatio(Perf.dpr(2.5));ren.setSize(cw,ch,false);A.uni.uRes.value.set(cw,ch);A.uni.uPx.value=ch<500?1.2:1.9;basis.g=.14;basis.e=.68;if(!g)return;
  // So weit weg, dass der ganze Weg mit beiden Burgen und allen Türmen ins Bild passt
- const oben=1-2*(52/ch),unten=-1+2*(14/ch);let lo=20,hi=260;const P=[];for(let i=-g.TOR;i<=g.TOR;i+=2)for(const z of[-5,5]){const o=wo(i,z);P.push([o[0],z<0?3:0,o[1]])}for(const s of[-1,1]){const o=wo(s*g.TOR,0);P.push([o[0]+s*4,10,o[1]],[o[0]+s*4,0,o[1]+(s<0?5:0)])}for(const q of g.plaetze){const o=wo(q.x,q.z);P.push([o[0],5,o[1]],[o[0],0,o[1]+2])}
+ const oben=1-2*(52/ch),unten=-1+2*((ch>cw*.75?170:14)/ch);let lo=20,hi=260;const P=[];for(let i=-g.TOR;i<=g.TOR;i+=2)for(const z of[-5,5]){const o=wo(i,z);P.push([o[0],z<0?3:0,o[1]])}for(const s of[-1,1]){const o=wo(s*g.TOR,0);P.push([o[0]+s*4,10,o[1]],[o[0]+s*4,0,o[1]+(s<0?5:0)])}for(const q of g.plaetze){const o=wo(q.x,q.z);P.push([o[0],5,o[1]],[o[0],0,o[1]+2])}
  const test=d=>{setz(0,0,d,0,0,0);let x0=9,x1=-9,y0=9,y1=-9;for(const p of P){V.set(...p).project(cam);x0=Math.min(x0,V.x);x1=Math.max(x1,V.x);y0=Math.min(y0,V.y);y1=Math.max(y1,V.y)}return[x0,x1,y0,y1]};
- for(let i=0;i<24;i++){const m=(lo+hi)/2,[x0,x1,y0,y1]=test(m);x1-x0>1.8||y1-y0>oben-unten?lo=m:hi=m}basis.d=hi;const[x0,x1,y0,y1]=test(hi);basis.sx=-(x0+x1)/2;basis.sy=(oben+unten)/2-(y0+y1)/2}
+ for(let i=0;i<24;i++){const m=(lo+hi)/2,[x0,x1,y0,y1]=test(m);x1-x0>1.8||y1-y0>oben-unten?lo=m:hi=m}basis.d=hi;sz.fog.near=hi*1.35;sz.fog.far=hi*2.9;const[x0,x1,y0,y1]=test(hi);basis.sx=-(x0+x1)/2;basis.sy=(oben+unten)/2-(y0+y1)/2}
 function setz(x,z,d,sx,sy,w){cam.aspect=cw/ch;cam.near=d*.25;cam.far=d+240;const r=richt(),wx=w?RD(-w,w):0,wy=w?RD(-w,w):0;cam.position.set(x+r.x*d+wx,r.y*d+wy,z+r.z*d);cam.lookAt(x+wx,wy,z);cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]-=sx;cam.projectionMatrix.elements[9]-=sy;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.updateMatrixWorld()}
 function kamera(dt){nah+=(nahZ-nah)*Math.min(1,dt*(nahZ>nah?7:3.2));fx+=(FX-fx)*Math.min(1,dt*8);fz+=(FZ-fz)*Math.min(1,dt*8);wackel*=Math.exp(-dt*7);const n=nah;setz(fx*n,fz*n,basis.d*(1-n*.5),basis.sx*(1-n),basis.sy*(1-n*.7),ruhig?0:wackel)}
 // Der Kern rechnet entlang des Wegs, wo() macht daraus die Stelle auf der Karte
@@ -113,11 +115,11 @@ function bildT(art,lv){const key='T'+art+lv;if(bilder[key])return bilder[key];co
  const y=art?2.1:h*.5+1.3,w=art?17:h*2.6+11;c.position.set(0,y+w*.3,w);c.lookAt(0,y,0);const pw=A.uni.uRes.value.clone(),px=A.uni.uPx.value;ren.setPixelRatio(1);ren.setSize(384,384,false);A.uni.uRes.value.set(384,384);A.uni.uPx.value=4;ren.setClearColor(0,0);ren.render(b,c);const u=ren.domElement.toDataURL();A.uni.uRes.value.copy(pw);A.uni.uPx.value=px;masse();return bilder[key]=u}
 
 // ---------- Schlacht ----------
-let g=null,burg=[],F={},pf=[],leichen=[],zeit=1,zeitZ=1,starr=0,lupe=0,acc=0,ph='start',phT=0,kinoP=-9,echt=0,jubel=-1,hinweis=0,totR=[];
+let akt=s.nr,g=null,burg=[],F={},pf=[],leichen=[],zeit=1,zeitZ=1,starr=0,lupe=0,acc=0,ph='start',phT=0,kinoP=-9,echt=0,jubel=-1,hinweis=0,totR=[];
 const tr=[...document.querySelectorAll('.tr')],kommt=$('kommt'),vr=$('gold');for(let i=0;i<K.VOLL;i++)vr.append(document.createElement('i'));
-function neu(){for(const b of burg)b.weg();for(const k in F)F[k].weg();F={};pf.forEach(p=>p.weg());leichen=[];TB.length=0;g=null;g=new K.Spiel(s.nr,s.lv,ev);landschaft();burg=[new Burg(0),new Burg(1)];if(s.pech){g.S={...g.S,r:g.S.r*Math.pow(.92,Math.min(4,s.pech))};g.burg[0].max=g.burg[0].hp+=5*Math.min(4,s.pech)}
+function neu(){for(const b of burg)b.weg();for(const k in F)F[k].weg();F={};pf.forEach(p=>p.weg());leichen=[];TB.length=0;g=null;g=new K.Spiel(akt,s.lv,ev);landschaft();burg=[new Burg(0),new Burg(1)];if(s.pech&&akt===s.nr){g.S={...g.S,r:g.S.r*Math.pow(.92,Math.min(4,s.pech))};g.burg[0].max=g.burg[0].hp+=5*Math.min(4,s.pech)}
  for(const t of[0,1])for(const a of[0,1,2])F[t+''+a]=new Schar(sz,A.figur(a,t,g.lv[t][a]),80,{fig:1});pf=[0,1].map(t=>new Schar(sz,pfeilG(g.lv[t][2]),60,{ohneE:1}));
- tr.forEach((b,a)=>b.firstChild.src=bild(a,0,s.lv[a],1));hinweis=s.nr===1?99:s.nr===2||s.pech?3:0;zeit=zeitZ=1;lupe=starr=acc=0;jubel=-1;nahZ=0;phT=0;balken();plaetze();masse();document.body.classList.remove('kino')}
+ tr.forEach((b,a)=>b.firstChild.src=bild(a,0,s.lv[a],1));hinweis=akt===1?99:akt===2||s.pech?3:0;zeit=zeitZ=1;lupe=starr=acc=0;jubel=-1;nahZ=0;phT=0;balken();plaetze();masse();document.body.classList.remove('kino')}
 function balken(){[...document.querySelectorAll('.bk')].forEach((b,i)=>{const q=Math.max(0,g.burg[i].hp/g.burg[i].max);for(const e of b.children)e.style.transform=`scaleX(${q})`})}
 const dreh=(tx,tz)=>Math.atan2(-(tz+.3),tx),winkel=(a,b,k)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return a+d*k};
 const v=u=>u.v||(u.v={x:u.x,z:u.z,ph:Z()*6,rot:(o=>dreh(o[2]*u.ri,o[3]*u.ri))(wo(u.x,u.z)),low:0,t:0,hop:0,g:0,wt:Z()*.12});
@@ -163,11 +165,12 @@ function loslassen(){if(!finger)return;tr[finger.a].classList.remove('an');finge
 tr.forEach((b,a)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}druck(a,e.pointerId)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>{if(finger&&finger.id===e.pointerId)loslassen()})});
 addEventListener('keydown',e=>{const a='123'.indexOf(e.key);if(a>=0&&!e.repeat)druck(a,'k'+a)});addEventListener('keyup',e=>{const a='123'.indexOf(e.key);if(finger&&finger.id==='k'+a)loslassen()});addEventListener('blur',loslassen);document.addEventListener('visibilitychange',()=>{if(document.hidden)loslassen()});
 
-function schluss(){ph='blatt';zu();const sieg=g.sieger===0,e=$('ende'),h=e.querySelector('h1'),k=$('karten'),w=$('weiter');h.textContent=sieg?'Sieg!':'Knapp!';h.className='auf';k.replaceChildren();const nr=s.nr;
- if(sieg){Sound.play('win');const lv=s.lv.slice(),wahl=[0,1,2].filter(a=>lv[a]<3);s.nr++;s.pech=0;store();
-  const weiter=()=>{e.hidden=true;start()};if(!wahl.length){w.hidden=false;w.textContent='Weiter';w.onclick=weiter}
+function schluss(){ph='blatt';zu();const sieg=g.sieger===0,e=$('ende'),h=e.querySelector('h1'),k=$('karten'),w=$('weiter');h.textContent=sieg?'Sieg!':'Knapp!';h.className='auf';k.replaceChildren();const nr=s.nr,neuw=akt===nr;$('andere').hidden=sieg;
+ if(sieg){Sound.play('win');// Aufrüsten gibt es nur für neue Siege, sonst wäre die erste Karte eine Goldgrube
+  const lv=s.lv.slice(),wahl=neuw?[0,1,2].filter(a=>lv[a]<3):[];if(neuw){s.nr++;s.pech=0;store()}
+  const weiter=()=>{e.hidden=true;auswahl()};if(!wahl.length){w.hidden=false;w.textContent='Weiter';w.onclick=weiter}
   else{w.hidden=true;for(const a of wahl){const b=document.createElement('button');b.className='ka';b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M12 2L22 13H16V22H8V13H2Z" fill="#6cc644" stroke="#2a1826" stroke-width="2" stroke-linejoin="round"/></svg><img alt=""><b>${['Speere','Reiter','Bogen'][a]}</b>`;b.querySelector('img').src=bild(a,0,lv[a]+1,0);b.onclick=()=>{if(s.nr!==nr+1||s.lv[a]!==lv[a])return;s.lv[a]++;store();ton('hieb',.7);ton('muenze',.4,1,0,.08);weiter()};k.append(b)}}}
- else{s.pech++;store();Sound.play('lose');w.hidden=false;w.textContent='Nochmal';w.onclick=()=>{e.hidden=true;start()}}e.hidden=false}
+ else{if(neuw){s.pech++;store()}Sound.play('lose');w.hidden=false;w.textContent='Nochmal';w.onclick=()=>{e.hidden=true;start()}}e.hidden=false}
 function start(){neu();ph='kampf';$('fuss').hidden=$('balken').hidden=false;$('luecke').hidden=true}
 
 // ---------- Bild für Bild ----------
@@ -206,12 +209,18 @@ function schritt(dr){echt+=dr;starr=Math.max(0,starr-dr);if(lupe>0){lupe-=dr;if(
  if(ph==='fall'){phT+=dr;if(phT>1.9)nahZ=.12;if(phT>3.3)schluss()}
  kamera(dr);plaetzeStellen();ren.render(sz,cam)}
 let vor=0;function bildlauf(z){requestAnimationFrame(bildlauf);const d=Math.min(.05,(z-vor)/1e3||0);vor=z;if(document.hidden||window.__halt)return;schritt(d)}
-const zurueck=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
-$('back').onclick=zurueck;if(window.Zurueck)Zurueck.an({tiefe:()=>1,schritt:zurueck});Sound.button($('snd'));document.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('resize',masse);masse();neu();
-// Startbild: zwei Trupps rennen schon aufeinander zu
-for(const[t,a]of[[0,1],[1,2]]){g.sam[t].a=a;g.sam[t].nx=0;for(let i=0;i<(a===1?6:8);i++)g.stell(t,a);g.sam[t].a=-1;g.sam[t].n=0}g.ki.t=1e9;
-$('los').onclick=()=>{$('start').remove();auspacken();start();setTimeout(()=>{trommel(.9,1.7,0);trommel(.8,1.9,0,.2)},250)};
+const heim=()=>{store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'};
+// Aus der Schlacht geht es zurück zur Kartenauswahl, von dort nach Hause
+const zurueck=()=>{if(ph==='start')heim();else auswahl()};$('back').onclick=zurueck;$('andere').onclick=()=>auswahl();if(window.Zurueck)Zurueck.an({tiefe:()=>ph==='start'?1:2,schritt:zurueck});Sound.button($('snd'));document.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('resize',masse);masse();
+// ---------- Kartenauswahl: geschaffte Karten bleiben spielbar, die nächste hüpft. Nach der fünften beginnt eine schwerere Runde ----------
+const KRONE='<svg viewBox="0 0 26 22"><path d="M3 19L2 6L8.500 11L13 2.500L17.500 11L24 6L23 19Z" fill="#ffd34a" stroke="#2a1826" stroke-width="2.4" stroke-linejoin="round"/></svg>',SCHLOSS='<svg class="schl" viewBox="0 0 40 44"><path d="M11 20V13a9 9 0 0 1 18 0v7" fill="none" stroke="#2a1826" stroke-width="9"/><path d="M11 20V13a9 9 0 0 1 18 0v7" fill="none" stroke="#c9d3e0" stroke-width="4"/><rect x="4" y="18" width="32" height="23" rx="6" fill="#ffd34a" stroke="#2a1826" stroke-width="3.500"/><path d="M20 26v7" stroke="#2a1826" stroke-width="4.500" stroke-linecap="round"/></svg>';
+function auswahl(){loslassen();ph='start';akt=s.nr;neu();$('ende').hidden=$('fuss').hidden=$('balken').hidden=kommt.hidden=true;$('luecke').hidden=$('start').hidden=false;hopp(-1);
+ // Im Hintergrund stehen zwei Trupps bereit
+ for(const[t,a]of[[0,1],[1,2]]){g.sam[t].a=a;g.sam[t].nx=0;for(let i=0;i<(a===1?6:8);i++)g.stell(t,a);g.sam[t].a=-1;g.sam[t].n=0}
+ const n=K.KARTEN.length;$('kw').replaceChildren(...K.KARTEN.map((k,i)=>{let nr=0,siege=0;for(let j=i+1;j<=s.nr;j+=n){nr=j;if(j<s.nr)siege++}const b=document.createElement('button');b.className='kk'+(nr===s.nr?' neu':'');b.disabled=!nr;b.innerHTML=`<img alt="" src="../art/armeen/${k.name}.webp"><b>${k.titel}</b>`+(nr?`<span>${KRONE.repeat(Math.min(3,siege))}</span>`:SCHLOSS);b.setAttribute('aria-label',k.titel+(nr?siege?', geschafft':', neu':', noch gesperrt'));
+  b.onclick=()=>{if(ph!=='start')return;akt=nr;auspacken();$('start').hidden=true;start();setTimeout(()=>{trommel(.9,1.7,0);trommel(.8,1.9,0,.2)},250)};return b}))}
+auswahl();
 requestAnimationFrame(bildlauf);setTimeout(()=>$('lade').remove(),200);
-window.__arm={s,schritt,ev,start,neu,druck,loslassen,ren,get g(){return g},wo,pr,get lupe(){return lupe},get ph(){return ph},burg:()=>burg};
+window.__arm={s,auswahl,karte(n){akt=n;neu()},schritt,ev,start,neu,druck,loslassen,ren,get g(){return g},wo,pr,get lupe(){return lupe},get ph(){return ph},burg:()=>burg};
 })();

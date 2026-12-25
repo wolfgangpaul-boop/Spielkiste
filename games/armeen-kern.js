@@ -8,11 +8,11 @@ const TURM=[{preis:4,hp:60,dmg:4.2,cd:.75,reich:12,kreis:0},{preis:5,hp:70,dmg:8
 // Karten: Punkte des Wegs von der eigenen (links vorn) zur gegnerischen Burg (rechts hinten). Gerechnet wird entlang des Wegs, x = Strecke ab der Mitte, z = Abstand
 // von der Wegmitte. eck = wie eng die Ecken bleiben (0 rund). meine/seine = Bauplätze und gegnerische Türme [Anteil der halben Strecke, Seite, Art, Stufe]
 const KARTEN=[
- {name:'wiese',welt:'wiese',P:[[-24,4],[-8,4],[8,-4],[24,-4]],eck:0,meine:[],seine:[]},
- {name:'bogen',welt:'wiese',P:[[-25,9],[-15,9],[-9,-9],[2,-9],[7,5],[13,-9],[25,-9]],eck:0,meine:[[-.66,1],[-.3,1]],seine:[]},
- {name:'winkel',welt:'herbst',P:[[-25,11],[-7,11],[-7,-9],[25,-9]],eck:1,meine:[[-.45,-1],[-.1,1]],seine:[[.42,1,0,1]]},
- {name:'schlange',welt:'winter',P:[[-25,-3],[-16,-3],[-12,12],[-3,12],[3,-11],[25,-11]],eck:0,meine:[[-.76,-1],[-.2,-1]],seine:[[.45,1,0,1]]},
- {name:'zickzack',welt:'wueste',P:[[-25,11],[-14,11],[-14,-2],[-1,-2],[-1,-12],[25,-12]],eck:1,meine:[[-.72,1],[-.35,1],[-.2,-1]],seine:[[.3,1,0,1],[.62,1,1,1]]}];
+ {name:'wiese',titel:'Wiese',welt:'wiese',P:[[-24,4],[-8,4],[8,-4],[24,-4]],eck:0,meine:[],seine:[]},
+ {name:'bogen',titel:'Hügel',welt:'wiese',P:[[-25,9],[-15,9],[-9,-9],[2,-9],[7,5],[13,-9],[25,-9]],eck:0,meine:[[-.66,1],[-.3,1]],seine:[]},
+ {name:'winkel',titel:'Herbst',welt:'herbst',P:[[-25,11],[-7,11],[-7,-9],[25,-9]],eck:1,meine:[[-.45,-1],[-.1,1]],seine:[[.42,1,0,1]]},
+ {name:'schlange',titel:'Winter',welt:'winter',P:[[-25,-3],[-16,-3],[-12,12],[-3,12],[3,-11],[25,-11]],eck:0,meine:[[-.76,-1],[-.2,-1]],seine:[[.45,1,0,1]]},
+ {name:'zickzack',titel:'Wüste',welt:'wueste',P:[[-25,11],[-14,11],[-14,-2],[-1,-2],[-1,-12],[25,-12]],eck:1,meine:[[-.72,1],[-.35,1],[-.2,-1]],seine:[[.3,1,0,1],[.62,1,1,1]]}];
 function weg(k){let P=k.P.map(p=>p.slice());for(let i=0,n=k.eck?2:4;i<n;i++){const Q=[P[0]],c=k.eck?.2:.25;for(let j=0;j<P.length-1;j++){const[a,b]=[P[j],P[j+1]];if(j)Q.push([a[0]+(b[0]-a[0])*c,a[1]+(b[1]-a[1])*c]);if(j<P.length-2)Q.push([b[0]-(b[0]-a[0])*c,b[1]-(b[1]-a[1])*c])}Q.push(P[P.length-1]);P=Q}
  const S=[0];for(let i=1;i<P.length;i++)S.push(S[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const L=S[S.length-1],roh=s=>{if(s<=0)return[P[0][0]+s,P[0][1]];if(s>=L)return[P[P.length-1][0]+s-L,P[P.length-1][1]];let i=1;while(S[i]<s)i++;const q=(s-S[i-1])/(S[i]-S[i-1]);return[P[i-1][0]+(P[i][0]-P[i-1][0])*q,P[i-1][1]+(P[i][1]-P[i-1][1])*q]};
  // Richtung über ein Stück gemittelt, damit ein Trupp um die Ecke schwenkt statt zu springen
