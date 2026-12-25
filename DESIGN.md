@@ -158,6 +158,16 @@ Ein neuer Anstrich reicht nicht. Kopf, Fuß, Knöpfe und Startbild sind **Teile 
 - Treffer und Einsammeln leuchten weich auf (`Schein` in sound.js), ohne gezeichnete Linie.
 - Solange ein Fenster, die Karte oder das Startbild offen ist, ist kein Hinweis zu sehen.
 
+## 8a. Wischen: nichts Ungewolltes, nichts verschwindet
+
+Am iPhone führt ein Wisch vom unteren Rand nach oben immer aus der App. Das kann eine Webseite **nicht** abschalten. Sie kann aber dafür sorgen, dass es selten passiert und nichts kostet:
+
+1. **`lib/wischschutz.js` einbinden.** Er hält die Seite fest (kein Mitziehen, kein Neuladen durch Ziehen). Listen mit `overflow-y:auto` rollen weiter.
+2. **Unten ein ruhiger Streifen.** Fußleisten und Blätter bekommen `padding-bottom:var(--wischrand)`. Wischflächen beim `pointerdown` mit `Wischschutz.amRand(e.clientY)` prüfen und dort nichts tun.
+3. **Nie weit wischen müssen.** Ein Wisch schwingt nach, und jedes Ziel ist auch durch Antippen erreichbar.
+4. **Wischen schiebt, Tippen handelt.** Dieselbe Bewegung darf nie einmal schieben und einmal etwas auslösen. Was Gold kostet, braucht einen eigenen Knopf mit Preis.
+5. **Weiter, wo man war.** Spielstand beim Verlassen sichern (`visibilitychange`, `pagehide`), dazu Bildstelle und offenes Blatt. Wer innerhalb einer Viertelstunde zurückkommt, landet ohne Startbild an derselben Stelle. Vorlage: `hier` in `games/bergwerk.js`.
+
 ## 9. Wann ist Design gut? (Prüfliste vor jedem Live-Stellen)
 
 Eine Ansicht ist gut, wenn alle Punkte mit Ja beantwortet sind:

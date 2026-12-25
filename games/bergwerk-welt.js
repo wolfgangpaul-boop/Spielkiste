@@ -3,6 +3,13 @@
 (function(){
 'use strict';
 const T=THREE,K=BergKern,M=Modelle,{W,H}=K,PI=Math.PI,U=.0165,TIEFE=1.35,kl=(x,a,b)=>x<a?a:x>b?b:x,R=Math.random;
+// Aussehen je Berg: 0 Kupferberg, 1 Frostberg, 2 Glutberg
+let ART=0;try{ART=K.artVon(((JSON.parse(localStorage.getItem('spielkiste.bergwerk'))||{}).D||{}).berg||0)}catch(e){}
+const STIL=[{fels:['118.,76.,46.','143.,96.,58.','92.,57.,37.','104.,106.,92.','131.,131.,108.','78.,80.,74.','84.,74.,122.','111.,96.,154.','60.,52.,94.'],gras:['108.,128.,52.','86.,106.,44.'],boden:[0x8a6a44,0x6b7f36,0x7d9440],huegel:[0x7a7f8c,0x68794a],himmel:'vec3(.98,.60,.24),vec3(.36,.52,.66)',erz:{}},
+ {fels:['112.,130.,146.','148.,168.,184.','84.,101.,119.','80.,100.,132.','108.,132.,166.','58.,74.,104.','62.,110.,126.','96.,150.,164.','44.,80.,96.'],gras:['232.,240.,248.','200.,216.,234.'],boden:[0xb0a89c,0xdde6f0,0xf0f5fa],huegel:[0x9fb2c8,0xdfe8f1],himmel:'vec3(.90,.88,.90),vec3(.38,.56,.78)',
+  erz:{0xe07b2e:0x93a5b3,0xc9601f:0x6f8291,0xf09a45:0xbccbd6,0x2fae5c:0xb9c4d8,0x7fe89a:0xffffff,0xa45be0:0x3f7be8,0x8a3fce:0x2a5fc8,0xc083f2:0x83b0ff,0xff5a4e:0xdffcff,0xd01f35:0x9fe4f2,0xffb0a0:0xffffff},glanz:{k:0xe0f0ff,s:0xffffff,a:0xb8d4ff,r:0xffffff}},
+ {fels:['96.,64.,60.','126.,82.,70.','68.,44.,45.','74.,66.,72.','102.,90.,92.','52.,46.,54.','110.,56.,42.','150.,82.,50.','74.,36.,36.'],gras:['98.,86.,72.','74.,62.,56.'],boden:[0x7d5a42,0x5a4a42,0x6b584c],huegel:[0x5a4650,0x7a4a3c],himmel:'vec3(.98,.46,.18),vec3(.42,.26,.34)',
+  erz:{0xe07b2e:0xe0c83a,0xc9601f:0xb8991e,0xf09a45:0xf6ea80,0x2fae5c:0x453c66,0x7fe89a:0xa294e0,0xa45be0:0xff7a2a,0x8a3fce:0xdc4a18,0xc083f2:0xffb45a,0xff5a4e:0xd0f860,0xd01f35:0x6cb81e,0xffb0a0:0xf4ffc0},glanz:{k:0xfff6a0,s:0xd8ccff,a:0xffd0a0,r:0xeaffb0}}][ART],fa=h=>STIL.erz[h]||h,FS=i=>`m=h3(${STIL.fels[i]});h=h3(${STIL.fels[i+1]});d=h3(${STIL.fels[i+2]});`;
 const X=i=>i%W-(W-1)/2,Y=i=>-(i/W|0)-.5;
 const hash=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 
@@ -21,9 +28,9 @@ vec3 h3(float r,float g,float b){return pow(vec3(r,g,b)/255.,vec3(2.2));}
 void main(){bool vorn=vN.z>.5&&vP.z>-.5,hinten=vN.z>.5&&!vorn;vec2 q=vN.z>.5?vP.xy:abs(vN.x)>abs(vN.y)?vP.zy:vP.xz;if(hinten)q=q*1.25+vec2(3.7,1.9);
  vec4 a=texture2D(uK,q*.085),b=texture2D(uK,q*.31+.3),g=texture2D(uK,q*vec2(.42,.05));float t=-vP.y+(a.b-.5)*2.2;
  vec3 m,h,d;float riss=1.;
- if(t<9.){m=h3(118.,76.,46.);h=h3(143.,96.,58.);d=h3(92.,57.,37.);riss=.55;}
- else if(t<20.){m=h3(104.,106.,92.);h=h3(131.,131.,108.);d=h3(78.,80.,74.);}
- else if(t<31.){m=h3(84.,74.,122.);h=h3(111.,96.,154.);d=h3(60.,52.,94.);}
+ if(t<9.){${FS(0)}riss=.55;}
+ else if(t<20.){${FS(3)}}
+ else if(t<31.){${FS(6)}}
  else{m=h3(112.,54.,46.);h=h3(146.,74.,54.);d=h3(78.,36.,38.);}
  vec3 c=a.g<.34?d:a.g>.70?h:m;
  c=mix(c,c*.70,step(.60,b.b)*.8);c=mix(c,h*1.12,step(b.b,.335)*.55);          // Flecken
@@ -41,7 +48,7 @@ void main(){bool vorn=vN.z>.5&&vP.z>-.5,hinten=vN.z>.5&&!vorn;vec2 q=vN.z>.5?vP.
  c*=mix(vec3(.62,.60,1.12),vec3(1.22,1.05,.80),smoothstep(.15,.95,S))*S*1.18;
  c+=vec3(1.,.28,.04)*uGl.z*(1.-smoothstep(1.,7.,length(vP.xy-uGl.xy)))*.5;
  if(vorn){float w=vV+(b.b-.5)*.05;c=mix(c,c*1.9+.015,smoothstep(-.21,-.19,w)*S);c=mix(c,vec3(.022,.012,.018),smoothstep(-.105,-.09,w));
-  float gr=vP.y+.16+.30*(b.b-.3)+.07*sin(vP.x*23.)*sin(vP.x*9.);if(gr>0.){vec3 G=a.b>.5?h3(108.,128.,52.):h3(86.,106.,44.);c=gr<.045?vec3(.02,.014,.016):G;}}
+  float gr=vP.y+.16+.30*(b.b-.3)+.07*sin(vP.x*23.)*sin(vP.x*9.);if(gr>0.){vec3 G=a.b>.5?h3(${STIL.gras[0]}):h3(${STIL.gras[1]});c=gr<.045?vec3(.02,.014,.016):G;}}
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
 }`});
@@ -95,9 +102,9 @@ function lichtNeu(){netz.clear();const q=[4];netz.add(4);while(q.length){const i
 const hell=i=>licht[((i/W|0)+1)*(W+2)+i%W+1];
 
 // ---------- Himmel, Hügel, Boden ----------
-{const g=new T.PlaneGeometry(90,34);g.translate(0,15,-34);sz.add(new T.Mesh(g,new T.ShaderMaterial({uniforms:{uK},depthWrite:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D uK;varying vec3 p;void main(){float h=p.y/20.;vec3 c=mix(vec3(.98,.60,.24),vec3(.36,.52,.66),smoothstep(.0,.62,floor(h*9.+.5)/9.));float n=texture2D(uK,p.xy*vec2(.012,.030)+.2).b+texture2D(uK,p.xy*vec2(.05,.09)).b*.22-abs(h-.42)*.55;c=mix(c,vec3(.98,.80,.56),step(.50,n));c=mix(c,vec3(.80,.52,.42),step(.50,n)*step(n,.535));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}`})))}
-{const b=new M.Bau();for(const[z,y,c,s]of[[-22,1.2,0x7a7f8c,3],[-15,.2,0x68794a,8]])for(let i=-7;i<8;i++)b.add(new T.SphereGeometry(1,16,10),c,i*5+hash(i,s)*3,y-1.6,z+hash(i,s+1)*2,{sx:4+hash(i,s+2)*2,sy:3+hash(i,s+3)*(z<-20?4.6:1.4),sz:2,v:.3});sz.add(rand(b.fertig(false)))}
-{const g=new T.PlaneGeometry(80,13,120,14);g.rotateX(-PI/2);g.translate(0,0,-6.5);const p=g.attributes.position,c=new Float32Array(p.count*3),F=new T.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),n=hash(Math.round(x*2),Math.round(z*2));p.setY(i,z>-.1?0:-.01+(-z)*.055+n*.05);const weg=Math.abs(x)<.7+n*.5||Math.abs(z+1.35)<.45+n*.3&&Math.abs(x)<4;F.set(weg?0x8a6a44:n<.3?0x6b7f36:0x7d9440);c.set([F.r,F.g,F.b],i*3)}g.setAttribute('color',new T.BufferAttribute(c,3));g.computeVertexNormals();sz.add(new T.Mesh(g,M.mat))}
+{const g=new T.PlaneGeometry(90,34);g.translate(0,15,-34);sz.add(new T.Mesh(g,new T.ShaderMaterial({uniforms:{uK},depthWrite:false,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform sampler2D uK;varying vec3 p;void main(){float h=p.y/20.;vec3 c=mix(${STIL.himmel},smoothstep(.0,.62,floor(h*9.+.5)/9.));float n=texture2D(uK,p.xy*vec2(.012,.030)+.2).b+texture2D(uK,p.xy*vec2(.05,.09)).b*.22-abs(h-.42)*.55;c=mix(c,vec3(.98,.80,.56),step(.50,n));c=mix(c,vec3(.80,.52,.42),step(.50,n)*step(n,.535));gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}`})))}
+{const b=new M.Bau();for(const[z,y,c,s]of[[-22,1.2,STIL.huegel[0],3],[-15,.2,STIL.huegel[1],8]])for(let i=-7;i<8;i++)b.add(new T.SphereGeometry(1,16,10),c,i*5+hash(i,s)*3,y-1.6,z+hash(i,s+1)*2,{sx:4+hash(i,s+2)*2,sy:3+hash(i,s+3)*(z<-20?4.6:1.4),sz:2,v:.3});sz.add(rand(b.fertig(false)))}
+{const g=new T.PlaneGeometry(80,13,120,14);g.rotateX(-PI/2);g.translate(0,0,-6.5);const p=g.attributes.position,c=new Float32Array(p.count*3),F=new T.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),n=hash(Math.round(x*2),Math.round(z*2));p.setY(i,z>-.1?0:-.01+(-z)*.055+n*.05);const weg=Math.abs(x)<.7+n*.5||Math.abs(z+1.35)<.45+n*.3&&Math.abs(x)<4;F.set(STIL.boden[weg?0:n<.3?1:2]);c.set([F.r,F.g,F.b],i*3)}g.setAttribute('color',new T.BufferAttribute(c,3));g.computeVertexNormals();sz.add(new T.Mesh(g,M.mat))}
 
 // ---------- Das Dorf: gleiche Häuser wie im Leuchtturmhafen, nur krummer und mit Ruß ----------
 const dorf=new T.Group();sz.add(dorf);
@@ -110,7 +117,9 @@ const HAUS={
  schmelze:l=>{const b=new M.Bau();if(!l){b.zyl(40,36,5,F.steind,0,0,0,{n:12});for(let i=0;i<5;i++)b.box(24,12,14,F.ziegel,-34+i*17,5+(i%2)*0,20+hash(i,2)*10,{ry:i,r:2});b.box(6,60,6,F.holzh,-40,0,-10,{r:1});b.box(6,60,6,F.holzh,40,0,-10,{r:1});b.box(92,6,6,F.holz,0,56,-10,{r:1});return b.fertig()}
   const h=46+l*16;b.zyl(44,30,h,F.steind,0,0,0,{n:12});b.zyl(47,46,9,F.dunkel,0,0,0,{n:12});b.zyl(35,33,8,0x4d5260,0,h*.62,0,{n:12});b.zyl(24,18,26+l*8,F.ziegel,0,h,0,{n:10});b.zyl(22,24,7,F.dunkel,0,h+24+l*8,0,{n:10});b.box(30,30,8,F.dunkel,0,2,38,{r:4});b.box(22,22,8,0xffa02a,0,5,40,{glut:1,r:3});b.box(16,5,34,0xffc23a,0,1,58,{glut:1,r:2});
   for(let i=0;i<l;i++){b.box(20,9,11,F.gold,52+i%2*4,i*9,26,{r:2,ry:.2*i});b.box(20,9,11,F.gold,-56,i*9,30,{r:2,ry:-.3*i})}if(l>1)for(const q of[-1,1])b.zyl(9,7,h*.8,F.ziegel,q*40,0,-18,{n:9});if(l>2)schaedel(b,0,h*.72,38,1.3);return b.fertig()}};
-const PLATZ={schmiede:[-3.05,-2.9,.0150],schmelze:[3.3,-2.4,.0165],taverne:[1.75,-5.9,.0185]},haeuser={};
+HAUS.runen=l=>{const b=new M.Bau();if(!l){for(let i=0;i<5;i++){const a=i*1.25;b.box(12,20+hash(i,3)*16,8,F.steind,Math.cos(a)*30,0,Math.sin(a)*16,{ry:-a,rz:(hash(i,4)-.5)*.3,r:2})}b.box(5,12,2,0x8fe8ff,30,8,5,{glut:1,r:1});return b.fertig()}
+  const h=52+l*30;b.zyl(30,23,h,F.steind,0,0,0,{n:10});b.zyl(33,32,8,F.dunkel,0,0,0,{n:10});b.zyl(28,31,9,F.dunkel,0,h-4,0,{n:10});b.add(new T.ConeGeometry(36,44+l*8,10),0x6a3f9c,0,h+26+l*4,0,{v:.3});b.kugel(5,F.gold,0,h+52+l*8,0,{n:8});for(let i=0;i<=l;i++)b.box(9,15,4,0x8fe8ff,(i%2?-1:1)*7,16+i*27,24-i*1.6,{glut:1,r:2});b.box(15,24,5,F.holzd,0,0,31,{r:2});return b.fertig()};
+const PLATZ={runen:[-1.55,-7.4,.0165],schmiede:[-3.05,-2.9,.0150],schmelze:[3.3,-2.4,.0165],taverne:[1.75,-5.9,.0185]},haeuser={};
 const fertigH={},hausBau=(id,l)=>fertigH[id+l]||(fertigH[id+l]=rand(HAUS[id](l)));
 function haus(id,l,huepf){const[x,z,s]=PLATZ[id];if(haeuser[id])dorf.remove(haeuser[id].g);const g=hausBau(id,l);g.position.set(x,.02-z*.055,z);g.scale.setScalar(s);g.rotation.y=-x*.09;dorf.add(g);haeuser[id]={g,s,t:huepf?0:9}}
 // Förderturm über dem Schacht
@@ -120,19 +129,20 @@ function haus(id,l,huepf){const[x,z,s]=PLATZ[id];if(haeuser[id])dorf.remove(haeu
 
 // ---------- Schätze im Gestein ----------
 const gem={};
-{const b=()=>new M.Bau();let g=b();for(const[x,y,z,s,c]of[[-7,-3,2,11,0xe07b2e],[8,-5,3,10,0xc9601f],[1,8,2,10.5,0xf09a45],[10,8,0,6,0xc9601f]])g.add(flach(new T.DodecahedronGeometry(s)),c,x,y,z,{ry:x,rz:y,v:.25});gem.k=g;
- g=b();for(const[x,h,r,q]of[[0,30,9.5,0],[-12,19,7,.35],[12,21,7,-.32]]){g.add(flach(new T.CylinderGeometry(r,r,h,6)),0x2fae5c,x,h*.12-3,q?-1:4,{rz:q,v:.3});g.add(flach(new T.CylinderGeometry(r*.55,r,r*.5,6)),0x7fe89a,x-Math.sin(q)*(h/2+r*.25),h*.12-3+Math.cos(q)*(h/2+r*.25),q?-1:4,{rz:q,v:.1})}gem.s=g;
- g=b();for(const[x,h,r,q,c]of[[0,36,8,0,0xa45be0],[-9,26,7,.55,0x8a3fce],[10,27,7,-.5,0xc083f2],[-15,17,5,1.0,0xa45be0],[16,17,5,-1,0x8a3fce]])g.add(flach(new T.ConeGeometry(r,h,5)),c,x-Math.sin(q)*h*.25,-12+Math.cos(q)*h*.5,q?0:4,{rz:q,v:.35});gem.a=g;
- g=b();g.add(flach(new T.CylinderGeometry(9,17,10,8)),0xff5a4e,0,7,2,{v:.1});g.add(flach(new T.CylinderGeometry(17,1,20,8)),0xd01f35,0,-8,2,{v:.35});g.add(flach(new T.CylinderGeometry(8.6,8.6,1,8)),0xffb0a0,0,12.4,2,{v:0});gem.r=g;
+{const b=()=>new M.Bau();let g=b();for(const[x,y,z,s,c]of[[-7,-3,2,11,fa(0xe07b2e)],[8,-5,3,10,fa(0xc9601f)],[1,8,2,10.5,fa(0xf09a45)],[10,8,0,6,fa(0xc9601f)]])g.add(flach(new T.DodecahedronGeometry(s)),c,x,y,z,{ry:x,rz:y,v:.25});gem.k=g;
+ g=b();for(const[x,h,r,q]of[[0,30,9.5,0],[-12,19,7,.35],[12,21,7,-.32]]){g.add(flach(new T.CylinderGeometry(r,r,h,6)),fa(0x2fae5c),x,h*.12-3,q?-1:4,{rz:q,v:.3});g.add(flach(new T.CylinderGeometry(r*.55,r,r*.5,6)),fa(0x7fe89a),x-Math.sin(q)*(h/2+r*.25),h*.12-3+Math.cos(q)*(h/2+r*.25),q?-1:4,{rz:q,v:.1})}gem.s=g;
+ g=b();for(const[x,h,r,q,c]of[[0,36,8,0,fa(0xa45be0)],[-9,26,7,.55,fa(0x8a3fce)],[10,27,7,-.5,fa(0xc083f2)],[-15,17,5,1.0,fa(0xa45be0)],[16,17,5,-1,fa(0x8a3fce)]])g.add(flach(new T.ConeGeometry(r,h,5)),c,x-Math.sin(q)*h*.25,-12+Math.cos(q)*h*.5,q?0:4,{rz:q,v:.35});gem.a=g;
+ g=b();g.add(flach(new T.CylinderGeometry(9,17,10,8)),fa(0xff5a4e),0,7,2,{v:.1});g.add(flach(new T.CylinderGeometry(17,1,20,8)),fa(0xd01f35),0,-8,2,{v:.35});g.add(flach(new T.CylinderGeometry(8.6,8.6,1,8)),fa(0xffb0a0),0,12.4,2,{v:0});gem.r=g;
  g=b();for(let i=0;i<5;i++){const x=(i%3-1)*11+(i>2?5.5:0),y=i>2?6:-7;g.zyl(6,6,27,0xc8352b,x,y-13,i>2?2:4,{n:9,rz:0});g.zyl(6.5,6.5,4,0xf0dcae,x,y-3,i>2?2:4,{n:9})}g.box(38,5,18,F.holzd,0,-3,4,{r:1});g.zyl(1.2,1.2,12,0xf0dcae,2,19,2,{n:5,rz:-.4});g.kugel(3,0xffd23a,5,31,2,{n:7});gem.T=g;
- g=b();for(const[x,y,z,s]of[[-14,-6,2,9],[0,2,5,13],[14,-3,2,10],[7,14,1,8],[-10,11,1,8],[2,-14,2,8],[-20,4,0,5],[21,8,0,5]])g.add(flach(new T.IcosahedronGeometry(s)),s>9?0xffcf3d:0xf0a81e,x,y,z,{ry:x,v:.3});gem.A=g}
-const EZ={};for(const k in gem)EZ[k]=new Viele(geo(gem[k]),k==='T'||k==='A'?14:90);
+ g=b();for(const[x,y,z,s]of[[-14,-6,2,9],[0,2,5,13],[14,-3,2,10],[7,14,1,8],[-10,11,1,8],[2,-14,2,8],[-20,4,0,5],[21,8,0,5]])g.add(flach(new T.IcosahedronGeometry(s)),s>9?0xffcf3d:0xf0a81e,x,y,z,{ry:x,v:.3});gem.A=g;
+ g=b();g.add(new T.CylinderGeometry(20,17,9,12),0x3a2a2c,0,-10,2);g.add(new T.CylinderGeometry(16.5,16.5,3,12),0xff8a1e,0,-5.5,2,{v:0});for(const[x,y,r]of[[-6,0,5],[6,-1,6],[1,7,4],[4,15,2.6]])g.kugel(r,x>3?0xffd23a:0xffa52a,x,y,3,{n:8,v:0});gem.L=g}
+const EZ={};for(const k in gem)EZ[k]=new Viele(geo(gem[k]),k==='T'||k==='A'||k==='L'?14:90);
 // Lore: klappriger Holzkarren mit Eisenrädern
 const LOREB=()=>{const b=new M.Bau();b.box(34,15,20,F.holz,0,8,0,{r:1.5});b.box(37,4,23,0x4d5260,0,20,0,{r:1});b.box(37,3,23,0x4d5260,0,9,0,{r:1});for(const q of[-1,1])for(const z of[-1,1])b.add(new T.CylinderGeometry(6,6,3.4,11),0x4d5260,q*10,6,z*10,{rx:PI/2});return b},LORE=new Viele(geo(LOREB()),24);
 // Funkelsterne
 const sternG=(()=>{const s=new T.Shape();for(let i=0;i<8;i++){const a=i*PI/4,r=i%2?.16:1;s[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)}return new T.ShapeGeometry(s)})();
 const FM=new T.MeshBasicMaterial({color:0xffffff}),funkel=new Viele(sternG,80,{mat:FM,kont:false});
-const GLANZ={k:0xffc48a,s:0xb0ffc8,a:0xe6c4ff,r:0xffb8b0,A:0xfff0a0,T:0xffd060,G:0xe8ff90};
+const GLANZ={k:0xffc48a,s:0xb0ffc8,a:0xe6c4ff,r:0xffb8b0,A:0xfff0a0,T:0xffd060,G:0xe8ff90,L:0xffd060};Object.assign(GLANZ,STIL.glanz||{});
 
 // ---------- Goblins ----------
 const TEIL={};{const B=()=>{const b=new M.Bau(),k=b.kugel;b.kugel=function(r,f,x,y,z,o){o=Object.assign({},o);o.n=Math.max(5,Math.round((o.n||12)*.62));return k.call(this,r,f,x,y,z,o)};return b},Hd=GRUEN;
@@ -152,7 +162,7 @@ const GT={};for(const k in TEIL)GT[k]=new Viele(geo(TEIL[k]),k==='bein'?200:100)
 const A0=new T.Matrix4(),A1=new T.Matrix4(),QQ=new T.Quaternion(),EU=new T.Euler(),VP=new T.Vector3(),VS=new T.Vector3();
 const teil=(k,B,x,y,z,rx,ry,rz,f)=>{A1.compose(VP.set(x,y,z),QQ.setFromEuler(EU.set(rx,ry,rz)),VS.set(1,1,1)).premultiply(B);GT[k].mat(A1,f)};
 // g: x y z, dreh (−1 links … 1 rechts), gang (Beinphase), geht, schlag (0..1 Ausholen), nr, zeug, russ, jubel, kipp
-function goblin(g){const s=U*(1.08+hash(g.nr,3)*.26)*(g.s||1),hop=Math.abs(Math.sin(g.gang))*(g.geht?2.6:0)+(g.jubel?Math.abs(Math.sin(g.gang*1.3))*9:0),f=g.russ?0x4a3f3f:null;
+function goblin(g){const s=U*(1.08+hash(g.nr,3)*.26)*(g.s||1),hop=Math.abs(Math.sin(g.gang))*(g.geht?2.6:0)+(g.jubel?Math.abs(Math.sin(g.gang*1.3))*9:0),f=g.russ?0x4a3f3f:g.kalt?0x9fc8ff:null;
  A0.compose(VP.set(g.x,g.y,g.z),QQ.setFromEuler(EU.set(0,g.dreh*1.12,(g.kipp||0)+Math.sin(g.gang)*(g.geht?.09:.02))),VS.set(s,s*(1+(g.geht?0:Math.sin(g.gang*.6)*.025)),s));
  const b=g.geht?Math.sin(g.gang)*.85:0;teil('bein',A0,-4.4,12+hop,0,b,0,0,f);teil('bein',A0,4.4,12+hop,0,-b,0,0,f);teil('leib',A0,0,hop-1,0,g.schlag?.14+g.schlag*.2:.05,0,0,f);
  teil('kopf'+(g.chef?3:g.nr%3),A0,0,31.5+hop,2,(g.schlag||0)*.2+(g.geht?0:Math.sin(g.gang*.23+g.nr)*.08),g.geht?0:Math.sin(g.gang*.17+g.nr*2)*.4,0,f);
@@ -165,14 +175,17 @@ const deko={};{const B=()=>new M.Bau();let b=B();for(const q of[-1,1])b.box(4,61
  b=B();for(const[x,h,r,c]of[[-9,20,12,0x3fc4b0],[7,30,15,0x55e0c4],[18,12,8,0x3fc4b0]]){b.zyl(3.4,2.6,h,0xe4dcc0,x,-26,0,{n:8});b.add(new T.SphereGeometry(r,12,6,0,PI*2,0,PI/2),c,x,-27+h,0,{sy:.8,v:.3});for(let i=0;i<3;i++)b.kugel(r*.16,0xf4fff0,x+(i-1)*r*.5,-27+h+r*.6,r*.55,{n:6})}deko.pilz=b;
  b=B();for(const[x,h,r,q,c]of[[0,46,8,0,0x9a7bf0],[-11,30,6.5,.35,0x7a5ae0],[12,32,6.5,-.4,0xc0a4ff]])b.add(flach(new T.ConeGeometry(r,h,5)),c,x-Math.sin(q)*h*.4,-28+Math.cos(q)*h*.5,0,{rz:q,v:.35});deko.kristall=b;
  b=B();b.zyl(2.4,2.4,26,0xe6dabd,0,-13,0,{n:7});for(const y of[-13,13])for(const q of[-1,1])b.kugel(3.8,0xe6dabd,q*3,y,0,{n:8});deko.knochen=b;
- b=B();schaedel(b,0,3,0,1.2);deko.schaedel=b}
+ b=B();schaedel(b,0,3,0,1.2);deko.schaedel=b;
+ b=B();b.box(44,5,20,F.holzd,0,-24,0,{r:1});for(const q of[-1,1])b.box(4,16,20,F.holz,q*21,-29,0,{r:1});b.box(40,5,18,0xb8482f,2,-19,0,{r:2});b.box(11,5,15,0xf0e4c8,-14,-17,0,{r:2});deko.bett=b;
+ b=B();b.zyl(12,10,14,F.holzd,0,-29,0,{n:9});b.box(27,8,12,0x4d5260,0,-15,0,{r:2});b.add(new T.ConeGeometry(5,13,8),0x4d5260,18,-10,0,{rz:-PI/2});b.box(12,3,5,0xff9a2a,-3,-7,0,{r:1,v:0});deko.werk=b;
+ b=B();for(const[x,h,r,q]of[[-20,30,8,.15],[-6,40,10,-.05],[9,34,9,.08],[22,26,7,-.18]])b.add(flach(new T.CylinderGeometry(r*.35,r,h,5)),x%2?0xc8ecff:0xa4d8f6,x,-29+h/2,0,{rz:q,v:.3});for(const[x,h]of[[-14,16],[2,22],[16,14]])b.add(flach(new T.ConeGeometry(4,h,5)),0xe4f6ff,x,30-h/2,0,{rx:PI,v:.1});deko.eis=b}
 const DK={};for(const k in deko)DK[k]=new Viele(geo(deko[k]),k==='leiter'?90:k==='stuetze'||k==='laterne'?60:40);
 const seit=new Float32Array(W*H).fill(0); // wie lange ein Feld offen ist: der Ausbau ploppt nacheinander hinein
-const HOEHLE=[...K.neu().f].map(x=>x===1);
-function dekoBauen(dt){for(const k in DK)DK[k].leer();const offen=i=>i>=0&&i<W*H&&sicht[i]>.9;
+const HOEHLE=[...K.neu({...K.dauer(),berg:ART}).f].map(x=>x===1);
+function dekoBauen(dt,B){for(const k in DK)DK[k].leer();const um=B.S.um;for(const m of B.minen)if(m.kalt>.35)DK.eis.an(X(m.i),Y(m.i)+.02,-.42,U*(.45+.6*(m.kalt-.35)/.65));const offen=i=>i>=0&&i<W*H&&sicht[i]>.9;
  for(let i=0;i<W*H;i++){if(!offen(i))continue;if(netz.has(i))seit[i]+=dt;const c=i%W,r=i/W|0,x=X(i),y=Y(i),h=hash(c,r+7),u=offen(i+W),o=r?offen(i-W):true,li=c>0&&offen(i-1),re=c<W-1&&offen(i+1),pl=a=>{const t=kl((seit[i]-a)*4.5,0,1);return t>=1?1:t<=0?0:t*(1+Math.sin(t*PI)*.45)};
-  if(HOEHLE[i]&&r>1&&r<31){if(!u&&h>.25)(r<20?DK.pilz:DK.kristall).an(x+(h-.5)*.3,y-.02,-.95,U*(.7+h*.5),0,h*6,0);continue}if(HOEHLE[i]&&r>1)continue;
-  const leiter=c===K.SCHACHT&&r<31;if(leiter){const s=pl(.25);if(s)DK.leiter.an(x,y,-1.08,U*s)}
+  if(HOEHLE[i]&&r>1&&r<31&&!um[r]){if(!u&&h>.25)(r<20?DK.pilz:DK.kristall).an(x+(h-.5)*.3,y-.02,-.95,U*(.7+h*.5),0,h*6,0);continue}if(HOEHLE[i]&&r>1&&!um[r])continue;
+  const leiter=c===K.SCHACHT&&r<31;if(um[r]&&!leiter&&c%2){const a=um[r],t=pl(.1+Math.abs(c-4)*.12);if(t)DK[a==='pilz'?'pilz':a].an(x,y-.02,a==='pilz'?-.95:-.7,U*t,0,a==='pilz'?h*6:0,0);if(!u&&!o&&c%4===1)DK.laterne.an(x+.5,y+.3,-.6,U*1.15,0,0,Math.sin(zeit*1.4+i)*.12);continue}if(leiter){const s=pl(.25);if(s)DK.leiter.an(x,y,-1.08,U*s)}
   if(li&&re&&!u&&!o&&(c+r)%2===0){const s=pl(.45);if(s)DK.stuetze.an(x,y+.02,-.85,U*.98*s,0,0,0);if(s)DK.laterne.an(x+.05,y+.2,-.5,U*s*1.15,0,0,Math.sin(zeit*1.4+i)*.12)}
   else if(!u&&!o&&(li||re)&&h>.55){const s=pl(.5);if(s)DK.laterne.an(x,y+.3,-.6,U*s*1.15,0,0,Math.sin(zeit*1.4+i)*.12)}}
  for(let i=W*2;i<W*(H-2);i++){const h=hash(i,77);if(h>.955&&!sicht[i]&&!schatz[i]&&hell(i)>.25)DK[h>.982?'schaedel':'knochen'].an(X(i),Y(i),.04,U*.8,0,0,h*400)}
@@ -191,6 +204,9 @@ const drache=new T.Group(),dk={};{const rot=0xb8402c,rd2=0x8a2a26,gelb=0xe8a84a;
  b=new M.Bau();b.kugel(20,rd2,-26,-12,8,{sx:1.7,sy:.42,sz:.85,n:13});for(let i=0;i<4;i++)b.add(new T.ConeGeometry(2.6,8,6),0xfff5d8,-48+i*11,-5,22);dk.kiefer=b;
  b=new M.Bau();b.kugel(9,0xffe25a,-8,13,28,{n:12,v:0});b.box(3.4,15,4,0x1c0f16,-9,5.5,35.5,{r:1.4});dk.auge=b;b=new M.Bau();b.kugel(9.6,rd2,-8,13,28,{n:12,v:.2});b.box(17,2.4,3,0x1c0f16,-8,9,36.4,{r:.8,rz:-.1});dk.lid=b;
  for(const k in dk){dk[k]=rand(dk[k].fertig())}const kp=dk.kh=new T.Group();kp.add(dk.kopf,dk.kiefer,dk.auge,dk.lid);kp.position.set(-92,62,12);dk.fluegel.scale.setScalar(1.25);dk.fluegel.position.set(22,78,-18);drache.add(dk.leib,dk.fluegel,kp);drache.scale.setScalar(.0175);drache.position.set(.25,-34.95,-.62);drache.visible=false;sz.add(drache);dk.wach=0;dk.bruell=0}
+
+// Bezwungene Drachen ziehen mit und liegen hinter dem Dorf
+const zahm=drache.clone();{const q=zahm.children[2];q.position.y=76;q.rotation.z=0;q.children[3].visible=false;zahm.scale.setScalar(.0105);zahm.position.set(3.9,.75,-9.6);zahm.visible=false;dorf.add(zahm)}
 
 // ---------- Teilchen ----------
 const brocken=new Viele(geo((()=>{const b=new M.Bau();b.add(flach(new T.DodecahedronGeometry(1)),0xffffff,0,0,0,{v:.3});return b})()),160),wolke=new Viele((()=>{const g=new T.IcosahedronGeometry(1,2);M.kante(g);return g})(),130,{mat:new T.MeshToonMaterial({color:0xffffff,gradientMap:M.stufen,emissive:0x2a2622}),kont:KONT2}),muenze=new Viele(geo((()=>{const b=new M.Bau();b.add(new T.CylinderGeometry(1,1,.32,14),0xffcf3d,0,0,0,{rx:PI/2,v:0});b.add(new T.CylinderGeometry(.66,.66,.38,12),0xf0a81e,0,0,0,{rx:PI/2,v:0});return b})()),70);
@@ -248,8 +264,9 @@ function bild(dt,B){zeit+=dt;schatz=B.S.d;if(dreck.size){lichtNeu();for(const k 
   else{let f=p.f;if(p.feuer){f=FEU[0][1];for(const e of FEU)if(q>=e[0])f=e[1]}wolke.an(p.x,p.y,p.z,p.s*(1-Math.pow(1-Math.min(1,q*4),3))*(q>.5?(1-q)*2:1)*(1+q*.5),0,p.rx,p.rz,f)}}
  for(let i=flug.length-1;i>=0;i--){const p=flug[i];p.t+=dt;if(p.t<0){if(EZ[p.k])EZ[p.k].an(p.x,p.y,.35,U,0,0,0);continue}const z=welt(B.zielPx[0],B.zielPx[1],4),q=Math.min(1,p.t/.62),e=q*q*(3-2*q),x=p.x+(z.x-p.x)*e+p.dx*Math.sin(q*PI),y=p.y+(z.y-p.y)*e+p.dy*Math.sin(q*PI),s=1+Math.sin(q*PI)*.5-q*.55;
   if(p.k==='m')muenze.an(x,y,.4+3.6*e,.17*s,0,zeit*9+i,0);else EZ[p.k].an(x,y,.4+3.6*e,U*s,0,zeit*8,0);if(q>=1){flug.splice(i,1);p.ankunft&&p.ankunft()}}
- for(const k in EZ)EZ[k].fertig();for(const v of[funkel,brocken,wolke,muenze])v.fertig();dekoBauen(dt);
+ for(const k in EZ)EZ[k].fertig();for(const v of[funkel,brocken,wolke,muenze])v.fertig();for(const i of B.S.quellen){const y=Y(i);if(y<oben&&y>unten)EZ.L.an(X(i),y-.22+Math.sin(zeit*3+i)*.01,-.8,U*1.35)}EZ.L.fertig();dekoBauen(dt,B);
  // Dorf
+ zahm.visible=!!B.zahm;if(zahm.visible)zahm.children[2].rotation.z=Math.sin(zeit*.8)*.08;
  if(dorf.visible){for(const k in haeuser){const h=haeuser[k];if(h.t<.6){h.t+=dt;const q=Math.min(1,h.t/.6);h.g.scale.set(h.s*(1+Math.sin(q*PI*2)*.12*(1-q)),h.s*(q<.4?.55+q*1.5:1+Math.sin((q-.4)*8)*.13*(1-q)),h.s)}}dorf.userData.rad.rotation.z-=dt*(B.graebt?5:.5);
   if((rt-=dt)<0){rt=.55;if(B.S.schmelze)rauch(3.3,.2+(46+B.S.schmelze*16+30+B.S.schmelze*8)*.0165,-2.6,.2+B.S.schmelze*.05);rauch(-3.65,1.6+B.S.hacke*.18,-3,.17,0x6a6060)}}
  // Drache
@@ -267,6 +284,6 @@ const fotos=()=>{const b=(...k)=>{const b=new M.Bau();for(const[t,x,y,z]of k)for
  // Werkzeug ohne Arm: die ersten beiden Teile sind Arm und Hand
  const wz=i=>{const b=new M.Bau();for(const g of TEIL['arm'+i].l.slice(2))b.l.push(g.clone());return b};
  const F_={hacke1:foto(wz(1),-1.15),hacke2:foto(wz(2),-1.0),goblin:foto(b(['kopf0',0,31.5,2]),-.35),chef:foto(b(['kopf3',0,31.5,2]),-.35),lore:foto((()=>{const b=LOREB();for(const[x,y,r]of[[-9,25,7],[4,26,8],[12,24,6],[-2,31,6]])b.add(flach(new T.IcosahedronGeometry(r)),0xffcf3d,x,y,2,{ry:x});return b})(),-.4),schmelze:foto((()=>{const b=new M.Bau();b.zyl(44,30,70,F.steind,0,0,0,{n:12});b.zyl(47,46,9,F.dunkel,0,0,0,{n:12});b.zyl(24,18,34,F.ziegel,0,70,0,{n:10});b.zyl(22,24,7,F.dunkel,0,100,0,{n:10});b.box(34,34,8,F.dunkel,0,2,38,{r:4});b.box(26,26,8,0xffa02a,0,5,41,{r:3,v:0});b.box(24,11,14,F.gold,-22,0,60,{r:2});b.box(24,11,14,F.gold,8,0,62,{r:2,ry:.3});return b})(),-.25),
-  erz:'ksar'.split('').map(k=>foto((()=>{const b=new M.Bau();for(const g of gem[k].l)b.l.push(g.clone());return b})(),0))};groesse();return F_};
-return{bild,setze,vorbau(id,l){hausBau(id,l)},feiner(q){feinheit=q;rd.setPixelRatio(q);rd.setSize(bw,bh,false)},lampe(x,y){uLa.value.x=x;uLa.value.y=y},sicht,netz,haus,hacken,bumm,feuer,rauch,fliege,groesse,feld,schirm,blick,fotos,foto,X,Y,HOEHLE,muenzen(x,y,n,v){for(let i=0;i<n;i++)neuT({k:'m',x:x+(R()-.5)*.4,y,z:.2+R()*.5,vx:(R()-.5)*(v||4),vy:4+R()*(v||4)*1.6,vz:R()*2,s:.12+R()*.05,l:1.2+R()*.6,g:12})},ruettel(v){ruettel=Math.max(ruettel,v)},get sichtH(){return sichtH},get px(){return bh/sichtH},rd,sz,cam,alle(){for(let k=0;k<H/ZE;k++)dreck.add(k)},sofortLicht(){lichtNeu();licht.set(lz);for(const i of netz)seit[i]=9}}};
+  dyn:foto((()=>{const b=new M.Bau();for(const g of gem.T.l)b.l.push(g.clone());return b})(),-.3),erz:'ksar'.split('').map(k=>foto((()=>{const b=new M.Bau();for(const g of gem[k].l)b.l.push(g.clone());return b})(),0))};groesse();return F_};
+return{art:ART,bild,setze,vorbau(id,l){hausBau(id,l)},feiner(q){feinheit=q;rd.setPixelRatio(q);rd.setSize(bw,bh,false)},lampe(x,y){uLa.value.x=x;uLa.value.y=y},sicht,netz,haus,hacken,bumm,feuer,rauch,fliege,groesse,feld,schirm,blick,fotos,foto,X,Y,HOEHLE,muenzen(x,y,n,v){for(let i=0;i<n;i++)neuT({k:'m',x:x+(R()-.5)*.4,y,z:.2+R()*.5,vx:(R()-.5)*(v||4),vy:4+R()*(v||4)*1.6,vz:R()*2,s:.12+R()*.05,l:1.2+R()*.6,g:12})},ruettel(v){ruettel=Math.max(ruettel,v)},get sichtH(){return sichtH},get px(){return bh/sichtH},rd,sz,cam,alle(){for(let k=0;k<H/ZE;k++)dreck.add(k)},sofortLicht(){lichtNeu();licht.set(lz);for(const i of netz)seit[i]=9}}};
 })();

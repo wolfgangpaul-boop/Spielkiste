@@ -1,12 +1,15 @@
-// Goblin-Bergwerk: Ablauf und Bedienung. Der Finger malt, der Trupp gräbt zur Ader, dort läuft der Betrieb von allein weiter.
+// Goblin-Bergwerk: Ablauf und Bedienung. Wischen schiebt immer nur das Bild. Schatz antippen zeigt den Weg und den Preis, der Knopf daneben gräbt.
 // Zu tun gibt es immer etwas: Goblins einstellen, Adern anfeuern (antippen), Funde aufsammeln, neue Adern anschließen.
 (function(){
 'use strict';
 const $=q=>document.getElementById(q),K=BergKern,{W,H}=K,R=Math.random,kl=(x,a,b)=>x<a?a:x>b?b:x,SP='spielkiste.bergwerk',cv=$('cv');
-let S=K.neu();try{const a=JSON.parse(localStorage.getItem(SP));if(a&&a.v===3&&a.f&&a.f.length===W*H)S=a;else if(a&&a.v===2&&a.minen&&a.minen.length)S=K.umzug(a)}catch(e){}S.vor=S.vor||{};
-const store=()=>{S.da=Date.now();try{localStorage.setItem(SP,JSON.stringify(S))}catch(e){}};
+let S=K.neu();try{const a=JSON.parse(localStorage.getItem(SP));if(a&&a.v===3&&a.f&&a.f.length===W*H)S=a;else if(a&&a.v===2&&a.minen&&a.minen.length)S=K.umzug(a)}catch(e){}K.ergaenze(S);
+const store=()=>{S.da=Date.now();try{localStorage.setItem(SP,JSON.stringify(S));if(!vor)localStorage.setItem(SP+'.hier',JSON.stringify({t:S.da,y:w.blick.y,b:blattArt}))}catch(e){}};
+// Aus Versehen herausgewischt? Innerhalb einer Viertelstunde geht es ohne Startbild an derselben Stelle weiter
+let hier=null;try{hier=JSON.parse(localStorage.getItem(SP+'.hier'));if(!hier||Date.now()-hier.t>9e5||!S.zuege)hier=null}catch(e){}
+const nichtHier=()=>{try{localStorage.removeItem(SP+'.hier')}catch(e){}};
 const w=BergWelt(cv);S.f.forEach((o,i)=>{w.sicht[i]=o});w.alle();w.sofortLicht();
-const stufe={schmiede:()=>S.hacke+1,taverne:()=>Math.min(3,1+S.lore),schmelze:()=>S.schmelze};for(const k in stufe)w.haus(k,stufe[k]());
+const stufe={schmiede:()=>S.hacke+1,taverne:()=>Math.min(3,1+S.lore),schmelze:()=>S.schmelze,runen:()=>Math.min(3,Math.ceil(Object.keys(S.D.f).length/3))};const ERZN=K.BERGE[K.artVon(S.D.berg)].erz,naechsterName=()=>K.bergname(S.D.berg+1);for(const k in stufe)w.haus(k,stufe[k]());
 
 // ---------- Klang ----------
 const roh={},puffer={},letzt={};for(const n of['fels','stoss','jubel','holz','tief','flip2'])fetch('../sfx/tiefe/'+n+'.mp3').then(r=>r.arrayBuffer()).then(a=>{roh[n]=a}).catch(()=>{});
@@ -21,18 +24,19 @@ let rausch=null;function schlag(tief,laut,dauer){const k=knoten();if(!k)return;c
 let sprach=-9;function quak(hoch,n){const k=knoten();if(!k)return;const c=k.ctx;let t=c.currentTime;if(t-sprach<.5)return;sprach=t;for(let i=0;i<(n||2+(R()*3|0));i++){const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),h=(hoch||210)*(.85+R()*.5),l=.06+R()*.07;o.type='sawtooth';o.frequency.setValueAtTime(h,t);o.frequency.linearRampToValueAtTime(h*(.8+R()*.6),t+l);f.type='bandpass';f.Q.value=5;f.frequency.setValueAtTime(600+R()*500,t);f.frequency.linearRampToValueAtTime(900+R()*900,t+l);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.012);g.gain.linearRampToValueAtTime(0,t+l);o.connect(f).connect(g).connect(k.master);o.start(t);o.stop(t+l+.02);t+=l+.025}}
 
 // ---------- Anzeige ----------
-const zf=new Intl.NumberFormat('de-DE'),zahl=n=>n<1e6?zf.format(Math.floor(n)):(n/1e6).toFixed(1).replace('.',',')+' Mio';
+const zf=new Intl.NumberFormat('de-DE'),zahl=n=>{if(n<1e6)return zf.format(Math.floor(n));let i=0;n/=1e6;while(n>=1000&&i<4){n/=1000;i++}return(n<100?n.toFixed(1).replace('.',','):''+Math.floor(n))+[' Mio',' Mrd',' Bio',' Brd',' Trio'][i]};
 const gs=$('zahl');let gsAlt=-1;function geld(puls){const t=Math.floor(S.gold);if(t!==gsAlt){gsAlt=t;gs.textContent=zahl(t)}if(puls){const g=$('geld');g.classList.remove('pu');void g.offsetWidth;g.classList.add('pu')}}
 const bilder=w.fotos();
 // Fußleiste: die Goblins, das nächste Ziel in der Tiefe, das Dorf
-const ZIEL=$('ziel'),DORF=$('dorf'),LEUTE=$('leute');LEUTE.querySelector('img').src=bilder.goblin;
+const ZIEL=$('ziel'),DORF=$('dorf'),LEUTE=$('leute');LEUTE.querySelector('img').src=bilder.goblin;$('plan').querySelector('img').src=bilder.hacke1;
 // Gleich beim Loslassen handeln: Ein Klick geht verloren, wenn sich unter dem Finger etwas ändert. Tastatur löst weiter über Klick aus
 const tipp=(e,f)=>{let an=0;e.addEventListener('pointerdown',q=>{an=1;try{e.releasePointerCapture(q.pointerId)}catch(_){}});e.addEventListener('pointerup',()=>{if(an){an=0;f()}});e.addEventListener('click',q=>{if(q.detail===0)f()})};
 const setz=(e,t)=>{if(e.dataset.t!==t){e.dataset.t=t;e.textContent=t}};
-function knoepfe(){const p=K.preis(S,'hacke'),da=p!=null&&S.gold>=p,q=ZIEL.children;ZIEL.hidden=p==null&&!!S.ende;ZIEL.classList.toggle('da',da);q[0].style.width=p==null?'0':Math.min(100,S.gold/p*100)+'%';const im=p==null?bilder.hacke2:bilder['hacke'+(S.hacke+1)];if(q[1].dataset.s!==im){q[1].dataset.s=im;q[1].src=im}
- setz(q[2].firstChild,p==null?'Zum Drachen':'Tiefer graben');setz(q[2].lastChild,p==null?'Ganz unten':zahl(p)+' Gold');setz($('kopfzahl'),''+K.leute(S).alle);
- const n=['lore','schmelze'].filter(k=>{const p=K.preis(S,k);return p!=null&&S.gold>=p}).length;DORF.classList.toggle('neu',n>0&&blattArt!=='dorf');if(blattArt)blattNeu()}
-function text(t,x,y,kl_){const e=document.createElement('div'),p=w.schirm(x,y,.5);e.className='ft '+(kl_||'');e.textContent=t;e.style.setProperty('--y',kl(p[1],96,innerHeight-110)+'px');document.body.appendChild(e);const br=e.offsetWidth/2+12;e.style.setProperty('--x',kl(p[0],br,innerWidth-br)+'px');setTimeout(()=>e.remove(),1750)}
+const forschbar=()=>Object.keys(K.FORSCH).some(a=>{for(let n=1;n<5;n++)if(!K.hat(S,a+n))return S.D.runen>=K.RUNEN[n-1];return false});
+function knoepfe(){const p=K.preis(S,'hacke'),aus=!!S.ende,da=aus||p!=null&&S.gold>=p,q=ZIEL.children;ZIEL.classList.toggle('da',da);q[0].style.width=p==null?'0':Math.min(100,S.gold/p*100)+'%';const im=p==null?bilder.hacke2:bilder['hacke'+(S.hacke+1)];if(q[1].dataset.s!==im){q[1].dataset.s=im;q[1].src=im}
+ setz(q[2].firstChild,aus?'Nächster Berg':p==null?'Zum Drachen':'Tiefer graben');setz(q[2].lastChild,aus?naechsterName():p==null?'Ganz unten':zahl(p)+' Gold');setz($('kopfzahl'),''+K.leute(S).alle);
+ DORF.classList.toggle('neu',!blattArt&&(forschbar()||['lore','schmelze'].some(k=>{const p=K.preis(S,k);return p!=null&&S.gold>=p})));LEUTE.classList.toggle('neu',!blattArt&&K.ETAGEN.some(e=>K.umbar(S,e)&&S.gold>=K.umpreis(S,e)));if(blattArt)blattNeu()}
+function text(t,x,y,kl_){const e=document.createElement('div'),p=w.schirm(x,y,.5);e.className='ft '+(kl_||'');e.textContent=t;e.style.setProperty('--y',kl(p[1],112,innerHeight-110)+'px');document.body.appendChild(e);const br=e.offsetWidth/2+12;e.style.setProperty('--x',kl(p[0],br,innerWidth-br)+'px');setTimeout(()=>e.remove(),1750)}
 
 // ---------- Trupp ----------
 // pfad: Felder hintereinander, s: Stelle des Vordersten darauf. Alle anderen laufen in seiner Spur
@@ -44,8 +48,9 @@ const tempo=()=>[.27,.20,.10][S.hacke];
 function sagSchicht(i){return K.schicht(i/W|0)}
 function oeffne(i,leise){if(w.sicht[i]>=1)return;w.setze(i,1);if(!leise)w.hacken(w.X(i),w.Y(i),sagSchicht(i),S.hacke>1?7:10)}
 function ereignis(e){const x=w.X(e.i),y=w.Y(e.i);
- if(e.ader){zu.delete(e.i);const m=S.minen.find(m=>m.i===e.i),n=S.minen.filter(q=>q.t===e.t&&!zu.has(q.i)).length;ton('jubel',.6);spiel('ding',.8+e.t*.12);quak(300,4);jubel=1;w.hacken(x,y,sagSchicht(e.i),14);w.ruettel(.18);if(n===3||n===5)text(`${n} × ${K.ERZ[e.t].n}: ${n===3?'doppelt':'dreifach'}!`,x,y+1.3,'mi');else text('+'+dez(K.abbau(S,m))+'/s',x,y+.8)}
+ if(e.ader){zu.delete(e.i);const m=S.minen.find(m=>m.i===e.i),n=S.minen.filter(q=>q.t===e.t&&!zu.has(q.i)).length;ton('jubel',.6);spiel('ding',.8+e.t*.12);quak(300,4);jubel=1;w.hacken(x,y,sagSchicht(e.i),14);w.ruettel(.18);if(K.mal(n,S)>K.mal(n-1,S))text(`${n} × ${ERZN[e.t]}: ${n<5?'doppelt':'dreifach'}!`,x,y+1.3,'mi');else text('+'+dez(K.abbau(S,m))+'/s',x,y+.8)}
  else if(e.goblin){quak(330,5);ton('jubel',.6);jubel=1.1;w.hacken(x,y,sagSchicht(e.i),16);text('+1 Goblin',x,y+.5,'we')}
+ else if(e.lava){ton('jubel',.6);schlag(60,.8,.5);jubel=1;w.feuer(x,y,14);text('+25 % Gold',x,y+.5)}
  else if(e.bumm){warte=Math.max(warte,.5);setTimeout(()=>{schlag(60,1.3,.75);ton('stoss',1,.7);w.bumm(x,y,sagSchicht(e.i));for(const j of e.bumm)oeffne(j,true);russ=2.6;quak(260,4)},190)}}
 let daheim=S.zuege>0,heimT=0,heimweg=0,heimV=8;if(daheim){pfad=[4];s=0}
 const zu=new Set(),dez=n=>n<10?n.toFixed(1).replace('.',','):zahl(n);
@@ -62,126 +67,155 @@ function schritt(dt){graebt=false;if(film)return;if(warte>0){warte-=dt;return}
 function feldFertig(){for(const e of akt.R.E[k])ereignis(e);k++;akt.k=k}
 function auszahlen(){const Q=akt.R;for(const i of Q.auf)oeffne(i,true);for(const i of Q.holen)zu.delete(i);akt=null;if(Q.drache)finale()}
 
-// ---------- Malen ----------
-let teuer=null,mal=null,schieb=null,folge=-2.6,frei=0,hart=0;
+// ---------- Schieben und Graben ----------
+// Klar getrennt: Ein Finger schiebt immer. Gegraben wird nur, wenn man einen Schatz antippt und danach den Knopf daneben drückt
+let plan=null,schieb=null,folge=-2.6,frei=0,hart=0,schwung=0,planT=0;const PL=$('plan'),DRACHE=31*W+K.SCHACHT;
 const zeiger=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 function zuHart(i){const t=performance.now();if(t-hart<700)return;hart=t;schlag(300,.4,.09);spiel('bump',1.3,.7);text(['Erst die Spitzhacke!','Erst der Bohrer!'][S.hacke]||'Zu hart!',0,w.Y(i)+.3,'we');wackel(ZIEL)}
-// Der Finger rastet auf dem Schacht oder der nächsten Etage ein. Daneben im Fels wird nicht gegraben, sondern geschoben
-function rast(f,streng){const c=kl(f.c,0,W-1),r=kl(f.r,0,H-2);if(streng&&(f.y<0||f.r>=H-1||f.x<-.6||f.x>W+.6))return null;if(r>30)return K.idx(c,r);
- const e=K.ETAGEN.reduce((a,b)=>Math.abs(f.y-b-.5)<Math.abs(f.y-a-.5)?b:a),de=Math.abs(f.y-e-.5),ds=Math.abs(f.x-K.SCHACHT-.5);if(ds<.5||ds<1.1&&de>.5||r===30)return K.idx(K.SCHACHT,r);return streng&&de>.85?null:K.idx(c,e)}
-function anfang(px,py){const f=w.feld(px,py),i=f&&rast(f,true);if(i==null)return null;const N=K.verbunden(S);if(N.has(i))return[i];const L=K.hin(S,i,14);if(L){const p=K.rechne(S,L).kosten;if(p<=S.gold)return L;teuer={x:w.X(i),y:w.Y(i),p,t:performance.now()};return null}if(!K.kannst(S,i)&&[...N].some(j=>Math.abs(j%W-i%W)+Math.abs((j/W|0)-(i/W|0))<4))zuHart(i);return null}
-// Ein Strich ist immer ein Stollen: vom offenen Netz auf den Bahnen bis zum Finger, höchstens so weit das Gold reicht
-function ziehe(px,py){const f=w.feld(px,py);if(!f)return;const z=rast(f);if(z===mal.z)return;mal.z=z;if(!K.kannst(S,z)){if(K.schicht(z/W|0)>S.hacke)zuHart(z);return}
- const L=K.hin(S,z,40);if(!L)return;let kurz=0;while(L.length>1&&K.rechne(S,L).kosten>S.gold){L.pop();kurz=1}if(kurz&&!mal.leer)spiel('bump',.9,.5);mal.leer=kurz;mal.weg=L;rechne()}
-function rechne(){const Q=K.rechne(S,mal.weg),h=Q.holen.length;if(h>(mal.h||0))spiel('ding',.9,.55);else if(mal.weg.length!==mal.n)spiel('tap',1.3+Math.min(20,mal.weg.length)*.03,.35);mal.h=h;mal.n=mal.weg.length;mal.R=Q}
-function blase(){const b=$('blase');if(!mal||!mal.R||!mal.R.kosten){b.classList.remove('an');return}b.classList.add('an');const q=b.firstChild.children;q[1].textContent='−'+zahl(mal.R.kosten);b.firstChild.style.color=mal.leer?'#ff9a7a':'';
- const l=b.offsetWidth/2;b.style.transform=`translate(${kl(mal.px,l+8,innerWidth-l-8)-l}px,${Math.max(74,mal.py-120)}px)`}
-let zwei=0;cv.addEventListener('pointerdown',e=>{if(vor||film)return;if(blattArt){if(blattArt==='dorf'&&e.isPrimary){const x=(zeiger(e)[0]/innerWidth-.5)*9.25;zeige(x<-1.4?'hacke':x<2.3?'lore':'schmelze')}else blattZu();return}if(!e.isPrimary){// zweiter Finger: nicht graben, sondern die Mine verschieben
- mal=null;blase();zwei=1;schieb=null;return}zwei=0;const[px,py]=zeiger(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}if(sammle(px,py))return;teuer=null;const L=reihe.length<3?anfang(px,py):null;reise=null;if(L){mal={weg:L,px,py,x0:px,y0:py};rechne()}else schieb={py,y:w.blick.y,p0:py}});
-cv.addEventListener('pointermove',e=>{if(!e.isPrimary)return;const[px,py]=zeiger(e);if(zwei&&!schieb){schieb={py,y:w.blick.y};reise=null}if(mal){for(const q of e.getCoalescedEvents?e.getCoalescedEvents():[e]){const[a,b]=zeiger(q);ziehe(a,b)}mal.px=px;mal.py=py;ziehe(px,py)}else if(schieb){w.blick.y=grenze(schieb.y+(py-schieb.py)/w.px);frei=1}});
-function los(e){if(!e.isPrimary)return;if(teuer&&performance.now()-teuer.t<350&&schieb&&Math.abs(zeiger(e)[1]-schieb.p0)<12){text('−'+zahl(teuer.p),teuer.x,teuer.y+.4,'we');spiel('bump',1.2,.5)}teuer=null;schieb=null;if(!mal)return;const L=mal.weg;mal=null;blase();if(e.type==='pointercancel')return;if(L.length===1){const m=S.minen.find(m=>m.i===L[0]&&!zu.has(m.i));if(m){anfeuern(m);return}}const Q=K.grab(S,L);if(!Q)return;for(const e of Q.E.flat())if(e.ader)zu.add(e.i);if(Q.kosten)spiel('pop',.8,.6);geld();reihe.push({weg:L,R:Q});frei=0;$('hand').hidden=true;lehrt=false;folge=Math.min(-w.sichtH*.10,w.Y(L[L.length-1])-w.sichtH*.10);store()}
-cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);cv.addEventListener('wheel',e=>{if(vor||film||blattArt==='dorf')return;w.blick.y=grenze(w.blick.y-e.deltaY*.012);frei=1},{passive:true});
+function schatzBei(px,py){let b=null,bd=42;for(const s in S.d){const i=+s,[x,y]=w.schirm(w.X(i),w.Y(i),0),d=Math.hypot(x-px,y-py);if(d<bd){bd=d;b=i}}if(b==null&&!S.ende){const[x,y]=w.schirm(0,-33.2,0);if(Math.abs(px-x)<w.px*4&&Math.abs(py-y)<w.px*1.8)b=DRACHE}return b}
+function plane(i){const L=K.hin(S,i,60);if(!L||L.length<2){zuHart(i);return}plan={ziel:i,weg:L};planT=0;planen(0);spiel('ding',.9,.55)}
+// Der Plan bleibt stehen, bis man gräbt oder woanders hintippt. Reicht das Gold noch nicht, füllt sich der Knopf
+function planen(dt){if(plan&&(vor||film||blattArt||reise))plan=null;if(plan&&(planT-=dt)<=0){planT=.2;const L=plan.ziel===DRACHE&&S.ende||plan.ziel!==DRACHE&&!S.d[plan.ziel]?null:K.hin(S,plan.ziel,60);if(!L||L.length<2)plan=null;else{plan.weg=L;plan.R=K.rechne(S,L);const p=plan.R.kosten,da=S.gold>=p;plan.da=da;PL.classList.toggle('da',da);PL.firstChild.style.width=da?0:Math.min(100,S.gold/p*100)+'%';setz(PL.lastChild,p?zahl(p):'umsonst')}}
+ if(!plan){if(!PL.hidden)PL.hidden=true;return}PL.hidden=false;const i=plan.ziel,[x,y]=w.schirm(w.X(i),w.Y(i),0),l=PL.offsetWidth/2,weg=y<70||y>innerHeight-110;PL.style.visibility=weg?'hidden':'';PL.style.transform=`translate(${kl(x,l+8,innerWidth-l-8)-l}px,${y+(y>innerHeight-190?-84:30)}px)`}
+function grabe(){if(!plan)return;const Q=reihe.length<3&&K.grab(S,plan.weg),L=plan.weg;if(!Q){wackel(PL);spiel('bump',1.2,.5);return}plan=null;for(const e of Q.E.flat())if(e.ader)zu.add(e.i);if(Q.kosten)spiel('pop',.8,.6);geld();reihe.push({weg:L,R:Q});frei=0;schwung=0;$('hand').hidden=true;lehrt=false;folge=Math.min(-w.sichtH*.10,w.Y(L[L.length-1])-w.sichtH*.10);store()}
+function getippt(px,py){if(sammle(px,py))return;const i=schatzBei(px,py);if(i!=null){if(plan&&plan.ziel===i)grabe();else plane(i);return}
+ let b=null,bd=36;for(const m of S.minen){if(zu.has(m.i))continue;const[x,y]=w.schirm(w.X(m.i),w.Y(m.i),0),d=Math.hypot(x-px,y-py);if(d<bd){bd=d;b=m}}plan=null;if(b)anfeuern(b)}
+// Schilder und der Graben-Knopf schweben über dem Bild: Wer dort zu wischen beginnt, schiebt genauso. Nur ein ruhiges Antippen drückt sie
+const schwebt=(e,f)=>{e.addEventListener('pointerdown',q=>beginne(q,f));e.addEventListener('click',q=>{if(q.detail===0)f()})};
+function beginne(e,knopf){if(vor||film||!e.isPrimary)return;if(blattArt){blattZu();return}const[px,py]=zeiger(e);if(!knopf&&Wischschutz.amRand(e.clientY))return;try{cv.setPointerCapture(e.pointerId)}catch(_){}schieb={knopf,px,py,y:w.blick.y,t:performance.now(),lt:performance.now(),ly:py,v:0,an:false,halt:Math.abs(schwung)>1.5};schwung=0;if(schieb.halt)zielY=null}
+cv.addEventListener('pointerdown',e=>beginne(e));
+cv.addEventListener('pointermove',e=>{if(!schieb||!e.isPrimary)return;const[px,py]=zeiger(e);if(!schieb.an&&Math.hypot(px-schieb.px,py-schieb.py)>9){schieb.an=true;schieb.py=py;schieb.y=w.blick.y;reise=null;zielY=null}if(!schieb.an)return;const t=performance.now(),d=Math.max(1,t-schieb.lt)/1000;schieb.v+=((py-schieb.ly)/w.px/d-schieb.v)*Math.min(1,d*22);schieb.lt=t;schieb.ly=py;w.blick.y=grenze(schieb.y+(py-schieb.py)/w.px);frei=1});
+function los(e){if(!e.isPrimary||!schieb)return;const q=schieb;schieb=null;if(q.an){schwung=performance.now()-q.lt<70?kl(q.v,-45,45):0;return}if(e.type==='pointerup'&&!q.halt&&performance.now()-q.t<600){if(q.knopf)q.knopf();else getippt(q.px,q.py)}}
+cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);cv.addEventListener('wheel',e=>{if(vor||film||IMDORF[blattArt])return;w.blick.y=grenze(w.blick.y-e.deltaY*.012);frei=1;zielY=null},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&blattArt)blattZu()});schwebt(PL,grabe);
 // Ader antippen: Die Goblins dort hacken eine Weile doppelt so schnell
-function anfeuern(m){if(m.froh<=0)quak(340,3);m.froh=6;m.hieb=1;schlag(130,.4,.12);w.hacken(w.X(m.i),w.Y(m.i),sagSchicht(m.i),5)}
+function anfeuern(m){if(m.kalt>=1){text('Aufgetaut!',w.X(m.i),w.Y(m.i)+.5,'we');spiel('ding',1.3,.5)}m.kalt=0;if(m.froh<=0)quak(340,3);m.froh=6;m.hieb=1;schlag(130,.4,.12);w.hacken(w.X(m.i),w.Y(m.i),sagSchicht(m.i),5)}
 // Funde: ab und zu glitzert Gold in einem offenen Stollen, der gerade zu sehen ist
 const funde=[];let fundT=9;function sammle(px,py){let b=null,bd=34;for(const a of funde){const[x,y]=w.schirm(w.X(a.i),w.Y(a.i)-.15,0),d=Math.hypot(x-px,y-py);if(d<bd){bd=d;b=a}}if(!b)return false;funde.splice(funde.indexOf(b),1);const g=K.fund(S),x=w.X(b.i),y=w.Y(b.i);text('+'+zahl(g),x,y+.4);spiel('ding',1.1,.8);for(let j=0;j<5;j++)w.fliege('m',x+(R()-.5)*.4,y,j*.05,()=>{S.gold+=g/5;S.gesamt+=g/5;geld(1);spiel('pop',1.2+j*.06,.35)});return true}
-function funden(dt){for(let j=funde.length-1;j>=0;j--)if((funde[j].t+=dt)>funde[j].l)funde.splice(j,1);if(vor||film||!S.minen.length||(fundT-=dt)>0||funde.length>1)return;fundT=6+R()*6;const L=[...w.netz].filter(i=>i>W&&(i/W|0)<31&&!S.minen.some(m=>m.i===i)&&!funde.some(a=>a.i===i)&&Math.abs(w.Y(i)-w.blick.y)<w.sichtH*.28);if(L.length)funde.push({i:L[R()*L.length|0],t:0,l:13})}
+function funden(dt){for(let j=funde.length-1;j>=0;j--)if((funde[j].t+=dt)>funde[j].l)funde.splice(j,1);if(vor||film||!S.minen.length||(fundT-=dt)>0||funde.length>1)return;fundT=(6+R()*6)/(K.hat(S,'g3')?2:1);const L=[...w.netz].filter(i=>i>W&&(i/W|0)<31&&!S.minen.some(m=>m.i===i)&&!funde.some(a=>a.i===i)&&Math.abs(w.Y(i)-w.blick.y)<w.sichtH*.28);if(L.length)funde.push({i:L[R()*L.length|0],t:0,l:13})}
 const oben=()=>w.sichtH*.12,grenze=y=>kl(y,-H+w.sichtH*.40,oben());
 
 // ---------- Dorf, Mannschaft, Kaufen ----------
-let reise=null,zielY=null,blattArt=null,halt=0;const BL=$('blatt'),BI=$('blattinhalt');
+const IMDORF={dorf:1,forschung:1,berg:1};let hilf=-1,umE=0,wahl=null,reise=null,zielY=null,blattArt=null,halt=0;const BL=$('blatt'),BI=$('blattinhalt');
 const wackel=e=>{e.classList.remove('nein');void e.offsetWidth;e.classList.add('nein')};
 const muenz='<i class="mu"></i>',kaufknopf=(a,p,wort)=>`<button class="kauf${S.gold>=p?' da':''}" data-a="${a}"><small>${wort}</small><span>${muenz}${zahl(p)}</span></button>`;
 const vergleich=(a,b)=>`<em>${a}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg><b>${b}</b></em>`;
 // Jede Zeile sagt: wozu, wie es jetzt ist und wie es danach ist
 function dorfBlatt(){const e=K.einkommen(S),z=(w,name,satz,vgl,wort)=>{const p=K.preis(S,w);return`<div class="zeile" data-z="${w}"><img alt="" src="${w==='hacke'?bilder['hacke'+Math.min(2,S.hacke+1)]:bilder[w]}"><div><h3>${name}</h3><p>${satz}</p>${p==null?'':vgl}</div>${p==null?'<i class="fertig">Fertig</i>':kaufknopf(w,p,wort)}</div>`},v=w=>vergleich('+'+dez(e)+'/s','+'+dez(K.danach(S,w))+'/s');
- return'<header><h2>Dorf</h2><button class="zu" data-a="zu">Zur Mine</button></header><div class="liste">'+
- z('hacke','Schmiede',['Grabt tiefer, bis zum Amethyst.','Grabt bis zum Rubin und zum Drachen.','Euer Bohrer schafft jeden Fels.'][S.hacke],vergleich(['Erde','Stein'][S.hacke],['Stein','Kristall'][S.hacke]),['Spitzhacke','Bohrer'][S.hacke])+
+ return reiter('dorf')+'<div class="liste">'+(S.ende?`<div class="zeile"><img alt="" src="${bilder.hacke2}"><div><h3>Nächster Berg</h3><p>Der Drache kommt mit.</p></div><button class="kauf da" data-a="berg"><small>Auf zum</small><span>${naechsterName()}</span></button></div>`:'')+
+ z('hacke','Schmiede',[`Grabt tiefer: Dort liegt ${ERZN[2]}.`,`Grabt tiefer: ${ERZN[3]} und der Drache.`,'Euer Bohrer schafft jeden Fels.'][S.hacke],vergleich(['Erde','Stein'][S.hacke],['Stein','Kristall'][S.hacke]),['Spitzhacke','Bohrer'][S.hacke])+
  z('lore','Lorenhalle',S.lore>2?'Schneller geht es nicht.':S.lore?'Die Träger werden schneller.':'Träger bekommen Karren und werden schneller.',v('lore'),'Stufe '+(S.lore+1))+
  z('schmelze','Schmelze',S.schmelze>2?'Mehr holt keiner heraus.':'Jedes Erz bringt mehr Gold.',v('schmelze'),'Stufe '+(S.schmelze+1))+'</div>'}
-function leuteBlatt(){const L=K.leute(S);let h=`<header><h2>${L.alle} Goblins</h2><button class="zu" data-a="zu">Zur Mine</button></header><p class="sum">${L.graben} graben, ${L.hacken} hacken, ${L.tragen} tragen${L.wachen?', '+L.wachen+(L.wachen>1?' sind':' ist')+' Vorarbeiter':''}</p><div class="liste">`,zuE=0;
- K.ETAGEN.forEach((e,n)=>{const A=K.adern(S,e);if(!A.length){zuE++;return}const f=K.fehlt(S,e),p=K.vorpreis(S,e),g=A.reduce((s,m)=>s+K.abbau(S,m),0);
-  h+=`<div class="zeile et" data-e="${e}"><b class="nr">${n+1}</b><div><div class="erze">${A.map(m=>`<span><img alt="${K.ERZ[m.t].n}" src="${bilder.erz[m.t]}">${m.l}</span>`).join('')}</div><p>+${dez(g)}/s</p></div>${S.vor[e]?`<i class="chef"><img alt="" src="${bilder.chef}">baut selbst aus</i>`:f?`<i class="fertig">noch ${f} ${f>1?'Adern':'Ader'}</i>`:kaufknopf('v'+e,p,'Vorarbeiter')}</div>`});
- return h+(zuE?`<p class="sum">${zuE===9?'Male einen Stollen zu einer Ader, dann arbeiten hier Goblins.':zuE>1?zuE+' Etagen warten noch.':'Eine Etage wartet noch.'}</p>`:'')+'</div>'}
-let blattAlt='',aufT=0;function blattNeu(sofort){if(halt&&!sofort)return;const h=blattArt==='dorf'?dorfBlatt():leuteBlatt();if(h===blattAlt)return;const l=BI.querySelector('.liste'),y=l?l.scrollTop:0;blattAlt=h;BI.innerHTML=h;const m=BI.querySelector('.liste');if(m)m.scrollTop=y}
-function blattAuf(a,z){if(vor||film)return;mal=null;schieb=null;reise=null;blattArt=a;blattAlt='';halt=0;aufT=performance.now();BL.hidden=false;document.body.classList.add('blatt');blattNeu(1);spiel('tap');if(z)zeige(z);knoepfe()}
-function blattZu(){if(!blattArt)return;const d=blattArt==='dorf';blattArt=null;BL.hidden=true;document.body.classList.remove('blatt');if(d){frei=0}spiel('tap',.9);knoepfe()}
+const RUNE='<svg class="ru" viewBox="0 0 24 24"><path d="M5 21L4 9l5-6h7l4 7-1 11z" fill="#6f7f94" stroke="#1c1016" stroke-width="2.200" stroke-linejoin="round"/><path d="M9 17V8l6 4.500L9 15" fill="none" stroke="#a8f0ff" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const reiter=a=>`<header><nav><button data-a="dorf"${a==='dorf'?' class="an"':''}>Häuser</button><button data-a="forschung"${a==='forschung'?' class="an"':''}>Forschung</button></nav></header>`;
+// Forschungsbaum: drei Äste, von oben nach unten. Antippen zeigt unten, was es bringt
+function forschBlatt(){const BI_={g:['hacke1','dyn','','hacke2'],m:['goblin','goblin','chef','goblin'],o:['lore','schmelze','e1','e3']},frei=k=>k[1]==='1'||K.hat(S,k[0]+(k[1]-1));if(!wahl||K.hat(S,wahl)){const A=[];for(let n=1;n<5;n++)for(const a in K.FORSCH)if(!K.hat(S,a+n)&&frei(a+n))A.push(a+n);wahl=A[0]||'g1'}
+ let h=reiter('forschung')+`<p class="sum">${RUNE}<b>${S.D.runen}</b> ${S.D.runen===1?'Rune':'Runen'}. Jede fertige Etage bringt eine, der Drache fünf.</p><div class="liste"><div class="baum">`;
+ for(const a in K.FORSCH){h+=`<div><h3>${K.FORSCH[a][0]}</h3>`;for(let n=1;n<5;n++){const k=a+n,b=BI_[a][n-1],da=K.hat(S,k);h+=`<button class="kn${da?' hat':frei(k)?S.D.runen>=K.RUNEN[n-1]?' geht':' frei':' zu_'}${wahl===k?' an':''}" data-a="f${k}">${b?`<img alt="" src="${b[0]==='e'&&b.length<3?bilder.erz[+b[1]]:bilder[b]}">`:muenz}<span>${K.FORSCH[a][n][0]}</span></button>`}h+='</div>'}
+ const k=wahl,n=+k[1],D=K.FORSCH[k[0]][n],p=K.RUNEN[n-1];return h+`</div></div><div class="zeile info"><div><h3>${D[0]}</h3><p>${D[1]}</p></div>${K.hat(S,k)?'<i class="fertig">Erforscht</i>':frei(k)?`<button class="kauf${S.D.runen>=p?' da':''}" data-a="F${k}"><small>Erforschen</small><span>${RUNE}${p}</span></button>`:'<i class="fertig">Erst das darüber</i>'}</div>`}
+function umbauBlatt(){const e=umE,p=K.umpreis(S,e),g=K.einkommen(S),B={pilz:'Satte Goblins hacken überall mehr.',bett:`Platz an jeder Ader: ${K.platz(S)} → ${K.platz(S)+2} Goblins.`,werk:'Graben und Dorf kosten 15 % weniger.'};
+ return`<header><h2>Etage ${K.ETAGEN.indexOf(e)+1} umbauen</h2><button class="zu" data-a="leute">Zurück</button></header><p class="sum">Die Adern hier geben auf, ihre Goblins ziehen tiefer. Was soll hinein?</p><div class="liste">`+Object.keys(B).map(a=>`<div class="zeile"><div><h3>${K.UMBAU[a][0]}</h3><p>${B[a]}</p>${vergleich('+'+dez(g)+'/s','+'+dez(K.nachUmbau(S,e,a))+'/s')}</div>${kaufknopf('u'+a,p,'Umbauen')}</div>`).join('')+'</div>'}
+function bergBlatt(){const b=K.BERGE[K.artVon(S.D.berg+1)];return`<header><h2>Auf zum ${naechsterName()}!</h2></header><p class="sum">${b.satz}</p><p class="sum"><b>Das kommt mit:</b> eure Runen, die Forschung und der Drache. Er heizt auch dort.</p><p class="sum"><b>Das bleibt hier:</b> Gold, Häuser, Stollen und Goblins.</p><div class="paar"><button class="zu" data-a="zu">Noch bleiben</button><button class="kauf da" data-a="los">Aufbrechen</button></div>`}
+// Ein Knopf erscheint erst, wenn das Gold reicht. Vorher steht dort nur der Preis
+const leise=(a,p,wort)=>S.gold>=p?kaufknopf(a,p,wort):`<i class="fertig rechts">${wort}<br>${zahl(p)} Gold</i>`;
+function leuteBlatt(){const L=K.leute(S);const Z=[['hacke1',L.graben,'graben neue Stollen'],['goblin',L.hacken,'hacken an den Adern'],['lore',L.tragen,'tragen das Erz nach oben'],['chef',L.wachen,L.wachen===1?'ist Vorarbeiter':'sind Vorarbeiter']];
+ let h=`<header><h2>${L.alle} Goblins</h2></header><div class="zaehler">${Z.map(([b,n,t],i)=>`<button data-a="t${i}" data-h="${n} ${t}" aria-label="${n} ${t}"${hilf===i?' class="an"':''}><img alt="" src="${bilder[b]}">${n}</button>`).join('')}</div><div class="liste">`,zuE=0;
+ K.ETAGEN.forEach((e,n)=>{const A=K.adern(S,e);if(S.um[e]){const u=K.UMBAU[S.um[e]];h+=`<div class="zeile et" data-e="${e}"><div><h3>Etage ${n+1}: ${u[0]}</h3><p>${u[1]}</p></div></div>`;return}if(!A.length){zuE++;return}const eis=A.filter(m=>m.kalt>=1).length;const f=K.fehlt(S,e),p=K.vorpreis(S,e),g=A.reduce((s,m)=>s+K.abbau(S,m),0);
+  h+=`<div class="zeile et" data-e="${e}"><div><h3>Etage ${n+1} <small>+${dez(g)}/s${eis?', '+eis+' zugefroren':''}</small></h3><div class="erze">${A.map(m=>`<span><img alt="${ERZN[m.t]}" src="${bilder.erz[m.t]}">${m.l}</span>`).join('')}</div></div>${K.umbar(S,e)?leise('U'+e,K.umpreis(S,e),'Umbauen'):S.vor[e]?`<i class="chef"><img alt="" src="${bilder.chef}">baut selbst aus</i>`:f?`<i class="fertig">noch ${f} ${f>1?'Adern':'Ader'}</i>`:leise('v'+e,p,'Vorarbeiter')}</div>`});
+ return h+(zuE?`<p class="sum">${zuE===9?'Tippe eine Ader an, dann arbeiten hier Goblins.':zuE>1?zuE+' Etagen warten noch.':'Eine Etage wartet noch.'}</p>`:'')+'</div>'}
+let blattAlt='',aufT=0;function blattNeu(sofort){if(halt&&!sofort)return;const h={dorf:dorfBlatt,forschung:forschBlatt,umbau:umbauBlatt,berg:bergBlatt,leute:leuteBlatt}[blattArt]();if(h===blattAlt)return;const l=BI.querySelector('.liste'),y=l?l.scrollTop:0;blattAlt=h;BI.innerHTML='<button class="griff" data-a="zu" aria-label="Schließen"></button>'+h;const m=BI.querySelector('.liste');if(m)m.scrollTop=y}
+function blattAuf(a,z){if(vor||film)return;plan=null;schieb=null;schwung=0;reise=null;blattArt=a;blattAlt='';halt=0;aufT=performance.now();hilf=-1;BL.hidden=false;document.body.classList.add('blatt');blattNeu(1);spiel('tap');if(z)zeige(z);knoepfe()}
+function blattZu(){if(!blattArt)return;const d=IMDORF[blattArt];blattArt=null;BL.hidden=true;document.body.classList.remove('blatt');if(d){frei=0}spiel('tap',.9);knoepfe()}
 function zeige(z){const e=BI.querySelector(`[data-z="${z}"]`);if(!e)return;e.classList.remove('hier');void e.offsetWidth;e.classList.add('hier')}
 const dorfY=()=>{const o=BL.offsetTop;return(o-34-innerHeight/2)/w.px};
-BL.addEventListener('pointerdown',()=>{halt=1});for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(halt)setTimeout(()=>{halt=0},60)});
+let zug=null;BL.addEventListener('pointerdown',e=>{halt=1;const l=e.target.closest('.liste');zug=l&&l.scrollHeight>l.clientHeight+1?null:e.clientY});BL.addEventListener('pointermove',e=>{if(zug!=null&&e.buttons&&e.clientY-zug>46){zug=null;halt=0;blattZu()}});for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{if(halt)setTimeout(()=>{halt=0},60)});
 function kaufe(a){const p=K.preis(S,a);if(p==null||!K.kaufe(S,a))return false;const haus={hacke:'schmiede',lore:'taverne',schmelze:'schmelze'}[a],t={hacke:['Spitzhacke!','Bohrer!'][S.hacke-1],lore:'Schneller!',schmelze:'Mehr Gold!'}[a];spiel('brick',.8,.9);ton('holz',.8);jubel=1.4;reise={t:0,haus,n:stufe[haus](),txt:t,x:{schmiede:-3,taverne:1.7,schmelze:3.2}[haus],tiefe:a==='hacke'?S.hacke:0};return true}
 BI.addEventListener('click',e=>{if(performance.now()-aufT<350)return; // der Tipp, der das Blatt geöffnet hat, kauft nicht gleich etwas
- const b=e.target.closest('[data-a]'),et=e.target.closest('[data-e]');if(!b){if(et){const y=w.Y(+et.dataset.e*W);blattZu();frei=1;zielY=grenze(y-w.sichtH*.08)}return}const a=b.dataset.a;if(a==='zu'){blattZu();return}
+ const b=e.target.closest('[data-a]'),et=e.target.closest('[data-e]');if(!b){if(et){const y=w.Y(+et.dataset.e*W);blattZu();frei=1;zielY=grenze(y-w.sichtH*.08)}return}const a=b.dataset.a;if(a==='zu'){blattZu();return}if(a==='dorf'||a==='forschung'||a==='leute'||a==='berg'){blattArt=a;blattNeu(1);spiel('tap');return}if(a==='los'){S=K.naechster(S);vor=true;store();nichtHier();spiel('win',.9);$('lade').classList.remove('weg');setTimeout(()=>location.reload(),450);return}
+ if(a[0]==='t'){hilf=hilf===+a[1]?-1:+a[1];blattNeu(1);spiel('tap');return}
+ if(a[0]==='f'){wahl=a.slice(1);blattNeu(1);spiel('tap');return}if(a[0]==='U'){umE=+a.slice(1);blattArt='umbau';blattNeu(1);spiel('tap');return}
+ if(a[0]==='F'){if(K.forsche(S,a.slice(1))){spiel('ding',.8);ton('jubel',.5);w.haus('runen',stufe.runen(),true);for(let j=0;j<8;j++)w.rauch(-1.5+(R()-.5)*1.4,.6+R()*1.6,-6,.25,0xa8e0f0);text(K.FORSCH[a[1]][+a[2]][0]+'!',0,3,'mi');wahl=null;store();blattNeu(1);knoepfe()}else{wackel(b);spiel('bump',1,.5)}return}
+ if(a[0]==='u'){const E=umE;if(!K.baueUm(S,E,a.slice(1))){wackel(b);spiel('bump',1,.5);return}blattZu();frei=1;zielY=grenze(w.Y(E*W)-w.sichtH*.06);spiel('brick',.8,.9);ton('holz',1);setTimeout(()=>{for(let c=0;c<W;c++)if(w.sicht[E*W+c]>.5)w.rauch(w.X(c),w.Y(E*W),.1,.4,0xc9ad86);text(K.UMBAU[S.um[E]][0]+'!',0,w.Y(E*W)+.9,'mi')},350);geld();store();return}
  let ok;if(a[0]==='v'&&a!=='vor'){const E=+a.slice(1);ok=K.stelleVor(S,E);if(ok){spiel('ding',.9);quak(200,5);jubel=1}}else ok=kaufe(a);if(!ok){wackel(b);spiel('bump',1,.5);return}geld();store();halt=0;blattNeu(1);knoepfe()});
-tipp(LEUTE,()=>blattAuf('leute'));tipp(DORF,()=>blattAuf('dorf'));tipp(ZIEL,()=>{if(vor||film)return;if(K.preis(S,'hacke')!=null)blattAuf('dorf','hacke');else{spiel('tap');frei=1;zielY=grenze(-27)}});
+tipp(LEUTE,()=>blattAuf('leute'));tipp(DORF,()=>blattAuf('dorf'));tipp(ZIEL,()=>{if(vor||film)return;if(S.ende)blattAuf('berg');else if(K.preis(S,'hacke')!=null)blattAuf('dorf','hacke');else{spiel('tap');frei=1;zielY=grenze(-27)}});
 
 // ---------- Finale ----------
 const FB={wach:0,bruell:0};
-function finale(){daheim=false;heimT=heimweg=0;film={t:0,stufe:0};document.body.classList.add('film');mal=null;blase();spiel('win',.9);store()}
+function finale(){daheim=false;heimT=heimweg=0;film={t:0,stufe:0};document.body.classList.add('film');plan=null;schwung=0;spiel('win',.9);store()}
 function filmen(dt){film.t+=dt;const t=film.t;w.blick.y+=((film.stufe<3?-33.2:oben()-1)-w.blick.y)*Math.min(1,dt*(film.stufe<3?2.6:2.3));w.blick.zoom+=((film.stufe<3?1.25:1)-w.blick.zoom)*Math.min(1,dt*2);
  if(film.stufe===0&&t>1.8){film.stufe=1;FB.wach=1;ton('tief',1,.8);quak(380,5)}
  if(film.stufe===1&&t>3.1){film.stufe=2;FB.bruell=1;for(let i=0;i<5;i++)setTimeout(()=>schlag(48+i*6,1.1,.6),i*170);w.ruettel(.8)}
  if(film.stufe===2){w.ruettel(.45);if(R()<.7)w.feuer(-2.6+R()*4,-33.4+R()*1.5,2);if(t>4.3){film.stufe=3;FB.bruell=.3;russ=9;const L=K.laufe([...w.sicht].map(x=>x>.5),pfad[Math.round(s)],4)||[4];pfad=L;s=0;film.v=L.length/2.6;quak(420,6)}}
  if(film.stufe===3){s=Math.min(pfad.length-1,s+dt*film.v);const[x,y]=ort(s-3);if(R()<.8)w.feuer(x,y,2);w.blick.y=Math.max(w.blick.y,Math.min(oben()-1,ort(s)[1]));if(s>=pfad.length-1){film.stufe=4;film.t4=t;schlag(55,1.4,.9);ton('jubel',1);w.ruettel(.7);w.feuer(0,.4,26);w.muenzen(0,.5,60,6);{const g=Math.round(K.einkommen(S)*20);for(let j=0;j<10;j++)w.fliege('m',R()-.5,1,.3+j*.08,()=>{S.gold+=g/10;S.gesamt+=g/10;geld(1)})}FB.bruell=0;store()}}
- if(film.stufe===4){jubel=1;w.blick.y+=(oben()-1-w.blick.y)*Math.min(1,dt*3);if(t-film.t4>2.8&&$('ende').hidden){const m=Math.max(1,Math.round(S.zeit/60));$('etext').textContent=`Und jetzt? Heizt er eure Schmelze. Ab sofort gibt es dreimal so viel Gold.`;$('ende').hidden=false}}}
+ if(film.stufe===4){jubel=1;w.blick.y+=(oben()-1-w.blick.y)*Math.min(1,dt*3);if(t-film.t4>2.8&&$('ende').hidden){const m=Math.max(1,Math.round(S.zeit/60));$('etext').textContent=`Er gehört jetzt zu euch und heizt die Schmelze: dreimal so viel Gold. Dazu bekommt ihr fünf Runen für die Forschung.`;$('ende').hidden=false}}}
 $('weiter').onclick=()=>{$('ende').hidden=true;film=null;pfad=[4];s=0;daheim=true;document.body.classList.remove('film');FB.wach=1;folge=oben()-1;w.blick.zoom=1;spiel('tap');knoepfe()};
-$('neu').onclick=()=>{S=K.neu();fertigN=1;store();location.reload()};
+$('neu').textContent='Zum '+naechsterName();$('neu').onclick=()=>{$('weiter').onclick();blattAuf('berg')};
 
 // ---------- Vormachen ----------
-let lehrt=S.zuege===0,lt=0;const LEHRE=[13,22,23,24];
-function lehre(dt,B){const h=$('hand');if(!lehrt||vor||mal||film||blattArt){h.hidden=true;return}lt=(lt+dt)%3.1;const q=kl((lt-.35)/1.7,0,1)*(LEHRE.length-1),i=Math.floor(q),t=q-i,a=LEHRE[i],b=LEHRE[Math.min(LEHRE.length-1,i+1)],x=w.X(a)+(w.X(b)-w.X(a))*t,y=w.Y(a)+(w.Y(b)-w.Y(a))*t,p=w.schirm(x,y,.2);h.hidden=lt>2.8;h.style.transform=`translate(${p[0]-28}px,${p[1]-10}px)`;h.style.opacity=lt<.2?lt*5:lt>2.5?(2.8-lt)*3.3:1;if(lt<2.8){B.striche.push({w:LEHRE.slice(0,i+1+(t>.6?1:0)),f:0xfff4de,dick:.2,ende:0});for(const j of LEHRE.slice(0,i+1))if(S.d[j])B.huepf.set(j,1)}}
+let lehrt=S.zuege===0,lt=0;const LEHRE=Object.keys(S.d).filter(i=>'ksar'.includes(S.d[i])&&i<9*W).map(i=>K.hin(S,+i,20)).filter(Boolean).sort((a,b)=>a.length-b.length)[0]||[13];
+function lehre(dt,B){const h=$('hand');if(!lehrt||vor||film||blattArt||schieb&&schieb.an){h.hidden=true;return}lt+=dt;const i=LEHRE[LEHRE.length-1];let x,y;if(plan){const r=PL.getBoundingClientRect();x=r.left+r.width*.62;y=r.top+r.height*.6}else{[x,y]=w.schirm(w.X(i),w.Y(i),.2);B.huepf.set(i,1)}const q=Math.abs(Math.sin(lt*3.2));h.hidden=false;h.style.opacity=1;h.style.transform=`translate(${x-28+q*5}px,${y-6+q*12}px)`}
 
 // ---------- Schleife ----------
 let obenT=0,obenSumme=0,vt=1,rt=0,zielR=[180,30],st=8,lz=0;// Wird es dem Gerät zu viel, rechnet es das Bild etwas gröber statt zu ruckeln
 let traege=0,fein=2;function bild(t){requestAnimationFrame(bild);const roh_=(t-lz)/1000||0,dt=Math.min(.05,roh_);lz=t;if(!vor&&roh_<.3){traege=traege*.985+(roh_>.022?1:0)*.015;if(traege>.45&&fein>1.2){fein-=.4;traege=0;w.feiner(Math.min(fein,devicePixelRatio||1))}}zeit+=dt;lauf(dt)}
-function lauf(dt){if(!vor){for(const a of K.betrieb(S,dt,zu)){const auf=w.schirm(0,1.1,0)[1]>135&&!film;if(auf){w.fliege('m',0,.5,0,()=>spiel('pop',1.2,.2));obenSumme+=a.g}geld(1)}if((obenT-=dt)<0&&obenSumme){obenT=.9;text('+'+dez(obenSumme),0,1.1);obenSumme=0}funden(dt);geld();if((vt-=dt)<0){vt=1;for(const m of K.vorarbeit(S)){m.hieb=1;w.hacken(w.X(m.i),w.Y(m.i),sagSchicht(m.i),4)}}if((rt-=dt)<0){rt=.3;const e=K.einkommen(S);setz($('rate'),e?'+'+dez(e)+'/s':'');knoepfe();const r=$('geld').getBoundingClientRect();zielR=[r.left+22,r.top+22]}if((st-=dt)<0){st=8;store()}}schritt(dt);russ-=dt;jubel-=dt;
+function lauf(dt){if(!vor){for(const a of K.betrieb(S,dt,zu)){const auf=w.schirm(0,1.1,0)[1]>135&&!film;if(auf){w.fliege('m',0,.5,0,()=>spiel('pop',1.2,.2));obenSumme+=a.g}geld(1)}if((obenT-=dt)<0&&obenSumme){obenT=.9;text('+'+dez(obenSumme),0,1.1);obenSumme=0}funden(dt);geld();if((vt-=dt)<0){vt=1;for(const e of K.runen(S,zu)){if(e==='d')continue;text(`Etage ${K.ETAGEN.indexOf(e)+1} fertig: +1 Rune`,0,w.Y(e*W)+.9,'mi');spiel('ding',.7);jubel=1;store()}for(const m of K.vorarbeit(S)){m.hieb=1;w.hacken(w.X(m.i),w.Y(m.i),sagSchicht(m.i),4)}}if((rt-=dt)<0){rt=.3;const e=K.einkommen(S);setz($('rate'),e?'+'+dez(e)+'/s':'');knoepfe();const r=$('geld').getBoundingClientRect();zielR=[r.left+22,r.top+22]}if((st-=dt)<0){st=8;store()}}schritt(dt);russ-=dt;jubel-=dt;
  const B={S,goblins:[],minen:[],last:[],funde,striche:[],huepf:new Map(),rot:null,graebt,wach:FB.wach,bruell:FB.bruell};B.zielPx=zielR;
  if(film)filmen(dt);else{
   // Kamera: folgt dem Ziel des letzten Strichs, steht still, solange gemalt wird
-  if(mal){const o=mal.py;if(o>innerHeight-125&&w.blick.y>grenze(-99)){w.blick.y=grenze(w.blick.y-dt*(o-innerHeight+125)*.07);ziehe(mal.px,mal.py)}else if(o<100&&w.blick.y<oben()){w.blick.y=grenze(w.blick.y+dt*5);ziehe(mal.px,mal.py)}}
-  else if(reise){const q=reise;q.t+=dt;if(blattArt==='dorf')w.blick.y+=(dorfY()-w.blick.y)*Math.min(1,dt*7);if(!q.gebaut&&q.t>.25){q.gebaut=true;w.haus(q.haus,q.n,true);schlag(80,.8,.3);ton('holz',1);const z=q.haus==='taverne'?-6:-2.7;for(let j=0;j<10;j++)w.rauch(q.x+(R()-.5)*2,.3+R()*1.4,z+1.6,.28+R()*.2,0xc9ad86);text(q.txt,q.x*.6,2.6,'gr')}
+  if(schwung){w.blick.y=grenze(w.blick.y+schwung*dt);schwung*=Math.exp(-dt*2.6);if(Math.abs(schwung)<.15)schwung=0}
+  else if(reise){const q=reise;q.t+=dt;if(IMDORF[blattArt])w.blick.y+=(dorfY()-w.blick.y)*Math.min(1,dt*7);if(!q.gebaut&&q.t>.25){q.gebaut=true;w.haus(q.haus,q.n,true);schlag(80,.8,.3);ton('holz',1);const z=q.haus==='taverne'?-6:-2.7;for(let j=0;j<10;j++)w.rauch(q.x+(R()-.5)*2,.3+R()*1.4,z+1.6,.28+R()*.2,0xc9ad86);text(q.txt,q.x*.6,2.6,'gr')}
    if(q.tiefe&&q.t>1.7){if(blattArt)blattZu();const z=[0,-13.5,-24.5][q.tiefe];w.blick.y+=(z-w.blick.y)*Math.min(1,dt*3.2);if(!q.da&&q.t>3){q.da=1;text('Neue Tiefe!',0,z+3,'gr');ton('tief',.8);w.ruettel(.35)}if(q.t>4.6){reise=null;folge=grenze(z)}}else if(!q.tiefe&&q.t>1.7)reise=null}
-  else if(blattArt==='dorf')w.blick.y+=(dorfY()-w.blick.y)*Math.min(1,dt*8);
+  else if(IMDORF[blattArt])w.blick.y+=(dorfY()-w.blick.y)*Math.min(1,dt*8);
   else if(!vor){const z=frei&&zielY!=null?zielY:frei?null:folge;if(z!=null)w.blick.y+=(z-w.blick.y)*Math.min(1,dt*(frei?6:3));if(frei&&zielY!=null&&Math.abs(zielY-w.blick.y)<.05)zielY=null}
   else w.blick.y=folge}
  if(schieb)zielY=null;
+ // Umgebaute Etagen: füttern, schlafen, schmieden
+ for(const e in S.um)for(const c of[1,3,5,7]){if(w.sicht[e*W+c]<.5)continue;const a=S.um[e],y=w.Y(e*W)-.47,x=w.X(c),n=+e+c;if(a==='bett')B.goblins.push({x:x+.36,y:y+.24,z:-.62,dreh:0,kipp:1.5,gang:zeit*1.6+c,geht:false,schlag:null,nr:n,zeug:0,s:.74});else if(c%4===3)B.goblins.push({x:x+(a==='werk'?-.42:.4),y,z:-.45,dreh:a==='werk'?.85:-.6,gang:zeit*3+c,geht:false,schlag:.5+.5*Math.sin(zeit*(a==='werk'?6:2.4)+n),nr:n,zeug:a==='werk'?1:0,s:.85})}
+ B.zahm=S.D.drachen>0||S.ende&&!film;
  // Vorarbeiter stehen am Eingang ihrer Etage
- for(const e in S.vor)B.goblins.push({x:.72*(e%2?1:-1),y:w.Y(+e*W)-.47,z:-.35,dreh:e%2?.5:-.5,gang:zeit*2+ +e,geht:false,schlag:null,nr:+e,zeug:S.hacke,chef:1,s:1.12,jubel:Math.sin(zeit*.7+ +e)>.93});
+ for(const e in S.vor)if(!S.um[e])B.goblins.push({x:.72*(e%2?1:-1),y:w.Y(+e*W)-.47,z:-.35,dreh:e%2?.5:-.5,gang:zeit*2+ +e,geht:false,schlag:null,nr:+e,zeug:S.hacke,chef:1,s:1.12,jubel:Math.sin(zeit*.7+ +e)>.93});
  // Striche
  if(akt)B.striche.push({w:akt.weg.slice(Math.max(0,k-1)),f:0xe9a83a,dick:.12,ende:0});for(const r of reihe)B.striche.push({w:r.weg,f:0xe9a83a,dick:.12,ende:0});
- if(mal){B.striche.push({w:mal.weg,f:mal.leer?0xffb12a:0xfff4de,dick:.2,ende:1});for(const e of mal.R.E.flat()){B.huepf.set(e.i,1);if(e.bumm)(B.rot=B.rot||[]).push(...e.bumm)}}blase();lehre(dt,B);
+ planen(dt);if(plan){B.striche.push({w:plan.weg,f:plan.da?0xfff4de:0xffb12a,dick:.2,ende:1});for(const e of plan.R.E.flat()){B.huepf.set(e.i,1);if(e.bumm)(B.rot=B.rot||[]).push(...e.bumm)}}lehre(dt,B);
  // Trupp
  const n=4+S.hacke;for(let j=0;j<n;j++){const J=jitter[j],q=s-j*(akt?.42:.5),[x,y,dx,dy]=ort(q),laeuft=!daheim&&(heimweg||phase==='gehen'&&akt||film&&film.stufe===3)&&q>0||akt&&s<pfad.length-1,vorn=graebt&&j<Math.max(3,n*.5);const eng=q<0?(-q)*.3*(j%2?1:-1):0;const zx=akt&&akt.weg[k]!=null&&graebt?w.X(akt.weg[k])-x:dx;J.d=Math.abs(zx)>.1?Math.sign(zx):J.d;J.r=(J.r||0)+(J.d-(J.r||0))*Math.min(1,dt*10);J.p+=dt*(laeuft?17:jubel>0?12:3+j%3);
   if(daheim&&!film){B.goblins.push({x:-.85-j*.42,y:.07,z:-.75-(j%2)*.35,dreh:.5,gang:J.p,geht:false,schlag:null,nr:j,zeug:S.hacke,russ:russ>0,jubel:jubel>0});continue}
   B.goblins.push({x:kl(x+J.x+kl(eng,-.3,.3),-4.4,4.4),y:y-.47+(dy&&!laeuft?0:0),z:J.z,dreh:laeuft||graebt?J.r:J.r*.45,gang:J.p,geht:laeuft,schlag:vorn?.5+.5*Math.sin(schlagT*Math.PI*4+j*1.3):null,nr:j,zeug:S.hacke,russ:russ>0,jubel:jubel>0&&!graebt})}
  // Betrieb: Hauer an der Ader, ein Träger zwischen Ader und Schacht
  for(const m of S.minen){if(zu.has(m.i))continue;m.hieb=Math.max(0,(m.hieb||0)-dt*4);B.minen.push(m);const x=w.X(m.i),y=w.Y(m.i),froh=m.froh>0,z=zeit*(froh?2:1);
-  for(let j=0;j<Math.min(4,m.l);j++){const q=j%2?1:-1;B.goblins.push({x:x+q*(.38-(j>1?.1:0)),y:y-.47,z:-.55+(j>1?.38:0),dreh:-q*.85,gang:z*4+j*2,geht:false,schlag:.5+.5*Math.sin(z*6.5+m.i+j*1.7),nr:m.i+j,zeug:S.hacke,s:.82})}
+  for(let j=0;j<Math.min(4,m.l);j++){const q=j%2?1:-1;B.goblins.push({x:x+q*(.38-(j>1?.1:0)),y:y-.47,z:-.55+(j>1?.38:0),dreh:-q*.85,gang:z*4+j*2,geht:false,schlag:.5+.5*Math.sin(z*6.5+m.i+j*1.7),nr:m.i+j,zeug:S.hacke,s:.82,kalt:m.kalt>=1})}
   const k='ksar'[m.t],L=m.w;if(m.x>0&&L){const hin=m.x<1,q=(hin?m.x:2-m.x)*(L.length-1),i=Math.min(L.length-1,Math.floor(q)),a=L[i],b=L[Math.min(L.length-1,i+1)],t=q-i,px=w.X(a)+(w.X(b)-w.X(a))*t,py=w.Y(a)+(w.Y(b)-w.Y(a))*t,dx=(w.X(b)-w.X(a))*(hin?1:-1),d=Math.sign(dx);
    B.goblins.push({x:px-d*.2,y:py-.47,z:-.12,dreh:d||.2,gang:zeit*(11+S.lore*2)+m.i,geht:true,schlag:null,nr:m.i+7,zeug:S.hacke,s:.92});const karre=S.lore>0&&d!==0;if(karre)B.last.push({k,x:px+d*.32,y:py-.47,z:-.1,s:hin?.62:0,karre:1});else if(hin)B.last.push({k,x:px,y:py+.42,z:-.1,s:.6})}}
  schilder(dt);
  w.blick.x=0;w.lampe&&w.lampe(...ort(s));w.bild(dt,B)}
-// Schilder liegen im Fels unter der Ader, nie über dem Stollen. Höchstens vier zugleich, die lohnendsten im Bild.
+// Schilder liegen im Fels unter der Ader, nie über dem Stollen. Höchstens eines für einen Goblin und eines für einen Vorarbeiter, das lohnendste im Bild.
 // Hat eine Etage einen Vorarbeiter, macht er das selbst. Sein eigenes Schild hängt über der fertigen Etage
 const tags=new Map();let gut=new Set(),gutT=0;
-function schild(k,bild,name,klick){const e=document.createElement('button');e.className='tag';e.setAttribute('aria-label',name);e.innerHTML='<img alt="" src="'+bild+'"><span></span>';tipp(e,klick);document.body.appendChild(e);const t={e,b:0,p:-1,an:true};tags.set(k,t);return t}
-function schilder(dt){if((gutT-=dt)<0){gutT=.2;const L=[];for(const m of S.minen){const p=K.goblinpreis(m);if(p!=null&&S.gold>=p&&!zu.has(m.i)&&!S.vor[m.i/W|0])L.push([p/K.ERZ[m.t].w,m,p])}
-  L.sort((a,b)=>a[0]-b[0]);gut=new Map();for(const[,m,p]of L){if(gut.size>3)break;const y=w.schirm(0,w.Y(m.i)-.98,0)[1];if(y>84&&y<innerHeight-100)gut.set(m.i,p)}
-  for(const e of K.ETAGEN){const p=K.vorpreis(S,e);if(p!=null&&S.gold>=p&&!S.minen.some(m=>(m.i/W|0)===e&&zu.has(m.i)))gut.set('v'+e,p)}}
- const aus=mal||reise||blattArt||vor||film;for(const[k,t]of tags)if(t.an&&(aus||!gut.has(k))){t.an=false;t.e.hidden=true}if(aus)return;
+function schild(k,bild,name,klick){const e=document.createElement('button');e.className='tag';e.setAttribute('aria-label',name);e.innerHTML='<img alt="" src="'+bild+'"><span></span>';schwebt(e,klick);document.body.appendChild(e);const t={e,b:0,p:-1,an:true};tags.set(k,t);return t}
+function schilder(dt){if((gutT-=dt)<0){gutT=.2;const L=[];for(const m of S.minen){const p=K.goblinpreis(S,m);if(p!=null&&S.gold>=p&&!zu.has(m.i)&&!S.vor[m.i/W|0])L.push([p/K.ERZ[m.t].w,m,p])}
+  L.sort((a,b)=>a[0]-b[0]);gut=new Map();for(const[,m,p]of L){if(gut.size)break;const y=w.schirm(0,w.Y(m.i)-.98,0)[1];if(y>110&&y<innerHeight-100)gut.set(m.i,p)}let chefs=0;
+  for(const e of K.ETAGEN){const p=K.vorpreis(S,e);const y=w.schirm(0,w.Y(e*W)+.98,0)[1];if(!chefs&&p!=null&&S.gold>=p&&y>110&&y<innerHeight-100&&!S.minen.some(m=>(m.i/W|0)===e&&zu.has(m.i))){gut.set('v'+e,p);chefs=1}}}
+ etagen();
+ const aus=plan||reise||blattArt||vor||film;for(const[k,t]of tags)if(t.an&&(aus||!gut.has(k))){t.an=false;t.e.hidden=true}if(aus)return;
  for(const[k,p]of gut){let t=tags.get(k);const chef=typeof k==='string',i=chef?+k.slice(1)*W+K.SCHACHT:k;
   if(!t)t=chef?schild(k,bilder.chef,'Vorarbeiter einstellen',()=>{if(!K.stelleVor(S,i/W|0))return;gutT=0;spiel('ding',.9);quak(200,5);w.rauch(w.X(i),w.Y(i),.2,.3);text('Baut jetzt selbst aus!',0,w.Y(i)+.9,'we');geld();store()}):schild(k,bilder.goblin,'Goblin einstellen',()=>{const m=S.minen.find(m=>m.i===k);if(!m||!K.stelleEin(S,m))return;gutT=0;spiel('pop',.9);quak(320,3);m.hieb=1;m.froh=Math.max(m.froh,3);w.hacken(w.X(k),w.Y(k),sagSchicht(k),8);text('+'+dez(K.abbau(S,m)/m.l)+'/s',w.X(k),w.Y(k)+.6,'we');geld();store()});
   if(!t.an){t.an=true;t.e.hidden=false}if(t.p!==p){t.p=p;t.e.lastChild.textContent=zahl(p);t.b=t.e.offsetWidth/2}
   const[x,y]=w.schirm(w.X(i)+(chef?1.5:0),w.Y(i)+(chef?.98:-.98),0);t.e.style.transform=`translate(${kl(x,t.b+6,innerWidth-t.b-6)-t.b}px,${y-16}px)`}}
-function zurueck(){store();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'}
+// Etagen beschriften und im Kopf zeigen, wie weit der Berg erschlossen ist
+const ES=K.ETAGEN.map((e,n)=>{const b=document.createElement('div');b.className='etage';b.textContent='Etage '+(n+1);b.hidden=true;document.body.appendChild(b);return b}),FO=$('fort');FO.firstChild.innerHTML='<i></i>'.repeat(9);let fortT=0;
+function etagen(){K.ETAGEN.forEach((e,n)=>{const b=ES[n],[x,y]=w.schirm(-1.42,w.Y(e*W)+.92,0),da=!vor&&!film&&!IMDORF[blattArt]&&w.sicht[e*W+K.SCHACHT]>.5&&y>100&&y<innerHeight-90;if(b.hidden===da)b.hidden=!da;if(da)b.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px)`})
+ if((fortT-=1)<0){fortT=15;let f=0;const hier=K.ETAGEN.reduce((a,e,n)=>Math.abs(w.Y(e*W)-w.blick.y)<Math.abs(w.Y(K.ETAGEN[a]*W)-w.blick.y)?n:a,0);K.ETAGEN.forEach((e,n)=>{const da=S.r[e]||S.um[e];if(da)f++;const c=(da?'fertig':K.adern(S,e).length?'halb':'')+(n===hier&&w.blick.y<-1?' hier':'');if(FO.firstChild.children[n].className!==c)FO.firstChild.children[n].className=c});setz(FO.lastChild,S.ende?'Drache geschafft':f+' von 9 Etagen')}}
+tipp(FO,()=>{if(!vor&&!film)blattAuf('leute')});
+function zurueck(){store();vor=true;nichtHier();if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'}
 $('back').onclick=zurueck;if(window.Zurueck)Zurueck.an({tiefe:()=>1,schritt:zurueck});Sound.button($('snd'));
-let verdient=0;function heim(){verdient=S.da?K.weg(S,(Date.now()-S.da)/1000):0;$('weg').hidden=!verdient;if(verdient)$('weg').innerHTML='Deine Goblins haben<br>'+zahl(verdient)+' Gold verdient.'}heim();
+let verdient=0;function heim(){verdient=S.da?K.weg(S,(Date.now()-S.da)/1000):0;$('weg').hidden=!verdient;if(verdient)$('weg').innerHTML='Deine Goblins haben<br>'+zahl(verdient)+' Gold verdient.'}heim();{const b=$('bergname');b.textContent=K.bergname(S.D.berg);if(S.D.berg&&!S.minen.length){const p=$('weg');p.hidden=false;p.textContent=K.BERGE[K.artVon(S.D.berg)].satz}}
 document.addEventListener('visibilitychange',()=>{if(vor)return;if(document.hidden)store();else{const g=S.da?K.weg(S,(Date.now()-S.da)/1000):0;if(g){S.gold+=g;S.gesamt+=g;geld(1);text('+'+zahl(g),0,w.blick.y+2,'gr')}S.da=Date.now()}});
 $('los').onclick=()=>{vor=false;if(verdient){const g=verdient;S.gold+=g;S.gesamt+=g;text('+'+zahl(g),0,w.blick.y+2,'gr');geld(1);store()}document.body.classList.remove('vor');$('start').hidden=true;spiel('tap');quak(280,4);jubel=1;Sound.start&&Sound.start();knoepfe()};
 addEventListener('resize',()=>{w.groesse()});addEventListener('pagehide',()=>{if(!fertigN&&!vor)store()});document.addEventListener('contextmenu',e=>e.preventDefault());
 folge=S.zuege?Math.min(-w.sichtH*.10,w.Y(pfad[pfad.length-1])-w.sichtH*.10):-w.sichtH*.10;w.blick.y=folge;K.wege(S);geld();knoepfe();
 window.Berg={get S(){return S},w,lauf,graben(L){const Q=K.grab(S,L);if(Q){for(const e of Q.E.flat())if(e.ader)zu.add(e.i);reihe.push({weg:L,R:Q});folge=Math.min(-w.sichtH*.10,w.Y(L[L.length-1])-w.sichtH*.10)}return Q},get ruhig(){return!akt&&!reihe.length&&!film},get film(){return film},get daheim(){return daheim},geld,setS(f){f(S);for(const h in stufe)w.haus(h,stufe[h]());knoepfe()}};
+if(hier){const q=hier;vor=false;document.body.classList.remove('vor');$('start').hidden=true;if(verdient){S.gold+=verdient;S.gesamt+=verdient;geld(1)}knoepfe();if(q.b&&q.b!=='umbau')blattAuf(q.b);w.blick.y=q.y;frei=1;addEventListener('pointerdown',()=>{Sound.start&&Sound.start()},{once:true})}
 requestAnimationFrame(t=>{lz=t;bild(t);$('lade').classList.add('weg')});
 // Die nächsten Ausbaustufen der Häuser schon auf dem Startbild bauen, sonst hakt es beim Kauf
-{const L=[];for(let l=S.hacke+2;l<4;l++)L.push(['schmiede',l]);for(let l=S.lore+2;l<4;l++)L.push(['taverne',l]);for(let l=S.schmelze+1;l<4;l++)L.push(['schmelze',l]);const f=()=>{const a=L.shift();if(a){w.vorbau(...a);setTimeout(f,120)}};setTimeout(f,500)}
+{const L=[];for(let l=S.hacke+2;l<4;l++)L.push(['schmiede',l]);for(let l=S.lore+2;l<4;l++)L.push(['taverne',l]);for(let l=S.schmelze+1;l<4;l++)L.push(['schmelze',l]);for(let l=stufe.runen()+1;l<4;l++)L.push(['runen',l]);const f=()=>{const a=L.shift();if(a){w.vorbau(...a);setTimeout(f,120)}};setTimeout(f,500)}
 })();
