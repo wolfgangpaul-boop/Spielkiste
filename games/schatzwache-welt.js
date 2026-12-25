@@ -6,11 +6,12 @@ const U=1/70,UG=.0195,rd=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:tru
 const sz=new T.Scene();sz.background=new T.Color(0x7fb34a);const cam=new T.PerspectiveCamera(27,1,1,140);
 const sonne=new T.DirectionalLight(0xfff0cc,2.5);sonne.position.set(-5,9,6);sz.add(sonne,new T.HemisphereLight(0xe4ecff,0x8f8a60,1.45));
 const KONT=M.konturMat({f:0x1c1018,m:.72,d:.22}),KONT2=M.konturMat({f:0x1c1018,m:.8,d:.25,vc:false});
-const geo=b=>{const g=T.mergeGeometries(b.l);M.kante(g);return T.dicht(g)};
+const geo=b=>{const g=T.mergeGeometries([...b.l,...b.g]);M.kante(g);return T.dicht(g)};
 const netz=(g,o)=>{const m=new T.Mesh(g,M.mat);if(!o)m.add(new T.Mesh(g,KONT));return m};
 const O=new T.Object3D(),FA=new T.Color();
 class Viele{constructor(g,max,o){o=o||{};this.max=max;this.n=0;this.m=new T.InstancedMesh(g,o.mat||M.mat,max);this.m.frustumCulled=false;this.m.setColorAt(0,FA.set(0xffffff));this.m.instanceColor.array.fill(1);if(o.ord)this.m.renderOrder=o.ord;
-  if(o.kont!==false){this.k=new T.InstancedMesh(g,o.kont||KONT,max);this.k.instanceMatrix=this.m.instanceMatrix;this.k.frustumCulled=false;this.k.instanceColor=this.m.instanceColor}sz.add(this.m);if(this.k)sz.add(this.k)}
+  if(o.kont!==false){this.k=new T.InstancedMesh(g,o.kont||KONT,max);this.k.instanceMatrix=this.m.instanceMatrix;this.k.frustumCulled=false;this.k.instanceColor=this.m.instanceColor}this.in(o.in||sz)}
+ in(s){s.add(this.m);if(this.k)s.add(this.k)}
  leer(){this.n=0}
  mat(m,f){if(this.n>=this.max)return;this.m.setMatrixAt(this.n,m);this.m.setColorAt(this.n,Array.isArray(f)?FA.setRGB(f[0],f[1],f[2]):FA.set(f==null?0xffffff:f));this.n++}
  an(x,y,z,s,rx,ry,rz,f){O.position.set(x,y,z);if(s.length)O.scale.set(s[0],s[1],s[2]);else O.scale.setScalar(s);O.rotation.set(rx||0,ry||0,rz||0);O.updateMatrix();this.mat(O.matrix,f)}
@@ -124,12 +125,21 @@ function falle(f,art,x,z){const Y=TYP[f.a],dx=f.x-x,dz=f.z-z,l=Math.hypot(dx,dz)
 function fliege(k,x,y,z,warte,ziel,an){flug.push({k,x,y,z,t:-(warte||0),ziel,an,dx:(R()-.5)*1.4,dz:(R()-.5)*1.2,dy:.8+R()*.8})}
 
 // ---------- Kamera ----------
-let zeit=0,ruettel=0,bw=1,bh=1,dist=20;let PITCH=57*PI/180;const BL=new T.Vector3(0,0,0),ECK=[];for(const x of[-5.45,5.45])for(const z of[-8.1,8.1])ECK.push(new T.Vector3(x,0,z));
+let zeit=0,ruettel=0,bw=1,bh=1,dist=20;let PITCH=57*PI/180;const BL=new T.Vector3(0,0,0),eck=(x,a,b)=>[-x,x].flatMap(q=>[a,b].map(z=>new T.Vector3(q,0,z)));
+// Zwei Sichten: die Karte im Spiel und das Dorf am Start
+const SICHT={karte:{E:eck(5.45,-8.1,8.1),g0:57,g1:74},dorf:{E:eck(5.1,-8.6,7.9),g0:43,g1:48}};let modus='karte';
 const stelle=(d,rx,ry)=>{cam.position.set(BL.x+(rx||0),BL.y+Math.sin(PITCH)*d+(ry||0),BL.z+Math.cos(PITCH)*d);cam.lookAt(BL.x+(rx||0),BL.y+(ry||0),BL.z);cam.updateMatrixWorld()};
-function groesse(oben,unten){oben=oben||64;unten=unten||112;bw=cv.clientWidth||innerWidth;bh=cv.clientHeight||innerHeight;rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.setSize(bw,bh,false);cam.clearViewOffset();cam.aspect=bw/bh;cam.updateProjectionMatrix();
- const mass=()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const e of ECK){P.copy(e).project(cam);a=Math.min(a,P.x);b=Math.max(b,P.x);c=Math.min(c,-P.y);d=Math.max(d,-P.y)}return[(b-a)/2*bw,(d-c)/2*bh,((c+d)/2+1)/2*bh]};
+function groesse(oben,unten){oben=oben||64;unten=unten||112;const N=SICHT[modus];bw=cv.clientWidth||innerWidth;bh=cv.clientHeight||innerHeight;rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.setSize(bw,bh,false);cam.clearViewOffset();cam.aspect=bw/bh;cam.updateProjectionMatrix();BL.set(0,0,0);
+ const mass=()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const e of N.E){P.copy(e).project(cam);a=Math.min(a,P.x);b=Math.max(b,P.x);c=Math.min(c,-P.y);d=Math.max(d,-P.y)}return[(b-a)/2*bw,(d-c)/2*bh,((c+d)/2+1)/2*bh]};
  // Auf hohen Handys schaut die Kamera steiler, damit die Karte die Höhe nutzt
- let q;for(let g=57;g<=74;g+=1){PITCH=g*PI/180;let u=6,o=110;for(let i=0;i<24;i++){const m=(u+o)/2;stelle(m);q=mass();if(q[0]>bw||q[1]>bh-oben-unten)u=m;else o=m}dist=o;stelle(dist);q=mass();if(q[1]>bh-oben-unten-24)break}cam.setViewOffset(bw,bh,0,q[2]-(oben+(bh-oben-unten)/2),bw,bh);M.strich.value.set(2.9/bw,2.9/bh)}
+ let q;for(let g=N.g0;g<=N.g1;g+=1){PITCH=g*PI/180;let u=6,o=110;for(let i=0;i<24;i++){const m=(u+o)/2;stelle(m);q=mass();if(q[0]>bw||q[1]>bh-oben-unten)u=m;else o=m}dist=o;stelle(dist);q=mass();if(q[1]>bh-oben-unten-24)break}cam.setViewOffset(bw,bh,0,q[2]-(oben+(bh-oben-unten)/2),bw,bh);M.strich.value.set(2.9/bw,2.9/bh)}
+// ---------- Dorf ----------
+let dorf=null,fahrt=9,blick=-1,blickT=0,na=0;const BZ_=new T.Vector3();
+function sicht(n){if(modus===n)return;modus=n;if(n==='dorf'&&!dorf)dorf=SchatzDorf({geo,netz,Viele,DK,U,scheibe,turmNetz,KONT,haufenG:TT[2].geometry,truhenG:TT.map(t=>t.geometry)});const z=n==='dorf'?dorf.sz:sz;for(const L of[V,GT])for(const k in L)L[k].in(z);teile=[];BL.set(0,0,0)}
+const DH={wolke,get neuT(){return neuT},goblin:g=>goblin(g)};
+// D: st (Stufen der Häuser), erf, tuerme [[a,w]], siege, rang. Die Kamera fährt am Anfang langsam aus dem Gold heraus
+function dorfbild(dt,D){zeit+=dt;fahrt+=dt;const f=kl(fahrt/4.6,0,1),e=ruhig?1:f*f*(3-2*f);blickT=Math.max(0,blickT-dt);na+=((blickT>0?1:0)-na)*Math.min(1,dt*4);if(blickT>0)BZ_.set(dorf.ort(blick)[0]*.8,.6,dorf.ort(blick)[2]*.9);BL.set(BZ_.x*na,mix(.6*(1-e),BZ_.y,na),mix(-4.200*(1-e),BZ_.z,na));if(!ruhig)BL.x+=Math.sin(zeit*.22)*.12;ruettel=Math.max(0,ruettel-dt*1.5);stelle(dist*mix(mix(.36,1,e),.6,na),0,Math.sin(zeit*47)*ruettel*ruettel*.6);
+ for(const k in V)V[k].leer();for(const k in GT)GT[k].leer();dorf.bild(dt,D,DH);teilchen(dt);for(const k in V)V[k].fertig();for(const k in GT)GT[k].fertig();rd.render(dorf.sz,cam)}
 const ST=new T.Raycaster(),MV=new T.Vector2(),EB=new T.Plane(new T.Vector3(0,1,0),0);
 function feld(px,py){MV.set(px/bw*2-1,1-py/bh*2);ST.setFromCamera(MV,cam);const p=ST.ray.intersectPlane(EB,new T.Vector3());return p&&{x:p.x,z:p.z}}
 const schirm=(x,y,z)=>{P.set(x,y,z).project(cam);return[(P.x+1)/2*bw,(1-P.y)/2*bh]};
@@ -138,6 +148,8 @@ function turmBei(px,py,S){let b=null,bd=Math.max(27,schirm(.62,0,0)[0]-schirm(0,
 const zielpunkt=z=>{MV.set(z[0]/bw*2-1,1-z[1]/bh*2);ST.setFromCamera(MV,cam);return ST.ray.at(dist*.62,new T.Vector3())};
 
 // ---------- Ein Bild ----------
+function teilchen(dt){teile=teile.filter(p=>(p.t+=dt)<p.l);for(const p of teile){const b=p.b||0,q=p.t/p.l;if(b){const e=Math.exp(-b*dt);p.vx*=e;p.vz*=e;p.vy*=e}p.vy-=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.g&&p.y<.05){p.y=.05;p.vy*=-.35;p.vx*=.6;p.vz*=.6}p.rx+=p.w*dt;p.rz+=p.w*.7*dt;
+  if(p.k==='w'){const s=p.s*Math.sin(Math.min(1,q*2.6)*PI/2)*(q>.55?1-(q-.55)/.45:1);let f=p.f;if(p.feuer)for(const[a,c]of FEU)if(q>=a)f=c;if(s>.01)V.wolke.an(p.x,p.y,p.z,s,0,p.rx,0,f)}else if(p.k==='b')V.brocken.an(p.x,p.y,p.z,p.s*kl((1-q)*4,0,1),p.rx,0,p.rz,p.f);else if(p.k==='s')V.splitter.an(p.x,p.y,p.z,p.s*kl((1-q)*3,0,1),p.rx,0,p.rz,p.f);else if(p.k==='m')V.muenze.an(p.x,p.y,p.z,p.s,p.rx,p.rz,0);else V.b2.an(p.x,p.y,p.z,p.s*(1-q),p.rx,0,p.rz,p.f)}}
 let deckel=0,haufen=1;
 function bild(dt,S,B){zeit+=dt;ruettel=Math.max(0,ruettel-dt*1.5);const rw=ruhig?0:ruettel*ruettel*1.3;stelle(dist*(B.zoom||1),Math.sin(zeit*61)*rw,Math.sin(zeit*47)*rw);
  for(const k in V)V[k].leer();for(const k in GT)GT[k].leer();schatten.leer();
@@ -156,9 +168,7 @@ function bild(dt,S,B){zeit+=dt;ruettel=Math.max(0,ruettel-dt*1.5);const rw=ruhig
  for(const k of S.K){if(k.t<0)continue;const t=k.t/k.d,m=k.a==='moerser',x=mix(k.x0,k.x,t),z=mix(k.z0,k.z,t);if(k.a==='bogen'){const y=mix(1.25,.5,t),d=Math.atan2(k.x-k.x0,k.z-k.z0);O.rotation.set(.35*(t+.3),d,0,'YXZ');O.position.set(x,y,z);O.scale.setScalar(.012*(1+k.l*.12));O.updateMatrix();O.rotation.order='XYZ';V.pfeil.mat(O.matrix)}
   else if(k.fass){const y=mix(5.500,.3,t*t);V.fass.an(k.x+(1-t)*.8,y,k.z+(1-t)*.6,.027,t*5,0,t*3);schatten.an(k.x,.02,k.z,.2+.35*t)}
   else{const y=mix(.95,.1,t)+Math.sin(t*PI)*(m?4:1.1);V.kugel.an(x,y,z,.0112*(m?1.5:1)*(1+k.l*.14));schatten.an(x,.02,z,.17);if(R()<.7)neuT({k:'w',x,y,z,s:.07+R()*.05,f:0xcfc6c0,l:.25})}}
- // Teilchen
- teile=teile.filter(p=>(p.t+=dt)<p.l);for(const p of teile){const b=p.b||0,q=p.t/p.l;if(b){const e=Math.exp(-b*dt);p.vx*=e;p.vz*=e;p.vy*=e}p.vy-=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.g&&p.y<.05){p.y=.05;p.vy*=-.35;p.vx*=.6;p.vz*=.6}p.rx+=p.w*dt;p.rz+=p.w*.7*dt;
-  if(p.k==='w'){const s=p.s*Math.sin(Math.min(1,q*2.6)*PI/2)*(q>.55?1-(q-.55)/.45:1);let f=p.f;if(p.feuer)for(const[a,c]of FEU)if(q>=a)f=c;if(s>.01)V.wolke.an(p.x,p.y,p.z,s,0,p.rx,0,f)}else if(p.k==='b')V.brocken.an(p.x,p.y,p.z,p.s*kl((1-q)*4,0,1),p.rx,0,p.rz,p.f);else if(p.k==='s')V.splitter.an(p.x,p.y,p.z,p.s*kl((1-q)*3,0,1),p.rx,0,p.rz,p.f);else if(p.k==='m')V.muenze.an(p.x,p.y,p.z,p.s,p.rx,p.rz,0);else V.b2.an(p.x,p.y,p.z,p.s*(1-q),p.rx,0,p.rz,p.f)}
+ teilchen(dt);
  frost=frost.filter(f=>(f.t+=dt)<.42);for(const f of frost){const q=f.t/.42;V.frost.an(f.x,.03,f.z,f.r*Math.sin(Math.min(1,q*1.6)*PI/2)*(q>.6?1-(q-.6)*.5:1),0,0,0,q>.5?0x9ec88a:0xffffff)}
  blitze=blitze.filter(b=>(b.t+=dt)<.17);for(const b of blitze){if(b.t<0)continue;let v=b.a;const d=.2*(1-b.t/.2);for(let i=1;i<=b.n;i++){const t=i/b.n,e=i<b.n?.26:0,w=[mix(b.a[0],b.b[0],t)+(R()-.5)*e,mix(b.a[1],b.b[1],t)+(R()-.5)*e,mix(b.a[2],b.b[2],t)+(R()-.5)*e];const l=Math.hypot(w[0]-v[0],w[1]-v[1],w[2]-v[2])||.01;O.position.set((v[0]+w[0])/2,(v[1]+w[1])/2,(v[2]+w[2])/2);O.rotation.set(0,0,0);O.up.set(0,1,0);O.lookAt(w[0],w[1],w[2]);O.scale.set(d*.8,d*.8,l+.05);O.updateMatrix();V.b1.mat(O.matrix);O.scale.set(d*.34,d*.34,l+.07);O.updateMatrix();V.b2.mat(O.matrix)}}
  flug=flug.filter(f=>{f.t+=dt;if(f.t<0){(f.k==='m'?V.muenze:GT.sack).an(f.x,f.y,f.z,f.k==='m'?.14:UG,0,zeit*4,0);return true}const D=.55,t=f.t/D;if(t>=1){f.an&&f.an();return false}const z=Array.isArray(f.ziel)?zielpunkt(f.ziel):{x:K.TRUHE.x,y:.9,z:K.TRUHE.z},e=t*t*(3-2*t),b=Math.sin(t*PI);const x=mix(f.x,z.x,e)+f.dx*b,y=mix(f.y,z.y,e)+f.dy*b,zz=mix(f.z,z.z,e)+f.dz*b;if(f.k==='m')V.muenze.an(x,y,zz,.17,0,zeit*12+f.dx*9,0);else GT.sack.an(x,y,zz,UG*1.15,0,t*7,0);return true});
@@ -173,7 +183,8 @@ function fotos(){const F_={};for(const a in A.TURM)F_[a]=[[0,0,0],[1,0,0],[3,0,0
  const kopf=k=>foto([[geo(A.TEIL[k])]],-.25,1.45);F_.goblin=kopf('kopf0');F_.flitz=kopf('kopf1');F_.panzer=kopf('kopf2');F_.schamane=kopf('kopf4');F_.karren=foto([[geo(A.TEIL.karren)]],-.7);F_.boss=kopf('kopf3');F_.bombe=foto([[geo(A.TEIL.bombe)]],0);return F_}
 // Alles einmal winzig zeichnen, solange der Vorhang zu ist: sonst ruckelt es beim ersten Blitz oder ersten Treffer
 function aufwaermen(){for(const L of[V,GT])for(const k in L){L[k].leer();L[k].an(0,-9,0,.001);L[k].fertig()}schatten.leer();schatten.an(0,-9,0,.001);schatten.fertig();const s=reichM.visible;reichM.visible=kreis.visible=true;const N=[];for(const a in A.TURM){const n=turmNetz(a,NW);n.g.scale.setScalar(1e-4);sz.add(n.g);N.push(n.g)}for(const o of sz.children)o.userData.fc=o.frustumCulled,o.frustumCulled=false;rd.render(sz,cam);for(const o of sz.children)o.frustumCulled=o.userData.fc;for(const g of N)sz.remove(g);reichM.visible=kreis.visible=s}
-return{land,bild,aufwaermen,groesse,feld,schirm,turmBei,fotos,bumm,blitz,eisstoss,falle,fliege,wolke,brocken,truheHupf(){deckel=1},ruck(i,v){const n=TU.get(i);if(n)n.ruck=v||1},kopfhoehe:i=>TU.has(i)?TU.get(i).h*U:0,feuer,heilung,
+function hausfotos(){return SchatzDorf.HAUS.map((h,i)=>foto([[geo(h([1,1,0,3][i]))]],-.35))}
+return{land,bild,dorfbild,sicht,hausfotos,fahre(){fahrt=0},fahrt:()=>fahrt,dorfneu(i){dorf.neu(i);const o=dorf.ort(i);for(let k=0;k<14;k++)neuT({k:'m',x:o[0],y:1.6,z:o[2]+.4,vx:(R()-.5)*6,vy:4+R()*5,vz:R()*4,s:.12,l:1.1+R()*.6,g:13})},goldregen(){for(let i=0;i<40;i++)neuT({k:'m',x:(R()-.5)*3,y:4+R()*5,z:-3.800+R()*1.200,vx:0,vy:-1,vz:0,s:.13,l:2.500+R(),g:6})},blicke(i,t){blick=i;blickT=t||2},hausort:i=>{const o=dorf.ort(i);return schirm(o[0],i<4?o[1]:1,o[2])},hausfuss:i=>{const o=dorf.ort(i);return schirm(o[0],0,o[2]+[1.4,1.4,1.3,1.500,.5][i])},aufwaermen,groesse,feld,schirm,turmBei,fotos,bumm,blitz,eisstoss,falle,fliege,wolke,brocken,truheHupf(){deckel=1},ruck(i,v){const n=TU.get(i);if(n)n.ruck=v||1},kopfhoehe:i=>TU.has(i)?TU.get(i).h*U:0,feuer,heilung,
  muendung(i){const n=TU.get(i);if(!n)return[0,1,0];const l={kanone:.85,drache:.62,moerser:.3}[n.a]||.6;return[n.x+Math.sin(n.w)*l,n.h*U+(n.a==='moerser'?.75:.45),n.z+Math.cos(n.w)*l]},
  muenzregen(x,z,n){for(let i=0;i<n;i++)neuT({k:'m',x:x+(R()-.5)*.5,y:.8,z:z+(R()-.5)*.5,vx:(R()-.5)*7,vy:5+R()*7,vz:(R()-.5)*7,s:.12+R()*.05,l:1.3+R()*.9,g:13})},ruettel(v){ruettel=Math.max(ruettel,v)},leeren(){for(const n of TU.values())sz.remove(n.g);TU.clear();leichen=[];teile=[];flug=[];blitze=[]},rd,cam,sz};
 };

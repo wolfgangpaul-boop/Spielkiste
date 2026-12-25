@@ -104,8 +104,6 @@ const ST=[.108,.0155,1.35],staerke=(w,h)=>(1+ST[0]*w+ST[1]*w*w)*(1+.3*h),PAUSE=9
 
 // ---------- Spielstand ----------
 function neu(h,f){const B=bonusse(f),N=10+(B.saecke||0);return{h:h||0,B,N,zeit:0,gold:170+(B.gold||0),schatz:N,weg:0,welle:0,frist:null,offen:false,plan:[],T:[],F:[],K:[],fass:1,fassN:1+(B.fassN||0),E:[],nr:0,tnr:1,aus:0,tot:0,lehre:{}}}
-// Mitten im Spiel erforscht: gilt sofort, nur das Startgold erst beim nächsten Mal
-function erforscht(S,f){const N=S.N;S.B=bonusse(f);S.N=10+(S.B.saecke||0);S.schatz+=S.N-N;S.fassN=1+(S.B.fassN||0);rechne(S)}
 const kopie=S=>({v:3,k:KA,h:S.h,gold:S.gold,weg:S.weg,welle:S.welle,tot:S.tot,zeit:S.zeit,T:S.T.map(t=>({a:t.a,x:t.x,z:t.z,w:t.w.slice(),wert:t.wert,ziel:t.ziel}))});
 function laden(k,f){const S=neu(k.h,f);S.gold=k.gold;S.weg=k.weg;S.schatz=S.N-k.weg;S.welle=k.welle;S.tot=k.tot;S.zeit=k.zeit;for(const t of k.T){const n=turm(S,t.a,t.x,t.z);n.w=t.w.slice();n.wert=t.wert;n.ziel=t.ziel||'vorn';S.T.push(n)}rechne(S);if(S.T.length)S.frist=6;return S}
 const turm=(S,a,x,z)=>({id:S.tnr++,a,x,z,w:[0,0,0],wert:TURM[a].preis,lad:.25,winkel:0,taub:0,ziel:'vorn',tat:0,seit:-99});
@@ -166,6 +164,6 @@ function schritt(S,dt){if(S.aus)return;S.zeit+=dt;S.fass=Math.min(S.fassN,S.fass
   else if(k.W.um){umkreis(S,k.x,k.z,k.W.um,k.W.sch,'kanone',k.W,k.von);S.E.push({t:'einschlag',x:k.x,z:k.z,r:k.W.um,m:k.a==='moerser'})}else if(k.f&&!k.f.tot){treffe(S,k.f,k.W.sch,'bogen',k.x0,k.z0,k.W,k.von);S.E.push({t:'pfeil',x:k.x,z:k.z,a:k.f.a})}}
  S.K=S.K.filter(k=>!k.aus);S.F=S.F.filter(f=>!f.tot);
  if(S.weg>=S.N){S.aus=-1;S.E.push({t:'verloren'})}else if(S.welle>=WELLE.length&&!S.plan.length&&!S.F.length&&!S.offen){S.aus=1;S.E.push({t:'gewonnen'})}}
-G.TDKern={ST,KARTEN,karte,get KA(){return KA},get WEGE(){return WEGE},get TRUHE(){return TRUHE},get HINDER(){return HINDER},lang,spuren,FELD,ABSTAND,ENG,ort,wegAb,frei,einrasten,TURM,STUFEN,ERF,satz,ZIELE,ZNAME,FORSCHUNG,TURMPUNKTE,erforscht,rang,rangAb,erfWelle,ART,WELLE,PAUSE,FASS,neu,kopie,laden,baue,finde,sperre,kostet,steigere,verkaufe,erloes,werte,rufe,bonus,wirf,wecke,schritt};
+G.TDKern={ST,KARTEN,karte,get KA(){return KA},get WEGE(){return WEGE},get TRUHE(){return TRUHE},get HINDER(){return HINDER},lang,spuren,FELD,ABSTAND,ENG,ort,wegAb,frei,einrasten,TURM,STUFEN,ERF,satz,ZIELE,ZNAME,FORSCHUNG,TURMPUNKTE,rang,rangAb,erfWelle,ART,WELLE,PAUSE,FASS,neu,kopie,laden,baue,finde,sperre,kostet,steigere,verkaufe,erloes,werte,rufe,bonus,wirf,wecke,schritt};
 if(typeof module!=='undefined')module.exports=G.TDKern;
 })(typeof window!=='undefined'?window:globalThis);
