@@ -40,15 +40,17 @@ const BAU=[
  {id:'garten',d:1800,p:1200,lv:9,n:'Vorgarten',was:'Pilze, Blumen, Efeu. Die Leute zahlen mehr.',trink:10},
  {id:'katze',d:4,p:1600,lv:10,n:'Katze',was:'Alle wollen die Katze sehen und zahlen mehr.',trink:15},
  {id:'turm',d:2700,p:2200,lv:10,n:'Hexenturm',was:'Den sieht man weit. Es hängt immer ein Auftrag mehr am Aushang.'}];
+// Zum Hinstellen: p = Münzen, w und d = Platz am Boden. Jede neue Art bringt ein Prozent mehr von den Leuten.
+const DEKO=[{id:'zaun',n:'Zaun',p:8,lv:3,w:30,d:8},{id:'blumen',n:'Blumenbeet',p:15,lv:3,w:26,d:16},{id:'kuerbis',n:'Kürbislicht',p:30,lv:3,w:20,d:18},{id:'laterne',n:'Laterne',p:40,lv:4,w:14,d:12},{id:'bank',n:'Bank',p:60,lv:4,w:34,d:18},{id:'pilz',n:'Riesenpilz',p:90,lv:5,w:26,d:22},{id:'scheuche',n:'Vogelscheuche',p:130,lv:6,w:26,d:14},{id:'kugel',n:'Hexenkugel',p:200,lv:7,w:26,d:24},{id:'brunnen',n:'Brunnen',p:350,lv:8,w:38,d:34},{id:'statue',n:'Froschkönig',p:600,lv:9,w:32,d:28}];
 const hat=(s,id)=>s.bau.includes(id),imBau=(s,id)=>s.werk.find(w=>w.id===id);
 // Zuerst das, was neue Rezepte bringt. Nie mehr als drei Schilder zugleich.
 const wichtig=b=>b.id==='aushang'?2:b.gibt&&!b.id.endsWith('2')?1:0,angebot=s=>BAU.filter(b=>!hat(s,b.id)&&!imBau(s,b.id)&&s.lv>=b.lv).sort((a,b)=>wichtig(b)-wichtig(a)).slice(0,3);
-const trink=s=>BAU.reduce((n,b)=>n+(b.trink&&hat(s,b.id)?b.trink:0),0);
+const trink=s=>BAU.reduce((n,b)=>n+(b.trink&&hat(s,b.id)?b.trink:0),new Set((s.deko||[]).map(d=>d.k)).size);
 // Truhe: alles zusammen darf nicht mehr als platz sein
 const platz=(s,n=s.tr)=>40+20*n,truhePreis=s=>Math.round(12*Math.pow(1.7,s.tr))*5,menge=s=>Object.values(s.n).reduce((a,b)=>a+b,0),voll=s=>menge(s)>=platz(s),erloes=(k,n)=>Math.floor(n*(KRAUT[k]?KRAUT[k].v:WARE[k].m*.6)+1e-6);
-const neu=()=>({v:2,lv:1,x:0,geld:0,lief:0,saat:'klee',bau:[],werk:[],tr:0,n:{},kennt:{},freund:[],beet:Array(12).fill(null),kessel:{q:[],f:[]},ofen:{q:[],f:[]},tier:{},gast:[null,null],wann:[0,0],auf:[],merk:0,letzt:''});
+const neu=()=>({v:2,lv:1,x:0,geld:0,lief:0,saat:'klee',bau:[],werk:[],tr:0,n:{},kennt:{},freund:[],beet:Array(12).fill(null),kessel:{q:[],f:[]},ofen:{q:[],f:[]},tier:{},gast:[null,null],wann:[0,0],auf:[],merk:0,letzt:'',ort:{},deko:[]});
 // Alte Stände weiterführen: Stufe und Bauten bleiben, zu viele Kräuter werden Münzen
-const heb=s=>{if(!s||(s.v!==1&&s.v!==2))return neu();if(s.v===2)return s;s=Object.assign(neu(),s,{v:2,x:grenze(s.lv),gast:s.gast.slice(0,2),wann:[0,0]});if(s.lv>1&&!hat(s,'aushang'))s.bau.push('aushang');for(const k in s.n)if(s.n[k]>12&&KRAUT[k]){s.geld+=erloes(k,s.n[k]-12);s.n[k]=12}while(menge(s)>platz(s)-10)s.tr++;for(const k in WARE)if(kann(s,k))s.kennt[k]=1;return s};
+const heb=s=>{if(!s||(s.v!==1&&s.v!==2))return neu();if(s.v===2){s.ort=s.ort||{};s.deko=(s.deko||[]).filter(d=>DEKO.some(q=>q.id===d.k));return s}s=Object.assign(neu(),s,{v:2,x:grenze(s.lv),gast:s.gast.slice(0,2),wann:[0,0]});if(s.lv>1&&!hat(s,'aushang'))s.bau.push('aushang');for(const k in s.n)if(s.n[k]>12&&KRAUT[k]){s.geld+=erloes(k,s.n[k]-12);s.n[k]=12}while(menge(s)>platz(s)-10)s.tr++;for(const k in WARE)if(kann(s,k))s.kennt[k]=1;return s};
 const beete=s=>3+3*(hat(s,'b2')+hat(s,'b3')+hat(s,'b4')),offen=(s,w)=>w==='kessel'||(w==='ofen'?hat(s,'ofen'):hat(s,w+'1'));
 // Darf man es schon herstellen, mit allem, was dazu gehört?
 const kann=(s,k)=>KRAUT[k]?s.lv>=KRAUT[k].lv:s.lv>=WARE[k].lv&&offen(s,WARE[k].wo)&&Object.keys(WARE[k].z).every(q=>kann(s,q));
@@ -71,5 +73,5 @@ const zahlt=(w,s)=>{let m=0,a=0;for(const k in w){m+=w[k]*(KRAUT[k]?KRAUT[k].v*4
 const fehlt=s=>{const v={...s.n},o={};for(const w of['kessel','ofen']){for(const q of s[w].q)v[q.k]=(v[q.k]||0)+1;for(const k of s[w].f)v[k]=(v[k]||0)+1}for(const k in s.tier)if(s.tier[k]){const q=k.startsWith('frosch')?'schleim':'ei';v[q]=(v[q]||0)+1}for(const b of s.beet)if(b)v[b.k]=(v[b.k]||0)+2;
  const geh=(k,n)=>{const d=Math.min(n,v[k]||0);v[k]=(v[k]||0)-d;n-=d;if(n<=0)return;o[k]=(o[k]||0)+n;if(WARE[k])for(const q in WARE[k].z)geh(q,WARE[k].z[q]*n)};for(const g of[...s.gast,s.auf[s.merk]])if(g&&g.w)for(const k in g.w)geh(k,g.w[k]);return o};
 const nurZutat=k=>k==='schleim'||k==='ei';
-root.HofKern={nurZutat,KRAUT,WARE,BAU,PLAETZE,stufe,grenze,hat,imBau,angebot,trink,platz,truhePreis,menge,voll,erloes,neu,heb,dauer,zettel,auftrag,zahlt,beete,offen,kann,reicht,nimm,gib,reif,uhr,brau,wunsch,lohn,fehlt};
+root.HofKern={DEKO,nurZutat,KRAUT,WARE,BAU,PLAETZE,stufe,grenze,hat,imBau,angebot,trink,platz,truhePreis,menge,voll,erloes,neu,heb,dauer,zettel,auftrag,zahlt,beete,offen,kann,reicht,nimm,gib,reif,uhr,brau,wunsch,lohn,fehlt};
 })(typeof window!=='undefined'?window:globalThis);
