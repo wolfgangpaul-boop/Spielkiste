@@ -414,6 +414,9 @@ const GAMES=[
  {id:'igel',name:'Igelschleuder',unit:n=>n+' Level',
   text:'Schieß die Igel mit der Schleuder auf die Türme, bis kein Waschbär mehr übrig ist.',
   art:''},
+ {id:'armeen',name:'Zwei Burgen',unit:n=>n===1?'1 Schlacht':n+' Schlachten',cat:'geschick',
+  text:'Speere schlagen Reiter, Reiter schlagen Bogen, Bogen schlagen Speere. Stürm die rote Burg!',
+  art:''},
  {id:'turmsturz',name:'Turmsturz',cat:'geschick',unit:n=>n+' Level',
   text:'Spann das Katapult und schieß auf die Burg, bis alle Fahnen gefallen sind.',
   art:''},
@@ -489,9 +492,9 @@ function podium(g){if(g.ohneListe)return'';const rows=Object.values(profiles).ma
  return`<span class="podium"><em>${esc(g.name)}</em>${rows.map((r,i)=>`<span class="pr"><i class="m${i}">${i+1}</i>${av(r.p)}<b>${esc(r.p.name)}</b><span>${esc(g.unit(r.s))}</span></span>`).join('')}</span>`}
 // Startseite in drei Regalen nach Art der Spiele (Wolfgang 23.12.2026), Spiele in Arbeit hinten im Regal. Neue Spiele: im GAMES-Eintrag cat:'denken'|'geschick'|'ruhe' setzen.
 const GROUPS=[{id:'geschick',name:'Geschick',sub:'Zielen, treffen, flink sein'},{id:'denken',name:'Knobeln',sub:'In Ruhe nachdenken'},{id:'ruhe',name:'Gemütlich',sub:'Malen, puzzeln, aufbauen'}];
-const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',park:'ruhe',origami:'ruhe',happs:'geschick',wortschatz:'denken',zahlen:'denken',schach:'denken',golf:'geschick',minigolf:'geschick',turmsturz:'geschick'};
+const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',park:'ruhe',origami:'ruhe',happs:'geschick',wortschatz:'denken',zahlen:'denken',schach:'denken',golf:'geschick',minigolf:'geschick',turmsturz:'geschick',armeen:'geschick'};
 // Reihenfolge im Regal: Bekanntes und Leichtes zuerst. Spiele in Arbeit (WIP) stehen hinten im Regal, bleiben aber spielbar. ohneListe = noch keine Bestenliste.
-const ORDER=['bloecke','steine','perlen','flipper','igel','turmsturz','minigolf','golf','laternen','happs','schach','sudoku','zahlen','wortgarten','wortschatz','farben','pfeile','murmeln','puzzle','malen','origami','park','bienen3d','hafen3d'];
+const ORDER=['bloecke','steine','perlen','flipper','igel','turmsturz','armeen','minigolf','golf','laternen','happs','schach','sudoku','zahlen','wortgarten','wortschatz','farben','pfeile','murmeln','puzzle','malen','origami','park','bienen3d','hafen3d'];
 const WIP=new Set();
 // Ohne Eintrag: am Namen erkennen, sonst Gemütlich, damit kein Spiel verschwindet.
 const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball|golf/i.test(g.name+g.id)?'geschick':'ruhe');
@@ -657,7 +660,7 @@ function mount(id){
 }
 // Querspiele: Hält man das Handy hochkant, liegt der Rahmen um 90 Grad gedreht. So spielt man quer, auch wenn sich
 // das iPhone nicht mitdreht (abgelegte App, Ausrichtungssperre). Dreht es sich doch, steht der Rahmen gerade.
-const QUER=new Set(['igel']);
+const QUER=new Set(['igel','armeen']);
 function querformat(){
  const q=!!play&&QUER.has(play.dataset.id);document.documentElement.toggleAttribute('data-quer',q);if(window.Hochkant)Hochkant.pruefe();
  if(!q)return;
