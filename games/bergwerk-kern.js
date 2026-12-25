@@ -97,11 +97,12 @@ function betrieb(S,dt,zu){const A=[];S.zeit+=dt;for(const m of S.minen){if(zu&&z
   if(m.x===0){if(m.p>=a*1.2){m.last=Math.min(m.p,a*PACK);m.p-=m.last;m.x=1e-6}}else{const alt=m.x;m.x+=v*dt;if(alt<1&&m.x>=1){S.gold+=m.last;S.gesamt+=m.last;A.push({m,g:m.last});m.last=0}if(m.x>=2)m.x=0}}return A}
 const gprei=(S,m)=>rund(ERZ[m.t].p*C(S)*Math.pow(1.9,m.l-1)),goblinpreis=(S,m)=>m.l>=platz(S)?null:gprei(S,m);
 function stelleEin(S,m){const p=goblinpreis(S,m);if(p==null||S.gold<p)return false;S.gold-=p;m.l++;m.kalt=0;return true}
-// Vorarbeiter: Ist eine Etage ganz erschlossen, stellt er dort selbst Goblins ein, sobald sie im Vergleich zum Verdienst billig sind
+// Vorarbeiter: Ist eine Etage ganz erschlossen, holt er dort nach und nach selbst Goblins dazu. Er rührt das Gold des Spielers nie an, sein Topf füllt sich im Takt der Etage
 const VOR=[90,2500,40000],adern=(S,e)=>S.minen.filter(m=>(m.i/W|0)===e),fehlt=(S,e)=>{let n=0;for(let c=0;c<W;c++)if('ksar'.includes(S.d[e*W+c]||'-'))n++;return n};
 const vorpreis=(S,e)=>S.vor[e]||fehlt(S,e)||!adern(S,e).length?null:rund(VOR[Math.min(2,schicht(e))]*C(S)*(hat(S,'m3')?.5:1));
 function stelleVor(S,e){const p=vorpreis(S,e);if(p==null||S.gold<p)return false;S.gold-=p;S.vor[e]=1;return true}
-function vorarbeit(S){const g=einkommen(S),A=[];for(const e of ETAGEN){if(!S.vor[e])continue;const m=adern(S,e).filter(m=>m.l<platz(S)).sort((a,b)=>gprei(S,a)/ERZ[a.t].w-gprei(S,b)/ERZ[b.t].w)[0];if(m&&gprei(S,m)<=g*8&&gprei(S,m)<=S.gold*.5&&stelleEin(S,m))A.push(m)}return A}
+function vorarbeit(S,dt){const A=[];S.topf=S.topf||{};for(const e of ETAGEN){if(!S.vor[e])continue;const L=adern(S,e),m=L.filter(m=>m.l<platz(S)).sort((a,b)=>gprei(S,a)/ERZ[a.t].w-gprei(S,b)/ERZ[b.t].w)[0];if(!m){S.topf[e]=0;continue}
+ const p=gprei(S,m);S.topf[e]=Math.min(p,(S.topf[e]||0)+L.reduce((s,m)=>s+abbau(S,m),0)*(dt||1));if(S.topf[e]>=p){S.topf[e]=0;m.l++;m.kalt=0;A.push(m)}}return A}
 const leute=S=>{const q={graben:4+S.hacke,hacken:S.minen.reduce((n,m)=>n+m.l,0),tragen:S.minen.length,wachen:Object.keys(S.vor).length};q.alle=q.graben+q.hacken+q.tragen+q.wachen;return q};
 // Was brächte die nächste Stufe? Verdienst danach
 const danach=(S,w)=>gesamt({...S,[w]:S[w]+1});

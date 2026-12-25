@@ -195,15 +195,25 @@ function dekoBauen(dt,B){for(const k in DK)DK[k].leer();const um=B.S.um;for(cons
 const drache=new T.Group(),dk={};{const rot=0xb8402c,rd2=0x8a2a26,gelb=0xe8a84a;let b=new M.Bau();
  for(let i=0;i<46;i++){const a=hash(i,31)*7,e=Math.sqrt(hash(i,32));b.zyl(9,9,3.4,i%3?0xffcf3d:0xf0a81e,Math.cos(a)*e*165,-6+(1-e)*34+hash(i,33)*6,Math.sin(a)*e*22+16,{n:9,rx:(hash(i,34)-.5)*.9,rz:(hash(i,35)-.5)*.9})}
  b.kugel(120,0xf0b42a,0,-2,2,{sx:1.4,sy:.22,sz:.2,n:20,v:.35});for(const[x,k]of[[-110,'r'],[96,'s'],[128,'a'],[-76,'a'],[70,'r']])for(const g of gem[k].l){const q=g.clone();q.translate(x,24-Math.abs(x)*.12,28);b.l.push(q)}
- // Leib liegt eingerollt auf dem Gold
- b.kugel(62,rot,20,62,-8,{sx:1.5,sy:.82,sz:.5,n:18,v:.4});b.kugel(44,rot,86,48,-4,{sx:1.1,sy:.85,sz:.55,n:14,v:.35});for(let i=0;i<12;i++){const t=i/11,a=-.35+t*2.6;b.kugel(26-t*19,rot,118-t*150+Math.sin(a)*22,28-Math.sin(t*3)*12,20+t*5,{n:11,v:.3})}b.add(flach(new T.ConeGeometry(11,24,4)),rd2,-44,24,26,{rz:1.3});
- for(let i=0;i<9;i++)b.add(flach(new T.ConeGeometry(8,24-Math.abs(i-4)*2,4)),gelb,-44+i*20,112-Math.pow(i-3.4,2)*2.1,-6,{rz:-(i-3.4)*.13,sz:.5});for(let i=0;i<5;i++)b.box(40-i*3,7,20,gelb,-38+i*3,38+i*11,20,{r:3,rz:.18});
- for(const x of[-22,70]){b.kugel(19,rot,x,30,22,{sx:1.3,sy:.7,n:11});for(let i=0;i<3;i++)b.add(new T.ConeGeometry(4,12,6),0xf2e6c8,x-18+i*10,20,34,{rx:1.4})}dk.leib=b;
- b=new M.Bau();const s=new T.Shape();s.moveTo(0,0);s.lineTo(30,92);s.quadraticCurveTo(52,60,74,78);s.quadraticCurveTo(80,44,108,48);s.quadraticCurveTo(88,18,60,4);s.lineTo(0,0);b.add(new T.ExtrudeGeometry(s,{depth:5,bevelEnabled:false}),rd2,0,0,0,{v:.4});b.zyl(5,3,96,rot,14,-2,5,{n:7,rz:-.31});dk.fluegel=b;
- b=new M.Bau();b.zyl(24,19,54,rot,30,-38,-4,{n:12,rz:-.75});b.kugel(34,rot,0,6,4,{sx:1.1,sy:.9,sz:.85,n:16,v:.35});b.kugel(25,rot,-33,-3,10,{sx:1.35,sy:.68,sz:.85,n:14,v:.3});for(const q of[-6,8])b.kugel(4,0x3a1018,-60,4,20+q,{n:7});b.kugel(6.5,rot,-54,9,22,{n:8});for(const[x,l]of[[16,44],[30,32]])b.add(new T.ConeGeometry(7,l,8),0xf2e6c8,x+8,32+l*.25,2,{rz:-.9});for(let i=0;i<5;i++)b.add(new T.ConeGeometry(3,9,6),0xfff5d8,-58+i*11,-13,24,{rx:PI});b.box(20,6,8,rd2,-8,24,27,{rz:-.2,r:2});dk.kopf=b;
- b=new M.Bau();b.kugel(20,rd2,-26,-12,8,{sx:1.7,sy:.42,sz:.85,n:13});for(let i=0;i<4;i++)b.add(new T.ConeGeometry(2.6,8,6),0xfff5d8,-48+i*11,-5,22);dk.kiefer=b;
- b=new M.Bau();b.kugel(9,0xffe25a,-8,13,28,{n:12,v:0});b.box(3.4,15,4,0x1c0f16,-9,5.5,35.5,{r:1.4});dk.auge=b;b=new M.Bau();b.kugel(9.6,rd2,-8,13,28,{n:12,v:.2});b.box(17,2.4,3,0x1c0f16,-8,9,36.4,{r:.8,rz:-.1});dk.lid=b;
- for(const k in dk){dk[k]=rand(dk[k].fertig())}const kp=dk.kh=new T.Group();kp.add(dk.kopf,dk.kiefer,dk.auge,dk.lid);kp.position.set(-92,62,12);dk.fluegel.scale.setScalar(1.25);dk.fluegel.position.set(22,78,-18);drache.add(dk.leib,dk.fluegel,kp);drache.scale.setScalar(.0175);drache.position.set(.25,-34.95,-.62);drache.visible=false;sz.add(drache);dk.wach=0;dk.bruell=0}
+ // Leib: pummelig, heller Bauch, Vorderpfoten auf dem Gold. Gebaut wie die Tiere im Pfotenpark: großer runder Kopf, große Glanzaugen, helle Schnauze
+ const creme=0xf7dca6,hell=0xd4583a,horn=0xf6e7c4;
+ b.kugel(58,rot,30,58,-8,{sx:1.42,sy:.98,sz:.72,n:20,v:.22});b.kugel(44,creme,-6,44,12,{sx:1.15,sy:.92,sz:.72,n:16,v:.08});for(let i=0;i<4;i++)b.box(62-i*7,3,4,0xe0b877,-10+i*2,24+i*13,43-i*2.6,{r:1.5,rz:.05});
+ b.kugel(36,rot,84,38,12,{sx:1.05,sy:.95,sz:.8,n:16,v:.2});b.kugel(15,hell,92,48,37,{sx:1.1,sz:.4,n:11,v:0});
+ for(const[x,z]of[[-46,40],[6,46],[84,44]]){b.kugel(17,rot,x,15,z,{sx:1.15,sy:.74,sz:1.1,n:13,v:.12});for(let i=-1;i<2;i++)b.add(new T.ConeGeometry(4,11,7),horn,x+i*9,11,z+18,{rx:1.75,v:0})}
+ // Schwanz schwingt vorn herum und endet in einem Herzblatt
+ for(let i=0;i<15;i++){const t=i/14,a=-.5+t*2.15;b.kugel(25-t*17,rot,74+Math.cos(a)*62-t*t*46,20-t*7,Math.sin(a)*48+6,{n:12,v:.12})}b.add(flach(new T.ConeGeometry(15,28,4)),gelb,6,18,58,{rz:1.35,sz:.55});
+ // Weiche runde Zacken auf dem Rücken, Tupfen an der Seite
+ for(let i=0;i<8;i++){const q=i-3.2;b.add(new T.ConeGeometry(10-Math.abs(q)*.7,25-Math.abs(q)*2.2,9),gelb,-36+i*20,115-q*q*2.7,-8,{rz:-q*.15,sz:.6,v:.15})}for(const[x,y,r]of[[42,86,8],[62,74,10],[34,68,6],[72,90,5]])b.kugel(r,hell,x,y,27-(y-70)*.35,{sz:.35,n:10,v:0});dk.leib=b;
+ // Flügel mit runden Bögen und Fingern
+ b=new M.Bau();{const s=new T.Shape();s.moveTo(0,0);s.quadraticCurveTo(2,62,34,104);s.quadraticCurveTo(44,64,78,88);s.quadraticCurveTo(68,48,106,54);s.quadraticCurveTo(74,30,66,2);s.quadraticCurveTo(36,16,0,0);b.add(new T.ExtrudeGeometry(s,{depth:5,bevelEnabled:false}),0xe58a4a,0,0,0,{v:.25})}for(const[l,a]of[[108,-.31],[112,-.72],[104,-1.08]])b.zyl(4.2,2.2,l,rot,Math.sin(-a)*l/2,Math.cos(a)*l/2-l/2,4,{n:8,rz:a});b.kugel(9,rot,0,2,4,{n:10});b.kugel(6,gelb,33,104,4,{n:9});dk.fluegel=b;
+ // Kopf: schaut nach vorn
+ b=new M.Bau();b.zyl(28,24,40,rot,36,-32,-24,{n:14,rz:-.95});b.kugel(46,rot,0,10,0,{sx:1.1,sy:.94,sz:.92,n:22,v:.16});b.kugel(25,hell,0,-6,33,{sx:1.25,sy:.72,sz:.95,n:16,v:.06});for(const q of[-1,1]){b.kugel(4.4,0x4a1a1c,q*9.5,1,54,{sy:.8,sz:.6,n:9,v:0});b.kugel(8,0xf08a6a,q*37,-3,27,{sz:.45,sy:.72,ry:q*.6,n:10,v:0});b.add(new T.ConeGeometry(4,11,8),0xfffaf0,q*19,-23,43,{rx:PI,v:0});
+  b.add(new T.CylinderGeometry(7,10.5,24,10),horn,q*25,56,-6,{rz:-q*.38,v:.1});b.add(new T.ConeGeometry(7,26,10),horn,q*31.5,76,-9,{rz:-q*.12,rx:-.12,v:.05});b.add(new T.ConeGeometry(14,36,9),rot,q*57,24,-8,{rz:-q*1.2,sz:.45,v:.1});b.add(new T.ConeGeometry(8,24,8),0xe58a4a,q*56,24,-3.5,{rz:-q*1.2,sz:.4,v:0});b.box(21,6.5,9,rd2,q*20,38.5,35,{rz:-q*.2,r:3})}
+ for(let i=0;i<3;i++)b.add(new T.ConeGeometry(8-i,22-i*3,9),gelb,0,56-i*6,2-i*16,{rx:-.25-i*.35,sx:.65,v:.1});dk.kopf=b;
+ b=new M.Bau();b.kugel(23,creme,0,-17,28,{sx:1.2,sy:.52,sz:.98,n:15,v:.06});b.kugel(13,0xb03a44,0,-9.5,34,{sx:1.2,sy:.3,n:11,v:0});dk.kiefer=b;
+ b=new M.Bau();for(const q of[-1,1]){b.kugel(14.5,0xffd84a,q*20,20,33,{sz:.62,sy:1.12,n:16,v:0});b.kugel(8.6,0x2a1418,q*18.6,19.5,40,{sx:.82,sy:1.32,sz:.5,n:13,v:0});b.kugel(3.5,0xffffff,q*18.6-3,25.5,43.6,{n:8,v:0});b.kugel(1.8,0xffffff,q*18.6+3.2,14.5,43.8,{n:7,v:0})}dk.auge=b;
+ b=new M.Bau();for(const q of[-1,1]){b.kugel(15.4,rot,q*20,20,33,{sz:.68,sy:1.12,n:16,v:.05});b.box(23,3,4,0x4a1a1c,q*20,8,42,{r:1.4,ry:q*.2})}dk.lid=b;
+ for(const k in dk){dk[k]=rand(dk[k].fertig())}const kp=dk.kh=new T.Group();kp.add(dk.kopf,dk.kiefer,dk.auge,dk.lid);kp.position.set(-66,62,34);kp.rotation.y=-.16;dk.fluegel.scale.setScalar(1.15);dk.fluegel.position.set(34,84,-14);drache.add(dk.leib,dk.fluegel,kp);drache.scale.setScalar(.0175);drache.position.set(.25,-34.95,-.62);drache.visible=false;sz.add(drache);dk.wach=0;dk.bruell=0}
 
 // ---------- Teilchen ----------
 const brocken=new Viele(geo((()=>{const b=new M.Bau();b.add(flach(new T.DodecahedronGeometry(1)),0xffffff,0,0,0,{v:.3});return b})()),160),wolke=new Viele((()=>{const g=new T.IcosahedronGeometry(1,2);M.kante(g);return g})(),130,{mat:new T.MeshToonMaterial({color:0xffffff,gradientMap:M.stufen,emissive:0x2a2622}),kont:KONT2}),muenze=new Viele(geo((()=>{const b=new M.Bau();b.add(new T.CylinderGeometry(1,1,.32,14),0xffcf3d,0,0,0,{rx:PI/2,v:0});b.add(new T.CylinderGeometry(.66,.66,.38,12),0xf0a81e,0,0,0,{rx:PI/2,v:0});return b})()),70);
@@ -264,9 +274,10 @@ function bild(dt,B){zuGoblins(sz);zeit+=dt;schatz=B.S.d;if(dreck.size){lichtNeu(
  for(const k in EZ)EZ[k].fertig();for(const v of[funkel,brocken,wolke,muenze])v.fertig();for(const i of B.S.quellen){const y=Y(i);if(y<oben&&y>unten)EZ.L.an(X(i),y-.22+Math.sin(zeit*3+i)*.01,-.8,U*1.35)}EZ.L.fertig();dekoBauen(dt,B);
  // Dorf
  if(dorf.visible){for(const k in haeuser){const h=haeuser[k];if(h.t<.6){h.t+=dt;const q=Math.min(1,h.t/.6);h.g.scale.set(h.s*(1+Math.sin(q*PI*2)*.12*(1-q)),h.s*(q<.4?.55+q*1.5:1+Math.sin((q-.4)*8)*.13*(1-q)),h.s)}}dorf.userData.rad.rotation.z-=dt*(B.graebt?5:.5);
+  if(B.lager&&Math.random()<dt*16)neuT({k:'w',x:B.lager[0]+(R()-.5)*.16,y:B.lager[1]+.08,z:B.lager[2],vx:0,vy:.7+R()*.4,s:.13+R()*.06,f:0,feuer:1,l:.45});
   if((rt-=dt)<0){rt=.55;rauch(-3.65,1.6+B.S.hacke*.18,-3,.17,0x6a6060)}}
  // Drache
- drache.visible=unten<-29;if(drache.visible){const a=Math.sin(zeit*1.3);dk.leib.scale.y=1+a*.018;dk.wach+=((B.wach||0)-dk.wach)*Math.min(1,dt*4);dk.bruell+=((B.bruell||0)-dk.bruell)*Math.min(1,dt*9);dk.kh.position.y=30+a*2+dk.wach*46;dk.kh.rotation.z=.12-dk.wach*.1-dk.bruell*.22;dk.kiefer.rotation.z=.03+dk.bruell*.55;dk.lid.scale.y=Math.max(.02,1-dk.wach);dk.lid.position.y=dk.wach*15;dk.lid.visible=dk.wach<.85;dk.fluegel.rotation.z=.75-dk.wach*.75+Math.sin(zeit*(3+dk.bruell*12))*.05*(1+dk.bruell*2);
+ drache.visible=unten<-29;if(drache.visible){const a=Math.sin(zeit*1.3);dk.leib.scale.y=1+a*.018;dk.wach+=((B.wach||0)-dk.wach)*Math.min(1,dt*4);dk.bruell+=((B.bruell||0)-dk.bruell)*Math.min(1,dt*9);dk.kh.position.y=36+a*2+dk.wach*46;dk.kh.rotation.z=.12-dk.wach*.1;dk.kh.rotation.x=.12-dk.wach*.12-dk.bruell*.3;dk.kiefer.rotation.x=dk.bruell*.5;dk.lid.scale.y=Math.max(.02,1-dk.wach);dk.lid.position.y=dk.wach*30;dk.lid.visible=dk.wach<.85;dk.fluegel.rotation.z=.32-dk.wach*.32+Math.sin(zeit*(3+dk.bruell*12))*.05*(1+dk.bruell*2);
   if(!B.wach&&(dr-=dt)<0){dr=1.1;rauch(-2.6,-34.1,.1,.13,0xb0a0a0)}}
  uGl.value.set(0,-33.5,.55+Math.sin(zeit*2)*.08+dk.bruell*.8);
  rd.render(sz,cam)}

@@ -134,12 +134,15 @@ const haeuser={},cache={};
 function haus(id,l,huepf){l=Math.min(3,l);const[x,z,s]=PLATZ[id];if(haeuser[id])sz.remove(haeuser[id].g);const g=cache[id+l]||(cache[id+l]=rand(HAUS[id](l).fertig()));g.position.set(x,.01,z);g.scale.setScalar(s);g.rotation.y=-x*.06;sz.add(g);haeuser[id]={g,s,l,t:huepf?0:9}}
 for(const k in PLATZ)FEST.push([PLATZ[k][0]+.15,PLATZ[k][1]-.1,k==='runen'?.72:1.05,k==='runen'?.55:.75]);
 // Bezwungene Drachen: der erste liegt am Platz auf seinem Gold, der zweite vorn, mehr werden nicht gezeigt
-const DRA=[[-2.85,-2.35],[2.55,5.35]],zahme=DRA.map(([x,z],i)=>{const d=drache.clone(),k=d.children[2];k.position.y=76;k.rotation.z=0;k.children[3].visible=false;d.scale.setScalar(i?.0085:.0100);d.position.set(x,.1,z);d.visible=false;sz.add(d);return d});
+const DRA=[[-2.85,-2.35],[2.55,5.35]],zahme=DRA.map(([x,z],i)=>{const d=drache.clone(),k=d.children[2];k.position.y=76;k.rotation.z=0;k.children[3].visible=false;d.children[1].rotation.x=-.3;d.scale.setScalar(i?.0085:.0100);d.position.set(x,.1,z);d.visible=false;sz.add(d);return d});
 // Solange noch kein Drache da ist, steht dort ein leeres Nest
 const NEST=rand((()=>{const b=B();for(let i=0;i<16;i++){const a=i/16*PI*2;b.add(new T.CylinderGeometry(3.4,3.4,38,6),[HO,HD,HH][i%3],Math.sin(a)*52,6+(i%3)*3,Math.cos(a)*30,{ry:a+PI/2,rx:PI/2-.15,v:.2})}b.zyl(48,48,3,0xc9a94e,0,1,0,{n:16});for(const x of[-14,12])b.zyl(9,9,3,GOLD,x,4,x*.6,{n:10});b.box(5,44,5,HD,56,0,16,{r:1});b.box(34,22,4,HH,56,34,18,{r:2,rz:.05});b.add(new T.ConeGeometry(7,12,6),ROT,56,45,20.5,{sz:.25});return b.fertig()})());NEST.scale.setScalar(U);NEST.position.set(-2.85,0,-2.2);sz.add(NEST);
 
 const wolke=new Viele((()=>{const g=new T.IcosahedronGeometry(1,2);M.kante(g);return g})(),130,{in:sz,mat:new T.MeshToonMaterial({color:0xffffff,gradientMap:M.stufen,emissive:0x3a3a48}),kont:q.KONT2}),karre=new Viele(geo(lore),12,{in:sz}),klump=c=>new Viele(geo((()=>{const b=B();for(const[x,y,z,r]of[[-9,24,0,8],[4,26,3,9],[11,23,-3,7],[-2,25,-6,7]])b.add(flach(new T.IcosahedronGeometry(r)),c,x,y,z,{ry:x});return b})()),6,{in:sz}),klumpen=[0xd07a3a,0xa8ecff,0xff5a3a].map(klump),
  barren=new Viele(geo((()=>{const b=B();b.box(24,10,13,GOLD,0,0,0,{r:2.5});b.box(16,3,7,0xfff0a0,0,9.5,0,{r:1,v:0});return b})()),6,{in:sz}),last=new Viele(geo((()=>{const b=B();M.kiste(b,0,0,20);return b})()),4,{in:sz}),funke=new Viele(new T.IcosahedronGeometry(1),90,{in:sz,mat:new T.MeshBasicMaterial({color:0xffffff}),kont:false});
+// Warzenschwein und Krähen
+const schwein=new Viele(geo((()=>{const b=B(),R=0xc98a72,D=0x7a4a3c;b.kugel(17,R,0,20,-2,{sx:1,sy:.92,sz:1.35,n:14,v:.15});b.kugel(13.5,R,0,25,20,{sx:1.08,sy:.95,n:14,v:.1});b.zyl(6.5,6.5,6,0xe0a48c,0,-3,0,{n:11,rx:0});b.l[b.l.length-1].rotateX(PI/2);b.l[b.l.length-1].translate(0,22,34);for(const q of[-1,1]){b.kugel(1.6,0x3a1c1c,q*2.6,22,38,{n:6,v:0});b.kugel(3,0x241418,q*6,29,31,{n:9,sy:1.25,v:0});b.kugel(1.1,0xffffff,q*6-1,30.6,33.4,{n:6,v:0});b.add(new T.ConeGeometry(4.5,11,7),D,q*10,38,16,{rz:-q*.5,sz:.5});b.add(new T.ConeGeometry(2,8,7),KNO,q*7.5,21,33,{rz:-q*.35,v:0});for(const z of[-12,10])b.zyl(4,3.4,12,D,q*8,0,z,{n:8})}for(let i=0;i<6;i++)b.add(new T.ConeGeometry(3,10,6),D,0,38-Math.abs(i-2)*1.2,14-i*7,{rx:-.4});b.add(new T.TorusGeometry(4,1.4,6,12),R,0,26,-26,{ry:PI/2});return b})()),2,{in:sz}),
+ kraehe=new Viele(geo((()=>{const b=B();b.kugel(7,0x6d6884,0,0,0,{sx:1.7,sy:.85,n:10});b.kugel(5,0x6d6884,11,3,0,{n:9});b.add(new T.ConeGeometry(2.2,9,6),0xe8a02c,18,2.5,0,{rz:-PI/2,v:0});b.box(12,2,8,0x6d6884,-14,0,0,{r:1});return b})()),4,{in:sz}),schwinge=new Viele(geo((()=>{const b=B();b.box(13,2.4,22,0x59546e,0,-1,11,{r:1});b.box(8,2,10,0x6d6884,-3,-1,25,{r:1});return b})()),8,{in:sz});
 const nebel=[0,0,0],schwaden=[];let funken=[],zeit=0,bw=1,bh=1,dist=40,rt=0;const V=new T.Vector3();
 function groesse(w,h){bw=w;bh=h;cam.aspect=w/h;cam.updateProjectionMatrix();const t=Math.tan(cam.fov*PI/360);dist=Math.max(11/2/(t*cam.aspect),19/2/t)}
 const schirm=(x,y,z)=>{V.set(x,y,z).project(cam);return[(V.x+1)/2*bw,(1-V.y)/2*bh]};
@@ -147,11 +150,24 @@ const spritz=(x,y,z,n,f)=>{for(let i=0;i<n&&funken.length<80;i++)funken.push({x,
 
 // ---------- Wer macht was? ----------
 // Blickrichtung aus einer Strecke. goblin() rechnet dreh mal 1.12
-const blick=(dx,dz)=>Math.atan2(dx,dz)/1.12,G=(x,z,o)=>{goblin(Object.assign({x,y:.03,z,dreh:0,gang:zeit*3,geht:false,schlag:null,nr:1,zeug:'h',s:1.08},o));schatten(x,z,.26,.17)};
+const wer=[],froh=[];let gi=0,feuerT=5,spuck=0,ofen=0,gelock=0;
+const blick=(dx,dz)=>Math.atan2(dx,dz)/1.12,G=(x,z,o)=>{const n=gi++;wer[n]=[x,z];if((froh[n]||0)>zeit)o=Object.assign({},o,{jubel:true,gang:zeit*9});goblin(Object.assign({x,y:.03,z,dreh:0,gang:zeit*3,geht:false,schlag:null,nr:1,zeug:'h',s:1.08},o));schatten(x,z,.26,.17)};
 // Hin und her auf fester Strecke, an beiden Enden kurz anhalten. Gibt Ort, Blick und ob beladen zurück
 const pendel=(W,v,ruh,ph)=>{const P=2*(W.g/v+ruh);let t=(zeit+ph*P)%P;const hin=t<P/2;if(!hin)t-=P/2;const f=Math.min(1,t*v/W.g),[x,z,dx,dz]=bei(W,hin?f*W.g:(1-f)*W.g),s=hin?1:-1;return{x,z,d:blick(dx*s,dz*s),hin,geht:f<1}};
 const GOLDWEG=lauf(glatt([[1.95,2.4],[1.15,1.9],[-.35,.75],[-1.25,-.55],[-1.75,-1.55]],10)),KISTWEG=lauf(glatt([[-4.1,3.7],[-2.4,4.2],[-.1,4.6],[2.4,4.1],[3.9,3.75]],10)),WASSER=lauf(glatt([[-1.65,2.75],[-1.4,1.1],[-1.0,-.4],[-.75,-2.6]],10));
+const RUNDE=lauf(glatt([[-1.15,.1],[-.2,-.35],[.55,.3],[.5,1.5],[-.2,2.15],[-1.1,1.6],[-1.45,.8],[-1.15,.1]],12)),FANGEN=lauf(glatt([[-2.5,4.35],[-1,4.95],[.9,4.75],[1.5,5.35],[.2,5.75],[-1.8,5.6],[-2.9,5.0],[-2.5,4.35]],12)),RENN=[0,0];
 let ambossT=0,schippT=0;
+// Das Schwein ist wieder ausgebüxt, und zwei Kinder spielen Fangen. Zwischendurch verschnaufen alle
+function spass(dt){const puste=Math.sin(zeit*.35)>.72&&gelock<zeit;RENN[0]=(RENN[0]+dt*(puste?0:gelock>zeit?2.6:1.35))%RUNDE.g;const kind=Math.sin(zeit*.27+2)>.8;RENN[1]=(RENN[1]+dt*(kind?0:1.2))%FANGEN.g;
+ const p=bei(RUNDE,RENN[0]),h=puste?0:Math.abs(Math.sin(zeit*13))*.07;schwein.an(p[0],.03+h,p[1],U*.92,0,Math.atan2(p[2],p[3]),puste?0:Math.sin(zeit*13)*.09);schatten(p[0],p[1],.27,.2);wer.schwein=[p[0],p[1]];
+ const j=bei(RUNDE,(RENN[0]-.85+RUNDE.g)%RUNDE.g);G(j[0],j[1],{dreh:blick(j[2],j[3]),geht:!puste,gang:zeit*(puste?3:14),nr:2,arm:puste?-.3:-1.5,beide:1});
+ for(const k of[0,1]){const q=bei(FANGEN,(RENN[1]-k*.75+FANGEN.g)%FANGEN.g);G(q[0],q[1],{dreh:blick(q[2],q[3]),geht:!kind,gang:zeit*(kind?9:13)+k,nr:k*4+1,s:.72,arm:k?-1.6:-2.5,beide:1,jubel:kind})}
+ for(let i=0;i<3;i++){const x=((zeit*1.15+i*.8)%26)-12.5,z=-3.4-i*.75+Math.sin(zeit*.3)*1.2,y=3.3+Math.sin(zeit*.9+i)*.18,f=Math.sin(zeit*9+i*1.3)*.75;kraehe.an(x,y,z,U*.8,0,0,0);for(const q of[0,1])schwinge.an(x,y+.03,z,U*.8,q?f:-f,q?PI:0,0);schatten(x,z+.4,.13,.07)}}
+// Drache: blinzelt, sieht sich um und pustet ab und zu Feuer
+function drachen(dt,A){if(!A.drachen)return;if((feuerT-=dt)<0){feuerT=8+Math.random()*7;spuck=1.3}spuck-=dt;zahme.forEach((d,i)=>{if(!d.visible)return;const k=d.children[2],an=!i&&spuck>0,t=(zeit+i*1.7)%3.8;k.children[3].visible=t>3.66;k.rotation.y=-.16+Math.sin(zeit*.5+i*2)*.34;k.rotation.x+=((an?-.28:.1)-k.rotation.x)*Math.min(1,dt*7);k.children[1].rotation.x=an?.5:.06+Math.max(0,Math.sin(zeit*1.3+i))*.05;k.position.y=74+Math.sin(zeit*1.3+i)*2.5;d.children[1].rotation.z=.1+Math.sin(zeit*(an?11:1.1)+i)*(an?.22:.07);
+  if(an&&spuck<1.05){const x=DRA[0][0]-.66+Math.sin(k.rotation.y)*.75,z=DRA[0][1]+1.05;for(let n=0;n<2;n++)funken.length<80&&funken.push({x,y:.95,z,vx:Math.sin(k.rotation.y)*2+(Math.random()-.5)*.9,vy:1.6+Math.random()*1.4,vz:1.2+Math.random()*.9,t:0,l:.4+Math.random()*.25,s:.09+Math.random()*.06,f:[0xffe25a,0xff9a2a,0xf0561a][n+(Math.random()*2|0)]})}})}
+// Antippen: Goblins springen, das Schwein rennt los, der Drache pustet, der Kessel blubbert. Gibt zurück, wer es war
+function stups(px,py,A){let b=null,bd=30;const d=(x,y,z,f,m)=>{const[a,c]=schirm(x,y,z),e=Math.hypot(a-px,c-py)/(m||1);if(e<bd){bd=e;b=f}};if(A.drachen)d(DRA[0][0],.7,DRA[0][1]+.3,()=>{spuck=1.3;feuerT=9;return'drache'},1.7);d(FEUER[0],.5,FEUER[1],()=>{spritz(FEUER[0],.8,FEUER[1],16,0x9ad04a);return'kessel'});if(wer.schwein)d(wer.schwein[0],.3,wer.schwein[1],()=>{gelock=zeit+2.5;return'schwein'},1.2);for(let i=0;i<gi;i++)d(wer[i][0],.35,wer[i][1],()=>{froh[i]=zeit+1.3;return'goblin'});return b&&b()}
 function arbeit(dt,A){
  // Schmied am Amboss
  {const t=(zeit*1.25)%1,s=t<.62?t/.62*.0:(t-.62)/.38,h=t<.62?0:Math.sin(s*PI);G(-2.52,2.86,{dreh:.35,zeug:'k',nr:4,schlag:t<.55?1-Math.pow(t/.55,2):t<.68?(t-.55)/.13:1});if((ambossT-=dt)<0&&t>.66&&t<.74){ambossT=.6;spritz(-2.45,.42,2.72,7)}}
@@ -172,14 +188,15 @@ function arbeit(dt,A){
 }
 // Loren: Von jeder laufenden Mine kommen volle zur Schmelze und fahren leer zurück. Alle haben denselben Takt, so begegnen sie sich nie auf einem Gleis
 const LV=1.25,TAKT=2*Math.max(...GL.map(g=>g.g))/LV+3;
-function loren(dt,A){A.foerdert.forEach((an,n)=>{if(!an)return;const g=GL[n],d=g.g/LV;for(let j=0;j<2;j++){const t=(zeit+d+(j*3+n)*TAKT/6)%TAKT;let u,hin=1,voll=1;if(t<d)u=t*LV;else if(t<d+1.3){u=g.g;voll=t<d+.5}else if(t<2*d+1.3){u=g.g-(t-d-1.3)*LV;hin=0;voll=0}else continue;
+function loren(dt,A){A.foerdert.forEach((an,n)=>{if(!an)return;const g=GL[n],d=g.g/LV;for(let j=0;j<2;j++){const t=(zeit+d+(j*3+n)*TAKT/6)%TAKT;let u,hin=1,voll=1;if(t<d&&t+dt>=d){ofen=.5;spritz(PLATZ.schmelze[0],1.35,PLATZ.schmelze[1]+.3,12,GOLD)}if(t<d)u=t*LV;else if(t<d+1.3){u=g.g;voll=t<d+.5}else if(t<2*d+1.3){u=g.g-(t-d-1.3)*LV;hin=0;voll=0}else continue;
   const[x,z,ax,az]=bei(g,u,hin?-.27:.27),s=hin?1:-1,dx=ax*s,dz=az*s,ry=Math.atan2(-dz,dx),geht=t<d||!hin,k=u<.5&&n>=0?Math.max(.0,u/.5):1;if(k<.3)continue;karre.an(x,.03+(geht?Math.abs(Math.sin(zeit*14+j))*.012:0),z,U*1.05*k,0,ry,0);if(voll)klumpen[n].an(x,.03,z,U*1.05*k,0,ry,0);if(voll&&!geht&&Math.random()<dt*14)spritz(x+.2,.5,z,1,[0xd07a3a,0xa8ecff,0xff7a3a][n]);schatten(x,z,.34,.22);
   if(k>=1)G(x-dx*.47,z-dz*.47,{dreh:blick(dx,dz),geht,gang:zeit*10+j*2+n,nr:n*3+j,arm:-1.35,beide:1})}})}
 // B: {offen:[1|0 je Berg], foerdert:[1|0], drachen, leute, jubel, schmelze, zeug}
 function bild(dt,A){zeit+=dt;const z0=-6.6;cam.position.set(0,Math.sin(NEIG)*dist,z0+Math.cos(NEIG)*dist);cam.lookAt(0,0,z0);cam.updateMatrixWorld();
  for(const k in haeuser){const h=haeuser[k];if(h.t<.6){h.t+=dt;const a=Math.min(1,h.t/.6);h.g.scale.set(h.s*(1+Math.sin(a*PI*2)*.12*(1-a)),h.s*(a<.4?.55+a*1.5:1+Math.sin((a-.4)*8)*.13*(1-a)),h.s)}}
- SCH.leer();for(const[x,z,a,b]of FEST)schatten(x,z,a,b);NEST.visible=!A.drachen;zahme.forEach((d,i)=>{d.visible=i<A.drachen;if(d.visible){d.children[2].rotation.z=Math.sin(zeit*.8+i*2)*.08;d.children[0].scale.y=1+Math.sin(zeit*1.3+i)*.018;schatten(DRA[i][0],DRA[i][1],i?1.2:1.45,i?.5:.6)}});
- const alle=[karre,...klumpen,barren,last,funke];for(const v of alle)v.leer();loren(dt,A);arbeit(dt,A);
+ if((ofen-=dt)>0&&haeuser.schmelze&&haeuser.schmelze.t>=.6){const h=haeuser.schmelze,a=Math.sin(ofen*2*PI)*.07;h.g.scale.set(h.s*(1+a),h.s*(1-a),h.s)}
+ gi=0;SCH.leer();for(const[x,z,a,b]of FEST)schatten(x,z,a,b);NEST.visible=!A.drachen;zahme.forEach((d,i)=>{d.visible=i<A.drachen;if(d.visible){d.children[0].scale.y=1+Math.sin(zeit*1.3+i)*.018;schatten(DRA[i][0],DRA[i][1],i?1.2:1.45,i?.5:.6)}});
+ const alle=[karre,...klumpen,barren,last,funke,schwein,kraehe,schwinge];for(const v of alle)v.leer();loren(dt,A);arbeit(dt,A);spass(dt);drachen(dt,A);
  funken=funken.filter(p=>(p.t+=dt)<p.l);for(const p of funken){p.vy-=9*dt;p.x+=p.vx*dt;p.y=Math.max(.03,p.y+p.vy*dt);p.z+=p.vz*dt;funke.an(p.x,p.y,p.z,p.s*(1-p.t/p.l*.6),p.t*9,p.t*7,0,p.f)}
  // Flammen unter dem Kessel
  for(let i=0;i<6;i++){const t=(zeit*1.5+i/6)%1,a=i*2.4;funke.an(FEUER[0]+Math.cos(a)*.13*(1-t*.5),.08+t*.42,FEUER[1]+.1+Math.sin(a)*.1,.115*(1-t),0,zeit*3+i,.4,t<.35?0xffe25a:t<.7?0xff9a2a:0xf0561a)}
@@ -188,5 +205,5 @@ function bild(dt,A){zeit+=dt;const z0=-6.6;cam.position.set(0,Math.sin(NEIG)*dis
  if((rt-=dt)<0){rt=.42;schwaden.push({x:FEUER[0]+.05,y:.95,z:FEUER[1],s:.13,t:0,f:0xd8e8b0});if(A.schmelze){const l=Math.min(3,A.schmelze);schwaden.push({x:PLATZ.schmelze[0]-.02,y:(76+l*22)*.0172,z:PLATZ.schmelze[1],s:.24,t:0,f:0xa49a96})}if(A.offen[2])schwaden.push({x:BERG[2].x,y:BERG[2].h-.1,z:BERG[2].z,s:.42,t:0,f:0x8a7470});if(haeuser.taverne&&haeuser.taverne.l>1)schwaden.push({x:PLATZ.taverne[0]-.85,y:1.75,z:PLATZ.taverne[1]-.7,s:.16,t:0,f:0xb0a69c})}
  wolke.leer();for(let i=schwaden.length-1;i>=0;i--){const p=schwaden[i];p.t+=dt;if(p.t>2.2){schwaden.splice(i,1);continue}const a=p.t/2.2;wolke.an(p.x+a*.45,p.y+a*1.2,p.z,p.s*(.5+a)*(a>.6?(1-a)*2.5:1),0,a*2,0,p.f)}
  for(let n=0;n<3;n++){nebel[n]+=((A.offen[n]?0:1)-nebel[n])*Math.min(1,dt*1.3);if(nebel[n]<.07)continue;const b=BERG[n];for(let i=0;i<30;i++){const a=hash(i,n+20)*PI*2,e=.25+hash(i,n+21)*.95,h=hash(i,n+22),s=(.62+hash(i,n+23)*.62)*nebel[n],weit=1+(1-nebel[n])*1.6;wolke.an(b.x+(Math.cos(a)*b.r*e*(1.2-h*.65)+Math.sin(zeit*.25+i)*.2)*weit,.35+h*b.h*.88,b.z+b.r*(.55+Math.abs(Math.sin(a))*.6)*(1.1-h*.75),s,0,i,0,i%3?0xf4f1fb:0xd6d2ea)}}wolke.fertig()}
-return{sz,cam,HAUS,bild,haus,schirm,groesse,PLATZ,BERG,tor,nebel,haeuser}};
+return{sz,cam,HAUS,bild,stups,haus,schirm,groesse,PLATZ,BERG,tor,nebel,haeuser}};
 })();
