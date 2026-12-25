@@ -53,9 +53,17 @@ const M={auge,
  bart(b){b.dreh([[0,-30],[4,-22],[8,-8],[7,2],[0,4]],0xb8743a,0,0,0,{n:12,sz:.6,v:.25});for(const q of[-1,1])b.kugel(3.2,0xb8743a,q*4,1,1,{n:9,sx:1.4,sy:.6})},
  glotz(b){for(const q of[-1,1])auge(b,q*5,0,0,5)},
  fluegel(b){b.kugel(2.6,0xffffff,2.2,0,-1,{n:8,sy:.12,sz:1.1,v:0});b.kugel(1.8,0xffffff,1.8,0,1.8,{n:8,sy:.12,v:0})}};
+// Was auf wildem Land steht
+M.wild={
+ felsen(b){b.fels(13,0x9a94a8,-3,7,0);b.fels(8,0x8f86a0,11,4,5);b.fels(5.4,0xb4adbd,-13,2.6,8);b.fels(4,0x756f86,4,2,12);b.kugel(6,0x74b83e,-5,17,-2,{n:10,sy:.4});b.kugel(3.4,0x8fd050,12,10.6,4,{n:8,sy:.4})},
+ totholz(b){b.stab([0,0,0],[-2,16,0],4,0x6e5a5a,{r1:3,n:9});b.stab([-2,16,0],[3,32,1],2.8,0x6e5a5a,{r1:1.4});b.stab([-2,17,0],[-13,27,2],1.8,0x6e5a5a,{r1:.7});b.stab([1,25,0],[11,33,-1],1.3,0x6e5a5a,{r1:.6});for(const[x,z]of[[5,3],[-5,4]])b.stab([0,3,0],[x,0,z],2.2,0x6e5a5a,{r1:1});H.pilzchen(b,4,0,5,.8,0xff9a4a)},
+ tuempel(b){b.zyl(24,24,1,0x5a7a4a,0,0,0,{n:22,v:0});b.zyl(20,20,.6,0x3f7f78,0,.8,0,{n:22,v:0});for(const[x,z,r]of[[-8,5,4.6],[6,-6,5.4],[9,8,3.6]])b.zyl(r,r,.6,0x6fb04a,x,1.3,z,{n:12,v:0});for(let i=0;i<9;i++){const a=i*.72,x=Math.cos(a)*20,z=Math.sin(a)*19,h=13+i%3*4;b.stab([x,0,z],[x-1,h,z],.8,0x5a9a3a);b.kugel(1.6,0x8a5a3a,x-1,h,z,{n:7,sy:1.9})}}};
 // Schmuck zum Hinstellen
 const HZ=0xa8703f,HD=0x7a4d2c;
-M.deko={zaun:H.zaun,laterne:b=>b.teil(u=>H.laterne(u),-3,0,0),pilz:H.BAUM.riesenpilz,kugel:H.MOEBEL.kugel(0),
+M.deko={beet:b=>M.beet0(b),
+ steine(b){H.um(7,17,(x,z,a,i)=>{b.fels(4.6,i%2?0x9a94a8:0xb4adbd,x,3,z);b.box(6.4,17+i%3*3,5,i%2?0x9a94a8:0xb4adbd,x,1,z,{ry:-a+Math.PI/2,r:1.6,v:.2});b.box(3,1,.6,0x9be86a,x*.84,9,z*.84,{ry:-a+Math.PI/2,r:.3,v:0,fein:1})});b.zyl(8,9,3,0x756f86,0,0,0,{n:9});b.kugel(3,0x9be86a,0,5,0,{n:10,v:-.2})},
+ wrack(b){b.kugel(13,0x7a4d2c,0,5,0,{n:16,sx:1.6,sy:.6,sz:.72});b.kugel(11.4,0x2f2030,0,8.4,0,{n:16,sx:1.6,sy:.3,sz:.68,v:0});for(let i=-1;i<2;i++)b.box(3.4,1.6,17,0xa8703f,i*8,8.8,0,{r:.6});b.stab([2,6,0],[7,38,0],1.5,0x7a4d2c);b.teil(u=>{u.box(1,16,14,0x8a5ad0,0,0,0,{r:.4,v:.3})},6.4,18,7,{ry:.5});b.kugel(5,0x74b83e,-14,9,4,{n:9,sy:.5});H.pilzchen(b,12,9,5,.9)},
+ zaun:H.zaun,laterne:b=>b.teil(u=>H.laterne(u),-3,0,0),pilz:H.BAUM.riesenpilz,kugel:H.MOEBEL.kugel(0),
  blumen(b){b.box(25,4,14,HD,0,0,0,{r:1.4});b.box(22,1.4,11,0x4f3022,0,3.4,0,{r:.6,v:0});const F=[0xff8fc4,0xffe066,0xb08cff,0xff7a5a,0xffffff];for(let i=0;i<10;i++){const x=-9+i%5*4.5,z=i>4?3:-2.6,h=9+(i*7%4)*1.3,c=F[(i*3+(i>4))%5];b.stab([x,4,z],[x,h,z],.6,0x4c9f45);H.um(5,1.7,(u,w)=>b.kugel(1.25,c,x+u,h+.6,z+w,{n:7,sy:.6,v:0}));b.kugel(1.1,0xffc02e,x,h+1.2,z,{n:7,v:0})}},
  kuerbis(b){for(const[x,z,r]of[[-3,-1,7.4],[7,3.4,3.8]]){H.um(7,r*.42,(u,w)=>b.kugel(r*.68,0xff8a1e,x+u,r*.7,z+w,{n:11,sy:1.08,v:.18}));b.stab([x,r*1.3,z],[x+1,r*1.75,z],r*.13,0x4c7a32);for(const q of[-1,1])b.kegel(r*.2,r*.36,0xffe25a,x+q*r*.36,r*.8,z+r*1.02,{n:3,v:0});b.box(r*.85,r*.2,r*.16,0xffe25a,x,r*.4,z+r*1.03,{r:.3,v:0})}},
  bank(b){for(const q of[-1,1]){b.box(3,8,11,HD,q*12,0,0,{r:.8});b.stab([q*12,7,-4],[q*12,20,-6.5],1.5,HD)}for(const z of[-3.4,.2,3.8])b.box(31,1.8,3.2,HZ,0,8,z,{r:.7});for(const y of[12.4,16.8])b.box(31,3,1.6,HZ,0,y,-4.6-(y-12)*.25,{r:.7});b.box(9,3,8,0x7a4ab8,-7,9.8,-.4,{r:1.4})},
