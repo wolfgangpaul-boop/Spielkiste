@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html data-eigenwink lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Inselkontor</title>
+<link rel="apple-touch-icon" href="../icon2-180.png">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<!-- Probe, nirgends verlinkt. Musik ist von Limoburg geliehen, Geräusche aus mehreren Spielen -->
+<script>window.SPIEL='limoburg';window.MUSIKPAUSE=6</script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script>delete document.documentElement.dataset.skin;delete document.documentElement.dataset.spiel;document.documentElement.classList.remove('pcwide')</script>
+<script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script>
+<style>
+/* Alles Bedienbare ist aus dem Holz und Segeltuch des Kontors */
+:root{--h1:#8a5a34;--h2:#5b371d;--h3:#3a2110;--licht:#fff4de;--tuch:#fff8e6;--tinte:#3e2a16;--rot:#a32e24;--gold:#f0c251}
+html{background:#0f6f92;position:fixed;inset:0;overflow:hidden}
+body{margin:0;height:100dvh;overflow:hidden;background:#0f6f92;color:var(--licht);touch-action:none;overscroll-behavior:none;font-family:Spielschrift,serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font-family:inherit;color:inherit;border:0;padding:0;background:none;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}img{display:block;pointer-events:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.holz{background:linear-gradient(#a06c40,var(--h1) 12%,#754825 60%,var(--h2));box-shadow:inset 0 0 0 2px #b98555,inset 0 -3px 0 2px var(--h3),0 0 0 2px var(--h3),0 4px 9px rgba(10,20,30,.4)}
+#kopf{position:absolute;left:0;right:0;top:0;z-index:6;padding:calc(8px + env(safe-area-inset-top)) 8px 0;display:flex;align-items:center;justify-content:space-between;gap:6px;pointer-events:none}
+.rk{pointer-events:auto;flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:var(--licht)}.rk:active{transform:translateY(2px)}.rk>svg{width:26px;height:26px}
+#hab{flex:1;max-width:420px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:space-evenly;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px var(--h3)}
+#hab span{display:flex;align-items:center;gap:3px;white-space:nowrap}#hab img{width:30px;height:30px;margin:-2px 0}#hab .weh{animation:weh .45s;color:#ffd0b8}@keyframes weh{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+#hab .pop img{animation:pop .3s ease-out}@keyframes pop{40%{transform:scale(1.3)}}
+#ziel{position:absolute;left:66px;right:66px;top:calc(60px + env(safe-area-inset-top));max-width:420px;margin:auto;height:8px;border-radius:5px;z-index:5;background:rgba(40,20,8,.75);box-shadow:0 0 0 2px var(--h3);overflow:hidden;pointer-events:none}#ziel i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(#ffe08a,#e8a92e);transition:width .6s}
+#waren{position:absolute;left:8px;right:8px;top:calc(78px + env(safe-area-inset-top));z-index:5;display:flex;justify-content:center;gap:5px;pointer-events:none}
+#waren button{pointer-events:auto;flex:0 1 auto;min-width:0;height:44px;border-radius:12px;display:flex;align-items:center;gap:3px;padding:0 7px 1px 3px;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px var(--h3)}#waren img{width:30px;height:30px}#waren b{min-width:1.15em}
+#waren .knapp{background:linear-gradient(#c8493a,var(--rot) 55%,#7f1f18);animation:knapp 1.1s ease-in-out infinite}@keyframes knapp{50%{transform:scale(1.06)}}
+#see{position:absolute;right:10px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:5;width:66px;height:66px;border-radius:16px;display:grid;place-items:center}#see img{width:62px;height:62px}#see:active{transform:translateY(2px)}
+#leiste{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:8px 6px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px;background:repeating-linear-gradient(90deg,rgba(40,20,8,.5) 0 2px,transparent 2px 62px),linear-gradient(#a87446,var(--h1) 10%,#6d4222);box-shadow:0 -2px 0 var(--h3),0 -4px 0 #b98555,0 -6px 0 var(--h3),0 -12px 16px rgba(10,20,30,.25)}
+#leiste button{flex:1 1 0;max-width:92px;min-width:0;height:98px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;text-shadow:0 1px 2px var(--h3),0 0 3px var(--h3)}
+#leiste button>img{width:min(100%,72px);height:62px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(30,12,2,.5));margin-bottom:auto}
+#leiste .pr{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:15px;line-height:17px;font-variant-numeric:tabular-nums}#leiste .pr span{display:flex;align-items:center;gap:1px}#leiste .pr img{width:18px;height:18px;margin:-1px 0}
+#leiste .arm>img{opacity:.5}#leiste .arm .fehlt{color:#ffc4a8}#leiste .an{background:var(--tuch);color:var(--tinte);text-shadow:none;box-shadow:0 0 0 2px var(--h3),0 0 0 4px var(--gold)}
+#leiste .wink>img{animation:wink .62s ease-in-out 3}@keyframes wink{30%{transform:translateY(-9px) scale(1.07)}60%{transform:none}}#see.wink{animation:wink .7s ease-in-out 4}
+#leiste .neu>img{animation:neu .7s cubic-bezier(.2,1.7,.5,1)}@keyframes neu{from{transform:scale(0)}}
+#tafel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(128px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 8px 4px 16px;border-radius:16px;background:linear-gradient(#fffdf5,#f3e6c8);color:var(--tinte);box-shadow:0 0 0 2px var(--h3),0 5px 12px rgba(10,20,30,.4);font-weight:800;font-size:19px;white-space:nowrap;animation:auf .2s ease-out}@keyframes auf{from{opacity:0;translate:0 12px}}
+#tafel .kette{display:flex;align-items:center;gap:2px}#tafel .kette img{width:36px;height:36px}#tafel .kette svg{width:20px;height:20px}#tafel button{min-width:52px;height:48px;border-radius:12px;color:var(--licht);font-weight:700;font-size:17px;padding:0 13px;background:linear-gradient(#c04335,var(--rot));box-shadow:0 0 0 2px #5e1812}#tafel button svg{width:22px;height:22px;display:block}#tafel button:active{transform:translateY(2px)}
+/* Sprechblasen aus Segeltuch: jede ist eine Aufgabe, antippen hilft */
+#blasen{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}.bl{position:absolute;left:0;top:0;width:48px;height:48px;margin:-50px 0 0 -24px;pointer-events:auto;display:grid;place-items:center;will-change:transform}
+.bl i{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--tuch);box-shadow:0 0 0 2px var(--tinte),0 3px 6px rgba(10,20,30,.45);animation:bl .3s cubic-bezier(.2,1.7,.5,1)}.bl i::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:var(--tuch);transform:rotate(45deg);box-shadow:2px 2px 0 0 var(--tinte)}@keyframes bl{from{transform:scale(0)}}.bl img{width:34px;height:34px;position:relative;z-index:1}
+.bl.auf i{background:linear-gradient(#ffe48f,#eeb23a);animation:bl .3s cubic-bezier(.2,1.7,.5,1),huepf 1s .4s ease-in-out infinite}.bl.auf i::after{background:#eeb23a}.bl.auf svg{width:28px;height:28px;z-index:1}.bl.auf.arm i{background:#e6dcc4;animation:none}.bl.auf.arm i::after{background:#e6dcc4}@keyframes huepf{50%{transform:translateY(-6px)}}
+.bl.weit{width:auto;height:auto;margin:0;translate:-50% -50%}.bl.weit i{width:auto;height:auto;padding:6px 12px;gap:0;font:800 18px Spielschrift,serif;color:var(--tinte);font-variant-numeric:tabular-nums;min-width:64px;min-height:52px;box-sizing:border-box}.bl.weit i::after{display:none}.bl.weit i>img{width:54px;height:54px}.bl.weit.klein i{display:flex;min-width:0;min-height:48px;padding:0 12px 0 5px}.bl.weit.klein i>img{width:40px;height:40px}.bl.weit .pr{display:flex;gap:8px}.bl.weit .pr span{display:flex;align-items:center;gap:1px}.bl.weit .pr img{width:24px;height:24px}.bl.weit .fehlt{color:var(--rot)}.bl.weit.geht i{background:linear-gradient(#ffe48f,#eeb23a)}
+.gu{position:absolute;left:0;top:0;display:flex;filter:drop-shadow(0 0 1px #3e2a16) drop-shadow(0 1px 1px rgba(40,20,5,.8))}.gu img{width:21px;height:21px;margin:0 -3.5px}
+#start{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(84px + env(safe-area-inset-top)) 20px calc(38px + env(safe-area-inset-bottom))}#start h1{margin:0;font-size:clamp(38px,13.4vw,84px);font-weight:800;line-height:1;color:#fff4de;-webkit-text-stroke:.17em var(--h3);paint-order:stroke fill;text-shadow:0 .08em 0 var(--h3)}
+.haupt{min-width:230px;min-height:64px;border-radius:18px;font-size:24px;font-weight:800;color:#fff4de;background:linear-gradient(#c04335,var(--rot) 60%,#86231b);box-shadow:inset 0 0 0 2px #df7a68,0 0 0 3px var(--h3),0 6px 14px rgba(10,20,30,.45)}.haupt:active,.neben:active{transform:translateY(2px)}.neben{min-height:52px;padding:0 24px;border-radius:14px;font-size:18px;font-weight:700}#start div{display:flex;flex-direction:column;align-items:center;gap:14px}
+body.vor :is(#hab,#ziel,#waren,#see,#leiste,#blasen,#tafel){visibility:hidden}
+#fest{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,30,45,.35);animation:da .4s}@keyframes da{from{opacity:0}}#fest>div{width:min(340px,100vw - 40px);box-sizing:border-box;padding:24px;border-radius:26px;text-align:center;color:var(--tinte);background:linear-gradient(#fffdf8,#f5ecda);box-shadow:0 0 0 3px var(--h3),0 12px 30px rgba(0,0,0,.4)}#fest h2{margin:0 0 4px;font-size:32px;font-weight:800;color:#4a2c12}#fest p{margin:0 0 16px;font-size:18px;font-weight:500;line-height:1.4}#fest img{width:150px;height:150px;margin:-6px auto 4px}#fest button{width:100%}#fest .neben{margin-top:12px;color:#5a3a1a;background:linear-gradient(#fdf8ee,#efe4cd);box-shadow:0 0 0 2px #b99a6a}
+#lade{position:absolute;inset:0;z-index:40;background:#0f6f92;transition:opacity .4s}
+@media(max-width:360px){#hab{font-size:17px}#hab img{width:25px;height:25px}#waren button{font-size:16px;padding:0 4px 1px 1px;gap:0}#waren img{width:26px;height:26px}#waren{gap:4px;left:4px;right:4px}#leiste button{height:92px}}
+@media(max-height:620px){#leiste button{height:84px}#leiste button>img{height:48px}#tafel{bottom:calc(112px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.bl.auf i,#waren .knapp{animation:none}}
+</style>
+</head>
+<body class="vor">
+<canvas id="cv"></canvas><div id="blasen"></div>
+<div id="kopf"><button class="rk holz" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5L7.500 12l7 7"/></svg></button><div id="hab" class="holz"></div><button class="rk holz" id="snd" aria-label="Ton"></button></div>
+<div id="ziel"><i></i></div><div id="waren"></div><button id="see" class="holz" aria-label="Seekarte" hidden></button>
+<div id="tafel" hidden></div><div id="leiste"></div>
+<div id="start"><h1>Inselkontor</h1><div><button class="haupt" id="los">Los geht’s</button><button class="neben holz" id="neu" hidden>Neu anfangen</button></div></div>
+<div id="fest" hidden></div><div id="lade"></div>
+<script src="inselkontor-kern.js?v=1"></script><script src="inselkontor-modelle.js?v=1"></script><script src="inselkontor-welt.js?v=1"></script><script src="inselkontor.js?v=1"></script>
+</body>
+</html>

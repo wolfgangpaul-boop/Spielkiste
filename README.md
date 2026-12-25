@@ -70,3 +70,7 @@ Hinter der Stadtgrenze geht es in sechs Kreisen weiter hinaus: Umland, Land, Nac
 Orte in `art/weltkonzern/staedte.txt`: [GeoNames](https://www.geonames.org/), Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), ausgewählt und gekürzt, deutsche Namen teils aus Natural Earth (gemeinfrei).
 
 Die erste Fassung mit sechs Stufen bis zur Weltkugel ruht in `games/weltkonzern-stufen.html`: `weltkonzern-kern.js` rechnet die sechs Stufen (Straße, Stadt, Umland, dann dreimal Weltkugel), `weltkonzern-welt.js` zeichnet Straße bis Umland, `weltkonzern-kugel.js` die Erde, `weltkonzern.js` steuert Ablauf und Bedienung. Ein selbst gewählter Standort wird nur auf dem Gerät gespeichert. Karten in `art/weltkonzern/`: Land, Flüsse, Grenzen und Orte aus Natural Earth (gemeinfrei), Relief aus den Terrain Tiles auf AWS (Mapzen; Daten u. a. von USGS (SRTM, GMTED2010), NOAA (ETOPO1) und EU-DEM, erstellt mit Mitteln der Europäischen Union/Copernicus). Klänge und Musik sind von Limoburg geliehen.
+
+
+## Inselkontor (`games/inselkontor.html`, Probe, nirgends verlinkt)
+Aufbauspiel mit drei Inseln: Holz, Fisch, Brot, Stoff und Wein, die Häuser steigen auf, wenn ihre Wünsche erfüllt sind. `inselkontor-kern.js` rechnet (Inselkarten in `INSELN`, Gebäude und Preise in `BAU`, Stufen in `STUFE`, läuft auch in Node), `inselkontor-modelle.js` baut Häuser, Waren und Schiff, `inselkontor-welt.js` zeichnet, `inselkontor.js` steuert die Bedienung. `#test` öffnet Testhaken und speichert nichts. Musik ist von Limoburg geliehen, Geräusche kommen aus mehreren Spielen.
