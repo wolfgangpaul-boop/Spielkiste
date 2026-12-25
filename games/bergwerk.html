@@ -72,6 +72,9 @@ body.vor #fuss,body.vor #geld,body.film #fuss{opacity:0;pointer-events:none}body
 .br,#ziel.da,.fk.neu,.kauf,.kauf.da,.tag,.gross{border:0;border-radius:0;box-shadow:none;background:var(--brett) center/100% 100% no-repeat;filter:drop-shadow(0 3px 0 var(--ti))}
 #ziel.da,.fk.neu,.kauf.da,.tag,.gross{background-image:var(--hell)}.kauf{background-image:var(--matt)}
 .br:active,.kauf:active,.gross:active{filter:none;transform:translateY(3px)}#ziel>i{left:5px;top:5px;bottom:5px;max-width:calc(100% - 10px);border-radius:3px;background:rgba(255,190,60,.42)}
+/* Dorf: Tafeln vor Bergen und Häusern */
+.os{position:absolute;left:0;top:0;z-index:5;min-height:34px;min-width:48px;padding:3px 11px 5px;display:flex;align-items:center;justify-content:center;gap:5px;background:var(--brett) center/100% 100% no-repeat;filter:drop-shadow(0 3px 0 var(--ti));color:var(--li);font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.os::before{content:'';position:absolute;inset:-9px -5px}.os img{width:30px;height:30px;margin:-4px 0}.os span{font-size:15px;font-weight:700;color:var(--gold)}.os span:empty{display:none}.os.jetzt{background-image:var(--hell);color:#2a1408}.os.jetzt span{color:#5a3208}.os.dunst{opacity:.85}.os b{display:flex;align-items:center;gap:3px}
+body.imdorf #fuss,body.imdorf #fort,body.imdorf .etage,body.imdorf .tag{display:none}.ft.lang{font-size:22px;white-space:normal;max-width:300px;text-align:center;animation-duration:3.6s}
 </style>
 </head>
 <body class="vor">
@@ -81,8 +84,8 @@ body.vor #fuss,body.vor #geld,body.film #fuss{opacity:0;pointer-events:none}body
 <div id="blatt" hidden><div id="blattinhalt"></div></div>
 <div id="hand" hidden><svg viewBox="0 0 48 48"><path d="M17 5c2.300 0 4 1.700 4 4v11l1-.1c.4-1.700 1.800-2.900 3.500-2.900 1.700 0 3 1 3.500 2.500.6-.6 1.500-1 2.500-1 1.700 0 3 1 3.500 2.600.5-.4 1.200-.6 2-.6 2.200 0 3.500 1.700 3.500 3.900V31c0 7.500-5 13-12.500 13-5.500 0-8.700-2.300-11.500-6.500l-6.800-10c-1.200-1.800-.8-3.900.8-5 1.600-1 3.500-.6 4.700 1L13 25V9c0-2.300 1.700-4 4-4z" fill="#fff4de" stroke="#1c1016" stroke-width="2.8" stroke-linejoin="round"/></svg></div>
 <div id="start"><div><h1>Goblin-<br>Bergwerk</h1><p id="bergname"></p></div><div style="display:flex;flex-direction:column;align-items:center;gap:26px"><p id="weg" hidden></p><button class="gross" id="los">Los geht’s</button></div></div>
-<div id="ende" role="dialog" hidden><div><h2>Der Drache ist wach!</h2><p id="etext"></p><button class="gross" id="weiter">Weiter</button><button class="neben" id="neu">Neue Mine</button></div></div>
+<div id="ende" role="dialog" hidden><div><h2>Der Drache ist wach!</h2><p id="etext"></p><button class="gross" id="neu">Ins Dorf</button><button class="neben" id="weiter">Weiter graben</button></div></div>
 <div id="lade"></div>
-<script src="hafen3d-modelle.js?v=1"></script><script src="bergwerk-kern.js?v=7"></script><script src="bergwerk-welt.js?v=7"></script><script src="bergwerk.js?v=7"></script>
+<script src="hafen3d-modelle.js?v=1"></script><script src="bergwerk-kern.js?v=8"></script><script src="bergwerk-dorf.js?v=8"></script><script src="bergwerk-welt.js?v=8"></script><script src="bergwerk.js?v=8"></script>
 </body>
 </html>
