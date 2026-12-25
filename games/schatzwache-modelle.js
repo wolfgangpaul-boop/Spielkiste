@@ -27,8 +27,20 @@ const TURM={
   for(let i=0;i<4;i++){const a=i*PI/2+PI/4;b.box(7,24+l*6,7,KUPFER,Math.cos(a)*32,8,Math.sin(a)*32,{r:2});b.kugel(6,0xffe98a,Math.cos(a)*32,35+l*6,Math.sin(a)*32,{n:8,v:.1})}
   k.zyl(12,9,10,KUPFER,0,-4,0,{n:10});k.kugel([15,18,21][l],0xffe25a,0,[18,21,24][l],0,{n:14,v:.25});k.add(new T.TorusGeometry([20,24,28][l],3,6,18),l>1?GOLD:KUPFER,0,[18,21,24][l],0,{rx:PI/2-.3});return[b,k,h+9]}};
 
-// ---------- Bauplatz ----------
-const platz=()=>{const b=B();b.zyl(43,40,8,0xb9ae9e,0,0,0,{n:12});b.zyl(35,35,3,0xe2d8c6,0,7,0,{n:12});for(const q of[-1,1])b.box(9,4,50,F.holzh,0,9.5+q,0,{ry:q*PI/4,r:1});for(let i=0;i<4;i++){const a=i*PI/2;b.zyl(4,4,13,F.holzd,Math.cos(a)*34,5,Math.sin(a)*34,{n:7})}return b};
+// Vier weitere Türme
+TURM.drache=l=>{const b=B(),k=B(),h=[20,26,32][l],R=[0xd8432f,0xc23a2c,0x7a3fb0][l],BA=0xffd59a;b.zyl(45,38,h,ST,0,0,0,{n:12});for(let i=0;i<9;i++){const a=i*2*PI/9;b.box(24,8,9,i%2?F.holz:F.holzd,Math.sin(a)*37,h-2+i%2*3,Math.cos(a)*37,{ry:a+.35,r:3})}
+  k.kugel(24,R,0,16,-8,{sy:.95,sz:1.15,n:12,v:.3});k.kugel(17,BA,0,13,7,{sy:1,n:10});k.zyl(12,10,22,R,0,24,4,{n:10,rx:.25});k.kugel(17,R,0,52,12,{sx:1.05,sy:.9,n:12,v:.3});k.box(20,12,22,R,0,39,27,{r:5});k.box(18,5,18,BA,0,35,26,{r:2});
+  for(const q of[-1,1]){k.kugel(5,0xfff0a8,q*10,56,24,{n:8,v:0});k.kugel(2.4,0x1c0f16,q*10,56,28.500,{n:6});k.add(new T.ConeGeometry(5,20+l*4,7),l?GOLD:0xe8dcc0,q*10,72,2,{rx:-.5,rz:-q*.25});k.kugel(2,0x3a1f18,q*5,48,38,{n:6});k.add(new T.ConeGeometry(20+l*3,40+l*6,3),R,q*32,30,-12,{rz:-q*1.05,sz:.18,v:.25})}
+  for(let i=0;i<4;i++)k.add(new T.ConeGeometry(5,12,5),l?GOLD:BA,0,44-i*11,-10-i*8,{rx:-.7,sx:.5});return[b,k,h]};
+TURM.moerser=l=>{const b=B(),k=B(),r=[20,23,26][l];b.box(92,12,78,F.holzd,0,0,0,{r:4});b.box(80,8,66,F.holz,0,11,0,{r:3});for(const[x,z]of[[-36,24],[36,24],[-36,-24],[36,-24]])b.kugel(4.500,l?GOLD:EISEN,x,20,z,{n:7});for(let i=0;i<3;i++)b.kugel(9,0x33323f,-28+i*11,26+(i%2)*3,-32,{n:9,v:.4});
+  for(const q of[-1,1])k.box(10,30,34,l>1?0x9b3f33:F.holzh,q*(r+9),0,0,{r:4});k.add(new T.CylinderGeometry(r*1.06,r*.95,46,14),EISEN,0,22,2,{rx:.42,v:.3});k.kugel(r*.98,EISEN,0,4,-7,{n:12});k.add(new T.CylinderGeometry(r*1.3,r*1.3,10,14),l?GOLD:0x5a5b6b,0,42,11,{rx:.42});k.add(new T.CylinderGeometry(r*.8,r*.8,3,12),0x120a12,0,47,13.500,{rx:.42,v:0});return[b,k,16]};
+TURM.mine=l=>{const b=B(),k=B();b.add(flach(new T.DodecahedronGeometry(40)),0x8f8595,0,10,-10,{sy:.95,sx:1.1,v:.4});b.add(flach(new T.DodecahedronGeometry(20)),0x7a7080,-34,6,4,{v:.4});b.add(flach(new T.DodecahedronGeometry(17)),0x9d93a2,34,6,2,{v:.4});b.box(38,38,8,0x140c18,0,0,22,{r:2,v:0});for(const q of[-1,1])b.box(8,42,12,F.holz,q*21,0,24,{r:2});b.box(56,9,14,F.holzh,0,40,24,{r:2});for(const q of[-1,1])b.box(3,3,34,EISEN,q*9,0,38,{r:0});
+  for(let i=0;i<3+l*2;i++)okt(b,6,9,GOLD,Math.cos(i*2.1)*30,34+Math.sin(i*3)*12,Math.sin(i*1.7)*14-6);k.box(28,16,24,l?0x9b3f33:0x5a5b6b,0,6,0,{r:3});for(let i=0;i<8+l*4;i++)k.kugel(5,i%3?0xffd23f:0xffe98a,Math.cos(i*2.4)*8,22+(i%3)*2+l*2,Math.sin(i*2.4)*7,{n:7});for(const[x,z]of[[-1,1],[1,1],[-1,-1],[1,-1]])k.add(new T.CylinderGeometry(5,5,4,9),EISEN,x*14,6,z*8,{rz:PI/2});return[b,k,0]};
+TURM.trommel=l=>{const b=B(),k=B(),r=[27,30,33][l],R=[0xd8432f,0xc23a2c,0x6d4fb0][l];b.zyl(44,40,10,ST,0,0,0,{n:12});for(let i=0;i<3;i++){const a=i*2*PI/3;b.box(8,30,8,F.holzd,Math.sin(a)*22,8,Math.cos(a)*22,{r:2,rx:Math.cos(a)*.15,rz:-Math.sin(a)*.15})}
+  k.zyl(r,r*.82,34,R,0,0,0,{n:14,v:.25});k.zyl(r+3,r+3,6,l?GOLD:F.holzh,0,30,0,{n:14});k.zyl(r*.84+3,r*.84+3,5,l?GOLD:F.holzh,0,0,0,{n:14});k.zyl(r-1,r-1,3,0xfff0d4,0,35,0,{n:14,v:0});for(let i=0;i<8;i++){const a=i*PI/4;k.box(3,28,3,0xfff0d4,Math.sin(a)*(r-1),4,Math.cos(a)*(r-1),{rz:i%2?.25:-.25,r:.5})}for(const q of[-1,1]){k.zyl(2.6,2,34,F.holz,q*10,42,2,{rz:q*.9,n:7});k.kugel(6,R,q*3,42,1,{n:8})}return[b,k,30]};
+// Ausbauwege zeigen sich als Wimpel: je Weg eine Farbe, je Stufe länger. Stufe 4 trägt eine goldene Spitze
+const WEGF=[0xf0503a,0x3f9be8,0x6fc23a];
+function wimpel(b,w){w.forEach((l,i)=>{if(!l)return;const x=[-36,36,0][i],z=[26,26,-40][i],h=44+l*13;b.zyl(2.4,2.4,h,F.holzd,x,0,z,{n:6});for(let k=0;k<l;k++)b.box(16+k*1.5,9,2.500,WEGF[i],x+(i===0?-1:1)*(9+k*.7),h-11-k*11,z,{r:.6,v:.1});if(l>3)okt(b,7,10,GOLD,x,h+8,z);else b.kugel(4,0xfff0d4,x,h+2,z,{n:7})})}
 
 // ---------- Goblins ----------
 const H=0x86b03a,HD=0x5f7d2c,TEIL={};{
@@ -45,7 +57,11 @@ const H=0x86b03a,HD=0x5f7d2c,TEIL={};{
  b=arm(B());b.zyl(2.6,6.6,30,F.holzd,0,-11,8,{n:8,rx:.7});for(let i=0;i<5;i++)b.add(new T.ConeGeometry(1.8,6,5),0xe8dcc0,Math.cos(i*1.26)*6,15,20+Math.sin(i*1.26)*6,{rz:-Math.cos(i*1.26)*1.3,rx:Math.sin(i*1.26)*1.3});TEIL.keule3=b;
  b=B();b.box(26,30,4,F.holz,0,-15,0,{r:2});b.box(28,5,5,0x565c6e,0,-3,0,{r:1});b.box(5,32,5,0x565c6e,0,-16,0,{r:1});b.kugel(5,0x9aa1b4,0,0,3,{n:8,sz:.6});TEIL.schild=b;
  b=B();b.kugel(13,0xe8a93a,0,0,0,{sy:1.08,n:10,v:.3});b.zyl(5,8,7,0xe8a93a,0,11,0,{n:8});b.zyl(6,6,2.6,0x9b3f33,0,11,0,{n:8});for(const[x,z]of[[-5,2],[4,4],[0,-5]])b.add(new T.CylinderGeometry(5,5,2,9),0xffe14a,x,18,z,{rx:.5,rz:x*.1});TEIL.sack=b;
- b=B();b.kugel(14,0x33323f,0,0,0,{n:12,v:.4});b.zyl(5,5,5,0x5a5b6b,0,12,0,{n:8});b.zyl(1.4,1.4,8,0xf0e2c0,0,16,0,{n:5});TEIL.bombe=b}
+ b=B();b.kugel(14,0x33323f,0,0,0,{n:12,v:.4});b.zyl(5,5,5,0x5a5b6b,0,12,0,{n:8});b.zyl(1.4,1.4,8,0xf0e2c0,0,16,0,{n:5});TEIL.bombe=b;
+ // Schamane: Stab mit grünem Stein und Federn. Karren: Bretterwagen voller Goblins
+ TEIL.leib4=leib(0x3f8f7d,0x8dff6a);b=kopf(B());b.add(new T.TorusGeometry(10.5,2.6,6,14),0x7a4fb0,0,6,-1,{rx:PI/2-.15});for(const[x,c]of[[-6,0xf0503a],[0,0xffcf3d],[6,0x3f9be8]])b.add(new T.ConeGeometry(3.6,20,5),c,x,18,-5,{rx:-.35,rz:-x*.05,sz:.4,v:.1});TEIL.kopf4=b;
+ b=arm(B());b.zyl(1.8,2.4,46,F.holz,0,-24,8,{n:7});okt(b,6,8.500,0x8dff6a,0,28,8,{v:0});for(const q of[-1,1])b.box(2,12,3,0xe8dcc0,q*5,18,8,{rz:-q*.5,r:.5});TEIL.stab=b;
+ b=B();b.box(46,22,60,F.holz,0,12,0,{r:3,v:.35});for(const y of[14,27])b.box(49,5,63,F.holzd,0,y,0,{r:1.500});for(const q of[-1,1])for(const z of[-20,20]){b.add(new T.CylinderGeometry(12,12,6,12),F.holzd,q*26,11,z,{rz:PI/2});b.add(new T.CylinderGeometry(4.500,4.500,8,8),EISEN,q*26.500,11,z,{rz:PI/2})}for(const q of[-1,0,1])b.add(new T.ConeGeometry(4,18,6),0xe8dcc0,q*14,22,34,{rx:PI/2});b.zyl(2,2,44,F.holzd,0,32,-26,{n:6});b.box(24,16,2,0xc23a2c,12,58,-26,{r:.6});b.kugel(5,0xfff0d4,12,66,-24.500,{n:7,v:0});TEIL.karren=b}
 
 // ---------- Geschosse, Beute, Landschaft ----------
 const DING={
@@ -55,6 +71,7 @@ const DING={
  muenze(){const b=B();b.add(new T.CylinderGeometry(1,1,.32,14),0xffcf3d,0,0,0,{rx:PI/2,v:0});b.add(new T.CylinderGeometry(.66,.66,.38,12),0xf0a81e,0,0,0,{rx:PI/2,v:0});return b},
  brocken(){const b=B();b.add(flach(new T.DodecahedronGeometry(1)),0xffffff,0,0,0,{v:.3});return b},
  splitter(){const b=B();b.add(flach(new T.SphereGeometry(1,4,2)),0xffffff,0,0,0,{sy:1.8,v:.3});return b},
+ seerose(){const b=B();for(const[x,z,r]of[[0,0,14],[20,9,10],[-12,15,8]])b.zyl(r,r,2,0x5fa53a,x,0,z,{n:10});b.kugel(4.500,0xffb3cf,0,4,0,{n:7,v:0});return b},
  hoch(){const b=B();b.add(new T.ConeGeometry(13,14,4),GOLD,0,14,0,{ry:PI/4,sz:.5,v:.1});b.box(10,12,7,GOLD,0,-4,0,{r:1,v:.1});return b},
  stern(){const b=B(),s=new T.Shape();for(let i=0;i<10;i++){const a=i*PI/5,r=i%2?.45:1;s[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)}b.add(new T.ExtrudeGeometry(s,{depth:.3,bevelEnabled:false}),0xffdf5a,0,0,-.15,{v:0});return b},
  tanne(){const b=B();M.tanne(b,0,0,1);return b},
@@ -71,5 +88,5 @@ function hoehle(){const b=B();const f=(r,x,y,z,c,s)=>b.add(flach(new T.Dodecahed
  f(34,-50,20,0,0x7a7080,1.2);f(34,50,20,0,0x6f6676,1.200);f(30,-34,62,-6,0x857b8b);f(30,34,64,-6,0x7a7080);f(33,0,84,-10,0x8f8595,.8);f(46,-78,24,-36,0x6f6676);f(46,78,24,-38,0x7a7080);f(56,0,66,-56,0x6f6676);f(18,-66,8,24,0x8f8595);f(16,68,7,22,0x857b8b);b.box(76,76,4,0x140c18,0,0,-26,{r:0,v:0});
  b.kugel(17,0xe8dcc0,0,86,20,{n:11,sy:.92});b.box(18,11,13,0xe8dcc0,0,64,23,{r:2});for(const q of[-1,1]){b.kugel(5,0x241620,q*6.5,86,34,{n:7});b.add(new T.ConeGeometry(6,30,7),0xcbb995,q*24,96,18,{rz:-q*.9});b.kugel(3,0x241620,q*3,73,34.500,{n:5})}return b}
 const fackel=()=>{const b=B();b.zyl(4,3.4,52,F.holzd,0,0,0,{n:7});b.zyl(5,8,9,EISEN,0,48,0,{n:8});return b};
-window.SchatzModelle={TURM,TEIL,DING,platz,truhe,hoehle,fackel,flach,okt};
+window.SchatzModelle={TURM,WEGF,wimpel,TEIL,DING,truhe,hoehle,fackel,flach,okt};
 })();

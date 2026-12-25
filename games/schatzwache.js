@@ -1,8 +1,10 @@
 // Schatzwache: Ablauf, Klang und Bedienung. Gerechnet wird in schatzwache-kern.js, gezeichnet in schatzwache-welt.js.
 (function(){
 'use strict';
-const $=q=>document.getElementById(q),K=TDKern,R=Math.random,kl=(x,a,b)=>x<a?a:x>b?b:x,SP='spielkiste.schatzwache',cv=$('cv'),NAME={bogen:'Bogen',kanone:'Kanone',eis:'Eis',blitz:'Blitz'},ARTEN=Object.keys(NAME),TEST=location.hash==='#test';
-let merk={v:1,h:0,stand:null,pech:0};try{const a=JSON.parse(localStorage.getItem(SP));if(a&&a.v===1&&!TEST)merk=a}catch(e){}const store=()=>{if(!TEST)try{localStorage.setItem(SP,JSON.stringify(merk))}catch(e){}};
+const $=q=>document.getElementById(q),K=TDKern,R=Math.random,kl=(x,a,b)=>x<a?a:x>b?b:x,SP='spielkiste.schatzwache',cv=$('cv'),ARTEN=Object.keys(K.TURM),TEST=location.hash==='#test';
+// Bleibt über alle Partien: Erfahrung (erf), was jede Turmart gelernt hat (lehre), freie Türme (offen), Forschung (f)
+let merk={v:2,h:0,stand:null,pech:0,erf:0,lehre:{},offen:['bogen','kanone','eis'],f:[0,0,0],schnell:false};try{const a=JSON.parse(localStorage.getItem(SP));if(a&&a.v===2&&!TEST)merk=Object.assign(merk,a)}catch(e){}const store=()=>{if(!TEST)try{localStorage.setItem(SP,JSON.stringify(merk))}catch(e){}};
+const rang=()=>K.rang(merk.erf),punkte=()=>rang()-1-K.FORSCHUNG.reduce((a,z,i)=>a+z.L.slice(0,merk.f[i]).reduce((q,k)=>q+k[2],0),0),neuFrei=()=>Math.min(ARTEN.length,2+rang())-merk.offen.length;
 const w=SchatzWelt(cv),bilder=w.fotos();
 
 // ---------- Klang ----------
@@ -24,103 +26,153 @@ let sprach=-9;function quak(hoch,n){const k=knoten();if(vor||!k)return;const c=k
 // Kriegshorn vor jeder Welle
 function horn(tief){const k=knoten();if(vor||!k)return;const c=k.ctx,t=c.currentTime;for(const[a,d,h]of tief?[[0,1.3,82]]:[[0,.22,147],[.26,.6,196]])for(const m of[1,1.006,2]){const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();o.type='sawtooth';o.frequency.setValueAtTime(h*m*.94,t+a);o.frequency.linearRampToValueAtTime(h*m,t+a+.07);f.type='lowpass';f.frequency.setValueAtTime(300,t+a);f.frequency.linearRampToValueAtTime(900,t+a+.12);g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(m===2?.03:.085,t+a+.05);g.gain.setValueAtTime(m===2?.03:.085,t+a+d*.6);g.gain.linearRampToValueAtTime(0,t+a+d);o.connect(f).connect(g).connect(k.master);o.start(t+a);o.stop(t+a+d+.02)}}
 
+// Drachenfeuer: kurzes Fauchen. Trommel: zwei Schläge
+function fauch(){const k=knoten();if(vor||!k)return;const c=k.ctx,t=c.currentTime;if(!frei('fauch',t,.22))return;const q=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();q.buffer=rauschen(c);f.type='bandpass';f.Q.value=.6;f.frequency.setValueAtTime(420,t);f.frequency.linearRampToValueAtTime(900,t+.12);f.frequency.linearRampToValueAtTime(300,t+.32);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.05);g.gain.linearRampToValueAtTime(0,t+.33);q.connect(f).connect(g).connect(k.master);q.start(t,R()*.5,.34)}
+
 // ---------- Stand ----------
-let S,wahl=-1,karte=null,zug=null,unterwegs=0,zeit=0,haltT=0,zeitlupe=0,fassGezeigt=false,vorfuehr=true,schluss=0,huT=0,gerettetT=-9;
-function demo(){S=K.neu(0);[['bogen',3,2],['kanone',6,1],['blitz',9,1],['eis',4,1],['bogen',1,1],['kanone',10,2]].forEach(([a,i,l])=>{S.gold=9e3;K.baue(S,i,a);for(let k=0;k<l;k++)K.steigere(S,i)});S.gold=0;S.welle=0;S.frist=0;for(let i=0;i<300;i++)K.schritt(S,1/30);S.E.length=0}
+let S,wahl=0,karte=null,zug=null,unterwegs=0,zeit=0,haltT=0,zeitlupe=0,fassGezeigt=false,vorfuehr=true,schluss=0,gerettetT=-9,pause=false,mal=1;
+const beste=(S,r)=>{let b=null,bn=-1;for(let x=-5;x<=5;x+=.5)for(let z=-6.5;z<=6;z+=.5){if(!K.frei(S,x,z))continue;let n=0;for(let s=3;s<K.LANG;s+=.5){const o=K.ort(s);if(Math.hypot(o.x-x,o.z-z)<r)n++}if(n>bn){bn=n;b={x,z}}}return b};
+function demo(){S=K.neu(0);S.lehre=Object.fromEntries(ARTEN.map(a=>[a,999]));[['bogen',[4,2,0]],['kanone',[0,3,0]],['blitz',[3,0,0]],['drache',[3,0,1]],['eis',[0,0,2]],['moerser',[2,0,0]],['trommel',[1,1,0]]].forEach(([a,W])=>{S.gold=9e3;const o=beste(S,2.4),t=o&&K.baue(S,a,o.x,o.z);if(t)W.forEach((n,i)=>{for(let k=0;k<n;k++){S.gold=9e3;K.steigere(S,t,i)}})});S.gold=0;S.welle=0;S.frist=0;for(let i=0;i<420;i++)K.schritt(S,1/30);S.E.length=0}
+const stehen=()=>{S.lehre=merk.lehre};
 
 // ---------- Anzeige ----------
-const fuss=$('fuss'),KN={};for(const a of ARTEN){const b=document.createElement('button');b.className='kf';b.innerHTML=`<img alt="" src="${bilder[a][0]}"><b>${NAME[a]}</b><span><i class="mu"></i>${K.TURM[a].preis[0]}</span>`;KN[a]=b}
-{const b=document.createElement('button');b.className='kf';b.id='fass';b.innerHTML=`<img alt="" src="${bilder.fass}"><div class="lad"><i></i></div><b>Fass</b>`;KN.fass=b;const u=document.createElement('button');u.className='kf';u.id='ausbau';u.innerHTML='<img alt=""><b></b><span><i class="mu"></i><u style="text-decoration:none"></u></span>';KN.ausbau=u;const v=document.createElement('button');v.className='kf';v.id='weg';v.innerHTML='<b>Verkaufen</b><span><i class="mu"></i><u style="text-decoration:none"></u></span>';KN.weg=v}
-for(const k of['ausbau','weg',...ARTEN,'fass'])fuss.appendChild(KN[k]);
-const setze=(e,t)=>{if(e.textContent!==String(t))e.textContent=t},klasse=(e,k,an)=>{if(e.classList.contains(k)!==!!an)e.classList.toggle(k,!!an)};
+const PF='<svg class="pf" viewBox="0 0 14 16"><path d="M2 2l10 6-10 6z" fill="#fff4de" stroke="#1c1018" stroke-width="2" stroke-linejoin="round"/></svg>',fuss=$('fuss'),KN={},MU='<i class="mu"></i>',SCHLOSS='<svg class="sl" viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0110 0v3" fill="none" stroke="#1c1018" stroke-width="3"/><rect x="4.500" y="10.500" width="15" height="11" rx="2.500" fill="#e9a026" stroke="#1c1018" stroke-width="2"/></svg>';
+for(const a of ARTEN){const b=document.createElement('button');b.className='kf';b.setAttribute('aria-label',K.TURM[a].name);b.innerHTML=`<img alt="" src="${bilder[a][0]}"><span>${MU}${K.TURM[a].preis}</span>`;KN[a]=b}
+{const b=document.createElement('button');b.className='kf';b.id='fass';b.setAttribute('aria-label','Pulverfass');b.innerHTML=`<img alt="" src="${bilder.fass}"><div class="lad"><i></i></div><span></span>`;KN.fass=b}
+for(const k of[...ARTEN,'fass'])fuss.appendChild(KN[k]);fuss.appendChild($('welle'));
+const setze=(e,t)=>{if(e.textContent!==String(t))e.textContent=t},klasse=(e,k,an)=>{if(e.classList.contains(k)!==!!an)e.classList.toggle(k,!!an)},setzeH=(e,t)=>{if(e._h!==t){e._h=t;e.innerHTML=t}};
 // Bewegungen der Leisten laufen im Spieltakt. Als CSS-Animation hielt der Browser beim ersten Mal eine halbe Sekunde lang alles an
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches,BEW=new Map(),ART_={pu:[.18,q=>`scale(${1+.1*Math.sin(q*Math.PI)})`],nein:[.4,q=>`translateX(${Math.sin(q*Math.PI*4)*6*(1-q)}px)`],weh:[.5,q=>`translateX(${Math.sin(q*Math.PI*5)*7*(1-q)}px)`],hu:[3.3,q=>`translateY(${-10*Math.max(0,Math.sin(Math.min(1,q*3%1/.6)*Math.PI))}px)`]};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,BEW=new Map(),ART_={pu:[.18,q=>`scale(${1+.1*Math.sin(q*Math.PI)})`],nein:[.4,q=>`translateX(${Math.sin(q*Math.PI*4)*6*(1-q)}px)`],weh:[.5,q=>`translateX(${Math.sin(q*Math.PI*5)*7*(1-q)}px)`],hu:[3.3,q=>`translateY(${-9*Math.max(0,Math.sin(Math.min(1,q*3%1/.6)*Math.PI))}px)`]};
 const wackel=(b,k)=>{if(!(still&&k==='hu'))BEW.set(b,{t:0,k})};
-function bewege(dt){for(const[b,m]of BEW){m.t+=dt;if(m.f){if(m.f(m.t)){b.remove();BEW.delete(b)}continue}const[d,f]=ART_[m.k];if(m.t>=d){b.style.transform='';BEW.delete(b)}else b.style.transform=(b.classList.contains('an')?'translateY(-12px) ':'')+f(m.t/d)}}
-let wn=-1;function anzeige(){const g=Math.max(0,Math.round(S.gold-unterwegs));setze($('geld').lastChild,g);setze($('schatz').lastChild,10-S.weg-S.F.reduce((a,f)=>a+f.beute,0));
- const t=wahl>=0?S.T[wahl]:null;for(const k in KN)KN[k].hidden=k==='ausbau'||k==='weg'?!t:!!t&&k!=='fass';
- for(const a of ARTEN){klasse(KN[a],'arm',S.gold<K.TURM[a].preis[0]);klasse(KN[a],'an',karte===a)}
- klasse(KN.fass,'arm',S.fass<1);klasse(KN.fass,'an',karte==='fass');KN.fass.children[1].firstChild.style.height=(1-S.fass)*100+'%';
- if(t){const p=K.ausbau(t),b=KN.ausbau;klasse(b,'voll',!p);klasse(b,'arm',p&&S.gold<p);const src=bilder[t.a][Math.min(2,t.l+1)];if(b.dataset.s!==t.a+t.l){b.dataset.s=t.a+t.l;b.firstChild.src=src}setze(b.children[1],p?'Ausbauen':'Voll ausgebaut');if(p)setze(b.lastChild.lastChild,p);setze(KN.weg.lastChild.lastChild,K.erloes(t))}
- // Schild mit der nächsten Welle
- const W=$('welle'),nr=S.frist!=null?S.welle:Math.max(0,S.welle-1),da=S.frist!=null;if(wn!==nr){wn=nr;const L=[...new Set(K.WELLE[nr].map(q=>q[0]))].sort((a,b)=>(b==='boss')-(a==='boss')).slice(0,3);W.children[2].innerHTML=L.map(a=>`<img alt="" src="${bilder[a]}">`).join('');setze(W.children[1],'Welle '+(nr+1))}
- klasse(W,'da',da);const b=K.bonus(S);const txt=!da?'':b?'+'+b:'Los!';if(W.dataset.t!==txt){W.dataset.t=txt;W.children[3].innerHTML=b?'<i class="mu"></i>'+txt:txt}W.children[3].hidden=!da;W.firstChild.style.height=da&&S.welle?kl(1-S.frist/K.PAUSE,0,1)*100+'%':'0';W.hidden=S.welle>=K.WELLE.length&&!da}
+function bewege(dt){for(const[b,m]of BEW){m.t+=dt;if(m.f){if(m.f(m.t)){b.remove();BEW.delete(b)}continue}const[d,f]=ART_[m.k];if(m.t>=d){b.style.transform='';BEW.delete(b)}else b.style.transform=f(m.t/d)}}
+// Trennstellen für schmale Handys
+const trenn=n=>n.replace(/(Donner|Hoch|Erschüt|Doppel|Trommel|Schatz|Eisen|Drachen|Zünd|Schnee|Kupfer|Nacht|Kriegs|Königs|Taschen|Meister)(?=[a-zäöü]{3})/,'$1\u00ad');
+function leiste(){let n=0;for(const a of ARTEN){const an=merk.offen.includes(a);KN[a].hidden=!an;if(an)n++}klasse(document.body,'zwei',n+2>5)}
+let wn=-1;function anzeige(){const g=Math.max(0,Math.round(S.gold-unterwegs));setze($('geld').lastChild,g);setze($('schatz').lastChild,S.N-S.weg-S.F.reduce((a,f)=>a+f.beute,0));
+ for(const a of ARTEN){klasse(KN[a],'arm',S.gold<K.TURM[a].preis);klasse(KN[a],'an',karte===a)}
+ klasse(KN.fass,'arm',S.fass<1);klasse(KN.fass,'an',karte==='fass');KN.fass.children[1].firstChild.style.height=(1-Math.min(1,S.fass))*100+'%';setze(KN.fass.lastChild,S.fassN>1&&S.fass>=1?'×'+Math.floor(S.fass):'');
+ // Unten rechts: nächste Welle rufen, sonst Tempo
+ const W=$('welle'),da=S.frist!=null,nr=da?S.welle:Math.max(0,S.welle-1);if(wn!==nr){wn=nr;const L=[...new Set(K.WELLE[nr].map(q=>q[0]))].sort((a,b)=>'boss karren schamane bombe panzer flitz goblin'.split(' ').indexOf(a)-'boss karren schamane bombe panzer flitz goblin'.split(' ').indexOf(b)).slice(0,3);W.children[2].innerHTML=L.map(a=>`<img alt="" src="${bilder[a]}">`).join('');setze(W.children[1],'Welle '+(nr+1))}
+ klasse(W,'da',da);const b=K.bonus(S);setzeH(W.children[3],!da?(S.welle?(merk.schnell?PF+PF:PF):''):b?MU+'+'+b:'Los!');W.firstChild.style.height=da&&S.welle?kl(1-S.frist/K.PAUSE,0,1)*100+'%':'0';
+ // Gewählte Karte: Name und Wirkung in einer Zeile
+ const I=$('info'),kk=karte||(zug&&zug.weit&&zug.k);I.hidden=!kk;if(kk)setzeH(I,kk==='fass'?'<b>Fass</b> Tippe auf den Weg':`<b>${K.TURM[kk].name}</b> ${K.TURM[kk].satz}`);
+ tafel()}
+// ---------- Tafel am Turm: drei Wege, einer bis zur Spitze ----------
+const TA=$('tafel');let tw=0;
+TA.innerHTML='<div class="tk"><img alt=""><b></b><button class="kl" id="ziel"></button><button class="kl" id="weg"></button><button class="kl zu" id="tzu" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="wege"></div><p></p>';
+const WB=[0,1,2].map(i=>{const b=document.createElement('button');b.className='wk w'+i;b.innerHTML='<i class="st"></i><b></b><em></em><span></span>';TA.children[1].appendChild(b);b.onclick=()=>steigere(i);return b});
+function tafel(){const t=wahl?K.finde(S,wahl):null;TA.hidden=!t;klasse(document.body,'tafel',t);if(!t){wahl=0;tw=0;return}
+ if(tw!==t.id){tw=t.id;const y=w.schirm(t.x,0,t.z)[1];klasse(TA,'oben',y>innerHeight-TA.offsetHeight-60)}
+ const k=TA.firstChild,T=K.TURM[t.a],hoch=Math.max(...t.w);const src=bilder[t.a][hoch>2?2:hoch?1:0];if(k.children[0]._s!==src)k.children[0].src=k.children[0]._s=src;setze(k.children[1],T.name);
+ $('ziel').hidden=t.a==='trommel'||t.a==='eis'||t.a==='mine'&&!t.W.wache;setzeH($('ziel'),'<small>Zielt auf</small>'+K.ZNAME[t.ziel]);setzeH($('weg'),'<small>Verkaufen</small><u>'+MU+K.erloes(S,t)+'</u>');
+ let frei=0;WB.forEach((b,i)=>{const l=t.w[i],z=K.sperre(S,t,i),W=T.wege[i];klasse(b,'dicht',z==='zu');klasse(b,'lern',z==='lernen');klasse(b,'voll',z==='voll');if(!z)frei++;
+  const arm=!z&&S.gold<K.kostet(S,t,i);klasse(b,'arm',arm);setzeH(b.children[0],[1,2,3,4].map(q=>`<i class="${q<=l?'an':''}"></i>`).join(''));
+  const n=W[Math.min(4,l+1)];setze(b.children[1],trenn(n[0]));setze(b.children[2],z==='voll'?'An der Spitze':z==='zu'?(l?'Hier ist Schluss':'Weg verschlossen'):K.satz(n[1]));
+  setzeH(b.children[3],z==='voll'?'':z==='zu'?SCHLOSS:z==='lernen'?`<q><i style="width:${Math.min(100,(S.lehre[t.a]||0)/K.ERF[l]*100)|0}%"></i></q>`:MU+K.kostet(S,t,i))});
+ const an=t.w.filter(Boolean).length,z2=t.w.filter(q=>q===2).length;setze(TA.lastChild,WB.some(b=>b.classList.contains('lern'))?T.name+' lernt mit jeder Welle dazu. Ist der Balken voll, geht es weiter.':hoch>2?'Entschieden: '+T.wege[t.w.indexOf(hoch)][0]+'.':z2===2?'Jetzt entscheiden: Nur ein Weg führt bis zur Spitze.':an===2?'Der dritte Weg ist zu. Einer von beiden führt zur Spitze.':an===1?'Noch ein zweiter Weg ist möglich, dann ist der dritte zu.':'Wähle: Zwei Wege kannst du gehen, einen bis zur Spitze.')}
+function steigere(i){const t=K.finde(S,wahl);if(!t||schluss)return;const z=K.sperre(S,t,i),b=WB[i];if(z||!K.steigere(S,t,i)){wackel(b,'nein');if(!z)wackel($('geld'),'nein');spiel('bump',1,.5);return}
+ const l=t.w[i];ton('stein',.8);schlag(80,.7,.25);spiel('ding',.7+l*.17,.6);w.wolke(t.x,.1,t.z,12,.3,0xffe9a8,2);w.brocken(t.x,.6,t.z,8,[SchatzModelle.WEGF[i],0xfff3b0],3);if(l>2){w.ruettel(.3);text(K.TURM[t.a].wege[i][l][0]+'!',t.x,1.4,t.z,'gr')}}
 function text(t,x,y,z,k){if(vor)return;const e=document.createElement('div'),p=w.schirm(x,y,z);e.className='ft '+(k||'');e.textContent=t;document.body.appendChild(e);const b=e.offsetWidth/2+10;const X=kl(p[0],b,innerWidth-b),Y=kl(p[1],100,innerHeight-150),D=/gr/.test(k)?1.8:1.25;
  const f=t=>{const q=t/D,g=q<.14?.3+.9*q/.14:q<.24?1.2-.2*(q-.14)/.1:1,h=q<.72?0:(q-.72)/.28;e.style.opacity=q<.1?q*10:1-h;e.style.transform=`translate(${X}px,${Y}px) translate(-50%,${-60-130*h*h}%) scale(${g})`;return q>=1};f(0);BEW.set(e,{t:0,f})}
 
 // ---------- Ereignisse aus dem Kern ----------
 function geldZiel(){const r=$('geld').getBoundingClientRect();return[r.left+22,r.top+26]}
+const muenzen=(x,z,g,n)=>{if(vor)return;unterwegs+=g;let rest=g;for(let j=0;j<n;j++){const q=j===n-1?rest:Math.floor(g/n);rest-=q;w.fliege('m',x,.6,z,j*.05,geldZiel(),()=>{unterwegs-=q;wackel($('geld'),'pu');if(knoten()&&frei('mz',knoten().ctx.currentTime,.05))spiel('pop',1.4+R()*.2,.28)})}};
 function ereignis(e){switch(e.t){
- case'schuss':{const t=S.T[e.i];if(!t)break;w.ruck(e.i);const m=w.muendung(e.i);if(t.a==='bogen')sehne();else if(t.a==='kanone'){schlag(95,.42,.22);ton('abschuss',.3,.8);w.wolke(...m,5,.2,0xe9e2da,1.2)}else if(t.a==='eis'){ton('eis',.4,1.1,.15);w.eisstoss(t.x,t.z,e.r)}else{zisch();w.blitz(t.x,w.kopfhoehe(e.i)+.35,t.z,e.P)}break}
- case'pfeil':if(e.a==='panzer')schlag(260,.12,.05);break;
- case'einschlag':w.bumm(e.x,e.z,.6+e.l*.13);ton('knall',.36,1.15);schlag(80,.4,.25);break;
+ case'schuss':{const t=K.finde(S,e.id);if(!t)break;w.ruck(e.id);const m=w.muendung(e.id);if(t.a==='bogen'||t.a==='mine')sehne();else if(t.a==='kanone'||t.a==='moerser'){schlag(t.a==='kanone'?95:65,.4,.22);ton('abschuss',.28,t.a==='kanone'?.8:.6);w.wolke(...m,5,.18,0xe9e2da,1.2)}else if(t.a==='eis'){ton('eis',.35,1.1,.15);w.eisstoss(t.x,t.z,t.W.r)}else if(t.a==='drache'){fauch();w.feuer(m,t.x,t.z,t.W.r,t.W.ring)}else{zisch();w.blitz(t.x,w.kopfhoehe(e.id)+.3,t.z,e.P)}break}
+ case'pfeil':if(e.a==='panzer'||e.a==='karren')schlag(260,.1,.05);break;
+ case'einschlag':w.bumm(e.x,e.z,e.r*.72,false);ton('knall',.34,e.m?.9:1.15);schlag(e.m?60:80,.4,.25);break;
  case'wurf':spiel('whoosh',.8,.7);break;
  case'fass':w.bumm(e.x,e.z,1.35,true);ton('knall',1,.8,.01);schlag(46,1.25,.8,.01);haltT=.07;if(e.n>3){text('×'+e.n,e.x,1.4,e.z,'gr');spiel('ding',1.2,.8)}break;
  case'bombe':w.bumm(e.x,e.z,1.05,true);ton('knall',.8,1,.01);schlag(58,.9,.5,.01);haltT=.04;break;
- case'tot':{const f=e.f,boss=f.a==='boss';w.falle(f,e.art,e.x,e.z);if(e.art==='eis')ton('eis-bruch',.45);if(R()<.35||boss)quak(boss?110:f.a==='panzer'?190:320,boss?7:2);if(!vor){const n=boss?16:Math.min(3,1+e.gold/5|0);unterwegs+=e.gold;let rest=e.gold;for(let j=0;j<n;j++){const g=j===n-1?rest:Math.floor(e.gold/n);rest-=g;w.fliege('m',f.x,.6,f.z,j*.05,geldZiel(),()=>{unterwegs-=g;wackel($('geld'),'pu');if(knoten()&&frei('mz',knoten().ctx.currentTime,.05))spiel('pop',1.4+R()*.2,.28)})}}
+ case'heil':w.heilung(e.f.x,e.f.z);break;
+ case'tot':{const f=e.f,boss=f.a==='boss';w.falle(f,e.art,e.x,e.z);if(f.a==='karren'){w.brocken(f.x,.5,f.z,22,[0xa8683a,0x8f5630,0xd9a05c],5);w.wolke(f.x,.3,f.z,8,.3,0xd9c096,2);ton('holz-bruch',.9);w.ruettel(.25)}if(e.art==='eis')ton('eis-bruch',.45);if(R()<.3||boss)quak(boss?110:f.a==='panzer'?190:320,boss?7:2);muenzen(f.x,f.z,e.gold,boss?16:Math.min(3,1+e.gold/5|0));
   if(boss){zeitlupe=1.1;schlag(42,1.4,1,.01);w.bumm(f.x,f.z,1.6,true);w.muenzregen(f.x,f.z,46);text('Häuptling besiegt!',0,1.5,f.z)}break}
  case'klau':w.truheHupf();quak(360,4);ton('jubel',.45);wackel($('schatz'),'weh');if(!vor)text('−'+e.n,K.TRUHE.x,1.7,K.TRUHE.z,'ro');break;
  case'zurueck':w.fliege('sack',e.f.x,.8,e.f.z,.1,null,()=>{w.truheHupf();spiel('ding',1.1,.7)});if(!vor&&zeit-gerettetT>2.5){gerettetT=zeit;text('Gerettet!',e.f.x,1.3,e.f.z,'we')}break;
  case'weg':spiel('lose',1.3,.5);wackel($('schatz'),'weh');break;
- case'stampf':w.wolke(e.x,.1,e.z,16,.42,0xd9c096,3);w.ruettel(.45);schlag(50,1,.5);if(e.T.length)ton('holz-bruch',.7);break;
- case'welle':if(vor)break;horn(e.n===K.WELLE.length);if(e.b){text('+'+e.b,2,1,-5.4);spiel('ding',.9,.6)}text(e.n===K.WELLE.length?'Der Häuptling!':'Welle '+e.n,0,1,-1.5,'gr we');{const k=K.kopie(S);k.welle=e.n-1;merk.stand=k;store()}break;
+ case'stampf':w.wolke(e.x,.1,e.z,16,.42,0xd9c096,3);w.ruettel(.45);schlag(50,1,.5);if(e.n)ton('holz-bruch',.7);break;
+ case'lohn':if(vor)break;muenzen(K.TRUHE.x,K.TRUHE.z,e.g,5);for(const[id,g]of e.L){const t=K.finde(S,id);if(t){muenzen(t.x,t.z,g,4);text('+'+g,t.x,1.3,t.z);w.ruck(id,1)}}{const r=rang();merk.erf+=e.erf;store();if(rang()>r&&neuFrei()<1)text('Rang '+rang()+'!',0,1,0,'gr')}break;
+ case'welle':if(vor)break;horn(e.n===K.WELLE.length);if(e.b){text('+'+e.b,2.5,1,7);spiel('ding',.9,.6)}text(e.n===K.WELLE.length?'Der Häuptling!':'Welle '+e.n,0,1,-1.5,'gr we');{const k=K.kopie(S);k.welle=e.n-1;merk.stand=k;store()}break;
  case'verloren':schluss=.001;Sound.stop&&Sound.stop();spiel('lose',.8);break;
- case'gewonnen':if(vor)break;schluss=.001;spiel('win');for(let i=0;i<3;i++)setTimeout(()=>w.muenzregen(K.TRUHE.x+i*1.6,K.TRUHE.z-i*2,18),i*260);break}}
+ case'gewonnen':if(vor)break;schluss=.001;spiel('win');for(let i=0;i<3;i++)setTimeout(()=>w.muenzregen(K.TRUHE.x-i*1.6,K.TRUHE.z-i*2,18),i*260);break}}
+
+// ---------- Neuer Turm: einen von bis zu drei nehmen, die anderen kommen später dran ----------
+function neuerTurm(){if(vor||schluss||pause||neuFrei()<1||zug)return;pause=true;wahl=0;karte=null;const L=ARTEN.filter(a=>!merk.offen.includes(a)).slice(0,3),D=$('neuturm');D.querySelector('.nt').innerHTML='';D.querySelector('h2').textContent=L.length>1?'Neuer Turm! Welcher zuerst?':'Neuer Turm!';D.querySelector('h3').textContent='Rang '+(merk.offen.length-1);
+ for(const a of L){const b=document.createElement('button');b.innerHTML=`<img alt="" src="${bilder[a][0]}"><span><b>${K.TURM[a].name}</b>${K.TURM[a].satz}</span>`;b.onclick=()=>{merk.offen.push(a);store();D.hidden=true;pause=false;leiste();groesse();spiel('win',1.3,.6);wackel(KN[a],'hu')};D.querySelector('.nt').appendChild(b)}D.hidden=false;spiel('ding',.8)}
+
+// ---------- Forschung ----------
+let fw=null;function forschung(){const D=$('forsch'),p=punkte(),r=rang(),a=K.rangAb(r),b=K.rangAb(r+1);D.hidden=false;D.querySelector('h2').textContent='Forschung';D.querySelector('.fp').innerHTML=`<b>${p}</b> ${p===1?'Punkt':'Punkte'}`;D.querySelector('.fr').innerHTML=`Rang ${r}<q><i style="width:${(merk.erf-a)/(b-a)*100|0}%"></i></q>`;
+ const G=D.querySelector('.fg');G.innerHTML='';K.FORSCHUNG.forEach((z,i)=>{const s=document.createElement('div');s.innerHTML=`<h3>${z.name}</h3>`;z.L.forEach((q,j)=>{const hat=j<merk.f[i],dran=j===merk.f[i],e=document.createElement('button');e.className=(hat?'hat':dran&&q[2]<=p?'dran':dran?'':'fern')+(fw&&fw[0]===i&&fw[1]===j?' an':'');e.innerHTML=`<b>${trenn(q[0])}</b>`;e.onclick=()=>{fw=[i,j];spiel('tap');forschung()};s.appendChild(e)});G.appendChild(s)});
+ const T=D.querySelector('.ft2'),K_=$('forsche');if(!fw){T.textContent=p?'Tippe an, was du verbessern willst.':'Jeder Rang bringt einen Punkt. Erfahrung gibt es für jede geschaffte Welle.';K_.hidden=true}else{const[i,j]=fw,q=K.FORSCHUNG[i].L[j],hat=j<merk.f[i],dran=j===merk.f[i];T.innerHTML=`<b>${q[1]}</b>${hat?'<br>Schon erforscht.':!dran?'<br>Erst das darüber erforschen.':q[2]>p?`<br>Kostet ${q[2]} ${q[2]>1?'Punkte':'Punkt'}, du hast ${p}.`:''}`;K_.hidden=hat||!dran||q[2]>p;K_.textContent='Erforschen: '+q[2]+(q[2]>1?' Punkte':' Punkt')}$('zurueckf').hidden=!merk.f.some(Boolean)}
+$('forsche').onclick=()=>{if(!fw||K.FORSCHUNG[fw[0]].L[fw[1]][2]>punkte()||fw[1]!==merk.f[fw[0]])return;merk.f[fw[0]]++;store();spiel('win',1.4,.5);fw=null;forschung()};$('zurueckf').onclick=()=>{merk.f=[0,0,0];store();fw=null;spiel('tap');forschung()};
+const forschZu=()=>{$('forsch').hidden=true;fw=null;spiel('tap');startbild()};$('fzu').onclick=forschZu;
 
 // ---------- Ende ----------
 const STERN='<svg viewBox="0 0 34 34"><path d="M17 3l4.300 9 9.700 1.300-7.100 6.800 1.800 9.900L17 25.200 8.300 30l1.800-9.900L3 13.300l9.700-1.300z"/></svg>';
-function ende(){const g=S.aus>0,D=$('ende'),n=10-S.weg,m=Math.max(1,Math.round(S.zeit/60)),st=n>9?3:n>5?2:1;document.body.classList.add('aus');$('sterne').innerHTML=g?STERN.repeat(3):'';[...$('sterne').children].forEach((s,i)=>{if(i<st){s.classList.add('v');s.style.animationDelay=.2+i*.22+'s'}});D.querySelector('h2').textContent=g?'Schatz gerettet!':'Der Schatz ist weg!';
- D.querySelector('p').textContent=g?`${S.tot} Goblins verjagt, ${n===10?'der ganze Schatz ist':n+' von 10 Säcken sind'} noch da.`:`In Welle ${S.welle} waren sie schneller.`;$('weiter').textContent=g?'Nochmal, aber härter':'Nochmal ab Welle '+S.welle;$('neu').textContent=g?'Genauso nochmal':'Von vorn';D.hidden=false;if(g){merk.stand=null;store()}}
-function zu(){$('ende').hidden=true;document.body.classList.remove('aus');schluss=0;wahl=-1;karte=null;unterwegs=0;w.leeren();wn=-1;spiel('tap');Sound.start&&Sound.start()}
-$('weiter').onclick=()=>{if(S.aus>0){merk.h=S.h+1;merk.pech=0;S=K.neu(merk.h)}else{merk.pech++;const k=Object.assign({},merk.stand);k.weg=Math.min(k.weg,5);k.schatz=10-k.weg;k.gold+=40*Math.min(3,merk.pech);S=K.laden(k);if(S.frist==null)S.frist=6}store();zu()};
-$('neu').onclick=()=>{const h=S.h;merk.stand=null;merk.pech=0;store();S=K.neu(h);zu()};
+function ende(){const g=S.aus>0,D=$('ende'),n=S.N-S.weg,st=n>=S.N?3:n>S.N/2?2:1,p=punkte();document.body.classList.add('aus');$('sterne').innerHTML=g?STERN.repeat(3):'';[...$('sterne').children].forEach((s,i)=>{if(i<st){s.classList.add('v');s.style.animationDelay=.2+i*.22+'s'}});D.querySelector('h2').textContent=g?'Schatz gerettet!':'Der Schatz ist weg!';
+ D.querySelector('p').textContent=(g?`${S.tot} Goblins verjagt, ${n===S.N?'der ganze Schatz ist':n+' von '+S.N+' Säcken sind'} noch da.`:`In Welle ${S.welle} waren sie schneller.`);$('eforsch').hidden=p<1;$('eforsch').textContent=p===1?'1 Punkt zum Forschen':p+' Punkte zum Forschen';$('weiter').textContent=g?'Nochmal, aber härter':'Nochmal ab Welle '+S.welle;$('neu').textContent=g?'Genauso nochmal':'Von vorn';D.hidden=false;if(g){merk.stand=null;store()}}
+function zu(){$('ende').hidden=true;document.body.classList.remove('aus');schluss=0;wahl=0;karte=null;unterwegs=0;stehen();w.leeren();wn=-1;spiel('tap');Sound.start&&Sound.start()}
+$('eforsch').onclick=()=>{spiel('tap');forschung()};
+$('weiter').onclick=()=>{if(S.aus>0){merk.h=S.h+1;merk.pech=0;S=K.neu(merk.h,merk.f)}else{merk.pech++;const k=Object.assign({},merk.stand);k.weg=Math.min(k.weg,5);k.gold+=60*Math.min(4,merk.pech);S=K.laden(k,merk.f);if(S.frist==null)S.frist=8}store();zu()};
+$('neu').onclick=()=>{const h=S.h;merk.stand=null;merk.pech=0;store();S=K.neu(h,merk.f);zu()};
 
 // ---------- Bedienung ----------
 const zeiger=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-function baue(i,a){if(K.baue(S,i,a)){karte=null;wahl=-1;const p=K.PLATZ[i];ton('holz',.9);schlag(90,.6,.2);w.wolke(p[0],.1,p[1],9,.26,0xe6d6b4,1.7);return true}wackel(KN[a],'nein');wackel($('geld'),'nein');spiel('bump',1,.5);return false}
+function baue(a,q){const o=q&&K.einrasten(S,q.x,q.z),t=o&&K.baue(S,a,o.x,o.z);if(t){karte=null;wahl=0;ton('holz',.9);schlag(90,.6,.2);w.wolke(t.x,.1,t.z,9,.26,0xe6d6b4,1.7);return true}wackel(KN[a],'nein');if(S.gold<K.TURM[a].preis)wackel($('geld'),'nein');spiel('bump',1,.5);return false}
 function wirf(x,z){if(K.wirf(S,x,z)){karte=null;return true}wackel(KN.fass,'nein');spiel('bump',1,.5);return false}
-const wegNah=q=>{let b=null,d=1.15;for(let s=0;s<K.LANG;s+=.2){const o=K.ort(s),e=Math.hypot(o.x-q.x,o.z-q.z);if(e<d){d=e;b=[o.x,o.z]}}return b};
-cv.addEventListener('pointerdown',e=>{if(vor||schluss||S.aus||!e.isPrimary)return;const[px,py]=zeiger(e),i=w.platzBei(px,py,S),q=w.feld(px,py);
+// Tippen setzt oder wählt; mit gewählter Karte darf der Finger auch liegen bleiben und schieben
+let legen=null;
+cv.addEventListener('pointerdown',e=>{if(vor||schluss||S.aus||pause||!e.isPrimary)return;const[px,py]=zeiger(e),q=w.feld(px,py);
  if(karte==='fass'){if(q)wirf(q.x,q.z);return}
- if(i>=0){const t=S.T[i];if(t){if(K.wecke(S,i)){spiel('ding',1.4,.6);w.ruck(i,1);w.wolke(t.x,1,t.z,5,.16,0xfff0b0,1);return}karte=null;wahl=wahl===i?-1:i;spiel('tap')}else if(karte)baue(i,karte);else{wahl=wahl===i?-1:i;spiel('tap',1.2);if(wahl>=0)for(const a of ARTEN)if(S.gold>=K.TURM[a].preis[0])wackel(KN[a],'hu')}return}
- if(wahl>=0||karte){wahl=-1;karte=null;return}
- const n=q&&wegNah(q);if(n&&S.fass>=1&&S.F.length)wirf(q.x,q.z)});
-// Karten antippen oder gleich aufs Feld ziehen
-for(const k of[...ARTEN,'fass']){const b=KN[k];b.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;try{b.setPointerCapture(e.pointerId)}catch(_){}zug={k,x:e.clientX,y:e.clientY,weit:false,ziel:-1}});
- b.addEventListener('pointermove',e=>{if(!zug||zug.k!==k)return;if(!zug.weit&&Math.hypot(e.clientX-zug.x,e.clientY-zug.y)>16){if(k==='fass'?S.fass<1:S.gold<K.TURM[k].preis[0]){zug=null;wackel(b,'nein');spiel('bump',1,.5);return}zug.weit=true;wahl=-1;karte=k}
-  if(zug.weit){const px=e.clientX,py=e.clientY-44;zug.p=[px,py];if(k==='fass'){const q=w.feld(px,py);zug.ort=q}else zug.ziel=w.platzBei(px,py,S,true,2.2)}});
- const los=e=>{const z=zug;zug=null;if(!z||z.k!==k||vor||schluss)return;if(e.type==='pointercancel'){karte=null;return}
-  if(z.weit){karte=null;const unten=e.clientY>innerHeight-90;if(k==='fass'){if(z.ort&&!unten)wirf(z.ort.x,z.ort.z)}else if(z.ziel>=0&&!unten)baue(z.ziel,k);return}
-  if(k==='fass'){if(S.fass<1){wackel(b,'nein');spiel('bump',1,.5);return}wahl=-1;karte=karte==='fass'?null:'fass';spiel('tap');return}
-  if(wahl>=0&&!S.T[wahl]){baue(wahl,k);return}if(S.gold<K.TURM[k].preis[0]){wackel(b,'nein');wackel($('geld'),'nein');spiel('bump',1,.5);return}karte=karte===k?null:k;spiel('tap')};
+ // Mit gewählter Karte einen Turm angetippt: dann ist der Turm gemeint
+ const t=w.turmBei(px,py,S);if(t)karte=null;
+ if(karte){try{cv.setPointerCapture(e.pointerId)}catch(_){}legen={q,weit:false,x:px,y:py};return}
+ if(t){if(K.wecke(S,t)){spiel('ding',1.4,.6);w.ruck(t.id,1);w.wolke(t.x,1,t.z,5,.16,0xfff0b0,1);return}wahl=wahl===t.id?0:t.id;spiel('tap');return}
+ if(wahl){wahl=0;return}
+ if(q&&K.wegAb(q.x,q.z)<.8&&S.fass>=1&&S.F.length)wirf(q.x,q.z)});
+cv.addEventListener('pointermove',e=>{if(!legen)return;const[px,py]=zeiger(e);if(!legen.weit&&Math.hypot(px-legen.x,py-legen.y)>14)legen.weit=true;legen.q=w.feld(px,legen.weit?py-HUB:py)});
+const ablegen=e=>{const l=legen;legen=null;if(l&&karte&&karte!=='fass'&&e.type==='pointerup')baue(karte,l.q)};cv.addEventListener('pointerup',ablegen);cv.addEventListener('pointercancel',ablegen);
+// Karten antippen oder gleich aufs Feld ziehen. Der Turm schwebt über dem Finger, damit man ihn sieht
+const HUB=62;
+for(const k of[...ARTEN,'fass']){const b=KN[k];b.addEventListener('pointerdown',e=>{if(!e.isPrimary||pause)return;try{b.setPointerCapture(e.pointerId)}catch(_){}zug={k,x:e.clientX,y:e.clientY,weit:false}});
+ b.addEventListener('pointermove',e=>{if(!zug||zug.k!==k)return;if(!zug.weit&&Math.hypot(e.clientX-zug.x,e.clientY-zug.y)>14){if(k==='fass'?S.fass<1:S.gold<K.TURM[k].preis){zug=null;wackel(b,'nein');if(k!=='fass')wackel($('geld'),'nein');spiel('bump',1,.5);return}zug.weit=true;wahl=0;karte=null}
+  if(zug.weit){zug.ort=w.feld(e.clientX,e.clientY-HUB);zug.unten=e.clientY>fuss.getBoundingClientRect().top+10}});
+ const los=e=>{const z=zug;zug=null;if(!z||z.k!==k||vor||schluss||pause)return;if(e.type==='pointercancel')return;
+  if(z.weit){if(z.unten||!z.ort)return;if(k==='fass')wirf(z.ort.x,z.ort.z);else baue(k,z.ort);return}
+  if(k==='fass'?S.fass<1:S.gold<K.TURM[k].preis){wackel(b,'nein');if(k!=='fass')wackel($('geld'),'nein');spiel('bump',1,.5);return}wahl=0;karte=karte===k?null:k;spiel('tap')};
  b.addEventListener('pointerup',los);b.addEventListener('pointercancel',los);b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){zug={k,weit:false};los({type:'pointerup'})}})}
-KN.ausbau.onclick=()=>{const t=S.T[wahl];if(!t)return;if(!K.ausbau(t))return;if(K.steigere(S,wahl)){ton('stein',.8);schlag(80,.7,.25);spiel('ding',.8+t.l*.2,.6);w.wolke(t.x,.1,t.z,12,.3,0xffe9a8,2);w.brocken(t.x,.6,t.z,8,[0xffcf3d,0xfff3b0],3);if(t.l>1)wahl=-1}else{wackel(KN.ausbau,'nein');wackel($('geld'),'nein');spiel('bump',1,.5)}};
-KN.weg.onclick=()=>{const t=S.T[wahl];if(!t)return;const g=K.verkaufe(S,wahl);w.wolke(t.x,.3,t.z,12,.32,0xd9c9b0,1.6);ton('holz-bruch',.8);unterwegs+=g;for(let j=0;j<4;j++)w.fliege('m',t.x,.6,t.z,j*.05,geldZiel(),()=>{unterwegs-=g/4;wackel($('geld'),'pu')});wahl=-1};
-$('welle').onclick=()=>{if(vor||S.frist==null||S.aus)return;K.rufe(S)};
+$('weg').onclick=()=>{const t=K.finde(S,wahl);if(!t)return;const g=K.verkaufe(S,t);w.wolke(t.x,.3,t.z,12,.32,0xd9c9b0,1.6);ton('holz-bruch',.8);muenzen(t.x,t.z,g,4);wahl=0};
+$('ziel').onclick=()=>{const t=K.finde(S,wahl);if(!t)return;t.ziel=K.ZIELE[(K.ZIELE.indexOf(t.ziel)+1)%K.ZIELE.length];spiel('tap',1.2)};$('tzu').onclick=()=>{wahl=0;spiel('tap')};
+$('welle').onclick=()=>{if(vor||S.aus||pause)return;if(S.frist==null){if(!S.welle)return;merk.schnell=!merk.schnell;store();spiel('tap',merk.schnell?1.3:.9);wackel($('welle'),'pu')}else K.rufe(S)};
 
 // ---------- Schleife ----------
-function lauf(dt){zeit+=dt;bewege(dt);zeitlupe=Math.max(0,zeitlupe-dt);tempo+=((zeitlupe>0?.25:1)-tempo)*Math.min(1,dt*12);let d=dt*tempo;if(haltT>0){haltT-=dt;d*=.08}
- if(!S.aus){if(S.frist!=null&&!S.welle&&!vor&&!S.T.some(Boolean))S.frist=null;K.schritt(S,d)}
- if(vor&&S.frist==null&&!S.plan.length&&!S.F.length||vor&&(S.aus||S.welle>7))demo();
+let tipp=null;
+function lauf(dt){zeit+=dt;bewege(dt);zeitlupe=Math.max(0,zeitlupe-dt);tempo+=((zeitlupe>0?.25:1)-tempo)*Math.min(1,dt*12);let d=dt*tempo;if(haltT>0){haltT-=dt;d*=.08}if(pause)d=0;
+ const x2=!vor&&merk.schnell&&zeitlupe<=0?2:1;
+ if(!S.aus&&!pause)for(let i=0;i<x2;i++){if(S.frist!=null&&!S.welle&&!vor&&!S.T.length)S.frist=null;K.schritt(S,d)}
+ if(vor&&(S.aus||S.welle>6||S.frist==null&&!S.plan.length&&!S.F.length&&!S.offen))demo();
  for(const e of S.E.splice(0))ereignis(e);
- if(schluss){const a=schluss;schluss+=dt;if(a<1.7&&schluss>=1.7)ende()}
- if(wahl>=0&&S.T[wahl]===undefined)wahl=-1;
- const B={wahl,huepf:null,reichweite:null,reich:null};
- if(!vor){const leer=!S.T.some(Boolean),alle=()=>new Set(K.PLATZ.map((_,i)=>i).filter(i=>!S.T[i]));if(karte&&karte!=='fass')B.huepf=alle();else if(leer&&wahl<0&&!S.welle)B.huepf=new Set([2,3,4,5,6,7]);
-  if(leer&&!S.welle&&wahl>=0){huT-=dt;if(huT<0){huT=2.600;wackel(KN.bogen,'hu')}}
-  if(!fassGezeigt&&S.fass>=1&&S.F.filter(f=>f.s>4).length>4&&wahl<0){fassGezeigt=true;wackel(KN.fass,'hu')}
-  const zi=zug&&zug.weit&&zug.k!=='fass'?zug.ziel:-1,ga=zug&&zug.weit&&zi>=0?zug.k:null;w.geist(ga,zi);
-  if(ga){const p=K.PLATZ[zi];B.reichweite={x:p[0],z:p[1],r:K.TURM[ga].r[0]}}else if(zug&&zug.weit&&zug.k==='fass'&&zug.ort)B.reichweite={x:zug.ort.x,z:zug.ort.z,r:K.FASS.um};else if(karte==='fass')B.reichweite={x:0,z:0,r:30};else if(wahl>=0){const t=S.T[wahl],p=K.PLATZ[wahl];B.reichweite={x:p[0],z:p[1],r:t?K.TURM[t.a].r[t.l]:2.5}}
-  if(wahl<0&&!karte)B.reich=new Set(S.T.filter(t=>t&&K.ausbau(t)&&S.gold>=K.ausbau(t)).map(t=>t.i));anzeige()}else w.geist(null,-1);
- w.bild(d,S,B)}
+ if(schluss){const a=schluss;schluss+=dt;if(a<1.7&&schluss>=1.7)ende()}else if(!vor&&neuFrei()>0&&!S.aus)neuerTurm();
+ const B={wahl,reichweite:null,reich:null,geist:null};
+ if(!vor){const ga=zug&&zug.weit?zug.k:legen&&legen.weit?karte:null,o=zug&&zug.weit?zug.ort:legen&&legen.q;
+  if(ga&&ga!=='fass'&&o&&!(zug&&zug.unten)){const p=K.einrasten(S,o.x,o.z),q=p||o;B.geist={a:ga,x:q.x,z:q.z,ok:!!p};B.reichweite={x:q.x,z:q.z,r:K.TURM[ga].w.r+(K.TURM[ga].w.r<50?S.B.r||0:0),rot:!p}}
+  else if(ga==='fass'&&o)B.reichweite={x:o.x,z:o.z,r:K.FASS.um+(S.B.fassUm||0)};else if(karte==='fass')B.reichweite={x:0,z:0,r:30};
+  else if(wahl){const t=K.finde(S,wahl);if(t)B.reichweite={x:t.x,z:t.z,r:t.W.r}}
+  // Vor dem ersten Turm: ein Bogen schwebt von der Karte zu einer guten Stelle, bis man es nachmacht
+  if(!S.T.length&&!S.welle&&!ga&&!pause){tipp=tipp||beste(S,2.9);const q=zeit%2.8/2.8,e=kl(q*1.7,0,1),m=e*e*(3-2*e),r=KN[karte&&karte!=='fass'?karte:'bogen'].getBoundingClientRect(),v=w.feld(r.left+r.width/2,r.top)||tipp;if(q<.9)B.geist={a:karte&&karte!=='fass'?karte:'bogen',x:v.x+(tipp.x-v.x)*m,z:v.z+(tipp.z-v.z)*m,ok:true};if(q>.5&&q<.9)B.reichweite={x:tipp.x,z:tipp.z,r:2.9}}
+  if(!fassGezeigt&&S.fass>=1&&S.F.filter(f=>f.s>5).length>4&&!wahl){fassGezeigt=true;wackel(KN.fass,'hu')}
+  if(!wahl&&!karte&&!ga)B.reich=new Set(S.T.filter(t=>[0,1,2].some(i=>!K.sperre(S,t,i)&&S.gold>=K.kostet(S,t,i))).map(t=>t.id));anzeige()}
+ w.bild(d*x2,S,B)}
 let lz=0;function bild(t){requestAnimationFrame(bild);const dt=Math.min(.05,(t-lz)/1000||0);lz=t;if(!TEST||!window.Wache.halt)lauf(dt)}
-function groesse(){const r=parseFloat(getComputedStyle($('kopf')).paddingTop)||8,u=parseFloat(getComputedStyle(fuss).paddingBottom)||12;w.groesse(r+58,u+112)}
-function starten(neu){if(neu){merk.stand=null;merk.pech=0;store()}vor=false;S=merk.stand&&!neu?K.laden(merk.stand):K.neu(merk.h);wn=-1;w.leeren();document.body.classList.remove('vor');$('start').hidden=true;Sound.start&&Sound.start();auspacken();spiel('tap');quak(280,3)}
-function zurueck(){if(!vor){vor=true;wahl=-1;karte=null;schluss=0;unterwegs=0;$('ende').hidden=true;document.body.classList.remove('aus');document.body.classList.add('vor');$('start').hidden=false;startbild();demo();w.leeren();return}if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'}
-const startbild=()=>{const s=merk.stand;$('los').textContent=s?'Weiter mit Welle '+(s.welle+1):'Los geht’s';$('nochneu').hidden=!s};
-$('back').onclick=()=>{spiel('tap');zurueck()};if(window.Zurueck)Zurueck.an({tiefe:()=>vor?1:2,schritt:zurueck});Sound.button($('snd'));
+function groesse(){leiste();$('info').style.bottom=innerHeight-fuss.getBoundingClientRect().top+10+'px';const r=parseFloat(getComputedStyle($('kopf')).paddingTop)||8;w.groesse(r+54,innerHeight-fuss.getBoundingClientRect().top+4)}
+function starten(neu){if(neu){merk.stand=null;merk.pech=0;store()}vor=false;S=merk.stand&&!neu?K.laden(merk.stand,merk.f):K.neu(merk.h,merk.f);stehen();wn=-1;w.leeren();document.body.classList.remove('vor');$('start').hidden=true;groesse();Sound.start&&Sound.start();auspacken();spiel('tap');quak(280,3)}
+function zurueck(){if(!$('forsch').hidden){forschZu();return}if(!vor){vor=true;wahl=0;karte=null;zug=legen=null;schluss=0;unterwegs=0;pause=false;$('neuturm').hidden=$('ende').hidden=$('tafel').hidden=$('info').hidden=true;document.body.classList.remove('aus','tafel');document.body.classList.add('vor');$('start').hidden=false;startbild();w.leeren();demo();return}if(parent!==window)parent.postMessage('spielkiste:home','*');else location.href='../index.html'}
+const startbild=()=>{const s=merk.stand,p=punkte();$('los').textContent=s?'Weiter mit Welle '+(s.welle+1):'Los geht’s';$('nochneu').hidden=!s;$('zuforsch').hidden=!merk.erf;setzeH($('zuforsch'),'Forschung'+(p>0?`<b>${p}</b>`:''))};
+$('zuforsch').onclick=()=>{spiel('tap');forschung()};
+$('back').onclick=()=>{spiel('tap');zurueck()};if(window.Zurueck)Zurueck.an({tiefe:()=>vor?($('forsch').hidden?1:2):2,schritt:zurueck});Sound.button($('snd'));
 $('los').onclick=()=>starten(false);$('nochneu').onclick=()=>starten(true);addEventListener('pointerdown',()=>setTimeout(auspacken,50));
 addEventListener('resize',groesse);document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());
-startbild();demo();groesse();w.aufwaermen();if(TEST)window.Wache={get S(){return S},set S(x){S=x},K,w,lauf,starten,halt:false,get wahl(){return wahl},merk};
+startbild();demo();groesse();w.aufwaermen();if(TEST)window.Wache={get S(){return S},set S(x){S=x},K,w,lauf,starten,halt:false,get wahl(){return wahl},set wahl(x){wahl=x},merk,forschung,punkte};
 requestAnimationFrame(t=>{lz=t;bild(t);$('lade').classList.add('weg')});
 })();

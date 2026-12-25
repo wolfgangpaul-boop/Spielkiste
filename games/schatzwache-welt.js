@@ -2,7 +2,7 @@
 window.SchatzWelt=function(cv){
 'use strict';
 const T=THREE,K=TDKern,M=Modelle,A=SchatzModelle,PI=Math.PI,R=Math.random,kl=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,k)=>a+(b-a)*k,ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const U=1/62,UG=.0215,rd=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});rd.toneMapping=T.NoToneMapping;
+const U=1/70,UG=.0195,rd=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});rd.toneMapping=T.NoToneMapping;
 const sz=new T.Scene();sz.background=new T.Color(0x5f9440);const cam=new T.PerspectiveCamera(27,1,1,140);
 const sonne=new T.DirectionalLight(0xfff0cc,2.5);sonne.position.set(-5,9,6);sz.add(sonne,new T.HemisphereLight(0xe4ecff,0x8f8a60,1.45));
 const KONT=M.konturMat({f:0x1c1018,m:.72,d:.22}),KONT2=M.konturMat({f:0x1c1018,m:.8,d:.25,vc:false});
@@ -18,66 +18,77 @@ class Viele{constructor(g,max,o){o=o||{};this.max=max;this.n=0;this.m=new T.Inst
 let zufall=77;const Z=()=>{zufall=zufall*16807%2147483647;return zufall/2147483647};
 
 // ---------- Boden: gemalt wie eine Comic-Karte ----------
-const BX=9,BZ=11,nah=(x,z)=>{let m=99;for(let s=0;s<K.LANG;s+=.25){const o=K.ort(s);m=Math.min(m,Math.hypot(o.x-x,o.z-z))}return m};
-const baeume=[];{let n=0;while(baeume.length<150&&n++<3000){const x=(Z()-.5)*46,z=-24+Z()*39,d=nah(x,z);if(d<1.35||K.PLATZ.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.5)||Math.hypot(x+2.5,z+8.6)<2.3||Math.hypot(x-K.TRUHE.x,z-K.TRUHE.z)<1.7||Math.abs(x)<4.2&&z>-7.1&&z<6||Math.abs(x)<5&&z>5.2&&z<9||baeume.some(b=>Math.hypot(b.x-x,b.z-z)<1.25))continue;baeume.push({x,z,s:.8+Z()*.45,a:Z()<.55?'tanne':'baum',d:Z()*6})}}
+const BX=9,BZ=12,nah=(x,z)=>{let m=99;for(let s=0;s<K.LANG;s+=.25){const o=K.ort(s);m=Math.min(m,Math.hypot(o.x-x,o.z-z))}return m};
+const baeume=[];{let n=0;while(baeume.length<150&&n++<3000){const x=(Z()-.5)*46,z=-24+Z()*39,d=nah(x,z);if(d<1.35||Math.hypot(x+3.8,z+10.4)<2.5||Math.abs(x)<6.1&&z>-8.3&&z<10||baeume.some(b=>Math.hypot(b.x-x,b.z-z)<1.25))continue;baeume.push({x,z,s:.8+Z()*.45,a:Z()<.55?'tanne':'baum',d:Z()*6})}}
 {const c=document.createElement('canvas'),q=Math.min(86,(rd.capabilities.maxTextureSize||4096)/BZ/2);c.width=BX*2*q;c.height=BZ*2*q;const g=c.getContext('2d');g.scale(q,q);g.translate(BX,BZ);
  g.fillStyle='#7fb34a';g.fillRect(-BX,-BZ,BX*2,BZ*2);const fleck=(x,z,r,f)=>{g.fillStyle=f;g.beginPath();for(let i=0;i<=14;i++){const a=i/14*PI*2,w=r*(.8+.22*Math.sin(a*3+x*5)+.12*Math.sin(a*5+z*3));g.lineTo(x+Math.cos(a)*w,z+Math.sin(a)*w*.72)}g.fill()};
- for(let i=0;i<46;i++){const x=(Z()-.5)*17,z=(Z()-.5)*21;fleck(x,z,.6+Z()*1.1,i%2?'#8fc258':'#71a441')}
+ for(let i=0;i<46;i++){const x=(Z()-.5)*17,z=(Z()-.5)*23;fleck(x,z,.6+Z()*1.1,i%2?'#8fc258':'#71a441')}
  // Weg: Tuscherand, dunkle Erde, helle Fahrspur
  const spur=(b,f,w)=>{g.fillStyle=f;for(let s=0;s<=K.LANG;s+=.05){const o=K.ort(s);const r=b+w*(Math.sin(s*3.1)*.5+Math.sin(s*7.7+1)*.5);g.beginPath();g.arc(o.x,o.z,r,0,7);g.fill()}};
  g.save();g.translate(.05,.09);spur(.7,'#5b8a36',.05);g.restore();spur(.665,'#2a1a18',.045);spur(.615,'#a06f3e',.045);spur(.52,'#dcae6c',.05);
  for(let s=.4;s<K.LANG;s+=.42){const o=K.ort(s),d=(Z()-.5)*.6,x=o.x-o.dz*d,z=o.z+o.dx*d;fleck(x,z,.10+Z()*.13,Z()<.5?'#cf9c58':'#e9c488')}
  for(let s=1;s<K.LANG;s+=.9){const o=K.ort(s),q=Z()<.5?-1:1,d=q*(.56+Z()*.1),x=o.x-o.dz*d,z=o.z+o.dx*d,r=.07+Z()*.07;g.fillStyle='#2a1a18';g.beginPath();g.ellipse(x,z,r+.03,r*.8+.03,0,0,7);g.fill();g.fillStyle='#cfc4b2';g.beginPath();g.ellipse(x,z,r,r*.8,0,0,7);g.fill()}
- g.lineCap='round';for(let i=0;i<330;i++){const x=(Z()-.5)*17.5,z=(Z()-.5)*21.5;if(nah(x,z)<.85)continue;g.strokeStyle=i%3?'#55862f':'#a5d468';g.lineWidth=.035;g.beginPath();for(const k of[-1,0,1]){g.moveTo(x+k*.05,z);g.lineTo(x+k*.11,z-.13-(k?0:.05))}g.stroke();if(i%9===0){const f=['#fff6e0','#ffd84a','#ff9db0'][i/9%3|0];g.fillStyle=f;for(let k=0;k<5;k++){g.beginPath();g.arc(x+.2+Math.cos(k*1.26)*.05,z+Math.sin(k*1.26)*.05,.035,0,7);g.fill()}g.fillStyle='#e0862a';g.beginPath();g.arc(x+.2,z,.03,0,7);g.fill()}}
+ g.lineCap='round';for(let i=0;i<330;i++){const x=(Z()-.5)*17.5,z=(Z()-.5)*23.5;if(nah(x,z)<.85||K.HINDER[0].r*1.25>Math.hypot(x-K.HINDER[0].x,z-K.HINDER[0].z))continue;g.strokeStyle=i%3?'#55862f':'#a5d468';g.lineWidth=.035;g.beginPath();for(const k of[-1,0,1]){g.moveTo(x+k*.05,z);g.lineTo(x+k*.11,z-.13-(k?0:.05))}g.stroke();if(i%9===0){const f=['#fff6e0','#ffd84a','#ff9db0'][i/9%3|0];g.fillStyle=f;for(let k=0;k<5;k++){g.beginPath();g.arc(x+.2+Math.cos(k*1.26)*.05,z+Math.sin(k*1.26)*.05,.035,0,7);g.fill()}g.fillStyle='#e0862a';g.beginPath();g.arc(x+.2,z,.03,0,7);g.fill()}}
+ // Teich: Tuscherand, Uferstein, Wasser mit hellen Wellen
+ {const h=K.HINDER[0];fleck(h.x+.05,h.z+.1,h.r*1.3,'#5b8a36');fleck(h.x,h.z,h.r*1.24,'#2a1a18');fleck(h.x,h.z,h.r*1.19,'#d9c79c');fleck(h.x,h.z,h.r*1.02,'#2f86b8');fleck(h.x+.03,h.z+.05,h.r*.86,'#4db3dc');g.strokeStyle='#c9f1ff';g.lineCap='round';g.lineWidth=.05;for(const[x,z,l]of[[-.3,-.2,.3],[.15,.25,.36],[-.1,.02,.2]]){g.beginPath();g.moveTo(h.x+x-l/2,h.z+z);g.quadraticCurveTo(h.x+x,h.z+z-.08,h.x+x+l/2,h.z+z);g.stroke()}}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const b=new T.Mesh(new T.PlaneGeometry(BX*2,BZ*2),new T.MeshBasicMaterial({map:t}));b.rotation.x=-PI/2;sz.add(b);
  const w=new T.Mesh(new T.PlaneGeometry(140,140),new T.MeshBasicMaterial({color:0x7fb34a}));w.rotation.x=-PI/2;w.position.y=-.02;sz.add(w)}
 const scheibe=(()=>{const g=new T.CircleGeometry(1,18);g.rotateX(-PI/2);return g})(),SCHM=new T.MeshBasicMaterial({color:0x1c2a14,transparent:true,opacity:.34,depthWrite:false});
-const fest=new Viele(scheibe,240,{mat:SCHM,kont:false}),schatten=new Viele(scheibe,140,{mat:SCHM,kont:false,ord:1});
+const fest=new Viele(scheibe,240,{mat:SCHM,kont:false}),schatten=new Viele(scheibe,260,{mat:SCHM,kont:false,ord:1});
 const DK={};for(const k in A.DING)DK[k]=geo(A.DING[k]());
-const wald={tanne:new Viele(DK.tanne,150),baum:new Viele(DK.baum,150),busch:new Viele(DK.busch,40),fels:new Viele(DK.fels,24),pilz:new Viele(DK.pilz,16)};
+const wald={tanne:new Viele(DK.tanne,150),baum:new Viele(DK.baum,150),busch:new Viele(DK.busch,40),fels:new Viele(DK.fels,24),pilz:new Viele(DK.pilz,16),seerose:new Viele(DK.seerose,2)};
 for(const b of baeume){wald[b.a].an(b.x,0,b.z,b.s/34,0,b.d,0);fest.an(b.x+.3,.012,b.z-.2,[b.s*.62,1,b.s*.5])}
-for(const[k,x,z,s]of[['busch',3.7,-6.2,1],['fels',-3.75,-3,1],['pilz',-3.6,-.2,1],['busch',3.75,-2.9,.8],['fels',3.7,3.4,1.1],['pilz',3.6,.3,.9],['busch',-3.7,3.3,1],['fels',.2,-7.3,1],['busch',1.2,6.3,.8],['pilz',2.9,6.2,1],['busch',-.6,6.400,.7],['pilz',-.2,2.95,.001]]){wald[k].an(x,0,z,s/36,0,x*3,0);if(s>.1)fest.an(x+.1,.012,z-.06,[.42*s,1,.32*s])}
+for(const[k,x,z,s]of[['busch',5.75,-6.4,1],['pilz',-5.6,-3.6,1],['busch',5.7,-1.2,.9],['pilz',5.5,1.9,.9],['busch',-5.7,2.6,1],['fels',5.9,-3.4,.9],['busch',-5.8,5.4,.8],['pilz',2.9,8.3,1],['busch',-2.4,8.6,.9]]){wald[k].an(x,0,z,s/36,0,x*3,0);fest.an(x+.1,.012,z-.06,[.42*s,1,.32*s])}
+for(const h of K.HINDER)if(h.art==='fels'){wald.fels.an(h.x-.1,0,h.z,h.r/20,0,h.x*2,0);fest.an(h.x+.1,.012,h.z-.08,[h.r*1.05,1,h.r*.85])}else wald.seerose.an(h.x+.28,.02,h.z-.3,1/70,0,.6,0);
 for(const k in wald)wald[k].fertig();
-{const h=netz(geo(A.hoehle()));h.scale.setScalar(1/58);h.position.set(-2.5,0,-8.1);sz.add(h)}
-const fackeln=[];for(const[x,z]of[[-3.75,5.500],[-1.35,6.15],[-3.75,-7.1],[-1.25,-7.1]]){const f=netz(geo(A.fackel()));f.scale.setScalar(U*1.15);f.position.set(x,0,z);sz.add(f);fackeln.push([x,z]);fest.an(x+.08,.012,z-.05,[.16,1,.12])}
+{const h=netz(geo(A.hoehle()));h.scale.setScalar(1/58);h.position.set(-3.8,0,-10);sz.add(h)}
+const fackeln=[];for(const[x,z]of[[5.55,6.1],[5.6,7.9],[-5.15,-8.7],[-2.45,-8.7]]){const f=netz(geo(A.fackel()));f.scale.setScalar(U*1.15);f.position.set(x,0,z);sz.add(f);fackeln.push([x,z]);fest.an(x+.08,.012,z-.05,[.16,1,.12])}
 // Truhe
 const truhe=new T.Group(),TT=A.truhe().map(b=>netz(geo(b)));truhe.add(...TT);truhe.scale.setScalar(1/52);truhe.position.set(K.TRUHE.x,0,K.TRUHE.z);TT[1].position.set(0,43,-24);TT[2].position.set(0,40,0);sz.add(truhe);fest.an(K.TRUHE.x+.2,.012,K.TRUHE.z-.12,[1.15,1,1.05]);
 
-// ---------- Bauplätze und Türme ----------
-const PG=geo(A.platz()),PL=K.PLATZ.map(([x,z])=>{const m=netz(PG);m.scale.setScalar(U);m.position.set(x,0,z);sz.add(m);fest.an(x+.12,.012,z-.08,[.76,1,.68]);return m});fest.fertig();
-const TG={};const tgeo=(a,l)=>TG[a+l]||(TG[a+l]=(()=>{const[f,k,h]=A.TURM[a](l);return{f:geo(f),k:geo(k),h}})());
-const TU=K.PLATZ.map(()=>null);
-function turmNetz(a,l){const q=tgeo(a,l),g=new T.Group(),f=netz(q.f),k=netz(q.k);k.position.y=q.h;g.add(f,k);g.scale.setScalar(U);return{g,k,h:q.h,a,l,neu:0,ruck:0,w:0}}
-function tuerme(S,dt,B){for(let i=0;i<TU.length;i++){const t=S.T[i];let n=TU[i];
-  if(n&&(!t||n.a!==t.a||n.l!==t.l)){sz.remove(n.g);TU[i]=n=null}
-  if(t&&!n){n=TU[i]=turmNetz(t.a,t.l);n.g.position.set(t.x,0,t.z);n.w=t.winkel;sz.add(n.g)}
-  PL[i].visible=!t;if(!t){const h=B.huepf&&B.huepf.has(i)?Math.max(0,Math.sin(zeit*5-(i%4)*.5)):0,an=B.wahl===i;PL[i].position.y=h*.13+(an?.14:0);PL[i].scale.setScalar(U*(1+h*.05+(an?.07:0)))}
-  if(!n)continue;n.neu+=dt;n.ruck=Math.max(0,n.ruck-dt*(t.a==='kanone'?2.6:6));const p=kl(n.neu/.32,0,1),e=1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2),an=B.wahl===i?1.05+Math.sin(zeit*6)*.012:1,taub=t.taub>0;
+fest.fertig();
+// ---------- Türme ----------
+const TG={},stufe=w=>[0,1,1,2,2][Math.max(...w)],NW=[0,0,0];
+const tgeo=(a,w)=>{const k=a+w.join('');return TG[k]||(TG[k]=(()=>{const[f,q,h]=A.TURM[a](stufe(w));A.wimpel(f,w);return{f:geo(f),k:geo(q),h}})())};
+let TU=new Map();
+function turmNetz(a,w){const q=tgeo(a,w),g=new T.Group(),f=netz(q.f),k=netz(q.k);k.position.y=q.h;g.add(f,k);g.scale.setScalar(U);return{g,k,h:q.h,a,key:a+w.join(''),gr:1+.045*Math.max(...w),neu:0,ruck:0,w:0}}
+function tuerme(S,dt,B){const da=new Set(S.T.map(t=>t.id));for(const[id,n]of TU)if(!da.has(id)){sz.remove(n.g);TU.delete(id)}
+ for(const t of S.T){const i=t.id;let n=TU.get(i);if(n&&(n.key!==t.a+t.w.join('')||n.x!==t.x||n.z!==t.z)){sz.remove(n.g);n=null}
+  if(!n){n=turmNetz(t.a,t.w);n.x=t.x;n.z=t.z;n.g.position.set(t.x,0,t.z);n.w=t.winkel;TU.set(i,n);sz.add(n.g)}
+  schatten.an(t.x+.1,.016,t.z-.07,[.68,1,.58]);
+  const wucht=t.a==='kanone'||t.a==='moerser';n.neu+=dt;n.ruck=Math.max(0,n.ruck-dt*(wucht?2.6:6));const p=kl(n.neu/.32,0,1),e=1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2),an=n.gr*(B.wahl===i?1.07+Math.sin(zeit*6)*.015:1),taub=t.taub>0;
   n.g.scale.set(U*an*(1+(1-e)*.4),U*an*e,U*an*(1+(1-e)*.4));let d=t.winkel-n.w;d=Math.atan2(Math.sin(d),Math.cos(d));if(!taub)n.w+=d*Math.min(1,dt*16);n.g.rotation.z=taub?Math.sin(zeit*9)*.05:0;
-  const kr=n.k;if(t.a==='eis'){kr.rotation.y=zeit*(taub?.2:1.1)+i;kr.position.y=n.h+(taub?-10:Math.sin(zeit*2.2+i)*3);kr.scale.setScalar(1+n.ruck*.28)}else if(t.a==='blitz'){kr.rotation.y=zeit*(taub?.3:2.4);kr.scale.setScalar(1+n.ruck*.22);kr.position.y=n.h}else{kr.rotation.set(taub?.35:0,n.w,0,'YXZ');const z=n.ruck*(t.a==='kanone'?15:6);kr.position.set(-Math.sin(n.w)*z,n.h,-Math.cos(n.w)*z)}
-  if(taub)for(let j=0;j<4;j++){const a=zeit*3.4+j*PI/2;V.stern.an(t.x+Math.cos(a)*.55,(n.h+44)*U,t.z+Math.sin(a)*.4,.13,-.6,0,a)}
-  else if(B.reich&&B.reich.has(i))V.hoch.an(t.x+.5,(n.h+34)*U+Math.sin(zeit*4+i)*.05,t.z+.1,U*1.05,-.5,0,0)}}
-let geistN=null;function geist(a,i){const k=a&&i>=0?a+i:'';if(geistN&&geistN.key===k)return;if(geistN){sz.remove(geistN.g);geistN=null}if(!k)return;geistN=turmNetz(a,0);geistN.key=k;geistN.i=i;geistN.g.position.set(K.PLATZ[i][0],.1,K.PLATZ[i][1]);sz.add(geistN.g)}
+  const kr=n.k;if(t.a==='eis'){kr.rotation.y=zeit*(taub?.2:1.1)+i;kr.position.y=n.h+(taub?-10:Math.sin(zeit*2.2+i)*3);kr.scale.setScalar(1+n.ruck*.28)}else if(t.a==='blitz'){kr.rotation.y=zeit*(taub?.3:2.4);kr.scale.setScalar(1+n.ruck*.22);kr.position.y=n.h}
+  else if(t.a==='mine'){const f=Math.max(0,Math.sin(zeit*.9+i));kr.position.set(0,2,22+f*20);kr.scale.setScalar(1+n.ruck*.2)}else if(t.a==='trommel'){const q=taub?0:Math.pow(Math.max(0,Math.sin(zeit*7+i)),4);kr.scale.set(1+q*.07,1-q*.1,1+q*.07);kr.position.y=n.h}
+  else{kr.rotation.set(taub?.35:t.a==='drache'?Math.sin(zeit*2+i)*.05:0,n.w,0,'YXZ');const z=t.a==='drache'?-n.ruck*4:n.ruck*(wucht?13:6);kr.position.set(-Math.sin(n.w)*z,n.h,-Math.cos(n.w)*z)}
+  if(taub)for(let j=0;j<4;j++){const a=zeit*3.4+j*PI/2;V.stern.an(t.x+Math.cos(a)*.5,(n.h+44)*U,t.z+Math.sin(a)*.35,.12,-.6,0,a)}
+  else if(B.reich&&B.reich.has(i))V.hoch.an(t.x+.46,(n.h+34)*U+Math.sin(zeit*4+i)*.05,t.z+.1,U*.95,-.5,0,0)}}
+// Turm am Finger: farbig, wo er stehen darf, rot, wo nicht
+const ROT=M.mat.clone();ROT.color=new T.Color(0xff5a48);let geistN=null;
+function geist(a,x,z,ok,dt){if(geistN&&geistN.a!==a){sz.remove(geistN.g);geistN=null}if(!a)return;if(!geistN){geistN=turmNetz(a,NW);sz.add(geistN.g);geistN.x=x;geistN.z=z}const k=Math.min(1,(dt||.016)*30);geistN.x+=(x-geistN.x)*k;geistN.z+=(z-geistN.z)*k;geistN.g.position.set(geistN.x,.12+Math.sin(zeit*7)*.03,geistN.z);if(geistN.ok!==ok){geistN.ok=ok;for(const m of geistN.g.children)m.material=ok?M.mat:ROT}schatten.an(geistN.x,.02,geistN.z,.62)}
 
 // Reichweite: Der Weg leuchtet dort auf, wo der Turm hintrifft
 const RW=[];for(let s=0;s<=K.LANG;s+=.12)RW.push(K.ort(s));const rg=new T.BufferGeometry(),rc=new Float32Array(RW.length*2*4);{const p=new Float32Array(RW.length*6),I=[];RW.forEach((o,i)=>{for(const q of[0,1]){const w=q?.54:-.54;p[(i*2+q)*3]=o.x-o.dz*w;p[(i*2+q)*3+1]=.018;p[(i*2+q)*3+2]=o.z+o.dx*w;rc.set([1,.93,.35,0],(i*2+q)*4)}if(i)I.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1)});rg.setAttribute('position',new T.BufferAttribute(p,3));rg.setAttribute('color',new T.BufferAttribute(rc,4));rg.setIndex(I)}
 const reichM=new T.Mesh(rg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));reichM.frustumCulled=false;sz.add(reichM);
-function reichweite(z,dt){let an=0;for(let i=0;i<RW.length*2;i++){const x=rg.attributes.position.getX(i),y=rg.attributes.position.getZ(i),w=z?kl((z.r-Math.hypot(x-z.x,y-z.z))*5,0,1)*.62:0;rc[i*4+3]+=(w-rc[i*4+3])*Math.min(1,dt*14);if(rc[i*4+3]>.01)an=1}reichM.visible=!!an;rg.attributes.color.needsUpdate=true}
+// Dazu eine blasse Scheibe: Beim freien Bauen muss man sehen, wie weit ein Turm reicht (bewusste Ausnahme von der Regel „keine Kreise am Boden“, ohne Rand und Linie)
+const kreis=new T.Mesh((()=>{const g=new T.CircleGeometry(1,48);g.rotateX(-PI/2);return g})(),new T.MeshBasicMaterial({color:0xfff3c0,transparent:true,opacity:.17,depthWrite:false}));kreis.position.y=.014;kreis.visible=false;sz.add(kreis);
+function reichweite(z,dt){let an=0;kreis.visible=!!z&&z.r<20&&!z.weg;if(kreis.visible){kreis.position.x=z.x;kreis.position.z=z.z;kreis.scale.set(z.r,1,z.r);kreis.material.color.set(z.rot?0xff6a50:0xfff3c0)}if(z&&z.rot)z=null;for(let i=0;i<RW.length*2;i++){const x=rg.attributes.position.getX(i),y=rg.attributes.position.getZ(i),w=z?kl((z.r-Math.hypot(x-z.x,y-z.z))*5,0,1)*.62:0;rc[i*4+3]+=(w-rc[i*4+3])*Math.min(1,dt*14);if(rc[i*4+3]>.01)an=1}reichM.visible=!!an;rg.attributes.color.needsUpdate=true}
 
 // ---------- Dinge in großer Zahl ----------
 const billig=(f,o)=>new T.MeshBasicMaterial(Object.assign({color:f},o));
 const wolkeG=(()=>{const g=new T.IcosahedronGeometry(1,2);M.kante(g);return g})(),blatt=new T.PlaneGeometry(1,1);
-const V={pfeil:new Viele(DK.pfeil,50),kugel:new Viele(DK.kugel,20),fass:new Viele(DK.fass,3),muenze:new Viele(DK.muenze,110),brocken:new Viele(DK.brocken,150),splitter:new Viele(DK.splitter,150),hoch:new Viele(DK.hoch,11),stern:new Viele(DK.stern,50),
+const V={pfeil:new Viele(DK.pfeil,90),kugel:new Viele(DK.kugel,40),fass:new Viele(DK.fass,3),muenze:new Viele(DK.muenze,110),brocken:new Viele(DK.brocken,150),splitter:new Viele(DK.splitter,150),hoch:new Viele(DK.hoch,40),stern:new Viele(DK.stern,50),
  wolke:new Viele(wolkeG,150,{mat:new T.MeshToonMaterial({color:0xffffff,gradientMap:M.stufen,emissive:0x2a2622}),kont:KONT2}),flamme:new Viele(wolkeG,16,{mat:billig(0xffffff)}),
  b1:new Viele(new T.BoxGeometry(1,1,1),110,{mat:billig(0x9a6bff),kont:false}),b2:new Viele(new T.BoxGeometry(1,1,1),110,{mat:billig(0xffffff),kont:false}),frost:new Viele(scheibe,14,{mat:billig(0xd8f6ff,{transparent:true,opacity:.42,depthWrite:false}),kont:false}),
- l1:new Viele(blatt,60,{mat:billig(0x1c1018,{depthTest:false}),kont:false,ord:8}),l2:new Viele(blatt,60,{mat:billig(0xffffff,{depthTest:false}),kont:false,ord:9})};
-const GT={};for(const k in A.TEIL)GT[k]=new Viele(geo(A.TEIL[k]),k==='bein'?140:70);
+ l1:new Viele(blatt,110,{mat:billig(0x1c1018,{depthTest:false}),kont:false,ord:8}),l2:new Viele(blatt,110,{mat:billig(0xffffff,{depthTest:false}),kont:false,ord:9})};
+const GT={};for(const k in A.TEIL)GT[k]=new Viele(geo(A.TEIL[k]),k==='bein'?260:k==='karren'?8:130);
 const A0=new T.Matrix4(),A1=new T.Matrix4(),Q=new T.Quaternion(),Q2=new T.Quaternion(),E=new T.Euler(),P=new T.Vector3(),SK=new T.Vector3(),EINS=new T.Vector3(1,1,1);
 const teil=(k,x,y,z,rx,ry,rz,f)=>{A1.compose(P.set(x,y,z),Q.setFromEuler(E.set(rx,ry,rz)),EINS).premultiply(A0);GT[k].mat(A1,f)};
-const TYP={goblin:[1,'leib0','kopf0','keule'],flitz:[.86,'leib1','kopf1','keule'],panzer:[1.24,'leib2','kopf2','keule'],bombe:[1.05,'leib0','kopf0',null],boss:[2.5,'leib3','kopf3','keule3']};
+const TYP={goblin:[1,'leib0','kopf0','keule'],flitz:[.86,'leib1','kopf1','keule'],panzer:[1.24,'leib2','kopf2','keule'],bombe:[1.05,'leib0','kopf0',null],schamane:[1.1,'leib4','kopf4','stab'],karren:[1.25],boss:[2.6,'leib3','kopf3','keule3']};
 // g: a, x y z, dreh, gang, geht, sack, f (Farbe), quer (Drehachse beim Fliegen), s, haut (Schlag 0..1)
 function goblin(g){const Y=TYP[g.a],s=UG*Y[0]*(g.s==null?1:g.s),hop=g.geht?Math.abs(Math.sin(g.gang))*3.400:0,b=g.geht?Math.sin(g.gang)*.9:0,f=g.f;
  Q2.setFromEuler(E.set(g.kx||0,g.dreh,(g.kz||0)+(g.geht?Math.sin(g.gang)*.1:0),'YXZ'));E.order='XYZ';const q=g.quetsch||0;A0.compose(P.set(g.x,g.y,g.z),Q2,SK.set(s*(1+q*.3),s*(1-q*.35),s*(1+q*.3)));
+ if(g.a==='karren'){const w=g.geht?Math.sin(g.gang*1.3)*.04:0;teil('karren',0,0,0,w,0,w,f);for(const[x,z,k]of[[-11,14,0],[11,12,1],[-9,-12,0],[10,-14,0]]){const h=Math.abs(Math.sin(g.gang*.7+x))*4;teil('leib0',x,20+h,z,0,0,0,f);teil(k?'kopf1':'kopf0',x,50+h,z+2,-.2,Math.sin(g.gang*.2+z)*.6,0,f)}if(g.sack)teil('sack',0,52,-2,0,0,0,null);return}
  teil('bein',-4.6,12+hop,0,b,0,0,f);teil('bein',4.6,12+hop,0,-b,0,0,f);teil(Y[1],0,hop-1,0,g.geht?(g.a==='flitz'?.28:.12):.04,0,0,f);
  teil(Y[2],0,32+hop,3,-.26+(g.geht?Math.sin(g.gang*2)*.07:0),g.geht?0:Math.sin(g.gang*.3)*.5,0,f);
  if(g.a==='bombe')teil('bombe',0,58+hop,2,0,0,Math.sin(g.gang)*.12,f);else teil(Y[3],11,22+hop,1,g.haut?-2.3+g.haut*2:-.5+b*.6,0,0,f);
@@ -92,45 +103,48 @@ function bumm(x,z,r,dick){for(let i=0;i<(dick?24:12);i++){const a=R()*7,v=r*(1.2
 const EISF=[0xbff0ff,0x7fd3fa,0xffffff];
 function eisstoss(x,z,r){frost.push({x,z,r,t:0});for(let i=0;i<13;i++){const a=i/13*PI*2+R()*.3,v=r*2.5;neuT({k:'s',x:x+Math.cos(a)*.5,y:.3,z:z+Math.sin(a)*.5,vx:Math.cos(a)*v,vy:.9+R(),vz:Math.sin(a)*v,s:.07+R()*.06,f:EISF[i%3],l:.36+R()*.12,g:3})}}
 function blitz(x,y,z,L){const N=[[x,y,z],...L.map(p=>[p[0],p[2]==='boss'?1.6:.6,p[1]])];for(let i=1;i<N.length;i++){const a=N[i-1],b=N[i],n=Math.max(3,Math.ceil(Math.hypot(a[0]-b[0],a[2]-b[2])*3.2));blitze.push({a,b,n,t:-(i-1)*.03})}for(const p of N.slice(1))for(let i=0;i<4;i++)neuT({k:'f',x:p[0],y:p[1],z:p[2],vx:(R()-.5)*5,vy:1+R()*3,vz:(R()-.5)*5,s:.06+R()*.05,f:i%2?0xffffff:0xffe25a,l:.25+R()*.2,g:8})}
+// Feueratem: Flammenballen in Blickrichtung oder rundum
+function feuer(m,x,z,r,ring){const n=ring?9:4;for(let i=0;i<n;i++){const a=ring?R()*7:Math.atan2(m[0]-x,m[2]-z)+(R()-.5)*.75,v=r*(1.9+R()*.9);neuT({k:'w',feuer:1,x:ring?x+Math.sin(a)*.5:m[0],y:m[1]-.05,z:ring?z+Math.cos(a)*.5:m[2],vx:Math.sin(a)*v,vy:-.4+R()*.5,vz:Math.cos(a)*v,s:.17+R()*.16,l:.38+R()*.14,b:.8})}}
+function heilung(x,z){for(let i=0;i<14;i++){const a=i/14*PI*2;neuT({k:'f',x:x+Math.cos(a)*.3,y:.7,z:z+Math.sin(a)*.3,vx:Math.cos(a)*3,vy:1,vz:Math.sin(a)*3,s:.12,f:i%2?0x8dff6a:0xeaffd8,l:.5})}}
 // Gefallene fliegen weg, je nachdem was sie getroffen hat
 function falle(f,art,x,z){const Y=TYP[f.a],dx=f.x-x,dz=f.z-z,l=Math.hypot(dx,dz)||1,w=art==='knall'?4.4:art==='kanone'?3:art==='bogen'?1.6:.7,boss=f.a==='boss',c=boss?.3:f.a==='panzer'?.7:1;
  if(art==='eis'){for(let i=0;i<(boss?50:14);i++)neuT({k:'s',x:f.x+(R()-.5)*.4*Y[0],y:.2+R()*.8*Y[0],z:f.z+(R()-.5)*.4,vx:(R()-.5)*4,vy:1+R()*3,vz:(R()-.5)*4,s:.07+R()*.1,f:EISF[i%3],l:.6+R()*.4,g:12});if(!boss)return}
- leichen.push({a:f.a,x:f.x,y:.05,z:f.z,vx:dx/l*w*c*(.7+R()*.6)+(R()-.5),vy:(art==='knall'?6.2:art==='kanone'?4.6:3)*(boss?1.25:c)*(.85+R()*.3),vz:dz/l*w*c*(.7+R()*.6)+(R()-.5),dreh:Math.atan2(f.dx,f.dz),kx:0,kz:0,wx:(R()<.5?-1:1)*(boss?2.6:6+R()*7),wz:(R()-.5)*8,t:0,l:boss?1.6:.85+R()*.25,f:art==='blitz'?0x3a3034:art==='knall'||art==='kanone'?0x7a6a62:null,gang:R()*6})}
+ leichen.push({a:f.a,x:f.x,y:.05,z:f.z,vx:dx/l*w*c*(.7+R()*.6)+(R()-.5),vy:(art==='knall'?6.2:art==='kanone'?4.6:3)*(boss?1.25:c)*(.85+R()*.3),vz:dz/l*w*c*(.7+R()*.6)+(R()-.5),dreh:Math.atan2(f.dx,f.dz),kx:0,kz:0,wx:(R()<.5?-1:1)*(boss?2.6:6+R()*7),wz:(R()-.5)*8,t:0,l:boss?1.6:.85+R()*.25,f:art==='blitz'||art==='brand'||art==='drache'?0x3a3034:art==='knall'||art==='kanone'?0x7a6a62:null,gang:R()*6})}
 // Dinge, die zu einem Punkt am Bildschirm oder zur Truhe fliegen
 function fliege(k,x,y,z,warte,ziel,an){flug.push({k,x,y,z,t:-(warte||0),ziel,an,dx:(R()-.5)*1.4,dz:(R()-.5)*1.2,dy:.8+R()*.8})}
 
 // ---------- Kamera ----------
-let zeit=0,ruettel=0,bw=1,bh=1,dist=20;let PITCH=57*PI/180;const BL=new T.Vector3(0,0,-.3),ECK=[];for(const x of[-3.95,3.95])for(const z of[-6.75,6.05])ECK.push(new T.Vector3(x,0,z));ECK.push(new T.Vector3(1.4,1.3,-6.05));
+let zeit=0,ruettel=0,bw=1,bh=1,dist=20;let PITCH=57*PI/180;const BL=new T.Vector3(0,0,0),ECK=[];for(const x of[-5.45,5.45])for(const z of[-8.1,8.1])ECK.push(new T.Vector3(x,0,z));
 const stelle=(d,rx,ry)=>{cam.position.set(BL.x+(rx||0),BL.y+Math.sin(PITCH)*d+(ry||0),BL.z+Math.cos(PITCH)*d);cam.lookAt(BL.x+(rx||0),BL.y+(ry||0),BL.z);cam.updateMatrixWorld()};
 function groesse(oben,unten){oben=oben||64;unten=unten||112;bw=cv.clientWidth||innerWidth;bh=cv.clientHeight||innerHeight;rd.setPixelRatio(Math.min(2,devicePixelRatio||1));rd.setSize(bw,bh,false);cam.clearViewOffset();cam.aspect=bw/bh;cam.updateProjectionMatrix();
  const mass=()=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const e of ECK){P.copy(e).project(cam);a=Math.min(a,P.x);b=Math.max(b,P.x);c=Math.min(c,-P.y);d=Math.max(d,-P.y)}return[(b-a)/2*bw,(d-c)/2*bh,((c+d)/2+1)/2*bh]};
  // Auf hohen Handys schaut die Kamera steiler, damit die Karte die Höhe nutzt
- let q;for(let g=57;g<=68;g+=1){PITCH=g*PI/180;let u=6,o=110;for(let i=0;i<24;i++){const m=(u+o)/2;stelle(m);q=mass();if(q[0]>bw||q[1]>bh-oben-unten)u=m;else o=m}dist=o;stelle(dist);q=mass();if(q[1]>bh-oben-unten-24)break}cam.setViewOffset(bw,bh,0,q[2]-(oben+(bh-oben-unten)/2),bw,bh);M.strich.value.set(2.9/bw,2.9/bh)}
+ let q;for(let g=57;g<=74;g+=1){PITCH=g*PI/180;let u=6,o=110;for(let i=0;i<24;i++){const m=(u+o)/2;stelle(m);q=mass();if(q[0]>bw||q[1]>bh-oben-unten)u=m;else o=m}dist=o;stelle(dist);q=mass();if(q[1]>bh-oben-unten-24)break}cam.setViewOffset(bw,bh,0,q[2]-(oben+(bh-oben-unten)/2),bw,bh);M.strich.value.set(2.9/bw,2.9/bh)}
 const ST=new T.Raycaster(),MV=new T.Vector2(),EB=new T.Plane(new T.Vector3(0,1,0),0);
 function feld(px,py){MV.set(px/bw*2-1,1-py/bh*2);ST.setFromCamera(MV,cam);const p=ST.ray.intersectPlane(EB,new T.Vector3());return p&&{x:p.x,z:p.z}}
 const schirm=(x,y,z)=>{P.set(x,y,z).project(cam);return[(P.x+1)/2*bw,(1-P.y)/2*bh]};
-// Welcher Bauplatz ist gemeint? Turmspitze zählt genauso wie der Boden
-function platzBei(px,py,S,nurFrei,weit){let b=-1,bd=(weit||1)*Math.max(34,schirm(.72,0,0)[0]-schirm(0,0,0)[0]);K.PLATZ.forEach(([x,z],i)=>{const t=S.T[i];if(nurFrei&&t)return;for(const y of t?[.1,.7,1.2]:[.1]){const s=schirm(x,y,z),d=Math.hypot(s[0]-px,s[1]-py);if(d<bd){bd=d;b=i}}});return b}
+// Welcher Turm ist gemeint? Turmspitze zählt genauso wie der Boden
+function turmBei(px,py,S){let b=null,bd=Math.max(27,schirm(.62,0,0)[0]-schirm(0,0,0)[0]);for(const t of S.T)for(const y of[.05,.5,.95]){const s=schirm(t.x,y,t.z),d=Math.hypot(s[0]-px,s[1]-py);if(d<bd){bd=d;b=t}}return b}
 const zielpunkt=z=>{MV.set(z[0]/bw*2-1,1-z[1]/bh*2);ST.setFromCamera(MV,cam);return ST.ray.at(dist*.62,new T.Vector3())};
 
 // ---------- Ein Bild ----------
 let deckel=0,haufen=1;
 function bild(dt,S,B){zeit+=dt;ruettel=Math.max(0,ruettel-dt*1.5);const rw=ruhig?0:ruettel*ruettel*1.3;stelle(dist*(B.zoom||1),Math.sin(zeit*61)*rw,Math.sin(zeit*47)*rw);
  for(const k in V)V[k].leer();for(const k in GT)GT[k].leer();schatten.leer();
- tuerme(S,dt,B);if(geistN){geistN.g.position.y=.12+Math.sin(zeit*7)*.04;PL[geistN.i].visible=false}reichweite(B.reichweite,dt);
+ tuerme(S,dt,B);const Gh=B.geist;geist(Gh&&Gh.a,Gh&&Gh.x,Gh&&Gh.z,Gh&&Gh.ok,dt);reichweite(B.reichweite,dt);
  // Truhe: Deckel klappt, der Haufen schrumpft mit
- haufen+=(S.schatz/10-haufen)*Math.min(1,dt*6);TT[2].visible=haufen>.03;TT[2].scale.set(.55+.45*haufen,.15+.95*haufen,.55+.45*haufen);TT[1].rotation.x=-1.15-Math.sin(zeit*1.7)*.02;deckel=Math.max(0,deckel-dt*2.5);truhe.scale.setScalar(1/52*(1+Math.sin(deckel*PI)*.12));
+ haufen+=(S.schatz/S.N-haufen)*Math.min(1,dt*6);TT[2].visible=haufen>.03;TT[2].scale.set(.55+.45*haufen,.15+.95*haufen,.55+.45*haufen);TT[1].rotation.x=-1.15-Math.sin(zeit*1.7)*.02;deckel=Math.max(0,deckel-dt*2.5);truhe.scale.setScalar(1/52*(1+Math.sin(deckel*PI)*.12));
  fackeln.forEach(([x,z],i)=>{for(let j=0;j<2;j++)V.flamme.an(x,1.12+j*.13+Math.sin(zeit*11+i)*.02,z,[(j?.08:.13)+Math.sin(zeit*13+i*2+j)*.015,(j?.17:.19)+Math.sin(zeit*17+i)*.03,j?.08:.13],0,0,0,j?0xffe25a:0xf77f22)});
  // Goblins
  for(const f of S.F){const Y=TYP[f.a],boss=f.a==='boss';f.gang=(f.gang||f.nr)+dt*(f.v>0?4+f.v*(boss?6:5.6)/Math.sqrt(Y[0]):3);const d=Math.atan2(f.dx,f.dz);f.dr=f.dr==null?d:f.dr+Math.atan2(Math.sin(d-f.dr),Math.cos(d-f.dr))*Math.min(1,dt*11);
-  const h=f.huepf>0?Math.sin(f.huepf/.7*PI)*.75:0;goblin({a:f.a,x:f.x,y:.02+h,z:f.z,dreh:f.dr,gang:f.gang,geht:f.v>0,sack:f.beute>0,f:f.wund>0?0xffb0a0:f.brems>0?0x9fdcff:null,haut:f.greift>0?kl(f.greift*2,.01,1):0,quetsch:f.wund>0?.25:0});schatten.an(f.x+.07,.02,f.z-.04,[.3*Y[0],1,.25*Y[0]]);
-  if(f.a==='bombe'&&R()<.5){neuT({k:'f',x:f.x,y:1.62,z:f.z,vx:(R()-.5)*1.5,vy:.6+R(),vz:(R()-.5)*1.5,s:.05,f:0xffd84a,l:.25})}if(f.beute&&R()<.12)neuT({k:'f',x:f.x+(R()-.5)*.5,y:1+R()*.4,z:f.z,vy:.5,s:.07,f:0xfff3b0,l:.35});if(f.brems>0&&R()<.06)neuT({k:'s',x:f.x+(R()-.5)*.4,y:.5,z:f.z,vy:.5,s:.05,f:0xffffff,l:.4});
+  const h=f.huepf>0?Math.sin(f.huepf/.7*PI)*.75:0;goblin({a:f.a,x:f.x,y:.02+h,z:f.z,dreh:f.dr,gang:f.gang,geht:f.v>0,sack:f.beute>0,f:f.wund>0?0xffb0a0:f.starr>0?0xa8e0ff:f.brems>0?0xc4ecff:f.brz>0?0xffd0a8:null,haut:f.greift>0?kl(f.greift*2,.01,1):0,quetsch:f.wund>0?.25:0});schatten.an(f.x+.07,.02,f.z-.04,[.3*Y[0],1,.25*Y[0]]);
+  if(f.a==='bombe'&&R()<.5){neuT({k:'f',x:f.x,y:1.62,z:f.z,vx:(R()-.5)*1.5,vy:.6+R(),vz:(R()-.5)*1.5,s:.05,f:0xffd84a,l:.25})}if(f.brz>0&&R()<.16)neuT({k:'w',feuer:1,x:f.x+(R()-.5)*.35,y:.4+R()*.5,z:f.z+.1,vy:1.1,s:.13+R()*.08,l:.4});if(f.a==='schamane'&&R()<.25)neuT({k:'f',x:f.x+(R()-.5)*.5,y:1+R()*.3,z:f.z,vy:.7,s:.06,f:0x8dff6a,l:.4});if(f.beute&&R()<.12)neuT({k:'f',x:f.x+(R()-.5)*.5,y:1+R()*.4,z:f.z,vy:.5,s:.07,f:0xfff3b0,l:.35});if(f.brems>0&&R()<.06)neuT({k:'s',x:f.x+(R()-.5)*.4,y:.5,z:f.z,vy:.5,s:.05,f:0xffffff,l:.4});
   if(f.hp<f.max){const w=boss?1.7:.62*Math.sqrt(Y[0]),hh=boss?.17:.115,y=boss?2.9:(f.a==='bombe'?1.75:1.22)*Y[0]+.1,t=kl(f.hp/f.max,0,1);O.quaternion.copy(cam.quaternion);O.position.set(f.x,y+h,f.z);O.scale.set(w+.07,hh+.07,1);O.updateMatrix();V.l1.mat(O.matrix);O.translateX(-w*(1-t)/2);O.scale.set(w*t,hh,1);O.updateMatrix();V.l2.mat(O.matrix,t>.5?0x9be04a:t>.25?0xffc23a:0xf0503a)}}
  leichen=leichen.filter(l=>(l.t+=dt)<l.l);for(const l of leichen){l.vy-=13*dt;l.x+=l.vx*dt;l.y+=l.vy*dt;l.z+=l.vz*dt;l.kx+=l.wx*dt;l.kz+=l.wz*dt;if(l.y<.12&&l.vy<0){if(!l.lag){l.lag=1;wolke(l.x,.05,l.z,2,.16*TYP[l.a][0],0xd9c096)}l.y=.12;l.vy*=-.32;l.vx*=.5;l.vz*=.5;l.wx*=.3;l.wz*=.3}goblin({a:l.a,x:l.x,y:l.y,z:l.z,dreh:l.dreh,kx:l.kx,kz:l.kz,gang:l.gang,f:l.f,s:kl((l.l-l.t)*5,0,1)});schatten.an(l.x,.02,l.z,.24*TYP[l.a][0]*kl((l.l-l.t)*5,0,1))}
  // Geschosse
- for(const k of S.K){const t=k.t/k.d,x=mix(k.x0,k.x,t),z=mix(k.z0,k.z,t);if(k.a==='bogen'){const y=mix(1.25,.5,t),d=Math.atan2(k.x-k.x0,k.z-k.z0);O.rotation.set(.35*(t+.3),d,0,'YXZ');O.position.set(x,y,z);O.scale.setScalar(.0135*(1+k.l*.16));O.updateMatrix();O.rotation.order='XYZ';V.pfeil.mat(O.matrix)}
+ for(const k of S.K){if(k.t<0)continue;const t=k.t/k.d,m=k.a==='moerser',x=mix(k.x0,k.x,t),z=mix(k.z0,k.z,t);if(k.a==='bogen'){const y=mix(1.25,.5,t),d=Math.atan2(k.x-k.x0,k.z-k.z0);O.rotation.set(.35*(t+.3),d,0,'YXZ');O.position.set(x,y,z);O.scale.setScalar(.012*(1+k.l*.12));O.updateMatrix();O.rotation.order='XYZ';V.pfeil.mat(O.matrix)}
   else if(k.fass){const y=mix(5.500,.3,t*t);V.fass.an(k.x+(1-t)*.8,y,k.z+(1-t)*.6,.027,t*5,0,t*3);schatten.an(k.x,.02,k.z,.2+.35*t)}
-  else{const y=mix(.95,.1,t)+Math.sin(t*PI)*1.1;V.kugel.an(x,y,z,.0125*(1+k.l*.22));schatten.an(x,.02,z,.17);if(R()<.7)neuT({k:'w',x,y,z,s:.07+R()*.05,f:0xcfc6c0,l:.25})}}
+  else{const y=mix(.95,.1,t)+Math.sin(t*PI)*(m?4:1.1);V.kugel.an(x,y,z,.0112*(m?1.5:1)*(1+k.l*.14));schatten.an(x,.02,z,.17);if(R()<.7)neuT({k:'w',x,y,z,s:.07+R()*.05,f:0xcfc6c0,l:.25})}}
  // Teilchen
  teile=teile.filter(p=>(p.t+=dt)<p.l);for(const p of teile){const b=p.b||0,q=p.t/p.l;if(b){const e=Math.exp(-b*dt);p.vx*=e;p.vz*=e;p.vy*=e}p.vy-=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.g&&p.y<.05){p.y=.05;p.vy*=-.35;p.vx*=.6;p.vz*=.6}p.rx+=p.w*dt;p.rz+=p.w*.7*dt;
   if(p.k==='w'){const s=p.s*Math.sin(Math.min(1,q*2.6)*PI/2)*(q>.55?1-(q-.55)/.45:1);let f=p.f;if(p.feuer)for(const[a,c]of FEU)if(q>=a)f=c;if(s>.01)V.wolke.an(p.x,p.y,p.z,s,0,p.rx,0,f)}else if(p.k==='b')V.brocken.an(p.x,p.y,p.z,p.s*kl((1-q)*4,0,1),p.rx,0,p.rz,p.f);else if(p.k==='s')V.splitter.an(p.x,p.y,p.z,p.s*kl((1-q)*3,0,1),p.rx,0,p.rz,p.f);else if(p.k==='m')V.muenze.an(p.x,p.y,p.z,p.s,p.rx,p.rz,0);else V.b2.an(p.x,p.y,p.z,p.s*(1-q),p.rx,0,p.rz,p.f)}
@@ -144,11 +158,11 @@ function foto(L,ry,zo){const n=176,s2=new T.Scene(),g=new T.Group();for(const[q,
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const v=new T.Vector3();for(const m of g.children){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);v.y=v.y*.9-v.z*.44;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}}
  const r=Math.max(x1-x0,y1-y0)/2*1.08/(zo||1),mx=(x0+x1)/2,my=(y0+y1)/2/.9,c=new T.PerspectiveCamera(8,1,10,9000),D=r/Math.tan(4*PI/180);c.position.set(mx,my+D*.44,D*.9);c.lookAt(mx,my,0);
  const alt=M.strich.value.clone();rd.setPixelRatio(1);rd.setSize(n,n,false);M.strich.value.set(4.2/n,4.2/n);rd.setClearColor(0,0);rd.render(s2,c);const e=document.createElement('canvas');e.width=e.height=n;e.getContext('2d').drawImage(cv,0,0);M.strich.value.copy(alt);return e.toDataURL()}
-function fotos(){const F_={};for(const a in A.TURM)F_[a]=[0,1,2].map(l=>{const q=tgeo(a,l);return foto([[q.f],[q.k,0,q.h,0]],-.6)});F_.fass=foto([[DK.fass]],.3);
- const kopf=k=>foto([[geo(A.TEIL[k])]],-.25,1.45);F_.goblin=kopf('kopf0');F_.flitz=kopf('kopf1');F_.panzer=kopf('kopf2');F_.boss=kopf('kopf3');F_.bombe=foto([[geo(A.TEIL.bombe)]],0);return F_}
+function fotos(){const F_={};for(const a in A.TURM)F_[a]=[[0,0,0],[1,0,0],[3,0,0]].map(w=>{const[f,k,h]=A.TURM[a](stufe(w)),q={f:geo(f),k:geo(k),h};return foto([[q.f],[q.k,0,q.h,a==='mine'?34:0]],-.6)});F_.fass=foto([[DK.fass]],.3);
+ const kopf=k=>foto([[geo(A.TEIL[k])]],-.25,1.45);F_.goblin=kopf('kopf0');F_.flitz=kopf('kopf1');F_.panzer=kopf('kopf2');F_.schamane=kopf('kopf4');F_.karren=foto([[geo(A.TEIL.karren)]],-.7);F_.boss=kopf('kopf3');F_.bombe=foto([[geo(A.TEIL.bombe)]],0);return F_}
 // Alles einmal winzig zeichnen, solange der Vorhang zu ist: sonst ruckelt es beim ersten Blitz oder ersten Treffer
-function aufwaermen(){for(const L of[V,GT])for(const k in L){L[k].leer();L[k].an(0,-9,0,.001);L[k].fertig()}schatten.leer();schatten.an(0,-9,0,.001);schatten.fertig();const s=reichM.visible;reichM.visible=true;const N=[];for(const a in A.TURM)for(let l=0;l<3;l++){const n=turmNetz(a,l);n.g.scale.setScalar(1e-4);sz.add(n.g);N.push(n.g)}for(const o of sz.children)o.userData.fc=o.frustumCulled,o.frustumCulled=false;rd.render(sz,cam);for(const o of sz.children)o.frustumCulled=o.userData.fc;for(const g of N)sz.remove(g);reichM.visible=s}
-return{bild,aufwaermen,groesse,feld,schirm,platzBei,geist,fotos,bumm,blitz,eisstoss,falle,fliege,wolke,brocken,truheHupf(){deckel=1},ruck(i,v){if(TU[i])TU[i].ruck=v||1},kopfhoehe:i=>TU[i]?TU[i].h*U:0,
- muendung(i){const n=TU[i];if(!n)return[0,1,0];const p=K.PLATZ[i],l=n.a==='kanone'?.95:.7;return[p[0]+Math.sin(n.w)*l,n.h*U+.5,p[1]+Math.cos(n.w)*l]},
- muenzregen(x,z,n){for(let i=0;i<n;i++)neuT({k:'m',x:x+(R()-.5)*.5,y:.8,z:z+(R()-.5)*.5,vx:(R()-.5)*7,vy:5+R()*7,vz:(R()-.5)*7,s:.12+R()*.05,l:1.3+R()*.9,g:13})},ruettel(v){ruettel=Math.max(ruettel,v)},leeren(){leichen=[];teile=[];flug=[];blitze=[]},rd,cam,sz};
+function aufwaermen(){for(const L of[V,GT])for(const k in L){L[k].leer();L[k].an(0,-9,0,.001);L[k].fertig()}schatten.leer();schatten.an(0,-9,0,.001);schatten.fertig();const s=reichM.visible;reichM.visible=kreis.visible=true;const N=[];for(const a in A.TURM){const n=turmNetz(a,NW);n.g.scale.setScalar(1e-4);sz.add(n.g);N.push(n.g)}for(const o of sz.children)o.userData.fc=o.frustumCulled,o.frustumCulled=false;rd.render(sz,cam);for(const o of sz.children)o.frustumCulled=o.userData.fc;for(const g of N)sz.remove(g);reichM.visible=kreis.visible=s}
+return{bild,aufwaermen,groesse,feld,schirm,turmBei,fotos,bumm,blitz,eisstoss,falle,fliege,wolke,brocken,truheHupf(){deckel=1},ruck(i,v){const n=TU.get(i);if(n)n.ruck=v||1},kopfhoehe:i=>TU.has(i)?TU.get(i).h*U:0,feuer,heilung,
+ muendung(i){const n=TU.get(i);if(!n)return[0,1,0];const l={kanone:.85,drache:.62,moerser:.3}[n.a]||.6;return[n.x+Math.sin(n.w)*l,n.h*U+(n.a==='moerser'?.75:.45),n.z+Math.cos(n.w)*l]},
+ muenzregen(x,z,n){for(let i=0;i<n;i++)neuT({k:'m',x:x+(R()-.5)*.5,y:.8,z:z+(R()-.5)*.5,vx:(R()-.5)*7,vy:5+R()*7,vz:(R()-.5)*7,s:.12+R()*.05,l:1.3+R()*.9,g:13})},ruettel(v){ruettel=Math.max(ruettel,v)},leeren(){for(const n of TU.values())sz.remove(n.g);TU.clear();leichen=[];teile=[];flug=[];blitze=[]},rd,cam,sz};
 };
