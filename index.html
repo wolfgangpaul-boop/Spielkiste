@@ -414,6 +414,12 @@ const GAMES=[
  {id:'igel',name:'Igelschleuder',unit:n=>n+' Level',
   text:'Schieß die Igel mit der Schleuder auf die Türme, bis kein Waschbär mehr übrig ist.',
   art:''},
+ {id:'armeen',name:'Zwei Burgen',unit:n=>n===1?'1 Schlacht':n+' Schlachten',cat:'geschick',
+  text:'Speere schlagen Reiter, Reiter schlagen Bogen, Bogen schlagen Speere. Stürm die rote Burg!',
+  art:''},
+ {id:'schatzwache',name:'Schatzwache',unit:n=>n===1?'1 Stern':n+' Sterne',cat:'geschick',
+  text:'Goblins wollen dein Gold! Bau Türme an den Weg und lass keinen Dieb entkommen.',
+  art:''},
  {id:'turmsturz',name:'Turmsturz',cat:'geschick',unit:n=>n+' Level',
   text:'Spann das Katapult und schieß auf die Burg, bis alle Fahnen gefallen sind.',
   art:''},
@@ -453,7 +459,7 @@ const GAMES=[
 const COLORS=['#ff5a5f','#ff9f1c','#e0a400','#3ddc97','#2bb3d9','#4361ee','#9b5de5','#f15bb5'];
 const $=id=>document.getElementById(id),list=$('list');let play=null;
 // Trennstellen für lange Spielnamen: lieber sauber umbrechen als abschneiden (DESIGN.md: Text bleibt im Feld)
-const HY={Minigolf:'Mini&shy;golf',Pfotenpark:'Pfoten&shy;park',Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Turmsturz:'Turm&shy;sturz',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Pfotenpark:'Pfoten&shy;park',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten',Wortschatz:'Wort&shy;schatz',Zahlenschatz:'Zahlen&shy;schatz',Schachmeister:'Schach&shy;meister',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
+const HY={Minigolf:'Mini&shy;golf',Pfotenpark:'Pfoten&shy;park',Schatzwache:'Schatz&shy;wache',Farbröhrchen:'Farb&shy;röhrchen',Bilderpuzzle:'Bilder&shy;puzzle',Murmelbahn:'Murmel&shy;bahn',Laternenfest:'Laternen&shy;fest',Kugelwirbel:'Kugel&shy;wirbel',Steinschlag:'Stein&shy;schlag',Turmsturz:'Turm&shy;sturz',Blockregen:'Block&shy;regen',Perlenpfad:'Perlen&shy;pfad',Pfotenpark:'Pfoten&shy;park',Igelschleuder:'Igel&shy;schleuder',Bienenhof:'Bienen&shy;hof',Wortgarten:'Wort&shy;garten',Wortschatz:'Wort&shy;schatz',Zahlenschatz:'Zahlen&shy;schatz',Schachmeister:'Schach&shy;meister',Leuchtturmhafen:'Leucht&shy;turm&shy;hafen'},hy=n=>HY[n]||n;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const gone=new Set(LS.get('spielkiste.gone',[]));
@@ -482,6 +488,7 @@ function progress(g){
  if(g.id==='flipper'||g.id==='bloecke'){const b=Math.max(rank(s),scoreOf(p,g.id));return b?'Rekord: '+b.toLocaleString('de-DE'):'Neu'}
  if(g.id==='hafen3d')return s&&(s.fahrten||s.kueste>1)?['Fischerhafen','Klippenhafen','Nebelinsel','Winterhafen','Sturmküste'][s.kueste-1]||'Ferne Küste':'Neu';
  if(g.id==='bienen3d')return s&&s.schub?(s.tal>1?s.tal+'. Tal':['Imkerei','Wald','Bauernhof','Weinberg','Bergalm'][s.g]||'Imkerei'):'Neu';
+ if(g.id==='schatzwache')return s&&s.level?'Karte '+s.level:'Neu';
  return s&&s.level?'Level '+Math.max(s.level,s.max||0):'Neu';
 }
 // Kleines Siegertreppchen auf der Bestenlisten-Kachel (am PC sichtbar): die drei Besten im zuletzt gespielten Spiel
@@ -489,9 +496,9 @@ function podium(g){if(g.ohneListe)return'';const rows=Object.values(profiles).ma
  return`<span class="podium"><em>${esc(g.name)}</em>${rows.map((r,i)=>`<span class="pr"><i class="m${i}">${i+1}</i>${av(r.p)}<b>${esc(r.p.name)}</b><span>${esc(g.unit(r.s))}</span></span>`).join('')}</span>`}
 // Startseite in drei Regalen nach Art der Spiele (Wolfgang 23.12.2026), Spiele in Arbeit hinten im Regal. Neue Spiele: im GAMES-Eintrag cat:'denken'|'geschick'|'ruhe' setzen.
 const GROUPS=[{id:'geschick',name:'Geschick',sub:'Zielen, treffen, flink sein'},{id:'denken',name:'Knobeln',sub:'In Ruhe nachdenken'},{id:'ruhe',name:'Gemütlich',sub:'Malen, puzzeln, aufbauen'}];
-const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',park:'ruhe',origami:'ruhe',happs:'geschick',wortschatz:'denken',zahlen:'denken',schach:'denken',golf:'geschick',minigolf:'geschick',turmsturz:'geschick'};
+const CAT={pfeile:'denken',farben:'denken',sudoku:'denken',murmeln:'denken',wortgarten:'denken',flipper:'geschick',steine:'geschick',bloecke:'geschick',perlen:'geschick',laternen:'geschick',igel:'geschick',puzzle:'ruhe',malen:'ruhe',hafen3d:'ruhe',bienen3d:'ruhe',park:'ruhe',origami:'ruhe',happs:'geschick',wortschatz:'denken',zahlen:'denken',schach:'denken',golf:'geschick',minigolf:'geschick',turmsturz:'geschick',armeen:'geschick',schatzwache:'geschick'};
 // Reihenfolge im Regal: Bekanntes und Leichtes zuerst. Spiele in Arbeit (WIP) stehen hinten im Regal, bleiben aber spielbar. ohneListe = noch keine Bestenliste.
-const ORDER=['bloecke','steine','perlen','flipper','igel','turmsturz','minigolf','golf','laternen','happs','schach','sudoku','zahlen','wortgarten','wortschatz','farben','pfeile','murmeln','puzzle','malen','origami','park','bienen3d','hafen3d'];
+const ORDER=['bloecke','steine','perlen','flipper','igel','turmsturz','armeen','schatzwache','minigolf','golf','laternen','happs','schach','sudoku','zahlen','wortgarten','wortschatz','farben','pfeile','murmeln','puzzle','malen','origami','park','bienen3d','hafen3d'];
 const WIP=new Set();
 // Ohne Eintrag: am Namen erkennen, sonst Gemütlich, damit kein Spiel verschwindet.
 const catOf=g=>g.cat||CAT[g.id]||(/wort|rätsel|denk/i.test(g.name+g.id)?'denken':/schie|schleuder|flipper|ball|golf/i.test(g.name+g.id)?'geschick':'ruhe');
@@ -657,7 +664,7 @@ function mount(id){
 }
 // Querspiele: Hält man das Handy hochkant, liegt der Rahmen um 90 Grad gedreht. So spielt man quer, auch wenn sich
 // das iPhone nicht mitdreht (abgelegte App, Ausrichtungssperre). Dreht es sich doch, steht der Rahmen gerade.
-const QUER=new Set(['igel']);
+const QUER=new Set(['igel','armeen']);
 function querformat(){
  const q=!!play&&QUER.has(play.dataset.id);document.documentElement.toggleAttribute('data-quer',q);if(window.Hochkant)Hochkant.pruefe();
  if(!q)return;
