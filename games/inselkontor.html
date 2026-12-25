@@ -13,7 +13,7 @@
 <script>window.SPIEL='limoburg';window.MUSIKPAUSE=6</script>
 <script src="../sound.js"></script><script src="../hochkant.js"></script>
 <script>delete document.documentElement.dataset.skin;delete document.documentElement.dataset.spiel;document.documentElement.classList.remove('pcwide')</script>
-<script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script>
+<script src="../lib/wischschutz.js?v=1"></script><script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script>
 <style>
 /* Alles Bedienbare ist helles Segeltuch, das frei über der Insel schwebt. Akzente in Seegrün und Sonnengelb */
 :root{--h3:#173f49;--licht:#fffdf6;--tuch:#fffaf0;--tinte:#22393d;--rot:#a8301f;--gold:#f4c24a;--see:#1d6472;--hauch:#e3efe8;--schatten:0 1px 0 #fff inset,0 -2px 0 rgba(160,130,80,.22) inset,0 3px 10px rgba(8,45,58,.34)}
@@ -31,7 +31,7 @@ button{font-family:inherit;color:inherit;border:0;padding:0;background:none;-web
 #ziel{position:absolute;left:8px;right:8px;top:calc(66px + env(safe-area-inset-top));max-width:420px;margin:auto;height:52px;z-index:5;border-radius:26px;display:flex;align-items:center;gap:8px;padding:0 16px 0 10px;box-sizing:border-box;color:var(--tinte);text-align:left}
 #ziel img{width:50px;height:58px;object-fit:contain;margin:-12px 0 0;flex:none;filter:drop-shadow(0 2px 2px rgba(20,10,2,.6))}#ziel div{flex:1;min-width:0}#ziel p{margin:0 0 3px;font-size:16px;font-weight:700;line-height:20px;white-space:nowrap}#ziel u{display:block;height:10px;border-radius:6px;background:#cfe0da;overflow:hidden}#ziel u i{display:block;height:100%;border-radius:6px;background:linear-gradient(#f9cf62,#eba72c);transition:width .6s}#ziel b img{width:26px;height:26px;margin:0}#ziel b{display:flex;align-items:center;gap:3px;font-size:18px;font-variant-numeric:tabular-nums}#ziel b svg{width:26px;height:26px;display:block}#ziel.reif{background:#ffe9a6}#ziel:active{transform:translateY(2px)}
 /* Pult: oben ein Satz, was dran ist, in der Mitte die Kette dafür, unten die Wünsche */
-#pult{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 8px calc(8px + env(safe-area-inset-bottom));pointer-events:none}#pult>*{pointer-events:auto}
+#pult{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 8px var(--wischrand);pointer-events:none}#pult>*{pointer-events:auto}
 #tafel{padding:8px 8px 8px;border-radius:26px;background:var(--tuch);box-shadow:var(--schatten);box-sizing:border-box}
 #pult>*{max-width:460px;margin-left:auto;margin-right:auto}
 #satz{height:62px;box-sizing:border-box;display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:6px 14px 6px 8px;border-radius:26px;color:var(--tinte);background:var(--tuch);box-shadow:var(--schatten);position:relative}#satz.ohne{justify-content:center;text-align:center;padding:3px 12px}
