@@ -52,7 +52,7 @@ const heb=s=>{if(!s||(s.v!==1&&s.v!==2))return neu();if(s.v===2){return feld(s)}
 // Früher kamen Beete in Dreierblöcken
 function feld(s){if(!s.ort||s.beetN==null||s.bau.includes('b2'))s.beetN=3+3*['b2','b3','b4'].filter(b=>hat(s,b)||imBau(s,b)).length;const w=q=>q!=='b2'&&q!=='b3'&&q!=='b4';s.bau=s.bau.filter(w);s.werk=s.werk.filter(q=>w(q.id));while(s.beet.length<MAXB)s.beet.push(null);s.ort=s.ort||{};s.deko=(s.deko||[]).filter(d=>DEKO.some(q=>q.id===d.k));s.land=s.land||[];s.rod=s.rod||null;s.x=Math.max(s.x,grenze(s.lv));return s}
 // Beete kauft man einzeln und legt sie selbst an
-const MAXB=30,beete=s=>s.beetN,beetMax=(s,lv=s.lv)=>lv<2?3:Math.min(MAXB,6+Math.floor((lv-2)*1.6)),beetPreis=s=>Math.round(12*Math.pow(1.27,s.beetN-3));
+const MAXB=30,beete=s=>s.beetN,beetMax=(s,lv=s.lv)=>lv<2?3:Math.min(MAXB,6+Math.floor((lv-2)*1.6)),beetPreis=s=>Math.round(12*Math.pow(1.19,s.beetN-3));
 // Land: ringsum ist alles zugewachsen. Stück für Stück wird es frei, immer eins nach dem anderen.
 const landPreis=s=>Math.round(12*Math.pow(1.42,s.land.length))*5,landZeit=s=>[20,60,150,300,480,720,900,1200,1500,1800][s.land.length]||2700,landOffen=s=>s.lv>=3&&!s.rod&&s.land.length<(s.lv-2)*2;
 const offen=(s,w)=>w==='kessel'||(w==='ofen'?hat(s,'ofen'):hat(s,w+'1'));
