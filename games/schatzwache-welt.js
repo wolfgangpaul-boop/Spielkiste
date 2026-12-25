@@ -3,7 +3,7 @@ window.SchatzWelt=function(cv){
 'use strict';
 const T=THREE,K=TDKern,M=Modelle,A=SchatzModelle,PI=Math.PI,R=Math.random,kl=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,k)=>a+(b-a)*k,ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const U=1/70,UG=.0195,rd=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});rd.toneMapping=T.NoToneMapping;
-const sz=new T.Scene();sz.background=new T.Color(0x5f9440);const cam=new T.PerspectiveCamera(27,1,1,140);
+const sz=new T.Scene();sz.background=new T.Color(0x7fb34a);const cam=new T.PerspectiveCamera(27,1,1,140);
 const sonne=new T.DirectionalLight(0xfff0cc,2.5);sonne.position.set(-5,9,6);sz.add(sonne,new T.HemisphereLight(0xe4ecff,0x8f8a60,1.45));
 const KONT=M.konturMat({f:0x1c1018,m:.72,d:.22}),KONT2=M.konturMat({f:0x1c1018,m:.8,d:.25,vc:false});
 const geo=b=>{const g=T.mergeGeometries(b.l);M.kante(g);return T.dicht(g)};
@@ -12,44 +12,55 @@ const O=new T.Object3D(),FA=new T.Color();
 class Viele{constructor(g,max,o){o=o||{};this.max=max;this.n=0;this.m=new T.InstancedMesh(g,o.mat||M.mat,max);this.m.frustumCulled=false;this.m.setColorAt(0,FA.set(0xffffff));this.m.instanceColor.array.fill(1);if(o.ord)this.m.renderOrder=o.ord;
   if(o.kont!==false){this.k=new T.InstancedMesh(g,o.kont||KONT,max);this.k.instanceMatrix=this.m.instanceMatrix;this.k.frustumCulled=false;this.k.instanceColor=this.m.instanceColor}sz.add(this.m);if(this.k)sz.add(this.k)}
  leer(){this.n=0}
- mat(m,f){if(this.n>=this.max)return;this.m.setMatrixAt(this.n,m);this.m.setColorAt(this.n,FA.set(f==null?0xffffff:f));this.n++}
+ mat(m,f){if(this.n>=this.max)return;this.m.setMatrixAt(this.n,m);this.m.setColorAt(this.n,Array.isArray(f)?FA.setRGB(f[0],f[1],f[2]):FA.set(f==null?0xffffff:f));this.n++}
  an(x,y,z,s,rx,ry,rz,f){O.position.set(x,y,z);if(s.length)O.scale.set(s[0],s[1],s[2]);else O.scale.setScalar(s);O.rotation.set(rx||0,ry||0,rz||0);O.updateMatrix();this.mat(O.matrix,f)}
  fertig(){this.m.count=this.n;this.m.visible=this.n>0;this.m.instanceMatrix.needsUpdate=true;this.m.instanceColor.needsUpdate=true;if(this.k){this.k.count=this.n;this.k.visible=this.n>0}}}
 let zufall=77;const Z=()=>{zufall=zufall*16807%2147483647;return zufall/2147483647};
 
-// ---------- Boden: gemalt wie eine Comic-Karte ----------
-const BX=9,BZ=12,nah=(x,z)=>{let m=99;for(let s=0;s<K.LANG;s+=.25){const o=K.ort(s);m=Math.min(m,Math.hypot(o.x-x,o.z-z))}return m};
-const baeume=[];{let n=0;while(baeume.length<150&&n++<3000){const x=(Z()-.5)*46,z=-24+Z()*39,d=nah(x,z);if(d<1.35||Math.hypot(x+3.8,z+10.4)<2.5||Math.abs(x)<6.1&&z>-8.3&&z<10||baeume.some(b=>Math.hypot(b.x-x,b.z-z)<1.25))continue;baeume.push({x,z,s:.8+Z()*.45,a:Z()<.55?'tanne':'baum',d:Z()*6})}}
-{const c=document.createElement('canvas'),q=Math.min(86,(rd.capabilities.maxTextureSize||4096)/BZ/2);c.width=BX*2*q;c.height=BZ*2*q;const g=c.getContext('2d');g.scale(q,q);g.translate(BX,BZ);
- g.fillStyle='#7fb34a';g.fillRect(-BX,-BZ,BX*2,BZ*2);const fleck=(x,z,r,f)=>{g.fillStyle=f;g.beginPath();for(let i=0;i<=14;i++){const a=i/14*PI*2,w=r*(.8+.22*Math.sin(a*3+x*5)+.12*Math.sin(a*5+z*3));g.lineTo(x+Math.cos(a)*w,z+Math.sin(a)*w*.72)}g.fill()};
- for(let i=0;i<46;i++){const x=(Z()-.5)*17,z=(Z()-.5)*23;fleck(x,z,.6+Z()*1.1,i%2?'#8fc258':'#71a441')}
- // Weg: Tuscherand, dunkle Erde, helle Fahrspur
- const spur=(b,f,w)=>{g.fillStyle=f;for(let s=0;s<=K.LANG;s+=.05){const o=K.ort(s);const r=b+w*(Math.sin(s*3.1)*.5+Math.sin(s*7.7+1)*.5);g.beginPath();g.arc(o.x,o.z,r,0,7);g.fill()}};
- g.save();g.translate(.05,.09);spur(.7,'#5b8a36',.05);g.restore();spur(.665,'#2a1a18',.045);spur(.615,'#a06f3e',.045);spur(.52,'#dcae6c',.05);
- for(let s=.4;s<K.LANG;s+=.42){const o=K.ort(s),d=(Z()-.5)*.6,x=o.x-o.dz*d,z=o.z+o.dx*d;fleck(x,z,.10+Z()*.13,Z()<.5?'#cf9c58':'#e9c488')}
- for(let s=1;s<K.LANG;s+=.9){const o=K.ort(s),q=Z()<.5?-1:1,d=q*(.56+Z()*.1),x=o.x-o.dz*d,z=o.z+o.dx*d,r=.07+Z()*.07;g.fillStyle='#2a1a18';g.beginPath();g.ellipse(x,z,r+.03,r*.8+.03,0,0,7);g.fill();g.fillStyle='#cfc4b2';g.beginPath();g.ellipse(x,z,r,r*.8,0,0,7);g.fill()}
- g.lineCap='round';for(let i=0;i<330;i++){const x=(Z()-.5)*17.5,z=(Z()-.5)*23.5;if(nah(x,z)<.85||K.HINDER[0].r*1.25>Math.hypot(x-K.HINDER[0].x,z-K.HINDER[0].z))continue;g.strokeStyle=i%3?'#55862f':'#a5d468';g.lineWidth=.035;g.beginPath();for(const k of[-1,0,1]){g.moveTo(x+k*.05,z);g.lineTo(x+k*.11,z-.13-(k?0:.05))}g.stroke();if(i%9===0){const f=['#fff6e0','#ffd84a','#ff9db0'][i/9%3|0];g.fillStyle=f;for(let k=0;k<5;k++){g.beginPath();g.arc(x+.2+Math.cos(k*1.26)*.05,z+Math.sin(k*1.26)*.05,.035,0,7);g.fill()}g.fillStyle='#e0862a';g.beginPath();g.arc(x+.2,z,.03,0,7);g.fill()}}
- // Teich: Tuscherand, Uferstein, Wasser mit hellen Wellen
- {const h=K.HINDER[0];fleck(h.x+.05,h.z+.1,h.r*1.3,'#5b8a36');fleck(h.x,h.z,h.r*1.24,'#2a1a18');fleck(h.x,h.z,h.r*1.19,'#d9c79c');fleck(h.x,h.z,h.r*1.02,'#2f86b8');fleck(h.x+.03,h.z+.05,h.r*.86,'#4db3dc');g.strokeStyle='#c9f1ff';g.lineCap='round';g.lineWidth=.05;for(const[x,z,l]of[[-.3,-.2,.3],[.15,.25,.36],[-.1,.02,.2]]){g.beginPath();g.moveTo(h.x+x-l/2,h.z+z);g.quadraticCurveTo(h.x+x,h.z+z-.08,h.x+x+l/2,h.z+z);g.stroke()}}
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const b=new T.Mesh(new T.PlaneGeometry(BX*2,BZ*2),new T.MeshBasicMaterial({map:t}));b.rotation.x=-PI/2;sz.add(b);
- const w=new T.Mesh(new T.PlaneGeometry(140,140),new T.MeshBasicMaterial({color:0x7fb34a}));w.rotation.x=-PI/2;w.position.y=-.02;sz.add(w)}
+// ---------- Landschaften: gemalt wie eine Comic-Karte ----------
+// boden, flecken, rand (Schatten am Weg), gras, erde (Tuscherand innen, Spur, Krümel), wasser (Ufer, tief, hell, Glanz), baum: Modelle mit Farbton
+const LAND={
+ wiese:{bg:0x7fb34a,boden:'#7fb34a',fl:['#8fc258','#71a441'],rand:'#5b8a36',gras:['#55862f','#a5d468'],bl:['#fff6e0','#ffd84a','#ff9db0'],weg:['#a06f3e','#dcae6c','#cf9c58','#e9c488'],stein:'#cfc4b2',w:['#d9c79c','#2f86b8','#4db3dc','#c9f1ff'],b:[['tanne',null],['baum',null]],d:[['busch',1],['pilz',1],['busch',.9]],rose:1},
+ winter:{bg:0xe4edf4,boden:'#e4edf4',fl:['#f6fbff','#cfdde9'],rand:'#a9bfd2',gras:['#a8bccd','#ffffff'],bl:['#ffffff','#d6ecff','#ffffff'],weg:['#8b7a72','#c3b3a6','#ab9a8d','#dccfc4'],stein:'#f2f7fb',w:['#ffffff','#7fb9dc','#b5e2f7','#ffffff'],b:[['tanne',[11,3,14]],['tanne',[4.5,2,7]]],d:[['schneemann',1],['fels',.8],['schneemann',.8]],fels:[1.25,1.3,1.45]},
+ wueste:{bg:0xe9c983,boden:'#e9c983',fl:['#f2d899','#dcb76c'],rand:'#c09a52',gras:['#b98f48','#f7e4b2'],bl:['#f7e4b2','#c98f4a','#f7e4b2'],weg:['#9a5f3a','#cf8f5c','#b97848','#e3ab78'],stein:'#f0dcb4',w:['#7fae48','#2a8fa8','#4cc3cf','#d5fbf4'],b:[['kaktus',null],['kaktus',[1.05,1.1,.9]]],d:[['kaktus',.8],['fels',.8],['knochen',1]],fels:[1.25,1,.75],rose:1},
+ vulkan:{bg:0x5d4b55,boden:'#5d4b55',fl:['#6b5761','#4f3f49'],rand:'#3a2c36',gras:['#3f313a','#7d6670'],bl:['#ff9a3c','#ffcf4a','#ff7a3c'],weg:['#6d4a44','#a5806f','#8d695a','#bd9886'],stein:'#8a7a84',w:['#2a1c22','#e2481c','#ff9a2c','#ffe98a'],b:[['duerr',null],['fels',[.62,.52,.6]]],d:[['fels',.9],['duerr',.9],['knochen',1]],fels:[.7,.58,.66]}};
+let L_=LAND.wiese;const BX=9,BZ=12,cB=document.createElement('canvas'),qB=Math.min(86,(rd.capabilities.maxTextureSize||4096)/BZ/2);cB.width=BX*2*qB;cB.height=BZ*2*qB;const tB=new T.CanvasTexture(cB);tB.colorSpace=T.SRGBColorSpace;tB.anisotropy=4;
+{const b=new T.Mesh(new T.PlaneGeometry(BX*2,BZ*2),new T.MeshBasicMaterial({map:tB}));b.rotation.x=-PI/2;sz.add(b)}
+const rundum=new T.Mesh(new T.PlaneGeometry(140,140),new T.MeshBasicMaterial({color:0x7fb34a}));rundum.rotation.x=-PI/2;rundum.position.y=-.02;sz.add(rundum);
 const scheibe=(()=>{const g=new T.CircleGeometry(1,18);g.rotateX(-PI/2);return g})(),SCHM=new T.MeshBasicMaterial({color:0x1c2a14,transparent:true,opacity:.34,depthWrite:false});
-const fest=new Viele(scheibe,240,{mat:SCHM,kont:false}),schatten=new Viele(scheibe,260,{mat:SCHM,kont:false,ord:1});
+const fest=new Viele(scheibe,260,{mat:SCHM,kont:false}),schatten=new Viele(scheibe,260,{mat:SCHM,kont:false,ord:1});
 const DK={};for(const k in A.DING)DK[k]=geo(A.DING[k]());
-const wald={tanne:new Viele(DK.tanne,150),baum:new Viele(DK.baum,150),busch:new Viele(DK.busch,40),fels:new Viele(DK.fels,24),pilz:new Viele(DK.pilz,16),seerose:new Viele(DK.seerose,2)};
-for(const b of baeume){wald[b.a].an(b.x,0,b.z,b.s/34,0,b.d,0);fest.an(b.x+.3,.012,b.z-.2,[b.s*.62,1,b.s*.5])}
-for(const[k,x,z,s]of[['busch',5.75,-6.4,1],['pilz',-5.6,-3.6,1],['busch',5.7,-1.2,.9],['pilz',5.5,1.9,.9],['busch',-5.7,2.6,1],['fels',5.9,-3.4,.9],['busch',-5.8,5.4,.8],['pilz',2.9,8.3,1],['busch',-2.4,8.6,.9]]){wald[k].an(x,0,z,s/36,0,x*3,0);fest.an(x+.1,.012,z-.06,[.42*s,1,.32*s])}
-for(const h of K.HINDER)if(h.art==='fels'){wald.fels.an(h.x-.1,0,h.z,h.r/20,0,h.x*2,0);fest.an(h.x+.1,.012,h.z-.08,[h.r*1.05,1,h.r*.85])}else wald.seerose.an(h.x+.28,.02,h.z-.3,1/70,0,.6,0);
-for(const k in wald)wald[k].fertig();
-{const h=netz(geo(A.hoehle()));h.scale.setScalar(1/58);h.position.set(-3.8,0,-10);sz.add(h)}
-const fackeln=[];for(const[x,z]of[[5.55,6.1],[5.6,7.9],[-5.15,-8.7],[-2.45,-8.7]]){const f=netz(geo(A.fackel()));f.scale.setScalar(U*1.15);f.position.set(x,0,z);sz.add(f);fackeln.push([x,z]);fest.an(x+.08,.012,z-.05,[.16,1,.12])}
-// Truhe
-const truhe=new T.Group(),TT=A.truhe().map(b=>netz(geo(b)));truhe.add(...TT);truhe.scale.setScalar(1/52);truhe.position.set(K.TRUHE.x,0,K.TRUHE.z);TT[1].position.set(0,43,-24);TT[2].position.set(0,40,0);sz.add(truhe);fest.an(K.TRUHE.x+.2,.012,K.TRUHE.z-.12,[1.15,1,1.05]);
-
-fest.fertig();
+const wald={};for(const[k,n]of[['tanne',150],['baum',110],['kaktus',150],['duerr',110],['busch',40],['fels',130],['pilz',16],['seerose',3],['schneemann',10],['knochen',10]])wald[k]=new Viele(DK[k],n);
+const hoehlen=[0,1].map(()=>{const h=netz(geo(A.hoehle()));h.scale.setScalar(1/58);h.visible=false;sz.add(h);return h});
+const fackeln=[],FG=[];for(let i=0;i<6;i++){const f=netz(geo(A.fackel()));f.scale.setScalar(U*1.15);f.visible=false;sz.add(f);FG.push(f)}
+const truhe=new T.Group(),TT=A.truhe().map(b=>netz(geo(b)));truhe.add(...TT);truhe.scale.setScalar(1/52);TT[1].position.set(0,43,-24);TT[2].position.set(0,40,0);sz.add(truhe);
+const RMAX=1100,rg=new T.BufferGeometry(),rc=new Float32Array(RMAX*8);rg.setAttribute('position',new T.BufferAttribute(new Float32Array(RMAX*6),3));rg.setAttribute('color',new T.BufferAttribute(rc,4));let RN=0;
+function land(){L_=LAND[K.KARTEN[K.KA].art];zufall=77+K.KA*991;const SP=K.spuren(.25),nah=(x,z)=>{let m=99;for(const o of SP)m=Math.min(m,Math.hypot(o.x-x,o.z-z));return m};
+ sz.background.set(L_.bg);rundum.material.color.set(L_.bg);const css='#'+L_.bg.toString(16).padStart(6,'0');document.documentElement.style.background=document.body.style.background=css;
+ fest.leer();for(const k in wald)wald[k].leer();const hx=K.WEGE.map(W=>W[0].x);
+ const baeume=[];let n=0;while(baeume.length<150&&n++<3000){const x=(Z()-.5)*46,z=-24+Z()*39;if(nah(x,z)<1.35||hx.some(h=>Math.hypot(x-h,z+10.4)<2.5)||Math.abs(x)<6.1&&z>-8.3&&z<10||baeume.some(b=>Math.hypot(b.x-x,b.z-z)<1.25))continue;const[a,f]=L_.b[Z()<.55?0:1],e=.8+Z()*.45;baeume.push({x,z});wald[a].an(x,0,z,e/34*(a==='fels'?.7:1),0,Z()*6,0,f);fest.an(x+.3,.012,z-.2,[e*.62,1,e*.5])}
+ {const g=cB.getContext('2d');g.setTransform(qB,0,0,qB,0,0);g.translate(BX,BZ);
+ g.fillStyle=L_.boden;g.fillRect(-BX,-BZ,BX*2,BZ*2);const fleck=(x,z,r,f)=>{g.fillStyle=f;g.beginPath();for(let i=0;i<=14;i++){const a=i/14*PI*2,w=r*(.8+.22*Math.sin(a*3+x*5)+.12*Math.sin(a*5+z*3));g.lineTo(x+Math.cos(a)*w,z+Math.sin(a)*w*.72)}g.fill()};
+ for(let i=0;i<46;i++){const x=(Z()-.5)*17,z=(Z()-.5)*23;fleck(x,z,.6+Z()*1.1,L_.fl[i%2])}
+ // Weg: Tuscherand, dunkle Erde, helle Fahrspur
+ const FS=K.spuren(.05),spur=(b,f,w)=>{g.fillStyle=f;for(const o of FS){const r=b+w*(Math.sin(o.s*3.1)*.5+Math.sin(o.s*7.7+1)*.5);g.beginPath();g.arc(o.x,o.z,r,0,7);g.fill()}};
+ g.save();g.translate(.05,.09);spur(.7,L_.rand,.05);g.restore();spur(.665,'#2a1a18',.045);spur(.615,L_.weg[0],.045);spur(.52,L_.weg[1],.05);
+ for(const o of K.spuren(.42,.4)){const d=(Z()-.5)*.6,x=o.x-o.dz*d,z=o.z+o.dx*d;fleck(x,z,.10+Z()*.13,L_.weg[Z()<.5?2:3])}
+ for(const o of K.spuren(.9,1)){const q=Z()<.5?-1:1,d=q*(.56+Z()*.1),x=o.x-o.dz*d,z=o.z+o.dx*d,r=.07+Z()*.07;g.fillStyle='#2a1a18';g.beginPath();g.ellipse(x,z,r+.03,r*.8+.03,0,0,7);g.fill();g.fillStyle=L_.stein;g.beginPath();g.ellipse(x,z,r,r*.8,0,0,7);g.fill()}
+ g.lineCap='round';for(let i=0;i<330;i++){const x=(Z()-.5)*17.5,z=(Z()-.5)*23.5;if(nah(x,z)<.85||K.HINDER.some(h=>h.art==='teich'&&h.r*1.25>Math.hypot(x-h.x,z-h.z)))continue;g.strokeStyle=L_.gras[i%3?0:1];g.lineWidth=.035;g.beginPath();for(const k of[-1,0,1]){g.moveTo(x+k*.05,z);g.lineTo(x+k*.11,z-.13-(k?0:.05))}g.stroke();if(i%9===0){g.fillStyle=L_.bl[i/9%3|0];for(let k=0;k<5;k++){g.beginPath();g.arc(x+.2+Math.cos(k*1.26)*.05,z+Math.sin(k*1.26)*.05,.035,0,7);g.fill()}if(L_===LAND.wiese){g.fillStyle='#e0862a';g.beginPath();g.arc(x+.2,z,.03,0,7);g.fill()}}}
+ // Teich, Eis, Oase oder Lava: Tuscherand, Ufer, tief, hell, Glanz
+ for(const h of K.HINDER){if(h.art!=='teich')continue;fleck(h.x+.05,h.z+.1,h.r*1.3,L_.rand);fleck(h.x,h.z,h.r*1.24,'#2a1a18');fleck(h.x,h.z,h.r*1.19,L_.w[0]);fleck(h.x,h.z,h.r*1.02,L_.w[1]);fleck(h.x+.03,h.z+.05,h.r*.86,L_.w[2]);g.strokeStyle=L_.w[3];g.lineWidth=.05;for(const[x,z,l]of[[-.3,-.2,.3],[.15,.25,.36],[-.1,.02,.2]]){g.beginPath();g.moveTo(h.x+x-l/2,h.z+z);g.quadraticCurveTo(h.x+x,h.z+z-.08,h.x+x+l/2,h.z+z);g.stroke()}if(L_.rose)wald.seerose.an(h.x+.28,.02,h.z-.3,1/70,0,.6,0)}
+ tB.needsUpdate=true}
+ let m=0;for(let i=0;i<90&&m<10;i++){const q=Z()<.5?-1:1,x=q*(5.45+Z()*.4),z=-7+Z()*15.5;if(nah(x,z)<1.3||Math.hypot(x-K.TRUHE.x,z-K.TRUHE.z)<1.7||K.HINDER.some(h=>Math.hypot(h.x-x,h.z-z)<h.r+.6))continue;const[k,e]=L_.d[m++%3];wald[k].an(x,0,z,e/36,0,k==='schneemann'?-x*.12:x*3,0,k==='fels'?L_.fels:null);fest.an(x+.1,.012,z-.06,[.42*e,1,.32*e])}
+ for(const h of K.HINDER)if(h.art==='fels'){wald.fels.an(h.x-.1,0,h.z,h.r/20,0,h.x*2,0,L_.fels);fest.an(h.x+.1,.012,h.z-.08,[h.r*1.05,1,h.r*.85])}
+ hoehlen.forEach((h,i)=>{h.visible=i<hx.length;if(h.visible)h.position.set(hx[i],0,-10)});fackeln.length=0;const t=K.TRUHE,FP=[[t.x+(t.x>4?1:1.25),t.z-.9],[t.x+(t.x>4?1.05:1.25),t.z+.9]];for(const x of hx)FP.push([x-1.35,-8.7],[x+1.35,-8.7]);FG.forEach((f,i)=>{const p=FP[i];f.visible=!!p;if(p){f.position.set(p[0],0,p[1]);fackeln.push(p);fest.an(p[0]+.08,.012,p[1]-.05,[.16,1,.12])}});
+ truhe.position.set(t.x,0,t.z);fest.an(t.x+.2,.012,t.z-.12,[1.15,1,1.05]);fest.fertig();for(const k in wald)wald[k].fertig();
+ // Band für die Reichweite
+ const RW=K.spuren(.12),I=[],p=rg.attributes.position.array;RN=RW.length;rc.fill(0);RW.forEach((o,i)=>{for(const q of[0,1]){const w=q?.54:-.54;p[(i*2+q)*3]=o.x-o.dz*w;p[(i*2+q)*3+1]=.018;p[(i*2+q)*3+2]=o.z+o.dx*w;rc.set([1,.93,.35,0],(i*2+q)*4)}if(i&&RW[i-1].p===o.p)I.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1)});rg.setIndex(I);rg.attributes.position.needsUpdate=true}
+land();
 // ---------- Türme ----------
 const TG={},stufe=w=>[0,1,1,2,2][Math.max(...w)],NW=[0,0,0];
-const tgeo=(a,w)=>{const k=a+w.join('');return TG[k]||(TG[k]=(()=>{const[f,q,h]=A.TURM[a](stufe(w));A.wimpel(f,w);return{f:geo(f),k:geo(q),h}})())};
+const tgeo=(a,w)=>{const k=a+w.join('');return TG[k]||(TG[k]=(()=>{const[f,q,h]=A.TURM[a](stufe(w));A.zier(a,f,q,w,h);return{f:geo(f),k:geo(q),h}})())};
 let TU=new Map();
 function turmNetz(a,w){const q=tgeo(a,w),g=new T.Group(),f=netz(q.f),k=netz(q.k);k.position.y=q.h;g.add(f,k);g.scale.setScalar(U);return{g,k,h:q.h,a,key:a+w.join(''),gr:1+.045*Math.max(...w),neu:0,ruck:0,w:0}}
 function tuerme(S,dt,B){const da=new Set(S.T.map(t=>t.id));for(const[id,n]of TU)if(!da.has(id)){sz.remove(n.g);TU.delete(id)}
@@ -68,11 +79,10 @@ const ROT=M.mat.clone();ROT.color=new T.Color(0xff5a48);let geistN=null;
 function geist(a,x,z,ok,dt){if(geistN&&geistN.a!==a){sz.remove(geistN.g);geistN=null}if(!a)return;if(!geistN){geistN=turmNetz(a,NW);sz.add(geistN.g);geistN.x=x;geistN.z=z}const k=Math.min(1,(dt||.016)*30);geistN.x+=(x-geistN.x)*k;geistN.z+=(z-geistN.z)*k;geistN.g.position.set(geistN.x,.12+Math.sin(zeit*7)*.03,geistN.z);if(geistN.ok!==ok){geistN.ok=ok;for(const m of geistN.g.children)m.material=ok?M.mat:ROT}schatten.an(geistN.x,.02,geistN.z,.62)}
 
 // Reichweite: Der Weg leuchtet dort auf, wo der Turm hintrifft
-const RW=[];for(let s=0;s<=K.LANG;s+=.12)RW.push(K.ort(s));const rg=new T.BufferGeometry(),rc=new Float32Array(RW.length*2*4);{const p=new Float32Array(RW.length*6),I=[];RW.forEach((o,i)=>{for(const q of[0,1]){const w=q?.54:-.54;p[(i*2+q)*3]=o.x-o.dz*w;p[(i*2+q)*3+1]=.018;p[(i*2+q)*3+2]=o.z+o.dx*w;rc.set([1,.93,.35,0],(i*2+q)*4)}if(i)I.push(i*2-2,i*2,i*2-1,i*2-1,i*2,i*2+1)});rg.setAttribute('position',new T.BufferAttribute(p,3));rg.setAttribute('color',new T.BufferAttribute(rc,4));rg.setIndex(I)}
 const reichM=new T.Mesh(rg,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));reichM.frustumCulled=false;sz.add(reichM);
 // Dazu eine blasse Scheibe: Beim freien Bauen muss man sehen, wie weit ein Turm reicht (bewusste Ausnahme von der Regel „keine Kreise am Boden“, ohne Rand und Linie)
 const kreis=new T.Mesh((()=>{const g=new T.CircleGeometry(1,48);g.rotateX(-PI/2);return g})(),new T.MeshBasicMaterial({color:0xfff3c0,transparent:true,opacity:.17,depthWrite:false}));kreis.position.y=.014;kreis.visible=false;sz.add(kreis);
-function reichweite(z,dt){let an=0;kreis.visible=!!z&&z.r<20&&!z.weg;if(kreis.visible){kreis.position.x=z.x;kreis.position.z=z.z;kreis.scale.set(z.r,1,z.r);kreis.material.color.set(z.rot?0xff6a50:0xfff3c0)}if(z&&z.rot)z=null;for(let i=0;i<RW.length*2;i++){const x=rg.attributes.position.getX(i),y=rg.attributes.position.getZ(i),w=z?kl((z.r-Math.hypot(x-z.x,y-z.z))*5,0,1)*.62:0;rc[i*4+3]+=(w-rc[i*4+3])*Math.min(1,dt*14);if(rc[i*4+3]>.01)an=1}reichM.visible=!!an;rg.attributes.color.needsUpdate=true}
+function reichweite(z,dt){let an=0;kreis.visible=!!z&&z.r<20&&!z.weg;if(kreis.visible){kreis.position.x=z.x;kreis.position.z=z.z;kreis.scale.set(z.r,1,z.r);kreis.material.color.set(z.rot?0xff6a50:0xfff3c0)}if(z&&z.rot)z=null;for(let i=0;i<RN*2;i++){const x=rg.attributes.position.getX(i),y=rg.attributes.position.getZ(i),w=z?kl((z.r-Math.hypot(x-z.x,y-z.z))*5,0,1)*.62:0;rc[i*4+3]+=(w-rc[i*4+3])*Math.min(1,dt*14);if(rc[i*4+3]>.01)an=1}reichM.visible=!!an;rg.attributes.color.needsUpdate=true}
 
 // ---------- Dinge in großer Zahl ----------
 const billig=(f,o)=>new T.MeshBasicMaterial(Object.assign({color:f},o));
@@ -134,6 +144,7 @@ function bild(dt,S,B){zeit+=dt;ruettel=Math.max(0,ruettel-dt*1.5);const rw=ruhig
  tuerme(S,dt,B);const Gh=B.geist;geist(Gh&&Gh.a,Gh&&Gh.x,Gh&&Gh.z,Gh&&Gh.ok,dt);reichweite(B.reichweite,dt);
  // Truhe: Deckel klappt, der Haufen schrumpft mit
  haufen+=(S.schatz/S.N-haufen)*Math.min(1,dt*6);TT[2].visible=haufen>.03;TT[2].scale.set(.55+.45*haufen,.15+.95*haufen,.55+.45*haufen);TT[1].rotation.x=-1.15-Math.sin(zeit*1.7)*.02;deckel=Math.max(0,deckel-dt*2.5);truhe.scale.setScalar(1/52*(1+Math.sin(deckel*PI)*.12));
+ if(!ruhig&&L_===LAND.winter&&R()<.35)neuT({k:'f',x:(R()-.5)*11,y:4,z:(R()-.5)*17,vx:.3,vy:-1.3,s:.07,f:0xffffff,l:3});if(!ruhig&&L_===LAND.vulkan&&R()<.3){const h=K.HINDER[R()*3|0];neuT({k:'f',x:h.x+(R()-.5)*h.r,y:.1,z:h.z+(R()-.5)*h.r*.7,vy:1.1+R(),s:.1,f:R()<.5?0xffb52a:0xff6a2a,l:.9})}
  fackeln.forEach(([x,z],i)=>{for(let j=0;j<2;j++)V.flamme.an(x,1.12+j*.13+Math.sin(zeit*11+i)*.02,z,[(j?.08:.13)+Math.sin(zeit*13+i*2+j)*.015,(j?.17:.19)+Math.sin(zeit*17+i)*.03,j?.08:.13],0,0,0,j?0xffe25a:0xf77f22)});
  // Goblins
  for(const f of S.F){const Y=TYP[f.a],boss=f.a==='boss';f.gang=(f.gang||f.nr)+dt*(f.v>0?4+f.v*(boss?6:5.6)/Math.sqrt(Y[0]):3);const d=Math.atan2(f.dx,f.dz);f.dr=f.dr==null?d:f.dr+Math.atan2(Math.sin(d-f.dr),Math.cos(d-f.dr))*Math.min(1,dt*11);
@@ -162,7 +173,7 @@ function fotos(){const F_={};for(const a in A.TURM)F_[a]=[[0,0,0],[1,0,0],[3,0,0
  const kopf=k=>foto([[geo(A.TEIL[k])]],-.25,1.45);F_.goblin=kopf('kopf0');F_.flitz=kopf('kopf1');F_.panzer=kopf('kopf2');F_.schamane=kopf('kopf4');F_.karren=foto([[geo(A.TEIL.karren)]],-.7);F_.boss=kopf('kopf3');F_.bombe=foto([[geo(A.TEIL.bombe)]],0);return F_}
 // Alles einmal winzig zeichnen, solange der Vorhang zu ist: sonst ruckelt es beim ersten Blitz oder ersten Treffer
 function aufwaermen(){for(const L of[V,GT])for(const k in L){L[k].leer();L[k].an(0,-9,0,.001);L[k].fertig()}schatten.leer();schatten.an(0,-9,0,.001);schatten.fertig();const s=reichM.visible;reichM.visible=kreis.visible=true;const N=[];for(const a in A.TURM){const n=turmNetz(a,NW);n.g.scale.setScalar(1e-4);sz.add(n.g);N.push(n.g)}for(const o of sz.children)o.userData.fc=o.frustumCulled,o.frustumCulled=false;rd.render(sz,cam);for(const o of sz.children)o.frustumCulled=o.userData.fc;for(const g of N)sz.remove(g);reichM.visible=kreis.visible=s}
-return{bild,aufwaermen,groesse,feld,schirm,turmBei,fotos,bumm,blitz,eisstoss,falle,fliege,wolke,brocken,truheHupf(){deckel=1},ruck(i,v){const n=TU.get(i);if(n)n.ruck=v||1},kopfhoehe:i=>TU.has(i)?TU.get(i).h*U:0,feuer,heilung,
+return{land,bild,aufwaermen,groesse,feld,schirm,turmBei,fotos,bumm,blitz,eisstoss,falle,fliege,wolke,brocken,truheHupf(){deckel=1},ruck(i,v){const n=TU.get(i);if(n)n.ruck=v||1},kopfhoehe:i=>TU.has(i)?TU.get(i).h*U:0,feuer,heilung,
  muendung(i){const n=TU.get(i);if(!n)return[0,1,0];const l={kanone:.85,drache:.62,moerser:.3}[n.a]||.6;return[n.x+Math.sin(n.w)*l,n.h*U+(n.a==='moerser'?.75:.45),n.z+Math.cos(n.w)*l]},
  muenzregen(x,z,n){for(let i=0;i<n;i++)neuT({k:'m',x:x+(R()-.5)*.5,y:.8,z:z+(R()-.5)*.5,vx:(R()-.5)*7,vy:5+R()*7,vz:(R()-.5)*7,s:.12+R()*.05,l:1.3+R()*.9,g:13})},ruettel(v){ruettel=Math.max(ruettel,v)},leeren(){for(const n of TU.values())sz.remove(n.g);TU.clear();leichen=[];teile=[];flug=[];blitze=[]},rd,cam,sz};
 };
