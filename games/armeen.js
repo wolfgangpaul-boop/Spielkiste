@@ -115,7 +115,7 @@ function bild(a,t,lv,opfer){const key=[a,t,lv,opfer].join();if(bilder[key])retur
 function bildT(art,lv){const key='T'+art+lv;if(bilder[key])return bilder[key];const b=new T.Scene(),c=new T.PerspectiveCamera(22,1,1,60),l=so.clone();l.castShadow=false;l.position.set(-6,12,14);b.add(new T.HemisphereLight(0xe4efff,0xa3a29a,1.7),l);const h=art?0:A.TURMH[lv-1],f=new Schar(b,A.turm(art,0,lv),1,{fig:1});M.makeRotationY(-.5);f.setz(M,0,0,0,1);f.fertig();
  if(!art){const q=new Schar(b,A.figur(2,0,lv),1,{fig:1});M.makeRotationY(-.6).scale(S3.setScalar(1.05)).setPosition(0,h,0);q.setz(M,0,0,0,1);q.fertig()}
  const y=art?2.1:h*.5+1.3,w=art?17:h*2.6+11;c.position.set(0,y+w*.3,w);c.lookAt(0,y,0);const pw=A.uni.uRes.value.clone(),px=A.uni.uPx.value;ren.setPixelRatio(1);ren.setSize(384,384,false);A.uni.uRes.value.set(384,384);A.uni.uPx.value=4;ren.setClearColor(0,0);ren.render(b,c);const u=ren.domElement.toDataURL();A.uni.uRes.value.copy(pw);A.uni.uPx.value=px;masse();return bilder[key]=u}
-function bildG(key,geo,y,w,rot){if(bilder[key])return bilder[key];const b=new T.Scene(),c=new T.PerspectiveCamera(22,1,1,60),l=so.clone();l.castShadow=false;l.position.set(-6,12,14);b.add(new T.HemisphereLight(0xe4efff,0xa3a29a,1.7),l);const f=new Schar(b,geo(),1);M.makeRotationY(rot);f.setz(M);f.fertig();c.position.set(0,y+w*.28,w);c.lookAt(0,y,0);const pw=A.uni.uRes.value.clone(),px=A.uni.uPx.value;ren.setPixelRatio(1);ren.setSize(384,384,false);A.uni.uRes.value.set(384,384);A.uni.uPx.value=4;ren.setClearColor(0,0);ren.render(b,c);const u=ren.domElement.toDataURL();A.uni.uRes.value.copy(pw);A.uni.uPx.value=px;masse();return bilder[key]=u}
+function bildG(key,geo,y,w,rot,rand=4){if(bilder[key])return bilder[key];const b=new T.Scene(),c=new T.PerspectiveCamera(22,1,1,60),l=so.clone();l.castShadow=false;l.position.set(-6,12,14);b.add(new T.HemisphereLight(0xe4efff,0xa3a29a,1.7),l);const f=new Schar(b,geo(),1);M.makeRotationY(rot);f.setz(M);f.fertig();c.position.set(0,y+w*.28,w);c.lookAt(0,y,0);const pw=A.uni.uRes.value.clone(),px=A.uni.uPx.value;ren.setPixelRatio(1);ren.setSize(384,384,false);A.uni.uRes.value.set(384,384);A.uni.uPx.value=4;ren.setClearColor(0,0);ren.render(b,c);const u=ren.domElement.toDataURL();A.uni.uRes.value.copy(pw);A.uni.uPx.value=px;masse();return bilder[key]=u}
 
 // ---------- Schlacht ----------
 let akt=s.nr,g=null,burg=[],F={},pf=[],leichen=[],zeit=1,zeitZ=1,starr=0,lupe=0,acc=0,ph='start',phT=0,kinoP=-9,echt=0,jubel=-1,hinweis=0,totR=[];
@@ -164,18 +164,20 @@ function plaetzeStellen(){const da=[];g.plaetze.forEach((p,i)=>{const b=bps[i],u
   if(menue>=0)tb.forEach((t,a)=>t.classList.toggle('arm',g.gold<K.TURM[a].preis))}
 $('cv').addEventListener('pointerdown',zu);
 
-// ---------- Bedienung: halten sammelt, loslassen stürmt ----------
+// ---------- Bedienung: jeder Tipp ein Soldat, kurz danach stürmt der Trupp. Wer den Finger liegen lässt, sammelt fortlaufend ----------
 let finger=null;
-function druck(a,id){if(ph!=='kampf'||finger||!L.lehre.darf(a))return;if(g.gold<K.PREIS[a]){leer();return}zu();finger={a,id};g.halte(0,a);tr[a].classList.add('an');hopp(-1);auspacken();brumm(12)}
-function loslassen(){if(!finger)return;tr[finger.a].classList.remove('an');finger=null;if(g)g.los(0)}
+function druck(a,id){if(ph!=='kampf'||!L.lehre.darf(a))return;if(finger)loslassen();if(!g.tippe(a)){leer();return}zu();finger={a,id,t:echt};tr[a].classList.add('an');hopp(-1);auspacken();brumm(12)}
+function loslassen(){if(!finger)return;tr[finger.a].classList.remove('an');finger=null;if(!g)return;const q=g.sam[0];if(q.hand||L.lehre.wartet()){q.hand=1;q.bis=g.t+K.WARTE}else g.los(0)}
 tr.forEach((b,a)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}druck(a,e.pointerId)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>{if(finger&&finger.id===e.pointerId)loslassen()})});
 addEventListener('keydown',e=>{const a='123'.indexOf(e.key);if(a>=0&&!e.repeat)druck(a,'k'+a)});addEventListener('keyup',e=>{const a='123'.indexOf(e.key);if(finger&&finger.id==='k'+a)loslassen()});addEventListener('blur',loslassen);document.addEventListener('visibilitychange',()=>{if(document.hidden)loslassen()});
 
 function schluss(){ph='blatt';zu();const sieg=g.sieger===0,e=$('ende'),h=e.querySelector('h1'),w=$('weiter'),w2=$('andere'),ueb=L.lehre.an_,neuw=!ueb&&akt===s.nr;h.textContent=sieg?'Sieg!':'Knapp!';h.className='auf';L.lehre.aus();
  // Kristalle gibt es für jede Schlacht, für neue Siege am meisten. So kommt auch weiter, wer hängen bleibt
- const l=ueb?sieg&&!s.lehre?3:0:K.lohn(akt,neuw,sieg);s.kr+=l;if(ueb&&sieg)s.lehre=1;if(neuw){if(sieg){s.nr++;s.pech=0}else s.pech++}store();Sound.play(sieg?'win':'lose');$('lohn').innerHTML=l?`${L.KRIST}+${l}`:'';$('lohn').hidden=!l;
+ const l=ueb?sieg&&!s.lehre?3:0:K.lohn(akt,neuw,sieg);s.kr+=l;if(ueb&&sieg)s.lehre=1;if(neuw){if(sieg){s.nr++;s.pech=0}else s.pech++}store();Sound.play(sieg?'win':'lose');$('lohn').innerHTML=l?L.KRIST.repeat(l)+`<b>+${l}</b>`:'';$('lohn').hidden=!l;
  const geh=(b,t,f)=>{b.textContent=t;b.onclick=()=>{e.hidden=true;f()}},kann=[...s.lv,...s.fo].some(v=>v<5&&K.KOSTEN[v-1]<=s.kr);
- if(!sieg){geh(w,'Nochmal',ueb?uebung:start);geh(w2,kann?'Lager':'Karten',kann?lager:auswahl)}else if(kann){geh(w,'Zum Lager',lager);geh(w2,'Karten',()=>auswahl())}else{geh(w,'Weiter',()=>auswahl());geh(w2,'Lager',lager)}e.hidden=false}
+ if(!sieg){geh(w,'Nochmal',ueb?uebung:start);geh(w2,kann?'Lager':'Karten',kann?lager:auswahl)}else if(kann){geh(w,'Zum Lager',lager);geh(w2,'Karten',()=>auswahl())}else{geh(w,'Weiter',()=>auswahl());geh(w2,'Lager',lager)}e.hidden=false;
+ // Die Juwelen springen aus den Trümmern auf das Siegblatt
+ const o=sieg?pr(burg[1].ex+2,2,burg[1].cz):[cw/2,ch];if(!ruhig)[...$('lohn').querySelectorAll('img')].forEach((m,i)=>{let x=m.offsetWidth/2,y=x;for(let q=m;q&&q!==document.body;q=q.offsetParent){x+=q.offsetLeft;y+=q.offsetTop}const dx=o[0]-x,dy=o[1]-y,d=i*120;m.animate([{transform:`translate(${dx}px,${dy}px) scale(.2) rotate(-200deg)`,opacity:0},{transform:`translate(${dx*.55}px,${dy*.5-ch*.24}px) scale(1.5) rotate(-60deg)`,opacity:1,offset:.5,easing:'ease-in'},{transform:'scale(1.25,.8)',offset:.86},{transform:'none'}],{duration:760,delay:d,fill:'backwards',easing:'ease-out'});ton('muenze',.22,.8+i*.05,0,(d+640)/1e3)})}
 function start(){neu();ph='kampf';$('fuss').hidden=$('balken').hidden=false;$('luecke').hidden=true;tr.forEach(b=>b.classList.remove('aus'))}
 
 // ---------- Bild für Bild ----------
@@ -204,14 +206,15 @@ function teilchen(dt){for(let i=ST.length;i--;){const p=ST[i];p.t+=dt;if(p.t>=p.
  for(let i=FU.length;i--;){const p=FU[i];p.t+=dt;if(p.t>=p.l){FU[i]=FU[FU.length-1];FU.pop();continue}p.vy-=24*dt;p.x+=p.vx*dt;p.y=Math.max(.1,p.y+p.vy*dt);p.z+=p.vz*dt;M.compose(V.set(p.x,p.y,p.z),Q.setFromEuler(E.set(0,Math.atan2(-p.vz,p.vx),Math.atan2(p.vy,Math.hypot(p.vx,p.vz)))),S3.setScalar(1.3*(1-p.t/p.l)));funkS.setz(M)}funkS.fertig()}
 let hufT=0;
 function schritt(dr){echt+=dr;starr=Math.max(0,starr-dr);if(lupe>0){lupe-=dr;if(lupe<=0&&ph!=='fall')nahZ=0}zeitZ=lupe>0?.2:menue>=0?.35:1;zeit+=(zeitZ-zeit)*Math.min(1,dr*(zeitZ<zeit?22:5));tempo=zeit;const dt=starr>0?0:dr*zeit;
- if(ph==='lager'){ren.render(...L.zeig(dr,echt,cw,ch));return}
+ if(ph==='lager'){ren.render(...L.zeig(dr,echt,cw,ch,ruhig));return}
  if(ph==='kampf'&&L.lehre.an_){L.lehre.tick(dt);const h=L.lehre.hopp();if(h!==null)hopp(h);tr.forEach((b,a)=>b.classList.toggle('aus',!L.lehre.darf(a)&&!(finger&&finger.a===a)))}
  if(ph!=='start'&&ph!=='pause'){if(dt){acc+=dt;while(acc>=K.DT){acc-=K.DT;for(const u of g.U){const w=v(u);w.px=u.x;w.pz=u.z}g.schritt()}}}
  for(const b of burg)b.lauf(dt);figuren(dt,acc/K.DT);teilchen(dt);
  if(ph==='kampf'){// Hufe und Schritte
   hufT-=dt;if(hufT<0){hufT=.42;const r=g.U.some(u=>u.a===1&&u.lauf>.2&&!u.sam);if(r)for(const z of[0,.1,.2])ton('schritt',z?.16:.24,.6,0,z+.001)}
   const n=Math.floor(g.gold+1e-6);if(vr.n!==n){vr.n=n;[...vr.children].forEach((e,i)=>e.className=i<n?'da':'');tr.forEach((b,a)=>b.classList.toggle('arm',n<K.PREIS[a]&&!(finger&&finger.a===a)))}
-  if(finger&&!finger.leer&&n<K.PREIS[finger.a]){finger.leer=1;leer()}
+  if(finger&&g.sam[0].hand){g.sam[0].bis=g.t+K.WARTE;if(echt-finger.t>.35)g.dauer()}
+  if(finger&&!g.sam[0].hand&&!finger.leer&&n<K.PREIS[finger.a]){finger.leer=1;leer()}
   if(!kommt.hidden){if(echt>kommt.bis)kommt.hidden=true;else{const b=burg[1],p=pr(b.ex+4.5,4,b.cz);kommt.style.transform=`translate(${kl(p[0],54,cw-56)}px,${Math.max(p[1],142)}px)`}}}
  if(ph==='fall'){phT+=dr;if(phT>1.9)nahZ=.12;if(phT>3.3)schluss()}
  kamera(dr);plaetzeStellen();ren.render(sz,cam)}
