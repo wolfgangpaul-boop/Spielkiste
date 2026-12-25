@@ -60,17 +60,6 @@ Bilderpuzzle und Malen nach Zahlen haben ihre eigene Startseite (`#home`), Block
 ## Origami (`games/origami.html`)
 `origami-kern.js` rechnet das Falten (Papier als Lagen aus Vielecken), `origami-figuren.js` kennt die 24 Figuren Schritt für Schritt, `origami-schnitt.js` erzeugt die Lochmuster (falten, stanzen, auffalten) aus einer Zahl, `origami-papier.js` zeigt das Papier in 3D und malt die Muster, `origami-daten.js` = Formen der Levelkarte und Vorrat, `origami.js` = Ablauf und Menüs. Gärten und Bretter sind in Blender gerendert, Papier und Klänge sind gerechnet, alles eigene Arbeit. Die zwei Musikstücke kommen aus Gemini.
 
-## Weltkonzern (`games/weltkonzern.html`, Beta, nirgends verlinkt)
-Der Anfang: ein Limostand vor der Schule, dann Freibad, Supermarkt mit Rad und Bahnhof. Danach die Stadt mit Fabrik, Lieferwagen, Kino, Riesenrad, Hotel, Stadion und sechs Forschungen (`FORSCHUNG`). `weltkonzern-dorf-kern.js` rechnet (Schritte und Preise in `SCHRITTE`), `weltkonzern-dorf-bild.js` zeichnet, `weltkonzern-dorf.js` steuert Ablauf, Bedienung und Klänge.
-
-Hinter der Stadtgrenze geht es in sechs Kreisen weiter hinaus: Umland, Land, Nachbarn, Kontinent, Erde, Mond, danach mit der nächsten Firma von vorn. `weltkonzern-erde-kern.js` rechnet (Kreise und Preise in `KREIS`, was wann dazukommt in `NEUES`), `weltkonzern-erde-bild.js` zeichnet Kugel, Karten und Fahrzeuge, `weltkonzern-erde.js` steuert Schilder, Leiste und Blätter. Der Heimatort ist frei wählbar, ein eigener Standort wird nur auf Wunsch abgefragt und bleibt auf dem Gerät. Zum Prüfen startet `weltkonzern.html#umland`, `#land`, `#nachbarn`, `#kontinent`, `#erde` oder `#mond` einen Probestand, der nie gespeichert wird.
-
-„So geht's“ (Knopf auf dem Startbild) zeigt kurze Aufnahmen aus dem Spiel, `art/hilfe/welt-*.webp`.
-
-Orte in `art/weltkonzern/staedte.txt`: [GeoNames](https://www.geonames.org/), Lizenz [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), ausgewählt und gekürzt, deutsche Namen teils aus Natural Earth (gemeinfrei).
-
-Die erste Fassung mit sechs Stufen bis zur Weltkugel ruht in `games/weltkonzern-stufen.html`: `weltkonzern-kern.js` rechnet die sechs Stufen (Straße, Stadt, Umland, dann dreimal Weltkugel), `weltkonzern-welt.js` zeichnet Straße bis Umland, `weltkonzern-kugel.js` die Erde, `weltkonzern.js` steuert Ablauf und Bedienung. Ein selbst gewählter Standort wird nur auf dem Gerät gespeichert. Karten in `art/weltkonzern/`: Land, Flüsse, Grenzen und Orte aus Natural Earth (gemeinfrei), Relief aus den Terrain Tiles auf AWS (Mapzen; Daten u. a. von USGS (SRTM, GMTED2010), NOAA (ETOPO1) und EU-DEM, erstellt mit Mitteln der Europäischen Union/Copernicus). Klänge und Musik sind von Limoburg geliehen.
-
 ## Goblin-Bergwerk (`games/bergwerk.html`, Probe, nirgends verlinkt)
 Der Finger malt einen Stollen zu einer Erzader, der Goblintrupp gräbt ihn. Die Ader bleibt und wird zum dauerhaften Betrieb: Goblins hacken, ein Träger bringt das Erz nach oben, auch ohne Zutun. Gegraben wird nur im Hauptschacht (Spalte `SCHACHT`) und auf festen `ETAGEN`, damit Leitern passen und sich nichts kreuzt. Graben kostet Gold, tiefer geht es nur mit Spitzhacke und Bohrer. `bergwerk-kern.js` enthält Karte, Regeln und Preise ohne Bild, `bergwerk-welt.js` baut den aufgeschnittenen Berg, die Goblins und das Dorf (Häuser aus `hafen3d-modelle.js`), `bergwerk.js` steuert Ablauf und Bedienung. Musik und Geräusche sind geliehen.
 
