@@ -59,6 +59,7 @@ const darf=(s,i,k,x,y,ohne)=>{const f=feld(i,x,y),B=BAU[k];if(!INSELN[i].bau.inc
 // 1 bis 3: wie gut der Platz ist
 function guete(s,i,k,x,y,ohne){const B=BAU[k];if(!B.gibt)return 0;let n;if(B.nah==='wald')n=um(x,y).filter(([X,Y])=>feld(i,X,Y)==='w'&&!hier(s,i,X,Y,ohne)).length;else if(B.nah==='meer')n=um(x,y).reduce((a,[X,Y])=>a+(feld(i,X,Y)==='~'?3:land(i,X,Y)?0:1),0);else if(B.nah==='feld')n=wiesen(s,i,x,y,ohne).length;
  else{const l=laenge(pfad(i,x,y));return l<26?3:l<44?2:1}return n>=B.st[1]?3:n>=B.st[0]?2:n>0?1:0}
+const felder=(s,i,k,x,y,ohne)=>BAU[k].feld?wiesen(s,i,x,y,ohne).slice(0,BAU[k].feld):[];
 const plaetze=(s,i,k,ohne)=>{const w=WEG[i],r=[];for(let y=0;y<w.H;y++)for(let x=0;x<w.W;x++)if(darf(s,i,k,x,y,ohne)){const g=guete(s,i,k,x,y,ohne);if(g||k==='haus')r.push({x,y,g})}return r};
 const hat=(s,k)=>s.holz>=k[0]&&s.gold>=k[1],zahl=(s,k)=>{s.holz-=k[0];s.gold-=k[1]};
 const richte=(s,i,b)=>{const B=BAU[b.k];b.q=guete(s,i,b.k,b.x,b.y,b);b.weg=laenge(pfad(i,b.x,b.y));if(B.feld)b.f=wiesen(s,i,b.x,b.y,b).slice(0,B.feld).map(q=>[...q])};
@@ -106,5 +107,5 @@ function schritt(s,dt,ev){s.t+=dt;ev=ev||[];
  if(!s.gut){s.strand-=dt;if(s.strand<=0){s.gut={art:s.holz<8||s.nr%2?'holz':'gold',p:0};ev.push({e:'treibgut'})}}else{s.gut.p+=dt/18;if(s.gut.p>=1){s.gut=0;s.strand=9}}
  if(!s.fest&&leute(s)>=ZIEL){s.fest=1;ev.push({e:'fest'})}return ev}
 const fische=s=>{if(!s.gut)return null;const g=s.gut,n=g.art==='holz'?4:18;s[g.art]+=n;s.gut=0;s.strand=14;return{art:g.art,n}};
-root.Kern={Z,INSELN,BAU,STUFE,WAREN,MACHT,PREIS,REISE,SCHIFF,ZIEL,WEG,neu,feld,land,um,hier,besitzer,pfad,laenge,darf,guete,plaetze,setze,versetze,hat,bereit,steige,leute,hoechste,frei,see,reise,kaufeSchiff,alle,bedarf,kette,reicht,engpass,themen,dran,schritt,fische};
+root.Kern={Z,INSELN,BAU,STUFE,WAREN,MACHT,PREIS,REISE,SCHIFF,ZIEL,WEG,neu,feld,land,um,hier,besitzer,pfad,laenge,darf,guete,felder,plaetze,setze,versetze,hat,bereit,steige,leute,hoechste,frei,see,reise,kaufeSchiff,alle,bedarf,kette,reicht,engpass,themen,dran,schritt,fische};
 })(typeof window==='undefined'?globalThis:window);

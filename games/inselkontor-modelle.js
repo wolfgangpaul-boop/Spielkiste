@@ -87,7 +87,6 @@ const NATUR={tanne(b){b.zyl(.32,.26,1.4,F.holzd,0,0,0,{n:6});b.kegel(1.85,2.8,F.
  trauben(b){for(let r=0;r<4;r++){const x=-3.4+r*2.27;for(let i=0;i<7;i++)for(const s of[-1,1]){b.kugel(.27,0x8a2f6e,x+s*.55,1.05,-3.3+i*1.08,{n:5,v:.2});b.kugel(.2,0x742560,x+s*.55,.72,-3.3+i*1.08,{n:5,v:.2})}}},
  lamm(b){b.kugel(.95,F.weiss,0,1.05,0,{sx:.9,sz:1.25,n:9,v:.3});b.kugel(.42,0x4a3a34,0,1.25,1.25,{n:7,v:0,sz:1.2});b.kugel(.35,F.weiss,0,1.6,1.05,{n:6,v:0});for(const x of[-.4,.4])for(const z of[-.5,.6])b.zyl(.12,.12,.6,0x4a3a34,x,0,z,{n:5,v:0})},
  fischlein(b){b.kugel(.5,0x2c5f7c,0,0,0,{sx:.45,sy:.3,sz:1.5,n:7,v:0});b.add(new T.ConeGeometry(.4,.7,4).rotateX(PI/2),0x2c5f7c,0,0,-.95,{sy:.3,v:0})},
- platz(b){b.box(7.6,.14,7.6,0xd9b67c,0,0,0,{v:0});for(const x of[-3.7,3.7])for(const z of[-3.7,3.7]){b.box(.4,1.7,.4,F.holzh,x,0,z);b.kugel(.3,F.rot,x,1.8,z,{n:6,v:0})}for(const s of[-1,1]){b.box(7.4,.12,.12,F.weiss,0,1.1,s*3.7,{v:0});b.box(.12,.12,7.4,F.weiss,s*3.7,1.1,0,{v:0})}},
  puff(b){b.kugel(1,0xffffff,0,0,0,{n:8,v:.12})},
  wolke(b){for(const[x,y,z,r]of[[0,0,0,5],[4.4,-.6,1,3.8],[-4.6,-.5,.6,4],[1.4,2,-1.4,3.8],[-1.8,-.4,3,3.7]])b.kugel(r,0xffffff,x,y,z,{n:12,v:.1,j:0})},
  kiste(b){kiste(b,0,-.4,0,2.6,.3)},treibholz(b){stamm(b,0,-.5,-.6,4.4,0,.6);stamm(b,.3,-.5,.6,4.4,0,.6)},
