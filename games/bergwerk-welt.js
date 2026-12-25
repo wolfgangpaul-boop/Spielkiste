@@ -3,13 +3,19 @@
 (function(){
 'use strict';
 const T=THREE,K=BergKern,M=Modelle,{W,H}=K,PI=Math.PI,U=.0165,TIEFE=1.35,kl=(x,a,b)=>x<a?a:x>b?b:x,R=Math.random;
-// Aussehen je Berg: 0 Kupferberg, 1 Frostberg, 2 Glutberg
-let ART=0;try{ART=K.artVon(((JSON.parse(localStorage.getItem('spielkiste.bergwerk'))||{}).D||{}).berg||0)}catch(e){}
+// Aussehen je Berg: 0 Kupferberg, 1 Frostberg, 2 Glutberg, 3 Pilzberg, 4 Kristallberg, 5 Sturmberg
+let ART=0,REG=0;try{const D=(JSON.parse(localStorage.getItem('spielkiste.bergwerk'))||{}).D||{};ART=K.artVon(D.berg||0);REG=D.geg==null?Math.floor((D.berg||0)/3):D.geg}catch(e){}
 const STIL=[{fels:['118.,76.,46.','143.,96.,58.','92.,57.,37.','104.,106.,92.','131.,131.,108.','78.,80.,74.','84.,74.,122.','111.,96.,154.','60.,52.,94.'],gras:['108.,128.,52.','86.,106.,44.'],boden:[0x8a6a44,0x6b7f36,0x7d9440],huegel:[0x7a7f8c,0x68794a],himmel:'vec3(.98,.60,.24),vec3(.36,.52,.66)',erz:{}},
  {fels:['112.,130.,146.','148.,168.,184.','84.,101.,119.','80.,100.,132.','108.,132.,166.','58.,74.,104.','62.,110.,126.','96.,150.,164.','44.,80.,96.'],gras:['232.,240.,248.','200.,216.,234.'],boden:[0xb0a89c,0xdde6f0,0xf0f5fa],huegel:[0x9fb2c8,0xdfe8f1],himmel:'vec3(.90,.88,.90),vec3(.38,.56,.78)',
   erz:{0xe07b2e:0x93a5b3,0xc9601f:0x6f8291,0xf09a45:0xbccbd6,0x2fae5c:0xb9c4d8,0x7fe89a:0xffffff,0xa45be0:0x3f7be8,0x8a3fce:0x2a5fc8,0xc083f2:0x83b0ff,0xff5a4e:0xdffcff,0xd01f35:0x9fe4f2,0xffb0a0:0xffffff},glanz:{k:0xe0f0ff,s:0xffffff,a:0xb8d4ff,r:0xffffff}},
  {fels:['96.,64.,60.','126.,82.,70.','68.,44.,45.','74.,66.,72.','102.,90.,92.','52.,46.,54.','110.,56.,42.','150.,82.,50.','74.,36.,36.'],gras:['98.,86.,72.','74.,62.,56.'],boden:[0x7d5a42,0x5a4a42,0x6b584c],huegel:[0x5a4650,0x7a4a3c],himmel:'vec3(.98,.46,.18),vec3(.42,.26,.34)',
-  erz:{0xe07b2e:0xe0c83a,0xc9601f:0xb8991e,0xf09a45:0xf6ea80,0x2fae5c:0x453c66,0x7fe89a:0xa294e0,0xa45be0:0xff7a2a,0x8a3fce:0xdc4a18,0xc083f2:0xffb45a,0xff5a4e:0xd0f860,0xd01f35:0x6cb81e,0xffb0a0:0xf4ffc0},glanz:{k:0xfff6a0,s:0xd8ccff,a:0xffd0a0,r:0xeaffb0}}][ART],fa=h=>STIL.erz[h]||h,FS=i=>`m=h3(${STIL.fels[i]});h=h3(${STIL.fels[i+1]});d=h3(${STIL.fels[i+2]});`;
+  erz:{0xe07b2e:0xe0c83a,0xc9601f:0xb8991e,0xf09a45:0xf6ea80,0x2fae5c:0x453c66,0x7fe89a:0xa294e0,0xa45be0:0xff7a2a,0x8a3fce:0xdc4a18,0xc083f2:0xffb45a,0xff5a4e:0xd0f860,0xd01f35:0x6cb81e,0xffb0a0:0xf4ffc0},glanz:{k:0xfff6a0,s:0xd8ccff,a:0xffd0a0,r:0xeaffb0}},
+ {fels:['88.,94.,58.','114.,122.,74.','64.,70.,45.','70.,96.,92.','94.,126.,118.','48.,70.,70.','98.,66.,96.','130.,90.,126.','68.,44.,70.'],gras:['92.,140.,104.','68.,112.,88.'],boden:[0x7a6a48,0x5c8a62,0x74a678],huegel:[0x6a7f8c,0x6a9a80],himmel:'vec3(.90,.84,.58),vec3(.30,.54,.56)',
+  erz:{0xe07b2e:0xf2a62c,0xc9601f:0xd8861a,0xf09a45:0xffc95a,0x2fae5c:0x2fc0c4,0x7fe89a:0x9af4f0,0xa45be0:0xff7fb8,0x8a3fce:0xe85a9c,0xc083f2:0xffb0d4,0xff5a4e:0xe8f0ff,0xd01f35:0xb4c4ec,0xffb0a0:0xffffff},glanz:{k:0xffe0a0,s:0xd0ffff,a:0xffd8ec,r:0xffffff}},
+ {fels:['112.,88.,134.','142.,114.,168.','80.,60.,100.','84.,92.,142.','112.,122.,178.','58.,64.,106.','60.,108.,118.','86.,146.,152.','42.,76.,86.'],gras:['190.,160.,206.','160.,132.,184.'],boden:[0x8c7898,0xa888b8,0xc0a0cc],huegel:[0x8f86b8,0xb094c4],himmel:'vec3(1.,.80,.86),vec3(.54,.48,.80)',
+  erz:{0xe07b2e:0xd4dce8,0xc9601f:0xa8b4c6,0xf09a45:0xf4f8ff,0x2fae5c:0xffd84a,0x7fe89a:0xfff2a0,0xa45be0:0xff5a7a,0x8a3fce:0xd83a60,0xc083f2:0xff98ac,0xff5a4e:0x5af0d0,0xd01f35:0x34c0b0,0xffb0a0:0xc8fff0},glanz:{k:0xffffff,s:0xfff6c0,a:0xffc8d4,r:0xe0fff8}},
+ {fels:['94.,102.,118.','122.,132.,150.','68.,74.,90.','70.,80.,110.','94.,108.,144.','48.,56.,82.','98.,92.,62.','136.,128.,82.','68.,64.,42.'],gras:['128.,150.,124.','104.,126.,106.'],boden:[0x6a6c70,0x6a806c,0x829a80],huegel:[0x586078,0x6c8078],himmel:'vec3(.70,.72,.80),vec3(.26,.30,.44)',
+  erz:{0xe07b2e:0xe09a48,0xc9601f:0xbc7830,0xf09a45:0xf6c07a,0x2fae5c:0x3a6cff,0x7fe89a:0xa8c0ff,0xa45be0:0xffe23a,0x8a3fce:0xf0bc1c,0xc083f2:0xfff49a,0xff5a4e:0xff8cf0,0xd01f35:0xd860d0,0xffb0a0:0xffd0fa},glanz:{k:0xffe8c0,s:0xc8d8ff,a:0xfffcd0,r:0xffe8ff}}][ART],fa=h=>STIL.erz[h]||h,FS=i=>`m=h3(${STIL.fels[i]});h=h3(${STIL.fels[i+1]});d=h3(${STIL.fels[i+2]});`;
 const X=i=>i%W-(W-1)/2,Y=i=>-(i/W|0)-.5;
 const hash=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 
@@ -244,7 +250,7 @@ function fliege(k,x,y,warte,ankunft){flug.push({k,x,y,z:.3,t:-(warte||0),ankunft
 
 // ---------- Abgesteckter Weg ----------
 // Bohlen im Fels zeigen, wo als Nächstes gegraben wird, am Ziel hackt eine Spitzhacke. Reicht das Gold noch nicht, liegt beides im Dunkeln
-const BOHLE=new Viele(geo((()=>{const b=new M.Bau();b.box(27,15,6,0xf0b558,0,0,0,{r:1.5,v:0});b.box(3.4,15.5,6.6,0x8a5226,-7,0,0,{r:.6,v:0});return b})()),120),PICKE=new Viele(geo((()=>{const b=new M.Bau();for(const g of TEIL.arm1.l.slice(2))b.l.push(g.clone());return b})()),3),
+const LEUCHT=new Viele(geo((()=>{const b=new M.Bau();for(const[x,h,r,c]of[[-8,20,11,0x4ff0d8],[8,30,14,0x7cfff0],[17,13,7,0x4ff0d8]]){b.zyl(3.2,2.6,h,0xf4fff0,x,-24,0,{n:8,v:0});b.add(new T.SphereGeometry(r,12,6,0,PI*2,0,PI/2),c,x,-25+h,0,{sy:.85,v:0});for(let i=0;i<3;i++)b.kugel(r*.18,0xffffff,x+(i-1)*r*.5,-25+h+r*.6,r*.55,{n:6,v:0})}return b})()),4),BOHLE=new Viele(geo((()=>{const b=new M.Bau();b.box(27,15,6,0xf0b558,0,0,0,{r:1.5,v:0});b.box(3.4,15.5,6.6,0x8a5226,-7,0,0,{r:.6,v:0});return b})()),120),PICKE=new Viele(geo((()=>{const b=new M.Bau();for(const g of TEIL.arm1.l.slice(2))b.l.push(g.clone());return b})()),3),
  rot=new Viele(new T.PlaneGeometry(.9,.9),70,{mat:new T.MeshBasicMaterial({color:0xff5a2a,transparent:true,opacity:.42,depthWrite:false}),kont:false});rot.m.renderOrder=5;
 function strich(w,da,ende){const f=da?0xffffff:0x9a8b94;for(let i=1;i<w.length;i++){const q=w[i],p=w[i-1];if(sicht[q]>.5)continue;const x=X(q),y=Y(q),a=X(p),b=Y(p),hz=Math.abs(x-a)>.5;for(const t of[.25,.75]){if(i===w.length-1&&t>.5&&ende)continue;const n=q*2+(t>.5?1:0);BOHLE.an(a+(x-a)*t,b+(y-b)*t,.16,U*(1+(da?.05*Math.sin(zeit*5-i*1.6-t*1.6):0)),0,0,(hz?0:Math.PI/2)+(hash(n,3)-.5)*.3,f)}}
  if(ende&&w.length){const i=w[w.length-1],k=da?Math.pow(Math.abs(Math.sin(zeit*3.4)),2):.25;PICKE.an(X(i)+.42,Y(i)+.5,.75,U*1.5,0,-1.15,.5-k*.75,f)}}
@@ -279,7 +285,7 @@ function bild(dt,B){zuGoblins(sz);zeit+=dt;schatz=B.S.d;if(dreck.size){lichtNeu(
  for(const g of B.goblins)if(g.y<oben&&g.y>unten-1)goblin(g);for(const k in GT){GT[k].fertig();GT[k].leer()}
  // Teilchen
  brocken.leer();wolke.leer();muenze.leer();for(const[x,y,h]of BR)for(let j=0;j<5;j++)brocken.an(x+(j-2)*.13,y-.2-(j%2)*.09,.16+(j%2)*.08,.12+hash(j,2)*.05,j,j*2,j,FARBE.setRGB(.45*h,.38*h,.3*h).getHex());BR.length=0;
- for(const a of B.funde){const h=Math.abs(Math.sin(zeit*3.2+a.i))*.16,q=Math.min(1,a.t*4,(a.l-a.t)*3);muenze.an(X(a.i)-.14,Y(a.i)-.3+h,-.2,.15*q,0,zeit*3,0);muenze.an(X(a.i)+.13,Y(a.i)-.32+h*.7,-.1,.13*q,0,zeit*3+1,0);muenze.an(X(a.i),Y(a.i)-.12+h,-.15,.17*q,0,zeit*3+2,0);funkel.an(X(a.i)+.1,Y(a.i)+.1+h,.3,(.2+Math.sin(zeit*7)*.08)*q,0,0,zeit,0xfff0a0)}
+ LEUCHT.leer();for(const a of B.funde){if(ART===3){const q=Math.min(1,a.t*4,(a.l-a.t)*3),p=1+Math.sin(zeit*5+a.i)*.08;LEUCHT.an(X(a.i),Y(a.i)-.47+U*24*q*p,-.05,U*.95*q*p,0,Math.sin(zeit+a.i)*.4,0);funkel.an(X(a.i)+.2,Y(a.i)+.15,.3,(.2+Math.sin(zeit*7)*.08)*q,0,0,zeit,0xb8fff0);continue}const h=Math.abs(Math.sin(zeit*3.2+a.i))*.16,q=Math.min(1,a.t*4,(a.l-a.t)*3);muenze.an(X(a.i)-.14,Y(a.i)-.3+h,-.2,.15*q,0,zeit*3,0);muenze.an(X(a.i)+.13,Y(a.i)-.32+h*.7,-.1,.13*q,0,zeit*3+1,0);muenze.an(X(a.i),Y(a.i)-.12+h,-.15,.17*q,0,zeit*3+2,0);funkel.an(X(a.i)+.1,Y(a.i)+.1+h,.3,(.2+Math.sin(zeit*7)*.08)*q,0,0,zeit,0xfff0a0)}LEUCHT.fertig();
  teile=teile.filter(p=>(p.t+=dt)<p.l);for(const p of teile){if(p.g)p.vy-=p.g*dt;else{const k=Math.exp(-dt*3);p.vx*=k;p.vy=p.vy*k+dt*.5}p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const q=p.t/p.l;
   if(p.k==='b')brocken.an(p.x,p.y,p.z,p.s*(q>.8?(1-q)*5:1),p.rx+p.w*p.t,0,p.rz+p.w*p.t,p.f);else if(p.k==='m')muenze.an(p.x,p.y,p.z,p.s*(q>.85?(1-q)*6.6:1),p.rx+p.w*p.t,p.w*p.t,0);
   else{let f=p.f;if(p.feuer){f=FEU[0][1];for(const e of FEU)if(q>=e[0])f=e[1]}wolke.an(p.x,p.y,p.z,p.s*(1-Math.pow(1-Math.min(1,q*4),3))*(q>.5?(1-q)*2:1)*(1+q*.5),0,p.rx,p.rz,f)}}
@@ -302,7 +308,7 @@ function foto(b,ry,zo){const n=192,g=rand(b.fertig()),s2=new T.Scene();g.rotatio
  const r=Math.max(x1-x0,y1-y0)/2*1.1/(zo||1),mx=(x0+x1)/2,my=(y0+y1)/2,c=new T.PerspectiveCamera(8,1,10,9000),D=r/Math.tan(4*PI/180);c.position.set(mx,my+D*.29,D*.957);c.lookAt(new T.Vector3(mx,my,0));
  const alt=M.strich.value.clone();rd.setPixelRatio(1);rd.setSize(n,n,false);M.strich.value.set(4.5/n,4.5/n);rd.setClearColor(0,0);rd.render(s2,c);const e=document.createElement('canvas');e.width=e.height=n;e.getContext('2d').drawImage(cv,0,0);M.strich.value.copy(alt);return e.toDataURL()}
 // Das Dorf ist eine eigene Szene mit eigener Kamera. Die Goblins wandern beim Umschalten mit hinüber
-const ort=BergDorf({T,M,F,U,rand,flach,gem,drache,Viele,geo,hash,kl,sonne,goblin,KONT2,lore:LOREB()});ort.groesse(bw,bh);ort_=()=>ort;let goblinsIn=sz;
+const ort=BergDorf({reg:REG%2,T,M,F,U,rand,flach,gem,drache,Viele,geo,hash,kl,sonne,goblin,KONT2,lore:LOREB()});ort.groesse(bw,bh);ort_=()=>ort;let goblinsIn=sz;
 const zuGoblins=S=>{if(goblinsIn!==S){goblinsIn=S;for(const k in GT)S.add(GT[k].m,GT[k].k)}};
 function dorfBild(dt,B){zuGoblins(ort.sz);ort.bild(dt,B);for(const k in GT){GT[k].fertig();GT[k].leer()}rd.render(ort.sz,ort.cam)}
 const fotos=()=>{const b=(...k)=>{const b=new M.Bau();for(const[t,x,y,z]of k)for(const g of TEIL[t].l){const q=g.clone();q.translate(x||0,y||0,z||0);b.l.push(q)}return b};
