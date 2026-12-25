@@ -41,13 +41,13 @@ const TURM={
   ['Starke Pfeile',['Eisenspitzen',{sch:1.5,durch:1}],['Schwere Bolzen',{sch:1.6}],['Balliste',{sch:2.4,r:.4}],['Drachentöter',{sch:3,boss:2}]],
   ['Weitblick',['Ausguck',{r:.5}],['Adlerauge',{r:.6,sch:1.2}],['Brandpfeile',{brand:12}],['Feuerregen',{brand:30,n:1}]]]},
  kanone:{name:'Kanone',satz:'Trifft ganze Gruppen',preis:90,w:{r:2.9,takt:1.8,sch:24,um:.85,n:1},wege:[
-  ['Wumms',['Mehr Pulver',{um:.2,sch:1.2}],['Großes Kaliber',{sch:1.6,um:.15}],['Haubitze',{sch:2,um:.3,starr:.3}],['Donnerbüchse',{sch:2.6,um:.4,starr:.4}]],
+  ['Wumms',['Mehr Pulver',{um:.2,sch:1.2}],['Großes Kaliber',{sch:1.6,um:.15}],['Haubitze',{sch:2,um:.3,starr:.3}],['Donnerbüchse',{stoss:.9,sch:2.6,um:.4,starr:.4}]],
   ['Tempo',['Eingespielt',{takt:.8}],['Zündmeister',{takt:.78}],['Doppelrohr',{n:1}],['Dauerfeuer',{takt:.5}]],
-  ['Pech',['Langes Rohr',{r:.5}],['Nägel',{sch:1.4}],['Pechkugel',{brems:.4}],['Höllenfeuer',{brand:40,um:.2}]]]},
+  ['Pech',['Langes Rohr',{r:.5}],['Nägel',{sch:1.4}],['Pechkugel',{lache:1,brems:.4}],['Höllenfeuer',{lache:1,brand:40,um:.2}]]]},
  eis:{name:'Eis',satz:'Bremst alle ringsum',preis:80,w:{r:2.4,takt:1.5,sch:5,brems:.38,n:1},wege:[
   ['Kälte',['Raureif',{brems:.1}],['Tiefer Frost',{brems:.1,takt:.9}],['Schockfrost',{starr:.45}],['Eiszeit',{starr:.4,takt:.8}]],
   ['Splitter',['Scharfes Eis',{sch:1.7}],['Eisnadeln',{sch:1.6}],['Eisdornen',{sch:2}],['Gletscher',{sch:3}]],
-  ['Weite',['Kalter Hauch',{r:.3}],['Nordwind',{r:.3}],['Spröde',{bruch:.3}],['Schneesturm',{r:.8,bruch:.3}]]]},
+  ['Weite',['Kalter Hauch',{r:.3}],['Nordwind',{r:.3}],['Spröde',{bruch:.3}],['Schneesturm',{stoss:.45,r:.8,bruch:.3}]]]},
  blitz:{name:'Blitz',satz:'Springt von einem zum nächsten',preis:120,w:{r:2.9,takt:1.25,sch:23,kette:3,n:1},wege:[
   ['Sprünge',['Funkenflug',{kette:1}],['Kettenblitz',{kette:2}],['Gewitter',{kette:3,sch:1.2}],['Weltenblitz',{kette:6,sch:1.5}]],
   ['Starkstrom',['Kupferspule',{sch:1.4}],['Hochspannung',{sch:1.5}],['Entladung',{sch:2}],['Donnergott',{sch:2.4,boss:1.5}]],
@@ -57,7 +57,7 @@ const TURM={
   ['Langer Atem',['Tiefe Lunge',{r:.3}],['Feuerstrahl',{r:.3}],['Feuerwalze',{r:.4,sch:1.4}],['Feuerring',{ring:1,sch:1.5}]],
   ['Wut',['Gereizt',{takt:.85}],['Wütend',{takt:.85}],['Rasend',{takt:.75}],['Drachenzorn',{takt:.5}]]]},
  moerser:{name:'Mörser',satz:'Trifft überall auf der Karte',preis:170,w:{r:99,takt:3.4,sch:42,um:1.05,n:1},wege:[
-  ['Brocken',['Dicke Brocken',{um:.2}],['Schwere Last',{sch:1.5}],['Felssturz',{um:.3,sch:1.6}],['Vulkan',{sch:2.2,um:.4,brand:40}]],
+  ['Brocken',['Dicke Brocken',{um:.2}],['Schwere Last',{sch:1.5}],['Felssturz',{um:.3,sch:1.6}],['Vulkan',{lache:2,sch:2.2,um:.4,brand:40}]],
   ['Takt',['Geölt',{takt:.82}],['Zweiter Mann',{takt:.8}],['Doppelmörser',{n:1}],['Trommelfeuer',{takt:.5}]],
   ['Erdbeben',['Erschütterung',{starr:.2}],['Zäher Schlamm',{brems:.35}],['Beben',{starr:.4}],['Erdrutsch',{starr:.5,sch:1.6}]]]},
  mine:{name:'Goldmine',satz:'Bringt Gold nach jeder Welle',preis:150,w:{r:2.3,gold:32},wege:[
@@ -67,9 +67,9 @@ const TURM={
  trommel:{name:'Trommel',satz:'Feuert Türme ringsum an',preis:150,w:{r:2.2,bt:.12},wege:[
   ['Rhythmus',['Zweiter Schlag',{bt:.06}],['Marsch',{bt:.07}],['Sturmtakt',{bt:.12}],['Kriegsrausch',{bt:.18}]],
   ['Mut',['Zuruf',{bs:.1}],['Schlachtruf',{bs:.12}],['Heldenlied',{bs:.22}],['Königshymne',{bs:.45}]],
-  ['Fernruf',['Große Trommel',{r:.4}],['Echo',{r:.4}],['Späher',{br:.4}],['Alphorn',{r:.7,br:.5}]]]}};
+  ['Fernruf',['Große Trommel',{r:.4}],['Echo',{r:.4}],['Späher',{br:.4}],['Alphorn',{tanz:1,r:.7,br:.5}]]]}};
 const PZ=q=>Math.round(q*100)+'\u00a0%';
-function satz(e){const L=[];for(const k in e){const v=e[k];L.push(k==='sch'?(v>=2&&v%1===0?v+'× Schaden':'Schaden +'+PZ(v-1)):k==='takt'?'Tempo +'+PZ(1/v-1):k==='r'?'Reicht weiter':k==='um'?'Größerer Knall':k==='n'?(v>1?'+'+v+' Schüsse':'+1 Schuss'):k==='kette'?'+'+v+(v>1?' Sprünge':' Sprung'):k==='brems'?'Bremst um '+PZ(v)+' mehr':k==='starr'?'Hält kurz fest':k==='brand'?'Setzt in Brand':k==='bruch'?'Ziele leiden +'+PZ(v):k==='gold'?'+'+v+' Gold je Welle':k==='kopf'?'Beute nahe +'+PZ(v):k==='wache'?'Mine schießt':k==='bt'?'Tempo nahe +'+PZ(v):k==='bs'?'Schaden nahe +'+PZ(v):k==='br'?'Türme nahe sehen weiter':k==='durch'?'Durchschlägt Rüstung':k==='ring'?'Feuer rundum':k==='boss'?v+'× gegen Häuptling':'')}return L.slice(0,2).join(', ')}
+function satz(e){const L=[];for(const k in e){const v=e[k];L.push(k==='sch'?(v>=2&&v%1===0?v+'× Schaden':'Schaden +'+PZ(v-1)):k==='takt'?'Tempo +'+PZ(1/v-1):k==='r'?'Reicht weiter':k==='um'?'Größerer Knall':k==='n'?(v>1?'+'+v+' Schüsse':'+1 Schuss'):k==='kette'?'+'+v+(v>1?' Sprünge':' Sprung'):k==='brems'?'Bremst um '+PZ(v)+' mehr':k==='starr'?'Hält kurz fest':k==='brand'?'Setzt in Brand':k==='bruch'?'Ziele leiden +'+PZ(v):k==='gold'?'+'+v+' Gold je Welle':k==='kopf'?'Beute nahe +'+PZ(v):k==='wache'?'Mine schießt':k==='bt'?'Tempo nahe +'+PZ(v):k==='bs'?'Schaden nahe +'+PZ(v):k==='br'?'Türme nahe sehen weiter':k==='durch'?'Durchschlägt Rüstung':k==='ring'?'Feuer rundum':k==='boss'?v+'× gegen Häuptling':k==='stoss'?'Stößt Goblins zurück':k==='lache'?(v>1?'Lava bleibt liegen':'Pech bleibt liegen, Feuer zündet es an'):k==='tanz'?'Goblins müssen tanzen':'')}return L.slice(0,e.lache&&e.lache<2?1:2).join(', ')}
 const ZIELE=['vorn','stark','nah'],ZNAME={vorn:'Vorderster',stark:'Stärkster',nah:'Nächster'};
 
 // ---------- Forschung ----------
@@ -114,7 +114,7 @@ const kopie=S=>({v:3,k:KA,h:S.h,gold:S.gold,weg:S.weg,welle:S.welle,tot:S.tot,ze
 function laden(k,f){const S=neu(k.h,f);S.gold=k.gold;S.weg=k.weg;S.schatz=S.N-k.weg;S.welle=k.welle;S.tot=k.tot;S.zeit=k.zeit;Object.assign(S.z,k.Z||{});for(const t of k.T){if(!frei(S,t.x,t.z)){S.gold+=t.wert;continue}/* Karte hat sich geändert: Geld zurück */const n=turm(S,t.a,t.x,t.z);n.w=t.w.slice();n.wert=t.wert;n.ziel=t.ziel||'vorn';S.T.push(n)}rechne(S);if(S.T.length)S.frist=6;return S}
 const turm=(S,a,x,z)=>({id:S.tnr++,a,x,z,w:[0,0,0],wert:TURM[a].preis,lad:.25,winkel:0,taub:0,ziel:'vorn',tat:0,seit:-99});
 // Werte eines Turms aus Grundwerten, Ausbauten, Forschung und Trommeln in der Nähe
-function werte(S,t){const W=Object.assign({n:0,um:0,kette:0,brems:0,starr:0,brand:0,bruch:0,gold:0,kopf:0,bt:0,bs:0,br:0,boss:1,durch:0,ring:0,wache:0,sch:0,takt:1},TURM[t.a].w);if(t.a==='mine'){W.sch=9;W.takt=.8;W.n=1}
+function werte(S,t){const W=Object.assign({n:0,um:0,kette:0,brems:0,starr:0,brand:0,bruch:0,gold:0,kopf:0,bt:0,bs:0,br:0,boss:1,durch:0,ring:0,wache:0,sch:0,takt:1,stoss:0,lache:0,tanz:0},TURM[t.a].w);if(t.a==='mine'){W.sch=9;W.takt=.8;W.n=1}
  t.w.forEach((l,i)=>{for(let k=1;k<=l;k++){const e=TURM[t.a].wege[i][k][1];for(const q in e)if(q==='sch'||q==='takt'||q==='boss')W[q]*=e[q];else W[q]+=e[q]}});
  W.sch*=1+(S.B.sch||0);W.takt/=1+(S.B.takt||0);if(W.r<50)W.r+=S.B.r||0;return W}
 function rechne(S){for(const t of S.T)t.W=werte(S,t);const D=S.T.filter(t=>t.a==='trommel');for(const t of S.T){if(t.a==='trommel')continue;let bt=0,bs=0,br=0;for(const d of D)if(Math.hypot(d.x-t.x,d.z-t.z)<d.W.r+.3){bt=Math.max(bt,d.W.bt);bs=Math.max(bs,d.W.bs);br=Math.max(br,d.W.br)}t.W.takt/=1+bt;t.W.sch*=1+bs;if(t.W.r<50)t.W.r+=br;t.an=bt>0}}
@@ -138,11 +138,11 @@ function rufe(S){if(S.welle>=WELLE.length||S.frist==null||S.aus)return false;con
 // Ist eine Welle ganz draußen, gibt es Lohn, Gold aus den Minen und Erfahrung, aufgeteilt auf die Turmarten auf dem Feld
 function lohn(S){S.offen=false;const L=[],g=20+S.welle*3;S.gold+=g;for(const t of S.T)if(t.W.gold){S.gold+=t.W.gold;L.push([t.id,t.W.gold])}const e=erfWelle(S.welle),A=[...new Set(S.T.map(t=>t.a))];for(const a of A)S.lehre[a]=(S.lehre[a]||0)+e/A.length*1.6*(1+(S.B.lehre||0));S.E.push({t:'lohn',g,L,erf:e})}
 function goblin(S,a,w,s,p){const A=ART[a],hp=A.hp*(A.boss?(w<10?.42:ST[2])*(1+.3*S.h):staerke(w,S.h))*KARTEN[KA].hart,wg=p==null?(A.boss?0:S.nr%WEGE.length):p;const f={nr:S.nr++,a,w,s:s||0,hp,max:hp,p:wg,x:WEGE[wg][0].x,z:WEGE[wg][0].z,dx:0,dz:1,brems:0,bz:0,starr:0,immun:0,brand:0,brz:0,bruch:0,zur:0,beute:0,stampf:5,wund:0,tarn:a==='busch'?1:0,quer:((S.nr*37)%7-3)*.08};S.F.push(f);return f}
-function treffe(S,f,d,art,x,z,W,t){if(f.tot)return;const A=ART[f.a];if(A.panzer&&(art==='bogen'||art==='drache')&&!(W&&W.durch))d=Math.max(d*.3,d-A.panzer*(1+.08*f.w));d*=1+f.bruch;if(f.tarn&&art!=='eis')enttarne(S,f);
+function treffe(S,f,d,art,x,z,W,t){if(f.tot)return;const A=ART[f.a];if(A.panzer&&(art==='bogen'||art==='drache')&&!(W&&W.durch))d=Math.max(d*.3,d-A.panzer*(1+.08*f.w));d*=1+f.bruch;if(S.alm)d*=1+(S.alm[f.a]||0)*.05;if(f.tarn&&art!=='eis')enttarne(S,f);
  // Vereist und dann ein dicker Schlag: der Goblin zersplittert, die Splitter treffen die Nachbarn
  let split=0;if((art==='kanone'||art==='knall')&&(f.brems>0||f.starr>0)&&!f.sp){d*=A.boss?1.15:1.5;split=1}
  if(A.boss&&W)d*=W.boss;if(t)t.tat+=Math.min(d,f.hp);f.hp-=d;f.wund=.12;
- if(W&&f.hp>0){if(W.brems){f.brems=Math.max(f.brems,W.brems);f.bz=1.7}if(W.brand){f.brand=Math.max(f.brand,W.brand);f.brz=2.5}if(W.bruch){f.bruch=Math.max(f.bruch,W.bruch);f.bz=Math.max(f.bz,1.7)}if(W.starr&&f.immun<=0){f.starr=W.starr*(A.boss?.3:1);f.immun=f.starr+1.6}}
+ if(W&&f.hp>0){if(W.brems){f.brems=Math.max(f.brems,W.brems);f.bz=1.7}if(W.brand){f.brand=Math.max(f.brand,W.brand);f.brz=2.5}if(W.bruch){f.bruch=Math.max(f.bruch,W.bruch);f.bz=Math.max(f.bz,1.7)}if(W.stoss&&!A.boss&&!f.tarn&&S.zeit>(f.stz||0)){f.stz=S.zeit+1.6;f.s=Math.max(.2,Math.min(lang(f.p)-.1,f.s-W.stoss*(f.zur?-1:1)));f.huepf=.3}if(W.starr&&f.immun<=0){f.starr=W.starr*(A.boss?.3:1);f.immun=f.starr+1.6}}
  if(f.hp<=0){f.tot=1;S.tot++;let k=1+(S.B.beute||0);for(const t of S.T)if(t.W.kopf&&Math.hypot(t.x-f.x,t.z-f.z)<t.W.r)k+=t.W.kopf;const g=Math.max(1,Math.round(A.gold*k*Math.max(.35,1-.035*f.w)));S.gold+=g;if(art==='knall')S.z.fass++;if(f.a==='dieb')S.z.dieb++;if(split){S.z.split++;S.E.push({t:'split',x:f.x,z:f.z});for(const g of S.F)if(g!==f&&!g.tot&&Math.hypot(g.x-f.x,g.z-f.z)<.95){g.sp=1;treffe(S,g,9*staerke(f.w,S.h),'eis');g.sp=0}}S.E.push({t:'tot',f,art:split?'eis':art,x:x==null?f.x:x,z:z==null?f.z:z,gold:g});if(f.beute&&f.wagen){S.gold+=20*f.beute;f.beute=0}if(f.beute){S.schatz+=f.beute;S.E.push({t:'zurueck',f,n:f.beute});f.beute=0}
   if(f.a==='karren'){['panzer','goblin','goblin','flitz','goblin','goblin'].forEach((a,i)=>{const n=goblin(S,a,f.w,Math.max(0,f.s-.9+i*.36),f.p);n.zur=f.zur;n.s=Math.min(lang(n.p),n.s)})}
   if(f.a==='schwein'){const n=goblin(S,'goblin',f.w,f.s,f.p);n.zur=f.zur;n.greift=.8;S.E.push({t:'plumps',f:n})}
@@ -172,14 +172,14 @@ function schritt(S,dt){if(S.aus)return;S.zeit+=dt;S.fass=Math.min(S.fassN,S.fass
   if(f.a==='schamane'){f.heil=(f.heil||1)-dt;if(f.heil<=0){f.heil=1.6;let n=0;for(const g of S.F)if(g!==f&&!g.tot&&g.hp<g.max&&!ART[g.a].boss&&Math.hypot(g.x-f.x,g.z-f.z)<1.9){g.hp=Math.min(g.max,g.hp+g.max*.14);n++}if(n)S.E.push({t:'heil',f})}}
   let v=A.v*(1-Math.min(.85,f.brems)*(A.boss?.5:1))*(f.zur?(A.boss?.8:.9)*(1-(S.B.dieb||0)):1);if(f.starr>0){f.starr-=dt;v=0}if(f.greift>0){f.greift-=dt;v=0}
   else if(A.boss){f.stampf-=dt;if(f.stampf<=0){f.stampf=6.5;f.greift=.7;f.huepf=.7;const N=S.T.filter(t=>t.taub<=0).map(t=>[Math.hypot(t.x-f.x,t.z-f.z),t]).filter(q=>q[0]<2.9).sort((a,b)=>a[0]-b[0]).slice(0,3);for(const[,t]of N)t.taub=7;S.E.push({t:'stampf',x:f.x,z:f.z,n:N.length})}}
-  if(f.huepf>0)f.huepf-=dt;if(f.liegt>0)f.liegt-=dt;
+  if(f.huepf>0)f.huepf-=dt;if(f.liegt>0)f.liegt-=dt;if(f.tanzt>0)f.tanzt-=dt;
   // Manchmal stolpert ein Dieb über die eigenen Füße, und die Beute rollt zurück
   if(f.zur&&f.beute&&!A.boss&&f.a!=='dieb'&&!f.stolp&&lang(f.p)-f.s>7){f.stolp=1;if((f.nr*31+S.tot*7)%100<14){f.liegt=f.greift=1.3;const n=f.beute;f.beute=0;if(!f.wagen){S.schatz+=n}else S.gold+=20;S.E.push({t:'stolper',f,n})}}
   f.s+=v*dt*(f.zur?-1:1);ort(f.s,O,f.p);f.dx=O.dx*(f.zur?-1:1);f.dz=O.dz*(f.zur?-1:1);f.x=O.x-O.dz*f.quer;f.z=O.z+O.dx*f.quer;f.v=v;
   if(!f.zur&&f.s>=lang(f.p)){f.zur=1;if(A.boss)S.z.boss=1;f.greift=.45;const n=Math.min(S.schatz,A.b);f.beute=n;S.schatz-=n;S.E.push({t:n?'klau':'leer',f,n})}
   else if(f.zur&&f.s<=0){f.tot=2;if(f.beute){if(!f.wagen)S.weg+=f.beute;S.E.push({t:'weg',f,n:f.beute});f.beute=0}}}
  // Türme
- for(const t of S.T){if(t.taub>0){t.taub-=dt;continue}const W=t.W;t.lad-=dt;if(t.a==='trommel'||t.a==='mine'&&!W.wache)continue;const Z=ziele(S,t,W.r,Math.max(1,W.n)),f=Z[0];if(f&&t.a!=='eis')t.winkel=Math.atan2(f.x-t.x,f.z-t.z);if(t.lad>0||!f)continue;t.lad=W.takt;
+ for(const t of S.T){if(t.taub>0){t.taub-=dt;continue}const W=t.W;t.lad-=dt;if(W.tanz&&t.lad<=0){let n=0;for(const f of S.F)if(!f.tot&&!f.tarn&&!ART[f.a].boss&&Math.hypot(f.x-t.x,f.z-t.z)<W.r){f.greift=Math.max(f.greift||0,1.2);f.tanzt=1.2;n++}t.lad=n?6:.5;if(n)S.E.push({t:'tanz',id:t.id,x:t.x,z:t.z})}if(t.a==='trommel'||t.a==='mine'&&!W.wache)continue;const Z=ziele(S,t,W.r,Math.max(1,W.n)),f=Z[0];if(f&&t.a!=='eis')t.winkel=Math.atan2(f.x-t.x,f.z-t.z);if(t.lad>0||!f)continue;t.lad=W.takt;
   if(t.a==='bogen'||t.a==='mine'){for(let i=0;i<W.n;i++){const g=Z[i%Z.length];S.K.push({f:g,x0:t.x,z0:t.z,x:g.x,z:g.z,t:-i*.05,d:Math.hypot(g.x-t.x,g.z-t.z)/12,W,von:t,a:'bogen',l:Math.max(...t.w)})}S.E.push({t:'schuss',id:t.id})}
   else if(t.a==='kanone'||t.a==='moerser'){const m=t.a==='moerser',d=m?.95:.42;for(let i=0;i<W.n;i++){const g=Z[i%Z.length];ort(g.s+(g.zur?-1:1)*(g.v||0)*d-(i&&Z.length<2?.8*i:0),O,g.p);S.K.push({x0:t.x,z0:t.z,x:O.x,z:O.z,t:-i*.14,d,W,von:t,a:t.a,l:Math.max(...t.w)})}S.E.push({t:'schuss',id:t.id})}
   else if(t.a==='eis'){for(const g of S.F)if(!g.tot&&Math.hypot(g.x-t.x,g.z-t.z)<W.r)treffe(S,g,W.sch,'eis',null,null,W,t);S.E.push({t:'schuss',id:t.id})}
@@ -187,12 +187,15 @@ function schritt(S,dt){if(S.aus)return;S.zeit+=dt;S.fass=Math.min(S.fassN,S.fass
   else{const L=[f];while(L.length<W.kette){const q=L[L.length-1];let b=null,bd=q.brems>0||q.starr>0?2.6:1.7;for(const g of S.F)if(!g.tot&&!L.includes(g)){const d=Math.hypot(g.x-q.x,g.z-q.z);if(d<bd){bd=d;b=g}}if(!b)break;L.push(b)}S.E.push({t:'schuss',id:t.id,P:L.map(g=>[g.x,g.z,g.a])});L.forEach((g,k)=>treffe(S,g,W.sch*Math.pow(.92,k),'blitz',null,null,W,t))}}
  // Geschosse
  for(const k of S.K){k.t+=dt;if(k.f&&!k.f.tot){k.x=k.f.x;k.z=k.f.z}if(k.t<k.d)continue;k.aus=1;if(k.fass){const w=Math.max(0,S.welle-1),n=umkreis(S,k.x,k.z,FASS.um+(S.B.fassUm||0),(12+35*staerke(w,S.h))*(1+(S.B.fassS||0)),'knall',S.B.fassP?{brems:.6,boss:1}:null);if(n>3)S.gold+=n*2;if(wegAb(k.x,k.z)<.9)pech(S,k.x,k.z);S.E.push({t:'fass',x:k.x,z:k.z,n})}
-  else if(k.W.um){umkreis(S,k.x,k.z,k.W.um,k.W.sch,'kanone',k.W,k.von);S.E.push({t:'einschlag',x:k.x,z:k.z,r:k.W.um,m:k.a==='moerser'})}else if(k.f&&!k.f.tot){treffe(S,k.f,k.W.sch,'bogen',k.x0,k.z0,k.W,k.von);S.E.push({t:'pfeil',x:k.x,z:k.z,a:k.f.a})}}
+  else if(k.W.um){umkreis(S,k.x,k.z,k.W.um,k.W.sch,'kanone',k.W,k.von);S.E.push({t:'einschlag',x:k.x,z:k.z,r:k.W.um,m:k.a==='moerser'});if(k.W.lache&&wegAb(k.x,k.z)<.9&&S.P.length<9){pech(S,k.x,k.z);S.P[S.P.length-1].t=4;if(k.W.lache>1||k.W.brand)zuende(S,k.x,k.z,.1)}}else if(k.f&&!k.f.tot){treffe(S,k.f,k.W.sch,'bogen',k.x0,k.z0,k.W,k.von);S.E.push({t:'pfeil',x:k.x,z:k.z,a:k.f.a})}}
  S.K=S.K.filter(k=>!k.aus);S.F=S.F.filter(f=>!f.tot);
  if(S.weg>=S.N){S.aus=-1;S.E.push({t:'verloren'})}else if(S.welle>=WELLE.length&&!S.plan.length&&!S.F.length&&!S.offen){S.aus=1;S.E.push({t:'gewonnen'})}}
+// Almanach: so viele muss man erwischen, damit die Akademie drei Seiten über einen Gegner füllt. Jede Seite: 5 % mehr Schaden gegen ihn
+const ALM={goblin:[50,250,1000],flitz:[40,200,800],panzer:[20,100,400],busch:[5,25,100],schwein:[8,40,150],bombe:[10,50,200],schamane:[8,40,150],karren:[4,20,80],dieb:[2,10,40],boss:[1,5,20]};
+const seiten=(a,n)=>ALM[a].filter(q=>(n||0)>=q).length;
 // Sterne als Bits: 1 geschafft, 2 mehr als die Hälfte gerettet, 4 Zusatzaufgabe
 const aufgabe=S=>{const[k,n]=KARTEN[KA].auf;return k==='sparsam'?S.z.sparsam<=n:k==='tuer'?!S.z.boss:S.z[k]>=n};
 const sterne=S=>1|(S.N-S.weg>S.N/2?2:0)|(aufgabe(S)?4:0);
-G.TDKern={aufgabe,sterne,enttarne,plan,DIEBE,WAGEN,ST,KARTEN,karte,get KA(){return KA},get WEGE(){return WEGE},get TRUHE(){return TRUHE},get HINDER(){return HINDER},lang,spuren,FELD,ABSTAND,ENG,ort,wegAb,frei,einrasten,TURM,STUFEN,ERF,satz,ZIELE,ZNAME,FORSCHUNG,TURMPUNKTE,rang,rangAb,erfWelle,ART,WELLE,PAUSE,FASS,neu,kopie,laden,baue,finde,sperre,kostet,steigere,verkaufe,erloes,werte,rufe,bonus,wirf,wecke,schritt};
+G.TDKern={ALM,seiten,aufgabe,sterne,enttarne,plan,DIEBE,WAGEN,ST,KARTEN,karte,get KA(){return KA},get WEGE(){return WEGE},get TRUHE(){return TRUHE},get HINDER(){return HINDER},lang,spuren,FELD,ABSTAND,ENG,ort,wegAb,frei,einrasten,TURM,STUFEN,ERF,satz,ZIELE,ZNAME,FORSCHUNG,TURMPUNKTE,rang,rangAb,erfWelle,ART,WELLE,PAUSE,FASS,neu,kopie,laden,baue,finde,sperre,kostet,steigere,verkaufe,erloes,werte,rufe,bonus,wirf,wecke,schritt};
 if(typeof module!=='undefined')module.exports=G.TDKern;
 })(typeof window!=='undefined'?window:globalThis);
