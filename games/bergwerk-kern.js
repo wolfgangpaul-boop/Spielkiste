@@ -8,20 +8,22 @@ const W=9,H=36,schicht=r=>r<9?0:r<20?1:r<31?2:3; // Lehm, Stein, Kristallgestein
 // w: Gold je Sekunde und Goblin, p: Preis des zweiten Goblins
 const ERZ=[{n:'Kupfer',w:.6,p:10},{n:'Smaragd',w:1.7,p:32},{n:'Amethyst',w:6,p:150},{n:'Rubin',w:20,p:700}];
 // Karte: . Fels, o Höhle, k s a r Erzader, T Dynamit, G verschütteter Goblin, # unzerstörbar
-const KARTE=['....o....','....o....','.........','.....k...','.k.......','.......s.','..G.k....','.s.......','......T..',
-'.........','..a...k..','.........','.s.....a.','..oooo...','.......G.','...a.....','.T.....s.','.........','..s...a..','.........',
-'.........','..r...a..','.........','.a.....r.','...oooo..','.G.......','......T..','..r...r..','....a....','.........','.........',
-'.ooooooo.','ooooooooo','ooooooooo','ooooooooo','#########'];
+const KARTE=['....o....','....o....','.k....k..','.........','.........','..s...G.k','.........','.........','s.T....s.',
+'.........','.........','.a....k..','.........','.........','.s...oooa','.........','.........','a.G...T.s',
+'.........','.........','.........','.........','.r....a.a','.........','.........','aooo..G.r','.........',
+'.........','r.a...T.r','.........','.........','.ooooooo.','ooooooooo','ooooooooo','ooooooooo','#########'];
+// Ordnung im Berg: ein gerader Hauptschacht mit der Leiter, davon gehen Stollen nur auf festen Etagen nach links und rechts ab
+const SCHACHT=4,ETAGEN=[2,5,8,11,14,17,22,25,28],bahn=i=>i%W===SCHACHT||ETAGEN.includes(i/W|0);
 const NACH=[[0,1],[-1,0],[1,0],[0,-1]],PREIS={hacke:[350,14000],lore:[100,1400,16000],schmelze:[180,2600,26000]},FELD=[3,40,900],MAX=8;
 const idx=(c,r)=>r*W+c,drin=(c,r)=>c>=0&&c<W&&r>=0&&r<H;
 const neu=()=>{const f=[],d={};KARTE.forEach((z,r)=>[...z].forEach((b,c)=>{f.push(b==='o'?1:0);if('ksarTG'.includes(b))d[r*W+c]=b}));
- return{v:2,f,d,minen:[],gold:0,hacke:0,lore:0,schmelze:0,gebaut:[0,0,0,0],zuege:0,tief:1,gesamt:0,zeit:0,ende:0,da:0}};
-const kannst=(S,i)=>{const r=i/W|0;return r<H-1&&(S.f[i]||schicht(r)<=S.hacke)};
+ return{v:3,f,d,minen:[],gold:0,hacke:0,lore:0,schmelze:0,gebaut:[0,0,0,0],zuege:0,tief:1,gesamt:0,zeit:0,ende:0,da:0}};
+const kannst=(S,i)=>{const r=i/W|0;return r<H-1&&(S.f[i]||bahn(i)&&schicht(r)<=S.hacke)};
 // Drei Adern gleicher Sorte in Betrieb: alle davon doppelt, ab fünf dreifach
 const mal=n=>n<3?1:n<5?2:3,sorte=(S,t)=>S.minen.reduce((n,m)=>n+(m.t===t),0);
 const faktor=S=>(1+S.schmelze*.5)*(S.ende?3:1);
 const feldpreis=(S,q,n)=>S.minen.length?FELD[Math.min(2,q)]*Math.pow(1.055,S.gebaut[q]+n):0; // bis zur ersten Ader gräbt der Trupp umsonst
-function sprengung(i){const c=i%W,r=i/W|0,L=[];for(let y=-1;y<2;y++)for(let x=-1;x<2;x++)if(drin(c+x,r+y)&&r+y<H-1&&r+y>0)L.push(idx(c+x,r+y));return L}
+function sprengung(i){const c=i%W,r=i/W|0,L=[];for(let x=-2;x<3;x++)if(drin(c+x,r))L.push(idx(c+x,r));return L} // Dynamit reißt die Etage auf, nie Decke oder Boden
 // Was kostet und bringt dieser Weg? Dynamit sprengt umsonst
 function rechne(S,weg){const auf=new Set(),holen=new Set(),E=[],n=[0,0,0,0];let kosten=0;
  const nimm=(i,e)=>{const d=S.d[i];if(!d||holen.has(i))return;holen.add(i);const t='ksar'.indexOf(d);if(t>=0)e.push({i,ader:1,t});else if(d==='G')e.push({i,goblin:1});else{const L=sprengung(i);e.push({i,bumm:L});for(const j of L){if(!S.f[j])auf.add(j);nimm(j,e)}}};
@@ -54,6 +56,11 @@ function kaufe(S,w){const p=preis(S,w);if(p==null||S.gold<p)return false;S.gold-
 const fund=S=>Math.max(4,Math.round(einkommen(S)*10));
 // Während man weg war: ein Viertel des Betriebs, bis das Lager voll ist (vier Minuten Einkommen). So bleibt der nächste Schritt ein Schritt
 const weg=(S,sek)=>sek<60?0:Math.floor(einkommen(S)*Math.min(sek*.25,240));
-const K={W,H,ERZ,PREIS,MAX,NACH,schicht,neu,idx,drin,kannst,mal,sorte,faktor,sprengung,rechne,verbunden,hin,laufe,wege,tempo,abbau,einkommen,grab,betrieb,goblinpreis,stelleEin,preis,kaufe,fund,weg};
+// Spielstand der zweiten Fassung (kreuz und quer) mitnehmen: gleiche Adern, gleiche Goblins, neue Ordnung
+function umzug(a){const S=neu();for(const k of['hacke','lore','schmelze'])S[k]=a[k]||0;let g=a.gold||0;const L=[...a.minen].sort((x,y)=>x.i-y.i),l=[];S.gold=1e15;
+ for(const m of L){const w=Object.keys(S.d).filter(i=>S.d[i]==='ksar'[m.t]).map(i=>hin(S,+i,60)).filter(Boolean).sort((x,y)=>x.length-y.length)[0];if(w){grab(S,w);l.push([w[w.length-1],m.l])}else{const n=S.minen.find(q=>q.t===m.t&&!l.some(e=>e[0]===q.i));if(n)l.push([n.i,m.l]);else g+=ERZ[m.t].p*3}}
+ if(a.ende){const w=hin(S,31*W+SCHACHT,60);if(w)grab(S,w)}for(const[i,n]of l){const m=S.minen.find(m=>m.i===i);if(m)m.l=Math.max(m.l,n)}
+ for(const k of['zuege','gesamt','zeit','da'])S[k]=a[k]||0;S.ende=a.ende||0;S.gold=g;return S}
+const K={SCHACHT,ETAGEN,bahn,umzug,W,H,ERZ,PREIS,MAX,NACH,schicht,neu,idx,drin,kannst,mal,sorte,faktor,sprengung,rechne,verbunden,hin,laufe,wege,tempo,abbau,einkommen,grab,betrieb,goblinpreis,stelleEin,preis,kaufe,fund,weg};
 if(typeof module!=='undefined')module.exports=K;else root.BergKern=K;
 })(typeof window!=='undefined'?window:globalThis);

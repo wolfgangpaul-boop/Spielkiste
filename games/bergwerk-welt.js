@@ -36,6 +36,7 @@ void main(){bool vorn=vN.z>.5&&vP.z>-.5,hinten=vN.z>.5&&!vorn;vec2 q=vN.z>.5?vP.
  l=max(l,uLa.z*(1.-smoothstep(.8,4.2,length(vP.xy-uLa.xy)))*.95);l=max(l,smoothstep(1.6,.2,-vP.y));
  l+=(b.b-.5)*.20+(a.g-.5)*.10;float S=.15+.20*smoothstep(.16,.18,l)+.30*smoothstep(.40,.42,l)+.35*smoothstep(.68,.70,l);
  if(l>.16&&l<.68){float f=fract((vP.x+vP.y*1.15+vP.z)*4.6+(b.b-.5)*.8);S*=1.-.34*smoothstep(.62,.68,f)*(1.-smoothstep(.93,.98,f));}
+ if(vorn&&t<31.){float et=9.;${K.ETAGEN.map(e=>`et=min(et,abs(-vP.y-${e}.5));`).join('')}float sp=abs(vP.x);if(abs(vP.x)<4.5){float q=min(et,sp);c*=1.+.30*(1.-smoothstep(.36,.40,q+(b.b-.5)*.10));}}
  if(hinten)c*=.50;else if(!vorn)c*=vN.y>.35?1.35:vN.y<-.35?.42:.74;
  c*=mix(vec3(.62,.60,1.12),vec3(1.22,1.05,.80),smoothstep(.15,.95,S))*S*1.18;
  c+=vec3(1.,.28,.04)*uGl.z*(1.-smoothstep(1.,7.,length(vP.xy-uGl.xy)))*.5;
@@ -169,7 +170,7 @@ const HOEHLE=[...K.neu().f].map(x=>x===1);
 function dekoBauen(dt){for(const k in DK)DK[k].leer();const offen=i=>i>=0&&i<W*H&&sicht[i]>.9;
  for(let i=0;i<W*H;i++){if(!offen(i))continue;if(netz.has(i))seit[i]+=dt;const c=i%W,r=i/W|0,x=X(i),y=Y(i),h=hash(c,r+7),u=offen(i+W),o=r?offen(i-W):true,li=c>0&&offen(i-1),re=c<W-1&&offen(i+1),pl=a=>{const t=kl((seit[i]-a)*4.5,0,1);return t>=1?1:t<=0?0:t*(1+Math.sin(t*PI)*.45)};
   if(HOEHLE[i]&&r>1&&r<31){if(!u&&h>.25)(r<20?DK.pilz:DK.kristall).an(x+(h-.5)*.3,y-.02,-.95,U*(.7+h*.5),0,h*6,0);continue}if(HOEHLE[i]&&r>1)continue;
-  const breit=li&&re||li&&(offen(i-1-W)||offen(i-1+W));if(!breit&&(u||o&&r)){const s=pl(.25);if(s&&(u||o))DK.leiter.an(x+.02,y,-1.08,U*s,0,0,(h-.5)*.08)}
+  const leiter=c===K.SCHACHT&&r<31;if(leiter){const s=pl(.25);if(s)DK.leiter.an(x,y,-1.08,U*s)}
   if(li&&re&&!u&&!o&&(c+r)%2===0){const s=pl(.45);if(s)DK.stuetze.an(x,y+.02,-.85,U*.98*s,0,0,0);if(s)DK.laterne.an(x+.05,y+.2,-.5,U*s*1.15,0,0,Math.sin(zeit*1.4+i)*.12)}
   else if(!u&&!o&&(li||re)&&h>.55){const s=pl(.5);if(s)DK.laterne.an(x,y+.3,-.6,U*s*1.15,0,0,Math.sin(zeit*1.4+i)*.12)}}
  for(let i=W*2;i<W*(H-2);i++){const h=hash(i,77);if(h>.955&&!sicht[i]&&!schatz[i]&&hell(i)>.25)DK[h>.982?'schaedel':'knochen'].an(X(i),Y(i),.04,U*.8,0,0,h*400)}
