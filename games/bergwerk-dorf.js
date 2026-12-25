@@ -192,7 +192,7 @@ function loren(dt,A){A.foerdert.forEach((an,n)=>{if(!an)return;const g=GL[n],d=g
   const[x,z,ax,az]=bei(g,u,hin?-.27:.27),s=hin?1:-1,dx=ax*s,dz=az*s,ry=Math.atan2(-dz,dx),geht=t<d||!hin,k=u<.5&&n>=0?Math.max(.0,u/.5):1;if(k<.3)continue;karre.an(x,.03+(geht?Math.abs(Math.sin(zeit*14+j))*.012:0),z,U*1.05*k,0,ry,0);if(voll)klumpen[n].an(x,.03,z,U*1.05*k,0,ry,0);if(voll&&!geht&&Math.random()<dt*14)spritz(x+.2,.5,z,1,[0xd07a3a,0xa8ecff,0xff7a3a][n]);schatten(x,z,.34,.22);
   if(k>=1)G(x-dx*.47,z-dz*.47,{dreh:blick(dx,dz),geht,gang:zeit*10+j*2+n,nr:n*3+j,arm:-1.35,beide:1})}})}
 // B: {offen:[1|0 je Berg], foerdert:[1|0], drachen, leute, jubel, schmelze, zeug}
-function bild(dt,A){zeit+=dt;const z0=-6.6;cam.position.set(0,Math.sin(NEIG)*dist,z0+Math.cos(NEIG)*dist);cam.lookAt(0,0,z0);cam.updateMatrixWorld();
+function bild(dt,A){dt*=.68;zeit+=dt;const z0=-6.6;cam.position.set(0,Math.sin(NEIG)*dist,z0+Math.cos(NEIG)*dist);cam.lookAt(0,0,z0);cam.updateMatrixWorld();
  for(const k in haeuser){const h=haeuser[k];if(h.t<.6){h.t+=dt;const a=Math.min(1,h.t/.6);h.g.scale.set(h.s*(1+Math.sin(a*PI*2)*.12*(1-a)),h.s*(a<.4?.55+a*1.5:1+Math.sin((a-.4)*8)*.13*(1-a)),h.s)}}
  if((ofen-=dt)>0&&haeuser.schmelze&&haeuser.schmelze.t>=.6){const h=haeuser.schmelze,a=Math.sin(ofen*2*PI)*.07;h.g.scale.set(h.s*(1+a),h.s*(1-a),h.s)}
  gi=0;SCH.leer();for(const[x,z,a,b]of FEST)schatten(x,z,a,b);NEST.visible=!A.drachen;zahme.forEach((d,i)=>{d.visible=i<A.drachen;if(d.visible){d.children[0].scale.y=1+Math.sin(zeit*1.3+i)*.018;schatten(DRA[i][0],DRA[i][1],i?1.2:1.45,i?.5:.6)}});

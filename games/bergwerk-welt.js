@@ -179,7 +179,21 @@ const deko={};{const B=()=>new M.Bau();let b=B();for(const q of[-1,1])b.box(4,61
  b=B();b.box(44,5,20,F.holzd,0,-24,0,{r:1});for(const q of[-1,1])b.box(4,16,20,F.holz,q*21,-29,0,{r:1});b.box(40,5,18,0xb8482f,2,-19,0,{r:2});b.box(11,5,15,0xf0e4c8,-14,-17,0,{r:2});deko.bett=b;
  b=B();b.zyl(12,10,14,F.holzd,0,-29,0,{n:9});b.box(27,8,12,0x4d5260,0,-15,0,{r:2});b.add(new T.ConeGeometry(5,13,8),0x4d5260,18,-10,0,{rz:-PI/2});b.box(12,3,5,0xff9a2a,-3,-7,0,{r:1,v:0});deko.werk=b;
  b=B();for(const[x,h,r,q]of[[-20,30,8,.15],[-6,40,10,-.05],[9,34,9,.08],[22,26,7,-.18]])b.add(flach(new T.CylinderGeometry(r*.35,r,h,5)),x%2?0xc8ecff:0xa4d8f6,x,-29+h/2,0,{rz:q,v:.3});for(const[x,h]of[[-14,16],[2,22],[16,14]])b.add(flach(new T.ConeGeometry(4,h,5)),0xe4f6ff,x,30-h/2,0,{rx:PI,v:.1});deko.eis=b}
+// Ausbauten der Etagen, alle stehen auf dem Stollenboden (y -29) und lehnen an der Rückwand
+{const B=()=>new M.Bau();let b=B();b.zyl(2,2.6,40,F.holzd,0,-9,0,{n:6});b.box(24,3,3,F.holz,0,11,0,{r:.8});for(const q of[-1,1]){b.zyl(.8,.8,6,F.dunkel,q*9,7,0,{n:5});b.zyl(5.4,3.2,3.6,F.dunkel,q*9,4,0,{n:8});b.zyl(4.4,4.8,9,0xffd45a,q*9,-3,0,{n:8,v:0});b.zyl(5.4,5.4,2.4,F.dunkel,q*9,-8,0,{n:8})}deko.a_licht=b;
+ b=B();b.box(30,5,16,F.holzd,0,-27,0,{r:1});b.zyl(13,13,26,0xa8703a,0,-10,0,{n:12,rz:PI/2,v:.2});for(const x of[-9,0,9])b.zyl(13.7,13.7,2.6,0x5b606e,x,-10,0,{n:12,rz:PI/2});b.box(4,4,7,F.gold,5,-17,13,{r:1});b.kugel(5,0xfff4d8,5,-25,15,{n:7,sy:.7});deko.a_fass=b;
+ b=B();b.box(32,17,20,0x9a5f30,0,-20,0,{r:1.5});for(const q of[-1,1])b.box(4,18,21,F.gold,q*11,-20,0,{r:1});b.box(32,4,18,0x7a4622,0,-2,-9,{r:1.5,rx:-1.1});for(const[x,y,r]of[[-9,-9,6],[1,-7,7],[10,-9,6],[-3,-4,5]])b.kugel(r,0xffcf3d,x,y,1,{n:8,v:.2});deko.a_kiste=b;
+ b=B();for(const q of[-1,1])b.box(4,20,4,F.holz,q*11,-20,0,{r:1,rz:q*.2});b.box(28,4,8,F.holzd,0,-13,0,{r:1});b.zyl(15,15,6,0xa9adba,0,-6,4,{n:14,rx:PI/2,v:.2});b.zyl(3,3,9,F.gold,0,-6,4,{n:8,rx:PI/2});b.box(3,12,3,F.holz,14,-3,7,{r:.8,rz:-.5});deko.a_stein=b;
+ b=B();b.zyl(15,12,20,0xb8412f,0,-18,0,{n:12,v:.15});for(const y of[-27,-9])b.zyl(15.6,15.6,3,F.gold,0,y,0,{n:12});b.zyl(14,14,2,0xf3e4c2,0,-7,0,{n:12});for(const q of[-1,1]){b.zyl(1.3,1.3,20,F.holzh,q*7,-1,5,{n:5,rz:q*.9});b.kugel(3.2,0xf3e4c2,q*-1,-6,6,{n:7})}deko.a_trommel=b;
+ b=B();for(const q of[-1,1])b.box(4,36,5,F.holz,q*15,-12,0,{r:1,rz:-q*.12});b.zyl(6.5,6.5,26,0xc99a5a,0,1,0,{n:10,rz:PI/2});b.zyl(2,2,40,F.dunkel,0,1,0,{n:6,rz:PI/2});b.box(3,12,3,F.holzh,21,-4,0,{r:.8});b.zyl(.9,.9,16,0xe8d6a8,0,-10,6,{n:5});b.zyl(8,6,10,F.holzd,0,-22,6,{n:9});b.kugel(6,0xffcf3d,0,-17,6,{n:8,sy:.6});deko.a_winde=b;
+ b=B();b.zyl(1.6,2,54,F.holzd,-8,-3,0,{n:6});b.kugel(3.4,F.gold,-8,25,0,{n:7});b.box(24,25,2,0x3f9a4a,5,9,0,{r:1,rz:.03,v:.1});b.box(24,4,2.4,F.gold,5,-3,.2,{r:.8,rz:.03});schaedel(b,5,11,2.6,.62);deko.a_fahne=b}
+const AUSX=[-.3,.3];
 const DK={};for(const k in deko)DK[k]=new Viele(geo(deko[k]),k==='leiter'?90:k==='stuetze'||k==='laterne'?60:40);
+// Plätze einer Etage: zwei je offenem Feld neben dem Schacht, von innen nach außen, nie auf einer Ader. Ab dem achten Ausbau wächst der alte an seinem Platz
+const ausT={},plaetze=(S,e)=>{const L=[];for(let d=1;d<=4;d++)for(const q of[-1,1]){const i=e*W+K.SCHACHT+q*d;if(sicht[i]>.9&&!S.minen.some(m=>m.i===i))L.push(i)}const P=[];for(const x of[0,1])for(const i of L)P.push([X(i)+AUSX[(i%W<K.SCHACHT)===(x===0)?1:0],Y(i)]);return P.length?P:[[X(e*W+K.SCHACHT)-.42,Y(e*W)],[X(e*W+K.SCHACHT)+.42,Y(e*W)]]};
+function ausbauten(dt,S){for(const e of K.ETAGEN){const n=K.stand(S,e);if(!n||S.um[e]||sicht[e*W+K.SCHACHT]<.9)continue;const y=Y(e*W);if(y>blick.y+sichtH*.62||y<blick.y-sichtH*.62)continue;const P=plaetze(S,e);
+  for(let j=0;j<Math.min(7,n);j++){const st=j+7<n?2:1,k=e+'.'+j+'.'+st;ausT[k]=ausT[k]==null?(ausNeu?0:9):ausT[k]+dt;const t=kl(ausT[k]*3.4,0,1),pop=t>=1?1:t*(1+Math.sin(t*PI)*.7),[x,y0]=P[j%P.length],s=U*(st>1?.92:.72)*pop,a=K.ausbau(e,j).k;DK['a_'+a].an(x+(j>=P.length?.16:0),y0-.47+29*s,j>=P.length?-.62:-.86,s,0,a==='fahne'?Math.sin(zeit*1.6+j)*.12:0,0)}}ausNeu=true}
+let ausNeu=false;
 const seit=new Float32Array(W*H).fill(0); // wie lange ein Feld offen ist: der Ausbau ploppt nacheinander hinein
 const HOEHLE=[...K.neu({...K.dauer(),berg:ART}).f].map(x=>x===1);
 function dekoBauen(dt,B){for(const k in DK)DK[k].leer();const um=B.S.um;for(const m of B.minen)if(m.kalt>.35)DK.eis.an(X(m.i),Y(m.i)+.02,-.42,U*(.45+.6*(m.kalt-.35)/.65));const offen=i=>i>=0&&i<W*H&&sicht[i]>.9;
@@ -189,7 +203,7 @@ function dekoBauen(dt,B){for(const k in DK)DK[k].leer();const um=B.S.um;for(cons
   if(li&&re&&!u&&!o&&(c+r)%2===0){const s=pl(.45);if(s)DK.stuetze.an(x,y+.02,-.85,U*.98*s,0,0,0);if(s)DK.laterne.an(x+.05,y+.2,-.5,U*s*1.15,0,0,Math.sin(zeit*1.4+i)*.12)}
   else if(!u&&!o&&(li||re)&&h>.55){const s=pl(.5);if(s)DK.laterne.an(x,y+.3,-.6,U*s*1.15,0,0,Math.sin(zeit*1.4+i)*.12)}}
  for(let i=W*2;i<W*(H-2);i++){const h=hash(i,77);if(h>.955&&!sicht[i]&&!schatz[i]&&hell(i)>.25)DK[h>.982?'schaedel':'knochen'].an(X(i),Y(i),.04,U*.8,0,0,h*400)}
- for(const k in DK)DK[k].fertig()}
+ ausbauten(dt,B.S);for(const k in DK)DK[k].fertig()}
 
 // ---------- Der Drache ----------
 const drache=new T.Group(),dk={};{const rot=0xb8402c,rd2=0x8a2a26,gelb=0xe8a84a;let b=new M.Bau();
@@ -295,6 +309,6 @@ const fotos=()=>{const b=(...k)=>{const b=new M.Bau();for(const[t,x,y,z]of k)for
  // Werkzeug ohne Arm: die ersten beiden Teile sind Arm und Hand
  const wz=i=>{const b=new M.Bau();for(const g of TEIL['arm'+i].l.slice(2))b.l.push(g.clone());return b};
  const F_={hacke1:foto(wz(1),-1.15),hacke2:foto(wz(2),-1.0),goblin:foto(b(['kopf0',0,31.5,2]),-.35),chef:foto(b(['kopf3',0,31.5,2]),-.35),lore:foto((()=>{const b=LOREB();for(const[x,y,r]of[[-9,25,7],[4,26,8],[12,24,6],[-2,31,6]])b.add(flach(new T.IcosahedronGeometry(r)),0xffcf3d,x,y,2,{ry:x});return b})(),-.4),schmelze:foto(ort.HAUS.schmelze(1),-.25),
-  ...Object.fromEntries(['pilz','bett','werk'].map(k=>{const b=new M.Bau();for(const g of deko[k].l)b.l.push(g.clone());return[k,foto(b,-.4)]})),dyn:foto((()=>{const b=new M.Bau();for(const g of gem.T.l)b.l.push(g.clone());return b})(),-.3),erz:'ksar'.split('').map(k=>foto((()=>{const b=new M.Bau();for(const g of gem[k].l)b.l.push(g.clone());return b})(),0))};groesse();return F_};
+  ...Object.fromEntries(['pilz','bett','werk',...K.AUSBAU.map(a=>'a_'+a.k)].map(k=>{const b=new M.Bau();for(const g of deko[k].l)b.l.push(g.clone());return[k,foto(b,-.4)]})),dyn:foto((()=>{const b=new M.Bau();for(const g of gem.T.l)b.l.push(g.clone());return b})(),-.3),erz:'ksar'.split('').map(k=>foto((()=>{const b=new M.Bau();for(const g of gem[k].l)b.l.push(g.clone());return b})(),0))};groesse();return F_};
 return{art:ART,ort,dorfBild,bild,setze,vorbau(id,l){hausBau(id,l)},feiner(q){feinheit=q;rd.setPixelRatio(q);rd.setSize(bw,bh,false)},lampe(x,y){uLa.value.x=x;uLa.value.y=y},sicht,netz,haus,hacken,bumm,feuer,rauch,fliege,groesse,feld,schirm,blick,fotos,foto,X,Y,HOEHLE,muenzen(x,y,n,v){for(let i=0;i<n;i++)neuT({k:'m',x:x+(R()-.5)*.4,y,z:.2+R()*.5,vx:(R()-.5)*(v||4),vy:4+R()*(v||4)*1.6,vz:R()*2,s:.12+R()*.05,l:1.2+R()*.6,g:12})},ruettel(v){ruettel=Math.max(ruettel,v)},get sichtH(){return sichtH},get px(){return bh/sichtH},rd,sz,cam,alle(){for(let k=0;k<H/ZE;k++)dreck.add(k)},sofortLicht(){lichtNeu();licht.set(lz);for(const i of netz)seit[i]=9}}};
 })();
