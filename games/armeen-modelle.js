@@ -4,7 +4,7 @@
 const T=THREE,PI=Math.PI,F=h=>new T.Color(h);
 const uni={uRes:{value:new T.Vector2(400,800)},uPx:{value:1.6}};
 // ---------- Baukasten: Teile einfärben, versetzen, zusammenlegen ----------
-// g = [Art, Drehpunkt x, Drehpunkt y]: 1/2 Beine, 3 Speer, 4/5 Pferdebeine, 6 Bogenarm, 7 Lanze
+// g = [Art, Drehpunkt x, Drehpunkt y]: 1/2 Beine, 3 Speer, 4/5 Pferdebeine, 6 Bogenarm, 7 Lanze, 8 Katapultarm
 const E=new T.Euler(),Q=new T.Quaternion(),M=new T.Matrix4();
 function teil(geo,farbe,p,r,s,g){geo=geo.index?geo.toNonIndexed():geo;const k=new T.BufferGeometry();
  M.compose(new T.Vector3(...p),Q.setFromEuler(E.set(...(r||[0,0,0]))),new T.Vector3(...(s||[1,1,1])));
@@ -76,6 +76,23 @@ const BAU=[
   L.push(teil(zyl(.24,.19,.95,9),LEDER,[-.6,1.45,-.1],[.25,0,.35]),teil(zyl(.26,.26,.12,9),GOLDD,[-.75,1.88,0],[.25,0,.35]));for(const[x,z]of[[0,0],[.1,.12],[-.1,-.1]])L.push(teil(rund(.08,.34,.2,.03),i3(x),[-.84+x,2.1,.05+z],[.25,0,.35]));return fertig(L)}];
 const kugelEck=()=>{const g=new T.ConeGeometry(.3,.45,4),h=new T.ConeGeometry(.3,.2,4).rotateX(PI);g.translate(0,.225,0);h.translate(0,-.1,0);return T.mergeGeometries([g,h]).rotateZ(-PI/2)};
 function i3(x){return x?0xfff1d2:GOLD}
+// ---------- Türme: 0 Pfeilturm (oben steht ein Schütze, TURMH = Höhe der Plattform), 1 Katapult ----------
+const TURMH=[3.4,4.3,5.2],MAUER=0xe6d5ae,MAUERD=0xc9b388;
+function zinnen(L,r,y,n,f){for(let i=0;i<n;i++){const a=i/n*PI*2;L.push(teil(rund(.5,.6,.62,.08),f,[Math.cos(a)*r,y,Math.sin(a)*r],[0,-a,0]))}}
+function fahne(L,x,y,z,c,k){const f=new T.Shape();f.moveTo(0,0);f.lineTo(-1.5,-.1);f.lineTo(-1.1,-.42);f.lineTo(-1.5,-.8);f.lineTo(0,-.75);L.push(teil(zyl(.07,.07,2.6,6),HOLZ,[x,y+1.3,z]),teil(kugel(.14),GOLD,[x,y+2.65,z]),teil(new T.ExtrudeGeometry(f,{depth:.06,bevelEnabled:false}),c.f,[x,y+2.5,z-.03],null,[k,k,1]))}
+const TURMBAU=[
+ (t,lv)=>{const L=[],c=TEAM[t],h=TURMH[lv-1],m=lv>2?GOLD:lv>1?STAHL:c.h;
+  L.push(teil(dreh([[0,0],[1.95,0],[1.9,.35],[1.6,.55]],11),MAUERD,[0,0,0]),teil(dreh([[1.6,.5],[1.35,h-.9],[1.8,h-.35],[1.8,h],[0,h]],11),MAUER,[0,0,0]),teil(dreh([[1.8,h-.42],[1.88,h-.4],[1.88,h-.12],[1.8,h-.1]],11),m,[0,0,0]));
+  zinnen(L,1.62,h+.25,8,MAUER);for(let i=0;i<9;i++){const a=i*2.4,y=.9+i%4*(h-2)/3.4;L.push(teil(rund(.12,.26,.5,.04),MAUERD,[Math.cos(a)*(1.58-y*.07),y,Math.sin(a)*(1.58-y*.07)],[0,-a,0]))}
+  // Banner in Wappenfarbe nach vorn, je Stufe eins mehr
+  for(let i=0;i<lv;i++){const a=[PI/2-.1,PI/2-1.25,PI/2+1.1][i],R=1.62;L.push(teil(rund(.1,1.5,.85,.04),c.f,[Math.cos(a)*R,h-1.25,Math.sin(a)*R],[0,-a,.12]),teil(rund(.12,.18,.95,.04),m,[Math.cos(a)*(R+.04),h-.56,Math.sin(a)*(R+.04)],[0,-a,0]))}
+  fahne(L,-1.35,h,-.9,c,.8+lv*.15);return fertig(L)},
+ (t,lv)=>{const L=[],c=TEAM[t],h=.9+lv*.35,m=lv>2?GOLD:lv>1?STAHL:LEDER,w=[8,0,h+1.5];
+  L.push(teil(dreh([[0,0],[2.35,0],[2.3,.35],[2.05,.5],[1.95,h-.3],[2.2,h-.2],[2.2,h],[0,h]],11),MAUER,[0,0,0]),teil(dreh([[1.98,h-.75],[2.06,h-.72],[2.06,h-.45],[1.98,h-.42]],11),c.f,[0,0,0]));
+  for(const s of[-1,1])L.push(teil(rund(3.3,.3,.3,.08),HOLZ,[0,h+.2,s*.75]),glied([-.9,h+.3,s*.75],[0,h+1.6,s*.75],.15,HOLZ),glied([.9,h+.3,s*.75],[0,h+1.6,s*.75],.15,HOLZ),teil(kugel(.24),m,[0,h+1.6,s*.9]));
+  L.push(teil(zyl(.16,.16,1.9,8),LEDER,[0,h+1.5,0],[PI/2,0,0]),teil(rund(.3,.34,1.7,.08),HOLZ,[.95,h+1.25,0]),glied([.6,h+1.2,0],[-2,h+1.95,0],.17,lv>2?GOLDD:HOLZ,w),teil(rund(.7,.6,.7,.12),m,[.7,h+1.1,0],null,null,w),teil(dreh([[0,0],[.35,.05],[.62,.4],[.52,.42],[0,.2]],11),LEDER,[-2.1,h+2,0],null,null,w),teil(kugel(.46,11,8),0x6f6a78,[-2.1,h+2.45,0],null,null,w));
+  fahne(L,-1.3,h,-1.5,c,.7+lv*.15);return fertig(L)}];
+const turm=(art,t,lv)=>geoS['T'+art+t+lv]||(geoS['T'+art+t+lv]=TURMBAU[art](t,lv));
 // ---------- Stoffe ----------
 const STUFEN=`#include <lights_lambert_pars_fragment>
 #undef RE_Direct
@@ -86,7 +103,7 @@ void RE_Direct_Cel(const in IncidentLight directLight,const in vec3 geometryPosi
 const BIEG=`attribute vec3 aG;attribute vec4 aI;
 void bieg(inout vec3 p,inout vec3 n){float t=aG.x,a=0.,s=0.;if(t<.5)return;
  if(t<1.5)a=sin(aI.x)*.85*aI.y;else if(t<2.5)a=-sin(aI.x)*.85*aI.y;else if(t<3.5){a=(1.-aI.w)*1.25;s=aI.z*1.3;}
- else if(t<4.5)a=sin(aI.x)*.95*aI.y;else if(t<5.5)a=sin(aI.x+2.4)*.95*aI.y;else if(t<6.5){a=.35*aI.w;s=-aI.z*.35;}else{a=(1.-aI.w)*1.05;s=aI.z*.9;}
+ else if(t<4.5)a=sin(aI.x)*.95*aI.y;else if(t<5.5)a=sin(aI.x+2.4)*.95*aI.y;else if(t<6.5){a=.35*aI.w;s=-aI.z*.35;}else if(t<7.5){a=(1.-aI.w)*1.05;s=aI.z*.9;}else a=-aI.z*1.45;
  float c=cos(a),k=sin(a);vec2 q=p.xy-aG.yz;q.x+=s;p.xy=vec2(q.x*c-q.y*k,q.x*k+q.y*c)+aG.yz;n.xy=vec2(n.x*c-n.y*k,n.x*k+n.y*c);}`;
 function stoff(o={}){const m=new T.MeshLambertMaterial({vertexColors:!o.ohne,...(o.m||{})});m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <lights_lambert_pars_fragment>',STUFEN);
   if(o.bieg)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+BIEG).replace('#include <beginnormal_vertex>','vec3 objectNormal=normal,bP=position;bieg(bP,objectNormal);').replace('#include <begin_vertex>','vec3 transformed=bP;')};m.customProgramCacheKey=()=>'arm'+(o.bieg?1:0);return m}
@@ -112,5 +129,5 @@ class Schar{constructor(sz,geo,n,o={}){geo=geo.clone();this.n=n;this.a=new T.Ins
  setz(m,p,g,s,w){if(this.k>=this.n)return;this.a.setMatrixAt(this.k,m);if(this.I)this.I.setXYZW(this.k,p,g,s,w);this.k++}
  fertig(){this.a.count=this.k;if(this.b)this.b.count=this.k;this.a.instanceMatrix.needsUpdate=true;if(this.I)this.I.needsUpdate=true;this.k=0}
  weg(){this.sz.remove(this.a);if(this.b)this.sz.remove(this.b);this.a.geometry.dispose();this.a.dispose();this.b&&this.b.dispose()}}
-window.ArmeenModelle={uni,teil,legen,kugel,zyl,kiste,kegel,figur,Schar,stoff,rand,FIG,FIGR,DING,DINGR,TEAM};
+window.ArmeenModelle={uni,teil,legen,kugel,zyl,kiste,kegel,figur,turm,TURMH,Schar,stoff,rand,FIG,FIGR,DING,DINGR,TEAM};
 })();
