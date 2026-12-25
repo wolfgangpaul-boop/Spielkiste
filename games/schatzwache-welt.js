@@ -77,8 +77,8 @@ function tuerme(S,dt,B){const da=new Set(S.T.map(t=>t.id));for(const[id,n]of TU)
   const kr=n.k;if(t.a==='eis'){kr.rotation.y=zeit*(taub?.2:1.1)+i;kr.position.y=n.h+(taub?-10:Math.sin(zeit*2.2+i)*3);kr.scale.setScalar(1+n.ruck*.28)}else if(t.a==='blitz'){kr.rotation.y=zeit*(taub?.3:2.4);kr.scale.setScalar(1+n.ruck*.22);kr.position.y=n.h}
   else if(t.a==='mine'){const f=Math.max(0,Math.sin(zeit*.9+i));kr.position.set(0,2,22+f*20);kr.scale.setScalar(1+n.ruck*.2)}else if(t.a==='trommel'){const q=taub?0:Math.pow(Math.max(0,Math.sin(zeit*7+i)),4);kr.scale.set(1+q*.07,1-q*.1,1+q*.07);kr.position.y=n.h}
   else{kr.rotation.set(taub?.35:t.a==='drache'?Math.sin(zeit*2+i)*.05:0,n.w,0,'YXZ');const z=t.a==='drache'?-n.ruck*4:n.ruck*(wucht?13:6);kr.position.set(-Math.sin(n.w)*z,n.h,-Math.cos(n.w)*z)}
-  // Ultimate: goldener Schein am Boden und kreisende Sterne, voll aufgeladen heller
-  if(K.spitze(t)&&!taub){const v=t.kraft>=1;V.frost.an(t.x,.022,t.z,(v?.95:.8)+Math.sin(zeit*5+i)*.05,0,0,0,v?0xffd23f:0xffb84a);for(let j=0;j<3;j++){const a=zeit*(v?2.600:1.300)+j*PI*2/3+i;V.stern.an(t.x+Math.cos(a)*.66,.35+Math.sin(zeit*2+j*2)*.12,t.z+Math.sin(a)*.5,v?.11:.075,-.6,0,a)}}
+  // Ultimate aufgeladen: ruhiger goldener Schein am Boden
+  if(K.spitze(t)&&!taub&&t.kraft>=1)V.frost.an(t.x,.022,t.z,.82,0,0,0,0xffc84a);
   if(taub)for(let j=0;j<4;j++){const a=zeit*3.4+j*PI/2;V.stern.an(t.x+Math.cos(a)*.5,(n.h+44)*U,t.z+Math.sin(a)*.35,.12,-.6,0,a)}
   else if(B.reich&&B.reich.has(i))V.hoch.an(t.x+.46,(n.h+34)*U+Math.sin(zeit*4+i)*.05,t.z+.1,U*.95,-.5,0,0)}}
 // Turm am Finger: farbig, wo er stehen darf, rot, wo nicht

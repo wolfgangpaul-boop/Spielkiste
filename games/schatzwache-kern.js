@@ -96,7 +96,9 @@ const FORSCHUNG=[
 const TURMPUNKTE={blitz:1,drache:1,moerser:2,mine:2,trommel:2};
 const bonusse=f=>{const B={};FORSCHUNG.forEach((z,i)=>z.L.forEach((q,j)=>{if(j<((f||[])[i]||0))for(const k in q[3])B[k]=(B[k]||0)+q[3][k]}));return B};
 // Rang: Erfahrung je geschaffter Welle. Jeder Rang bringt einen Forschungspunkt
-const rangAb=r=>r<7?20*r*(r-1):600+(r-6)*220,rang=e=>{let r=1;while(e>=rangAb(r+1))r++;return r},erfWelle=w=>10+3*w;
+const rangAb=r=>r<7?50*r*(r-1):1500+(r-6)*500,rang=e=>{let r=1;while(e>=rangAb(r+1))r++;return r},
+ // Bis Fassung 7 ging es mehr als doppelt so schnell: alte Erfahrung umrechnen, Rang und Balken bleiben gleich
+ altAb=r=>r<7?20*r*(r-1):600+(r-6)*220,erfNeu=e=>{let r=1;while(e>=altAb(r+1))r++;return Math.ceil(rangAb(r)+(e-altAb(r))/(altAb(r+1)-altAb(r))*(rangAb(r+1)-rangAb(r)))},erfWelle=w=>10+3*w;
 
 // ---------- Goblins ----------
 const ART={goblin:{hp:32,v:1.45,gold:4,b:1},flitz:{hp:22,v:2.6,gold:4,b:1},panzer:{hp:95,v:1.02,gold:9,b:1,panzer:8},bombe:{hp:60,v:1.25,gold:8,b:1},schamane:{hp:85,v:1.15,gold:12,b:1},karren:{hp:620,v:.85,gold:28,b:2,panzer:6},busch:{hp:70,v:1.05,gold:12,b:1},schwein:{hp:70,v:2.1,gold:8,b:1},ballon:{hp:62,v:1.3,gold:10,b:1,luft:1},dieb:{hp:420,v:1.75,gold:45,b:2},boss:{hp:2600,v:.7,gold:150,b:6,boss:1}};
@@ -225,6 +227,6 @@ const seiten=(a,n)=>ALM[a].filter(q=>(n||0)>=q).length;
 // Sterne als Bits: 1 geschafft, 2 mehr als die Hälfte gerettet, 4 Zusatzaufgabe
 const aufgabe=S=>{const[k,n]=KARTEN[KA].auf;return k==='sparsam'?S.z.sparsam<=n:k==='tuer'?!S.z.boss:S.z[k]>=n};
 const sterne=S=>1|(S.N-S.weg>S.N/2?2:0)|(aufgabe(S)?4:0);
-G.TDKern={ALM,seiten,aufgabe,sterne,enttarne,plan,WAGEN,kennt,ULT,spitze,ultra,ST,KARTEN,karte,get KA(){return KA},get WEGE(){return WEGE},get TRUHE(){return TRUHE},get HINDER(){return HINDER},lang,spuren,FELD,ABSTAND,ENG,ort,wegAb,frei,einrasten,TURM,STUFEN,ERF,satz,ZIELE,ZNAME,FORSCHUNG,TURMPUNKTE,rang,rangAb,erfWelle,ART,WELLE,PAUSE,FASS,neu,kopie,laden,baue,finde,sperre,kostet,steigere,verkaufe,erloes,werte,rufe,bonus,wirf,wecke,schritt};
+G.TDKern={ALM,seiten,aufgabe,sterne,enttarne,plan,WAGEN,kennt,ULT,spitze,ultra,ST,KARTEN,karte,get KA(){return KA},get WEGE(){return WEGE},get TRUHE(){return TRUHE},get HINDER(){return HINDER},lang,spuren,FELD,ABSTAND,ENG,ort,wegAb,frei,einrasten,TURM,STUFEN,ERF,satz,ZIELE,ZNAME,FORSCHUNG,TURMPUNKTE,rang,rangAb,erfNeu,erfWelle,ART,WELLE,PAUSE,FASS,neu,kopie,laden,baue,finde,sperre,kostet,steigere,verkaufe,erloes,werte,rufe,bonus,wirf,wecke,schritt};
 if(typeof module!=='undefined')module.exports=G.TDKern;
 })(typeof window!=='undefined'?window:globalThis);
