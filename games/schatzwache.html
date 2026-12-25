@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Schatzwache</title>
+<link rel="apple-touch-icon" href="../icon2-180.png">
+<link rel="preload" href="../fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../common.css">
+<!-- Probe, nirgends verlinkt. Musik und Geräusche sind geliehen (Igelschleuder, Schatzsuche) -->
+<script>window.SPIEL='igel';window.MUSIKPAUSE=8</script>
+<script src="../sound.js"></script><script src="../hochkant.js"></script>
+<script>delete document.documentElement.dataset.skin;delete document.documentElement.dataset.spiel;document.documentElement.classList.remove('pcwide')</script>
+<script src="../lib/three.min.js"></script><script src="../lib/dicht.js"></script>
+<style>
+:root{--ti:#1c1018;--gold:#ffcf3d;--li:#fff4de}
+html{background:#5f9440;position:fixed;inset:0;overflow:hidden}
+body{margin:0;height:100dvh;overflow:hidden;background:#5f9440;color:var(--li);touch-action:none;overscroll-behavior:none;font-family:Spielschrift,serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font-family:inherit;color:inherit;border:0;padding:0;background:none;-webkit-tap-highlight-color:transparent;cursor:pointer;touch-action:none}[hidden]{display:none!important}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* Leisten: Bretter der Wachtürme. Karten: Steine der Bauplätze */
+.br{border:3px solid var(--ti);background:repeating-linear-gradient(178deg,rgba(28,16,22,0) 0 11px,rgba(28,16,22,.34) 11px 12.5px,rgba(255,220,160,.10) 12.5px 14px),linear-gradient(#8c5a33,#6b4125);box-shadow:0 4px 0 var(--ti),inset 0 2px 0 rgba(255,220,160,.35)}
+.rk{width:52px;height:52px;flex:none;box-sizing:border-box;border-radius:15px 17px 14px 18px;display:grid;place-items:center;color:var(--li);pointer-events:auto}.rk svg{width:28px;height:28px}.rk:active{transform:translateY(3px)}.rk canvas{width:30px!important;height:30px!important}
+/* Eigene Ebenen, damit eine kleine Bewegung nicht die ganze Leiste neu malen lässt */
+.wert,.kf,#welle,#kopf,#fuss{will-change:transform}
+#kopf{position:absolute;left:0;right:0;top:0;z-index:6;padding:calc(8px + env(safe-area-inset-top)) 8px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+#stand{display:flex;gap:8px}
+.wert{display:flex;align-items:center;gap:7px;height:52px;box-sizing:border-box;padding:0 13px 2px 9px;border-radius:14px 18px 15px 17px;font-weight:800;font-size:25px;color:var(--li);white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 var(--ti)}.wert svg{width:32px;height:32px;flex:none}
+.mu{display:block;flex:none;width:1.05em;height:1.05em;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff3b8 0 14%,#ffcf3d 15% 58%,#e39a1c 59%);box-shadow:0 0 0 .09em var(--ti)}
+#welle{position:absolute;right:8px;top:calc(70px + env(safe-area-inset-top));z-index:6;width:92px;min-height:76px;box-sizing:border-box;border-radius:16px 14px 18px 15px;padding:5px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden;color:var(--li);text-shadow:0 1px 0 var(--ti),0 0 4px var(--ti)}
+#welle b{font-size:16px;font-weight:700;line-height:1.15;position:relative}#welle span{display:flex;height:30px;position:relative}#welle img{width:32px;height:32px;margin:0 -3px}#welle em{font-style:normal;font-weight:800;font-size:19px;line-height:1.1;display:flex;align-items:center;gap:4px;position:relative}#welle i.voll{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(28,16,24,.28)}
+#welle.da{background:repeating-linear-gradient(178deg,transparent 0 11px,rgba(28,16,22,.16) 11px 12.5px),linear-gradient(#ffd95c,#e9a026);color:#2a1408;text-shadow:none}#welle.da:active{transform:translateY(3px)}
+#fuss{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 8px calc(12px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;align-items:flex-end;pointer-events:none}
+.kf{pointer-events:auto;position:relative;flex:1;max-width:104px;height:88px;border-radius:16px 19px 15px 18px;border:3px solid var(--ti);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 4px;box-sizing:border-box;background:linear-gradient(#f0e7d6,#c5b9a6);box-shadow:0 5px 0 var(--ti),inset 0 -5px 0 rgba(80,60,50,.22),inset 0 2px 0 rgba(255,255,255,.7);color:#2a1a14;}
+.kf img{position:absolute;left:50%;top:-25px;width:70px;height:70px;margin-left:-35px;pointer-events:none}
+.kf b{font-size:14px;font-weight:700;line-height:1.1;position:relative}.kf span{display:flex;align-items:center;gap:4px;font-size:18px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;position:relative}
+.kf.arm{background:linear-gradient(#8b8079,#6b605b);color:#fff4de;box-shadow:0 5px 0 var(--ti)}.kf.arm img{filter:saturate(.45) brightness(.72)}
+.kf.an{transform:translateY(-12px);background:linear-gradient(#ffe588,#efac30)}.kf:active{transform:translateY(3px)}.kf.an:active{transform:translateY(-9px)}
+/* Pulverfass: rund, füllt sich von unten */
+#fass{border-radius:44px;background:linear-gradient(#c9563a,#96341f);color:var(--li);overflow:visible;box-shadow:0 5px 0 var(--ti),inset 0 2px 0 rgba(255,220,180,.45)}#fass .lad{position:absolute;inset:0;border-radius:40px;overflow:hidden}#fass .lad i{position:absolute;left:0;right:0;top:0;background:rgba(28,16,24,.62)}#fass.arm{background:linear-gradient(#c9563a,#96341f)}#fass.arm img{filter:brightness(.6)}#fass.an{background:linear-gradient(#ff8a4a,#d9482a)}#fass b{padding-bottom:9px;font-size:15px;text-shadow:0 1px 0 var(--ti)}
+#weg{flex:1.15}#ausbau{flex:1.5;max-width:230px}#ausbau b,#weg b{font-size:17px}#ausbau span,#weg span{font-size:20px}#ausbau.voll span{display:none}#ausbau.voll b{padding-bottom:12px}#weg{max-width:150px;color:var(--li);background:linear-gradient(#8c5a33,#6b4125);justify-content:center;box-shadow:0 5px 0 var(--ti),inset 0 2px 0 rgba(255,220,160,.35)}
+.ft{position:absolute;left:0;top:0;z-index:7;pointer-events:none;font-weight:800;white-space:nowrap;color:var(--gold);-webkit-text-stroke:6px var(--ti);paint-order:stroke fill;font-size:27px}.ft.gr{font-size:clamp(32px,11.5vw,46px)}.ft.we{color:#fff}.ft.ro{color:#ff8a70}
+#start{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(84px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));pointer-events:none}
+#start h1{margin:0;text-align:center;font-size:clamp(46px,15vw,84px);font-weight:800;line-height:.95;color:var(--gold);-webkit-text-stroke:10px var(--ti);paint-order:stroke fill;transform:rotate(-3deg)}
+#start div{display:flex;flex-direction:column;align-items:center;gap:14px}
+.gross{pointer-events:auto;min-width:230px;min-height:68px;padding:4px 24px;border-radius:19px 22px 18px 23px;border:3px solid var(--ti);font-size:24px;font-weight:800;line-height:1.15;color:#2a1408;background:repeating-linear-gradient(178deg,transparent 0 15px,rgba(28,16,22,.16) 15px 17px),linear-gradient(#ffd95c,#e9a026);box-shadow:0 5px 0 var(--ti),inset 0 2px 0 rgba(255,255,255,.5)}.gross:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ti)}
+#nochneu{min-height:52px;padding:0 22px;font-size:18px;font-weight:700;border-radius:15px 17px 14px 18px;pointer-events:auto}
+#ende{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(18,8,12,.6);padding:16px;animation:ei .3s both}@keyframes ei{from{opacity:0}}#ende>div{box-sizing:border-box;width:min(100%,400px);padding:26px 22px;border-radius:26px;border:3px solid var(--ti);background:linear-gradient(#fffdf8,#f5ecda);box-shadow:0 6px 0 var(--ti);color:#3e2a16;text-align:center}#ende h2{margin:0 0 8px;font-size:30px;line-height:1.1;color:#4a2c12}#ende p{margin:0 0 20px;font-size:18px;font-weight:500;line-height:1.4}#ende .neben{display:block;margin:14px auto 0;min-height:52px;padding:0 20px;font-size:18px;font-weight:700;color:#5a3a1a}
+#sterne{display:flex;justify-content:center;gap:8px;margin:0 0 12px}#sterne svg{width:58px;height:58px}#sterne svg path{fill:#d8ccb6;stroke:var(--ti);stroke-width:2.2;stroke-linejoin:round}#sterne svg.v path{fill:var(--gold)}#sterne svg.v{animation:st .4s cubic-bezier(.3,1.6,.5,1) both}@keyframes st{from{transform:scale(0) rotate(-40deg)}}
+#lade{position:absolute;inset:0;z-index:40;background:#5f9440;transition:opacity .4s;pointer-events:none}#lade.weg{opacity:0}
+body.vor #fuss,body.vor #stand,body.vor #welle,body.aus #fuss,body.aus #welle{opacity:0;pointer-events:none}body.vor .kf,body.aus .kf{pointer-events:none}
+@media (max-width:350px){#kopf{gap:4px;padding-left:4px;padding-right:4px}#stand{gap:4px}.wert{font-size:21px;padding:0 8px 2px 6px;gap:5px}.wert svg{width:26px;height:26px}#fuss{gap:4px;padding-left:4px;padding-right:4px}.kf img{width:60px;height:60px;margin-left:-30px;top:-20px}.kf{height:82px}#welle{width:82px}.kf b{font-size:13px}.kf span{font-size:16px;gap:3px}#ausbau b{font-size:16px}#weg b{font-size:14px}}
+@media (max-height:600px){#start{padding-top:calc(66px + env(safe-area-inset-top));padding-bottom:20px}}
+</style>
+</head>
+<body class="vor">
+<canvas id="cv" aria-label="Spielfeld"></canvas>
+<div id="kopf"><button class="rk br" id="back" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5L7.5 12l7 7"/></svg></button>
+<div id="stand"><div id="geld" class="wert br" aria-label="Gold"><i class="mu"></i><span>0</span></div><div id="schatz" class="wert br" aria-label="Schatz"><svg viewBox="0 0 34 34" stroke="#1c1018" stroke-width="2.4" stroke-linejoin="round"><path d="M4 15C4 8 8 5 17 5s13 3 13 10z" fill="#a8683a"/><path d="M4 15h26v13H4z" fill="#8f5630"/><path d="M6 15c2-5 5-3 7-5 3 2 6-2 8 1 3-1 5 2 7 4z" fill="#ffd23f"/><path d="M14 15h6v7h-6z" fill="#ffc93c"/></svg><span>10</span></div></div>
+<button class="rk br" id="snd" aria-label="Ton"></button></div>
+<button id="welle" class="br"><i class="voll"></i><b></b><span></span><em></em></button>
+<div id="fuss"></div>
+<div id="start"><h1>Schatz&shy;wache</h1><div><button class="gross" id="los">Los geht’s</button><button class="br" id="nochneu" hidden>Von vorn</button></div></div>
+<div id="ende" role="dialog" hidden><div><div id="sterne"></div><h2></h2><p></p><button class="gross" id="weiter"></button><button class="neben" id="neu"></button></div></div>
+<div id="lade"></div>
+<script src="hafen3d-modelle.js?v=1"></script><script src="schatzwache-kern.js?v=1"></script><script src="schatzwache-modelle.js?v=1"></script><script src="schatzwache-welt.js?v=1"></script><script src="schatzwache.js?v=1"></script>
+</body>
+</html>
