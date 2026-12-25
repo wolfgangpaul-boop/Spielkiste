@@ -3,19 +3,19 @@
 (function(root){
 'use strict';
 const Z=10,G=2,TEMPO=15,MAXLAGER=60,hyp=Math.hypot,kl=(x,a,b)=>Math.max(a,Math.min(b,x));
-// Grobe Karte, je Zeichen 10 x 10. ~ Fischschwarm, . Wasser, s Strand, g Wiese, w Wald, r Fels, K Kontor, L Leuchtturm
+// Grobe Karte, je Zeichen 10 x 10. . Wasser, s Strand, g Wiese, w Wald, r Fels, K Kontor, L Leuchtturm
 const INSELN=[
  {n:'Heimat',x:0,z:0,bau:['haus','holz','fischer','korn','baecker','weber','beet','brunnen','linde'],karte:[
-  '..wwgg~..',
+  '..wwgg...',
   '.wwwggrr.',
   'swwwggrgs',
   'swwgggggs',
-  '~sgggwggg',
+  '.sgggwggg',
   '.sggggwwg',
   'sggggwwws',
   'sgggggwgs',
-  '~gggggggs',
-  '.sgKKgsL~']},
+  '.gggggggs',
+  '.sgKKgsL.']},
  {n:'Schafinsel',x:-46,z:-142,bau:['schaf'],ware:'wolle',karte:[
   '..ggs..',
   '.ggggr.',
@@ -33,7 +33,7 @@ const INSELN=[
 // kost [Holz, Münzen]. nah: was nebenan den Ertrag bringt. r: Platzbedarf. feld: so viele kleine Felder bestellt der Hof
 const BAU={
  haus:{n:'Haus',kost:[3,10],r:3.9},
- holz:{n:'Holzfäller',kost:[2,15],gibt:'holz',menge:4,dauer:7,nah:'wald',st:[6,10],r:4.1},
+ holz:{n:'Holzfäller',kost:[2,15],gibt:'holz',menge:4,dauer:7,nah:'wald',st:[5,8],r:4.1},
  fischer:{n:'Fischer',kost:[3,15],gibt:'fisch',menge:4,dauer:9,nah:'meer',r:4},
  korn:{n:'Kornhof',kost:[4,20],gibt:'korn',menge:2,dauer:4.6,nah:'feld',st:[18,30],feld:36,r:4.2},
  baecker:{n:'Mühle',kost:[5,30],nimmt:'korn',gibt:'brot',menge:2,dauer:3.6,r:4.2},
@@ -53,8 +53,8 @@ const neu=()=>({v:3,t:0,holz:14,gold:90,nr:1,a:0,turm:0,inseln:INSELN.map((_,i)=
 // ---------- Gelände ----------
 const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)},rausch=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),m=(p,q,k)=>p+(q-p)*k;return m(m(hash(i,j),hash(i+1,j),a),m(hash(i,j+1),hash(i+1,j+1),a),b)};
 const zuf=n=>{let s=n*7919%2147483647||1;return(a,b)=>{s=s*16807%2147483647;return a+s/2147483647*(b-a)}};
-const O=INSELN.map((I,i)=>{const H=I.karte.length,W=I.karte[0].length,o={i,W,H,land:[],schwarm:[],fels:[],baum:[],kontor:null,turm:null},wald=[];
- I.karte.forEach((r,y)=>[...r].forEach((f,x)=>{const X=(x-W/2+.5)*Z,Y=(y-H/2+.5)*Z;if(f==='~'){o.schwarm.push([X,Y]);return}if(f==='.')return;o.land.push([X,Y,f]);if(f==='r')o.fels.push([X,Y]);if(f==='w')wald.push([X,Y]);if(f==='L')o.turm=[X,Y];if(f==='K'&&!o.kontor)o.kontor=[X+5,Y]}));
+const O=INSELN.map((I,i)=>{const H=I.karte.length,W=I.karte[0].length,o={i,W,H,land:[],fels:[],baum:[],kontor:null,turm:null},wald=[];
+ I.karte.forEach((r,y)=>[...r].forEach((f,x)=>{const X=(x-W/2+.5)*Z,Y=(y-H/2+.5)*Z;if(f==='.')return;o.land.push([X,Y,f]);if(f==='r')o.fels.push([X,Y]);if(f==='w')wald.push([X,Y]);if(f==='L')o.turm=[X,Y];if(f==='K'&&!o.kontor)o.kontor=[X+5,Y]}));
  o.tor=[o.kontor[0]+6,o.kontor[1]-6];o.gw=W*5+8;o.gh=H*5+8;
  // Der Wald: lauter einzelne Bäume. Wer dort baut, rodet nur, was im Weg steht
  const q=zuf(i*31+5);for(const[X,Y]of wald)for(const[a,b]of[[-3,-3],[.4,-3.6],[3.2,-2.4],[-3.6,.4],[.2,.2],[3.4,1],[-2.4,3.4],[1.200,3.6]])o.baum.push({x:X+a+q(-1,1),z:Y+b+q(-1,1),r:q(0,6),g:q(.82,1.15),art:q(0,1)<.55?0:1});return o});
@@ -67,15 +67,15 @@ for(const o of O){const rand=[],n=o.u.length;for(let k=0;k<n;k++)if(o.u[k]>0&&[1
 const tief=(i,x,z)=>{const o=O[i],a=kl(x/G+o.gw/2-.5,0,o.gw-1.01),b=kl(z/G+o.gh/2-.5,0,o.gh-1.01),c=Math.floor(a),d=Math.floor(b),k=d*o.gw+c,p=a-c,q=b-d,t=o.tief;return(t[k]*(1-p)+t[k+1]*p)*(1-q)+(t[k+o.gw]*(1-p)+t[k+o.gw+1]*p)*q};
 // ---------- Belegung: Gebäude, Felder und Wege je kleines Feld. Wird aus dem Stand abgeleitet, nicht gespeichert ----------
 const dat=new WeakMap(),D=(s,i)=>{const I=s.inseln[i];let d=dat.get(I);if(!d){const n=O[i].u.length;d={feld:new Int32Array(n),bau:new Uint8Array(n),weg:new Uint8Array(n)};dat.set(I,d);ordne(s,i)}return d};
-const steht=(s,i,t)=>!s.inseln[i].b.some(b=>hyp(b.x-t.x,b.z-t.z)<BAU[b.k].r+1)&&!D(s,i).feld[zelle(O[i],t.x,t.z)];
+const LUFT=2.2,steht=(s,i,t)=>!s.inseln[i].b.some(b=>hyp(b.x-t.x,b.z-t.z)<BAU[b.k].r+LUFT)&&!D(s,i).feld[zelle(O[i],t.x,t.z)];
 function felder(s,i,k,x,z,ohne){const n=BAU[k].feld,o=O[i],d=D(s,i),id=ohne?ohne.id:-1;if(!n)return[];let best=[];
  const ok=(X,Y)=>{const c=zelle(o,X,Y);return c>=0&&o.tief[c]>3.4&&!d.bau[c]&&!d.weg[c]&&(!d.feld[c]||d.feld[c]===id)&&!(Math.abs(X-x)<4.4&&Math.abs(Y-z)<4.6)};
- for(const[a,b]of[[1,.15],[-1,.15],[0,-1],[.8,-.8],[-.8,-.8],[0,1]]){const cx=x+a*10.5,cz=z+b*10.5,l=[];for(let u=-9;u<=9;u+=G)for(let v=-9;v<=9;v+=G){const c=zelle(o,cx+u,cz+v);if(c<0)continue;const[X,Y]=ort(o,c);if(ok(X,Y)&&!o.baum.some(t=>Math.abs(t.x-X)<1.6&&Math.abs(t.z-Y)<1.6))l.push([X,Y,Math.max(Math.abs(X-cx),Math.abs(Y-cz))+hyp(X-x,Y-z)*.05])}
+ for(const[a,b]of[[1,.15],[-1,.15],[0,-1],[.8,-.8],[-.8,-.8],[0,1]]){const cx=x+a*10.5,cz=z+b*10.5,l=[];for(let u=-9;u<=9;u+=G)for(let v=-9;v<=9;v+=G){const c=zelle(o,cx+u,cz+v);if(c<0)continue;const[X,Y]=ort(o,c);if(ok(X,Y)&&!o.baum.some(t=>Math.abs(t.x-X)<2.6&&Math.abs(t.z-Y)<2.6))l.push([X,Y,Math.max(Math.abs(X-cx),Math.abs(Y-cz))+hyp(X-x,Y-z)*.05])}
   if(l.length>best.length+4){best=l.sort((p,q)=>p[2]-q[2]);if(best.length>=n+20)break}}return best.slice(0,n).map(p=>[p[0],p[1]])}
 // Kürzester Weg zum Kontor. Vorhandene Wege sind bequemer, so werden sie von allein zu Straßen
 function weg(o,d,b){const n=o.u.length,E=new Float64Array(n).fill(1e9),V=new Int32Array(n).fill(-1),H=[],R=BAU[b.k].r;const auf=(c,e)=>{let k=H.length;H.push([e,c]);while(k){const p=k-1>>1;if(H[p][0]<=H[k][0])break;[H[p],H[k]]=[H[k],H[p]];k=p}},ab=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let k=0;for(;;){let q=2*k+1;if(q>=H.length)break;if(q+1<H.length&&H[q+1][0]<H[q][0])q++;if(H[k][0]<=H[q][0])break;[H[q],H[k]]=[H[k],H[q]];k=q}}return t};
  const v=b.k==='fischer'?[b.x-Math.sin(b.r)*R,b.z-Math.cos(b.r)*R]:[b.x,b.z+R+.4];let a=zelle(o,...v);if(a<0||o.u[a]>.2)a=zelle(o,b.x,b.z);const ziel=zelle(o,...o.tor);E[a]=0;auf(a,0);
- while(H.length){const[e,c]=ab();if(c===ziel)break;if(e>E[c])continue;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=c%o.gw+dx,q=c+dx+dz*o.gw;if(x<0||x>=o.gw||q<0||q>=n||o.u[q]>.2)continue;const m=(d.weg[q]?.3:1)*(d.bau[q]?25:1)*(d.feld[q]?4:1)*(d.wald[q]?1.7:1)*(o.tief[q]<3?1.8:1),w=e+m*(dx&&dz?1.414:1);if(w<E[q]){E[q]=w;V[q]=c;auf(q,w)}}}
+ while(H.length){const[e,c]=ab();if(c===ziel)break;if(e>E[c])continue;for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=c%o.gw+dx,q=c+dx+dz*o.gw;if(x<0||x>=o.gw||q<0||q>=n||o.u[q]>.2)continue;const m=(d.weg[q]?.3:1)*(d.bau[q]?25:1)*(d.feld[q]?4:1)*(d.wald[q]?12:1)*(o.tief[q]<3?1.8:1),w=e+m*(dx&&dz?1.414:1);if(w<E[q]){E[q]=w;V[q]=c;auf(q,w)}}}
  const l=[];let c=ziel;while(c>=0){l.push(c);c=V[c]}l.reverse();for(const q of l)d.weg[q]=Math.min(250,d.weg[q]+1);
  let p=[[b.x,b.z+(b.k==='fischer'?0:1.5)],...l.filter((_,k)=>k%3===0).map(q=>ort(o,q)),o.tor];const r=[p[0]];for(let k=0;k<p.length-1;k++){const A=p[k],B=p[k+1];r.push([A[0]*.75+B[0]*.25,A[1]*.75+B[1]*.25],[A[0]*.25+B[0]*.75,A[1]*.25+B[1]*.75])}r.push(o.tor);return r.map(q=>[Math.round(q[0]*10)/10,Math.round(q[1]*10)/10])}
 const laenge=p=>{let l=0;for(let k=1;k<p.length;k++)l+=hyp(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]);return Math.max(6,l)};
@@ -84,7 +84,7 @@ function ordne(s,i){const o=O[i],d=dat.get(s.inseln[i]),L=s.inseln[i].b;if(!d)re
  // Ein Hof behält seine Felder, solange dort nichts anderes steht, und sucht sich für verlorene neue
  for(const b of L)if(BAU[b.k].feld&&b.f){b.f=b.f.filter(q=>{const c=zelle(o,...q);return!d.bau[c]&&!d.feld[c]});for(const q of b.f)d.feld[zelle(o,...q)]=b.id}
  for(const b of L)if(BAU[b.k].feld&&(!b.f||b.f.length<BAU[b.k].feld-6)){const n=felder(s,i,b.k,b.x,b.z,b);if(!b.f||n.length>b.f.length){for(const q of b.f||[])d.feld[zelle(o,...q)]=0;b.f=n;for(const q of n)d.feld[zelle(o,...q)]=b.id}}
- for(const t of o.baum)if(!L.some(b=>hyp(b.x-t.x,b.z-t.z)<BAU[b.k].r+1)){const c=zelle(o,t.x,t.z);if(c>=0)d.wald[c]=1}
+ for(const t of o.baum)if(!L.some(b=>hyp(b.x-t.x,b.z-t.z)<BAU[b.k].r+LUFT))for(let a=-2;a<=2;a+=2)for(let b=-2;b<=2;b+=2){const c=zelle(o,t.x+a,t.z+b);if(c>=0&&hyp(...ort(o,c).map((v,k)=>v-(k?t.z:t.x)))<2.4)d.wald[c]=1}
  d.weg.fill(0);for(const b of L)if(!BAU[b.k].schmuck){b.pf=weg(o,d,b);b.weg=laenge(b.pf)}
  for(const b of L){if(b.f)b.f=b.f.filter(q=>!d.weg[zelle(o,...q)]);if(b.k==='haus')b.nett=Math.min(3,L.reduce((a,q)=>a+(BAU[q.k].schmuck&&q.ph!=='bau'&&hyp(q.x-b.x,q.z-b.z)<NETT?BAU[q.k].schmuck:0),0));else if(!BAU[b.k].schmuck)b.q=Math.max(1,guete(s,i,b.k,b.x,b.z,b))}}
 // ---------- Bauplätze ----------
@@ -94,12 +94,12 @@ function darf(s,i,k,x,z,ohne){const B=BAU[k],o=O[i],r=B.r;if(!INSELN[i].bau.incl
  const u=tief(i,x,z);return B.nah==='meer'?u>1.2&&u<4.6:u>r+.4}
 // Richtung zum offenen Wasser und der Fangplatz davor
 function meerwaerts(i,x,z){let a=0,bv=-99;for(let k=0;k<24;k++){const w=k*Math.PI/12,v=Math.min(ufer(i,x+Math.sin(w)*7,z+Math.cos(w)*7),6)+Math.min(ufer(i,x+Math.sin(w)*14,z+Math.cos(w)*14),14)+Math.cos(w)*.6;if(v>bv){bv=v;a=w}}return a}
-function fang(i,x,z){const r=meerwaerts(i,x,z),frei=(X,Y)=>{for(let k=.3;k<=1;k+=.1)if(ufer(i,x+(X-x)*k,z+(Y-z)*k)<1.2)return false;return true},l=O[i].schwarm.map(q=>({q,d:hyp(q[0]-x,q[1]-z)})).filter(e=>e.d<27&&frei(...e.q)).sort((a,b)=>a.d-b.d)[0];if(l)return{r,ort:l.q,g:3};const w=[x+Math.sin(r)*15,z+Math.cos(r)*15];return{r,ort:w,g:frei(...w)?2:1}}
+function fang(i,x,z){const r=meerwaerts(i,x,z);let best=null;for(const w of[15,12,9])for(let k=0;k<13&&!best;k++){const a=r+(k+1>>1)*(k&1?1:-1)*.26,X=x+Math.sin(a)*w,Y=z+Math.cos(a)*w;let frei=true;for(let q=.45;q<=1.15;q+=.1)if(ufer(i,x+(X-x)*q,z+(Y-z)*q)<1.6)frei=false;if(frei)best=[X,Y]}return{r,ort:best||[x+Math.sin(r)*9,z+Math.cos(r)*9]}}
 // 1 bis 3: wie gut der Platz ist. Beim Schmuck: wie viele Häuser sich freuen
-function guete(s,i,k,x,z,ohne){const B=BAU[k],o=O[i];if(B.schmuck)return s.inseln[i].b.filter(b=>b.k==='haus'&&hyp(b.x-x,b.z-z)<NETT).length;if(!B.gibt)return 0;if(B.nah==='meer')return fang(i,x,z).g;
- let n;if(B.nah==='wald')n=o.baum.filter(t=>hyp(t.x-x,t.z-z)<14&&hyp(t.x-x,t.z-z)>B.r+1&&steht(s,i,t)).length;else if(B.nah==='feld')n=ohne&&ohne.f&&ohne.x===x&&ohne.z===z?ohne.f.length:felder(s,i,k,x,z,ohne).length;else{const l=hyp(x-o.tor[0],z-o.tor[1]);return l<24?3:l<44?2:1}return n>=B.st[1]?3:n>=B.st[0]?2:n>2?1:0}
+function guete(s,i,k,x,z,ohne){const B=BAU[k],o=O[i];if(B.schmuck)return s.inseln[i].b.filter(b=>b.k==='haus'&&hyp(b.x-x,b.z-z)<NETT).length;if(!B.gibt)return 0;if(B.nah==='meer')return 3;
+ let n;if(B.nah==='wald')n=o.baum.filter(t=>hyp(t.x-x,t.z-z)<14&&hyp(t.x-x,t.z-z)>B.r+LUFT&&steht(s,i,t)).length;else if(B.nah==='feld')n=ohne&&ohne.f&&ohne.x===x&&ohne.z===z?ohne.f.length:felder(s,i,k,x,z,ohne).length;else{const l=hyp(x-o.tor[0],z-o.tor[1]);return l<24?3:l<44?2:1}return n>=B.st[1]?3:n>=B.st[0]?2:n>2?1:0}
 // Nächster freier Punkt an der Fingerspitze: rutscht neben Häuser und an den Strand
-function rast(s,i,k,x,z,ohne){const weit=BAU[k].nah==='meer'?11:6.5;for(let r=0;r<=weit;r+=.65){const n=r?Math.max(8,Math.round(r*5)):1;for(let j=0;j<n;j++){const a=j/n*Math.PI*2,X=Math.round((x+Math.sin(a)*r)*4)/4,Y=Math.round((z+Math.cos(a)*r)*4)/4;if(darf(s,i,k,X,Y,ohne)){const g=guete(s,i,k,X,Y,ohne);if(BAU[k].gibt&&!g)return null;return{x:X,z:Y,g}}}}return null}
+function rast(s,i,k,x,z,ohne){const weit=BAU[k].nah==='meer'?14:6.5;for(let r=0;r<=weit;r+=.65){const n=r?Math.max(8,Math.round(r*5)):1;for(let j=0;j<n;j++){const a=j/n*Math.PI*2,X=Math.round((x+Math.sin(a)*r)*4)/4,Y=Math.round((z+Math.cos(a)*r)*4)/4;if(darf(s,i,k,X,Y,ohne)){const g=guete(s,i,k,X,Y,ohne);if(BAU[k].gibt&&!g)return null;return{x:X,z:Y,g}}}}return null}
 // Ein guter Vorschlag für alle, die nur tippen
 function vorschlag(s,i,k,ohne){const o=O[i],l=[];const B=BAU[k],luft=1.6;for(let x=-o.W*5;x<=o.W*5;x+=2.5)for(let z=-o.H*5;z<=o.H*5;z+=2.5){if(!darf(s,i,k,x,z,ohne)||s.inseln[i].b.some(b=>b!==ohne&&hyp(b.x-x,b.z-z)<BAU[b.k].r+B.r+luft))continue;let v=hyp(x-o.tor[0],z-o.tor[1]);if(B.schmuck)v=-guete(s,i,k,x,z)*30+v*.2;else{if(D(s,i).feld[zelle(o,x,z)])v+=60;if(k!=='holz'&&o.baum.some(t=>hyp(t.x-x,t.z-z)<4.5))v+=40;if(k==='haus')v+=Math.abs(v-24)*.6}l.push([v,x,z])}
  l.sort((a,b)=>a[0]-b[0]);let best=null;for(let n=0;n<l.length&&n<220;n+=n<30?1:4){const g=guete(s,i,k,l[n][1],l[n][2],ohne);if(BAU[k].gibt&&!g)continue;if(!best||g>best.g)best={x:l[n][1],z:l[n][2],g};if(!B.gibt||g===3)break}return best}
@@ -171,5 +171,5 @@ function schritt(s,dt,ev){s.t+=dt;ev=ev||[];
  const A=auftrag(s);if(A){const[a,b]=A.zahl(s);if(a>=b){s.a++;s.holz+=A.lohn[0];s.gold+=A.lohn[1];ev.push({e:'erfuellt',a:A})}}
  if(!s.fest&&s.turm>=4){s.fest=1;ev.push({e:'fest'})}return ev}
 const fische=s=>{if(!s.gut)return null;const g=s.gut,n=g.art==='holz'?4:18;s[g.art]+=n;s.gut=0;s.strand=24;return{art:g.art,n}};
-root.Kern={Z,G,O,tief,INSELN,BAU,STUFE,TURM,AUF,WAREN,MACHT,PREIS,REISE,SCHIFF,NETT,rausch,ufer,zelle,ort,belegt:D,ordne,steht,neu,laenge,darf,guete,felder,wasWo,rast,vorschlag,fang,setze,versetze,hat,bereit,steige,turmBereit,baueTurm,leute,hoechste,reise,kaufeSchiff,alle,bedarf,kette,reicht,engpass,themen,dran,auftrag,schritt,fische};
+root.Kern={Z,G,O,LUFT,tief,INSELN,BAU,STUFE,TURM,AUF,WAREN,MACHT,PREIS,REISE,SCHIFF,NETT,rausch,ufer,zelle,ort,belegt:D,ordne,steht,neu,laenge,darf,guete,felder,wasWo,rast,vorschlag,fang,setze,versetze,hat,bereit,steige,turmBereit,baueTurm,leute,hoechste,reise,kaufeSchiff,alle,bedarf,kette,reicht,engpass,themen,dran,auftrag,schritt,fische};
 })(typeof window==='undefined'?globalThis:window);
