@@ -1,8 +1,8 @@
-// Zwei Burgen, Rechenkern: Halten sammelt Soldaten vor dem Tor, Loslassen schickt sie los. Läuft auch in Node (Rechenspieler).
+// Zwei Burgen, Rechenkern: Jeder Tipp stellt einen Soldaten vors Tor, kurz nach dem letzten Tipp stürmt der Trupp. Halten sammelt fortlaufend. Läuft auch in Node (Rechenspieler).
 // Speer schlägt Reiter, Reiter schlägt Bogen, Bogen schlägt Speer. Wer durchkommt, stürmt ins Tor und reißt ein Stück Burg heraus.
 (function(root){
 'use strict';
-const DT=1/30,VOLL=14,START=9,NACH=1.05,BEUTE=.5,PREIS=[1,2,1];// Gold: höchstens VOLL, je Sekunde kommt NACH dazu, je passend besiegtem Gegner BEUTE
+const DT=1/30,VOLL=14,START=9,NACH=1.05,BEUTE=.5,WARTE=.9,PREIS=[1,2,1];// Gold: höchstens VOLL, je Sekunde kommt NACH dazu, je passend besiegtem Gegner BEUTE
 // Türme stehen neben dem Weg und schießen. art 0 Pfeilturm, 1 Katapult (trifft im Umkreis). Ausbau bis Stufe 3 kostet je noch einmal den Preis
 const TURM=[{preis:4,hp:60,dmg:4.2,cd:.75,reich:12,kreis:0},{preis:5,hp:70,dmg:8,cd:2.5,reich:14,kreis:3}],GEGEN_TURM=[1.3,.7,.8],TURMGOLD=4,NEBEN=6.9;
 // Karten: Punkte des Wegs von der eigenen (links) zur gegnerischen Burg (rechts hinten). Gerechnet wird entlang des Wegs, x = Strecke ab der Mitte,
@@ -37,14 +37,16 @@ function weg(k){let P=k.P.map(p=>p.slice());for(let i=0,n=k.eck?2:4;i<n;i++){con
 // 0 Speer, 1 Reiter, 2 Bogen
 const W=[{hp:10,dmg:3.2,cd:.7,reich:2.8,v:4.8,rate:7.5,max:12,ab:1.65},{hp:17,dmg:5.2,cd:.65,reich:2.4,v:9.5,rate:5.5,max:9,ab:2.3},{hp:7,dmg:2.5,cd:1.05,reich:11.5,v:4.5,rate:7,max:11,ab:1.65}];
 const schlaegt=a=>(a+1)%3,gegen=a=>(a+2)%3;// schlaegt(0)=1; gegen(a) schlägt a
-const mult=(a,b)=>a>2?1:b>2?GEGEN_TURM[a]:schlaegt(a)===b?3.4:schlaegt(b)===a?.35:1;
+// Wer passt, gewinnt klar, verliert aber auch Leute: STARK je Angreifer, SCHWACH je Unterlegenem
+const STARK=[2.2,1.8,2.4],SCHWACH=[.95,.9,1.4],passt=(a,b)=>a<3&&b<3&&schlaegt(a)===b;
+const mult=(a,b)=>a>2?1:b>2?GEGEN_TURM[a]:passt(a,b)?STARK[a]:passt(b,a)?SCHWACH[a]:1;
 const stark=l=>1+.17*(l-1),turmStark=l=>1+.15*(l-1);// Forschung geht von 1 bis 5
 // Forschung im Lager: Speere, Reiter, Bogen, Türme, Schatz, Burg, je Stufe 1 bis 5. KOSTEN in Kristallen, lohn() je Schlacht
 const KOSTEN=[2,3,4,6],lohn=(nr,neu,sieg)=>sieg?neu?3+karteVon(nr).gr:1:neu?1:0;
 // Schlachten: hp = Soldaten, die durchkommen müssen; r = wie schnell der Gegner sammelt; n = Truppgröße; p = Pause; klug = wie oft er passend
 // kontert; dop = wie oft gleich ein zweiter Trupp folgt; lv/turm = seine Ausrüstung; bau = alle so viele Sekunden ein Turm, tmax = höchste Turmstufe
-const schlacht=n=>{const q=Math.min(1,(n-1)/11),x=Math.max(0,n-KARTEN.length);return{hp:Math.round(18+22*q+x*2),ich:28,r:Math.min(1.3,.7+.24*q+x*.02),n:[3+3*q,5+3.5*q],p:[2-.2*q,2.8-.3*q],klug:Math.min(.7,.4*q+x*.03),dop:.32*q,
- lv:[0,1,2].map(i=>Math.min(5,1+Math.floor(q*2.7+(i+n)%3*.33+x*.25))),turm:Math.min(5,1+Math.floor(q*2.5+x*.25)),bau:n<3?0:Math.max(16,30-n),tmax:n<6?1:n<10?2:3,folge:[[1,0,2,1,2,0],[2,1,0]][n-1]}};
+const schlacht=n=>{const q=Math.min(1,(n-1)/11),x=Math.max(0,n-KARTEN.length);return{hp:Math.round(18+16*q+x*2),ich:28,r:Math.min(1.3,.7+.13*q+x*.02),n:[3+3*q,5+3.5*q],p:[2-.2*q,2.8-.3*q],klug:Math.min(.7,.4*q+x*.03),dop:.32*q,
+ lv:[0,1,2].map(i=>Math.min(5,1+Math.floor(q*2.3+(i+n)%3*.33+x*.25))),turm:Math.min(5,1+Math.floor(q*2+x*.25)),bau:n<3?0:Math.max(20,32-n),tmax:n<6?1:n<10?2:3,folge:[[1,0,2,1,2,0],[2,1,0]][n-1]}};
 class Spiel{
  // f = Forschung [Speere, Reiter, Bogen, Türme, Schatz, Burg]
  constructor(nr,f,ev,Z){this.nr=nr;this.S=schlacht(nr);this.karte=karteVon(nr);this.gr=this.karte.gr;this.weg=weg(this.karte);this.TOR=this.weg.halb;this.PLATZ=this.TOR-4.5;this.tempo=Math.max(1,Math.min(1.9,Math.pow(this.TOR/20,.85)));this.ev=ev||(()=>{});this.Z=Z||Math.random;this.t=0;this.U=[];this.P=[];this.id=0;this.lv=[f.slice(0,3),this.S.lv];this.tu=[f[3]||1,this.S.turm];const sch=(f[4]||1)-1,ich=Math.round(this.S.ich*(1+.15*((f[5]||1)-1)));this.nach=NACH*(1+.12*(this.gr-1)+.08*sch);
@@ -59,13 +61,17 @@ class Spiel{
   if(this.gold<TURM[art].preis)return false;this.gold-=TURM[art].preis;p.u=this.turm(0,art,1,p.x,p.z);return true}
  rd(a,b){return a+this.Z()*(b-a)}
  max(s,a){return W[a].max+this.lv[s][a]-1}
- // Halten und Loslassen
- halte(s,a){const q=this.sam[s];if(q.a===a||this.sieger>=0)return;if(q.a>=0)this.los(s);q.a=a;q.n=0;q.nx=Math.max(q.nx,this.t)}
+ // Tippen: ein Soldat je Tipp. Der Trupp wartet WARTE Sekunden auf weitere Tipps und stürmt dann von selbst
+ tippe(a){const q=this.sam[0];if(this.sieger>=0||this.gold<PREIS[a])return false;if(q.a===a&&q.n>=this.max(0,a))this.los(0);this.halte(0,a);q.hand=1;q.bis=this.t+WARTE;this.gold-=PREIS[a];this.stell(0,a);return true}
+ // Der Finger bleibt liegen: ab jetzt kommen die Soldaten von selbst, bis losgelassen wird
+ dauer(){const q=this.sam[0];if(q.a>=0&&q.hand){q.hand=0;q.nx=this.t}}
+ // Fortlaufend sammeln und losschicken
+ halte(s,a){const q=this.sam[s];if(q.a===a||this.sieger>=0)return;if(q.a>=0)this.los(s);q.a=a;q.n=0;q.hand=0;q.nx=Math.max(q.nx,this.t)}
  los(s){const q=this.sam[s];if(q.a<0)return;const a=q.a,n=q.n;q.a=-1;q.n=0;let k=0;for(const u of this.U)if(u.s===s&&u.sam){u.sam=0;k++}if(k)this.ev('los',{s,a,n:k})}
  stell(s,a){const q=this.sam[s],w=W[a],i=q.n++,spalten=a===1?3:4,r=i/spalten|0,c=i%spalten,di=s?1:-1,lv=this.lv[s][a],h=w.hp*stark(lv);
   const u={id:++this.id,s,a,lv,x:di*(this.PLATZ-3+r*w.ab)+this.rd(-.15,.15),z:(c-(spalten-1)/2)*(a===1?2.5:1.9)+(r%2?.4:-.4)+this.rd(-.2,.2),hp:h,max:h,cd:0,sam:1,t0:this.t,lauf:0,hieb:-9,treff:-9,ri:-di,erst:1};
   u.z0=u.z;this.U.push(u);this.ev('neu',u)}
- sammeln(s,f){const q=this.sam[s];if(q.a<0)return;while(q.n<this.max(s,q.a)&&this.t>=q.nx&&(s||this.gold>=PREIS[q.a])){if(!s)this.gold-=PREIS[q.a];this.stell(s,q.a);q.nx=Math.max(q.nx,this.t-DT)+1/(W[q.a].rate*f*(1+.1*(this.lv[s][q.a]-1)))}}
+ sammeln(s,f){const q=this.sam[s];if(q.a<0)return;if(q.hand){if(this.t>=q.bis)this.los(s);return}while(q.n<this.max(s,q.a)&&this.t>=q.nx&&(s||this.gold>=PREIS[q.a])){if(!s)this.gold-=PREIS[q.a];this.stell(s,q.a);q.nx=Math.max(q.nx,this.t-DT)+1/(W[q.a].rate*f*(1+.1*(this.lv[s][q.a]-1)))}}
  denke(){const k=this.ki,S=this.S,q=this.sam[1];
   // Der Gegner baut auf freien Plätzen, danach baut er aus. Ein zerstörter Turm kommt erst mit der nächsten Runde wieder
   if(S.bau&&this.t>=k.bt){k.bt=this.t+S.bau;const p=this.gplaetze.find(p=>!p.u||p.u.tot);if(p)p.u=this.turm(1,p.art,1,p.x,p.z);else{const u=this.gplaetze.map(p=>p.u).sort((a,b)=>a.lv-b.lv)[0];if(u&&u.lv<S.tmax)this.hoch(u)}}
@@ -75,8 +81,8 @@ class Spiel{
   k.i++;k.letzt=a;k.ziel=Math.min(this.max(1,a),Math.round(this.rd(S.n[0],S.n[1])*(a===1?.65:1)));k.halt=.35;k.dop=k.dop?0:this.Z()<S.dop?1:0;this.halte(1,a);this.ev('kommt',{a})}
  schaden(v,u,d){const m=mult(v.a,u.a);
   // Damit keine Schlacht festfährt, fallen Türme mit der Zeit leichter
-  u.hp-=d*m*(u.a>2?1+Math.max(0,this.t-45)/30:1);u.treff=this.t;if(m>2&&this.t-this.prallT>2.2){let n=0,g=0;for(const o of this.U){if(Math.abs(o.x-u.x)<7){if(o.s===v.s&&o.a===v.a)n++;if(o.s===u.s&&o.a===u.a)g++}}if(n>=3&&g>=3){this.prallT=this.t;this.ev('prall',{x:u.x,z:u.z,s:v.s,a:v.a,n,g})}}
-  if(u.hp<=0&&!u.tot){u.tot=1;if(!v.s&&u.a>2){this.gold=Math.min(VOLL,this.gold+TURMGOLD);for(let i=0;i<TURMGOLD;i++)this.ev('gold',u)}if(!v.s&&u.a<3&&(m>2||v.a>2)){this.beute+=BEUTE*PREIS[u.a]*(v.a>2?.7:1);while(this.beute>=1){this.beute--;this.gold=Math.min(VOLL,this.gold+1);this.ev('gold',u)}}this.ev('tot',{u,von:v,wucht:(v.a===1&&v.lauf>1?1.6:1)*(m>2?1.25:.8)})}else this.ev('treff',{u,von:v,m})}
+  u.hp-=d*m*(u.a>2?1+Math.max(0,this.t-40)/20:1);u.treff=this.t;if(passt(v.a,u.a)&&this.t-this.prallT>2.2){let n=0,g=0;for(const o of this.U){if(Math.abs(o.x-u.x)<7){if(o.s===v.s&&o.a===v.a)n++;if(o.s===u.s&&o.a===u.a)g++}}if(n>=3&&g>=3){this.prallT=this.t;this.ev('prall',{x:u.x,z:u.z,s:v.s,a:v.a,n,g})}}
+  if(u.hp<=0&&!u.tot){u.tot=1;if(!v.s&&u.a>2){this.gold=Math.min(VOLL,this.gold+TURMGOLD);for(let i=0;i<TURMGOLD;i++)this.ev('gold',u)}if(!v.s&&u.a<3&&(passt(v.a,u.a)||v.a>2)){this.beute+=BEUTE*PREIS[u.a]*(v.a>2?.7:1);while(this.beute>=1){this.beute--;this.gold=Math.min(VOLL,this.gold+1);this.ev('gold',u)}}this.ev('tot',{u,von:v,wucht:(v.a===1&&v.lauf>1?1.6:1)*(passt(v.a,u.a)?1.25:.8)})}else this.ev('treff',{u,von:v,m})}
  schiesst(u){u.cd-=DT;if(u.cd>0||this.sieger>=0)return;const w=TURM[u.art];let b=null,bd=w.reich;for(const o of this.U){if(o.s===u.s||o.tot||o.a>2)continue;const d=Math.hypot(o.wx-u.wx,o.wz-u.wz);if(d<bd){bd=d;b=o}}if(!b)return;
   u.cd=w.cd*this.rd(.9,1.1);u.hieb=this.t;this.P.push({v:u,u:b,d:w.dmg*(1+.4*(u.lv-1))*turmStark(this.tu[u.s]),t:0,l:w.kreis?.55+bd/22:.18+bd/26,x:u.x,z:u.z,kreis:w.kreis,ziel:this.weg.ort(b.x+(b.sam?0:b.ri*W[b.a].v*(b.lauf>.1?.45:0)),b.z)});this.ev('schuss',u)}
  schritt(){this.t+=DT;const U=this.U,t=this.t;
@@ -92,10 +98,10 @@ class Spiel{
     else if(!u.sam){vx=dx/d;vz=dz/d}}
    else if(!u.sam){u.ri=vor;vx=vor;const nah=this.TOR-Math.abs(u.x);vz=nah<6&&u.x*vor>0?-u.z*.35:(u.z0-u.z)*.2}
    if(vx||vz){u.lauf=Math.min(2,u.lauf+DT);const v=w.v*this.tempo*(u.a===1?.6+.4*Math.min(1,u.lauf*1.6):1);u.x+=vx*v*DT;u.z+=vz*v*DT}else if(!best)u.lauf=0;
-   if(!u.sam&&this.sieger<0&&u.x*vor>=this.TOR-1){u.tot=2;const b=this.burg[1-u.s];b.hp-=1+Math.max(0,Math.floor((this.t-40)/12));this.ev('tor',{u,s:1-u.s,rest:Math.max(0,b.hp/b.max)});if(b.hp<=0){this.sieger=u.s;this.sam[0].a=this.sam[1].a=-1;for(const o of U)o.sam=0;this.ev('ende',{s:u.s});}}}
+   if(!u.sam&&this.sieger<0&&u.x*vor>=this.TOR-1){u.tot=2;const b=this.burg[1-u.s];b.hp-=1+Math.max(0,Math.floor((this.t-40)/10));this.ev('tor',{u,s:1-u.s,rest:Math.max(0,b.hp/b.max)});if(b.hp<=0){this.sieger=u.s;this.sam[0].a=this.sam[1].a=-1;for(const o of U)o.sam=0;this.ev('ende',{s:u.s});}}}
   // Abstand halten
   for(let i=0;i<U.length;i++){const a=U[i];if(a.tot||a.a>2)continue;for(let j=i+1;j<U.length;j++){const b=U[j];if(b.tot||b.a>2)continue;const m=a.a===1||b.a===1?1.7:1.25,dx=b.x-a.x,dz=b.z-a.z;if(Math.abs(dx)>m||Math.abs(dz)>m)continue;const d=Math.hypot(dx,dz)||.01;if(d<m){const k=(m-d)/d*.16;if(!a.sam){a.x-=dx*k;a.z-=dz*k}if(!b.sam){b.x+=dx*k;b.z+=dz*k}}}a.z=Math.max(-4.2,Math.min(4.2,a.z))}
   if(U.some(u=>u.tot))this.U=U.filter(u=>!u.tot)}
 }
-root.ArmeenKern={VOLL,PREIS,TURM,WELTEN,KARTEN,KOSTEN,karteVon,lohn,weg,plaetze,DT,W,Spiel,schlacht,schlaegt,gegen};
+root.ArmeenKern={WARTE,VOLL,PREIS,TURM,WELTEN,KARTEN,KOSTEN,karteVon,lohn,weg,plaetze,DT,W,Spiel,schlacht,schlaegt,gegen};
 })(typeof window!=='undefined'?window:globalThis);
