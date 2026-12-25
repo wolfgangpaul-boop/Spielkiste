@@ -18,7 +18,7 @@ const WARE={
  riese:{n:'Riesenmuffin',tut:'Wird riesengroß',wo:'ofen',z:{ei:2,pilz:1,mohn:1},t:24,lv:8,m:74,x:12},
  weg:{n:'Tarntrank',tut:'Wird unsichtbar',wo:'kessel',z:{glocke:2,ei:1},t:22,lv:9,m:82,x:13},
  gold:{n:'Goldtrank',tut:'Wird zu Gold',wo:'kessel',z:{stern:1,glocke:1,pfeffer:1},t:30,lv:10,m:120,x:18}};
-const STUFE=[0,24,95,250,500,880,1420,2150,3100,4350],stufe=x=>{let i=1;while(x>=grenze(i+1))i++;return i},grenze=n=>n<=STUFE.length?STUFE[n-1]:Math.round(4350+(n-10)*1400+(n-10)*(n-10)*120);
+const STUFE=[0,28,125,330,660,1130,1760,2560,3560,4850],stufe=x=>{let i=1;while(x>=grenze(i+1))i++;return i},grenze=n=>n<=STUFE.length?STUFE[n-1]:Math.round(4850+(n-10)*1400+(n-10)*(n-10)*120);
 // Was man für Münzen bauen kann. d = Bauzeit in Sekunden (die ersten schnell, später bis 45 Minuten). was = ein Satz, wozu es gut ist. trink = Prozent mehr Münzen von jedem Gast.
 const BAU=[
  {id:'dach',d:15,p:20,lv:1,n:'Dach',was:'In ein schönes Haus kommen die Leute lieber. Sie zahlen mehr.',trink:5},
@@ -45,12 +45,12 @@ const hat=(s,id)=>s.bau.includes(id),imBau=(s,id)=>s.werk.find(w=>w.id===id);
 const wichtig=b=>b.id==='aushang'?2:b.gibt&&!b.id.endsWith('2')?1:0,angebot=s=>BAU.filter(b=>!hat(s,b.id)&&!imBau(s,b.id)&&s.lv>=b.lv).sort((a,b)=>wichtig(b)-wichtig(a)).slice(0,3);
 const trink=s=>BAU.reduce((n,b)=>n+(b.trink&&hat(s,b.id)?b.trink:0),new Set((s.deko||[]).map(d=>d.k)).size);
 // Truhe: alles zusammen darf nicht mehr als platz sein
-const platz=(s,n=s.tr)=>40+20*n,truhePreis=s=>Math.round(12*Math.pow(1.7,s.tr))*5,menge=s=>Object.values(s.n).reduce((a,b)=>a+b,0),voll=s=>menge(s)>=platz(s),erloes=(k,n)=>Math.floor(n*(KRAUT[k]?KRAUT[k].v:WARE[k].m*.6)+1e-6);
+const platz=(s,n=s.tr)=>60+25*n,truhePreis=s=>Math.round(12*Math.pow(1.7,s.tr))*5,menge=s=>Object.values(s.n).reduce((a,b)=>a+b,0),voll=s=>menge(s)>=platz(s),erloes=(k,n)=>Math.floor(n*(KRAUT[k]?KRAUT[k].v:WARE[k].m*.6)+1e-6);
 const neu=()=>({v:2,lv:1,x:0,geld:0,lief:0,saat:'klee',bau:[],werk:[],tr:0,n:{},kennt:{},freund:[],beet:Array(30).fill(null),kessel:{q:[],f:[]},ofen:{q:[],f:[]},tier:{},gast:[null,null],wann:[0,0],auf:[],merk:0,letzt:'',ort:{},deko:[],beetN:3,land:[],rod:null});
 // Alte Stände weiterführen: Stufe und Bauten bleiben, zu viele Kräuter werden Münzen
 const heb=s=>{if(!s||(s.v!==1&&s.v!==2))return neu();if(s.v===2){return feld(s)}s=Object.assign(neu(),s,{v:2,x:grenze(s.lv),gast:s.gast.slice(0,2),wann:[0,0]});if(s.lv>1&&!hat(s,'aushang'))s.bau.push('aushang');for(const k in s.n)if(s.n[k]>12&&KRAUT[k]){s.geld+=erloes(k,s.n[k]-12);s.n[k]=12}while(menge(s)>platz(s)-10)s.tr++;for(const k in WARE)if(kann(s,k))s.kennt[k]=1;return feld(s)};
 // Früher kamen Beete in Dreierblöcken
-function feld(s){if(!s.ort||s.beetN==null||s.bau.includes('b2'))s.beetN=3+3*['b2','b3','b4'].filter(b=>hat(s,b)||imBau(s,b)).length;const w=q=>q!=='b2'&&q!=='b3'&&q!=='b4';s.bau=s.bau.filter(w);s.werk=s.werk.filter(q=>w(q.id));while(s.beet.length<MAXB)s.beet.push(null);s.ort=s.ort||{};s.deko=(s.deko||[]).filter(d=>DEKO.some(q=>q.id===d.k));s.land=s.land||[];s.rod=s.rod||null;return s}
+function feld(s){if(!s.ort||s.beetN==null||s.bau.includes('b2'))s.beetN=3+3*['b2','b3','b4'].filter(b=>hat(s,b)||imBau(s,b)).length;const w=q=>q!=='b2'&&q!=='b3'&&q!=='b4';s.bau=s.bau.filter(w);s.werk=s.werk.filter(q=>w(q.id));while(s.beet.length<MAXB)s.beet.push(null);s.ort=s.ort||{};s.deko=(s.deko||[]).filter(d=>DEKO.some(q=>q.id===d.k));s.land=s.land||[];s.rod=s.rod||null;s.x=Math.max(s.x,grenze(s.lv));return s}
 // Beete kauft man einzeln und legt sie selbst an
 const MAXB=30,beete=s=>s.beetN,beetMax=(s,lv=s.lv)=>lv<2?3:Math.min(MAXB,6+Math.floor((lv-2)*1.6)),beetPreis=s=>Math.round(12*Math.pow(1.27,s.beetN-3));
 // Land: ringsum ist alles zugewachsen. Stück für Stück wird es frei, immer eins nach dem anderen.
@@ -67,11 +67,11 @@ const wunsch=(s,Z)=>{const L=Object.keys(WARE).filter(k=>!['schleim','ei'].inclu
  // Ein neues Rezept wird gleich beim nächsten Gast verlangt, einzeln
  for(const k of L)if(!s.kennt[k]){s.kennt[k]=1;s.letzt=k;return{[k]:1}}
  // Das Neueste wird am liebsten bestellt, aber nicht zweimal nacheinander von allen
- const schon=s.gast.filter(Boolean).flatMap(g=>Object.keys(g.w)),w={},arten=s.lv<3?1:s.lv<7?1+(Z()<.45):1+(Z()*2.6|0);for(let i=0;i<arten;i++){const g=L.filter(k=>!w[k]).map(k=>[k,(1+WARE[k].lv*.6)*(schon.includes(k)?.35:1)*(k===s.letzt?.5:1)]);if(!g.length)break;let r=Z()*g.reduce((a,b)=>a+b[1],0),k=g[g.length-1][0];for(const q of g)if((r-=q[1])<=0){k=q[0];break}w[k]=1+(Z()<(WARE[k].lv<s.lv-2?.55:.25))}s.letzt=Object.keys(w)[0];return w};
+ const schon=s.gast.filter(Boolean).flatMap(g=>Object.keys(g.w)),w={},arten=s.lv<5?1:1+(Z()<(s.lv<8?.3:.55));for(let i=0;i<arten;i++){const g=L.filter(k=>!w[k]).map(k=>[k,(1+WARE[k].lv*.6)*(schon.includes(k)?.35:1)*(k===s.letzt?.5:1)]);if(!g.length)break;let r=Z()*g.reduce((a,b)=>a+b[1],0),k=g[g.length-1][0];for(const q of g)if((r-=q[1])<=0){k=q[0];break}w[k]=1+(Z()<(WARE[k].lv<s.lv-2?.55:.25))}s.letzt=Object.keys(w)[0];return w};
 const lohn=(w,s)=>{let m=0,x=2,a=0;for(const k in w){m+=WARE[k].m*w[k];x+=WARE[k].x*w[k];a++}return{m:Math.round(m*(1+.12*a)*(1+trink(s)/100)),x}};
 // Aushang: jeder Zettel ist eine Bestellung, auch für Kräuter und Zutaten. Weggeworfene und gelieferte kommen nach einer Weile neu.
-const WER=['bauer','frau','zwerg','ritter','troll','geist','koenig'],zettel=s=>3+(s.lv>=4)+(s.lv>=7)+hat(s,'turm');
-const auftrag=(s,Z)=>{const T=Object.keys(WARE).filter(k=>kann(s,k)),R=Object.keys(KRAUT).filter(k=>s.lv>=KRAUT[k].lv),w={},n=1+(Z()*(s.lv<4?1.7:s.lv<7?2.4:3)|0);for(let i=0;i<n;i++){const kr=Z()<(i?.4:.22),L=(kr?R:T).filter(k=>!w[k]);if(!L.length)continue;const k=L[Math.min(L.length-1,L.length*Math.pow(Z(),.75)|0)];w[k]=kr?3+(Z()*(3+Math.min(5,s.lv*.6))|0):1+(Z()*(WARE[k].lv<s.lv-3?3:WARE[k].lv<s.lv?2:1.3)|0)}return{a:WER[Z()*WER.length|0],w}};
+const WER=['bauer','frau','zwerg','ritter','troll','geist','koenig'],zettel=s=>2+(s.lv>=5)+(s.lv>=8)+hat(s,'turm');
+const auftrag=(s,Z)=>{const T=Object.keys(WARE).filter(k=>kann(s,k)),R=Object.keys(KRAUT).filter(k=>s.lv>=KRAUT[k].lv),w={},n=1+(Z()*(s.lv<5?1:s.lv<8?1.8:2.7)|0);for(let i=0;i<n;i++){const kr=Z()<(i?.4:.22),L=(kr?R:T).filter(k=>!w[k]);if(!L.length)continue;const k=L[Math.min(L.length-1,L.length*Math.pow(Z(),.75)|0)];w[k]=kr?3+(Z()*(3+Math.min(5,s.lv*.6))|0):1+(Z()*(WARE[k].lv<s.lv-3?3:WARE[k].lv<s.lv?2:1.3)|0)}return{a:WER[Z()*WER.length|0],w}};
 const zahlt=(w,s)=>{let m=0,a=0;for(const k in w){m+=w[k]*(KRAUT[k]?KRAUT[k].v*4:WARE[k].m*1.1);a++}m=Math.round(m*(1+.1*a)*(1+trink(s)/100));return{m:Math.max(3,m),x:Math.max(2,Math.round(m*.2))}};
 // Was fehlt noch für alle Wünsche? Läuft die Ketten hinunter bis zum Kraut.
 const fehlt=s=>{const v={...s.n},o={};for(const w of['kessel','ofen']){for(const q of s[w].q)v[q.k]=(v[q.k]||0)+1;for(const k of s[w].f)v[k]=(v[k]||0)+1}for(const k in s.tier)if(s.tier[k]){const q=k.startsWith('frosch')?'schleim':'ei';v[q]=(v[q]||0)+1}for(const b of s.beet)if(b)v[b.k]=(v[b.k]||0)+2;
