@@ -46,7 +46,7 @@ const BAU={
 const STUFE=[null,{n:'Hütte',kopf:2,will:['fisch'],auf:[6,30]},{n:'Fachwerkhaus',kopf:5,will:['fisch','brot'],auf:[12,90]},{n:'Kaufmannshaus',kopf:12,will:['fisch','brot','stoff','wein'],auf:[20,260]},{n:'Palast',kopf:25,will:['fisch','brot','stoff','wein']}];
 // Das große Ziel: der zerstörte Leuchtturm. Jeder Abschnitt braucht Leute und bringt den nächsten Ausbau der Häuser
 const TURM=[null,{n:'Fundament',leute:10,kost:[16,50]},{n:'Mauern',leute:30,kost:[45,200]},{n:'Haube',leute:80,kost:[80,500]},{n:'Licht',leute:180,kost:[90,1000]}];
-const PREIS={fisch:9,brot:7,stoff:10,wein:11},WAREN=['fisch','korn','brot','wolle','stoff','wein'],REISE=[10,50],SCHIFF=[12,110],LADUNG=8,FAHRT=9,TAKT=20,TRAG=3;
+const PREIS={fisch:9,brot:7,stoff:10,wein:11},WAREN=['fisch','korn','brot','wolle','stoff','wein'],REISE=[10,50],SCHIFF=[12,110],LADUNG=10,FAHRT=9,TAKT=20,TRAG=3;
 const MACHT={};for(const k in BAU)if(BAU[k].gibt)MACHT[BAU[k].gibt]=k;
 const leer=()=>Object.fromEntries(WAREN.map(w=>[w,0]));
 const neu=()=>({v:3,t:0,holz:14,gold:90,nr:1,a:0,turm:0,inseln:INSELN.map((_,i)=>({da:i===0,vorrat:leer(),b:[]})),schiffe:[{ph:'hafen',i:0,p:0,l:0}],reise:[],fl:{},flt:0,strand:22,gut:0,fest:0});
@@ -142,10 +142,10 @@ function kette(s,w){if(w==='haus')return['haus',...(s.turm?['beet','linde','brun
  if(i&&s.inseln[i].da){const m=[1,2].filter(q=>s.inseln[q].da).length,n=s.schiffe.length;l.push({k:'schiff',i,n,r:Math.floor(n*LADUNG/(2*FAHRT+4.5)*TAKT/m+.25)})}if(B.nimmt)l.push(bau(ende,0));return l}
 const reicht=(s,w)=>Math.min(...kette(s,w).map(g=>g.r));
 const engpass=(s,w)=>{if(w==='haus')return kette(s,w)[0];const l=kette(s,w),n=bedarf(s,w);return l.find(g=>g.r!=null&&g.r<n)||(l[0].r==null?l[0]:null)};
-// Baumenü: vier Rubriken. ab: so weit muss der Leuchtturm sein. Neues reiht sich hier ein
-const RUBRIK=[{id:'wohnen',n:'Wohnen',k:['haus','beet','linde','brunnen']},{id:'roh',n:'Rohstoffe',k:['holz','fischer','korn']},{id:'hand',n:'Handwerk',k:['baecker','weber']},{id:'see',n:'Übersee',k:['schaf','wein','schiff']}],AB={beet:1,linde:1,brunnen:1,korn:1,baecker:1,weber:2,schaf:2,wein:2,schiff:2};
-const rubrik=k=>RUBRIK.find(r=>r.k.includes(k)).id;
-function kacheln(s,id){return RUBRIK.find(r=>r.id===id).k.map(k=>{const zu=s.turm<(AB[k]||0),i=Math.max(0,INSELN.findIndex(q=>q.bau.includes(k)));if(k==='schiff')return{k,i:0,zu,n:s.schiffe.length,voll:s.schiffe.length>=4};if(i&&!s.inseln[i].da)return{k,i,zu,n:0,reise:s.reise.includes(i)||s.schiffe.some(c=>c.neu===i)?2:1};return{k,i,zu,n:alle(s,k).length}})}
+// Baumenü: je Thema (Haus, Holz oder eine Ware) die ganze Kette, vom Rohstoff bis zum fertigen Stück
+const kacheln=(s,w)=>kette(s,w).map(g=>g.k==='schiff'?{k:g.k,i:0,n:s.schiffe.length,voll:s.schiffe.length>=4}:{k:g.k,i:g.i,n:g.n,reise:g.reise||0});
+// Zu welchem Thema ein Gebäude gehört
+const wofuer=k=>k==='haus'||BAU[k].schmuck?'haus':['holz','fisch','brot','stoff','wein'].find(w=>MACHT[w]===k||BAU[MACHT[w]].nimmt===BAU[k].gibt);
 // Was als Nächstes hilft: w der Grund (haus, holz oder eine Ware), k das Gebäude dafür
 const mangel=s=>themen(s).slice(2).find(w=>reicht(s,w)<bedarf(s,w))||null;
 function soll(s){const A=auftrag(s),w=A&&A.w||mangel(s)||dran(s),g=w==='haus'||w==='holz'?null:engpass(s,w)||kette(s,w)[0];return{w,k:g?g.k:w}}
@@ -203,5 +203,5 @@ function schritt(s,dt,ev){s.t+=dt;ev=ev||[];if(!s.fl){s.fl={};s.flt=0}s.flt+=dt;
  const A=auftrag(s);if(A){const[a,b]=A.zahl(s);if(a>=b){s.a++;s.holz+=A.lohn[0];s.gold+=A.lohn[1];ev.push({e:'erfuellt',a:A})}}
  if(!s.fest&&s.turm>=4){s.fest=1;ev.push({e:'fest'})}return ev}
 const fische=s=>{if(!s.gut)return null;const g=s.gut,n=g.art==='holz'?4:18;s[g.art]+=n;s.gut=0;s.strand=24;return{art:g.art,n}};
-root.Kern={Z,G,O,LUFT,tief,INSELN,BAU,STUFE,TURM,AUF,WAREN,MACHT,PREIS,REISE,SCHIFF,NETT,rausch,ufer,zelle,ort,belegt:D,ordne,steht,neu,laenge,darf,guete,felder,wasWo,rast,vorschlag,fang,setze,versetze,pruefe,hat,bereit,steige,turmBereit,baueTurm,leute,hoechste,reise,kaufeSchiff,alle,bedarf,ertrag,fluss,RUBRIK,AB,rubrik,kacheln,mangel,soll,MAXLAGER,winkel,kette,reicht,engpass,themen,dran,auftrag,schritt,fische};
+root.Kern={Z,G,O,LUFT,tief,INSELN,BAU,STUFE,TURM,AUF,WAREN,MACHT,PREIS,REISE,SCHIFF,NETT,rausch,ufer,zelle,ort,belegt:D,ordne,steht,neu,laenge,darf,guete,felder,wasWo,rast,vorschlag,fang,setze,versetze,pruefe,hat,bereit,steige,turmBereit,baueTurm,leute,hoechste,reise,kaufeSchiff,alle,bedarf,ertrag,fluss,kacheln,wofuer,mangel,soll,MAXLAGER,winkel,kette,reicht,engpass,themen,dran,auftrag,schritt,fische};
 })(typeof window==='undefined'?globalThis:window);
