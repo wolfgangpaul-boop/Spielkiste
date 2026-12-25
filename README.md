@@ -76,7 +76,7 @@ Der Finger malt einen Stollen durchs Gestein, der Goblintrupp gräbt ihn. `bergw
 
 
 ## Zwei Burgen (`games/armeen.html`, Probe, nirgends verlinkt)
-Halten sammelt Soldaten, Loslassen schickt sie los: Speer schlägt Reiter, Reiter schlägt Bogen, Bogen schlägt Speer. `armeen-kern.js` rechnet (Werte in `W`, Schlachten in `SCHLACHT`, läuft auch in Node), `armeen-modelle.js` baut die Figuren, `armeen.js` zeigt und steuert. Musik und Geräusche sind von der Igelschleuder geliehen.
+Halten sammelt Soldaten, Loslassen schickt sie los: Speer schlägt Reiter, Reiter schlägt Bogen, Bogen schlägt Speer. Truppen kosten Gold, passend besiegte Gegner bringen welches zurück. Läuft immer quer: Hochkant dreht sich die ganze Seite. `armeen-kern.js` rechnet (Werte in `W`, Schlachten in `SCHLACHT`, läuft auch in Node), `armeen-modelle.js` baut die Figuren, `armeen.js` zeigt und steuert. Musik und Geräusche sind von der Igelschleuder geliehen.
 
 ## Inselkontor (`games/inselkontor.html`, Probe, nirgends verlinkt)
 Aufbauspiel mit drei Inseln: Holz, Fisch, Brot, Stoff und Wein, die Häuser steigen auf, wenn ihre Wünsche erfüllt sind. `inselkontor-kern.js` rechnet (Inselkarten in `INSELN`, Gebäude und Preise in `BAU`, Stufen in `STUFE`, läuft auch in Node), `inselkontor-modelle.js` baut Häuser, Waren und Schiff, `inselkontor-welt.js` zeichnet, `inselkontor.js` steuert die Bedienung. `#test` öffnet Testhaken und speichert nichts. Musik ist von Limoburg geliehen, Geräusche kommen aus mehreren Spielen.

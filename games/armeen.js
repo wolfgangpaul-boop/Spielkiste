@@ -32,7 +32,7 @@ const hemi=new T.HemisphereLight(0xe4efff,0x93a27a,1.55),so=new T.DirectionalLig
 {// Bäume, Büsche, Steine am Rand
  const baum=legen([teil(zyl(.35,.5,1.8,7),0x7a4a26,[0,.9,0]),teil(kugel(1.7,9,7),0x3f9a3c,[0,3.1,0],null,[1,1.05,1]),teil(kugel(1.2,9,7),0x58b548,[-.5,4.3,.3])]),tanne=legen([teil(zyl(.3,.4,1.2,6),0x7a4a26,[0,.6,0]),teil(kegel(1.8,2.6,8),0x2e7d46,[0,2.2,0]),teil(kegel(1.35,2.3,8),0x3a9150,[0,3.7,0]),teil(kegel(.85,1.8,8),0x4aa55c,[0,5.1,0])]),stein=legen([teil(new T.IcosahedronGeometry(1,0),0xa9aeb8,[0,.4,0],null,[1.2,.8,1]),teil(new T.IcosahedronGeometry(.6,0),0xbfc4cc,[1,.25,.5])]);
  const M=new T.Matrix4(),lege=(g,L)=>{const S=new Schar(sz,g,L.length);for(const[x,z,k]of L){M.makeRotationY(x*3).scale(new T.Vector3(k,k,k)).setPosition(x,0,z);S.setz(M)}S.fertig()};
- const B=[],N=[],S=[];for(let i=0;i<150;i++){const x=RD(-52,52),z=RD(-50,42);if(z>-11&&z<9.5||x<-6&&z>9&&z<34&&x>-40||Math.abs(x)>19&&Math.abs(z)<15)continue;(Z()<.5?B:N).push([x,z,RD(.8,1.35)])}for(let i=0;i<16;i++)S.push([RD(-18,18),Z()<.5?RD(-9.5,-7.6):RD(7.6,9),RD(.4,.9)]);lege(baum,B);lege(tanne,N);lege(stein,S)}
+ const B=[],N=[],S=[];for(let i=0;i<150;i++){const x=RD(-52,52),z=RD(-50,42);if(z>-11&&z<9.5||z>9&&z<36&&Math.abs(x)<44||Math.abs(x)>19&&Math.abs(z)<15)continue;(Z()<.5?B:N).push([x,z,RD(.8,1.35)])}for(let i=0;i<16;i++)S.push([RD(-18,18),Z()<.5?RD(-9.5,-7.6):RD(7.6,9),RD(.4,.9)]);lege(baum,B);lege(tanne,N);lege(stein,S)}
 
 // ---------- Burgen aus einzelnen Steinen, die von oben herausbrechen ----------
 const V=new T.Vector3(),Q=new T.Quaternion(),E=new T.Euler(),S3=new T.Vector3(),M=new T.Matrix4(),STEIN=[0xe9d9b6,0xdcc79c,0xf3e6c8];
@@ -65,9 +65,9 @@ const pfeilG=lv=>legen([teil(zyl(.06,.06,1.7,5),lv>1?0x6a2a10:0x9b6330,[0,0,0],[
 // ---------- Kamera ----------
 let cw=1,ch=1,basis={d:80,sx:0,sy:0,g:.8,e:.8},wackel=0,nah=0,nahZ=0,fx=0,fz=0,FX=0,FZ=0;
 const richt=()=>V.set(-Math.sin(basis.g)*Math.cos(basis.e),Math.sin(basis.e),Math.cos(basis.g)*Math.cos(basis.e));
-function masse(){cw=innerWidth;ch=innerHeight;ren.setPixelRatio(Perf.dpr(2.5));ren.setSize(cw,ch,false);A.uni.uRes.value.set(cw,ch);A.uni.uPx.value=cw<700?1.35:2;const a=cw/ch,h=kl((a-.5)/1);basis.g=mix(1.03,.2,h);basis.e=mix(.84,.55,h);
+function masse(){const qu=innerHeight>innerWidth,bs=document.body;cw=qu?innerHeight:innerWidth;ch=qu?innerWidth:innerHeight;bs.classList.toggle('dreh',qu);bs.classList.toggle('flach',ch<352);bs.style.width=cw+'px';bs.style.height=ch+'px';bs.style.transform=qu?`translateX(${ch}px) rotate(90deg)`:'';ren.setPixelRatio(Perf.dpr(2.5));ren.setSize(cw,ch,false);A.uni.uRes.value.set(cw,ch);A.uni.uPx.value=ch<500?1.35:2;basis.g=.2;basis.e=.56;
  // So nah heran, dass beide Tore und der Sammelplatz zwischen Kopf und Knöpfen liegen
- const oben=1-2*(86/ch),unten=-1+2*((ch<620?176:204)/ch);let lo=20,hi=260;const P=[];for(const s of[-1,1])for(const z of[-5.5,5.5])for(const y of[0,s>0?8:2])P.push([s*(K.TOR+(s>0?2:-1.5)),y,z]);
+ const oben=1-2*(56/ch),unten=-1+2*(Math.min(92,ch*.24)/ch);let lo=20,hi=260;const P=[];for(const s of[-1,1])for(const z of[-5.5,5.5])for(const y of[0,5])P.push([s*(K.TOR+1),y,z]);
  const test=d=>{setz(0,0,d,0,0,0);let x0=9,x1=-9,y0=9,y1=-9;for(const p of P){V.set(...p).project(cam);x0=Math.min(x0,V.x);x1=Math.max(x1,V.x);y0=Math.min(y0,V.y);y1=Math.max(y1,V.y)}return[x0,x1,y0,y1]};
  for(let i=0;i<24;i++){const m=(lo+hi)/2,[x0,x1,y0,y1]=test(m);x1-x0>1.92||y1-y0>oben-unten?lo=m:hi=m}basis.d=hi;const[x0,x1,y0,y1]=test(hi);basis.sx=-(x0+x1)/2;basis.sy=(oben+unten)/2-(y0+y1)/2}
 function setz(x,z,d,sx,sy,w){cam.aspect=cw/ch;cam.near=d*.25;cam.far=d+240;const r=richt(),wx=w?RD(-w,w):0,wy=w?RD(-w,w):0;cam.position.set(x+r.x*d+wx,r.y*d+wy,z+r.z*d);cam.lookAt(x+wx,wy,z);cam.updateProjectionMatrix();cam.projectionMatrix.elements[8]-=sx;cam.projectionMatrix.elements[9]-=sy;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.updateMatrixWorld()}
@@ -83,7 +83,7 @@ function bild(a,t,lv,opfer){const key=[a,t,lv,opfer].join();if(bilder[key])retur
 
 // ---------- Schlacht ----------
 let g=null,burg=[],F={},pf=[],leichen=[],zeit=1,zeitZ=1,starr=0,lupe=0,acc=0,ph='start',phT=0,kinoP=-9,echt=0,jubel=-1,hinweis=0,totR=[];
-const tr=[...document.querySelectorAll('.tr')],kommt=$('kommt'),vr=$('vorrat');for(let i=0;i<K.VOLL;i++)vr.append(document.createElement('i'));
+const tr=[...document.querySelectorAll('.tr')],kommt=$('kommt'),vr=$('gold');for(let i=0;i<K.VOLL;i++)vr.append(document.createElement('i'));
 function neu(){for(const b of burg)b.weg();burg=[new Burg(0),new Burg(1)];for(const k in F)F[k].weg();F={};pf.forEach(p=>p.weg());leichen=[];g=new K.Spiel(s.nr,s.lv,ev);if(s.pech){g.S={...g.S,r:g.S.r*Math.pow(.92,Math.min(4,s.pech))};g.burg[0].max=g.burg[0].hp+=5*Math.min(4,s.pech)}
  for(const t of[0,1])for(const a of[0,1,2])F[t+''+a]=new Schar(sz,A.figur(a,t,g.lv[t][a]),80,{fig:1});pf=[0,1].map(t=>new Schar(sz,pfeilG(g.lv[t][2]),60,{ohneE:1}));
  tr.forEach((b,a)=>b.firstChild.src=bild(a,0,s.lv[a],1));hinweis=s.nr===1?99:s.nr===2||s.pech?3:0;zeit=zeitZ=1;lupe=starr=acc=0;jubel=-1;nahZ=0;phT=0;balken();document.body.classList.remove('kino')}
@@ -97,17 +97,19 @@ function ev(e,o){
  else if(e==='treff'){o.u.v&&(o.u.v.hit=1);if(o.von.a!==2)klirr(1);else ton('holz',.3,1.4,.07);if(Z()<.5)funken(o.u.x,2.4,o.u.z,2)}
  else if(e==='tot'){const u=o.u,r=o.von.s?-1:1,w=v(u),k=o.wucht;leichen.push({s:u.s,a:u.a,x:u.x,y:.3,z:u.z,vx:r*RD(4,10)*k,vy:RD(8,15)*k*(u.a===1?.75:1),vz:RD(-6,6)*k,rot:w.rot,r:0,q:0,wr:RD(5,11)*-r*(w.rot>1?-1:1),wq:RD(-4,4),t:0,ph:w.ph});if(leichen.length>70)leichen.shift();
   ton('holz-bruch',.5,1.1,.06);klirr(1.4);staub(u.x,.6,u.z,.7,3,2.6);funken(u.x,2.5,u.z,4);wackel=Math.max(wackel,.16);totR.push(echt);totR=totR.filter(t=>echt-t<.45);if(totR.length===4){rumms(.9,70,.7);wackel=.5;starr=Math.max(starr,.05)}}
+ else if(e==='gold'){const p=pr(o.x,2.5,o.z),f=$('fuss'),m=document.createElement('i');m.className='mu flug';document.body.append(m);const zx=f.offsetLeft+vr.offsetLeft+vr.offsetWidth*Math.min(.95,g.gold/K.VOLL)-10,zy=f.offsetTop+vr.offsetTop+4,w=()=>{m.remove();klang(1047,.09,.12,'sine');klang(1568,.05,.1,'sine',0,.05)};if(m.animate)m.animate([{transform:`translate(${p[0]}px,${p[1]}px) scale(.4)`},{transform:`translate(${p[0]}px,${p[1]-46}px) scale(1.5)`,offset:.35,easing:'ease-in'},{transform:`translate(${zx}px,${zy}px)`}],{duration:620}).onfinish=w;else w()}
  else if(e==='prall'){rumms(1,62,.9);ton('knall',.7,.8,.2);funken(o.x,2.5,o.z,26);staub(o.x,.5,o.z,1.2,10,5);starr=.09;wackel=.65;brumm([30,20,50]);
   // Große Treffer in Zeitlupe, aber nicht dauernd, sonst nervt es
   if(!ruhig&&!o.s&&o.n>=5&&o.g>=4&&echt-kinoP>11){kinoP=echt;lupe=1.15;FX=o.x;FZ=0;fx=o.x;fz=0;nahZ=.72}}
  else if(e==='tor'){const b=burg[o.s];b.stand(o.rest);b.wackel=1;staub(b.d*K.TOR,1.5,o.u.z*.5,1.3,5,4);ton('stein-bruch',.9,o.s?.95:.75,.06);rumms(.8,o.s?60:48,.6);wackel=Math.max(wackel,.38);brumm(o.s?15:[25,25,25]);balken();if(!o.s)blitz('#e0402c',.22)}
  else if(e==='ende'){ph='fall';phT=0;const b=burg[1-o.s];b.aus=1;FX=fx=b.d*(K.TOR-2);FZ=fz=0;nahZ=.42;lupe=2.1;starr=.16;wackel=1.3;blitz('#fff',.8);jubel=o.s;rumms(1,42,2);ton('knall',1,.6,0);setTimeout(()=>{ton('stein-bruch',1,.6,0);zul.r=0;rumms(1,38,1.8)},380);brumm([60,40,120]);for(let i=0;i<16;i++)staub(b.d*RD(K.TOR,K.TOR+9),RD(1,8),RD(-8,8),1.5,2,7);funken(b.d*K.TOR,5,0,50);document.body.classList.add('kino');loslassen();kommt.hidden=true;hopp(-1)}}
 function blitz(f,a){const b=$('blitz');b.style.background=f;if(b.animate&&!ruhig)b.animate([{opacity:a},{opacity:0}],{duration:320,easing:'ease-out'})}
+function leer(){vr.classList.remove('leer');void vr.offsetWidth;vr.classList.add('leer');klang(140,.14,.12,'square',90)}
 const hopp=a=>tr.forEach((b,i)=>b.classList.toggle('hopp',i===a));
 
 // ---------- Bedienung: halten sammelt, loslassen stürmt ----------
 let finger=null;
-function druck(a,id){if(ph!=='kampf'||finger)return;finger={a,id};g.halte(0,a);tr[a].classList.add('an');hopp(-1);auspacken();brumm(12)}
+function druck(a,id){if(ph!=='kampf'||finger)return;if(g.gold<K.PREIS[a]){leer();return}finger={a,id};g.halte(0,a);tr[a].classList.add('an');hopp(-1);auspacken();brumm(12)}
 function loslassen(){if(!finger)return;tr[finger.a].classList.remove('an');finger=null;if(g)g.los(0)}
 tr.forEach((b,a)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}druck(a,e.pointerId)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>{if(finger&&finger.id===e.pointerId)loslassen()})});
 addEventListener('keydown',e=>{const a='123'.indexOf(e.key);if(a>=0&&!e.repeat)druck(a,'k'+a)});addEventListener('keyup',e=>{const a='123'.indexOf(e.key);if(finger&&finger.id==='k'+a)loslassen()});addEventListener('blur',loslassen);document.addEventListener('visibilitychange',()=>{if(document.hidden)loslassen()});
@@ -138,8 +140,9 @@ function schritt(dr){echt+=dr;starr=Math.max(0,starr-dr);if(lupe>0){lupe-=dr;if(
  for(const b of burg)b.lauf(dt);figuren(dt,acc/K.DT);teilchen(dt);
  if(ph==='kampf'){// Hufe und Schritte
   hufT-=dt;if(hufT<0){hufT=.13;const r=g.U.some(u=>u.a===1&&u.lauf>.2&&!u.sam);if(r){const k=kn();if(k)klang(RD(85,115),.1,.07,'sine',50)}}
-  const n=Math.floor(g.vorrat);if(vr.n!==n){vr.n=n;[...vr.children].forEach((e,i)=>e.className=i<n?'da':'')}
-  if(!kommt.hidden){if(echt>kommt.bis)kommt.hidden=true;else{const p=pr(K.PLATZ-1,6.2,0);kommt.style.transform=`translate(${kl(p[0],54,cw-54)}px,${Math.max(p[1],200)}px)`}}}
+  const n=Math.floor(g.gold+1e-6);if(vr.n!==n){vr.n=n;[...vr.children].forEach((e,i)=>e.className=i<n?'da':'');tr.forEach((b,a)=>b.classList.toggle('arm',n<K.PREIS[a]&&!(finger&&finger.a===a)))}
+  if(finger&&!finger.leer&&n<K.PREIS[finger.a]){finger.leer=1;leer()}
+  if(!kommt.hidden){if(echt>kommt.bis)kommt.hidden=true;else{const p=pr(K.PLATZ-1,5.6,0);kommt.style.transform=`translate(${kl(p[0],54,cw-70)}px,${Math.max(p[1],150)}px)`}}}
  if(ph==='fall'){phT+=dr;if(phT>1.9)nahZ=.12;if(phT>3.3)schluss()}
  kamera(dr);ren.render(sz,cam)}
 let vor=0;function bildlauf(z){requestAnimationFrame(bildlauf);const d=Math.min(.05,(z-vor)/1e3||0);vor=z;if(document.hidden||window.__halt)return;schritt(d)}
