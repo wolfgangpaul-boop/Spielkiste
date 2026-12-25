@@ -128,7 +128,7 @@ function bildG(key,geo,y,w,rot,rand=4){if(bilder[key])return bilder[key];const b
 // ---------- Schlacht ----------
 let akt=s.nr,g=null,burg=[],F={},pf=[],leichen=[],zeit=1,zeitZ=1,starr=0,lupe=0,acc=0,ph='start',phT=0,kinoP=-9,echt=0,jubel=-1,hinweis=0,totR=[];
 const tr=[...document.querySelectorAll('.tr')],kommt=$('kommt'),vr=$('gold');for(let i=0;i<K.VOLL;i++)vr.append(document.createElement('i'));
-function neu(){for(const b of burg)b.weg();for(const k in F)F[k].weg();F={};pf.forEach(p=>p.weg());leichen=[];TB.length=0;g=null;g=new K.Spiel(akt,[...s.lv,...s.fo],ev);landschaft();burg=[new Burg(0,s.fo[2]>7?3:s.fo[2]>3?2:1),new Burg(1,g.gr)];if(s.pech&&akt===s.nr){const h=Math.min(akt>K.KARTEN.length?2:3,s.pech);g.S={...g.S,r:g.S.r*Math.pow(.93,h)};g.burg[0].max=g.burg[0].hp+=5*h}
+function neu(){for(const b of burg)b.weg();for(const k in F)F[k].weg();F={};pf.forEach(p=>p.weg());leichen=[];TB.length=0;g=null;g=new K.Spiel(akt,[...s.lv,...s.fo],ev);landschaft();burg=[new Burg(0,s.fo[2]>7?3:s.fo[2]>3?2:1),new Burg(1,g.gr)];if(s.pech&&akt===s.nr){const h=Math.min(akt>K.KARTEN.length?5:3,s.pech);g.S={...g.S,r:g.S.r*Math.pow(.93,h)};g.burg[0].max=g.burg[0].hp+=5*h}
  for(const t of[0,1])for(const a of[0,1,2])F[t+''+a]=new Schar(sz,A.figur(a,t,g.lv[t][a]),80,{fig:1});pf=[0,1].map(t=>new Schar(sz,pfeilG(A.vis(g.lv[t][2])),60,{ohneE:1}));
  tr.forEach((b,a)=>b.firstChild.src=bild(a,0,A.vis(s.lv[a]),1));hinweis=akt===1?99:akt===2||s.pech?3:0;zeit=zeitZ=1;lupe=starr=acc=0;jubel=-1;nahZ=0;phT=0;balken();plaetze();masse();document.body.classList.remove('kino')}
 function balken(){[...document.querySelectorAll('.bk')].forEach((b,i)=>{const q=Math.max(0,g.burg[i].hp/g.burg[i].max);for(const e of b.children)e.style.transform=`scaleX(${q})`})}
@@ -168,6 +168,8 @@ function plaetzeStellen(){const da=[];g.plaetze.forEach((p,i)=>{const b=bps[i],u
   b.hidden=st===3||ph!=='kampf'||!L.lehre.darfBau();if(b.hidden)return;const[x,z]=wo(p.x,p.z),q=u?(oben(p)?pr(x,(u.art?4.4:A.TURMH[u.lv-1]+4.2),z):pr(x,0,z+2.6)):pr(x,0,z);if(u&&oben(p))q[1]=Math.max(q[1]-30,84);q[1]=Math.min(q[1],ch-36);da.push([b,q,i]);b.classList.toggle('arm',g.gold<(u?K.TURM[u.art].preis:4));b.classList.toggle('hopp',i===0&&menue<0&&(L.lehre.schritt<0?!s.bau&&g.t>1:L.lehre.schritt===3||L.lehre.schritt===4));});
   // Nahe Knöpfe rücken auseinander, damit der Daumen immer nur einen trifft
   for(let n=0;n<6;n++)for(let i=0;i<da.length;i++)for(let j=i+1;j<da.length;j++){const a=da[i][1],b=da[j][1],x=60-Math.abs(a[0]-b[0]),y=62-Math.abs(a[1]-b[1]);if(x<=0||y<=0)continue;const k=x<y?0:1,d=(k?y:x)/2*(a[k]<=b[k]?-1:1);a[k]+=d;b[k]-=d}
+  // Unter den Truppenknöpfen und dem Goldbalken liegt nie ein Bauplatz: Er weicht nach links oder oben aus, wohin es näher ist
+  if(da.length){let x=0,y=0;for(let e=vr;e&&e!==document.body;e=e.offsetParent)y+=e.offsetTop;for(let e=tr[0];e&&e!==document.body;e=e.offsetParent)x+=e.offsetLeft;x=Math.min(x,cw)-32;y-=32;for(const[,q]of da)if(q[0]>x&&q[1]>y){if(q[0]-x<q[1]-y)q[0]=x;else q[1]=y}}
   for(const[b,q,i]of da){b.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`;if(menue===i)bau.style.transform=`translate(${kl(q[0]-96,10,cw-202)}px,${Math.max(q[1]-146,64)}px)`}
   if(menue>=0)tb.forEach((t,a)=>t.classList.toggle('arm',g.gold<K.TURM[a].preis))}
 $('cv').addEventListener('pointerdown',zu);

@@ -24,7 +24,7 @@ const KARTEN=[
  {name:'wueste3',titel:'Sonnenburg',welt:'wueste',gr:3,P:[[-33,14],[-23,14],[-23,-2],[-13,-2],[-13,-14],[0,-14],[0,8],[12,8],[12,-12],[33,-12]],eck:1,meine:4,seine:[[0,1],[1,1],[0,0],[1,0]]},
  {name:'vulkan1',titel:'Aschefeld',welt:'vulkan',gr:2,P:[[-29,-9],[-19,-9],[-13,12],[-4,12],[2,-6],[10,-6],[15,-14],[29,-14]],eck:0,meine:3,seine:[[1,1],[0,1],[0,0]]},
  {name:'vulkan2',titel:'Glutpass',welt:'vulkan',gr:2,P:[[-29,13],[-20,13],[-20,-11],[-7,-11],[-7,12],[5,12],[5,-10],[29,-10]],eck:1,meine:4,seine:[[0,1],[1,1],[1,0]]},
- {name:'vulkan3',titel:'Feuerburg',welt:'vulkan',gr:3,P:[[-33,-6],[-25,-6],[-19,14],[-10,14],[-4,-13],[6,-13],[11,2],[17,2],[22,-14],[33,-14]],eck:0,meine:4,seine:[[0,1],[1,1],[0,1],[1,0]]}];
+ {name:'vulkan3',titel:'Feuerburg',welt:'vulkan',gr:3,P:[[-33,-6],[-25,-6],[-19,14],[-10,14],[-4,-13],[6,-13],[11,2],[17,2],[22,-14],[33,-14]],eck:0,meine:4,seine:[[0,1],[1,1],[0,0],[1,0]]}];
 // Lieblingstruppe des Gegners je Karte (-1 keine): Er schickt sie oft und hat sie eine Stufe besser ausgerüstet. Wer dagegen ausbaut, kommt weiter
 [-1,-1,1,2,0,1,2,0,1,0,2,1,2,1,0].forEach((a,i)=>KARTEN[i].lieb=a);
 // ---------- Feldzug: Nach den festen Karten kommt für jede Schlacht eine neue, immer dieselbe zur selben Nummer. Jede fünfte ist eine Festung ----------
@@ -65,10 +65,10 @@ const zeitZiel=nr=>70+15*karteVon(nr).gr+(festung(nr)?20:0),sterne=(burg,t,nr)=>
 // Was die nächste Stufe bringt, aus denselben Formeln wie das Spiel: [Zeichen, Zuwachs in Prozent, Summe ab Stufe 1]
 const FORMEL=[stark,stark,stark,turmStark,goldStark,burgStark],ZEICHEN=['kraft','kraft','kraft','kraft','gold','herz'],wirkung=(i,l)=>({z:ZEICHEN[i],plus:Math.round((FORMEL[i](2)-1)*100),summe:Math.round((FORMEL[i](l)-1)*100)});
 // Schlachten: hp = Soldaten, die durchkommen müssen; r = wie schnell der Gegner sammelt; n = Truppgröße; p = Pause; klug = wie oft er passend
-// kontert; dop = wie oft gleich ein zweiter Trupp folgt; lv/turm = seine Ausrüstung; bau = alle so viele Sekunden ein Turm, tmax = höchste Turmstufe
-const schlacht=nr=>{const n=nr,F=KARTEN.length,q=Math.min(1,(n-1)/11),x=Math.max(0,n-F),k=karteVon(n),st=1+LV(n);return{hp:Math.min(60,Math.round(18+16*q+x*.6+(k.festung?6:0))),ich:28,r:Math.min(1.1,.7+.1*q+x*.004),n:[3+3*q,5+3.5*q],p:[2-.2*q,2.8-.3*q],klug:Math.min(.6,.4*q+x*.01),dop:.26*q,lieb:k.lieb,
- lv:[0,1,2].map(i=>Math.max(1,Math.floor(st+(i+n)%3*.33+(i===k.lieb?.8:0)))),turm:Math.max(1,Math.floor(st-.3)),bau:n<3?0:Math.max(24,34-n),tmax:n<6?1:n<10?2:3,folge:[[1,0,2,1,2,0],[2,1,0]][n-1]}};
-const LV=n=>n<4?0:n<=15?(n-3)*.21:2.52+(n-15)*.09;
+// kontert (kleine Karten im Feldzug etwas langsamer, dort hat man weniger Gold und Bauplätze); dop = wie oft gleich ein zweiter Trupp folgt; lv/turm = seine Ausrüstung; bau = alle so viele Sekunden ein Turm, tmax = höchste Turmstufe
+const schlacht=nr=>{const n=nr,F=KARTEN.length,q=Math.min(1,(n-1)/11),x=Math.max(0,n-F),k=karteVon(n),st=1+LV(n);return{hp:Math.min(60,Math.round(18+16*q+x*.6+(k.festung?6:0))),ich:28,r:Math.min(1,.7+.1*q+x*.004)*(x&&k.gr<2?.88:1),n:[3+3*q,5+3.5*q],p:[2-.2*q,2.8-.3*q],klug:Math.min(.6,.4*q+x*.01),dop:.26*q,lieb:k.lieb,
+ lv:[0,1,2].map(i=>Math.max(1,Math.floor(st+(i+n)%3*.33+(i===k.lieb?n>F?.55:.8:0)))),turm:Math.max(1,Math.floor(st-.3)),bau:n<3?0:Math.max(24,34-n),tmax:n<6?1:n<10?2:3,folge:[[1,0,2,1,2,0],[2,1,0]][n-1]}};
+const LV=n=>n<4?0:n<=15?(n-3)*.21:2.52+(Math.min(n,55)-15)*.09+Math.max(0,n-55)*.012;// ab 55 ist das Lager voll ausgebaut, danach wächst der Gegner nur noch langsam
 // Welcher Ausbau hilft vor Schlacht nr am meisten? Verglichen wird mit der Ausrüstung des Gegners; letzt = Truppe, die beim letzten Mal durchkam
 const rat=(nr,f,letzt=-1)=>{const S=schlacht(nr),m=(S.lv[0]+S.lv[1]+S.lv[2])/3,P=[0,1,2].map(a=>{const e=schlaegt(a);return S.lv[e]-f[a]+(e===S.lieb?.6:0)+(e===letzt?1.2:0)});P.push(S.turm-f[3]-.1,m-f[4]-.5,m-f[5]-.4);let b=-1;P.forEach((p,i)=>{if(f[i]<HOECHST&&(b<0||p>P[b]))b=i});return b};
 class Spiel{
@@ -97,8 +97,8 @@ class Spiel{
   u.z0=u.z;this.U.push(u);this.ev('neu',u)}
  sammeln(s,f){const q=this.sam[s];if(q.a<0)return;if(q.hand){if(this.t>=q.bis)this.los(s);return}while(q.n<this.max(s,q.a)&&this.t>=q.nx&&(s||this.gold>=PREIS[q.a])){if(!s)this.gold-=PREIS[q.a];this.stell(s,q.a);q.nx=Math.max(q.nx,this.t-DT)+1/(W[q.a].rate*f*(1+.1*(this.lv[s][q.a]-1)))}}
  denke(){const k=this.ki,S=this.S,q=this.sam[1];
-  // Der Gegner baut auf freien Plätzen, danach baut er aus. Ein zerstörter Turm kommt erst mit der nächsten Runde wieder
-  if(S.bau&&this.t>=k.bt){k.bt=this.t+S.bau;const p=this.gplaetze.find(p=>!p.u||p.u.tot);if(p)p.u=this.turm(1,p.art,1,p.x,p.z);else{const u=this.gplaetze.map(p=>p.u).sort((a,b)=>a.lv-b.lv)[0];if(u&&u.lv<S.tmax)this.hoch(u)}}
+  // Der Gegner baut auf freien Plätzen, danach baut er aus. Ein zerstörter Turm kommt erst mit der nächsten Runde wieder, nach zwei Minuten gar nicht mehr
+  if(S.bau&&this.t>=k.bt&&this.t<120){k.bt=this.t+S.bau;const p=this.gplaetze.find(p=>!p.u||p.u.tot);if(p)p.u=this.turm(1,p.art,1,p.x,p.z);else{const u=this.gplaetze.map(p=>p.u).sort((a,b)=>a.lv-b.lv)[0];if(u&&u.lv<S.tmax)this.hoch(u)}}
  if(q.a>=0){if(q.n>=k.ziel){k.halt-=DT;if(k.halt<=0){this.los(1);k.t=this.t+(k.dop?.15:this.rd(S.p[0],S.p[1]))}}return}
   if(this.t<k.t)return;let a;const f=S.folge;if(f&&k.i<f.length)a=f[k.i];
   else if(S.lieb>=0&&this.Z()<.42&&k.letzt!==S.lieb)a=S.lieb;else{const z=[0,0,0];for(const u of this.U)if(!u.s&&u.a<3)z[u.a]++;const m=z.indexOf(Math.max(...z));if(z[m]>1&&this.Z()<S.klug)a=gegen(m);else{a=this.Z()*3|0;if(a===k.letzt&&this.Z()<.6)a=(a+1+(this.Z()*2|0))%3}}
@@ -112,7 +112,7 @@ class Spiel{
  schritt(){this.t+=DT;const U=this.U,t=this.t;
   // Türme schießen nach Entfernung auf der Karte, also auch auf das nächste Wegstück hinüber
   for(const u of U){const o=this.weg.ort(u.x,u.z);u.wx=o[0];u.wz=o[1]}
- if(this.sieger<0){this.gold=Math.min(VOLL,this.gold+this.nach*DT);this.denke();this.sammeln(0,1);/* nach zwei Minuten werden seine Reihen dünner, damit jede Schlacht ein Ende findet */this.sammeln(1,this.S.r*Math.max(.55,1-Math.max(0,this.t-120)/200)*.5*(1+.12*(this.gr-1)))}
+ if(this.sieger<0){this.gold=Math.min(VOLL,this.gold+this.nach*DT);this.denke();this.sammeln(0,1);/* nach anderthalb Minuten werden seine Reihen dünner, damit jede Schlacht ein Ende findet */this.sammeln(1,this.S.r*Math.max(.25,1-Math.max(0,this.t-90)/130)*.5*(1+.12*(this.gr-1)))}
   for(let i=this.P.length;i--;){const p=this.P[i];p.t+=DT;if(p.t>=p.l){this.P[i]=this.P[this.P.length-1];this.P.pop();if(p.kreis){this.ev('einschlag',p);for(const o of this.U)if(!o.tot&&o.s!==p.v.s&&o.a<3&&Math.hypot(o.wx-p.ziel[0],o.wz-p.ziel[1])<p.kreis)this.schaden(p.v,o,p.d)}else if(!p.u.tot)this.schaden(p.v,p.u,p.d)}}
   for(const u of U){if(u.tot)continue;if(u.a>2){this.schiesst(u);continue}const w=W[u.a],vor=u.s?-1:1;u.cd-=DT;let best=null,bd=1e9;const sicht=u.a===2?w.reich:u.a===1?8:7;
    for(const o of U){if(o.s===u.s||o.tot)continue;const dx=o.x-u.x,dz=o.z-u.z;let d=Math.hypot(dx,dz);if(d>sicht)continue;if(dx*vor<-1)d+=5;if(o.a>2)d+=2;if(d<bd){bd=d;best=o}}
