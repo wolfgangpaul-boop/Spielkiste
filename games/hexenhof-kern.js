@@ -1,44 +1,75 @@
 // Hexenhof: Waren, Wünsche, Stufen und Ausbau. Alles rechnet mit der Uhrzeit, deshalb wächst es auch weiter, wenn man weg ist.
 (function(root){
 'use strict';
-// t = Sekunden, lv = ab Stufe, x = Erfahrung, m = Münzen, z = Zutaten, wo = wo es entsteht
+// t = Sekunden, lv = ab Stufe, x = Erfahrung, m = Münzen, z = Zutaten, wo = wo es entsteht, v = Verkaufswert, tut = was der Trank anrichtet
 const KRAUT={
- klee:{n:'Kicherklee',t:6,lv:1},mohn:{n:'Schnarchmohn',t:12,lv:2},pilz:{n:'Glotzpilz',t:20,lv:4},
- pfeffer:{n:'Feuerpfeffer',t:30,lv:7},glocke:{n:'Tarnglocke',t:40,lv:9},stern:{n:'Sternkraut',t:60,lv:10}};
+ klee:{n:'Kicherklee',t:6,v:0.4,lv:1},mohn:{n:'Schnarchmohn',t:12,v:0.5,lv:2},pilz:{n:'Glotzpilz',t:20,v:0.8,lv:4},
+ pfeffer:{n:'Feuerpfeffer',t:30,v:1.2,lv:7},glocke:{n:'Tarnglocke',t:40,v:1.6,lv:9},stern:{n:'Sternkraut',t:60,v:2.5,lv:10}};
 const WARE={
- kicher:{n:'Kichertrank',wo:'kessel',z:{klee:2},t:4,lv:1,m:8,x:2},
- schlaf:{n:'Schnarchtrank',wo:'kessel',z:{mohn:2},t:7,lv:2,m:13,x:3},
- schleim:{n:'Froschschleim',wo:'frosch',z:{klee:1},t:12,lv:3,m:9,x:2},
- bart:{n:'Barttrank',wo:'kessel',z:{schleim:1,klee:1},t:9,lv:3,m:24,x:5},
- glotz:{n:'Glotztrank',wo:'kessel',z:{pilz:2,klee:1},t:12,lv:4,m:27,x:5},
- quak:{n:'Quakkeks',wo:'ofen',z:{schleim:1,klee:2},t:12,lv:5,m:32,x:6},
- ei:{n:'Spukei',wo:'huhn',z:{mohn:1},t:18,lv:6,m:14,x:3},
- flug:{n:'Flugtorte',wo:'ofen',z:{ei:1,pilz:2},t:18,lv:6,m:48,x:8},
- feuer:{n:'Drachentrank',wo:'kessel',z:{pfeffer:2,schleim:1},t:16,lv:7,m:52,x:9},
- riese:{n:'Riesenmuffin',wo:'ofen',z:{ei:2,pilz:1,mohn:1},t:24,lv:8,m:74,x:12},
- weg:{n:'Tarntrank',wo:'kessel',z:{glocke:2,ei:1},t:22,lv:9,m:82,x:13},
- gold:{n:'Goldtrank',wo:'kessel',z:{stern:1,glocke:1,pfeffer:1},t:30,lv:10,m:120,x:18}};
-const STUFE=[0,20,60,130,230,370,560,810,1130,1530],stufe=x=>{let i=1;while(x>=grenze(i+1))i++;return i},grenze=n=>n<=STUFE.length?STUFE[n-1]:Math.round(1530+(n-10)*480+(n-10)*(n-10)*40);
-// Was man für Münzen bauen kann. Es stehen nie mehr als zwei Schilder zugleich da.
+ kicher:{n:'Kichertrank',tut:'Alle müssen kichern',wo:'kessel',z:{klee:2},t:4,lv:1,m:8,x:2},
+ schlaf:{n:'Schnarchtrank',tut:'Macht Schlafwandler',wo:'kessel',z:{mohn:2},t:7,lv:2,m:13,x:3},
+ schleim:{n:'Froschschleim',tut:'Vom Frosch',wo:'frosch',z:{klee:1},t:12,lv:3,m:9,x:2},
+ bart:{n:'Barttrank',tut:'Bart bis zum Boden',wo:'kessel',z:{schleim:1,klee:1},t:9,lv:3,m:24,x:5},
+ glotz:{n:'Glotztrank',tut:'Augen wie Teller',wo:'kessel',z:{pilz:2,klee:1},t:12,lv:4,m:27,x:5},
+ quak:{n:'Quakkeks',tut:'Schwupp, ein Frosch',wo:'ofen',z:{schleim:1,klee:2},t:12,lv:5,m:32,x:6},
+ ei:{n:'Spukei',tut:'Vom Spukhuhn',wo:'huhn',z:{mohn:1},t:18,lv:6,m:14,x:3},
+ flug:{n:'Flugtorte',tut:'Hebt einfach ab',wo:'ofen',z:{ei:1,pilz:2},t:18,lv:6,m:48,x:8},
+ feuer:{n:'Drachentrank',tut:'Spuckt Feuer',wo:'kessel',z:{pfeffer:2,schleim:1},t:16,lv:7,m:52,x:9},
+ riese:{n:'Riesenmuffin',tut:'Wird riesengroß',wo:'ofen',z:{ei:2,pilz:1,mohn:1},t:24,lv:8,m:74,x:12},
+ weg:{n:'Tarntrank',tut:'Wird unsichtbar',wo:'kessel',z:{glocke:2,ei:1},t:22,lv:9,m:82,x:13},
+ gold:{n:'Goldtrank',tut:'Wird zu Gold',wo:'kessel',z:{stern:1,glocke:1,pfeffer:1},t:30,lv:10,m:120,x:18}};
+const STUFE=[0,24,95,250,500,880,1420,2150,3100,4350],stufe=x=>{let i=1;while(x>=grenze(i+1))i++;return i},grenze=n=>n<=STUFE.length?STUFE[n-1]:Math.round(4350+(n-10)*1400+(n-10)*(n-10)*120);
+// Was man für Münzen bauen kann. d = Bauzeit in Sekunden (die ersten schnell, später bis 45 Minuten). was = ein Satz, wozu es gut ist. trink = Prozent mehr Münzen von jedem Gast.
 const BAU=[
- {id:'dach',p:20,lv:1,n:'Dach'},{id:'b2',p:35,lv:2,n:'Drei Beete'},{id:'frosch1',p:50,lv:3,n:'Frosch'},{id:'fenster',p:90,lv:3,n:'Fenster'},
- {id:'b3',p:120,lv:4,n:'Drei Beete'},{id:'ofen',p:190,lv:5,n:'Drachenofen'},{id:'tuer',p:240,lv:5,n:'Tür'},{id:'huhn1',p:300,lv:6,n:'Spukhuhn'},
- {id:'frosch2',p:380,lv:6,n:'Zweiter Frosch'},{id:'kamin',p:520,lv:7,n:'Kamin'},{id:'b4',p:700,lv:8,n:'Drei Beete'},{id:'huhn2',p:850,lv:8,n:'Zweites Huhn'},{id:'garten',p:1100,lv:9,n:'Vorgarten'},{id:'katze',p:1500,lv:10,n:'Katze'}];
-const hat=(s,id)=>s.bau.includes(id),angebot=s=>BAU.filter(b=>!hat(s,b.id)&&s.lv>=b.lv).slice(0,2);
-const neu=()=>({v:1,lv:1,x:0,geld:0,lief:0,saat:'klee',bau:[],n:{},beet:Array(12).fill(null),kessel:{q:[],f:[]},ofen:{q:[],f:[]},tier:{},gast:[null,null,null],wann:[0,0,0],letzt:''});
+ {id:'dach',d:15,p:20,lv:1,n:'Dach',was:'In ein schönes Haus kommen die Leute lieber. Sie zahlen mehr.',trink:5},
+ {id:'aushang',d:12,p:25,lv:2,n:'Aushang',was:'Hier hängen Bestellungen. Du suchst dir aus, was du machst, der Rabe trägt es aus.'},
+ {id:'b2',d:20,p:35,lv:2,n:'Drei neue Beete',was:'Mehr Kräuter mit einem Wisch.'},
+ {id:'frosch1',d:40,p:50,lv:3,n:'Froschteich',was:'Der Frosch frisst Kicherklee und gibt Schleim.',gibt:'schleim'},
+ {id:'fenster',d:80,p:110,lv:3,n:'Fenster',was:'Es wird hell im Haus. Die Leute zahlen mehr.',trink:5},
+ {id:'b3',d:90,p:130,lv:4,n:'Drei neue Beete',was:'Mehr Kräuter mit einem Wisch.'},
+ {id:'gaertner',d:4,p:170,lv:4,n:'Gärtner',was:'Gießt die Beete, dann wächst alles schneller. Was liegen bleibt, erntet er.'},
+ {id:'ofen',d:180,p:200,lv:5,n:'Drachenofen',was:'Der Drache backt mit seinem eigenen Feuer.',gibt:'quak'},
+ {id:'tuer',d:240,p:260,lv:5,n:'Haustür',was:'Endlich zieht es nicht mehr. Die Leute zahlen mehr.',trink:5},
+ {id:'huhn1',d:300,p:300,lv:6,n:'Spukhuhn',was:'Das Huhn frisst Schnarchmohn und legt Spukeier.',gibt:'ei'},
+ {id:'frosch2',d:420,p:380,lv:6,n:'Zweiter Froschteich',was:'Doppelt so viel Schleim.',gibt:'schleim'},
+ {id:'magd',d:4,p:450,lv:6,n:'Stallmagd',was:'Füttert Frosch und Huhn und holt ab, was sie geben.'},
+ {id:'kamin',d:720,p:560,lv:7,n:'Kamin',was:'Gemütlich warm. Die Leute zahlen mehr.',trink:10},
+ {id:'koch',d:4,p:650,lv:7,n:'Kesselkoch',was:'Rührt kräftig, dann braut der Kessel schneller. Fertiges trägt er in die Truhe.'},
+ {id:'b4',d:600,p:800,lv:8,n:'Drei neue Beete',was:'Mehr Kräuter mit einem Wisch.'},
+ {id:'huhn2',d:1200,p:950,lv:8,n:'Zweites Spukhuhn',was:'Doppelt so viele Eier.',gibt:'ei'},
+ {id:'garten',d:1800,p:1200,lv:9,n:'Vorgarten',was:'Pilze, Blumen, Efeu. Die Leute zahlen mehr.',trink:10},
+ {id:'katze',d:4,p:1600,lv:10,n:'Katze',was:'Alle wollen die Katze sehen und zahlen mehr.',trink:15},
+ {id:'turm',d:2700,p:2200,lv:10,n:'Hexenturm',was:'Den sieht man weit. Es hängt immer ein Auftrag mehr am Aushang.'}];
+const hat=(s,id)=>s.bau.includes(id),imBau=(s,id)=>s.werk.find(w=>w.id===id);
+// Zuerst das, was neue Rezepte bringt. Nie mehr als drei Schilder zugleich.
+const wichtig=b=>b.id==='aushang'?2:b.gibt&&!b.id.endsWith('2')?1:0,angebot=s=>BAU.filter(b=>!hat(s,b.id)&&!imBau(s,b.id)&&s.lv>=b.lv).sort((a,b)=>wichtig(b)-wichtig(a)).slice(0,3);
+const trink=s=>BAU.reduce((n,b)=>n+(b.trink&&hat(s,b.id)?b.trink:0),0);
+// Truhe: alles zusammen darf nicht mehr als platz sein
+const platz=(s,n=s.tr)=>40+20*n,truhePreis=s=>Math.round(12*Math.pow(1.7,s.tr))*5,menge=s=>Object.values(s.n).reduce((a,b)=>a+b,0),voll=s=>menge(s)>=platz(s),erloes=(k,n)=>Math.floor(n*(KRAUT[k]?KRAUT[k].v:WARE[k].m*.6)+1e-6);
+const neu=()=>({v:2,lv:1,x:0,geld:0,lief:0,saat:'klee',bau:[],werk:[],tr:0,n:{},kennt:{},freund:[],beet:Array(12).fill(null),kessel:{q:[],f:[]},ofen:{q:[],f:[]},tier:{},gast:[null,null],wann:[0,0],auf:[],merk:0,letzt:''});
+// Alte Stände weiterführen: Stufe und Bauten bleiben, zu viele Kräuter werden Münzen
+const heb=s=>{if(!s||(s.v!==1&&s.v!==2))return neu();if(s.v===2)return s;s=Object.assign(neu(),s,{v:2,x:grenze(s.lv),gast:s.gast.slice(0,2),wann:[0,0]});if(s.lv>1&&!hat(s,'aushang'))s.bau.push('aushang');for(const k in s.n)if(s.n[k]>12&&KRAUT[k]){s.geld+=erloes(k,s.n[k]-12);s.n[k]=12}while(menge(s)>platz(s)-10)s.tr++;for(const k in WARE)if(kann(s,k))s.kennt[k]=1;return s};
 const beete=s=>3+3*(hat(s,'b2')+hat(s,'b3')+hat(s,'b4')),offen=(s,w)=>w==='kessel'||(w==='ofen'?hat(s,'ofen'):hat(s,w+'1'));
 // Darf man es schon herstellen, mit allem, was dazu gehört?
 const kann=(s,k)=>KRAUT[k]?s.lv>=KRAUT[k].lv:s.lv>=WARE[k].lv&&offen(s,WARE[k].wo)&&Object.keys(WARE[k].z).every(q=>kann(s,q));
 const reicht=(s,z)=>Object.keys(z).every(k=>(s.n[k]||0)>=z[k]),nimm=(s,z)=>{for(const k in z)s.n[k]-=z[k]},gib=(s,k,n)=>{s.n[k]=(s.n[k]||0)+n};
+const dauer=(s,k)=>WARE[k].t*1e3*(WARE[k].wo==='kessel'&&hat(s,'koch')?.7:1);
 const reif=(b,t)=>b&&t>=b.t+KRAUT[b.k].t*1e3,PLAETZE=3;
-const uhr=(s,w,t)=>{const o=s[w];let neuF=0;while(o.q.length&&t>=o.q[0].t+WARE[o.q[0].k].t*1e3){const e=o.q.shift();o.f.push(e.k);neuF++;if(o.q[0])o.q[0].t=e.t+WARE[e.k].t*1e3}return neuF};
+const uhr=(s,w,t)=>{const o=s[w];let neuF=0;while(o.q.length&&t>=o.q[0].t+dauer(s,o.q[0].k)){const e=o.q.shift();o.f.push(e.k);neuF++;if(o.q[0])o.q[0].t=e.t+dauer(s,e.k)}return neuF};
 const brau=(s,k,t)=>{const o=s[WARE[k].wo];if(o.q.length>=PLAETZE||!reicht(s,WARE[k].z))return false;nimm(s,WARE[k].z);o.q.push({k,t});return true};
-const wunsch=(s,Z)=>{const L=Object.keys(WARE).filter(k=>!['schleim','ei'].includes(k)&&kann(s,k));if(!s.lief)return{kicher:1};if(s.lief<3&&L.length<2)return{kicher:s.lief===1?1:2};
+const wunsch=(s,Z)=>{const L=Object.keys(WARE).filter(k=>!['schleim','ei'].includes(k)&&kann(s,k));if(!s.lief){s.kennt.kicher=1;return{kicher:1}};if(s.lief<3&&L.length<2)return{kicher:s.lief===1?1:2};
+ // Ein neues Rezept wird gleich beim nächsten Gast verlangt, einzeln
+ for(const k of L)if(!s.kennt[k]){s.kennt[k]=1;s.letzt=k;return{[k]:1}}
  // Das Neueste wird am liebsten bestellt, aber nicht zweimal nacheinander von allen
  const schon=s.gast.filter(Boolean).flatMap(g=>Object.keys(g.w)),w={},arten=s.lv<3?1:s.lv<7?1+(Z()<.45):1+(Z()*2.6|0);for(let i=0;i<arten;i++){const g=L.filter(k=>!w[k]).map(k=>[k,(1+WARE[k].lv*.6)*(schon.includes(k)?.35:1)*(k===s.letzt?.5:1)]);if(!g.length)break;let r=Z()*g.reduce((a,b)=>a+b[1],0),k=g[g.length-1][0];for(const q of g)if((r-=q[1])<=0){k=q[0];break}w[k]=1+(Z()<(WARE[k].lv<s.lv-2?.55:.25))}s.letzt=Object.keys(w)[0];return w};
-const lohn=w=>{let m=0,x=2,a=0;for(const k in w){m+=WARE[k].m*w[k];x+=WARE[k].x*w[k];a++}return{m:Math.round(m*(1+.12*a)),x}};
+const lohn=(w,s)=>{let m=0,x=2,a=0;for(const k in w){m+=WARE[k].m*w[k];x+=WARE[k].x*w[k];a++}return{m:Math.round(m*(1+.12*a)*(1+trink(s)/100)),x}};
+// Aushang: jeder Zettel ist eine Bestellung, auch für Kräuter und Zutaten. Weggeworfene und gelieferte kommen nach einer Weile neu.
+const WER=['bauer','frau','zwerg','ritter','troll','geist','koenig'],zettel=s=>3+(s.lv>=4)+(s.lv>=7)+hat(s,'turm');
+const auftrag=(s,Z)=>{const T=Object.keys(WARE).filter(k=>kann(s,k)),R=Object.keys(KRAUT).filter(k=>s.lv>=KRAUT[k].lv),w={},n=1+(Z()*(s.lv<4?1.7:s.lv<7?2.4:3)|0);for(let i=0;i<n;i++){const kr=Z()<(i?.4:.22),L=(kr?R:T).filter(k=>!w[k]);if(!L.length)continue;const k=L[Math.min(L.length-1,L.length*Math.pow(Z(),.75)|0)];w[k]=kr?3+(Z()*(3+Math.min(5,s.lv*.6))|0):1+(Z()*(WARE[k].lv<s.lv-3?3:WARE[k].lv<s.lv?2:1.3)|0)}return{a:WER[Z()*WER.length|0],w}};
+const zahlt=(w,s)=>{let m=0,a=0;for(const k in w){m+=w[k]*(KRAUT[k]?KRAUT[k].v*4:WARE[k].m*1.1);a++}m=Math.round(m*(1+.1*a)*(1+trink(s)/100));return{m:Math.max(3,m),x:Math.max(2,Math.round(m*.2))}};
 // Was fehlt noch für alle Wünsche? Läuft die Ketten hinunter bis zum Kraut.
 const fehlt=s=>{const v={...s.n},o={};for(const w of['kessel','ofen']){for(const q of s[w].q)v[q.k]=(v[q.k]||0)+1;for(const k of s[w].f)v[k]=(v[k]||0)+1}for(const k in s.tier)if(s.tier[k]){const q=k.startsWith('frosch')?'schleim':'ei';v[q]=(v[q]||0)+1}for(const b of s.beet)if(b)v[b.k]=(v[b.k]||0)+2;
- const geh=(k,n)=>{const d=Math.min(n,v[k]||0);v[k]=(v[k]||0)-d;n-=d;if(n<=0)return;o[k]=(o[k]||0)+n;if(WARE[k])for(const q in WARE[k].z)geh(q,WARE[k].z[q]*n)};for(const g of s.gast)if(g)for(const k in g.w)geh(k,g.w[k]);return o};
-root.HofKern={KRAUT,WARE,BAU,PLAETZE,stufe,grenze,hat,angebot,neu,beete,offen,kann,reicht,nimm,gib,reif,uhr,brau,wunsch,lohn,fehlt};
+ const geh=(k,n)=>{const d=Math.min(n,v[k]||0);v[k]=(v[k]||0)-d;n-=d;if(n<=0)return;o[k]=(o[k]||0)+n;if(WARE[k])for(const q in WARE[k].z)geh(q,WARE[k].z[q]*n)};for(const g of[...s.gast,s.auf[s.merk]])if(g&&g.w)for(const k in g.w)geh(k,g.w[k]);return o};
+const nurZutat=k=>k==='schleim'||k==='ei';
+root.HofKern={nurZutat,KRAUT,WARE,BAU,PLAETZE,stufe,grenze,hat,imBau,angebot,trink,platz,truhePreis,menge,voll,erloes,neu,heb,dauer,zettel,auftrag,zahlt,beete,offen,kann,reicht,nimm,gib,reif,uhr,brau,wunsch,lohn,fehlt};
 })(typeof window!=='undefined'?window:globalThis);
