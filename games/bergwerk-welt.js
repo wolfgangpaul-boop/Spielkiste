@@ -113,13 +113,8 @@ const amboss=b=>{b.zyl(11,9,15,F.holzd,58,0,42,{n:9});b.box(26,8,12,0x4d5260,58,
 const schaedel=(b,x,y,z,s)=>{b.kugel(8*s,0xe8dcc0,x,y,z,{sy:.9,n:10});b.box(9*s,6*s,7*s,0xe8dcc0,x,y-11*s,z+2*s,{r:1});for(const q of[-1,1]){b.kugel(2.4*s,0x241620,x+q*3.2*s,y,z+6.6*s,{n:7});b.add(new T.ConeGeometry(2.6*s,13*s,7),0xcbb995,x+q*11*s,y+5*s,z,{rz:-q*.9})}};
 const HAUS={
  schmiede:l=>{const G=M.haus('lager',l),b=new M.Bau();amboss(b);b.box(20,58+l*12,20,F.ziegel,-44,20,-18,{r:3});b.box(20,20,7,0xff8a2a,-20,4,46,{glut:1,r:3});b.box(28,28,6,F.steind,-20,0,43,{r:3});schaedel(b,0,64+l*16,44,1.1);for(let i=0;i<l;i++)b.box(3,30,3,F.holz,40+i*8,0,30,{rz:-.2,r:.5});G.add(b.fertig());return G},
- taverne:l=>{const G=M.haus('wohn',l),b=new M.Bau();const karre=(x,z,voll)=>{b.box(34,15,20,F.holz,x,8,z,{r:1.5});b.box(37,4,23,0x4d5260,x,20,z,{r:1});b.box(37,3,23,0x4d5260,x,9,z,{r:1});for(const q of[-1,1])for(const w of[-1,1])b.add(new T.CylinderGeometry(6,6,3.4,11),0x4d5260,x+q*10,6,z+w*10,{rx:PI/2});if(voll)for(const[a,e]of[[-9,25],[4,27],[12,24]])b.add(flach(new T.IcosahedronGeometry(8)),0xf0a81e,x+a,e,z,{ry:a})};for(let i=0;i<l;i++)karre(-62-i*8,34-i*26,i<2);b.box(150,2.5,4,0x4d5260,-30,0,24,{r:.5});b.box(150,2.5,4,0x4d5260,-30,0,44,{r:.5});b.box(4,70,4,F.holzd,62,0,40,{r:1});b.add(new T.TorusGeometry(15,3.4,7,18),0x4d5260,62,62,42);b.box(28,3,3,F.holzh,62,60.5,42);b.box(3,28,3,F.holzh,62,48,42);G.add(b.fertig());return G},
- schmelze:l=>{const b=new M.Bau();if(!l){b.zyl(40,36,5,F.steind,0,0,0,{n:12});for(let i=0;i<5;i++)b.box(24,12,14,F.ziegel,-34+i*17,5+(i%2)*0,20+hash(i,2)*10,{ry:i,r:2});b.box(6,60,6,F.holzh,-40,0,-10,{r:1});b.box(6,60,6,F.holzh,40,0,-10,{r:1});b.box(92,6,6,F.holz,0,56,-10,{r:1});return b.fertig()}
-  const h=46+l*16;b.zyl(44,30,h,F.steind,0,0,0,{n:12});b.zyl(47,46,9,F.dunkel,0,0,0,{n:12});b.zyl(35,33,8,0x4d5260,0,h*.62,0,{n:12});b.zyl(24,18,26+l*8,F.ziegel,0,h,0,{n:10});b.zyl(22,24,7,F.dunkel,0,h+24+l*8,0,{n:10});b.box(30,30,8,F.dunkel,0,2,38,{r:4});b.box(22,22,8,0xffa02a,0,5,40,{glut:1,r:3});b.box(16,5,34,0xffc23a,0,1,58,{glut:1,r:2});
-  for(let i=0;i<l;i++){b.box(20,9,11,F.gold,52+i%2*4,i*9,26,{r:2,ry:.2*i});b.box(20,9,11,F.gold,-56,i*9,30,{r:2,ry:-.3*i})}if(l>1)for(const q of[-1,1])b.zyl(9,7,h*.8,F.ziegel,q*40,0,-18,{n:9});if(l>2)schaedel(b,0,h*.72,38,1.3);return b.fertig()}};
-HAUS.runen=l=>{const b=new M.Bau();if(!l){for(let i=0;i<5;i++){const a=i*1.25;b.box(12,20+hash(i,3)*16,8,F.steind,Math.cos(a)*30,0,Math.sin(a)*16,{ry:-a,rz:(hash(i,4)-.5)*.3,r:2})}b.box(5,12,2,0x8fe8ff,30,8,5,{glut:1,r:1});return b.fertig()}
-  const h=52+l*30;b.zyl(30,23,h,F.steind,0,0,0,{n:10});b.zyl(33,32,8,F.dunkel,0,0,0,{n:10});b.zyl(28,31,9,F.dunkel,0,h-4,0,{n:10});b.add(new T.ConeGeometry(36,44+l*8,10),0x6a3f9c,0,h+26+l*4,0,{v:.3});b.kugel(5,F.gold,0,h+52+l*8,0,{n:8});for(let i=0;i<=l;i++)b.box(9,15,4,0x8fe8ff,(i%2?-1:1)*7,16+i*27,24-i*1.6,{glut:1,r:2});b.box(15,24,5,F.holzd,0,0,31,{r:2});return b.fertig()};
-const PLATZ={runen:[-1.55,-7.4,.0165],schmiede:[-3.05,-2.9,.0150],schmelze:[3.3,-2.4,.0165],taverne:[1.75,-5.9,.0185]},haeuser={};
+};
+const PLATZ={schmiede:[-3.05,-2.9,.0150]},haeuser={};
 const fertigH={},hausBau=(id,l)=>fertigH[id+l]||(fertigH[id+l]=rand(HAUS[id](l)));
 function haus(id,l,huepf){if(id!=='schmiede')return;const[x,z,s]=PLATZ[id];if(haeuser[id])dorf.remove(haeuser[id].g);const g=hausBau(id,l);g.position.set(x,.02-z*.055,z);g.scale.setScalar(s);g.rotation.y=-x*.09;dorf.add(g);haeuser[id]={g,s,t:huepf?0:9}}
 // Förderturm über dem Schacht
@@ -157,6 +152,11 @@ const TEIL={};{const B=()=>{const b=new M.Bau(),k=b.kugel;b.kugel=function(r,f,x
  const arm=b=>{b.zyl(2.5,2.4,10,Hd,0,-9,3,{n:7,rx:-.5});b.kugel(3.2,Hd,0,-9.5,6.5,{n:8})};
  b=B();arm(b);b.zyl(1.6,1.6,20,0xb9bcc8,0,-15,8,{n:6,rx:.5});b.kugel(5,0xd3d6e0,0,7,14,{sz:.45,sy:1.4,n:9});TEIL.arm0=b;
  b=B();arm(b);b.zyl(1.9,1.9,34,F.holz,0,-14,8,{n:6,rx:.4});b.add(new T.TorusGeometry(17,2.8,6,12,PI*.62),0x9aa0b0,0,1,10,{ry:PI/2,rx:.4,rz:0});b.l[b.l.length-1].rotateX(0);TEIL.arm1=b;
+ // Fürs Dorf: leere Hand, Hammer, Kelle, Schaufel, Zauberstab und die Kochmütze
+ b=B();arm(b);TEIL.armh=b;b=B();arm(b);b.zyl(1.8,1.8,26,F.holz,0,-14,8,{n:6,rx:.4});b.box(10,10,19,0x8a90a2,0,9,14,{r:2,rx:.4});TEIL.armk=b;
+ b=B();arm(b);b.zyl(1.6,1.6,34,F.holzh,0,-32,12,{n:6,rx:-.25});b.kugel(5,F.holz,0,-31,17,{n:8,sy:.7});TEIL.arml=b;b=B();arm(b);b.zyl(1.7,1.7,30,F.holz,0,-20,10,{n:6,rx:.9});b.box(13,3,15,0x8a90a2,0,-19,30,{r:1,rx:.3});TEIL.arms=b;
+ b=B();arm(b);b.zyl(1.7,2.2,42,F.holzd,0,-22,8,{n:6});b.add(flach(new T.IcosahedronGeometry(6)),0x8fe8ff,0,24,8,{v:0});TEIL.armz=b;
+ b=B();kopf(b);b.zyl(10.5,10.5,7,0xfff6e4,0,4.5,-1,{n:11});for(const[x,z]of[[-5,1],[5,1],[0,-6],[0,4]])b.kugel(7.5,0xfff6e4,x,15,z-1,{n:8});TEIL.kopfk=b;
  b=B();arm(b);b.box(11,13,20,0xc8462b,0,-14,10,{r:3});b.box(12,4,8,F.gold,0,-11,6,{r:1});b.add(flach(new T.ConeGeometry(8,24,8)),0xc3c8d6,0,-8,32,{rx:PI/2});for(let i=0;i<3;i++)b.add(new T.TorusGeometry(6.6-i*1.9,1.1,5,10),0x6b6f7c,0,-8,25+i*6);TEIL.arm2=b}
 const GT={};for(const k in TEIL)GT[k]=new Viele(geo(TEIL[k]),k==='bein'?200:100);
 const A0=new T.Matrix4(),A1=new T.Matrix4(),QQ=new T.Quaternion(),EU=new T.Euler(),VP=new T.Vector3(),VS=new T.Vector3();
@@ -164,9 +164,9 @@ const teil=(k,B,x,y,z,rx,ry,rz,f)=>{A1.compose(VP.set(x,y,z),QQ.setFromEuler(EU.
 // g: x y z, dreh (−1 links … 1 rechts), gang (Beinphase), geht, schlag (0..1 Ausholen), nr, zeug, russ, jubel, kipp
 function goblin(g){const s=U*(1.08+hash(g.nr,3)*.26)*(g.s||1),hop=Math.abs(Math.sin(g.gang))*(g.geht?2.6:0)+(g.jubel?Math.abs(Math.sin(g.gang*1.3))*9:0),f=g.russ?0x4a3f3f:g.kalt?0x9fc8ff:null;
  A0.compose(VP.set(g.x,g.y,g.z),QQ.setFromEuler(EU.set(0,g.dreh*1.12,(g.kipp||0)+Math.sin(g.gang)*(g.geht?.09:.02))),VS.set(s,s*(1+(g.geht?0:Math.sin(g.gang*.6)*.025)),s));
- const b=g.geht?Math.sin(g.gang)*.85:0;teil('bein',A0,-4.4,12+hop,0,b,0,0,f);teil('bein',A0,4.4,12+hop,0,-b,0,0,f);teil('leib',A0,0,hop-1,0,g.schlag?.14+g.schlag*.2:.05,0,0,f);
- teil('kopf'+(g.chef?3:g.nr%3),A0,0,31.5+hop,2,(g.schlag||0)*.2+(g.geht?0:Math.sin(g.gang*.23+g.nr)*.08),g.geht?0:Math.sin(g.gang*.17+g.nr*2)*.4,0,f);
- teil('arm'+g.zeug,A0,10.5,22+hop,1,g.jubel?-2.4+Math.sin(g.gang*2)*.3:g.zeug===2&&g.schlag!=null?-.05+Math.sin(g.gang*9)*.1:g.schlag!=null?-1.9+g.schlag*2.1:-.45+b*.4,0,0,f)}
+ const b=g.geht?Math.sin(g.gang)*.85:0,si=g.sitz?-1.45:0;if(si)A0.multiply(A1.makeTranslation(0,3,0));teil('bein',A0,-4.4,12+hop,si?2:0,b+si,0,0,f);teil('bein',A0,4.4,12+hop,si?2:0,si-b,0,0,f);teil('leib',A0,0,hop-1,0,g.schlag?.14+g.schlag*.2:.05,0,0,f);
+ teil('kopf'+(g.chef?3:g.chefkoch?'k':g.nr%3),A0,0,31.5+hop,2,(g.schlag||0)*.2+(g.geht?0:Math.sin(g.gang*.23+g.nr)*.08),g.geht?0:Math.sin(g.gang*.17+g.nr*2)*.4,0,f);
+ if(g.beide)teil('armh',A0,-10.5,22+hop,1,g.arm!=null?g.arm:0,0,0,f);teil('arm'+g.zeug,A0,10.5,22+hop,1,g.arm!=null&&!g.jubel?g.arm:g.jubel?-2.4+Math.sin(g.gang*2)*.3:g.zeug===2&&g.schlag!=null?-.05+Math.sin(g.gang*9)*.1:g.schlag!=null?-1.9+g.schlag*2.1:-.45+b*.4,0,g.armz||0,f)}
 
 // ---------- Ausbau der Stollen: Leitern, Stützen, Laternen, Pilze, Kristalle ----------
 const deko={};{const B=()=>new M.Bau();let b=B();for(const q of[-1,1])b.box(4,61,4,F.holz,q*11,-30.5,0,{r:.8});for(let i=0;i<5;i++)b.box(25,3.4,3.4,F.holzh,0,-26+i*12.4,1.5,{r:.6,rz:(hash(i,1)-.5)*.16});deko.leiter=b;
@@ -277,13 +277,13 @@ function foto(b,ry,zo){const n=192,g=rand(b.fertig()),s2=new T.Scene();g.rotatio
  const r=Math.max(x1-x0,y1-y0)/2*1.1/(zo||1),mx=(x0+x1)/2,my=(y0+y1)/2,c=new T.PerspectiveCamera(8,1,10,9000),D=r/Math.tan(4*PI/180);c.position.set(mx,my+D*.29,D*.957);c.lookAt(new T.Vector3(mx,my,0));
  const alt=M.strich.value.clone();rd.setPixelRatio(1);rd.setSize(n,n,false);M.strich.value.set(4.5/n,4.5/n);rd.setClearColor(0,0);rd.render(s2,c);const e=document.createElement('canvas');e.width=e.height=n;e.getContext('2d').drawImage(cv,0,0);M.strich.value.copy(alt);return e.toDataURL()}
 // Das Dorf ist eine eigene Szene mit eigener Kamera. Die Goblins wandern beim Umschalten mit hinüber
-const ort=BergDorf({T,M,F,U,rand,flach,HAUS,drache,Viele,geo,hash,kl,sonne,goblin,KONT2,lore:LOREB()});ort.groesse(bw,bh);ort_=()=>ort;let goblinsIn=sz;
+const ort=BergDorf({T,M,F,U,rand,flach,gem,drache,Viele,geo,hash,kl,sonne,goblin,KONT2,lore:LOREB()});ort.groesse(bw,bh);ort_=()=>ort;let goblinsIn=sz;
 const zuGoblins=S=>{if(goblinsIn!==S){goblinsIn=S;for(const k in GT)S.add(GT[k].m,GT[k].k)}};
 function dorfBild(dt,B){zuGoblins(ort.sz);ort.bild(dt,B);for(const k in GT){GT[k].fertig();GT[k].leer()}rd.render(ort.sz,ort.cam)}
 const fotos=()=>{const b=(...k)=>{const b=new M.Bau();for(const[t,x,y,z]of k)for(const g of TEIL[t].l){const q=g.clone();q.translate(x||0,y||0,z||0);b.l.push(q)}return b};
  // Werkzeug ohne Arm: die ersten beiden Teile sind Arm und Hand
  const wz=i=>{const b=new M.Bau();for(const g of TEIL['arm'+i].l.slice(2))b.l.push(g.clone());return b};
- const F_={hacke1:foto(wz(1),-1.15),hacke2:foto(wz(2),-1.0),goblin:foto(b(['kopf0',0,31.5,2]),-.35),chef:foto(b(['kopf3',0,31.5,2]),-.35),lore:foto((()=>{const b=LOREB();for(const[x,y,r]of[[-9,25,7],[4,26,8],[12,24,6],[-2,31,6]])b.add(flach(new T.IcosahedronGeometry(r)),0xffcf3d,x,y,2,{ry:x});return b})(),-.4),schmelze:foto((()=>{const b=new M.Bau();b.zyl(44,30,70,F.steind,0,0,0,{n:12});b.zyl(47,46,9,F.dunkel,0,0,0,{n:12});b.zyl(24,18,34,F.ziegel,0,70,0,{n:10});b.zyl(22,24,7,F.dunkel,0,100,0,{n:10});b.box(34,34,8,F.dunkel,0,2,38,{r:4});b.box(26,26,8,0xffa02a,0,5,41,{r:3,v:0});b.box(24,11,14,F.gold,-22,0,60,{r:2});b.box(24,11,14,F.gold,8,0,62,{r:2,ry:.3});return b})(),-.25),
+ const F_={hacke1:foto(wz(1),-1.15),hacke2:foto(wz(2),-1.0),goblin:foto(b(['kopf0',0,31.5,2]),-.35),chef:foto(b(['kopf3',0,31.5,2]),-.35),lore:foto((()=>{const b=LOREB();for(const[x,y,r]of[[-9,25,7],[4,26,8],[12,24,6],[-2,31,6]])b.add(flach(new T.IcosahedronGeometry(r)),0xffcf3d,x,y,2,{ry:x});return b})(),-.4),schmelze:foto(ort.HAUS.schmelze(1),-.25),
   ...Object.fromEntries(['pilz','bett','werk'].map(k=>{const b=new M.Bau();for(const g of deko[k].l)b.l.push(g.clone());return[k,foto(b,-.4)]})),dyn:foto((()=>{const b=new M.Bau();for(const g of gem.T.l)b.l.push(g.clone());return b})(),-.3),erz:'ksar'.split('').map(k=>foto((()=>{const b=new M.Bau();for(const g of gem[k].l)b.l.push(g.clone());return b})(),0))};groesse();return F_};
 return{art:ART,ort,dorfBild,bild,setze,vorbau(id,l){hausBau(id,l)},feiner(q){feinheit=q;rd.setPixelRatio(q);rd.setSize(bw,bh,false)},lampe(x,y){uLa.value.x=x;uLa.value.y=y},sicht,netz,haus,hacken,bumm,feuer,rauch,fliege,groesse,feld,schirm,blick,fotos,foto,X,Y,HOEHLE,muenzen(x,y,n,v){for(let i=0;i<n;i++)neuT({k:'m',x:x+(R()-.5)*.4,y,z:.2+R()*.5,vx:(R()-.5)*(v||4),vy:4+R()*(v||4)*1.6,vz:R()*2,s:.12+R()*.05,l:1.2+R()*.6,g:12})},ruettel(v){ruettel=Math.max(ruettel,v)},get sichtH(){return sichtH},get px(){return bh/sichtH},rd,sz,cam,alle(){for(let k=0;k<H/ZE;k++)dreck.add(k)},sofortLicht(){lichtNeu();licht.set(lz);for(const i of netz)seit[i]=9}}};
 })();
